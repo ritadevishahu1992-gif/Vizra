@@ -5,6 +5,8 @@ import { AISidebar } from '../components/ai/AISidebar';
 import { EmptyState } from '../components/ai/EmptyState';
 import { ChatMessage } from '../components/ai/ChatMessage';
 import { MessageListSkeleton } from '../components/ai/MessageListSkeleton';
+import { VizraLogo } from '../components/VizraLogo';
+import { ThinkingIndicator } from '@/components/ui/thinking-indicator';
 import { PromptComposer } from '../components/ai/PromptComposer';
 import { SettingsModal, SettingsModalTab } from '../components/ai/SettingsModal';
 import { DemoBanner } from '../components/ai/DemoBanner';
@@ -517,6 +519,7 @@ export const AIPage: React.FC = () => {
                   ? {
                       ...m,
                       status: 'cancelled',
+                      statusHint: undefined,
                       content: m.content || 'Synthesis cancelled by user.',
                     }
                   : m
@@ -534,6 +537,7 @@ export const AIPage: React.FC = () => {
             ? {
                 ...m,
                 status: 'cancelled',
+                statusHint: undefined,
                 content: m.content || 'Synthesis cancelled by user.',
               }
             : m
@@ -982,6 +986,7 @@ export const AIPage: React.FC = () => {
               ? {
                   ...m,
                   status: 'cancelled',
+                  statusHint: undefined,
                   content: m.content || 'Synthesis cancelled by user.',
                 }
               : m
@@ -1004,6 +1009,7 @@ export const AIPage: React.FC = () => {
                   ...m,
                   content: normalizedErr.userMessage,
                   status: 'error',
+                  statusHint: undefined,
                   errorCategory: normalizedErr.category,
                 }
               : m
@@ -1235,10 +1241,20 @@ export const AIPage: React.FC = () => {
                     {isStreaming &&
                       messages.length > 0 &&
                       messages[messages.length - 1].role === 'user' && (
-                        <MessageListSkeleton
-                          variant="awaiting-response"
-                          mode={currentMode}
-                        />
+                        <div className="py-4 w-full flex justify-start">
+                          <div className="w-full max-w-[92%] md:max-w-[85%] mr-auto space-y-2">
+                            <div className="flex items-center gap-2">
+                              <VizraLogo size={18} />
+                              <span className="text-xs font-semibold text-white tracking-tight">
+                                Omnia 1.0
+                              </span>
+                            </div>
+                            <ThinkingIndicator
+                              words={['Thinking', 'Reasoning', 'Planning']}
+                              interval={3200}
+                            />
+                          </div>
+                        </div>
                       )}
                     <div ref={messagesEndRef} className="h-6" />
                   </div>

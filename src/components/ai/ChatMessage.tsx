@@ -7,8 +7,7 @@ import { Message, SmartSuggestion } from '../../types/ai';
 import { EngageLifecycleState } from '../../types/engage';
 import { CitationItem } from '../../types/rag';
 import { SourcesBar } from './SourcesBar';
-import { VizraEngageBanner } from './engage/VizraEngageBanner';
-import { OmniaResponseSkeleton } from './MessageListSkeleton';
+import { ThinkingIndicator } from '@/components/ui/thinking-indicator';
 import { ImageGenerationCard } from './ImageGenerationCard';
 import { useCopyToClipboard } from '../../utils/clipboard';
 
@@ -318,10 +317,10 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
               </div>
             )}
 
-            {/* Assistant Body, VIZRA Engage & Awaiting-Response Skeleton */}
+            {/* Assistant Body & Animated Thinking Indicator */}
             {(() => {
               const hasTokens = Boolean(message.content && message.content.trim().length > 0);
-              const engageLifecycleState = deriveEngageLifecycleFromMessage(message);
+              const isProcessing = message.status === 'streaming' && !hasTokens;
               const displayContent = hasTokens
                 ? message.content
                 : message.status === 'error'
@@ -334,26 +333,26 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
 
               return (
                 <>
-                  {!isTemporary &&
-                    (engageLifecycleState === 'generating' ||
-                      engageLifecycleState === 'streaming') && (
-                    <VizraEngageBanner
-                      lifecycleState={engageLifecycleState}
-                      mode={message.mode}
-                      hasStreamedTokens={hasTokens}
-                    />
-                  )}
                   <AnimatePresence mode="wait">
-                    {engageLifecycleState === 'generating' && !displayContent ? (
-                      <div key="awaiting-omnia-skeleton" className="space-y-1.5">
+                    {isProcessing ? (
+                      <motion.div
+                        key="omnia-thinking-indicator"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
+                        className="flex flex-wrap items-center gap-x-3 gap-y-1"
+                      >
+                        <ThinkingIndicator
+                          words={['Thinking', 'Reasoning', 'Planning']}
+                          interval={3200}
+                        />
                         {message.statusHint && (
-                          <div className="text-[11px] font-mono text-amber-400/90 flex items-center gap-1.5">
-                            <RotateCw size={11} className="animate-spin" />
-                            <span>{message.statusHint}</span>
-                          </div>
+                          <span className="text-[11px] font-mono text-amber-600 dark:text-amber-400/90">
+                            {message.statusHint}
+                          </span>
                         )}
-                        <OmniaResponseSkeleton mode={message.mode} />
-                      </div>
+                      </motion.div>
                     ) : message.status === 'error' ? (
                       <motion.div
                         key="omnia-error-block"
