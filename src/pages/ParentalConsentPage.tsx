@@ -35,9 +35,9 @@ interface AgeStatusResponse {
   resourceLimits: {
     maxPromptChars: number;
     maxAttachments: number;
-    maxAttachmentSizeMb: number;
-    allowAudioUploads: boolean;
-    maxLocalRagMb: number;
+    maxDecodedAttachmentBytes: number;
+    allowAudioAttachments: boolean;
+    maxLocalRagBytes: number;
   };
 }
 
@@ -305,7 +305,12 @@ export const ParentalConsentPage: React.FC = () => {
   const handleCreateInvitation = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!auth.currentUser) {
-      openLoginModal('Sign in with the minor account first to generate a parental consent invitation.');
+      toast({
+        title: 'Sign-in required',
+        description: 'Sign in with the minor account first to generate a parental consent invitation.',
+        type: 'info',
+      });
+      openLoginModal();
       return;
     }
     const cleanEmail = parentEmail.trim().toLowerCase();
@@ -380,7 +385,12 @@ export const ParentalConsentPage: React.FC = () => {
   const handleParentApprove = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!auth.currentUser) {
-      openLoginModal('Sign in with your own parent/guardian account (separate from the child account) to review and approve consent.');
+      toast({
+        title: 'Parent sign-in required',
+        description: 'Sign in with your own parent/guardian account (separate from the child account) to review and approve consent.',
+        type: 'info',
+      });
+      openLoginModal();
       return;
     }
     if (!allDisclosuresChecked) {
@@ -456,7 +466,12 @@ export const ParentalConsentPage: React.FC = () => {
 
   const handleRevokeConsent = async (consentId: string) => {
     if (!auth.currentUser) {
-      openLoginModal('Sign in to revoke parental consent.');
+      toast({
+        title: 'Sign-in required',
+        description: 'Sign in to revoke parental consent.',
+        type: 'info',
+      });
+      openLoginModal();
       return;
     }
     setRevokingId(consentId);
@@ -572,7 +587,7 @@ export const ParentalConsentPage: React.FC = () => {
               <span>Sign in with Firebase Authentication to initiate, approve, or revoke parental consent records.</span>
               <button
                 type="button"
-                onClick={() => openLoginModal('Sign in to manage age assurance and parental consent.')}
+                onClick={() => openLoginModal()}
                 className="px-3.5 py-1.5 rounded-lg bg-[#EB3B2D] hover:bg-[#d63225] text-white font-medium cursor-pointer transition-colors"
               >
                 Sign In

@@ -77,7 +77,7 @@ async function main() {
   console.log('VIZRA — Age Assurance, Parental Consent, Security & NO POWERS Test Suite');
   console.log('========================================================================\n');
 
-  const app = await createExpressApp({
+  const { app } = await createExpressApp({
     attachFrontendMiddleware: false,
     aiClientOverride: null,
   });
@@ -433,10 +433,10 @@ async function main() {
 
       const blockedFeatures = [
         'voice_live',
-        'music_generation',
+        'unrestricted_creative_studio',
         'paid_billing',
         'third_party_workspace_oauth',
-        'engage_commercial',
+        'commercial_engage_targeting',
       ] as const;
 
       for (const feat of blockedFeatures) {
@@ -453,8 +453,8 @@ async function main() {
       const ctx = enforceFeatureAccessForUid(childUid, 'chat_basic').context;
       assert.equal(ctx.resourceLimits.maxPromptChars, 25000);
       assert.equal(ctx.resourceLimits.maxAttachments, 2);
-      assert.equal(ctx.resourceLimits.maxAttachmentSizeMb, 5);
-      assert.equal(ctx.resourceLimits.allowAudioUploads, false);
+      assert.equal(ctx.resourceLimits.maxDecodedAttachmentBytes, 5 * 1024 * 1024);
+      assert.equal(ctx.resourceLimits.allowAudioAttachments, false);
 
       // Valid: 2 small PDF/image files
       const okCheck = validateYouthAttachmentRestrictions(
@@ -607,20 +607,20 @@ async function main() {
       assert.ok(Array.isArray(res.json.capabilities) && res.json.capabilities.length >= 10);
 
       for (const cap of res.json.capabilities) {
-        assert.ok(cap.capability_id && cap.capability_name && cap.availability_status && cap.description);
-        assert.ok(Array.isArray(cap.eligible_user_groups));
-        assert.ok(Array.isArray(cap.technical_constraints));
-        assert.ok(cap.production_verification_status);
-        assert.ok(cap.honest_limitation_response && cap.safe_alternative_guidance);
+        assert.ok(cap.capabilityId && cap.displayName && cap.availabilityStatus && cap.userFacingExplanation);
+        assert.ok(Array.isArray(cap.eligibleUserGroups));
+        assert.ok(Array.isArray(cap.accessRequirements));
+        assert.ok(cap.productionVerificationStatus);
+        assert.ok(cap.lastVerificationTimestamp);
       }
 
       const videoRes = await reqJson('GET', '/api/capabilities/temporal_video_synthesis');
       assert.equal(videoRes.status, 200);
-      assert.equal(videoRes.json.capability.availability_status, 'STAGED');
+      assert.equal(videoRes.json.capability.availabilityStatus, 'STAGED');
 
-      const voiceRes = await reqJson('GET', '/api/capabilities/live_voice_mode');
+      const voiceRes = await reqJson('GET', '/api/capabilities/omnia_live_voice');
       assert.equal(voiceRes.status, 200);
-      assert.equal(voiceRes.json.capability.eligible_user_groups.includes('OMNIA_YOUTH'), false);
+      assert.equal(voiceRes.json.capability.eligibleUserGroups.includes('OMNIA_YOUTH'), false);
 
       const directive = buildNoPowersSystemDirective();
       assert.ok(directive.includes('NO POWERS'));
@@ -713,6 +713,9 @@ async function main() {
     if (syntheticClientsToCleanup.length > 0) {
       purgeAgeAssuranceRecordsForSubjects(syntheticClientsToCleanup.map((c) => `client:${c}`));
     }
+    if (typeof server.closeAllConnections === 'function') {
+      server.closeAllConnections();
+    }
     await new Promise<void>((resolve) => server.close(() => resolve()));
   }
 
@@ -725,6 +728,7 @@ async function main() {
   if (failed > 0) {
     process.exit(1);
   }
+  process.exit(0);
 }
 
 main().catch((err) => {

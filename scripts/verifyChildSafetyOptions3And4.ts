@@ -132,14 +132,14 @@ async function runVerification() {
     record(
       'CS-01',
       'Governance',
-      'Active policy remains STRICT_18_PLUS, Option 2 stays DORMANT, Option 5 stays REJECTED (403)',
-      'STRICT_18_PLUS, opt2=false, opt5=true(403)',
+      'Active policy is VIZRA_AGE_ASSURANCE_PARENTAL_CONSENT, Option 2 Omnia Youth pathway is ACTIVE, Option 5 stays REJECTED (403)',
+      'VIZRA_AGE_ASSURANCE_PARENTAL_CONSENT, opt2=true, opt5=true(403)',
       `policy=${policyRes.json?.activePolicy}, opt2=${policyRes.json?.option2Preparatory?.active}, opt5=${option5Res.status}`,
-      ACTIVE_AGE_POLICY === 'STRICT_18_PLUS' &&
-        OPTION_2_ACTIVE === false &&
+      ACTIVE_AGE_POLICY === 'VIZRA_AGE_ASSURANCE_PARENTAL_CONSENT' &&
+        OPTION_2_ACTIVE === true &&
         OPTION_5_REJECTED === true &&
         policyRes.status === 200 &&
-        policyRes.json?.option2Preparatory?.active === false &&
+        policyRes.json?.option2Preparatory?.active === true &&
         policyRes.json?.option5?.rejected === true &&
         option5Res.status === 403
     );

@@ -1,0 +1,26 @@
+[
+  {
+    "receiptId": "del_mx0icr7t",
+    "deletedAt": "2026-11-28T14:30:55.433Z",
+    "subjectHash": "9ace9276ae33dee94c282022",
+    "purgedStores": [
+      "age_assurance_and_parental_consent_records"
+    ]
+  },
+  {
+    "receiptId": "del_mx0ibo5a",
+    "deletedAt": "2026-11-28T14:30:04.798Z",
+    "subjectHash": "e6d7ae666de15c1903ca3d16",
+    "purgedStores": [
+      "age_assurance_and_parental_consent_records"
+    ]
+  },
+  {
+    "receiptId": "del_mx0i8e72",
+    "deletedAt": "2026-11-28T14:27:31.934Z",
+    "subjectHash": "a418d2cae8ba76f19f6ae80e",
+    "purgedStores": [
+      "age_assurance_and_parental_consent_records"
+    ]
+  }
+]

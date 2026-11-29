@@ -815,6 +815,17 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     ogType: 'website',
     breadcrumbLabel: 'Parental Consent',
     jsonLd: [],
+    prehydration: {
+      eyebrow: 'VIZRA AGE ASSURANCE & PARENTAL CONSENT FRAMEWORK',
+      h1: 'Age Assurance & Parental Consent Portal',
+      lead: 'Privacy-first age routing for Omnia Adult (18+) and Omnia Youth (verified parental consent), with independent parent authentication, 7-point consent disclosures, fail-closed verification, and instant revocation.',
+      sections: [
+        {
+          heading: 'Protected Account Governance Portal',
+          body: 'This private portal requires an active session to evaluate age routing, create expiring parent/guardian invitations, review disclosures, or revoke consent immediately.',
+        },
+      ],
+    },
   },
   '/privacy-policy': {
     canonicalPath: '/privacy-policy',

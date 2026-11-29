@@ -736,7 +736,10 @@ export function buildFeaturePermissionsMap(
 /**
  * Detects client attempts to spoof authorization roles or age/consent verification via HTTP headers or body fields.
  */
-export function detectSpoofedAccessClaims(req: express.Request): {
+export function detectSpoofedAccessClaims(
+  req: express.Request,
+  options?: { allowSimulationFields?: boolean }
+): {
   spoofed: boolean;
   reason?: string;
 } {
@@ -762,12 +765,19 @@ export function detectSpoofedAccessClaims(req: express.Request): {
     body.autoApprove === true ||
     body.emailConfirmedOnly === true ||
     body.checkboxOnly === true ||
-    body.forceAdult === true
+    body.forceAdult === true ||
+    body.isAdmin === true ||
+    body.role !== undefined ||
+    body.accountAccessState !== undefined ||
+    body.accessEnvironment !== undefined ||
+    body.ageStatus !== undefined ||
+    (!options?.allowSimulationFields &&
+      (body.consentStatus !== undefined || body.parentalConsentVerified !== undefined))
   ) {
     return {
       spoofed: true,
       reason:
-        'Client-supplied verification overrides, plain email confirmations, or checkbox-only claims are forbidden.',
+        'Client-supplied verification overrides, spoofed account access states, plain email confirmations, or checkbox-only claims are forbidden.',
     };
   }
   return { spoofed: false };
@@ -1449,6 +1459,7 @@ export function enforceFeatureAccessForUid(
   feature: FeatureAccessKey
 ): {
   allowed: boolean;
+  status: number;
   code?: string;
   message?: string;
   context: RequestAgePolicyContext;
@@ -1457,18 +1468,20 @@ export function enforceFeatureAccessForUid(
   if (ctx.accountAccessState === 'ACCESS_SUSPENDED') {
     return {
       allowed: false,
+      status: 403,
       code: 'ACCESS_SUSPENDED',
       message: ctx.reason || 'Account access suspended.',
       context: ctx,
     };
   }
   if (ctx.environment === 'OMNIA_ADULT' && ctx.accountAccessState === 'ADULT_ACCESS') {
-    return { allowed: true, context: ctx };
+    return { allowed: true, status: 200, context: ctx };
   }
   const allowed = Boolean(ctx.featurePermissions[feature]);
   if (!allowed) {
     return {
       allowed: false,
+      status: 403,
       code:
         ctx.consentStatus === 'PARENTAL_CONSENT_REVOKED'
           ? 'PARENTAL_CONSENT_REVOKED'
@@ -1482,7 +1495,7 @@ export function enforceFeatureAccessForUid(
       context: ctx,
     };
   }
-  return { allowed: true, context: ctx };
+  return { allowed: true, status: 200, context: ctx };
 }
 
 /**
@@ -1514,6 +1527,14 @@ export function validateYouthAttachmentRestrictions(
   for (let i = 0; i < attachments.length; i += 1) {
     const att = attachments[i];
     if (!att || typeof att !== 'object') continue;
+    const attType = typeof att.type === 'string' ? att.type.toLowerCase().trim() : '';
+    if (attType === 'audio') {
+      return {
+        valid: false,
+        code: 'YOUTH_AUDIO_UPLOAD_RESTRICTED',
+        error: 'Raw audio file uploads are disabled in Omnia Youth mode.',
+      };
+    }
     const name = typeof att.name === 'string' ? att.name.toLowerCase().trim() : '';
     const dotIdx = name.lastIndexOf('.');
     if (dotIdx !== -1 && disallowedYouthExtensions.has(name.slice(dotIdx))) {
@@ -1523,6 +1544,7 @@ export function validateYouthAttachmentRestrictions(
         error: 'Raw audio file uploads are disabled in Omnia Youth mode.',
       };
     }
+    let attBytes = 0;
     if (typeof att.previewUrl === 'string') {
       const match = att.previewUrl.match(/^data:([a-zA-Z0-9.+/-]+);base64,(.+)$/);
       if (match) {
@@ -1534,15 +1556,22 @@ export function validateYouthAttachmentRestrictions(
             error: 'Raw audio file uploads are disabled in Omnia Youth mode.',
           };
         }
-        totalDecodedBytes += Math.ceil((match[2].length * 3) / 4);
-        if (totalDecodedBytes > limits.maxDecodedAttachmentBytes) {
-          return {
-            valid: false,
-            code: 'YOUTH_ATTACHMENT_SIZE_EXCEEDED',
-            error: 'Omnia Youth restricts total attachment size to 5MB per prompt.',
-          };
-        }
+        attBytes = Math.max(attBytes, Math.ceil((match[2].length * 3) / 4));
       }
+    }
+    if (typeof att.content === 'string') {
+      attBytes = Math.max(attBytes, Buffer.byteLength(att.content, 'utf8'));
+    }
+    if (typeof att.size === 'number' && Number.isFinite(att.size) && att.size > 0) {
+      attBytes = Math.max(attBytes, att.size);
+    }
+    totalDecodedBytes += attBytes;
+    if (totalDecodedBytes > limits.maxDecodedAttachmentBytes) {
+      return {
+        valid: false,
+        code: 'YOUTH_ATTACHMENT_SIZE_EXCEEDED',
+        error: 'Omnia Youth restricts total attachment size to 5MB per prompt.',
+      };
     }
   }
 
@@ -1714,7 +1743,7 @@ export function setupAgeAssuranceRoutes(app: express.Application): void {
   });
 
   app.post('/api/compliance/age-assurance/evaluate-feature', generalApiRateLimiter.getMiddleware(), (req, res) => {
-    const spoofCheck = detectSpoofedAccessClaims(req);
+    const spoofCheck = detectSpoofedAccessClaims(req, { allowSimulationFields: true });
     if (spoofCheck.spoofed) {
       res.status(403).json({
         error: {

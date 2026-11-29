@@ -1,0 +1,544 @@
+{
+  "parental_consents": [],
+  "parent_child_relationships": [],
+  "consent_audit_logs": [
+    {
+      "event_id": "caud_mx0icr84_eddaf24f",
+      "consent_id": "pcon_mx0icr79_4f85ba56",
+      "event_type": "ACCOUNT_DATA_ERASED",
+      "actor_uid": "erased_302edaa987fe",
+      "timestamp": "2026-11-28T14:30:55.444Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "purgedConsents": 1,
+        "purgedRelationships": 0,
+        "purgedInvitations": 1
+      }
+    },
+    {
+      "event_id": "caud_mx0icr84_5b66ff12",
+      "consent_id": "pcon_mx0icr76_8f3ebb02",
+      "event_type": "ACCOUNT_DATA_ERASED",
+      "actor_uid": "erased_3ad516c35f54",
+      "timestamp": "2026-11-28T14:30:55.444Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "purgedConsents": 1,
+        "purgedRelationships": 0,
+        "purgedInvitations": 1
+      }
+    },
+    {
+      "event_id": "caud_mx0icr83_51c1ed55",
+      "consent_id": "pcon_mx0icr73_52fc67e4",
+      "event_type": "ACCOUNT_DATA_ERASED",
+      "actor_uid": "erased_27a8d0c0b22f",
+      "timestamp": "2026-11-28T14:30:55.443Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "purgedConsents": 1,
+        "purgedRelationships": 0,
+        "purgedInvitations": 1
+      }
+    },
+    {
+      "event_id": "caud_mx0icr83_061bb3cc",
+      "consent_id": "pcon_mx0icr6u_9127129e",
+      "event_type": "ACCOUNT_DATA_ERASED",
+      "actor_uid": "erased_63e49f67d780",
+      "timestamp": "2026-11-28T14:30:55.443Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "purgedConsents": 1,
+        "purgedRelationships": 1,
+        "purgedInvitations": 1
+      }
+    },
+    {
+      "event_id": "caud_mx0icr7h_1000c05f",
+      "consent_id": "pcon_mx0icr6u_9127129e",
+      "event_type": "CONSENT_REVOKED",
+      "actor_uid": "parent_test_mx0icqu4_636f81",
+      "timestamp": "2026-11-28T14:30:55.421Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "reason": "Synthetic test immediate withdrawal"
+      }
+    },
+    {
+      "event_id": "caud_mx0icr7a_730575d9",
+      "consent_id": "pcon_mx0icr79_4f85ba56",
+      "event_type": "UNAUTHORIZED_ATTEMPT_BLOCKED",
+      "actor_uid": "mm_parent_test_mx0icqu4_636f81",
+      "timestamp": "2026-11-28T14:30:55.414Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "reason": "GUARDIAN_EMAIL_MISMATCH"
+      }
+    },
+    {
+      "event_id": "caud_mx0icr7a_4603a288",
+      "consent_id": "pcon_mx0icr79_4f85ba56",
+      "event_type": "INVITATION_CREATED",
+      "actor_uid": "mm_child_test_mx0icqu4_636f81",
+      "timestamp": "2026-11-28T14:30:55.414Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "jurisdiction": "IN",
+        "scopeCount": 6
+      }
+    },
+    {
+      "event_id": "caud_mx0icr79_b4fc26bd",
+      "consent_id": "pcon_mx0icr76_8f3ebb02",
+      "event_type": "INVITATION_EXPIRED",
+      "actor_uid": "exp_parent_test_mx0icqu4_636f81",
+      "timestamp": "2026-11-28T14:30:55.413Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "invitation_id": "pinv_mx0icr76_dd34b491"
+      }
+    },
+    {
+      "event_id": "caud_mx0icr77_c5e2029b",
+      "consent_id": "pcon_mx0icr76_8f3ebb02",
+      "event_type": "INVITATION_EXPIRED",
+      "actor_uid": "exp_child_test_mx0icqu4_636f81",
+      "timestamp": "2026-11-28T14:30:55.411Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "invitation_id": "pinv_mx0icr76_dd34b491"
+      }
+    },
+    {
+      "event_id": "caud_mx0icr76_f3356377",
+      "consent_id": "pcon_mx0icr76_8f3ebb02",
+      "event_type": "INVITATION_CREATED",
+      "actor_uid": "exp_child_test_mx0icqu4_636f81",
+      "timestamp": "2026-11-28T14:30:55.411Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "jurisdiction": "EU",
+        "scopeCount": 6
+      }
+    },
+    {
+      "event_id": "caud_mx0icr73_64d42985",
+      "consent_id": "pcon_mx0icr73_52fc67e4",
+      "event_type": "UNAUTHORIZED_ATTEMPT_BLOCKED",
+      "actor_uid": "spoof_child_test_mx0icqu4_636f81",
+      "timestamp": "2026-11-28T14:30:55.407Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "reason": "CHILD_SELF_APPROVAL_BLOCKED"
+      }
+    },
+    {
+      "event_id": "caud_mx0icr73_4fbc23c2",
+      "consent_id": "pcon_mx0icr73_52fc67e4",
+      "event_type": "INVITATION_CREATED",
+      "actor_uid": "spoof_child_test_mx0icqu4_636f81",
+      "timestamp": "2026-11-28T14:30:55.407Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "jurisdiction": "IN",
+        "scopeCount": 6
+      }
+    },
+    {
+      "event_id": "caud_mx0icr71_86e08f55",
+      "consent_id": "pcon_mx0icr6u_9127129e",
+      "event_type": "CONSENT_VERIFIED",
+      "actor_uid": "parent_test_mx0icqu4_636f81",
+      "timestamp": "2026-11-28T14:30:55.405Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "provider_reference": "digilocker_ref_test_mx0icqu4_636f81",
+        "jurisdiction": "IN"
+      }
+    },
+    {
+      "event_id": "caud_mx0icr6y_e6ae3566",
+      "consent_id": "pcon_mx0icr6u_9127129e",
+      "event_type": "EXTERNAL_VERIFICATION_REQUIRED",
+      "actor_uid": "parent_test_mx0icqu4_636f81",
+      "timestamp": "2026-11-28T14:30:55.402Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "jurisdiction": "IN",
+        "reason": "EXTERNAL_VPC_PROVIDER_NOT_CONFIGURED"
+      }
+    },
+    {
+      "event_id": "caud_mx0icr6v_d0ffbdc3",
+      "consent_id": "pcon_mx0icr6u_9127129e",
+      "event_type": "INVITATION_CREATED",
+      "actor_uid": "child_test_mx0icqu4_636f81",
+      "timestamp": "2026-11-28T14:30:55.399Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "jurisdiction": "IN",
+        "scopeCount": 6
+      }
+    },
+    {
+      "event_id": "caud_mx0ibo5n_3afa2b92",
+      "consent_id": "pcon_mx0ibo46_6a690223",
+      "event_type": "ACCOUNT_DATA_ERASED",
+      "actor_uid": "erased_977ce47d5418",
+      "timestamp": "2026-11-28T14:30:04.811Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "purgedConsents": 1,
+        "purgedRelationships": 0,
+        "purgedInvitations": 1
+      }
+    },
+    {
+      "event_id": "caud_mx0ibo5m_c1c0f1dc",
+      "consent_id": "pcon_mx0ibo43_98abb578",
+      "event_type": "ACCOUNT_DATA_ERASED",
+      "actor_uid": "erased_7116c9d9d9d1",
+      "timestamp": "2026-11-28T14:30:04.810Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "purgedConsents": 1,
+        "purgedRelationships": 0,
+        "purgedInvitations": 1
+      }
+    },
+    {
+      "event_id": "caud_mx0ibo5m_ede337d1",
+      "consent_id": "pcon_mx0ibo3z_25ed2e18",
+      "event_type": "ACCOUNT_DATA_ERASED",
+      "actor_uid": "erased_9bda21152376",
+      "timestamp": "2026-11-28T14:30:04.810Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "purgedConsents": 1,
+        "purgedRelationships": 0,
+        "purgedInvitations": 1
+      }
+    },
+    {
+      "event_id": "caud_mx0ibo5l_05910219",
+      "consent_id": "pcon_mx0ibo3q_9dc70d4b",
+      "event_type": "ACCOUNT_DATA_ERASED",
+      "actor_uid": "erased_fabebb744b86",
+      "timestamp": "2026-11-28T14:30:04.809Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "purgedConsents": 1,
+        "purgedRelationships": 1,
+        "purgedInvitations": 1
+      }
+    },
+    {
+      "event_id": "caud_mx0ibo4u_338de3de",
+      "consent_id": "pcon_mx0ibo3q_9dc70d4b",
+      "event_type": "CONSENT_REVOKED",
+      "actor_uid": "parent_test_mx0ibnqh_309cd6",
+      "timestamp": "2026-11-28T14:30:04.782Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "reason": "Synthetic test immediate withdrawal"
+      }
+    },
+    {
+      "event_id": "caud_mx0ibo46_a3c73bc5",
+      "consent_id": "pcon_mx0ibo46_6a690223",
+      "event_type": "UNAUTHORIZED_ATTEMPT_BLOCKED",
+      "actor_uid": "mm_parent_test_mx0ibnqh_309cd6",
+      "timestamp": "2026-11-28T14:30:04.758Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "reason": "GUARDIAN_EMAIL_MISMATCH"
+      }
+    },
+    {
+      "event_id": "caud_mx0ibo46_102758f2",
+      "consent_id": "pcon_mx0ibo46_6a690223",
+      "event_type": "INVITATION_CREATED",
+      "actor_uid": "mm_child_test_mx0ibnqh_309cd6",
+      "timestamp": "2026-11-28T14:30:04.758Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "jurisdiction": "IN",
+        "scopeCount": 6
+      }
+    },
+    {
+      "event_id": "caud_mx0ibo45_b04a69d0",
+      "consent_id": "pcon_mx0ibo43_98abb578",
+      "event_type": "INVITATION_EXPIRED",
+      "actor_uid": "exp_parent_test_mx0ibnqh_309cd6",
+      "timestamp": "2026-11-28T14:30:04.757Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "invitation_id": "pinv_mx0ibo43_34bbef85"
+      }
+    },
+    {
+      "event_id": "caud_mx0ibo43_81136d96",
+      "consent_id": "pcon_mx0ibo43_98abb578",
+      "event_type": "INVITATION_EXPIRED",
+      "actor_uid": "exp_child_test_mx0ibnqh_309cd6",
+      "timestamp": "2026-11-28T14:30:04.755Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "invitation_id": "pinv_mx0ibo43_34bbef85"
+      }
+    },
+    {
+      "event_id": "caud_mx0ibo43_f0c74e93",
+      "consent_id": "pcon_mx0ibo43_98abb578",
+      "event_type": "INVITATION_CREATED",
+      "actor_uid": "exp_child_test_mx0ibnqh_309cd6",
+      "timestamp": "2026-11-28T14:30:04.755Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "jurisdiction": "EU",
+        "scopeCount": 6
+      }
+    },
+    {
+      "event_id": "caud_mx0ibo40_9fcd3541",
+      "consent_id": "pcon_mx0ibo3z_25ed2e18",
+      "event_type": "UNAUTHORIZED_ATTEMPT_BLOCKED",
+      "actor_uid": "spoof_child_test_mx0ibnqh_309cd6",
+      "timestamp": "2026-11-28T14:30:04.752Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "reason": "CHILD_SELF_APPROVAL_BLOCKED"
+      }
+    },
+    {
+      "event_id": "caud_mx0ibo3z_11337bce",
+      "consent_id": "pcon_mx0ibo3z_25ed2e18",
+      "event_type": "INVITATION_CREATED",
+      "actor_uid": "spoof_child_test_mx0ibnqh_309cd6",
+      "timestamp": "2026-11-28T14:30:04.752Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "jurisdiction": "IN",
+        "scopeCount": 6
+      }
+    },
+    {
+      "event_id": "caud_mx0ibo3y_e4687c3e",
+      "consent_id": "pcon_mx0ibo3q_9dc70d4b",
+      "event_type": "CONSENT_VERIFIED",
+      "actor_uid": "parent_test_mx0ibnqh_309cd6",
+      "timestamp": "2026-11-28T14:30:04.750Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "provider_reference": "digilocker_ref_test_mx0ibnqh_309cd6",
+        "jurisdiction": "IN"
+      }
+    },
+    {
+      "event_id": "caud_mx0ibo3u_c959dc48",
+      "consent_id": "pcon_mx0ibo3q_9dc70d4b",
+      "event_type": "EXTERNAL_VERIFICATION_REQUIRED",
+      "actor_uid": "parent_test_mx0ibnqh_309cd6",
+      "timestamp": "2026-11-28T14:30:04.746Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "jurisdiction": "IN",
+        "reason": "EXTERNAL_VPC_PROVIDER_NOT_CONFIGURED"
+      }
+    },
+    {
+      "event_id": "caud_mx0ibo3r_31fedc7b",
+      "consent_id": "pcon_mx0ibo3q_9dc70d4b",
+      "event_type": "INVITATION_CREATED",
+      "actor_uid": "child_test_mx0ibnqh_309cd6",
+      "timestamp": "2026-11-28T14:30:04.743Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "jurisdiction": "IN",
+        "scopeCount": 6
+      }
+    },
+    {
+      "event_id": "caud_mx0i8e7m_0d6a30e5",
+      "consent_id": "pcon_mx0i8e60_2c8ae58f",
+      "event_type": "ACCOUNT_DATA_ERASED",
+      "actor_uid": "erased_be7be070667b",
+      "timestamp": "2026-11-28T14:27:31.954Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "purgedConsents": 1,
+        "purgedRelationships": 0,
+        "purgedInvitations": 1
+      }
+    },
+    {
+      "event_id": "caud_mx0i8e7l_8a5cc6d6",
+      "consent_id": "pcon_mx0i8e5x_4f2442dd",
+      "event_type": "ACCOUNT_DATA_ERASED",
+      "actor_uid": "erased_8b8837b50992",
+      "timestamp": "2026-11-28T14:27:31.953Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "purgedConsents": 1,
+        "purgedRelationships": 0,
+        "purgedInvitations": 1
+      }
+    },
+    {
+      "event_id": "caud_mx0i8e7l_a0898594",
+      "consent_id": "pcon_mx0i8e5p_df67eb0e",
+      "event_type": "ACCOUNT_DATA_ERASED",
+      "actor_uid": "erased_2783a32128d4",
+      "timestamp": "2026-11-28T14:27:31.953Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "purgedConsents": 1,
+        "purgedRelationships": 0,
+        "purgedInvitations": 1
+      }
+    },
+    {
+      "event_id": "caud_mx0i8e7k_88f34356",
+      "consent_id": "pcon_mx0i8e5d_35a56cd3",
+      "event_type": "ACCOUNT_DATA_ERASED",
+      "actor_uid": "erased_d18ca3fb0aa0",
+      "timestamp": "2026-11-28T14:27:31.952Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "purgedConsents": 1,
+        "purgedRelationships": 1,
+        "purgedInvitations": 1
+      }
+    },
+    {
+      "event_id": "caud_mx0i8e6m_0e796b3d",
+      "consent_id": "pcon_mx0i8e5d_35a56cd3",
+      "event_type": "CONSENT_REVOKED",
+      "actor_uid": "parent_test_mx0i8drh_aae129",
+      "timestamp": "2026-11-28T14:27:31.918Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "reason": "Synthetic test immediate withdrawal"
+      }
+    },
+    {
+      "event_id": "caud_mx0i8e61_e4064403",
+      "consent_id": "pcon_mx0i8e60_2c8ae58f",
+      "event_type": "UNAUTHORIZED_ATTEMPT_BLOCKED",
+      "actor_uid": "mm_parent_test_mx0i8drh_aae129",
+      "timestamp": "2026-11-28T14:27:31.897Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "reason": "GUARDIAN_EMAIL_MISMATCH"
+      }
+    },
+    {
+      "event_id": "caud_mx0i8e61_2f92dac5",
+      "consent_id": "pcon_mx0i8e60_2c8ae58f",
+      "event_type": "INVITATION_CREATED",
+      "actor_uid": "mm_child_test_mx0i8drh_aae129",
+      "timestamp": "2026-11-28T14:27:31.897Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "jurisdiction": "IN",
+        "scopeCount": 6
+      }
+    },
+    {
+      "event_id": "caud_mx0i8e60_857c3649",
+      "consent_id": "pcon_mx0i8e5x_4f2442dd",
+      "event_type": "INVITATION_EXPIRED",
+      "actor_uid": "exp_parent_test_mx0i8drh_aae129",
+      "timestamp": "2026-11-28T14:27:31.896Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "invitation_id": "pinv_mx0i8e5x_1d93a3eb"
+      }
+    },
+    {
+      "event_id": "caud_mx0i8e5y_6820a62a",
+      "consent_id": "pcon_mx0i8e5x_4f2442dd",
+      "event_type": "INVITATION_EXPIRED",
+      "actor_uid": "exp_child_test_mx0i8drh_aae129",
+      "timestamp": "2026-11-28T14:27:31.894Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "invitation_id": "pinv_mx0i8e5x_1d93a3eb"
+      }
+    },
+    {
+      "event_id": "caud_mx0i8e5x_fefed77c",
+      "consent_id": "pcon_mx0i8e5x_4f2442dd",
+      "event_type": "INVITATION_CREATED",
+      "actor_uid": "exp_child_test_mx0i8drh_aae129",
+      "timestamp": "2026-11-28T14:27:31.893Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "jurisdiction": "EU",
+        "scopeCount": 6
+      }
+    },
+    {
+      "event_id": "caud_mx0i8e5p_3217d755",
+      "consent_id": "pcon_mx0i8e5p_df67eb0e",
+      "event_type": "UNAUTHORIZED_ATTEMPT_BLOCKED",
+      "actor_uid": "spoof_child_test_mx0i8drh_aae129",
+      "timestamp": "2026-11-28T14:27:31.885Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "reason": "CHILD_SELF_APPROVAL_BLOCKED"
+      }
+    },
+    {
+      "event_id": "caud_mx0i8e5p_d754523c",
+      "consent_id": "pcon_mx0i8e5p_df67eb0e",
+      "event_type": "INVITATION_CREATED",
+      "actor_uid": "spoof_child_test_mx0i8drh_aae129",
+      "timestamp": "2026-11-28T14:27:31.885Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "jurisdiction": "IN",
+        "scopeCount": 6
+      }
+    },
+    {
+      "event_id": "caud_mx0i8e5n_1d64b312",
+      "consent_id": "pcon_mx0i8e5d_35a56cd3",
+      "event_type": "CONSENT_VERIFIED",
+      "actor_uid": "parent_test_mx0i8drh_aae129",
+      "timestamp": "2026-11-28T14:27:31.883Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "provider_reference": "digilocker_ref_test_mx0i8drh_aae129",
+        "jurisdiction": "IN"
+      }
+    },
+    {
+      "event_id": "caud_mx0i8e5i_fb115643",
+      "consent_id": "pcon_mx0i8e5d_35a56cd3",
+      "event_type": "EXTERNAL_VERIFICATION_REQUIRED",
+      "actor_uid": "parent_test_mx0i8drh_aae129",
+      "timestamp": "2026-11-28T14:27:31.878Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "jurisdiction": "IN",
+        "reason": "EXTERNAL_VPC_PROVIDER_NOT_CONFIGURED"
+      }
+    },
+    {
+      "event_id": "caud_mx0i8e5e_f1bd9a38",
+      "consent_id": "pcon_mx0i8e5d_35a56cd3",
+      "event_type": "INVITATION_CREATED",
+      "actor_uid": "child_test_mx0i8drh_aae129",
+      "timestamp": "2026-11-28T14:27:31.874Z",
+      "policy_version": "2026-11-28.v2",
+      "event_metadata": {
+        "jurisdiction": "IN",
+        "scopeCount": 6
+      }
+    }
+  ],
+  "invitations": []
+}

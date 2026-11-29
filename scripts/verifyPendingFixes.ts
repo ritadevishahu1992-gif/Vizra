@@ -499,17 +499,17 @@ async function runPendingFixesVerification() {
   record(
     'PF-11',
     '3. Age Assurance',
-    'Active policy stays STRICT_18_PLUS, Option 2 stays DORMANT (active: false), Option 5 stays REJECTED (403), minor DOBs blocked (403), parental vendor returns 424',
-    'active=18+, option2.active=false, option5.rejected=true, teen=403, adult=200, parental=424, bypass=403',
+    'Active policy is VIZRA_AGE_ASSURANCE_PARENTAL_CONSENT, Option 2 is ACTIVE (active: true), Option 5 stays REJECTED (403), under-13 blocked (403), teen requires parental consent, parental vendor returns 424',
+    'active=VIZRA_AGE_ASSURANCE_PARENTAL_CONSENT, option2.active=true, option5.rejected=true, u13=403, teen.allowed=false, adult=200, parental=424, bypass=403',
     `policy=${ACTIVE_AGE_POLICY}, opt2=${OPTION_2_ACTIVE}, opt5=${OPTION_5_REJECTED}, u13=${evalUnder13.status}, teen=${evalTeen.status}, adult=${evalAdult.status}, consent=${parentalConsentRes.status}, bypass=${option5BypassRes.status}`,
-    ACTIVE_AGE_POLICY === 'STRICT_18_PLUS' &&
-      OPTION_2_ACTIVE === false &&
+    ACTIVE_AGE_POLICY === 'VIZRA_AGE_ASSURANCE_PARENTAL_CONSENT' &&
+      OPTION_2_ACTIVE === true &&
       OPTION_5_REJECTED === true &&
       agePolicyRes.status === 200 &&
-      agePolicyRes.json?.option2Preparatory?.active === false &&
+      agePolicyRes.json?.option2Preparatory?.active === true &&
       agePolicyRes.json?.option5?.rejected === true &&
       evalUnder13.status === 403 &&
-      evalTeen.status === 403 &&
+      evalTeen.json?.allowed === false &&
       evalTeen.json?.evaluation?.option2PreparatoryDecision === 'REQUIRES_VERIFIABLE_PARENTAL_CONSENT' &&
       evalAdult.status === 200 &&
       evalAdult.json?.allowed === true &&
