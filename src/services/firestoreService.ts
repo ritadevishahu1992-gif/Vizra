@@ -44,6 +44,7 @@ export async function syncUserProfile(user: {
   try {
     const userRef = doc(db, 'users', user.uid);
     let existing: Partial<UserProfileData> | null = null;
+    let preReadFailed = false;
 
     try {
       const existingSnap = await getDoc(userRef);
@@ -51,20 +52,29 @@ export async function syncUserProfile(user: {
         existing = existingSnap.data() as UserProfileData;
       }
     } catch (readErr) {
+      preReadFailed = true;
       console.warn('[Firestore] Profile pre-read non-fatal warning:', readErr);
     }
 
     const now = new Date().toISOString();
-    const profilePayload: UserProfileData = {
+    const baseFields = {
       uid: user.uid,
       email: (user.email || existing?.email || '').slice(0, 254),
       displayName: (user.displayName || existing?.displayName || 'Vizra Creator').slice(0, 100),
       photoURL: (user.photoURL || existing?.photoURL || '').slice(0, 4000),
-      createdAt: existing?.createdAt || now,
       lastLoginAt: now,
     };
 
-    await setDoc(userRef, profilePayload);
+    if (preReadFailed && !existing) {
+      // Preserve existing document's immutable createdAt via merge without sending createdAt overwrite
+      await setDoc(userRef, baseFields, { merge: true });
+    } else {
+      const profilePayload: UserProfileData = {
+        ...baseFields,
+        createdAt: existing?.createdAt || now,
+      };
+      await setDoc(userRef, profilePayload, { merge: true });
+    }
   } catch (error) {
     try {
       handleFirestoreError(error, OperationType.WRITE, path);

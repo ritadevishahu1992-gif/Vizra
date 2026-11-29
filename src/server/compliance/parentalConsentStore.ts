@@ -173,19 +173,24 @@ function loadState(): PersistedParentalConsentState {
   return inMemoryFallback;
 }
 
+import { isUpstashRedisConfigured, upstashSetJson } from '../redisStore';
+
 function saveState(state: PersistedParentalConsentState): void {
   inMemoryFallback = state;
+  const bounded: PersistedParentalConsentState = {
+    parental_consents: state.parental_consents.slice(0, 1000),
+    parent_child_relationships: state.parent_child_relationships.slice(0, 1000),
+    consent_audit_logs: state.consent_audit_logs.slice(0, 2000),
+    invitations: state.invitations.slice(0, 1000),
+  };
+  if (isUpstashRedisConfigured()) {
+    void upstashSetJson('vizra:parental_consent_state', bounded);
+  }
   try {
     const dir = path.dirname(STORE_PATH);
     if (!fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true });
     }
-    const bounded: PersistedParentalConsentState = {
-      parental_consents: state.parental_consents.slice(0, 1000),
-      parent_child_relationships: state.parent_child_relationships.slice(0, 1000),
-      consent_audit_logs: state.consent_audit_logs.slice(0, 2000),
-      invitations: state.invitations.slice(0, 1000),
-    };
     fs.writeFileSync(STORE_PATH, JSON.stringify(bounded, null, 2), 'utf-8');
   } catch {
     // Read-only filesystem fallback remains in memory
@@ -193,8 +198,9 @@ function saveState(state: PersistedParentalConsentState): void {
 }
 
 /**
- * Optional Firestore REST sync when a verified FIREBASE_SERVICE_ACCOUNT_JSON is provided
- * in production environment variables. Never fabricates credentials or throws in preview.
+ * Optional Firestore REST sync when a verified FIREBASE_SERVICE_ACCOUNT_JSON or
+ * FIREBASE_CLIENT_EMAIL + FIREBASE_PRIVATE_KEY is provided in server env vars.
+ * Never fabricates credentials or throws in preview.
  */
 interface ServiceAccountCreds {
   client_email: string;
@@ -204,17 +210,49 @@ interface ServiceAccountCreds {
 
 let cachedGoogleAccessToken: { token: string; expiresAt: number } | null = null;
 
-function getConfiguredServiceAccount(): ServiceAccountCreds | null {
+export function getConfiguredServiceAccount(): ServiceAccountCreds | null {
   const raw = (process.env.FIREBASE_SERVICE_ACCOUNT_JSON || '').trim();
-  if (!raw) return null;
-  try {
-    const parsed = JSON.parse(raw);
-    if (typeof parsed.client_email === 'string' && typeof parsed.private_key === 'string') {
-      return parsed as ServiceAccountCreds;
+  if (raw) {
+    const candidates = [raw];
+    if (!raw.startsWith('{')) {
+      try {
+        candidates.push(Buffer.from(raw, 'base64').toString('utf8'));
+      } catch {
+        // Ignore invalid base64
+      }
     }
-  } catch {
-    // Invalid JSON ignored safely
+    for (const candidate of candidates) {
+      try {
+        const parsed = JSON.parse(candidate);
+        if (typeof parsed.client_email === 'string' && typeof parsed.private_key === 'string') {
+          return {
+            client_email: parsed.client_email.trim(),
+            private_key: parsed.private_key.replace(/\\n/g, '\n'),
+            project_id: typeof parsed.project_id === 'string' ? parsed.project_id.trim() : undefined,
+          };
+        }
+      } catch {
+        // Invalid JSON ignored safely
+      }
+    }
   }
+
+  const clientEmail = (process.env.FIREBASE_CLIENT_EMAIL || '').trim();
+  const privateKeyRaw = (process.env.FIREBASE_PRIVATE_KEY || '').trim();
+  if (
+    clientEmail &&
+    clientEmail.includes('@') &&
+    privateKeyRaw.includes('BEGIN') &&
+    privateKeyRaw.includes('PRIVATE KEY')
+  ) {
+    const projectId = (process.env.FIREBASE_PROJECT_ID || '').trim() || getFirebaseProjectId().projectId;
+    return {
+      client_email: clientEmail,
+      private_key: privateKeyRaw.replace(/\\n/g, '\n'),
+      project_id: projectId,
+    };
+  }
+
   return null;
 }
 

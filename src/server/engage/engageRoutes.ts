@@ -110,7 +110,7 @@ export async function engageAdminAuthMiddleware(
   next: NextFunction
 ): Promise<void> {
   const lockKey = `engage_admin:${authLockoutTracker.resolveIp(req)}`;
-  const lockStatus = authLockoutTracker.checkLocked(lockKey);
+  const lockStatus = await authLockoutTracker.checkLockedAsync(lockKey);
   if (lockStatus.locked) {
     res.setHeader('Retry-After', String(lockStatus.retryAfterSeconds));
     res.status(429).json({
@@ -141,7 +141,7 @@ export async function engageAdminAuthMiddleware(
     ((xAdminKey && safeCompareStrings(xAdminKey, configuredAdminKey)) ||
       (bearerToken && safeCompareStrings(bearerToken, configuredAdminKey)))
   ) {
-    authLockoutTracker.recordSuccess(lockKey);
+    await authLockoutTracker.recordSuccessAsync(lockKey);
     (req as any).engageActor = 'admin-key@vizra.ai';
     next();
     return;
@@ -149,7 +149,7 @@ export async function engageAdminAuthMiddleware(
 
   // If X-Admin-Key was explicitly provided but did not match, reject immediately
   if (xAdminKey) {
-    authLockoutTracker.recordFailure(lockKey);
+    await authLockoutTracker.recordFailureAsync(lockKey);
     res.status(401).json({
       error: {
         code: 'UNAUTHORIZED_ENGAGE_ADMIN',
@@ -163,7 +163,7 @@ export async function engageAdminAuthMiddleware(
   if (bearerToken) {
     const verified = await verifyFirebaseIdToken(bearerToken);
     if (!verified.valid || !verified.email) {
-      authLockoutTracker.recordFailure(lockKey);
+      await authLockoutTracker.recordFailureAsync(lockKey);
       res.status(401).json({
         error: {
           code: 'UNAUTHORIZED_ENGAGE_TOKEN',
@@ -178,7 +178,7 @@ export async function engageAdminAuthMiddleware(
       allowedAdminEmails.length === 0 ||
       !allowedAdminEmails.includes(verified.email.toLowerCase())
     ) {
-      authLockoutTracker.recordFailure(lockKey);
+      await authLockoutTracker.recordFailureAsync(lockKey);
       res.status(403).json({
         error: {
           code: 'FORBIDDEN_ENGAGE_ROLE',
@@ -188,14 +188,14 @@ export async function engageAdminAuthMiddleware(
       return;
     }
 
-    authLockoutTracker.recordSuccess(lockKey);
+    await authLockoutTracker.recordSuccessAsync(lockKey);
     (req as any).engageActor = verified.email.toLowerCase();
     next();
     return;
   }
 
   // 3. Fail closed in ALL environments when no credentials are supplied
-  authLockoutTracker.recordFailure(lockKey);
+  await authLockoutTracker.recordFailureAsync(lockKey);
   res.status(401).json({
     error: {
       code: 'ENGAGE_AUTH_REQUIRED',

@@ -2,17 +2,24 @@ import express from 'express';
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
-import { verifyFirebaseIdToken } from '../authVerification';
-import { generalApiRateLimiter, feedbackRateLimiter, isTrustedOrigin } from '../security';
+import { verifyIdTokenAndAdminStatus } from '../firebaseAdmin';
+import { generalApiRateLimiter, feedbackRateLimiter, isTrustedOrigin, safeCompare } from '../security';
 import { enforceFeatureAccessForRequest } from '../compliance/ageAssurance';
 import {
   getIntegrationVaultSecret,
   getIntegrationVaultSecretKeys,
   getOAuthCredentialsForEnv,
   getAppUrl,
+  getSessionHashSecret,
+  getSessionHashSecretKeys,
   isProductionEnv,
   computeSecretFingerprint,
 } from '../config/envConfig';
+import {
+  isUpstashRedisConfigured,
+  upstashConsumeSingleUseJson,
+  upstashSetJson,
+} from '../redisStore';
 
 export interface WorkspaceProviderSpec {
   id:
@@ -163,14 +170,18 @@ export interface EncryptedTokenRecord {
 }
 
 interface PendingOAuthState {
+  jti: string;
   state: string;
   uid: string;
   providerId: string;
+  codeVerifier: string;
+  openerOrigin: string;
   expiresAt: number;
 }
 
 const VAULT_FILE = path.resolve(process.cwd(), 'data', 'integrations_vault.json');
 const pendingOAuthStates = new Map<string, PendingOAuthState>();
+const consumedOAuthNonceCache = new Map<string, number>();
 const derivedVaultKeyCache = new Map<string, Buffer>();
 // In non-production dev mode when INTEGRATION_TOKEN_SECRET is unset, keep tokens strictly in memory
 // so ephemeral per-process ciphertexts never overwrite or pollute persistent disk storage.
@@ -431,7 +442,8 @@ export function isProviderConfigured(spec: WorkspaceProviderSpec): boolean {
 function resolveCallbackUrl(providerId: string, req: express.Request): string {
   const configuredUrl = getAppUrl(req.protocol, '');
   const rawHost = (req.get('host') || '').trim();
-  const candidateOrigin = rawHost ? `${req.protocol}://${rawHost}` : '';
+  const proto = req.headers['x-forwarded-proto'] === 'https' || req.secure ? 'https' : req.protocol;
+  const candidateOrigin = rawHost ? `${proto}://${rawHost}` : '';
   const safeBaseUrl =
     process.env.APP_URL || process.env.VERCEL_URL
       ? configuredUrl
@@ -443,11 +455,84 @@ function resolveCallbackUrl(providerId: string, req: express.Request): string {
   return `${safeBaseUrl}/api/integrations/${providerId}/callback`;
 }
 
+function resolveSafeOpenerOrigin(req: express.Request): string {
+  const originHeader = typeof req.headers.origin === 'string' ? req.headers.origin.trim() : '';
+  if (originHeader && isTrustedOrigin(originHeader)) {
+    return originHeader;
+  }
+  return getAppUrl(req.protocol, '');
+}
+
+function signStatelessOAuthState(payload: {
+  jti: string;
+  uid: string;
+  providerId: string;
+  codeVerifier: string;
+  openerOrigin: string;
+  exp: number;
+}): string {
+  const encoded = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
+  const sig = crypto
+    .createHmac('sha256', getSessionHashSecret().secret)
+    .update(`oauth_state:v1:${encoded}`)
+    .digest('base64url');
+  return `st1.${encoded}.${sig}`;
+}
+
+function verifyStatelessOAuthState(rawState: string): {
+  jti: string;
+  uid: string;
+  providerId: string;
+  codeVerifier: string;
+  openerOrigin: string;
+  exp: number;
+} | null {
+  const parts = rawState.split('.');
+  if (parts.length !== 3 || parts[0] !== 'st1') return null;
+  const [, encoded, sig] = parts;
+  if (!encoded || !sig) return null;
+
+  const { primary, previous } = getSessionHashSecretKeys();
+  const secrets = [primary.secret, ...previous];
+  let verifiedSig = false;
+  for (const s of secrets) {
+    const expected = crypto
+      .createHmac('sha256', s)
+      .update(`oauth_state:v1:${encoded}`)
+      .digest('base64url');
+    if (safeCompare(sig, expected)) {
+      verifiedSig = true;
+      break;
+    }
+  }
+  if (!verifiedSig) return null;
+
+  try {
+    const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8'));
+    if (
+      !parsed ||
+      typeof parsed.jti !== 'string' ||
+      typeof parsed.uid !== 'string' ||
+      typeof parsed.providerId !== 'string' ||
+      typeof parsed.codeVerifier !== 'string' ||
+      typeof parsed.openerOrigin !== 'string' ||
+      typeof parsed.exp !== 'number'
+    ) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
 async function resolveOptionalUid(req: express.Request): Promise<string | null> {
   try {
     const authHeader = req.headers.authorization;
     if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
-    const verified = await verifyFirebaseIdToken(authHeader.slice(7).trim());
+    const verified = await verifyIdTokenAndAdminStatus(authHeader.slice(7).trim(), {
+      checkAdminRecord: true,
+    });
     return verified.valid && verified.uid && verified.emailVerified === true ? verified.uid : null;
   } catch {
     return null;
@@ -588,13 +673,37 @@ export function setupIntegrationsRoutes(app: express.Application): void {
       }
 
       const oauthCreds = getOAuthCredentialsForEnv(spec.clientIdEnv, spec.clientSecretEnv);
-      const state = crypto.randomBytes(24).toString('hex');
-      pendingOAuthStates.set(state, {
+      const jti = crypto.randomBytes(18).toString('hex');
+      const codeVerifier = crypto.randomBytes(32).toString('base64url');
+      const codeChallenge = crypto
+        .createHash('sha256')
+        .update(codeVerifier)
+        .digest('base64url');
+      const openerOrigin = resolveSafeOpenerOrigin(req);
+      const expiresAt = Date.now() + 10 * 60 * 1000;
+
+      const state = signStatelessOAuthState({
+        jti,
+        uid,
+        providerId: spec.id,
+        codeVerifier,
+        openerOrigin,
+        exp: expiresAt,
+      });
+
+      const pendingRecord: PendingOAuthState = {
+        jti,
         state,
         uid,
         providerId: spec.id,
-        expiresAt: Date.now() + 10 * 60 * 1000,
-      });
+        codeVerifier,
+        openerOrigin,
+        expiresAt,
+      };
+      pendingOAuthStates.set(jti, pendingRecord);
+      if (isUpstashRedisConfigured()) {
+        await upstashSetJson(`vizra:oauth:state:${jti}`, pendingRecord, 10 * 60 * 1000);
+      }
 
       const redirectUri = resolveCallbackUrl(spec.id, req);
       const params = new URLSearchParams({
@@ -603,6 +712,8 @@ export function setupIntegrationsRoutes(app: express.Application): void {
         response_type: 'code',
         scope: spec.scopes.join(' '),
         state,
+        code_challenge: codeChallenge,
+        code_challenge_method: 'S256',
       });
 
       if (spec.isGoogleWorkspace1P) {
@@ -616,11 +727,12 @@ export function setupIntegrationsRoutes(app: express.Application): void {
         provider: spec.id,
         authUrl: `${spec.authUrl}?${params.toString()}`,
         redirectUri,
+        pkceMethod: 'S256',
       });
     }
   );
 
-  // OAuth callback handler: validates CSRF state, exchanges authorization code, stores AES-256-GCM encrypted token
+  // OAuth callback handler: validates HMAC + single-use CSRF state & PKCE verifier, exchanges code, stores encrypted token
   app.get(
     '/api/integrations/:provider/callback',
     generalApiRateLimiter.getMiddleware(),
@@ -639,15 +751,57 @@ export function setupIntegrationsRoutes(app: express.Application): void {
         return;
       }
 
-      if (typeof state !== 'string' || !pendingOAuthStates.has(state)) {
+      if (typeof state !== 'string' || !state.trim()) {
+        res.status(400).send('Invalid or missing OAuth CSRF state parameter.');
+        return;
+      }
+
+      const verifiedState = verifyStatelessOAuthState(state.trim());
+      if (!verifiedState || verifiedState.providerId !== spec.id || Date.now() > verifiedState.exp) {
         res.status(400).send('Invalid or expired OAuth CSRF state parameter.');
         return;
       }
 
-      const pending = pendingOAuthStates.get(state)!;
-      pendingOAuthStates.delete(state);
+      // Single-use nonce enforcement (distributed Redis GETDEL + local replay guard)
+      const now = Date.now();
+      for (const [k, exp] of consumedOAuthNonceCache.entries()) {
+        if (exp < now) consumedOAuthNonceCache.delete(k);
+      }
+      if (consumedOAuthNonceCache.has(verifiedState.jti)) {
+        res.status(400).send('OAuth CSRF state parameter has already been consumed.');
+        return;
+      }
 
-      if (pending.providerId !== spec.id || Date.now() > pending.expiresAt) {
+      let authoritativePending: PendingOAuthState | null = null;
+      if (isUpstashRedisConfigured()) {
+        authoritativePending = await upstashConsumeSingleUseJson<PendingOAuthState>(
+          `vizra:oauth:state:${verifiedState.jti}`
+        );
+        if (!authoritativePending) {
+          res.status(400).send('OAuth state missing or already consumed.');
+          return;
+        }
+      } else {
+        const memPending = pendingOAuthStates.get(verifiedState.jti);
+        if (memPending) {
+          pendingOAuthStates.delete(verifiedState.jti);
+          authoritativePending = memPending;
+        } else {
+          // Allow single-use stateless verification across serverless warmups when Redis is unconfigured
+          authoritativePending = {
+            jti: verifiedState.jti,
+            state: state.trim(),
+            uid: verifiedState.uid,
+            providerId: verifiedState.providerId,
+            codeVerifier: verifiedState.codeVerifier,
+            openerOrigin: verifiedState.openerOrigin,
+            expiresAt: verifiedState.exp,
+          };
+        }
+      }
+      consumedOAuthNonceCache.set(verifiedState.jti, verifiedState.exp);
+
+      if (authoritativePending.providerId !== spec.id || now > authoritativePending.expiresAt) {
         res.status(400).send('OAuth state validation failed or expired.');
         return;
       }
@@ -678,6 +832,7 @@ export function setupIntegrationsRoutes(app: express.Application): void {
           redirect_uri: redirectUri,
           client_id: oauthCreds.clientId,
           client_secret: oauthCreds.clientSecret,
+          code_verifier: authoritativePending.codeVerifier,
         });
 
         const tokenRes = await fetch(spec.tokenUrl, {
@@ -713,10 +868,10 @@ export function setupIntegrationsRoutes(app: express.Application): void {
 
         const { persistent } = getIntegrationVaultSecret();
         const vault = (persistent ? loadDiskVault() : ephemeralVaultMemory).filter(
-          (r) => !(r.uid === pending.uid && r.providerId === spec.id)
+          (r) => !(r.uid === authoritativePending!.uid && r.providerId === spec.id)
         );
         vault.unshift({
-          uid: pending.uid,
+          uid: authoritativePending.uid,
           providerId: spec.id,
           ...encrypted,
           scopes: spec.scopes,
@@ -724,10 +879,14 @@ export function setupIntegrationsRoutes(app: express.Application): void {
         });
         saveActiveVault(vault);
 
+        const targetOrigin = isTrustedOrigin(authoritativePending.openerOrigin)
+          ? authoritativePending.openerOrigin
+          : getAppUrl(req.protocol, '');
+
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
         res.status(200).send(`<!doctype html><html><body><script>
           if (window.opener) {
-            window.opener.postMessage({ type: 'vizra_oauth_callback', provider: ${JSON.stringify(spec.id)}, success: true }, window.location.origin);
+            window.opener.postMessage({ type: 'vizra_oauth_callback', provider: ${JSON.stringify(spec.id)}, success: true }, ${JSON.stringify(targetOrigin)});
             window.close();
           }
         </script><p>Authentication complete. You may close this window.</p></body></html>`);

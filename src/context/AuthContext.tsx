@@ -2,6 +2,8 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import {
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   reload,
@@ -11,6 +13,7 @@ import {
   getAdditionalUserInfo,
   signOut,
   linkWithPopup,
+  linkWithRedirect,
   linkWithCredential,
   unlink,
   EmailAuthProvider,
@@ -84,6 +87,24 @@ function formatFirebaseAuthError(err: any): string {
   if (code === 'auth/popup-closed-by-user') {
     return 'Sign-in popup was closed. Please try again.';
   }
+  if (code === 'auth/popup-blocked') {
+    return 'Browser blocked the sign-in popup. Allow popups or wait for redirect sign-in.';
+  }
+  if (code === 'auth/unauthorized-domain') {
+    return 'This domain is not authorized in Firebase Authentication settings. Add it under Firebase Console → Authentication → Settings → Authorized domains.';
+  }
+  if (code === 'auth/user-disabled') {
+    return 'This account has been disabled. Contact VIZRA support for assistance.';
+  }
+  if (code === 'auth/invalid-email') {
+    return 'Please enter a valid email address.';
+  }
+  if (code === 'auth/redirect-cancelled-by-user') {
+    return 'Google redirect sign-in was cancelled. Please try again.';
+  }
+  if (code === 'auth/redirect-operation-pending') {
+    return 'Another sign-in redirect is already in progress.';
+  }
   if (code === 'auth/network-request-failed') {
     return 'Network error during authentication. Check your internet connection.';
   }
@@ -130,56 +151,12 @@ const USER_SCOPED_LOCAL_KEYS = [
   'vizra_workspace_client_tokens_v1',
 ];
 
-function savePersistedAuthSessionSnapshot(firebaseUser: FirebaseUser): void {
+function recordActiveUserUid(firebaseUser: FirebaseUser): void {
   try {
-    const snapshot: PersistedAuthSessionSnapshot = {
-      uid: firebaseUser.uid,
-      email: firebaseUser.email || null,
-      displayName: firebaseUser.displayName || null,
-      photoURL: firebaseUser.photoURL || null,
-      emailVerified: Boolean(firebaseUser.emailVerified),
-      restoredFromStorageAt: Date.now(),
-    };
-    localStorage.setItem(PERSISTED_AUTH_SESSION_STORAGE_KEY, JSON.stringify(snapshot));
     localStorage.setItem(ACTIVE_USER_UID_STORAGE_KEY, firebaseUser.uid);
+    localStorage.removeItem(PERSISTED_AUTH_SESSION_STORAGE_KEY);
   } catch {
     // Ignore localStorage quota or private-browsing errors
-  }
-}
-
-function loadPersistedAuthSessionSnapshot(): FirebaseUser | null {
-  try {
-    if (auth.currentUser) {
-      return auth.currentUser;
-    }
-    const raw = localStorage.getItem(PERSISTED_AUTH_SESSION_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<PersistedAuthSessionSnapshot>;
-    if (!parsed || typeof parsed.uid !== 'string' || !parsed.uid.trim()) {
-      return null;
-    }
-    const hydratedProxy = {
-      uid: parsed.uid,
-      email: parsed.email ?? null,
-      displayName: parsed.displayName ?? null,
-      photoURL: parsed.photoURL ?? null,
-      emailVerified: Boolean(parsed.emailVerified),
-      isAnonymous: false,
-      providerData: [],
-      getIdToken: async (forceRefresh?: boolean) => {
-        if (auth.currentUser) {
-          return auth.currentUser.getIdToken(forceRefresh);
-        }
-        if (typeof (auth as any).authStateReady === 'function') {
-          await (auth as any).authStateReady();
-        }
-        const restoredUser = auth.currentUser as FirebaseUser | null;
-        return restoredUser ? restoredUser.getIdToken(forceRefresh) : '';
-      },
-    } as unknown as FirebaseUser;
-    return hydratedProxy;
-  } catch {
-    return null;
   }
 }
 
@@ -201,9 +178,10 @@ export function purgeUserSessionStorage(): void {
 }
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<FirebaseUser | null>(() => loadPersistedAuthSessionSnapshot());
+  // Never spoof auth.currentUser with a synthetic localStorage proxy; rely strictly on Firebase SDK persistence
+  const [user, setUser] = useState<FirebaseUser | null>(() => auth.currentUser);
   const [, setSessionRevision] = useState<number>(0);
-  const [loading, setLoading] = useState<boolean>(() => loadPersistedAuthSessionSnapshot() === null);
+  const [loading, setLoading] = useState<boolean>(() => auth.currentUser === null);
   const [error, setError] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState<boolean>(false);
@@ -216,6 +194,52 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const initializeSessionRestoration = async () => {
       await ensureAuthPersistence();
+
+      try {
+        localStorage.removeItem(PERSISTED_AUTH_SESSION_STORAGE_KEY);
+      } catch {
+        // Ignore storage cleanup errors
+      }
+
+      // Complete any pending signInWithRedirect / linkWithRedirect flow before finalizing auth state
+      try {
+        const redirectResult = await getRedirectResult(auth);
+        if (redirectResult?.user && isMounted) {
+          try {
+            await reload(redirectResult.user);
+            await redirectResult.user.getIdToken(true);
+          } catch {
+            // Non-fatal
+          }
+          const additionalInfo = getAdditionalUserInfo(redirectResult);
+          const isNewUser = Boolean(additionalInfo?.isNewUser);
+          recordActiveUserUid(redirectResult.user);
+          setUser(redirectResult.user);
+          setSessionRevision((n) => n + 1);
+
+          if (redirectResult.user.emailVerified) {
+            try {
+              await syncUserProfile({
+                uid: redirectResult.user.uid,
+                email: redirectResult.user.email,
+                displayName: redirectResult.user.displayName,
+                photoURL: redirectResult.user.photoURL,
+              });
+            } catch (syncErr) {
+              console.warn('Redirect profile sync warning:', syncErr);
+            }
+            await dispatchServerLoginNotification(redirectResult.user, { isNewUser });
+            setIsLoginModalOpen(false);
+          } else {
+            setStatusMessage('Please verify your email address to unlock full VIZRA access.');
+          }
+        }
+      } catch (redirectErr: any) {
+        if (isMounted && redirectErr?.code) {
+          console.error('Google redirect completion failed:', redirectErr);
+          setError(formatFirebaseAuthError(redirectErr));
+        }
+      }
 
       if (typeof (auth as any).authStateReady === 'function') {
         try {
@@ -237,7 +261,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             if (previousUid && previousUid !== currentUser.uid) {
               purgeUserSessionStorage();
             }
-            savePersistedAuthSessionSnapshot(currentUser);
+            recordActiveUserUid(currentUser);
           } else if (previousUid) {
             purgeUserSessionStorage();
           }
@@ -251,6 +275,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
         if (currentUser && currentUser.emailVerified) {
           try {
+            await currentUser.getIdToken().catch(() => '');
             await syncUserProfile({
               uid: currentUser.uid,
               email: currentUser.email,
@@ -375,7 +400,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const data = await res.json().catch(() => null);
       const isVerified = Boolean(activeUser.emailVerified || data?.verified === true);
 
-      savePersistedAuthSessionSnapshot(activeUser);
+      recordActiveUserUid(activeUser);
       setUser(activeUser);
       setSessionRevision((n) => n + 1);
 
@@ -413,9 +438,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       await ensureAuthPersistence();
       const result = await signInWithPopup(auth, googleProvider);
       if (result.user) {
+        await result.user.getIdToken(true);
         const additionalInfo = getAdditionalUserInfo(result);
         const isNewUser = Boolean(additionalInfo?.isNewUser);
-        savePersistedAuthSessionSnapshot(result.user);
+        recordActiveUserUid(result.user);
         setUser(result.user);
         setSessionRevision((n) => n + 1);
 
@@ -437,6 +463,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
       }
     } catch (err: any) {
+      const code = err?.code || '';
+      if (
+        code === 'auth/popup-blocked' ||
+        code === 'auth/operation-not-supported-in-this-environment' ||
+        code === 'auth/cancelled-popup-request'
+      ) {
+        try {
+          setStatusMessage('Popup unavailable in this browser. Redirecting to Google Sign-In…');
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        } catch (redirectErr: any) {
+          console.error('Google Redirect Sign-in failed:', redirectErr);
+          setError(formatFirebaseAuthError(redirectErr));
+          return;
+        }
+      }
       console.error('Google Sign-in failed:', err);
       setError(formatFirebaseAuthError(err));
     }
@@ -453,7 +495,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         } catch {
           // Proceed with returned user state
         }
-        savePersistedAuthSessionSnapshot(result.user);
+        await result.user.getIdToken(true);
+        recordActiveUserUid(result.user);
         setUser(result.user);
         setSessionRevision((n) => n + 1);
 
@@ -499,7 +542,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (cleanName) {
           await updateProfile(result.user, { displayName: cleanName });
         }
-        savePersistedAuthSessionSnapshot(result.user);
+        await result.user.getIdToken(true);
+        recordActiveUserUid(result.user);
         setUser(result.user);
         setSessionRevision((n) => n + 1);
 
@@ -566,7 +610,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       clearAuthMessages();
       const result = await linkWithPopup(auth.currentUser, googleProvider);
       if (result.user) {
-        savePersistedAuthSessionSnapshot(result.user);
+        recordActiveUserUid(result.user);
         setUser(result.user);
         setSessionRevision((n) => n + 1);
         const token = await result.user.getIdToken();
@@ -586,6 +630,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       return { ok: true, message: 'Google sign-in linked to your account.' };
     } catch (err: any) {
+      const code = err?.code || '';
+      if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+        try {
+          await linkWithRedirect(auth.currentUser, googleProvider);
+          return { ok: true, message: 'Redirecting to Google to complete account linking…' };
+        } catch (redirectErr: any) {
+          const msg = formatFirebaseAuthError(redirectErr);
+          setError(msg);
+          return { ok: false, message: msg };
+        }
+      }
       const msg = formatFirebaseAuthError(err);
       setError(msg);
       return { ok: false, message: msg };
@@ -607,7 +662,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const cred = EmailAuthProvider.credential(email.trim(), password);
       const result = await linkWithCredential(auth.currentUser, cred);
       if (result.user) {
-        savePersistedAuthSessionSnapshot(result.user);
+        recordActiveUserUid(result.user);
         setUser(result.user);
         setSessionRevision((n) => n + 1);
         const token = await result.user.getIdToken();
@@ -649,7 +704,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       clearAuthMessages();
       const updated = await unlink(auth.currentUser, providerId);
-      savePersistedAuthSessionSnapshot(updated);
+      recordActiveUserUid(updated);
       setUser(updated);
       setSessionRevision((n) => n + 1);
       const token = await updated.getIdToken();

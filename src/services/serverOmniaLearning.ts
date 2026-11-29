@@ -1105,12 +1105,20 @@ export function setupOmniaLearningRoutes(app: express.Application, ai?: GoogleGe
     const authHeader = req.headers.authorization || '';
     const cronSecret = getCronSecret();
 
-    if (cronSecret) {
-      const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
-      if (!token || !safeCompare(token, cronSecret)) {
-        res.status(401).json({ error: 'Unauthorized: Invalid cron secret' });
-        return;
-      }
+    if (!cronSecret) {
+      res.status(503).json({
+        error: {
+          code: 'CRON_SECRET_NOT_CONFIGURED',
+          message: 'Cron endpoint disabled: CRON_SECRET is not configured.',
+        },
+      });
+      return;
+    }
+
+    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+    if (!token || !safeCompare(token, cronSecret)) {
+      res.status(401).json({ error: 'Unauthorized: Invalid cron secret' });
+      return;
     }
 
     const startedAt = new Date().toISOString();

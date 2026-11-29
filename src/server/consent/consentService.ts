@@ -2,8 +2,22 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import type { Express, Request, Response } from 'express';
-import { SlidingWindowRateLimiter, validateExternalUrlForSSRF } from '../security';
+import {
+  SlidingWindowRateLimiter,
+  safeFetchExternalUrl,
+  validateExternalUrlForSSRF,
+  isProductionEnv,
+} from '../security';
 import { getGoogleSheetsConsentConfig } from '../config/envConfig';
+import { verifyFirebaseIdToken } from '../authVerification';
+import {
+  isUpstashRedisConfigured,
+  parseCookiesFromHeader,
+  signCapabilityToken,
+  upstashGetJson,
+  upstashSetJson,
+  verifyCapabilityToken,
+} from '../redisStore';
 
 export const CURRENT_CONSENT_VERSION = '1.0';
 export const CURRENT_POLICY_VERSION = '2026-11';
@@ -31,6 +45,7 @@ export interface ConsentRecord {
   timestamp: string;
   consentId: string;
   source: ConsentSourceType;
+  ownerUid?: string;
 }
 
 export interface ConsentAuditEvent extends ConsentRecord {
@@ -239,46 +254,64 @@ export async function exportConsentEventToGoogleSheets(
   try {
     if (config.mode === 'webhook' && config.webhookUrl) {
       const webhookUrl = config.webhookUrl;
-      const ssrfCheck = await validateExternalUrlForSSRF(webhookUrl);
-      if (!ssrfCheck.safe) {
-        return 'failed_gracefully';
-      }
       const secret = config.webhookSecret || '';
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 4500);
+      const payloadBody = JSON.stringify({
+        row: rowValues,
+        event: {
+          eventId: event.eventId,
+          timestamp: event.timestamp,
+          consentVersion: event.consentVersion,
+          consentId: event.consentId,
+          action: event.action,
+          necessary: true,
+          analytics: event.analytics,
+          functional: event.functional,
+          marketing: event.marketing,
+          policyVersion: event.policyVersion,
+          source: event.source,
+          region: event.region,
+        },
+      });
+
+      if (customFetcher) {
+        const ssrfCheck = await validateExternalUrlForSSRF(webhookUrl);
+        if (!ssrfCheck.safe) {
+          return 'failed_gracefully';
+        }
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 4500);
+        try {
+          const res = await customFetcher(webhookUrl, {
+            method: 'POST',
+            redirect: 'error',
+            headers: {
+              'Content-Type': 'application/json',
+              ...(secret ? { 'X-Consent-Webhook-Secret': secret } : {}),
+            },
+            body: payloadBody,
+            signal: controller.signal,
+          });
+          clearTimeout(timeout);
+          return res.ok ? 'synced' : 'failed_gracefully';
+        } catch {
+          clearTimeout(timeout);
+          return 'failed_gracefully';
+        }
+      }
 
       try {
-        const res = await fetchImpl(webhookUrl, {
+        const safeRes = await safeFetchExternalUrl(webhookUrl, {
           method: 'POST',
-          redirect: 'error',
           headers: {
             'Content-Type': 'application/json',
             ...(secret ? { 'X-Consent-Webhook-Secret': secret } : {}),
           },
-          body: JSON.stringify({
-            row: rowValues,
-            event: {
-              eventId: event.eventId,
-              timestamp: event.timestamp,
-              consentVersion: event.consentVersion,
-              consentId: event.consentId,
-              action: event.action,
-              necessary: true,
-              analytics: event.analytics,
-              functional: event.functional,
-              marketing: event.marketing,
-              policyVersion: event.policyVersion,
-              source: event.source,
-              region: event.region,
-            },
-          }),
-          signal: controller.signal,
+          body: payloadBody,
+          timeoutMs: 4500,
+          maxRedirects: 0,
         });
-
-        clearTimeout(timeout);
-        return res.ok ? 'synced' : 'failed_gracefully';
+        return safeRes.ok ? 'synced' : 'failed_gracefully';
       } catch {
-        clearTimeout(timeout);
         return 'failed_gracefully';
       }
     }
@@ -455,6 +488,17 @@ export async function processConsentSubmission(
 
   persistStore(memoryStore);
 
+  if (isUpstashRedisConfigured()) {
+    const history = memoryStore.auditHistory
+      .filter((e) => e.consentId === consentId)
+      .slice(-25);
+    void upstashSetJson(
+      `vizra:consent:${consentId}`,
+      { record, history },
+      365 * 24 * 60 * 60 * 1000
+    );
+  }
+
   return {
     ok: true,
     status: 200,
@@ -475,6 +519,53 @@ export function getStoredConsentById(consentId: string): {
   const record = memoryStore.recordsByConsentId[cleanId] || null;
   const history = memoryStore.auditHistory.filter((e) => e.consentId === cleanId);
   return { record, history };
+}
+
+async function getStoredConsentByIdDurable(consentId: string): Promise<{
+  record: ConsentRecord | null;
+  history: ConsentAuditEvent[];
+}> {
+  const local = getStoredConsentById(consentId);
+  if (local.record) return local;
+  if (isValidConsentId(consentId) && isUpstashRedisConfigured()) {
+    const remote = await upstashGetJson<{ record: ConsentRecord; history: ConsentAuditEvent[] }>(
+      `vizra:consent:${consentId.trim()}`
+    );
+    if (remote?.record) {
+      return {
+        record: remote.record,
+        history: Array.isArray(remote.history) ? remote.history : [],
+      };
+    }
+  }
+  return local;
+}
+
+const CONSENT_CAPABILITY_COOKIE = 'vizra_consent_cap';
+
+async function resolveOptionalVerifiedUid(req: Request): Promise<string | undefined> {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) return undefined;
+  const verified = await verifyFirebaseIdToken(authHeader.slice(7).trim());
+  return verified.valid && verified.uid ? verified.uid : undefined;
+}
+
+function setConsentCapabilityCookie(req: Request, res: Response, token: string): void {
+  const isHttps =
+    req.secure ||
+    req.headers['x-forwarded-proto'] === 'https' ||
+    isProductionEnv();
+  const parts = [
+    `${CONSENT_CAPABILITY_COOKIE}=${encodeURIComponent(token)}`,
+    'Path=/api/privacy/consent',
+    'HttpOnly',
+    'SameSite=Lax',
+    'Max-Age=31536000',
+  ];
+  if (isHttps) {
+    parts.push('Secure');
+  }
+  res.setHeader('Set-Cookie', parts.join('; '));
 }
 
 /**
@@ -507,6 +598,20 @@ export function setupConsentRoutes(app: Express): void {
     consentRateLimiter.getMiddleware(),
     async (req: Request, res: Response) => {
       const region = extractLawfulRegionHeader(req);
+      const callerUid = await resolveOptionalVerifiedUid(req);
+      const cleanId = typeof req.body?.consentId === 'string' ? req.body.consentId.trim() : '';
+
+      if (cleanId && isValidConsentId(cleanId)) {
+        const existing = await getStoredConsentByIdDurable(cleanId);
+        if (existing.record?.ownerUid && existing.record.ownerUid !== callerUid) {
+          res.status(403).json({
+            success: false,
+            error: 'Forbidden: consent record belongs to another authenticated account.',
+          });
+          return;
+        }
+      }
+
       const result = await processConsentSubmission({
         consentId: req.body?.consentId,
         action: req.body?.action,
@@ -527,9 +632,27 @@ export function setupConsentRoutes(app: Express): void {
         return;
       }
 
+      if (callerUid && result.record) {
+        result.record.ownerUid = callerUid;
+        persistStore(memoryStore);
+        if (isUpstashRedisConfigured()) {
+          const hist = memoryStore.auditHistory.filter((e) => e.consentId === result.record!.consentId).slice(-25);
+          void upstashSetJson(`vizra:consent:${result.record.consentId}`, { record: result.record, history: hist }, 365 * 24 * 60 * 60 * 1000);
+        }
+      }
+
+      const capabilityToken = signCapabilityToken(
+        'consent',
+        result.record!.consentId,
+        365 * 24 * 60 * 60 * 1000
+      );
+      setConsentCapabilityCookie(req, res, capabilityToken);
+      res.setHeader('X-Consent-Capability', capabilityToken);
+
       res.status(200).json({
         success: true,
         isDuplicate: Boolean(result.isDuplicate),
+        capabilityToken,
         record: result.record,
         audit: {
           eventId: result.auditEvent?.eventId,
@@ -541,11 +664,11 @@ export function setupConsentRoutes(app: Express): void {
     }
   );
 
-  // 3. Retrieve authoritative consent record and audit history for an anonymous consentId
+  // 3. Retrieve authoritative consent record and audit history (IDOR-protected via capability token or verified UID)
   app.get(
     '/api/privacy/consent/:consentId',
     consentRateLimiter.getMiddleware(),
-    (req: Request, res: Response) => {
+    async (req: Request, res: Response) => {
       const { consentId } = req.params;
       if (!isValidConsentId(consentId)) {
         res.status(400).json({
@@ -555,7 +678,35 @@ export function setupConsentRoutes(app: Express): void {
         return;
       }
 
-      const { record, history } = getStoredConsentById(consentId);
+      const cleanId = consentId.trim();
+      const cookies = parseCookiesFromHeader(req.headers.cookie);
+      const headerCap =
+        typeof req.headers['x-consent-capability'] === 'string'
+          ? req.headers['x-consent-capability'].trim()
+          : '';
+      const cookieCap = cookies[CONSENT_CAPABILITY_COOKIE] || '';
+      const capCheck =
+        verifyCapabilityToken(headerCap, 'consent', cleanId).valid ||
+        verifyCapabilityToken(cookieCap, 'consent', cleanId).valid;
+
+      const callerUid = await resolveOptionalVerifiedUid(req);
+      const { record, history } = await getStoredConsentByIdDurable(cleanId);
+
+      const uidAuthorized = Boolean(
+        callerUid && record?.ownerUid && record.ownerUid === callerUid
+      );
+
+      if (!capCheck && !uidAuthorized) {
+        res.status(403).json({
+          success: false,
+          error: {
+            code: 'CONSENT_AUTHORIZATION_REQUIRED',
+            message: 'A valid consent capability proof or owning authenticated session is required.',
+          },
+        });
+        return;
+      }
+
       if (!record) {
         res.status(404).json({
           success: false,
@@ -564,6 +715,7 @@ export function setupConsentRoutes(app: Express): void {
         return;
       }
 
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
       res.json({
         success: true,
         record,

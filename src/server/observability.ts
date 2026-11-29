@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import crypto from 'crypto';
-import { getTrustedClientIp, maskIpAddress } from './security';
+import { derivePrivacySessionHash, getTrustedClientIp, maskIpAddress } from './security';
 
 // ============================================================================
 // 1. OBSERVABILITY TYPES & INTERFACES
@@ -118,6 +118,10 @@ export interface SystemApiLogEntry {
   category: SystemApiLogCategory;
 }
 
+interface InternalSystemApiLogEntry extends SystemApiLogEntry {
+  ownerScopeHash?: string;
+}
+
 export interface SystemApiLogsSummary {
   totalTracked: number;
   averageLatencyMs: number;
@@ -135,7 +139,7 @@ export interface SystemApiLogsSummary {
 const serverStartTime = Date.now();
 const recentLatencies: number[] = [];
 const MAX_LATENCY_SAMPLES = 500;
-const recentApiLogs: SystemApiLogEntry[] = [];
+const recentApiLogs: InternalSystemApiLogEntry[] = [];
 const MAX_RECENT_API_LOGS = 150;
 let totalRetrievalDurationMs = 0;
 
@@ -416,10 +420,16 @@ export function getObservabilityMetrics(): RequestMetrics {
   };
 }
 
+export function computeSystemLogOwnerHash(rawIdentifier: string): string {
+  return derivePrivacySessionHash(`syslog:${rawIdentifier}`).slice(0, 24);
+}
+
 export function getRecentApiLogs(options?: {
   limit?: number;
   level?: 'all' | 'info' | 'warn' | 'error';
   search?: string;
+  ownerScopeHash?: string;
+  includeAllTenants?: boolean;
 }): { logs: SystemApiLogEntry[]; summary: SystemApiLogsSummary } {
   const limit = Math.min(100, Math.max(1, Math.floor(options?.limit ?? 50)));
   const levelFilter =
@@ -428,7 +438,14 @@ export function getRecentApiLogs(options?: {
       : 'all';
   const searchQuery = (options?.search || '').trim().toLowerCase().slice(0, 64);
 
-  const ordered = [...recentApiLogs].reverse();
+  const ordered = [...recentApiLogs]
+    .reverse()
+    .filter((entry) => {
+      if (options?.includeAllTenants) return true;
+      if (!options?.ownerScopeHash) return entry.path === '/api/health';
+      return entry.ownerScopeHash === options.ownerScopeHash || entry.path === '/api/health';
+    });
+
   const latencies = ordered.map((entry) => entry.durationMs);
   const totalTracked = ordered.length;
   const errorCount = ordered.filter((entry) => entry.status >= 500).length;
@@ -459,8 +476,13 @@ export function getRecentApiLogs(options?: {
     return true;
   });
 
+  const publicLogs: SystemApiLogEntry[] = filtered.slice(0, limit).map((entry) => {
+    const { ownerScopeHash: _omit, ...publicEntry } = entry;
+    return publicEntry;
+  });
+
   return {
-    logs: filtered.slice(0, limit),
+    logs: publicLogs,
     summary: {
       totalTracked,
       averageLatencyMs,
@@ -542,7 +564,20 @@ export function observabilityMiddleware(req: Request, res: Response, next: NextF
     p.startsWith('/api/account/') ||
     p.startsWith('/api/billing/') ||
     p.startsWith('/api/workspace/tokens') ||
-    p.startsWith('/api/integrations/');
+    p.startsWith('/api/integrations/') ||
+    p.startsWith('/api/cron/') ||
+    p.startsWith('/api/compliance/') ||
+    p.startsWith('/api/privacy/') ||
+    p.startsWith('/api/chat/status/');
+
+  const rawClientId =
+    typeof req.headers['x-vizra-client-id'] === 'string'
+      ? req.headers['x-vizra-client-id'].trim()
+      : '';
+  const authTokenHint =
+    typeof req.headers.authorization === 'string' && req.headers.authorization.startsWith('Bearer ')
+      ? req.headers.authorization.slice(7).trim()
+      : '';
 
   // Record metrics on response finish
   res.on('finish', () => {
@@ -576,6 +611,14 @@ export function observabilityMiddleware(req: Request, res: Response, next: NextF
 
       // Record into bounded in-memory System Logs buffer (skip self-polling & privileged/admin/auth endpoints)
       if (!isSensitiveInternalPath(sanitizedPath)) {
+        const verifiedUid = (req as any).user?.uid as string | undefined;
+        const scopeSeed = verifiedUid
+          ? `uid:${verifiedUid}`
+          : rawClientId
+            ? `client:${rawClientId}`
+            : authTokenHint
+              ? `tok:${authTokenHint.slice(-24)}`
+              : `ip:${getTrustedClientIp(req)}`;
         recentApiLogs.push({
           id: requestId,
           timestamp,
@@ -585,6 +628,7 @@ export function observabilityMiddleware(req: Request, res: Response, next: NextF
           durationMs,
           level,
           category: classifyApiPath(sanitizedPath),
+          ownerScopeHash: computeSystemLogOwnerHash(scopeSeed),
         });
         if (recentApiLogs.length > MAX_RECENT_API_LOGS) {
           recentApiLogs.shift();

@@ -548,7 +548,7 @@ export function getSystemConfigurationSnapshot(): SystemConfigurationSnapshot {
       requiredToBootCoreApp: false,
       envVars: ['FIREBASE_PROJECT_ID'],
       missingEnvVars: [],
-      notes: `Resolved project ID via ${firebase.source}. Public Firebase web client configuration is loaded from firebase-applet-config.json.`,
+      notes: `Resolved project ID via ${firebase.source}. Admin SDK accepts FIREBASE_SERVICE_ACCOUNT_JSON or FIREBASE_CLIENT_EMAIL + FIREBASE_PRIVATE_KEY with ADC fallback; public web config loaded from firebase-applet-config.json.`,
     },
     {
       id: 'admin_governance',

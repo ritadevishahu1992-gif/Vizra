@@ -1,6 +1,9 @@
 import { Request, Response, NextFunction } from 'express';
 import rateLimit from 'express-rate-limit';
 import dns from 'dns';
+import http from 'http';
+import https from 'https';
+import net from 'net';
 import crypto from 'crypto';
 import { verifyFirebaseIdToken } from './authVerification';
 import {
@@ -11,65 +14,168 @@ import {
   getSessionHashSecretKeys,
   isProductionEnv,
 } from './config/envConfig';
+export { isProductionEnv };
 import { recordRateLimitHit } from './observability';
+import {
+  createDistributedExpressRateLimitStore,
+  distributedSlidingWindowCheck,
+  isUpstashRedisConfigured,
+  upstashDelete,
+  upstashGetJson,
+  upstashSetJson,
+} from './redisStore';
 
 // ============================================================================
 // 1. SSRF PROTECTION FOR EXTERNAL URLS & IMAGES
 // ============================================================================
 
+function parseIpv4Octets(ip: string): [number, number, number, number] | null {
+  const parts = ip.split('.');
+  if (parts.length !== 4) return null;
+  const nums = parts.map((p) => (/^\d+$/.test(p) ? Number(p) : -1));
+  if (nums.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return null;
+  return [nums[0], nums[1], nums[2], nums[3]];
+}
+
+function isPrivateOrReservedIpv4Octets(o: [number, number, number, number]): boolean {
+  const [a, b, c] = o;
+  // 0.0.0.0/8 (Current network)
+  if (a === 0) return true;
+  // 10.0.0.0/8 (Private Class A)
+  if (a === 10) return true;
+  // 100.64.0.0/10 (Carrier-Grade NAT RFC 6598)
+  if (a === 100 && b >= 64 && b <= 127) return true;
+  // 127.0.0.0/8 (Loopback)
+  if (a === 127) return true;
+  // 169.254.0.0/16 (Link-Local & Cloud Metadata 169.254.169.254)
+  if (a === 169 && b === 254) return true;
+  // 172.16.0.0/12 (Private Class B)
+  if (a === 172 && b >= 16 && b <= 31) return true;
+  // 192.0.0.0/24 (IETF Protocol Assignments)
+  if (a === 192 && b === 0 && c === 0) return true;
+  // 192.0.2.0/24 (TEST-NET-1)
+  if (a === 192 && b === 0 && c === 2) return true;
+  // 192.88.99.0/24 (6to4 Relay Anycast)
+  if (a === 192 && b === 88 && c === 99) return true;
+  // 192.168.0.0/16 (Private Class C)
+  if (a === 192 && b === 168) return true;
+  // 198.18.0.0/15 (Benchmarking)
+  if (a === 198 && (b === 18 || b === 19)) return true;
+  // 198.51.100.0/24 (TEST-NET-2)
+  if (a === 198 && b === 51 && c === 100) return true;
+  // 203.0.113.0/24 (TEST-NET-3)
+  if (a === 203 && b === 0 && c === 113) return true;
+  // 224.0.0.0/4 (Multicast) & 240.0.0.0/4 (Reserved / Broadcast 255.255.255.255)
+  if (a >= 224) return true;
+  return false;
+}
+
 /**
  * Checks whether an IPv4 or IPv6 address is in a private, loopback, link-local,
- * or cloud metadata IP range (e.g., AWS/GCP 169.254.169.254).
+ * CGNAT, multicast, or cloud metadata IP range (e.g., AWS/GCP 169.254.169.254).
  */
-export function isPrivateOrReservedIP(ip: string): boolean {
-  // IPv4 Loopback (127.0.0.0/8)
-  if (/^127\./.test(ip)) return true;
+export function isPrivateOrReservedIP(rawIp: string): boolean {
+  if (typeof rawIp !== 'string') return true;
+  let ip = rawIp.trim().toLowerCase();
+  if (ip.startsWith('[') && ip.endsWith(']')) {
+    ip = ip.slice(1, -1);
+  }
+  const zoneIdx = ip.indexOf('%');
+  if (zoneIdx !== -1) {
+    ip = ip.slice(0, zoneIdx);
+  }
+  if (!ip) return true;
 
-  // IPv4 Link-Local / Cloud Metadata (169.254.0.0/16) - AWS/GCP/Azure metadata service
-  if (/^169\.254\./.test(ip)) return true;
-
-  // IPv4 Private Class A (10.0.0.0/8)
-  if (/^10\./.test(ip)) return true;
-
-  // IPv4 Private Class B (172.16.0.0/12)
-  const classBMatch = ip.match(/^172\.(\d+)\./);
-  if (classBMatch) {
-    const secondOctet = parseInt(classBMatch[1], 10);
-    if (secondOctet >= 16 && secondOctet <= 31) return true;
+  // IPv4 direct check
+  const octets = parseIpv4Octets(ip);
+  if (octets) {
+    return isPrivateOrReservedIpv4Octets(octets);
   }
 
-  // IPv4 Private Class C (192.168.0.0/16)
-  if (/^192\.168\./.test(ip)) return true;
+  // Normalize IPv6 compressed groups when possible
+  if (net.isIPv6(ip)) {
+    // IPv4-mapped IPv6 dotted form: ::ffff:127.0.0.1 or 0:0:0:0:0:ffff:127.0.0.1
+    const dottedMapped = ip.match(/^(?:::ffff:|(?:0+:){5}ffff:)(\d+\.\d+\.\d+\.\d+)$/i);
+    if (dottedMapped) {
+      return isPrivateOrReservedIP(dottedMapped[1]);
+    }
+    // IPv4-mapped IPv6 hex form: ::ffff:7f00:1 or ::ffff:a9fe:a9fe
+    const hexMapped = ip.match(/^(?:::ffff:|(?:0+:){5}ffff:)([0-9a-f]{1,4}):([0-9a-f]{1,4})$/i);
+    if (hexMapped) {
+      const hi = parseInt(hexMapped[1], 16);
+      const lo = parseInt(hexMapped[2], 16);
+      const v4: [number, number, number, number] = [
+        (hi >> 8) & 0xff,
+        hi & 0xff,
+        (lo >> 8) & 0xff,
+        lo & 0xff,
+      ];
+      return isPrivateOrReservedIpv4Octets(v4);
+    }
 
-  // IPv4 Broadcast / Current network (0.0.0.0/8, 255.255.255.255)
-  if (/^0\./.test(ip) || ip === '255.255.255.255') return true;
+    // Strip leading zero compression checks via full expansion
+    const halves = ip.split('::');
+    if (halves.length <= 2) {
+      const left = halves[0] ? halves[0].split(':').filter(Boolean) : [];
+      const right = halves.length === 2 && halves[1] ? halves[1].split(':').filter(Boolean) : [];
+      const missing = 8 - (left.length + right.length);
+      if (missing >= 0) {
+        const groups = [
+          ...left,
+          ...Array(missing).fill('0'),
+          ...right,
+        ].map((g) => parseInt(g, 16) || 0);
 
-  // IPv6 Loopback (::1)
-  if (ip === '::1' || ip === '0:0:0:0:0:0:0:1') return true;
-
-  // IPv6 Link-Local (fe80::/10)
-  if (/^fe[89ab][0-9a-f]:/i.test(ip)) return true;
-
-  // IPv6 Unique Local Address (fc00::/7)
-  if (/^f[cd][0-9a-f]{2}:/i.test(ip)) return true;
-
-  // IPv4-mapped IPv6 addresses (::ffff:127.0.0.1, etc.)
-  if (ip.startsWith('::ffff:')) {
-    const mappedV4 = ip.replace('::ffff:', '');
-    return isPrivateOrReservedIP(mappedV4);
+        if (groups.length === 8) {
+          const isAllZero = groups.every((g) => g === 0);
+          // Unspecified (::)
+          if (isAllZero) return true;
+          // Loopback (::1)
+          if (groups.slice(0, 7).every((g) => g === 0) && groups[7] === 1) return true;
+          // IPv4-compatible IPv6 (::w.x.y.z / ::x:y)
+          if (groups.slice(0, 6).every((g) => g === 0)) {
+            const v4: [number, number, number, number] = [
+              (groups[6] >> 8) & 0xff,
+              groups[6] & 0xff,
+              (groups[7] >> 8) & 0xff,
+              groups[7] & 0xff,
+            ];
+            return isPrivateOrReservedIpv4Octets(v4);
+          }
+          // Link-local (fe80::/10)
+          if ((groups[0] & 0xffc0) === 0xfe80) return true;
+          // Deprecated site-local (fec0::/10)
+          if ((groups[0] & 0xffc0) === 0xfec0) return true;
+          // Unique Local Address (fc00::/7)
+          if ((groups[0] & 0xfe00) === 0xfc00) return true;
+          // Multicast (ff00::/8)
+          if ((groups[0] & 0xff00) === 0xff00) return true;
+          // Discard-Only (100::/64)
+          if (groups[0] === 0x0100 && groups[1] === 0 && groups[2] === 0 && groups[3] === 0) return true;
+          // Documentation (2001:db8::/32)
+          if (groups[0] === 0x2001 && groups[1] === 0x0db8) return true;
+          // NAT64 well-known prefix (64:ff9b::/96) & local-use (64:ff9b:1::/48)
+          if (groups[0] === 0x0064 && groups[1] === 0xff9b) return true;
+        }
+      }
+    }
+    return false;
   }
 
+  // Non-IP string or unknown format inside IP checker
   return false;
 }
 
 /**
  * Validates an external URL for SSRF vulnerabilities before fetching.
- * Validates protocol, hostname, and resolves DNS to verify IP is public.
+ * Validates protocol, credentials, hostname, and resolves DNS to verify every IP is public.
  */
 export async function validateExternalUrlForSSRF(rawUrl: string): Promise<{
   safe: boolean;
   reason?: string;
   resolvedIp?: string;
+  family?: 4 | 6;
+  hostname?: string;
 }> {
   try {
     const parsed = new URL(rawUrl);
@@ -79,29 +185,55 @@ export async function validateExternalUrlForSSRF(rawUrl: string): Promise<{
       return { safe: false, reason: `Forbidden protocol: ${parsed.protocol}` };
     }
 
-    const hostname = parsed.hostname.toLowerCase();
+    // Reject embedded credentials (userinfo smuggling)
+    if (parsed.username || parsed.password) {
+      return { safe: false, reason: 'URL credentials (userinfo) are forbidden.' };
+    }
+
+    const hostname = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '');
 
     // Block common internal/local hostnames
     if (
+      !hostname ||
       hostname === 'localhost' ||
       hostname.endsWith('.localhost') ||
       hostname.endsWith('.local') ||
       hostname.endsWith('.internal') ||
       hostname.endsWith('.lan') ||
       hostname.endsWith('.cluster.local') ||
+      hostname.endsWith('.home.arpa') ||
       hostname.includes('metadata.google') ||
+      hostname.includes('metadata.aws') ||
       hostname === '169.254.169.254'
     ) {
       return { safe: false, reason: `Forbidden host: ${hostname}` };
     }
 
-    // Resolve DNS to verify destination IP
+    // If hostname is already an IP literal, validate it directly before DNS lookup
+    const ipLiteralVersion = net.isIP(hostname);
+    if (ipLiteralVersion === 4 || ipLiteralVersion === 6) {
+      if (isPrivateOrReservedIP(hostname)) {
+        return {
+          safe: false,
+          reason: `Resolved to private or metadata IP: ${hostname}`,
+          resolvedIp: hostname,
+        };
+      }
+      return {
+        safe: true,
+        resolvedIp: hostname,
+        family: ipLiteralVersion,
+        hostname,
+      };
+    }
+
+    // Resolve DNS to verify destination IPs
     const lookupResult = await dns.promises.lookup(hostname, { all: true });
     if (!lookupResult || lookupResult.length === 0) {
       return { safe: false, reason: 'DNS lookup failed: host does not resolve' };
     }
 
-    // Check each resolved IP address
+    // Check EVERY resolved IP address (reject dual-stack / DNS round-robin tricks containing private IPs)
     for (const record of lookupResult) {
       if (isPrivateOrReservedIP(record.address)) {
         return {
@@ -112,10 +244,148 @@ export async function validateExternalUrlForSSRF(rawUrl: string): Promise<{
       }
     }
 
-    return { safe: true, resolvedIp: lookupResult[0].address };
+    const first = lookupResult[0];
+    return {
+      safe: true,
+      resolvedIp: first.address,
+      family: first.family === 6 ? 6 : 4,
+      hostname,
+    };
   } catch (err: any) {
     return { safe: false, reason: `Invalid URL format or DNS error: ${err.message}` };
   }
+}
+
+export interface SafeExternalFetchResponse {
+  ok: boolean;
+  status: number;
+  headers: Record<string, string>;
+  body: Buffer;
+  finalUrl: string;
+}
+
+/**
+ * SSRF-hardened external HTTP/HTTPS fetch that pins the TCP socket to the pre-validated
+ * public IP returned by validateExternalUrlForSSRF (eliminating DNS rebinding TOCTOU),
+ * prevents silent redirects to internal targets, and enforces size/timeout limits.
+ */
+export async function safeFetchExternalUrl(
+  rawUrl: string,
+  options?: {
+    method?: 'GET' | 'HEAD' | 'POST';
+    headers?: Record<string, string>;
+    body?: string | Buffer;
+    timeoutMs?: number;
+    maxBytes?: number;
+    maxRedirects?: number;
+  }
+): Promise<SafeExternalFetchResponse> {
+  const maxRedirects = Math.max(0, Math.min(3, options?.maxRedirects ?? 0));
+  const timeoutMs = Math.max(500, Math.min(20_000, options?.timeoutMs ?? 5000));
+  const maxBytes = Math.max(1024, Math.min(25 * 1024 * 1024, options?.maxBytes ?? 10 * 1024 * 1024));
+
+  let currentUrl = rawUrl;
+  for (let hop = 0; hop <= maxRedirects; hop++) {
+    const check = await validateExternalUrlForSSRF(currentUrl);
+    if (!check.safe || !check.resolvedIp) {
+      throw new Error(`SSRF_BLOCKED: ${check.reason || 'Unsafe external URL'}`);
+    }
+
+    const parsed = new URL(currentUrl);
+    const pinnedIp = check.resolvedIp;
+    const pinnedFamily: 4 | 6 = check.family || (net.isIPv6(pinnedIp) ? 6 : 4);
+    const transport = parsed.protocol === 'https:' ? https : http;
+
+    const response = await new Promise<{
+      status: number;
+      headers: Record<string, string>;
+      body: Buffer;
+    }>((resolve, reject) => {
+      const reqHeaders: Record<string, string> = {
+        ...(options?.headers || {}),
+        Host: parsed.host,
+      };
+      const reqBody = hop === 0 ? options?.body : undefined;
+      if (reqBody !== undefined && !reqHeaders['Content-Length'] && !reqHeaders['content-length']) {
+        reqHeaders['Content-Length'] = String(Buffer.byteLength(reqBody));
+      }
+
+      const req = transport.request(
+        {
+          protocol: parsed.protocol,
+          hostname: parsed.hostname,
+          port: parsed.port || (parsed.protocol === 'https:' ? 443 : 80),
+          path: `${parsed.pathname}${parsed.search}`,
+          method: hop === 0 ? options?.method || 'GET' : 'GET',
+          headers: reqHeaders,
+          servername: parsed.protocol === 'https:' && !net.isIP(parsed.hostname) ? parsed.hostname : undefined,
+          lookup: (_hostname, lookupOpts, cb) => {
+            if (typeof lookupOpts === 'function') {
+              (lookupOpts as any)(null, pinnedIp, pinnedFamily);
+              return;
+            }
+            if ((lookupOpts as any)?.all) {
+              (cb as any)(null, [{ address: pinnedIp, family: pinnedFamily }]);
+              return;
+            }
+            (cb as any)(null, pinnedIp, pinnedFamily);
+          },
+          timeout: timeoutMs,
+        },
+        (res) => {
+          const chunks: Buffer[] = [];
+          let receivedBytes = 0;
+          const flatHeaders: Record<string, string> = {};
+          for (const [k, v] of Object.entries(res.headers)) {
+            if (typeof v === 'string') flatHeaders[k.toLowerCase()] = v;
+            else if (Array.isArray(v)) flatHeaders[k.toLowerCase()] = v.join(', ');
+          }
+
+          res.on('data', (chunk: Buffer) => {
+            receivedBytes += chunk.length;
+            if (receivedBytes > maxBytes) {
+              req.destroy(new Error('RESPONSE_SIZE_LIMIT_EXCEEDED'));
+              return;
+            }
+            chunks.push(chunk);
+          });
+          res.on('end', () => {
+            resolve({
+              status: res.statusCode || 0,
+              headers: flatHeaders,
+              body: Buffer.concat(chunks),
+            });
+          });
+          res.on('error', reject);
+        }
+      );
+
+      req.on('timeout', () => {
+        req.destroy(new Error('EXTERNAL_FETCH_TIMEOUT'));
+      });
+      req.on('error', reject);
+      if (reqBody !== undefined) req.write(reqBody);
+      req.end();
+    });
+
+    if (response.status >= 300 && response.status < 400 && response.headers.location) {
+      if (hop >= maxRedirects) {
+        throw new Error('SSRF_REDIRECT_BLOCKED: External redirects are not allowed.');
+      }
+      currentUrl = new URL(response.headers.location, parsed).toString();
+      continue;
+    }
+
+    return {
+      ok: response.status >= 200 && response.status < 300,
+      status: response.status,
+      headers: response.headers,
+      body: response.body,
+      finalUrl: currentUrl,
+    };
+  }
+
+  throw new Error('SSRF_REDIRECT_BLOCKED');
 }
 
 // ============================================================================
@@ -193,68 +463,105 @@ export class SlidingWindowRateLimiter {
     }
   }
 
+  public async checkAsync(key: string, maxOverride?: number): Promise<{
+    allowed: boolean;
+    remaining: number;
+    limit: number;
+    resetMs: number;
+  }> {
+    const effectiveMax = maxOverride ?? this.maxRequests;
+    if (isUpstashRedisConfigured()) {
+      const distributed = await distributedSlidingWindowCheck({
+        name: this.name,
+        key,
+        windowMs: this.windowMs,
+        maxRequests: effectiveMax,
+      });
+      if (distributed) {
+        return distributed;
+      }
+    }
+
+    if (maxOverride === undefined) {
+      return this.check(key);
+    }
+
+    const now = Date.now();
+    const windowStart = now - this.windowMs;
+    let record = this.store.get(key);
+    if (!record) {
+      record = { timestamps: [] };
+      this.store.set(key, record);
+    }
+    record.timestamps = record.timestamps.filter((t) => t > windowStart);
+    if (record.timestamps.length >= effectiveMax) {
+      const oldest = record.timestamps[0];
+      return {
+        allowed: false,
+        remaining: 0,
+        limit: effectiveMax,
+        resetMs: Math.max(1000, oldest + this.windowMs - now),
+      };
+    }
+    record.timestamps.push(now);
+    return {
+      allowed: true,
+      remaining: effectiveMax - record.timestamps.length,
+      limit: effectiveMax,
+      resetMs: this.windowMs,
+    };
+  }
+
   public getMiddleware(options?: { sharedIpMultiplier?: number }) {
-    const sharedIpMultiplier = Math.max(1, options?.sharedIpMultiplier ?? 8);
+    const sharedIpMultiplier = Math.max(1, Math.min(4, options?.sharedIpMultiplier ?? 3));
     return (req: Request, res: Response, next: NextFunction): void => {
-      // Determine trusted client IP honoring Express trust proxy (never blindly trusting spoofable leftmost X-Forwarded-For)
-      const rawIp = getTrustedClientIp(req);
-      const rawClientId =
-        typeof req.headers['x-vizra-client-id'] === 'string'
-          ? req.headers['x-vizra-client-id'].trim()
-          : '';
-      const hasValidClientId = /^[a-z0-9_-]{12,64}$/i.test(rawClientId);
+      void (async () => {
+        const rawIp = getTrustedClientIp(req);
+        const rawClientId =
+          typeof req.headers['x-vizra-client-id'] === 'string'
+            ? req.headers['x-vizra-client-id'].trim()
+            : '';
+        const hasValidClientId = /^[a-z0-9_-]{12,64}$/i.test(rawClientId);
 
-      // Per-client fairness key prevents multiple legitimate users behind shared NAT/carrier IPs
-      // from tripping each other's rate limits, while still enforcing an elevated shared-IP ceiling.
-      const primaryKey = hasValidClientId
-        ? `${this.name}:cid:${rawClientId}`
-        : `${this.name}:ip:${rawIp}`;
-      const result = this.check(primaryKey);
+        const primaryKey = hasValidClientId ? `cid:${rawClientId}` : `ip:${rawIp}`;
+        const result = await this.checkAsync(primaryKey);
 
-      let blocked = !result.allowed;
-      let effectiveResetMs = result.resetMs;
+        let blocked = !result.allowed;
+        let effectiveResetMs = result.resetMs;
 
-      if (!blocked && hasValidClientId) {
-        const ipCeilingKey = `${this.name}:nat_ip:${rawIp}`;
-        const ipCeilingMax = this.maxRequests * sharedIpMultiplier;
-        const now = Date.now();
-        const windowStart = now - this.windowMs;
-        let ipRecord = this.store.get(ipCeilingKey);
-        if (!ipRecord) {
-          ipRecord = { timestamps: [] };
-          this.store.set(ipCeilingKey, ipRecord);
+        // Always enforce a strict IP-level ceiling even when rotating X-Vizra-Client-Id headers
+        if (!blocked && hasValidClientId) {
+          const ipCeilingMax = this.maxRequests * sharedIpMultiplier;
+          const ipResult = await this.checkAsync(`nat_ip:${rawIp}`, ipCeilingMax);
+          if (!ipResult.allowed) {
+            blocked = true;
+            effectiveResetMs = Math.max(1000, ipResult.resetMs);
+          }
         }
-        ipRecord.timestamps = ipRecord.timestamps.filter((t) => t > windowStart);
-        if (ipRecord.timestamps.length >= ipCeilingMax) {
-          blocked = true;
-          effectiveResetMs = Math.max(1000, ipRecord.timestamps[0] + this.windowMs - now);
-        } else {
-          ipRecord.timestamps.push(now);
+
+        res.setHeader('X-RateLimit-Limit', result.limit.toString());
+        res.setHeader('X-RateLimit-Remaining', result.remaining.toString());
+        res.setHeader('X-RateLimit-Reset', Math.ceil(effectiveResetMs / 1000).toString());
+
+        if (blocked) {
+          const retryAfterSeconds = Math.max(1, Math.ceil(effectiveResetMs / 1000));
+          recordRateLimitHit();
+          res.setHeader('Retry-After', String(retryAfterSeconds));
+          res.status(429).json({
+            error: {
+              code: 'RATE_LIMIT_EXCEEDED',
+              category: 'RATE_LIMIT_EXCEEDED',
+              message: `Too many requests for ${this.name}. Please wait ${retryAfterSeconds} seconds before trying again.`,
+              retryAfterSeconds,
+              retryable: true,
+            },
+            retryAfterSec: retryAfterSeconds,
+          });
+          return;
         }
-      }
 
-      res.setHeader('X-RateLimit-Limit', result.limit.toString());
-      res.setHeader('X-RateLimit-Remaining', result.remaining.toString());
-      res.setHeader('X-RateLimit-Reset', Math.ceil(effectiveResetMs / 1000).toString());
-
-      if (blocked) {
-        const retryAfterSeconds = Math.max(1, Math.ceil(effectiveResetMs / 1000));
-        recordRateLimitHit();
-        res.setHeader('Retry-After', String(retryAfterSeconds));
-        res.status(429).json({
-          error: {
-            code: 'RATE_LIMIT_EXCEEDED',
-            category: 'RATE_LIMIT_EXCEEDED',
-            message: `Too many requests for ${this.name}. Please wait ${retryAfterSeconds} seconds before trying again.`,
-            retryAfterSeconds,
-            retryable: true,
-          },
-          retryAfterSec: retryAfterSeconds,
-        });
-        return;
-      }
-
-      next();
+        next();
+      })().catch(next);
     };
   }
 }
@@ -323,23 +630,17 @@ export const wsConnectionLimiter = new SlidingWindowRateLimiter({
 /**
  * Global express-rate-limit middleware protecting all public-facing /api/* routes
  * against automated abuse, scraping, and volumetric request floods.
+ * Keyed strictly by trusted IP + backed by Upstash Redis when configured so attackers
+ * cannot bypass IP ceilings by rotating X-Vizra-Client-Id headers.
  */
 export const publicApiRateLimiter = rateLimit({
   windowMs: 60 * 1000, // 1 minute window
-  limit: 240, // 240 requests per minute per client/IP across /api/*
+  limit: 240, // 240 requests per minute per trusted IP across /api/*
   standardHeaders: 'draft-7',
   legacyHeaders: true,
   validate: false,
-  keyGenerator: (req: Request) => {
-    const rawClientId =
-      typeof req.headers['x-vizra-client-id'] === 'string'
-        ? req.headers['x-vizra-client-id'].trim()
-        : '';
-    if (/^[a-z0-9_-]{12,64}$/i.test(rawClientId)) {
-      return `cid:${rawClientId}`;
-    }
-    return `ip:${getTrustedClientIp(req)}`;
-  },
+  store: createDistributedExpressRateLimitStore('public-api'),
+  keyGenerator: (req: Request) => `ip:${getTrustedClientIp(req)}`,
   handler: (_req: Request, res: Response) => {
     recordRateLimitHit();
     res.setHeader('Retry-After', '15');
@@ -362,10 +663,12 @@ export const publicApiRateLimiter = rateLimit({
  */
 export const authBruteForceRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minute window
-  limit: 30, // 30 attempts per 15 minutes per IP
+  limit: 30, // 30 attempts per 15 minutes per trusted IP
   standardHeaders: 'draft-7',
   legacyHeaders: true,
   validate: false,
+  store: createDistributedExpressRateLimitStore('auth-bf'),
+  keyGenerator: (req: Request) => `auth_ip:${getTrustedClientIp(req)}`,
   handler: (_req: Request, res: Response) => {
     res.status(429).json({
       error: {
@@ -420,6 +723,25 @@ export class AuthLockoutTracker {
     return { locked: false, retryAfterSeconds: 0 };
   }
 
+  public async checkLockedAsync(key: string): Promise<{ locked: boolean; retryAfterSeconds: number }> {
+    const local = this.checkLocked(key);
+    if (local.locked) return local;
+    if (isUpstashRedisConfigured()) {
+      const remote = await upstashGetJson<FailedAuthRecord>(`vizra:lockout:${key}`);
+      if (remote) {
+        const now = Date.now();
+        if (remote.lockedUntil > now) {
+          this.records.set(key, remote);
+          return {
+            locked: true,
+            retryAfterSeconds: Math.max(1, Math.ceil((remote.lockedUntil - now) / 1000)),
+          };
+        }
+      }
+    }
+    return local;
+  }
+
   public recordFailure(key: string): { locked: boolean; failures: number; retryAfterSeconds: number } {
     const now = Date.now();
     const existing = this.records.get(key);
@@ -432,6 +754,9 @@ export class AuthLockoutTracker {
       rec.lockedUntil = now + this.lockoutMs;
     }
     this.records.set(key, rec);
+    if (isUpstashRedisConfigured()) {
+      void upstashSetJson(`vizra:lockout:${key}`, rec, Math.max(this.lockoutMs, this.resetWindowMs));
+    }
     return {
       locked: rec.lockedUntil > now,
       failures: rec.failures,
@@ -439,8 +764,31 @@ export class AuthLockoutTracker {
     };
   }
 
+  public async recordFailureAsync(key: string): Promise<{ locked: boolean; failures: number; retryAfterSeconds: number }> {
+    if (isUpstashRedisConfigured()) {
+      const remote = await upstashGetJson<FailedAuthRecord>(`vizra:lockout:${key}`);
+      if (remote) {
+        const local = this.records.get(key);
+        if (!local || remote.failures > local.failures) {
+          this.records.set(key, remote);
+        }
+      }
+    }
+    return this.recordFailure(key);
+  }
+
   public recordSuccess(key: string): void {
     this.records.delete(key);
+    if (isUpstashRedisConfigured()) {
+      void upstashDelete(`vizra:lockout:${key}`);
+    }
+  }
+
+  public async recordSuccessAsync(key: string): Promise<void> {
+    this.records.delete(key);
+    if (isUpstashRedisConfigured()) {
+      await upstashDelete(`vizra:lockout:${key}`);
+    }
   }
 
   private cleanup(): void {
@@ -504,7 +852,7 @@ export function derivePrivacySessionHashCandidates(rawIdentifier: string): strin
  */
 export async function adminAuthMiddleware(req: Request, res: Response, next: NextFunction): Promise<void> {
   const lockKey = `admin:${authLockoutTracker.resolveIp(req)}`;
-  const lockStatus = authLockoutTracker.checkLocked(lockKey);
+  const lockStatus = await authLockoutTracker.checkLockedAsync(lockKey);
   if (lockStatus.locked) {
     res.setHeader('Retry-After', String(lockStatus.retryAfterSeconds));
     res.status(429).json({
@@ -530,7 +878,7 @@ export async function adminAuthMiddleware(req: Request, res: Response, next: Nex
   }
 
   if (!token) {
-    authLockoutTracker.recordFailure(lockKey);
+    await authLockoutTracker.recordFailureAsync(lockKey);
     res.status(401).json({
       error: {
         code: 'UNAUTHORIZED_ADMIN',
@@ -542,7 +890,7 @@ export async function adminAuthMiddleware(req: Request, res: Response, next: Nex
 
   // 1. Accept configured server Admin API Key via constant-time comparison
   if (configuredAdminKey && safeCompare(token, configuredAdminKey)) {
-    authLockoutTracker.recordSuccess(lockKey);
+    await authLockoutTracker.recordSuccessAsync(lockKey);
     (req as any).adminActor = 'admin_api_key';
     next();
     return;
@@ -568,7 +916,7 @@ export async function adminAuthMiddleware(req: Request, res: Response, next: Nex
       !allowedEmails.includes(userEmail) ||
       authResult.emailVerified !== true
     ) {
-      authLockoutTracker.recordFailure(lockKey);
+      await authLockoutTracker.recordFailureAsync(lockKey);
       res.status(403).json({
         error: {
           code: 'FORBIDDEN_ADMIN',
@@ -578,14 +926,14 @@ export async function adminAuthMiddleware(req: Request, res: Response, next: Nex
       return;
     }
 
-    authLockoutTracker.recordSuccess(lockKey);
+    await authLockoutTracker.recordSuccessAsync(lockKey);
     (req as any).user = authResult;
     (req as any).adminActor = userEmail;
     next();
     return;
   }
 
-  authLockoutTracker.recordFailure(lockKey);
+  await authLockoutTracker.recordFailureAsync(lockKey);
   res.status(401).json({
     error: {
       code: 'UNAUTHORIZED_ADMIN',
@@ -596,21 +944,18 @@ export async function adminAuthMiddleware(req: Request, res: Response, next: Nex
 
 /**
  * Protects scheduled Vercel Cron endpoints (/api/cron/omnia-sync).
+ * Always fails closed (503) whenever CRON_SECRET is unconfigured.
  */
 export function cronAuthMiddleware(req: Request, res: Response, next: NextFunction): void {
   const configuredCronSecret = getCronSecret();
 
   if (!configuredCronSecret) {
-    if (isProductionEnv()) {
-      res.status(503).json({
-        error: {
-          code: 'CRON_SECRET_NOT_CONFIGURED',
-          message: 'Cron endpoint disabled: CRON_SECRET is not configured in production.',
-        },
-      });
-      return;
-    }
-    next();
+    res.status(503).json({
+      error: {
+        code: 'CRON_SECRET_NOT_CONFIGURED',
+        message: 'Cron endpoint disabled: CRON_SECRET is not configured.',
+      },
+    });
     return;
   }
 
@@ -645,7 +990,7 @@ const CONTENT_SECURITY_POLICY = [
   "img-src 'self' data: blob: https:",
   "media-src 'self' data: blob: https:",
   "connect-src 'self' ws: wss: https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.google-analytics.com https://alphafold.ebi.ac.uk https://pubchem.ncbi.nlm.nih.gov https://eutils.ncbi.nlm.nih.gov https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://*.doubleclick.net https://fundingchoicesmessages.google.com https://*.adtrafficquality.google https://www.google.com https://csi.gstatic.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io",
-  "frame-src 'self' https://*.firebaseapp.com https://accounts.google.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://*.doubleclick.net https://fundingchoicesmessages.google.com https://*.adtrafficquality.google https://www.google.com",
+  "frame-src 'self' https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://*.doubleclick.net https://fundingchoicesmessages.google.com https://*.adtrafficquality.google https://www.google.com",
   "frame-ancestors 'self' https://*.run.app https://*.google.com https://aistudio.google.com",
   "object-src 'none'",
   "base-uri 'self'",

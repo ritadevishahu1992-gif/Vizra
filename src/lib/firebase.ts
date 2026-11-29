@@ -6,8 +6,12 @@ import {
   browserLocalPersistence,
   GoogleAuthProvider,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
+  sendEmailVerification,
   applyActionCode,
   checkActionCode,
   verifyPasswordResetCode,
@@ -21,10 +25,12 @@ import {
   deleteUser,
   onAuthStateChanged,
   linkWithPopup,
+  linkWithRedirect,
   linkWithCredential,
   unlink,
   EmailAuthProvider,
   reauthenticateWithPopup,
+  reauthenticateWithRedirect,
   User as FirebaseUser,
 } from 'firebase/auth';
 import {
@@ -177,8 +183,12 @@ testFirestoreConnection().catch(() => {
 
 export {
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
+  sendEmailVerification,
   applyActionCode,
   checkActionCode,
   verifyPasswordResetCode,
@@ -192,9 +202,11 @@ export {
   deleteUser,
   onAuthStateChanged,
   linkWithPopup,
+  linkWithRedirect,
   linkWithCredential,
   unlink,
   EmailAuthProvider,
   reauthenticateWithPopup,
+  reauthenticateWithRedirect,
 };
 export type { FirebaseUser };

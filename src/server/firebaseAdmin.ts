@@ -12,17 +12,24 @@
  * - Combined cryptographic ID token + Admin user state verification
  */
 
-import { getApps, getApp, initializeApp, type App } from 'firebase-admin/app';
+import { getApps, getApp, initializeApp, cert, type App } from 'firebase-admin/app';
 import { getAuth, type Auth, type UserRecord } from 'firebase-admin/auth';
 import { getFirestore, type Firestore } from 'firebase-admin/firestore';
 import fs from 'fs';
 import path from 'path';
-import { getFirebaseProjectId } from './config/envConfig';
+import { getFirebaseProjectId, isRealEnvValue } from './config/envConfig';
 import { verifyFirebaseIdToken, type VerifiedAuthEvent } from './authVerification';
 
 interface FirebaseAppletConfig {
   projectId?: string;
   firestoreDatabaseId?: string;
+}
+
+interface ParsedServiceAccountCredentials {
+  projectId?: string;
+  clientEmail: string;
+  privateKey: string;
+  source: 'FIREBASE_SERVICE_ACCOUNT_JSON' | 'FIREBASE_CLIENT_EMAIL_PRIVATE_KEY';
 }
 
 function loadFirebaseAppletConfig(): FirebaseAppletConfig {
@@ -37,7 +44,83 @@ function loadFirebaseAppletConfig(): FirebaseAppletConfig {
   return {};
 }
 
+export function parseConfiguredFirebaseServiceAccount(): ParsedServiceAccountCredentials | null {
+  const rawJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON?.trim();
+  if (rawJson && isRealEnvValue(rawJson)) {
+    const candidates = [rawJson];
+    if (!rawJson.startsWith('{')) {
+      try {
+        candidates.push(Buffer.from(rawJson, 'base64').toString('utf8'));
+      } catch {
+        // Ignore invalid base64
+      }
+    }
+    for (const candidate of candidates) {
+      try {
+        const parsed = JSON.parse(candidate) as {
+          project_id?: string;
+          client_email?: string;
+          private_key?: string;
+        };
+        if (
+          typeof parsed.client_email === 'string' &&
+          parsed.client_email.includes('@') &&
+          typeof parsed.private_key === 'string' &&
+          parsed.private_key.includes('BEGIN')
+        ) {
+          return {
+            projectId: typeof parsed.project_id === 'string' ? parsed.project_id.trim() : undefined,
+            clientEmail: parsed.client_email.trim(),
+            privateKey: parsed.private_key.replace(/\\n/g, '\n'),
+            source: 'FIREBASE_SERVICE_ACCOUNT_JSON',
+          };
+        }
+      } catch {
+        // Try next candidate
+      }
+    }
+  }
+
+  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL?.trim() || '';
+  const privateKeyRaw = process.env.FIREBASE_PRIVATE_KEY?.trim() || '';
+  if (
+    isRealEnvValue(clientEmail) &&
+    isRealEnvValue(privateKeyRaw) &&
+    clientEmail.includes('@') &&
+    privateKeyRaw.includes('BEGIN')
+  ) {
+    return {
+      projectId: isRealEnvValue(process.env.FIREBASE_PROJECT_ID)
+        ? process.env.FIREBASE_PROJECT_ID!.trim()
+        : undefined,
+      clientEmail,
+      privateKey: privateKeyRaw.replace(/\\n/g, '\n'),
+      source: 'FIREBASE_CLIENT_EMAIL_PRIVATE_KEY',
+    };
+  }
+
+  return null;
+}
+
 let cachedAdminApp: App | null = null;
+let cachedCredentialMode: 'service_account_env' | 'application_default_credentials' =
+  'application_default_credentials';
+
+export function getFirebaseAdminStatus(): {
+  initialized: boolean;
+  credentialMode: 'service_account_env' | 'application_default_credentials';
+  projectId: string;
+} {
+  const configured = parseConfiguredFirebaseServiceAccount();
+  const appletConfig = loadFirebaseAppletConfig();
+  const projectId =
+    configured?.projectId || appletConfig.projectId || getFirebaseProjectId().projectId;
+  return {
+    initialized: cachedAdminApp !== null || getApps().length > 0,
+    credentialMode: configured ? 'service_account_env' : cachedCredentialMode,
+    projectId,
+  };
+}
 
 export function getFirebaseAdminApp(): App {
   if (cachedAdminApp) return cachedAdminApp;
@@ -48,9 +131,25 @@ export function getFirebaseAdminApp(): App {
   }
 
   const appletConfig = loadFirebaseAppletConfig();
-  const projectId = appletConfig.projectId || getFirebaseProjectId().projectId;
+  const configuredCreds = parseConfiguredFirebaseServiceAccount();
+  const projectId =
+    configuredCreds?.projectId || appletConfig.projectId || getFirebaseProjectId().projectId;
 
-  // Initialize strictly with Application Default Credentials (no static key files)
+  if (configuredCreds) {
+    cachedCredentialMode = 'service_account_env';
+    cachedAdminApp = initializeApp({
+      credential: cert({
+        projectId,
+        clientEmail: configuredCreds.clientEmail,
+        privateKey: configuredCreds.privateKey,
+      }),
+      projectId,
+    });
+    return cachedAdminApp;
+  }
+
+  // Fallback to Application Default Credentials when env service account is not provided
+  cachedCredentialMode = 'application_default_credentials';
   cachedAdminApp = initializeApp({ projectId });
   return cachedAdminApp;
 }

@@ -8,9 +8,17 @@ import {
   derivePrivacySessionHash,
   derivePrivacySessionHashCandidates,
   safeCompare,
+  isProductionEnv,
 } from '../security';
 import { verifyFirebaseIdToken } from '../authVerification';
 import { getParentalConsentConfig } from '../config/envConfig';
+import {
+  isUpstashRedisConfigured,
+  parseCookiesFromHeader,
+  signCapabilityToken,
+  upstashSetJson,
+  verifyCapabilityToken,
+} from '../redisStore';
 import {
   APPROVED_YOUTH_CONSENT_SCOPES,
   AccountAccessState,
@@ -633,6 +641,9 @@ function loadAgeRecords(): AgeAssuranceConsentRecord[] {
 
 function saveAgeRecords(records: AgeAssuranceConsentRecord[]): void {
   inMemoryAgeRecords = records.slice(0, 500);
+  if (isUpstashRedisConfigured()) {
+    void upstashSetJson('vizra:age_assurance_records', inMemoryAgeRecords);
+  }
   try {
     const dir = path.dirname(AGE_RECORDS_PATH);
     if (!fs.existsSync(dir)) {
@@ -1369,7 +1380,7 @@ export async function resolveRequestAgePolicyContext(
     const clientTenantHeader = req.headers['x-vizra-client-id'];
     if (
       typeof clientTenantHeader === 'string' &&
-      /^[a-zA-Z0-9_-]{4,64}$/.test(clientTenantHeader.trim())
+      /^[a-zA-Z0-9_-]{12,64}$/.test(clientTenantHeader.trim())
     ) {
       subjectSeed = `client:${clientTenantHeader.trim()}`;
     }
@@ -1598,11 +1609,11 @@ async function resolveBoundSubjectSeed(
   const clientTenantHeader = req.headers['x-vizra-client-id'];
   if (
     typeof clientTenantHeader === 'string' &&
-    /^[a-zA-Z0-9_-]{4,64}$/.test(clientTenantHeader.trim())
+    /^[a-zA-Z0-9_-]{12,64}$/.test(clientTenantHeader.trim())
   ) {
     return { seed: `client:${clientTenantHeader.trim()}`, authenticated: false };
   }
-  if (typeof explicitSessionIdentifier === 'string' && explicitSessionIdentifier.trim()) {
+  if (typeof explicitSessionIdentifier === 'string' && explicitSessionIdentifier.trim().length >= 12) {
     return { seed: explicitSessionIdentifier.trim(), authenticated: false };
   }
   return { seed: `dob:${req.ip || 'local'}`, authenticated: false };
@@ -1801,11 +1812,24 @@ export function setupAgeAssuranceRoutes(app: express.Application): void {
         error: {
           code: 'SUBJECT_IDENTIFICATION_REQUIRED',
           message:
-            'Authenticated Bearer token or X-Vizra-Client-Id header required to query session age-assurance status.',
+            'Authenticated Bearer token or high-entropy X-Vizra-Client-Id header required to query session age-assurance status.',
         },
       });
       return;
     }
+
+    // Never expose records bound to a verified Firebase UID to unauthenticated header-only callers
+    if (!ctx.authenticated && ctx.record?.childUid) {
+      res.status(401).json({
+        error: {
+          code: 'AUTHENTICATION_REQUIRED',
+          message: 'Sign in with your verified account to view account-bound age-assurance status.',
+        },
+      });
+      return;
+    }
+
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
     res.json({
       success: true,
       activePolicy: ACTIVE_AGE_POLICY,
@@ -1820,10 +1844,10 @@ export function setupAgeAssuranceRoutes(app: express.Application): void {
       requiresMinorSafeDirectives: ctx.requiresMinorSafeDirectives,
       featurePermissions: ctx.featurePermissions,
       resourceLimits: ctx.resourceLimits,
-      parentalConsentId: ctx.parentalConsentId || null,
+      parentalConsentId: ctx.authenticated ? (ctx.parentalConsentId || null) : null,
       record: ctx.record
         ? {
-            recordId: ctx.record.recordId,
+            recordId: ctx.authenticated ? ctx.record.recordId : undefined,
             ageStatus: ctx.record.ageStatus,
             bracket: ctx.record.bracket,
             jurisdiction: ctx.record.jurisdiction,
@@ -1929,6 +1953,24 @@ export function setupAgeAssuranceRoutes(app: express.Application): void {
     };
     upsertAgeRecord(record);
 
+    const ageCapToken = signCapabilityToken(
+      'age_assurance',
+      boundSubject.seed,
+      30 * 24 * 60 * 60 * 1000
+    );
+    const cookieParts = [
+      `vizra_age_cap=${encodeURIComponent(ageCapToken)}`,
+      'Path=/api/compliance',
+      'HttpOnly',
+      'SameSite=Lax',
+      'Max-Age=2592000',
+    ];
+    if (req.secure || req.headers['x-forwarded-proto'] === 'https' || isProductionEnv()) {
+      cookieParts.push('Secure');
+    }
+    res.setHeader('Set-Cookie', cookieParts.join('; '));
+    res.setHeader('X-Age-Capability', ageCapToken);
+
     if (evaluation.bracket === 'UNDER_13_BLOCKED') {
       res.status(403).json({
         allowed: false,
@@ -1937,6 +1979,7 @@ export function setupAgeAssuranceRoutes(app: express.Application): void {
         accountAccessState: 'AGE_VERIFICATION_REQUIRED',
         evaluation,
         recordId: record.recordId,
+        capabilityToken: ageCapToken,
         error: {
           code: 'UNDER_13_INELIGIBLE',
           message:
@@ -1953,6 +1996,7 @@ export function setupAgeAssuranceRoutes(app: express.Application): void {
         activePolicy: ACTIVE_AGE_POLICY,
         environment: 'OMNIA_YOUTH',
         accountAccessState: 'PARENTAL_CONSENT_PENDING',
+        capabilityToken: ageCapToken,
         nextStep: {
           action: 'INITIATE_PARENTAL_CONSENT_INVITATION',
           endpoint: 'POST /api/compliance/parental-consent/invitations',
@@ -1972,6 +2016,7 @@ export function setupAgeAssuranceRoutes(app: express.Application): void {
       activePolicy: ACTIVE_AGE_POLICY,
       environment: 'OMNIA_ADULT',
       accountAccessState: 'ADULT_ACCESS',
+      capabilityToken: ageCapToken,
       evaluation,
       recordId: record.recordId,
     });
@@ -2772,6 +2817,16 @@ export function setupAgeAssuranceRoutes(app: express.Application): void {
         .map((rec) => rec.parentEmailHash)
         .filter((h): h is string => typeof h === 'string' && h.length > 0);
 
+      const cookies = parseCookiesFromHeader(req.headers.cookie);
+      const headerAgeCap =
+        typeof req.headers['x-age-capability'] === 'string'
+          ? req.headers['x-age-capability'].trim()
+          : '';
+      const cookieAgeCap = cookies.vizra_age_cap || '';
+      const hasValidAgeCapability =
+        verifyCapabilityToken(headerAgeCap, 'age_assurance', boundSubject.seed).valid ||
+        verifyCapabilityToken(cookieAgeCap, 'age_assurance', boundSubject.seed).valid;
+
       if (!boundSubject.authenticated) {
         if (registeredParentHashes.length > 0) {
           const matchesRegisteredParent =
@@ -2779,22 +2834,22 @@ export function setupAgeAssuranceRoutes(app: express.Application): void {
             candidateParentHashes.some((cand) =>
               registeredParentHashes.some((h) => safeCompare(h, cand))
             );
-          if (!matchesRegisteredParent) {
+          if (!matchesRegisteredParent && !hasValidAgeCapability) {
             res.status(404).json({
               error: {
                 code: 'CONSENT_RECORD_NOT_FOUND_OR_UNAUTHORIZED',
                 message:
-                  'No matching consent record found for this subject, or guardian email confirmation did not match.',
+                  'No matching consent record found for this subject, or guardian verification did not match.',
               },
             });
             return;
           }
-        } else if (candidateParentHashes !== null) {
-          res.status(404).json({
+        } else if (!hasValidAgeCapability) {
+          res.status(403).json({
             error: {
-              code: 'CONSENT_RECORD_NOT_FOUND_OR_UNAUTHORIZED',
+              code: 'WITHDRAWAL_AUTHORIZATION_REQUIRED',
               message:
-                'No matching guardian verification record found for the supplied guardian email.',
+                'Authenticated Firebase account or signed session capability token is required to withdraw consent.',
             },
           });
           return;

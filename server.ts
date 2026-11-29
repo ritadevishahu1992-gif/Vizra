@@ -54,6 +54,7 @@ import {
   getTrustedClientIp,
   adminAuthMiddleware,
   authLockoutTracker,
+  safeFetchExternalUrl,
 } from './src/server/security';
 import {
   observabilityMiddleware,
@@ -65,8 +66,13 @@ import {
   recordSsrfBlock,
   getObservabilityMetrics,
   getRecentApiLogs,
+  computeSystemLogOwnerHash,
   logStructured,
 } from './src/server/observability';
+import {
+  signCapabilityToken,
+  verifyCapabilityToken,
+} from './src/server/redisStore';
 import { verifyFirebaseIdToken, parseDeviceSummary } from './src/server/authVerification';
 import {
   verifyIdTokenAndAdminStatus,
@@ -1417,7 +1423,11 @@ Revise only where necessary. Do not expose this checklist or describe internal r
   }
 
   // Helper to derive consistent privacy-hashed caller key for fairness & status ownership
-  function resolveChatCallerKey(req: express.Request): string {
+  // Prioritizes verified Firebase UID so authenticated users retain access across IP/session changes.
+  function resolveChatCallerKey(req: express.Request, verifiedUid?: string): string {
+    if (verifiedUid) {
+      return derivePrivacySessionHash(`uid:${verifiedUid}`);
+    }
     const forwardedIp = getTrustedClientIp(req);
     const clientIdHeader =
       typeof req.headers['x-vizra-client-id'] === 'string'
@@ -1444,52 +1454,6 @@ Revise only where necessary. Do not expose this checklist or describe internal r
       // Ignore write errors on already-closed sockets
     }
   }
-
-  // Request status & interrupted-request recovery endpoint (strict caller ownership check)
-  app.get('/api/chat/status/:requestId', async (req, res) => {
-    const rawId = typeof req.params.requestId === 'string' ? req.params.requestId.trim() : '';
-    if (!/^[a-zA-Z0-9_.:-]{4,128}$/.test(rawId)) {
-      sendSafeErrorResponse(res, {
-        status: 400,
-        code: 'INVALID_REQUEST_ID',
-        category: 'INVALID_REQUEST',
-        message: 'Invalid request identifier.',
-        requestId: (req as any).id || rawId,
-      });
-      return;
-    }
-
-    const callerKey = resolveChatCallerKey(req);
-    const record = await durableChatRequestStore.getByRequestId(rawId, { markRecoveredRead: true });
-    syncDurableStoreSnapshot(durableChatRequestStore.getStats());
-
-    if (!record || record.userKey !== callerKey) {
-      sendSafeErrorResponse(res, {
-        status: 404,
-        code: 'CHAT_REQUEST_NOT_FOUND',
-        category: 'INVALID_REQUEST',
-        message: 'Request status not found or expired.',
-        requestId: rawId,
-      });
-      return;
-    }
-
-    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
-    res.json({
-      requestId: record.requestId,
-      status: record.status,
-      mode: record.mode,
-      model: record.model,
-      queueWaitMs: record.queueWaitMs,
-      retriesUsed: record.retriesUsed,
-      fallbackActivated: record.fallbackActivated,
-      createdAt: record.createdAt,
-      updatedAt: record.updatedAt,
-      completedAt: record.completedAt,
-      result: record.result,
-      error: record.error,
-    });
-  });
 
   async function enforceVerifiedFirebaseSessionIfPresent(
     req: express.Request,
@@ -1527,8 +1491,68 @@ Revise only where necessary. Do not expose this checklist or describe internal r
       });
       return { allowed: false, auth: null };
     }
+    (req as any).user = verified;
     return { allowed: true, auth: verified };
   }
+
+  // Request status & interrupted-request recovery endpoint (strict caller ownership & capability check)
+  app.get('/api/chat/status/:requestId', async (req, res) => {
+    const rawId = typeof req.params.requestId === 'string' ? req.params.requestId.trim() : '';
+    if (!/^[a-zA-Z0-9_.:-]{4,128}$/.test(rawId)) {
+      sendSafeErrorResponse(res, {
+        status: 400,
+        code: 'INVALID_REQUEST_ID',
+        category: 'INVALID_REQUEST',
+        message: 'Invalid request identifier.',
+        requestId: (req as any).id || rawId,
+      });
+      return;
+    }
+
+    const statusSessionGate = await enforceVerifiedFirebaseSessionIfPresent(req, res, rawId);
+    if (!statusSessionGate.allowed) {
+      return;
+    }
+
+    const callerKey = resolveChatCallerKey(req, statusSessionGate.auth?.uid);
+    const statusCapHeader =
+      typeof req.headers['x-chat-status-token'] === 'string'
+        ? req.headers['x-chat-status-token'].trim()
+        : '';
+    const hasValidStatusCap = Boolean(
+      statusCapHeader && verifyCapabilityToken(statusCapHeader, 'chat_status', rawId).valid
+    );
+
+    const record = await durableChatRequestStore.getByRequestId(rawId, { markRecoveredRead: true });
+    syncDurableStoreSnapshot(durableChatRequestStore.getStats());
+
+    if (!record || (record.userKey !== callerKey && !hasValidStatusCap)) {
+      sendSafeErrorResponse(res, {
+        status: 404,
+        code: 'CHAT_REQUEST_NOT_FOUND',
+        category: 'INVALID_REQUEST',
+        message: 'Request status not found or expired.',
+        requestId: rawId,
+      });
+      return;
+    }
+
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    res.json({
+      requestId: record.requestId,
+      status: record.status,
+      mode: record.mode,
+      model: record.model,
+      queueWaitMs: record.queueWaitMs,
+      retriesUsed: record.retriesUsed,
+      fallbackActivated: record.fallbackActivated,
+      createdAt: record.createdAt,
+      updatedAt: record.updatedAt,
+      completedAt: record.completedAt,
+      result: record.result,
+      error: record.error,
+    });
+  });
 
   // Shared validated chat execution handler supporting:
   // - Standard JSON (POST /api/chat)
@@ -1717,7 +1741,7 @@ Revise only where necessary. Do not expose this checklist or describe internal r
       );
 
       // Determine caller identity key for fair per-user concurrency, durability & ownership
-      const userKey = resolveChatCallerKey(req);
+      const userKey = resolveChatCallerKey(req, chatSessionGate.auth?.uid);
 
       // Explicit idempotency key (from header or body) enables safe retries & replay without double-processing
       const rawExplicitIdem =
@@ -2254,41 +2278,39 @@ Revise only where necessary. Do not expose this checklist or describe internal r
             }
           }
 
-          // Detect standalone Image URLs in prompt (with strict SSRF validation)
+          // Detect standalone Image URLs in prompt (with strict DNS-pinned SSRF validation)
           const urlMatches =
             prompt.match(/https?:\/\/[^\s<>"'{}|\\^`]+(\.png|\.jpg|\.jpeg|\.webp|\.gif|\.bmp|\.svg|\/download\/[^\s]+|\/images\/[^\s]+|\/photo[^\s]*)/i) ||
             prompt.match(/https?:\/\/[^\s<>"'{}|\\^`]+/);
 
           if (urlMatches && urlMatches[0]) {
             const potentialUrl = urlMatches[0].replace(/[),.;]+$/, '');
-            const ssrfCheck = await validateExternalUrlForSSRF(potentialUrl);
-            if (!ssrfCheck.safe) {
-              recordSsrfBlock();
-              console.warn(`[SSRF Blocked] Potential URL: ${potentialUrl}. Reason: ${ssrfCheck.reason}`);
-            } else {
-              try {
-                const imgHeadOrGet = await fetch(potentialUrl, {
-                  redirect: 'error',
-                  headers: {
-                    'User-Agent': 'Vizra-SafeImageFetcher/1.0',
-                    Accept: 'image/png,image/jpeg,image/webp,image/gif',
-                  },
-                  signal: AbortSignal.timeout(5000),
-                });
-                const rawContentType = (imgHeadOrGet.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+            try {
+              const imgRes = await safeFetchExternalUrl(potentialUrl, {
+                headers: {
+                  'User-Agent': 'Vizra-SafeImageFetcher/1.0',
+                  Accept: 'image/png,image/jpeg,image/webp,image/gif',
+                },
+                timeoutMs: 5000,
+                maxBytes: 10 * 1024 * 1024,
+                maxRedirects: 0,
+              });
+              if (imgRes.ok) {
+                const rawContentType = (imgRes.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
                 const allowedRemoteMimes = new Set(['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/gif']);
-                if (imgHeadOrGet.ok && allowedRemoteMimes.has(rawContentType)) {
-                  const arrayBuf = await imgHeadOrGet.arrayBuffer();
-                  if (arrayBuf.byteLength > 100 && arrayBuf.byteLength < 10 * 1024 * 1024) {
-                    const b64 = Buffer.from(arrayBuf).toString('base64');
-                    if (verifyBinaryMagicBytes(rawContentType, b64)) {
-                      userParts.push({ inlineData: { mimeType: rawContentType, data: b64 } });
-                    }
+                if (allowedRemoteMimes.has(rawContentType) && imgRes.body.length > 100 && imgRes.body.length < 10 * 1024 * 1024) {
+                  const b64 = imgRes.body.toString('base64');
+                  if (verifyBinaryMagicBytes(rawContentType, b64)) {
+                    userParts.push({ inlineData: { mimeType: rawContentType, data: b64 } });
                   }
                 }
-              } catch {
-                // Inaccessible external image, blocked redirect, or timeout: model handles gracefully
               }
+            } catch (fetchErr: any) {
+              if (String(fetchErr?.message || '').includes('SSRF_')) {
+                recordSsrfBlock();
+                console.warn(`[SSRF Blocked] Potential URL: ${potentialUrl}. Reason: ${fetchErr.message}`);
+              }
+              // Inaccessible external image, blocked redirect, or timeout: model handles gracefully
             }
           }
 
@@ -2832,11 +2854,14 @@ Revise only where necessary. Do not expose this checklist or describe internal r
           console.error('[DurableChatEnqueue] Background job error:', bgErr?.message || bgErr);
         });
         const snap = chatTrafficController.getSnapshot();
+        const statusToken = signCapabilityToken('chat_status', requestId, 60 * 60 * 1000);
+        res.setHeader('X-Chat-Status-Token', statusToken);
         res.status(202).json({
           requestId,
           status: 'queued',
           queuePosition: snap.activeCount >= snap.maxConcurrent ? snap.queuedCount + 1 : 0,
           statusUrl: `/api/chat/status/${requestId}`,
+          statusToken,
         });
         return;
       }
@@ -4057,7 +4082,7 @@ Core Responsibilities:
 
   async function requireSeoDiagnosticAuth(req: express.Request, res: express.Response, next: express.NextFunction) {
     const lockKey = `seo_admin:${authLockoutTracker.resolveIp(req)}`;
-    const lockStatus = authLockoutTracker.checkLocked(lockKey);
+    const lockStatus = await authLockoutTracker.checkLockedAsync(lockKey);
     if (lockStatus.locked) {
       res.setHeader('Retry-After', String(lockStatus.retryAfterSeconds));
       res.status(429).json({
@@ -4081,7 +4106,7 @@ Core Responsibilities:
     }
 
     if (!token) {
-      authLockoutTracker.recordFailure(lockKey);
+      await authLockoutTracker.recordFailureAsync(lockKey);
       res.status(401).json({
         error: {
           code: 'UNAUTHORIZED_DIAGNOSTIC_ACCESS',
@@ -4094,13 +4119,13 @@ Core Responsibilities:
     // 1. Accept configured Admin API key via constant-time comparison (placeholder values rejected)
     const { key: configuredAdminKey } = getConfiguredAdminKey();
     if (configuredAdminKey && safeCompare(token, configuredAdminKey)) {
-      authLockoutTracker.recordSuccess(lockKey);
+      await authLockoutTracker.recordSuccessAsync(lockKey);
       next();
       return;
     }
 
-    // 2. Cryptographically verify Firebase ID Token and enforce Administrator Email RBAC
-    const authResult = await verifyFirebaseIdToken(token);
+    // 2. Cryptographically verify Firebase ID Token + Admin status and enforce Administrator Email RBAC
+    const authResult = await verifyIdTokenAndAdminStatus(token, { checkAdminRecord: true });
     if (authResult.valid) {
       const allowedEmails = getAdminAllowlistEmails();
       const userEmail = (authResult.email || '').trim().toLowerCase();
@@ -4109,9 +4134,9 @@ Core Responsibilities:
         !userEmail ||
         allowedEmails.length === 0 ||
         !allowedEmails.includes(userEmail) ||
-        authResult.emailVerified === false
+        authResult.emailVerified !== true
       ) {
-        authLockoutTracker.recordFailure(lockKey);
+        await authLockoutTracker.recordFailureAsync(lockKey);
         res.status(403).json({
           error: {
             code: 'FORBIDDEN_DIAGNOSTIC_ACCESS',
@@ -4121,13 +4146,13 @@ Core Responsibilities:
         return;
       }
 
-      authLockoutTracker.recordSuccess(lockKey);
+      await authLockoutTracker.recordSuccessAsync(lockKey);
       (req as any).user = authResult;
       next();
       return;
     }
 
-    authLockoutTracker.recordFailure(lockKey);
+    await authLockoutTracker.recordFailureAsync(lockKey);
     res.status(401).json({
       error: {
         code: 'UNAUTHORIZED_DIAGNOSTIC_ACCESS',
@@ -5407,6 +5432,9 @@ Core Responsibilities:
   async function resolveWorkspaceOwnerKey(req: express.Request): Promise<{
     tenantKey: string | null;
     authMethod: 'firebase' | 'client_id' | null;
+    uid?: string;
+    email?: string;
+    rawClientId?: string;
     errorStatus?: number;
     errorMessage?: string;
   }> {
@@ -5432,7 +5460,13 @@ Core Responsibilities:
               'Please verify your email address before accessing protected VIZRA workspace resources.',
           };
         }
-        return { tenantKey: `uid:${verified.uid}`, authMethod: 'firebase' };
+        (req as any).user = verified;
+        return {
+          tenantKey: `uid:${verified.uid}`,
+          authMethod: 'firebase',
+          uid: verified.uid,
+          email: verified.email,
+        };
       }
     }
     const clientTenantHeader = req.headers['x-vizra-client-id'];
@@ -5440,9 +5474,11 @@ Core Responsibilities:
       typeof clientTenantHeader === 'string' &&
       /^[a-zA-Z0-9_-]{16,64}$/.test(clientTenantHeader.trim())
     ) {
+      const rawClientId = clientTenantHeader.trim();
       return {
-        tenantKey: `client:${derivePrivacySessionHash(clientTenantHeader.trim())}`,
+        tenantKey: `client:${derivePrivacySessionHash(rawClientId)}`,
         authMethod: 'client_id',
+        rawClientId,
       };
     }
     return {
@@ -5480,19 +5516,49 @@ Core Responsibilities:
     res.json({ success: true, tokens: owned });
   });
 
-  // Recent sanitized backend API call & latency logs for Workspace Dashboard System Logs viewer
+  // Recent sanitized backend API call & latency logs for Workspace Dashboard System Logs viewer (tenant-scoped unless Admin)
   app.get('/api/system-logs', generalApiRateLimiter.getMiddleware(), async (req, res) => {
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
-    const owner = await resolveWorkspaceOwnerKey(req);
-    if (!owner.tenantKey) {
-      res.status(owner.errorStatus || 401).json({
-        error: {
-          code: 'WORKSPACE_AUTH_REQUIRED',
-          message: owner.errorMessage || 'Authentication required to inspect system logs.',
-        },
-      });
-      return;
+
+    const { key: configuredAdminKey } = getConfiguredAdminKey();
+    const xAdminKey = typeof req.headers['x-admin-key'] === 'string' ? req.headers['x-admin-key'].trim() : '';
+    const bearerRaw =
+      typeof req.headers.authorization === 'string' && req.headers.authorization.startsWith('Bearer ')
+        ? req.headers.authorization.slice(7).trim()
+        : '';
+    const isAdminApiKey = Boolean(
+      configuredAdminKey && ((xAdminKey && safeCompare(xAdminKey, configuredAdminKey)) || (bearerRaw && safeCompare(bearerRaw, configuredAdminKey)))
+    );
+
+    let owner: Awaited<ReturnType<typeof resolveWorkspaceOwnerKey>> | null = null;
+    if (!isAdminApiKey) {
+      owner = await resolveWorkspaceOwnerKey(req);
+      if (!owner.tenantKey) {
+        res.status(owner.errorStatus || 401).json({
+          error: {
+            code: 'WORKSPACE_AUTH_REQUIRED',
+            message: owner.errorMessage || 'Authentication required to inspect system logs.',
+          },
+        });
+        return;
+      }
     }
+
+    const allowedEmails = getAdminAllowlistEmails();
+    const isAllowlistedAdmin = Boolean(
+      owner?.authMethod === 'firebase' &&
+        owner.email &&
+        allowedEmails.includes(owner.email.trim().toLowerCase())
+    );
+    const includeAllTenants = isAdminApiKey || isAllowlistedAdmin;
+
+    const ownerScopeHash = !includeAllTenants && owner
+      ? computeSystemLogOwnerHash(
+          owner.authMethod === 'firebase' && owner.uid
+            ? `uid:${owner.uid}`
+            : `client:${owner.rawClientId || ''}`
+        )
+      : undefined;
 
     const rawLimit = typeof req.query.limit === 'string' ? Number.parseInt(req.query.limit, 10) : 50;
     const limit = Number.isFinite(rawLimit) ? Math.min(100, Math.max(1, rawLimit)) : 50;
@@ -5504,7 +5570,13 @@ Core Responsibilities:
     const search =
       typeof req.query.search === 'string' ? req.query.search.trim().slice(0, 64) : '';
 
-    const snapshot = getRecentApiLogs({ limit, level, search });
+    const snapshot = getRecentApiLogs({
+      limit,
+      level,
+      search,
+      ownerScopeHash,
+      includeAllTenants,
+    });
     res.json({
       success: true,
       ...snapshot,
