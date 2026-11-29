@@ -4,11 +4,12 @@
 
 1. **Identity & Ownership**:
    - Firebase Authentication UID (`request.auth.uid`) is the sole trusted client identity.
+   - Verified email (`request.auth.token.email_verified == true`) is enforced via `isVerifiedEmail()` for persisted user profile writes, projects, and conversation history.
    - Client applications CANNOT self-assert `ageStatus`, `consentStatus`, `accountAccessState`, `role`, or `isAdmin` inside Firestore documents.
 2. **Collection Invariants**:
-   - `/users/{userId}`: Strict owner-only `get`, `create`, `update`, `delete`. `list` is universally `false`. Strict `hasOnly(['uid', 'email', 'displayName', 'photoURL', 'createdAt', 'lastLoginAt'])` prevents injecting spoofed age/consent/role fields. `uid` and `createdAt` are immutable.
-   - `/users/{userId}/projects/{projectId}`: Strict owner-only CRUD. `id == projectId`, `ownerId == userId`, `createdAt` immutable.
-   - `/users/{userId}/conversations/{conversationId}/messages/{messageId}`: Strict owner-only `get`, `list`, `create`, `delete`. `update` is universally `false` (immutable history). **Minor Data Protection Invariant**: Parents/guardians do NOT have Firestore read access to a child's conversations or messages.
+   - `/users/{userId}`: Strict owner-only `get`, `delete`, plus `isVerifiedEmail()` on `create` and `update`. `list` is universally `false`. Strict `hasOnly(['uid', 'email', 'displayName', 'photoURL', 'createdAt', 'lastLoginAt'])` prevents injecting spoofed age/consent/role fields. `uid` and `createdAt` are immutable; `update` restricts `affectedKeys()` to `['email', 'displayName', 'photoURL', 'lastLoginAt']`.
+   - `/users/{userId}/projects/{projectId}`: Strict owner-only + `isVerifiedEmail()` CRUD (delete allowed for owner erasure). `id == projectId`, `ownerId == userId`, `createdAt` immutable, `affectedKeys()` restricted on update.
+   - `/users/{userId}/conversations/{conversationId}/messages/{messageId}`: Strict owner-only + `isVerifiedEmail()` `get`, `list`, `create` (delete allowed for owner erasure). `update` is universally `false` (immutable history). **Minor Data Protection Invariant**: Parents/guardians do NOT have Firestore read access to a child's conversations or messages.
    - `/parental_consents/{consentId}`: **Server-authoritative only.** `allow create, update, delete: if false;` prevents any client (minor, parent, or attacker) from forging, modifying, self-approving, or erasing parental consent records. `allow get, list:` strictly scoped to the two named parties (`request.auth.uid == resource.data.child_uid || request.auth.uid == resource.data.parent_uid`).
    - `/parent_child_relationships/{relationshipId}`: **Server-authoritative only.** `allow create, update, delete: if false;`. `allow get, list:` strictly scoped to the linked parties (`request.auth.uid == resource.data.child_uid || request.auth.uid == resource.data.parent_uid`).
    - `/consent_audit_logs/{eventId}`: **Strictly server-only.** `allow read, write: if false;`. Zero client read, list, create, update, or delete access.

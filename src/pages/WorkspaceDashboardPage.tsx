@@ -35,6 +35,7 @@ import { useToast } from '../components/ui/Toast';
 import { AIStatusShimmer } from '../components/ui/TextShimmer';
 import { ImageGenerationCard } from '../components/ai/ImageGenerationCard';
 import { useAuth } from '../context/AuthContext';
+import { VerificationPendingScreen } from '../components/auth/VerificationPendingScreen';
 import {
   getAllProjects,
   saveProject,
@@ -87,7 +88,7 @@ function getOrCreateWorkspaceClientId(): string {
 export const WorkspaceDashboardPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { user, openLoginModal } = useAuth();
+  const { user, isVerificationPending, openLoginModal } = useAuth();
   const { toast } = useToast();
 
   const initialTab = (searchParams.get('tab') as DashboardSectionId) || 'overview';
@@ -195,7 +196,7 @@ export const WorkspaceDashboardPage: React.FC = () => {
       setAssets([]);
     }
 
-    if (user) {
+    if (user && user.emailVerified) {
       getUserProjectsFromFirestore(user.uid)
         .then((remote) => {
           if (remote && remote.length > 0) {
@@ -635,6 +636,10 @@ export const WorkspaceDashboardPage: React.FC = () => {
     }
     return 'Creator Free';
   }, []);
+
+  if (isVerificationPending) {
+    return <VerificationPendingScreen featureName="VIZRA Studio Workspace" />;
+  }
 
   return (
     <DashboardShell

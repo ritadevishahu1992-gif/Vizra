@@ -17,6 +17,10 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
     function isValidId(id) {
       return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
@@ -73,33 +77,35 @@ service cloud.firestore {
         && (!('sources' in data) || (data.sources is list && data.sources.size() <= 50));
     }
 
-    // User Profile: Strict PII Isolation (parents cannot access child profile or conversations)
+    // User Profile: Strict PII Isolation + Verified Email Enforcement for persisted profiles
     match /users/{userId} {
       allow get: if isOwner(userId) && isValidId(userId);
       allow list: if false; // Blanket user enumeration strictly denied
-      allow create: if isOwner(userId) && isValidId(userId) && isValidUserProfile(incoming());
-      allow update: if isOwner(userId) && isValidId(userId) && isValidUserProfile(incoming())
+      allow create: if isOwner(userId) && isVerifiedEmail() && isValidId(userId) && isValidUserProfile(incoming());
+      allow update: if isOwner(userId) && isVerifiedEmail() && isValidId(userId) && isValidUserProfile(incoming())
         && incoming().uid == userId
-        && (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt);
+        && (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'photoURL', 'lastLoginAt']);
       allow delete: if isOwner(userId) && isValidId(userId);
 
-      // User Projects Subcollection
+      // User Projects Subcollection (verified email required)
       match /projects/{projectId} {
-        allow get: if isOwner(userId) && isValidId(projectId);
-        allow list: if isOwner(userId);
-        allow create: if isOwner(userId) && isValidId(projectId) && isValidProject(incoming());
-        allow update: if isOwner(userId) && isValidId(projectId) && isValidProject(incoming())
+        allow get: if isOwner(userId) && isVerifiedEmail() && isValidId(projectId);
+        allow list: if isOwner(userId) && isVerifiedEmail();
+        allow create: if isOwner(userId) && isVerifiedEmail() && isValidId(projectId) && isValidProject(incoming());
+        allow update: if isOwner(userId) && isVerifiedEmail() && isValidId(projectId) && isValidProject(incoming())
           && incoming().ownerId == userId
           && incoming().id == projectId
-          && (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt);
+          && (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt)
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'description', 'status', 'stages', 'updatedAt']);
         allow delete: if isOwner(userId) && isValidId(projectId);
       }
 
-      // User Omnia Conversations & Messages (strictly owner-only; NOT auto-exposed to parents)
+      // User Omnia Conversations & Messages (strictly owner-only & verified email required)
       match /conversations/{conversationId}/messages/{messageId} {
-        allow get: if isOwner(userId) && isValidId(conversationId) && isValidId(messageId);
-        allow list: if isOwner(userId) && isValidId(conversationId);
-        allow create: if isOwner(userId) && isValidId(conversationId) && isValidId(messageId) && isValidChatMessage(incoming());
+        allow get: if isOwner(userId) && isVerifiedEmail() && isValidId(conversationId) && isValidId(messageId);
+        allow list: if isOwner(userId) && isVerifiedEmail() && isValidId(conversationId);
+        allow create: if isOwner(userId) && isVerifiedEmail() && isValidId(conversationId) && isValidId(messageId) && isValidChatMessage(incoming());
         allow update: if false; // Conversation history is immutable
         allow delete: if isOwner(userId) && isValidId(conversationId) && isValidId(messageId);
       }

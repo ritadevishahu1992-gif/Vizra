@@ -68,7 +68,26 @@ import {
   logStructured,
 } from './src/server/observability';
 import { verifyFirebaseIdToken, parseDeviceSummary } from './src/server/authVerification';
+import {
+  verifyIdTokenAndAdminStatus,
+  getAdminUserRecord,
+  getAdminUserByEmailRecord,
+  type EnrichedVerifiedAuth,
+} from './src/server/firebaseAdmin';
 import { processLoginNotifications } from './src/server/email/loginNotificationService';
+import {
+  dispatchVerificationEmailForUser,
+  dispatchPasswordResetEmail,
+  dispatchWelcomeVerifiedEmail,
+  dispatchNewAccountAdminNotification,
+  dispatchPasswordChangedNotification,
+  dispatchEmailChangedNotification,
+  dispatchSecurityAlertNotification,
+  dispatchAccountUpdateNotification,
+  dispatchBillingNotification,
+  dispatchSupportAcknowledgement,
+} from './src/server/email/notificationOrchestrator';
+import { getAgentMailHealthSnapshot } from './src/server/email/agentMailService';
 import { setupVizraEngageRoutes } from './src/server/engage/engageRoutes';
 import { setupConsentRoutes } from './src/server/consent/consentService';
 import { setupOperatorComplianceRoutes } from './src/server/compliance/operatorConfig';
@@ -1472,6 +1491,45 @@ Revise only where necessary. Do not expose this checklist or describe internal r
     });
   });
 
+  async function enforceVerifiedFirebaseSessionIfPresent(
+    req: express.Request,
+    res: express.Response,
+    requestId?: string
+  ): Promise<{ allowed: boolean; auth: EnrichedVerifiedAuth | null }> {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return { allowed: true, auth: null };
+    }
+    const token = authHeader.slice(7).trim();
+    if (!token || token.startsWith('vz_live_')) {
+      return { allowed: true, auth: null };
+    }
+    const verified = await verifyIdTokenAndAdminStatus(token, { checkAdminRecord: true });
+    if (!verified.valid || !verified.uid) {
+      res.status(401).json({
+        error: {
+          code: 'INVALID_AUTH_TOKEN',
+          message: verified.error || 'Invalid or expired authentication token.',
+          ...(requestId ? { requestId } : {}),
+        },
+      });
+      return { allowed: false, auth: null };
+    }
+    if (verified.emailVerified !== true) {
+      res.status(403).json({
+        error: {
+          code: 'EMAIL_VERIFICATION_REQUIRED',
+          category: 'INSUFFICIENT_PERMISSIONS',
+          message:
+            'Please verify your email address before accessing protected VIZRA AI and workspace features.',
+          ...(requestId ? { requestId } : {}),
+        },
+      });
+      return { allowed: false, auth: null };
+    }
+    return { allowed: true, auth: verified };
+  }
+
   // Shared validated chat execution handler supporting:
   // - Standard JSON (POST /api/chat)
   // - Real Server-Sent Events streaming (POST /api/chat with stream:true / Accept: text/event-stream, or POST /api/chat/stream)
@@ -1587,6 +1645,11 @@ Revise only where necessary. Do not expose this checklist or describe internal r
           message: historyCheck.error || 'Invalid conversation history.',
           requestId,
         });
+        return;
+      }
+
+      const chatSessionGate = await enforceVerifiedFirebaseSessionIfPresent(req, res, requestId);
+      if (!chatSessionGate.allowed) {
         return;
       }
 
@@ -3692,6 +3755,11 @@ Core Responsibilities:
         return;
       }
 
+      const researchSessionGate = await enforceVerifiedFirebaseSessionIfPresent(req, res, requestId);
+      if (!researchSessionGate.allowed) {
+        return;
+      }
+
       const researchAgeGate = await enforceFeatureAccessForRequest(req, 'web_research_safe');
       if (!researchAgeGate.allowed) {
         res.status(researchAgeGate.status).json({
@@ -4117,6 +4185,11 @@ Core Responsibilities:
         return;
       }
 
+      const scienceSessionGate = await enforceVerifiedFirebaseSessionIfPresent(req, res);
+      if (!scienceSessionGate.allowed) {
+        return;
+      }
+
       const scienceAgeGate = await enforceFeatureAccessForRequest(req, 'science_educational');
       if (!scienceAgeGate.allowed) {
         res.status(scienceAgeGate.status).json({
@@ -4246,6 +4319,11 @@ Core Responsibilities:
             message: musicSafetyCheck.reason,
           },
         });
+        return;
+      }
+
+      const musicSessionGate = await enforceVerifiedFirebaseSessionIfPresent(req, res);
+      if (!musicSessionGate.allowed) {
         return;
       }
 
@@ -4389,6 +4467,11 @@ Core Responsibilities:
   // RAG Embedding single endpoint
   app.post('/api/rag/embed', ragRateLimiter.getMiddleware(), async (req, res) => {
     try {
+      const ragSessionGate = await enforceVerifiedFirebaseSessionIfPresent(req, res);
+      if (!ragSessionGate.allowed) {
+        return;
+      }
+
       const ragAgeGate = await enforceFeatureAccessForRequest(req, 'rag_local_restricted');
       if (!ragAgeGate.allowed) {
         res.status(ragAgeGate.status).json({
@@ -4472,6 +4555,11 @@ Core Responsibilities:
   // RAG Embedding batch endpoint
   app.post('/api/rag/embed/batch', ragRateLimiter.getMiddleware(), async (req, res) => {
     try {
+      const ragBatchSessionGate = await enforceVerifiedFirebaseSessionIfPresent(req, res);
+      if (!ragBatchSessionGate.allowed) {
+        return;
+      }
+
       const ragBatchAgeGate = await enforceFeatureAccessForRequest(req, 'rag_local_restricted');
       if (!ragBatchAgeGate.allowed) {
         res.status(ragBatchAgeGate.status).json({
@@ -4602,6 +4690,7 @@ Core Responsibilities:
         failedAiRequests: obsMetrics.reliability.failedAiRequests,
         providerThrottleCount: obsMetrics.reliability.providerThrottleCount,
       },
+      agentMail: getAgentMailHealthSnapshot(),
       uptimeSeconds: Math.floor(process.uptime()),
       timestamp: new Date().toISOString(),
     });
@@ -4625,66 +4714,423 @@ Core Responsibilities:
         token = req.body.idToken.trim();
       }
 
-    if (!token) {
-      res.status(401).json({
-        error: {
-          code: 'MISSING_AUTH_TOKEN',
-          message: 'Firebase authentication ID token required to verify login event',
-        },
-      });
-      return;
+      if (!token) {
+        res.status(401).json({
+          error: {
+            code: 'MISSING_AUTH_TOKEN',
+            message: 'Firebase authentication ID token required to verify login event',
+          },
+        });
+        return;
+      }
+
+      // 1. Cryptographically verify Firebase ID token and authoritative Admin state
+      const authEvent = await verifyIdTokenAndAdminStatus(token, { checkAdminRecord: true });
+      if (!authEvent.valid || !authEvent.uid || !authEvent.email) {
+        res.status(401).json({
+          error: {
+            code: 'INVALID_AUTH_TOKEN',
+            message: authEvent.error || 'Invalid or expired authentication token',
+          },
+        });
+        return;
+      }
+
+      try {
+        const ipAddress = getTrustedClientIp(req);
+        const userAgent = (req.headers['user-agent'] as string) || '';
+        const deviceSummary = parseDeviceSummary(userAgent);
+        const isNewUser = Boolean(req.body?.isNewUser);
+
+        // 2. Dispatch notifications (never emits redundant verification link for verified Google logins)
+        const result = await processLoginNotifications({
+          uid: authEvent.uid,
+          email: authEvent.email,
+          displayName: authEvent.displayName,
+          authTime: authEvent.authTime || Math.floor(Date.now() / 1000),
+          authProvider: authEvent.provider,
+          emailVerified: Boolean(authEvent.emailVerified),
+          isNewUser,
+          ipAddress,
+          userAgent,
+          deviceSummary,
+        });
+
+        res.json({
+          success: true,
+          eventId: result.eventId,
+          isDuplicate: result.isDuplicate,
+          userDelivery: {
+            status: result.userDelivery.status,
+            messageId: result.userDelivery.messageId,
+          },
+          adminDelivery: {
+            status: result.adminDelivery.status,
+            messageId: result.adminDelivery.messageId,
+          },
+          ...(result.welcomeDelivery
+            ? {
+                welcomeDelivery: {
+                  status: result.welcomeDelivery.status,
+                  messageId: result.welcomeDelivery.messageId,
+                },
+              }
+            : {}),
+        });
+      } catch (err: any) {
+        console.error('[Notification Engine] Failed processing login notification:', err);
+        // Login notification failure must never block or roll back the user's login session
+        res.status(200).json({
+          success: false,
+          error: sanitizeServerError(err, 'Notification processing encountered an error'),
+          fallback: true,
+        });
+      }
     }
+  );
 
-    // 1. Cryptographically verify Firebase ID token
-    const authEvent = await verifyFirebaseIdToken(token);
-    if (!authEvent.valid || !authEvent.uid || !authEvent.email) {
-      res.status(401).json({
-        error: {
-          code: 'INVALID_AUTH_TOKEN',
-          message: authEvent.error || 'Invalid or expired authentication token',
-        },
-      });
-      return;
-    }
+  // Centralized AgentMail Email Verification Dispatch (Firebase Admin generateEmailVerificationLink)
+  app.post(
+    '/api/auth/send-verification',
+    async (req, res) => {
+      const authHeader = req.headers.authorization;
+      const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+      if (!token) {
+        res.status(401).json({
+          error: {
+            code: 'MISSING_AUTH_TOKEN',
+            message: 'Sign in first before requesting an email verification link.',
+          },
+        });
+        return;
+      }
 
-    try {
-      const ipAddress = getTrustedClientIp(req);
-      const userAgent = (req.headers['user-agent'] as string) || '';
-      const deviceSummary = parseDeviceSummary(userAgent);
+      const authEvent = await verifyIdTokenAndAdminStatus(token, { checkAdminRecord: true });
+      if (!authEvent.valid || !authEvent.uid || !authEvent.email) {
+        res.status(401).json({
+          error: {
+            code: 'INVALID_AUTH_TOKEN',
+            message: authEvent.error || 'Invalid or expired authentication token.',
+          },
+        });
+        return;
+      }
 
-      // 2. Dispatch dual-recipient notifications (User + Admin) with persistent idempotency
-      const result = await processLoginNotifications({
+      if (authEvent.emailVerified === true) {
+        void dispatchWelcomeVerifiedEmail({
+          uid: authEvent.uid,
+          email: authEvent.email,
+          displayName: authEvent.displayName,
+          authProvider: authEvent.provider,
+        }).catch(() => {});
+        res.json({
+          ok: true,
+          alreadyVerified: true,
+          message: 'Your email address is already verified.',
+        });
+        return;
+      }
+
+      const rawDisplayName =
+        typeof req.body?.displayName === 'string'
+          ? req.body.displayName.trim().slice(0, 100)
+          : undefined;
+      const outcome = await dispatchVerificationEmailForUser({
         uid: authEvent.uid,
         email: authEvent.email,
-        authTime: authEvent.authTime || Math.floor(Date.now() / 1000),
-        ipAddress,
-        userAgent,
-        deviceSummary,
+        displayName: authEvent.displayName || rawDisplayName,
       });
 
-      res.json({
-        success: true,
-        eventId: result.eventId,
-        isDuplicate: result.isDuplicate,
-        userDelivery: {
-          status: result.userDelivery.status,
-          messageId: result.userDelivery.messageId,
-        },
-        adminDelivery: {
-          status: result.adminDelivery.status,
-          messageId: result.adminDelivery.messageId,
-        },
-      });
-    } catch (err: any) {
-      console.error('[Notification Engine] Failed processing login notification:', err);
-      // Login notification failure must never block or roll back the user's login session
+      if (outcome.code === 'COOLDOWN_ACTIVE' || outcome.code === 'HOURLY_LIMIT_REACHED') {
+        if (outcome.retryAfterSec) {
+          res.setHeader('Retry-After', String(outcome.retryAfterSec));
+        }
+        res.status(429).json({
+          ok: false,
+          code: outcome.code,
+          retryAfterSec: outcome.retryAfterSec,
+          message: outcome.message,
+        });
+        return;
+      }
+
+      if (!outcome.ok) {
+        const status =
+          outcome.code === 'ADMIN_IAM_UNAVAILABLE' || outcome.code === 'EMAIL_UNCONFIGURED'
+            ? 503
+            : 502;
+        res.status(status).json({
+          ok: false,
+          code: outcome.code,
+          message: outcome.message,
+        });
+        return;
+      }
+
       res.status(200).json({
-        success: false,
-        error: sanitizeServerError(err, 'Notification processing encountered an error'),
-        fallback: true,
+        ok: true,
+        alreadyVerified: false,
+        status: outcome.delivery?.status || 'accepted',
+        messageId: outcome.delivery?.messageId,
+        retryAfterSec: outcome.retryAfterSec || 60,
+        message: outcome.message,
       });
     }
-  });
+  );
+
+  // Authoritative Email Verification Status Check + Post-Verification Welcome Trigger
+  app.post(
+    '/api/auth/verification-status',
+    async (req, res) => {
+      const authHeader = req.headers.authorization;
+      const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+      if (!token) {
+        res.status(401).json({
+          error: {
+            code: 'MISSING_AUTH_TOKEN',
+            message: 'Authentication token required to check verification status.',
+          },
+        });
+        return;
+      }
+
+      const authEvent = await verifyIdTokenAndAdminStatus(token, { checkAdminRecord: true });
+      if (!authEvent.valid || !authEvent.uid) {
+        res.status(401).json({
+          error: {
+            code: 'INVALID_AUTH_TOKEN',
+            message: authEvent.error || 'Invalid or expired authentication token.',
+          },
+        });
+        return;
+      }
+
+      const verified = authEvent.emailVerified === true;
+      let welcomeStatus: string | undefined;
+
+      if (verified && authEvent.email) {
+        const welcomeRes = await dispatchWelcomeVerifiedEmail({
+          uid: authEvent.uid,
+          email: authEvent.email,
+          displayName: authEvent.displayName,
+          authProvider: authEvent.provider,
+        }).catch(() => null);
+        welcomeStatus = welcomeRes?.status;
+
+        if (req.body?.isNewRegistration) {
+          void dispatchNewAccountAdminNotification({
+            uid: authEvent.uid,
+            email: authEvent.email,
+            displayName: authEvent.displayName,
+            authProvider: authEvent.provider,
+            emailVerified: true,
+          }).catch(() => {});
+        }
+      }
+
+      res.json({
+        ok: true,
+        verified,
+        uid: authEvent.uid,
+        email: authEvent.email || null,
+        checkedViaAdminSdk: Boolean(authEvent.adminVerified),
+        ...(welcomeStatus ? { welcomeStatus } : {}),
+      });
+    }
+  );
+
+  // Centralized AgentMail Password Reset Request (Always non-enumerating 200 for valid email syntax)
+  app.post(
+    '/api/auth/password-reset',
+    async (req, res) => {
+      const rawEmail = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+      if (!rawEmail || rawEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail)) {
+        res.status(400).json({
+          error: {
+            code: 'INVALID_EMAIL',
+            message: 'Please enter a valid email address.',
+          },
+        });
+        return;
+      }
+
+      const outcome = await dispatchPasswordResetEmail({
+        email: rawEmail,
+        ipAddress: getTrustedClientIp(req),
+      });
+
+      res.status(200).json({
+        ok: true,
+        message: outcome.genericMessage,
+      });
+    }
+  );
+
+  // Post-Reset Confirmation Hook (validates recent Firebase tokensValidAfterTime via Admin SDK before sending alert)
+  app.post(
+    '/api/auth/password-reset-completed',
+    async (req, res) => {
+      const rawEmail = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+      if (!rawEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail)) {
+        res.status(200).json({ ok: true });
+        return;
+      }
+
+      try {
+        const userRecord = await getAdminUserByEmailRecord(rawEmail);
+        const tokensValidAfterMs = userRecord.tokensValidAfterTime
+          ? Date.parse(userRecord.tokensValidAfterTime)
+          : 0;
+        const recentlyRevoked =
+          userRecord.checkedViaAdminSdk &&
+          Number.isFinite(tokensValidAfterMs) &&
+          Date.now() - tokensValidAfterMs >= -10000 &&
+          Date.now() - tokensValidAfterMs <= 10 * 60 * 1000;
+
+        if (userRecord.uid && userRecord.email && recentlyRevoked) {
+          void dispatchPasswordChangedNotification({
+            uid: userRecord.uid,
+            email: userRecord.email,
+            ipAddress: getTrustedClientIp(req),
+            deviceSummary: parseDeviceSummary((req.headers['user-agent'] as string) || ''),
+            eventNonce: String(Math.floor(tokensValidAfterMs / 1000)),
+          }).catch(() => {});
+        }
+      } catch {
+        // Non-enumerating: fail silently if Admin SDK is unavailable or email does not exist
+      }
+
+      res.status(200).json({ ok: true });
+    }
+  );
+
+  // Authenticated Account Security & Account Change Event Notifications (strict verified token required)
+  app.post(
+    '/api/auth/notify-event',
+    async (req, res) => {
+      const authHeader = req.headers.authorization;
+      const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+      if (!token) {
+        res.status(401).json({
+          error: {
+            code: 'MISSING_AUTH_TOKEN',
+            message: 'Authentication required.',
+          },
+        });
+        return;
+      }
+
+      const authEvent = await verifyIdTokenAndAdminStatus(token, { checkAdminRecord: true });
+      if (!authEvent.valid || !authEvent.uid || !authEvent.email) {
+        res.status(401).json({
+          error: {
+            code: 'INVALID_AUTH_TOKEN',
+            message: authEvent.error || 'Invalid or expired authentication token.',
+          },
+        });
+        return;
+      }
+
+      if (authEvent.emailVerified !== true) {
+        res.status(403).json({
+          error: {
+            code: 'EMAIL_VERIFICATION_REQUIRED',
+            message: 'Verify your email address before triggering account notifications.',
+          },
+        });
+        return;
+      }
+
+      const eventType = String(req.body?.eventType || '');
+      const ipAddress = getTrustedClientIp(req);
+      const deviceSummary = parseDeviceSummary((req.headers['user-agent'] as string) || '');
+
+      if (eventType === 'password_changed') {
+        const delivery = await dispatchPasswordChangedNotification({
+          uid: authEvent.uid,
+          email: authEvent.email,
+          ipAddress,
+          deviceSummary,
+        });
+        res.json({ ok: delivery.ok, status: delivery.status, messageId: delivery.messageId });
+        return;
+      }
+
+      if (eventType === 'email_changed') {
+        const newEmail =
+          typeof req.body?.newEmail === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(req.body.newEmail.trim())
+            ? req.body.newEmail.trim().toLowerCase()
+            : authEvent.email;
+        const previousEmail =
+          typeof req.body?.previousEmail === 'string' &&
+          /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(req.body.previousEmail.trim())
+            ? req.body.previousEmail.trim().toLowerCase()
+            : undefined;
+        const delivery = await dispatchEmailChangedNotification({
+          uid: authEvent.uid,
+          previousEmail,
+          newEmail,
+        });
+        res.json({ ok: delivery.ok, status: delivery.status, messageId: delivery.messageId });
+        return;
+      }
+
+      if (eventType === 'security_alert') {
+        const title =
+          typeof req.body?.title === 'string' && req.body.title.trim()
+            ? req.body.title.trim().slice(0, 120)
+            : 'Account Security Change Detected';
+        const summary =
+          typeof req.body?.summary === 'string' && req.body.summary.trim()
+            ? req.body.summary.trim().slice(0, 600)
+            : 'A security configuration update was performed on your VIZRA account.';
+        const eventKey =
+          typeof req.body?.eventKey === 'string' && req.body.eventKey.trim()
+            ? req.body.eventKey.trim().slice(0, 64)
+            : `sec_${Math.floor(Date.now() / 60000)}`;
+        const delivery = await dispatchSecurityAlertNotification({
+          uid: authEvent.uid,
+          email: authEvent.email,
+          title,
+          summary,
+          eventKey,
+        });
+        res.json({ ok: delivery.ok, status: delivery.status, messageId: delivery.messageId });
+        return;
+      }
+
+      if (eventType === 'account_update') {
+        const title =
+          typeof req.body?.title === 'string' && req.body.title.trim()
+            ? req.body.title.trim().slice(0, 120)
+            : 'VIZRA Account Updated';
+        const summary =
+          typeof req.body?.summary === 'string' && req.body.summary.trim()
+            ? req.body.summary.trim().slice(0, 600)
+            : 'Your VIZRA account profile or security settings were updated.';
+        const eventKey =
+          typeof req.body?.eventKey === 'string' && req.body.eventKey.trim()
+            ? req.body.eventKey.trim().slice(0, 64)
+            : `upd_${Math.floor(Date.now() / 60000)}`;
+        const delivery = await dispatchAccountUpdateNotification({
+          uid: authEvent.uid,
+          email: authEvent.email,
+          title,
+          summary,
+          eventKey,
+        });
+        res.json({ ok: delivery.ok, status: delivery.status, messageId: delivery.messageId });
+        return;
+      }
+
+      res.status(400).json({
+        error: {
+          code: 'UNSUPPORTED_NOTIFICATION_EVENT',
+          message: 'Unsupported notification eventType.',
+        },
+      });
+    }
+  );
 
   // Dedicated Real-time Observability & Telemetry Metrics (protected by admin auth)
   app.get('/api/metrics', adminAuthMiddleware, (_req, res) => {
@@ -4968,13 +5414,22 @@ Core Responsibilities:
     if (authHeader && authHeader.startsWith('Bearer ')) {
       const token = authHeader.slice(7).trim();
       if (token && !token.startsWith('vz_live_')) {
-        const verified = await verifyFirebaseIdToken(token);
+        const verified = await verifyIdTokenAndAdminStatus(token, { checkAdminRecord: true });
         if (!verified.valid || !verified.uid) {
           return {
             tenantKey: null,
             authMethod: null,
             errorStatus: 401,
             errorMessage: 'Invalid or expired authentication token.',
+          };
+        }
+        if (verified.emailVerified !== true) {
+          return {
+            tenantKey: null,
+            authMethod: null,
+            errorStatus: 403,
+            errorMessage:
+              'Please verify your email address before accessing protected VIZRA workspace resources.',
           };
         }
         return { tenantKey: `uid:${verified.uid}`, authMethod: 'firebase' };
@@ -5394,7 +5849,7 @@ Core Responsibilities:
   });
 
   // Fail-closed server-to-server Payment Provider Webhook (HMAC-SHA256 verified + replay-protected)
-  app.post('/api/billing/webhook', generalApiRateLimiter.getMiddleware(), (req, res) => {
+  app.post('/api/billing/webhook', generalApiRateLimiter.getMiddleware(), async (req, res) => {
     const webhookSecret = (process.env.PAYMENT_WEBHOOK_SECRET || '').trim();
     if (!webhookSecret) {
       res.status(503).json({
@@ -5496,6 +5951,23 @@ Core Responsibilities:
       description: `Verified ${authoritativePlan.name} (${billingCycle}) activation`,
     });
     saveCreditLedgerStore();
+
+    // Non-blocking subscription & billing receipt notification via AgentMail
+    void getAdminUserRecord(uid)
+      .then((userRecord) => {
+        if (userRecord.email && userRecord.email.includes('@')) {
+          return dispatchBillingNotification({
+            uid,
+            email: userRecord.email,
+            planName: authoritativePlan.name,
+            billingCycle: String(billingCycle),
+            amountFormatted: `$${expectedPriceUsd.toFixed(2)} USD`,
+            eventId,
+          });
+        }
+        return null;
+      })
+      .catch(() => {});
 
     res.status(200).json({
       success: true,
@@ -5620,6 +6092,15 @@ Core Responsibilities:
     store.contacts.unshift(record);
     if (store.contacts.length > 500) store.contacts = store.contacts.slice(0, 500);
     saveSubmissionsStore(store);
+
+    // Non-blocking support acknowledgement email via AgentMail
+    void dispatchSupportAcknowledgement({
+      name: record.name,
+      email: record.email,
+      submissionId: record.id,
+      topic: record.topic,
+      receivedAt: record.createdAt,
+    }).catch(() => {});
 
     res.status(201).json({
       success: true,
@@ -5967,6 +6448,20 @@ Core Responsibilities:
         console.warn('[Account Deletion] Could not record non-PII deletion audit entry:', auditErr);
       }
 
+      if (verifiedUid && verifiedEmail) {
+        void dispatchAccountUpdateNotification({
+          uid: verifiedUid,
+          email: verifiedEmail,
+          title: 'VIZRA Account Data Erased',
+          summary: 'Your account data erasure request was completed and server records were purged.',
+          detailRows: [
+            { label: 'Deletion Receipt', value: receiptId },
+            { label: 'Completed At', value: deletedAt },
+          ],
+          eventKey: `erasure_${receiptId}`,
+        }).catch(() => {});
+      }
+
       res.json({
         success: true,
         receiptId,
@@ -6307,12 +6802,22 @@ Core Responsibilities:
     }
 
     const token = authHeader.slice(7).trim();
-    const verified = await verifyFirebaseIdToken(token);
+    const verified = await verifyIdTokenAndAdminStatus(token, { checkAdminRecord: true });
     if (!verified.valid || !verified.uid) {
       res.status(401).json({
         error: {
           code: 'INVALID_LIVE_TOKEN',
           message: verified.error || 'Invalid or expired authentication token.',
+        },
+      });
+      return;
+    }
+
+    if (verified.emailVerified !== true) {
+      res.status(403).json({
+        error: {
+          code: 'EMAIL_VERIFICATION_REQUIRED',
+          message: 'Please verify your email address before starting a Live Voice session.',
         },
       });
       return;

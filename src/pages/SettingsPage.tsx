@@ -85,6 +85,7 @@ export const SettingsPage: React.FC = () => {
     linkEmailPasswordProvider,
     unlinkAuthProvider,
     resendVerificationEmail,
+    refreshUserVerificationStatus,
   } = useAuth();
   const { toast } = useToast();
 
@@ -250,13 +251,22 @@ export const SettingsPage: React.FC = () => {
     });
   };
 
+  const handleRefreshVerification = async () => {
+    const res = await refreshUserVerificationStatus();
+    toast({
+      title: res.verified ? 'Email verified' : 'Verification still pending',
+      description: res.message,
+      type: res.verified ? 'success' : 'info',
+    });
+  };
+
   const handleSendPasswordReset = async () => {
     if (!user?.email) return;
     const ok = await resetPassword(user.email);
     toast({
-      title: ok ? 'Password reset email sent' : 'Password reset failed',
+      title: ok ? 'Reset instructions requested' : 'Password reset failed',
       description: ok
-        ? `Reset instructions were sent to ${user.email}.`
+        ? 'If an account exists for that email address, password reset instructions have been sent.'
         : 'Unable to send reset email right now.',
       type: ok ? 'success' : 'error',
     });
@@ -502,13 +512,22 @@ export const SettingsPage: React.FC = () => {
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   {!user.emailVerified && (
-                    <button
-                      type="button"
-                      onClick={handleResendVerification}
-                      className="px-3 py-1.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-[11px] font-medium text-neutral-800 dark:text-neutral-200 transition-colors cursor-pointer"
-                    >
-                      Resend Verification Email
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        onClick={handleRefreshVerification}
+                        className="px-3 py-1.5 rounded-lg bg-[#eb3b2d] hover:bg-[#dc2626] text-[11px] font-semibold text-white transition-colors cursor-pointer"
+                      >
+                        Refresh Status
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleResendVerification}
+                        className="px-3 py-1.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-[11px] font-medium text-neutral-800 dark:text-neutral-200 transition-colors cursor-pointer"
+                      >
+                        Resend Verification Email
+                      </button>
+                    </>
                   )}
                   {user.email && hasPasswordLinked && (
                     <button
@@ -531,6 +550,11 @@ export const SettingsPage: React.FC = () => {
                 <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
                   Link both Google and Email/Password under one verified UID. Accounts are never silently merged without proof of control.
                 </p>
+                {!user.emailVerified && (
+                  <p className="text-[11px] text-amber-500 dark:text-amber-400 font-medium">
+                    Verify your email address first to unlock linking additional sign-in methods.
+                  </p>
+                )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                   {/* Google Provider Card */}
@@ -561,7 +585,7 @@ export const SettingsPage: React.FC = () => {
                     ) : (
                       <button
                         type="button"
-                        disabled={isLinkingProvider}
+                        disabled={isLinkingProvider || !user.emailVerified}
                         onClick={handleLinkGoogle}
                         className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#eb3b2d] hover:bg-[#dc2626] text-white text-[11px] font-medium disabled:opacity-50 cursor-pointer transition-colors"
                       >
@@ -599,7 +623,7 @@ export const SettingsPage: React.FC = () => {
                     ) : (
                       <button
                         type="button"
-                        disabled={isLinkingProvider || !user.email}
+                        disabled={isLinkingProvider || !user.email || !user.emailVerified}
                         onClick={() => setShowAddPasswordForm((prev) => !prev)}
                         className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-neutral-900 dark:bg-white text-white dark:text-black text-[11px] font-medium disabled:opacity-50 cursor-pointer transition-colors"
                       >

@@ -132,7 +132,7 @@ export async function runLoginNotificationTests() {
     });
 
     // Check that admin dispatch went strictly to the configured admin email, not attacker
-    const adminDispatch = dispatches.find((d) => d.subject.includes('[VIZRA Security Alert]'));
+    const adminDispatch = dispatches.find((d) => d.subject.includes('[VIZRA Security]'));
     const serverConfiguredAdmin = process.env.VIZRA_ADMIN_NOTIFICATION_EMAIL || 'security-admin@vizra.ai';
 
     return adminDispatch !== undefined && adminDispatch.to === serverConfiguredAdmin;
@@ -189,18 +189,20 @@ export async function runLoginNotificationTests() {
     });
 
     const userFailed = record.userDelivery.status === 'failed';
-    const adminSucceeded = record.adminDelivery.status === 'sent';
+    const adminSucceeded = record.adminDelivery.status === 'accepted';
 
     return userFailed && adminSucceeded && dispatches.length === 2;
   });
 
-  // SCENARIO 8: Unconfigured provider runs safely in simulated sandbox mode without personal fallback
-  await assertTest('NOTIF-08', 'Unconfigured email provider degrades gracefully to simulation', async () => {
+  // SCENARIO 8: Unconfigured provider degrades cleanly to unconfigured status without secrets or silent skips
+  await assertTest('NOTIF-08', 'Unconfigured email provider reports honest unconfigured status safely', async () => {
     clearIdempotencyStoreForTesting();
     setMockEmailDispatcher(null);
-    const savedApiKey = process.env.RESEND_API_KEY;
+    const savedApiKey = process.env.AGENTMAIL_API_KEY;
+    const savedAltKey = process.env.AgentMail_API_key;
     const savedAdminEmail = process.env.VIZRA_ADMIN_NOTIFICATION_EMAIL;
-    delete process.env.RESEND_API_KEY;
+    delete process.env.AGENTMAIL_API_KEY;
+    delete process.env.AgentMail_API_key;
     delete process.env.VIZRA_ADMIN_NOTIFICATION_EMAIL;
 
     try {
@@ -218,16 +220,19 @@ export async function runLoginNotificationTests() {
       });
 
       return (
-        recordNoAdmin.userDelivery.status === 'simulated' &&
+        recordNoAdmin.userDelivery.status === 'unconfigured' &&
         recordNoAdmin.adminDelivery.status === 'skipped' &&
         recordNoAdmin.eventId.length > 0 &&
-        recordWithAdmin.userDelivery.status === 'simulated' &&
-        recordWithAdmin.adminDelivery.status === 'simulated' &&
+        recordWithAdmin.userDelivery.status === 'unconfigured' &&
+        recordWithAdmin.adminDelivery.status === 'unconfigured' &&
         recordWithAdmin.eventId.length > 0
       );
     } finally {
       if (savedApiKey !== undefined) {
-        process.env.RESEND_API_KEY = savedApiKey;
+        process.env.AGENTMAIL_API_KEY = savedApiKey;
+      }
+      if (savedAltKey !== undefined) {
+        process.env.AgentMail_API_key = savedAltKey;
       }
       if (savedAdminEmail !== undefined) {
         process.env.VIZRA_ADMIN_NOTIFICATION_EMAIL = savedAdminEmail;

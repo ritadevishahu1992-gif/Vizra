@@ -15,7 +15,8 @@
     "test:e2e": "tsx scripts/e2eReleaseValidation.ts",
     "test:notif": "tsx scripts/testLoginNotification.ts",
     "test:engage": "tsx scripts/testVizraEngage.ts",
-    "test:security": "tsx scripts/testAgeAssuranceAndSecurity.ts"
+    "test:security": "tsx scripts/testAgeAssuranceAndSecurity.ts",
+    "test:agentmail": "tsx scripts/testAgentMailAuthFlow.ts"
   },
   "dependencies": {
     "@fontsource/instrument-serif": "^5.3.0",
@@ -23,12 +24,14 @@
     "@google/genai": "^3.6.1",
     "@sentry/react": "^11.20.0",
     "@vercel/analytics": "^2.0.1",
+    "agentmail": "^0.5.54",
     "clsx": "^2.1.1",
     "d3": "^7.9.2",
     "dotenv": "^17.2.3",
     "express": "^4.21.2",
     "express-rate-limit": "^8.7.4",
     "firebase": "^12.19.0",
+    "firebase-admin": "^14.5.1",
     "katex": "^0.19.1",
     "lucide-react": "^0.546.0",
     "motion": "^12.23.24",

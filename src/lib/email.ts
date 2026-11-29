@@ -1,14 +1,17 @@
 /**
- * VIZRA SERVER-SIDE TRANSACTIONAL EMAIL SERVICE
+ * VIZRA SERVER-SIDE TRANSACTIONAL EMAIL SERVICE (AGENTMAIL ADAPTER)
  *
- * Uses the official Resend SDK to dispatch transactional emails securely.
- * All credentials and sender/recipient configurations are fetched strictly from
- * server-side environment variables (never hardcoded or exposed to the client).
+ * Routes all transactional emails through the centralized AgentMail SDK
+ * infrastructure (`src/server/email/agentMailService.ts`).
+ * All credentials remain strictly server-side.
  */
 
-import { Resend } from 'resend';
-import crypto from 'crypto';
 import { getEmailConfig } from '../server/config/envConfig';
+import {
+  sendViaAgentMail,
+  isAgentMailConfigured,
+  type AgentMailSendResult,
+} from '../server/email/agentMailService';
 
 export interface TransactionalEmailPayload {
   from?: string;
@@ -21,133 +24,51 @@ export interface TransactionalEmailPayload {
   replyTo?: string;
   headers?: Record<string, string>;
   tags?: Array<{ name: string; value: string }>;
+  eventType?: string;
+  dedupKey?: string;
 }
 
 export interface TransactionalEmailResult {
   success: boolean;
-  status: 'sent' | 'simulated' | 'failed';
+  status: 'accepted' | 'duplicate_suppressed' | 'unconfigured' | 'failed';
   messageId?: string;
   error?: string;
 }
 
-/**
- * Safely retrieves the Resend API key from server-side environment variables.
- */
-function getResendApiKey(): string | null {
-  return getEmailConfig().resendApiKey;
-}
-
-/**
- * Checks whether a live Resend API key is configured in the environment.
- */
 export function isEmailServiceConfigured(): boolean {
-  return getEmailConfig().configured;
+  return isAgentMailConfigured();
 }
 
-/**
- * Safely retrieves the default sender address from server-side environment variables.
- */
 export function getDefaultSenderEmail(): string {
   return getEmailConfig().fromAddress;
 }
 
-/**
- * Safely retrieves the administrator security notification email from server-side environment variables.
- */
 export function getAdminNotificationEmail(): string {
   return getEmailConfig().adminNotificationEmail;
 }
 
-/**
- * Instantiates a Resend client using the environment API key.
- * Returns null if the API key is not configured.
- */
-export function getResendClient(): Resend | null {
-  const apiKey = getResendApiKey();
-  if (!apiKey) {
-    return null;
-  }
-  return new Resend(apiKey);
-}
-
-/**
- * Masks an email address for safe server-side operational logging without PII leakage.
- */
-function maskEmailAddress(email: string): string {
-  return email.replace(/(?<=.)[^@](?=[^@]*?@)|(?<=@.)[^.](?=[^.]*?\.)/g, '*');
-}
-
-/**
- * Sends a transactional email using the Resend SDK.
- * Falls back to a safe simulated response in local/dev environments when RESEND_API_KEY is unconfigured,
- * ensuring zero secret exposure and non-blocking execution.
- */
 export async function sendTransactionalEmail(
   payload: TransactionalEmailPayload
 ): Promise<TransactionalEmailResult> {
-  const fromAddress = payload.from?.trim() || getDefaultSenderEmail();
-  const recipients = Array.isArray(payload.to) ? payload.to : [payload.to];
+  const result: AgentMailSendResult = await sendViaAgentMail({
+    to: payload.to,
+    subject: payload.subject,
+    html: payload.html,
+    text: payload.text || payload.subject,
+    eventType: payload.eventType || 'transactional',
+    dedupKey: payload.dedupKey,
+    cc: payload.cc,
+    bcc: payload.bcc,
+    replyTo: payload.replyTo,
+    headers: payload.headers,
+  });
 
-  if (recipients.length === 0 || recipients.some((r) => !r || !r.includes('@'))) {
-    return {
-      success: false,
-      status: 'failed',
-      error: 'Invalid recipient email address provided.',
-    };
-  }
-
-  const resend = getResendClient();
-
-  if (!resend) {
-    const maskedRecipients = recipients.map(maskEmailAddress).join(', ');
-    console.log(
-      `[Email Service: Simulated] Transactional email to ${maskedRecipients} prepared (${payload.subject}). RESEND_API_KEY not configured.`
-    );
-    return {
-      success: true,
-      status: 'simulated',
-      messageId: `sim_${Date.now().toString(36)}_${crypto.randomBytes(4).toString('hex')}`,
-    };
-  }
-
-  try {
-    const { data, error } = await resend.emails.send({
-      from: fromAddress,
-      to: recipients,
-      subject: payload.subject,
-      html: payload.html,
-      ...(payload.text ? { text: payload.text } : {}),
-      ...(payload.cc ? { cc: payload.cc } : {}),
-      ...(payload.bcc ? { bcc: payload.bcc } : {}),
-      ...(payload.replyTo ? { replyTo: payload.replyTo } : {}),
-      ...(payload.headers ? { headers: payload.headers } : {}),
-      ...(payload.tags ? { tags: payload.tags } : {}),
-    });
-
-    if (error) {
-      return {
-        success: false,
-        status: 'failed',
-        error: `Resend SDK Error (${error.name || 'unknown'}): ${error.message}`,
-      };
-    }
-
-    return {
-      success: true,
-      status: 'sent',
-      messageId: data?.id || `resend_${Date.now()}`,
-    };
-  } catch (err: any) {
-    return {
-      success: false,
-      status: 'failed',
-      error: err?.message || 'Unexpected error during Resend email dispatch.',
-    };
-  }
+  return {
+    success: result.ok,
+    status: result.status,
+    messageId: result.messageId,
+    error: result.error,
+  };
 }
 
-/**
- * Convenience alias for sendTransactionalEmail.
- */
 export const sendEmail = sendTransactionalEmail;
-

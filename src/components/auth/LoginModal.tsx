@@ -16,6 +16,7 @@ import {
   ArrowLeft,
 } from 'lucide-react';
 import { VizraLogo } from '../VizraLogo';
+import { VerificationPendingScreen } from './VerificationPendingScreen';
 import { useAuth } from '../../context/AuthContext';
 import { trackConversionEvent } from '../../services/conversionTracking';
 
@@ -68,7 +69,7 @@ export const LoginModal: React.FC = () => {
   }, [password]);
 
   useEffect(() => {
-    if (!isLoginModalOpen || user) return;
+    if (!isLoginModalOpen || (user && user.emailVerified)) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') closeLoginModal();
     };
@@ -76,7 +77,25 @@ export const LoginModal: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isLoginModalOpen, user, closeLoginModal]);
 
-  if (!isLoginModalOpen || user) return null;
+  if (!isLoginModalOpen || (user && user.emailVerified)) return null;
+
+  if (user && !user.emailVerified) {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200 overflow-y-auto">
+        <div className="relative w-full max-w-lg">
+          <button
+            type="button"
+            onClick={closeLoginModal}
+            className="absolute right-4 top-4 z-10 p-1.5 rounded-full text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors cursor-pointer"
+            aria-label="Close verification dialog"
+          >
+            <X size={18} />
+          </button>
+          <VerificationPendingScreen embedded />
+        </div>
+      </div>
+    );
+  }
 
   const switchMode = (nextMode: AuthTabMode) => {
     setMode(nextMode);

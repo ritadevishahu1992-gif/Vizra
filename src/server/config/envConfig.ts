@@ -293,16 +293,55 @@ export function getIntegrationVaultSecretKeys(): {
 // OPTIONAL INTEGRATIONS
 // ============================================================================
 
-export function getEmailConfig(): {
-  resendApiKey: string | null;
-  fromAddress: string;
+export interface AgentMailConfig {
+  apiKey: string | null;
+  keySource: 'AGENTMAIL_API_KEY' | 'AgentMail_API_key' | 'AGENT_MAIL_API_KEY' | null;
+  inboxId: string | null;
+  senderUsername: string;
+  senderDomain: string | null;
+  displayName: string;
   adminNotificationEmail: string;
   configured: boolean;
-} {
-  const resendApiKey = getCleanEnv('RESEND_API_KEY');
-  const validKey = resendApiKey && resendApiKey.length > 5 ? resendApiKey : null;
-  const fromAddress =
-    getCleanEnv('VIZRA_EMAIL_FROM') || 'VIZRA Security <onboarding@resend.dev>';
+}
+
+/**
+ * Resolves AgentMail API key from server-side environment variables.
+ * Reuses Google AI Studio secret `AgentMail_API_key` and maps it internally
+ * to `AGENTMAIL_API_KEY` if needed, without ever logging or exposing values.
+ */
+export function getAgentMailConfig(): AgentMailConfig {
+  const primary = getCleanEnv('AGENTMAIL_API_KEY');
+  const aiStudioAlias = getCleanEnv('AgentMail_API_key');
+  const underscoreAlias = getCleanEnv('AGENT_MAIL_API_KEY');
+
+  let apiKey: string | null = null;
+  let keySource: AgentMailConfig['keySource'] = null;
+
+  if (primary && primary.length > 5) {
+    apiKey = primary;
+    keySource = 'AGENTMAIL_API_KEY';
+  } else if (aiStudioAlias && aiStudioAlias.length > 5) {
+    apiKey = aiStudioAlias;
+    keySource = 'AgentMail_API_key';
+    // Map internally so SDK/helpers expecting AGENTMAIL_API_KEY find it seamlessly
+    if (typeof process !== 'undefined' && process.env && !process.env.AGENTMAIL_API_KEY) {
+      process.env.AGENTMAIL_API_KEY = aiStudioAlias;
+    }
+  } else if (underscoreAlias && underscoreAlias.length > 5) {
+    apiKey = underscoreAlias;
+    keySource = 'AGENT_MAIL_API_KEY';
+    if (typeof process !== 'undefined' && process.env && !process.env.AGENTMAIL_API_KEY) {
+      process.env.AGENTMAIL_API_KEY = underscoreAlias;
+    }
+  }
+
+  const inboxId = getCleanEnv('AGENTMAIL_INBOX_ID');
+  const senderUsername = (getCleanEnv('AGENTMAIL_SENDER_USERNAME') || 'vizra-notifications')
+    .toLowerCase()
+    .replace(/[^a-z0-9._-]/g, '')
+    .slice(0, 48) || 'vizra-notifications';
+  const senderDomain = getCleanEnv('AGENTMAIL_SENDER_DOMAIN');
+  const displayName = getCleanEnv('AGENTMAIL_DISPLAY_NAME') || 'VIZRA';
 
   const adminNotif = getCleanEnv('VIZRA_ADMIN_NOTIFICATION_EMAIL');
   const allowlistFirst = getAdminAllowlistEmails()[0] || '';
@@ -310,10 +349,41 @@ export function getEmailConfig(): {
     adminNotif && adminNotif.includes('@') ? adminNotif : allowlistFirst;
 
   return {
-    resendApiKey: validKey,
-    fromAddress,
+    apiKey,
+    keySource,
+    inboxId,
+    senderUsername,
+    senderDomain,
+    displayName,
     adminNotificationEmail,
-    configured: Boolean(validKey),
+    configured: Boolean(apiKey),
+  };
+}
+
+export function getEmailConfig(): {
+  provider: 'agentmail' | 'unconfigured';
+  agentMailApiKey: string | null;
+  agentMailKeySource: AgentMailConfig['keySource'];
+  resendApiKey: string | null;
+  fromAddress: string;
+  adminNotificationEmail: string;
+  configured: boolean;
+} {
+  const agentMail = getAgentMailConfig();
+  const fromAddress =
+    getCleanEnv('VIZRA_EMAIL_FROM') ||
+    (agentMail.inboxId && agentMail.inboxId.includes('@')
+      ? `${agentMail.displayName} <${agentMail.inboxId}>`
+      : `${agentMail.displayName} <${agentMail.senderUsername}@${agentMail.senderDomain || 'agentmail.to'}>`);
+
+  return {
+    provider: agentMail.configured ? 'agentmail' : 'unconfigured',
+    agentMailApiKey: agentMail.apiKey,
+    agentMailKeySource: agentMail.keySource,
+    resendApiKey: null,
+    fromAddress,
+    adminNotificationEmail: agentMail.adminNotificationEmail,
+    configured: agentMail.configured,
   };
 }
 
@@ -509,16 +579,22 @@ export function getSystemConfigurationSnapshot(): SystemConfigurationSnapshot {
     },
     {
       id: 'transactional_email',
-      label: 'Security Login Notification Emails (Resend SDK)',
-      classification: 'OPTIONAL',
+      label: 'Centralized Email Infrastructure (AgentMail SDK)',
+      classification: 'REQUIRED',
       configured: emailCfg.configured,
-      status: emailCfg.configured ? 'CONFIGURED' : 'OPTIONAL_SIMULATED',
+      status: emailCfg.configured ? 'CONFIGURED' : 'NOT_CONFIGURED',
       requiredToBootCoreApp: false,
-      envVars: ['RESEND_API_KEY', 'VIZRA_EMAIL_FROM', 'VIZRA_ADMIN_NOTIFICATION_EMAIL'],
-      missingEnvVars: emailCfg.configured ? [] : ['RESEND_API_KEY'],
+      envVars: [
+        'AGENTMAIL_API_KEY',
+        'AgentMail_API_key',
+        'AGENTMAIL_INBOX_ID',
+        'AGENTMAIL_SENDER_DOMAIN',
+        'VIZRA_ADMIN_NOTIFICATION_EMAIL',
+      ],
+      missingEnvVars: emailCfg.configured ? [] : ['AGENTMAIL_API_KEY (or AgentMail_API_key)'],
       notes: emailCfg.configured
-        ? 'Live Resend email dispatch enabled.'
-        : 'Runs safely in simulated sandbox mode without outbound emails.',
+        ? `Live AgentMail SDK email dispatch active (key resolved via ${emailCfg.agentMailKeySource}).`
+        : 'AgentMail API key is not present in this runtime environment. Configure AGENTMAIL_API_KEY (or AgentMail_API_key) in environment variables.',
     },
     {
       id: 'consent_google_sheets',
@@ -644,7 +720,9 @@ export function getSystemConfigurationSnapshot(): SystemConfigurationSnapshot {
     warnings.push('GEMINI_API_KEY not configured. Falling back to local intelligence on client.');
   }
   if (!emailCfg.configured) {
-    warnings.push('RESEND_API_KEY is unconfigured. Login notifications operate in simulated sandbox mode.');
+    warnings.push(
+      'AgentMail API key (AGENTMAIL_API_KEY / AgentMail_API_key) is not present in runtime env; outbound email dispatch will report unconfigured.'
+    );
   }
   if (!cronSecret) {
     warnings.push('CRON_SECRET is unconfigured. Vercel cron endpoints require authentication in production.');

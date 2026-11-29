@@ -4,9 +4,11 @@ import {
   signInWithPopup,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
-  sendPasswordResetEmail,
-  sendEmailVerification,
+  reload,
   updateProfile,
+  updatePassword,
+  verifyBeforeUpdateEmail,
+  getAdditionalUserInfo,
   signOut,
   linkWithPopup,
   linkWithCredential,
@@ -32,6 +34,7 @@ export interface PersistedAuthSessionSnapshot {
 interface AuthContextType {
   user: FirebaseUser | null;
   loading: boolean;
+  isVerificationPending: boolean;
   error: string | null;
   statusMessage: string | null;
   isLoginModalOpen: boolean;
@@ -46,12 +49,16 @@ interface AuthContextType {
   linkGoogleProvider: () => Promise<{ ok: boolean; message: string }>;
   linkEmailPasswordProvider: (email: string, password: string) => Promise<{ ok: boolean; message: string }>;
   unlinkAuthProvider: (providerId: string) => Promise<{ ok: boolean; message: string }>;
-  resendVerificationEmail: () => Promise<{ ok: boolean; message: string }>;
+  resendVerificationEmail: () => Promise<{ ok: boolean; message: string; retryAfterSec?: number; alreadyVerified?: boolean }>;
+  refreshUserVerificationStatus: () => Promise<{ verified: boolean; message: string }>;
+  updateUserPassword: (newPassword: string) => Promise<{ ok: boolean; message: string }>;
+  updateUserEmail: (newEmail: string) => Promise<{ ok: boolean; message: string }>;
 }
 
 const AuthContext = createContext<AuthContextType>({
   user: null,
   loading: true,
+  isVerificationPending: false,
   error: null,
   statusMessage: null,
   isLoginModalOpen: false,
@@ -67,6 +74,9 @@ const AuthContext = createContext<AuthContextType>({
   linkEmailPasswordProvider: async () => ({ ok: false, message: 'Not signed in.' }),
   unlinkAuthProvider: async () => ({ ok: false, message: 'Not signed in.' }),
   resendVerificationEmail: async () => ({ ok: false, message: 'Not signed in.' }),
+  refreshUserVerificationStatus: async () => ({ verified: false, message: 'Not signed in.' }),
+  updateUserPassword: async () => ({ ok: false, message: 'Not signed in.' }),
+  updateUserEmail: async () => ({ ok: false, message: 'Not signed in.' }),
 });
 
 function formatFirebaseAuthError(err: any): string {
@@ -148,7 +158,6 @@ function loadPersistedAuthSessionSnapshot(): FirebaseUser | null {
     if (!parsed || typeof parsed.uid !== 'string' || !parsed.uid.trim()) {
       return null;
     }
-    // Create a compatible hydrated user proxy until Firebase IndexedDB finishes restoring the full User instance
     const hydratedProxy = {
       uid: parsed.uid,
       email: parsed.email ?? null,
@@ -192,22 +201,22 @@ export function purgeUserSessionStorage(): void {
 }
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Hydrate initial user state synchronously from localStorage / auth.currentUser so page refreshes stay logged in
   const [user, setUser] = useState<FirebaseUser | null>(() => loadPersistedAuthSessionSnapshot());
+  const [, setSessionRevision] = useState<number>(0);
   const [loading, setLoading] = useState<boolean>(() => loadPersistedAuthSessionSnapshot() === null);
   const [error, setError] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState<boolean>(false);
+
+  const isVerificationPending = Boolean(user && !user.emailVerified);
 
   useEffect(() => {
     let isMounted = true;
     let unsubscribe: (() => void) | null = null;
 
     const initializeSessionRestoration = async () => {
-      // 1. Ensure IndexedDB or localStorage persistence is configured on Firebase Auth
       await ensureAuthPersistence();
 
-      // 2. Wait for Firebase Auth IndexedDB / localStorage state restoration to complete before subscribing
       if (typeof (auth as any).authStateReady === 'function') {
         try {
           await (auth as any).authStateReady();
@@ -222,8 +231,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (!isMounted) return;
         setMonitoringUser(currentUser?.uid ?? null);
 
-        // Cross-user browser storage isolation: if a different user signs in on a shared browser,
-        // purge the previous user's local workspace cache before initializing the new session.
         try {
           const previousUid = localStorage.getItem(ACTIVE_USER_UID_STORAGE_KEY);
           if (currentUser) {
@@ -239,9 +246,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
 
         setUser(currentUser);
+        setSessionRevision((n) => n + 1);
         setLoading(false);
 
-        if (currentUser) {
+        if (currentUser && currentUser.emailVerified) {
           try {
             await syncUserProfile({
               uid: currentUser.uid,
@@ -280,7 +288,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setIsLoginModalOpen(false);
   };
 
-  const dispatchServerLoginNotification = async (firebaseUser: FirebaseUser) => {
+  const dispatchServerLoginNotification = async (
+    firebaseUser: FirebaseUser,
+    options?: { isNewUser?: boolean }
+  ) => {
     try {
       const idToken = await firebaseUser.getIdToken();
       fetch('/api/auth/login-notification', {
@@ -289,11 +300,110 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           'Content-Type': 'application/json',
           Authorization: `Bearer ${idToken}`,
         },
+        body: JSON.stringify({
+          isNewUser: Boolean(options?.isNewUser),
+        }),
       }).catch((notifyErr) => {
         console.warn('[Notification] Non-blocking dispatch warning:', notifyErr);
       });
     } catch (tokenErr) {
       console.warn('[Notification] Could not retrieve ID token for notification:', tokenErr);
+    }
+  };
+
+  const requestServerVerificationEmail = async (
+    firebaseUser: FirebaseUser,
+    displayNameOverride?: string
+  ): Promise<{ ok: boolean; message: string; retryAfterSec?: number; alreadyVerified?: boolean }> => {
+    try {
+      const idToken = await firebaseUser.getIdToken(true);
+      const response = await fetch('/api/auth/send-verification', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${idToken}`,
+        },
+        body: JSON.stringify({
+          ...(displayNameOverride ? { displayName: displayNameOverride } : {}),
+        }),
+      });
+      const data = await response.json().catch(() => null);
+      if (response.ok && data?.ok) {
+        return {
+          ok: true,
+          alreadyVerified: Boolean(data.alreadyVerified),
+          retryAfterSec: typeof data.retryAfterSec === 'number' ? data.retryAfterSec : 60,
+          message:
+            data.message ||
+            'Verification email dispatched via VIZRA mail. Please check your inbox and spam folder.',
+        };
+      }
+      return {
+        ok: false,
+        retryAfterSec: typeof data?.retryAfterSec === 'number' ? data.retryAfterSec : undefined,
+        message:
+          data?.message ||
+          data?.error?.message ||
+          'Could not dispatch verification email right now. Please try again shortly.',
+      };
+    } catch {
+      return {
+        ok: false,
+        message: 'Network error while requesting verification email. Please try again.',
+      };
+    }
+  };
+
+  const refreshUserVerificationStatus = async (): Promise<{
+    verified: boolean;
+    message: string;
+  }> => {
+    const activeUser = auth.currentUser;
+    if (!activeUser) {
+      return { verified: false, message: 'No active session found. Please sign in.' };
+    }
+    try {
+      await reload(activeUser);
+      const refreshedToken = await activeUser.getIdToken(true);
+      const res = await fetch('/api/auth/verification-status', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${refreshedToken}`,
+        },
+      });
+      const data = await res.json().catch(() => null);
+      const isVerified = Boolean(activeUser.emailVerified || data?.verified === true);
+
+      savePersistedAuthSessionSnapshot(activeUser);
+      setUser(activeUser);
+      setSessionRevision((n) => n + 1);
+
+      if (isVerified) {
+        try {
+          await syncUserProfile({
+            uid: activeUser.uid,
+            email: activeUser.email,
+            displayName: activeUser.displayName,
+            photoURL: activeUser.photoURL,
+          });
+        } catch {
+          // Non-fatal
+        }
+        setStatusMessage('Email verified. Your VIZRA Studio access is now active.');
+        setIsLoginModalOpen(false);
+        return { verified: true, message: 'Email verified. Access granted.' };
+      }
+
+      return {
+        verified: false,
+        message: 'Email verification is still pending. Open the verification link sent to your inbox first.',
+      };
+    } catch (err: any) {
+      return {
+        verified: false,
+        message: formatFirebaseAuthError(err),
+      };
     }
   };
 
@@ -303,20 +413,28 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       await ensureAuthPersistence();
       const result = await signInWithPopup(auth, googleProvider);
       if (result.user) {
+        const additionalInfo = getAdditionalUserInfo(result);
+        const isNewUser = Boolean(additionalInfo?.isNewUser);
         savePersistedAuthSessionSnapshot(result.user);
         setUser(result.user);
-        try {
-          await syncUserProfile({
-            uid: result.user.uid,
-            email: result.user.email,
-            displayName: result.user.displayName,
-            photoURL: result.user.photoURL,
-          });
-        } catch (syncErr) {
-          console.warn('Profile sync non-fatal warning:', syncErr);
+        setSessionRevision((n) => n + 1);
+
+        if (result.user.emailVerified) {
+          try {
+            await syncUserProfile({
+              uid: result.user.uid,
+              email: result.user.email,
+              displayName: result.user.displayName,
+              photoURL: result.user.photoURL,
+            });
+          } catch (syncErr) {
+            console.warn('Profile sync non-fatal warning:', syncErr);
+          }
+          await dispatchServerLoginNotification(result.user, { isNewUser });
+          setIsLoginModalOpen(false);
+        } else {
+          setStatusMessage('Please verify your email address to unlock full VIZRA access.');
         }
-        await dispatchServerLoginNotification(result.user);
-        setIsLoginModalOpen(false);
       }
     } catch (err: any) {
       console.error('Google Sign-in failed:', err);
@@ -330,8 +448,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       await ensureAuthPersistence();
       const result = await signInWithEmailAndPassword(auth, email.trim(), password);
       if (result.user) {
+        try {
+          await reload(result.user);
+        } catch {
+          // Proceed with returned user state
+        }
         savePersistedAuthSessionSnapshot(result.user);
         setUser(result.user);
+        setSessionRevision((n) => n + 1);
+
+        if (!result.user.emailVerified) {
+          setStatusMessage(
+            'Your account requires email verification before accessing protected VIZRA Studio features.'
+          );
+          return true;
+        }
+
         try {
           await syncUserProfile({
             uid: result.user.uid,
@@ -342,7 +474,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         } catch {
           // Non-fatal
         }
-        await dispatchServerLoginNotification(result.user);
+        await dispatchServerLoginNotification(result.user, { isNewUser: false });
         setIsLoginModalOpen(false);
         return true;
       }
@@ -363,28 +495,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       await ensureAuthPersistence();
       const result = await createUserWithEmailAndPassword(auth, email.trim(), password);
       if (result.user) {
-        if (name.trim()) {
-          await updateProfile(result.user, { displayName: name.trim() });
+        const cleanName = name.trim();
+        if (cleanName) {
+          await updateProfile(result.user, { displayName: cleanName });
         }
         savePersistedAuthSessionSnapshot(result.user);
         setUser(result.user);
-        try {
-          await sendEmailVerification(result.user);
-          setStatusMessage('Verification email sent. Please check your inbox.');
-        } catch {
-          // Non-fatal if verification email is rate-limited
+        setSessionRevision((n) => n + 1);
+
+        // Send verification link exclusively via Firebase Admin SDK + AgentMail (never Firebase default mail)
+        const dispatchRes = await requestServerVerificationEmail(result.user, cleanName);
+        if (dispatchRes.ok) {
+          setStatusMessage(dispatchRes.message);
+        } else {
+          setError(dispatchRes.message);
         }
-        try {
-          await syncUserProfile({
-            uid: result.user.uid,
-            email: result.user.email,
-            displayName: name.trim() || result.user.displayName,
-            photoURL: result.user.photoURL,
-          });
-        } catch {
-          // Non-fatal
-        }
-        await dispatchServerLoginNotification(result.user);
+
+        // Keep modal open on the verification-pending view until emailVerified is confirmed
         return true;
       }
       return false;
@@ -397,11 +524,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const resetPassword = async (email: string): Promise<boolean> => {
     try {
       clearAuthMessages();
-      await sendPasswordResetEmail(auth, email.trim());
-      setStatusMessage(`Password reset instructions have been sent to ${email.trim()}.`);
+      const response = await fetch('/api/auth/password-reset', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim() }),
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok) {
+        setError(data?.error?.message || 'Unable to process password reset request.');
+        return false;
+      }
+      setStatusMessage(
+        data?.message ||
+          'If an account exists for that email address, password reset instructions have been sent.'
+      );
       return true;
-    } catch (err: any) {
-      setError(formatFirebaseAuthError(err));
+    } catch {
+      setError('Network error while requesting password reset. Please try again.');
       return false;
     }
   };
@@ -411,6 +550,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       clearAuthMessages();
       purgeUserSessionStorage();
       setUser(null);
+      setSessionRevision((n) => n + 1);
       await signOut(auth);
     } catch (err: any) {
       console.error('Sign-out failed:', err);
@@ -427,7 +567,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const result = await linkWithPopup(auth.currentUser, googleProvider);
       if (result.user) {
         savePersistedAuthSessionSnapshot(result.user);
-        setUser({ ...result.user } as FirebaseUser);
+        setUser(result.user);
+        setSessionRevision((n) => n + 1);
+        const token = await result.user.getIdToken();
+        fetch('/api/auth/notify-event', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            eventType: 'security_alert',
+            title: 'Google Sign-In Linked to Your Account',
+            summary: 'Google Single Sign-In was linked as an authentication method on your VIZRA account.',
+            eventKey: `link_google_${Math.floor(Date.now() / 60000)}`,
+          }),
+        }).catch(() => {});
       }
       return { ok: true, message: 'Google sign-in linked to your account.' };
     } catch (err: any) {
@@ -453,7 +608,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const result = await linkWithCredential(auth.currentUser, cred);
       if (result.user) {
         savePersistedAuthSessionSnapshot(result.user);
-        setUser({ ...result.user } as FirebaseUser);
+        setUser(result.user);
+        setSessionRevision((n) => n + 1);
+        const token = await result.user.getIdToken();
+        fetch('/api/auth/notify-event', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            eventType: 'security_alert',
+            title: 'Email & Password Sign-In Added',
+            summary: 'An email and password credential was linked to your VIZRA account.',
+            eventKey: `link_password_${Math.floor(Date.now() / 60000)}`,
+          }),
+        }).catch(() => {});
       }
       return { ok: true, message: 'Email & Password sign-in linked to your account.' };
     } catch (err: any) {
@@ -480,7 +650,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       clearAuthMessages();
       const updated = await unlink(auth.currentUser, providerId);
       savePersistedAuthSessionSnapshot(updated);
-      setUser({ ...updated } as FirebaseUser);
+      setUser(updated);
+      setSessionRevision((n) => n + 1);
+      const token = await updated.getIdToken();
+      fetch('/api/auth/notify-event', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          eventType: 'security_alert',
+          title: 'Sign-In Method Unlinked',
+          summary: `Authentication provider (${providerId}) was removed from your VIZRA account.`,
+          eventKey: `unlink_${providerId}_${Math.floor(Date.now() / 60000)}`,
+        }),
+      }).catch(() => {});
       return { ok: true, message: 'Sign-in method unlinked successfully.' };
     } catch (err: any) {
       const msg = formatFirebaseAuthError(err);
@@ -489,21 +674,87 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const resendVerificationEmail = async (): Promise<{ ok: boolean; message: string }> => {
+  const resendVerificationEmail = async (): Promise<{
+    ok: boolean;
+    message: string;
+    retryAfterSec?: number;
+    alreadyVerified?: boolean;
+  }> => {
     if (!auth.currentUser) {
       return { ok: false, message: 'Sign in first to verify your email address.' };
     }
-    if (auth.currentUser.emailVerified) {
-      return { ok: true, message: 'Your email address is already verified.' };
+    clearAuthMessages();
+    const res = await requestServerVerificationEmail(auth.currentUser);
+    if (res.alreadyVerified) {
+      await refreshUserVerificationStatus();
+      return res;
+    }
+    if (res.ok) {
+      setStatusMessage(res.message);
+    } else {
+      setError(res.message);
+    }
+    return res;
+  };
+
+  const updateUserPassword = async (
+    newPassword: string
+  ): Promise<{ ok: boolean; message: string }> => {
+    if (!auth.currentUser) {
+      return { ok: false, message: 'Sign in first to update your password.' };
+    }
+    if (newPassword.length < 8) {
+      return { ok: false, message: 'New password must be at least 8 characters long.' };
     }
     try {
-      clearAuthMessages();
-      await sendEmailVerification(auth.currentUser);
-      return { ok: true, message: 'Verification email sent. Check your inbox.' };
+      await updatePassword(auth.currentUser, newPassword);
+      const token = await auth.currentUser.getIdToken(true);
+      await fetch('/api/auth/notify-event', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ eventType: 'password_changed' }),
+      }).catch(() => {});
+      return { ok: true, message: 'Password updated successfully.' };
     } catch (err: any) {
-      const msg = formatFirebaseAuthError(err);
-      setError(msg);
-      return { ok: false, message: msg };
+      return { ok: false, message: formatFirebaseAuthError(err) };
+    }
+  };
+
+  const updateUserEmail = async (
+    newEmail: string
+  ): Promise<{ ok: boolean; message: string }> => {
+    if (!auth.currentUser) {
+      return { ok: false, message: 'Sign in first to update your email address.' };
+    }
+    const cleanEmail = newEmail.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      return { ok: false, message: 'Please enter a valid email address.' };
+    }
+    const previousEmail = auth.currentUser.email || undefined;
+    try {
+      await verifyBeforeUpdateEmail(auth.currentUser, cleanEmail);
+      const token = await auth.currentUser.getIdToken();
+      await fetch('/api/auth/notify-event', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          eventType: 'email_changed',
+          previousEmail,
+          newEmail: cleanEmail,
+        }),
+      }).catch(() => {});
+      return {
+        ok: true,
+        message: `Confirmation dispatched. Verify ${cleanEmail} to finalize your email change.`,
+      };
+    } catch (err: any) {
+      return { ok: false, message: formatFirebaseAuthError(err) };
     }
   };
 
@@ -512,6 +763,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       value={{
         user,
         loading,
+        isVerificationPending,
         error,
         statusMessage,
         isLoginModalOpen,
@@ -527,6 +779,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         linkEmailPasswordProvider,
         unlinkAuthProvider,
         resendVerificationEmail,
+        refreshUserVerificationStatus,
+        updateUserPassword,
+        updateUserEmail,
       }}
     >
       {children}

@@ -448,7 +448,7 @@ async function resolveOptionalUid(req: express.Request): Promise<string | null> 
     const authHeader = req.headers.authorization;
     if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
     const verified = await verifyFirebaseIdToken(authHeader.slice(7).trim());
-    return verified.valid && verified.uid ? verified.uid : null;
+    return verified.valid && verified.uid && verified.emailVerified === true ? verified.uid : null;
   } catch {
     return null;
   }

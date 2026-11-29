@@ -1,37 +1,42 @@
 /**
- * VIZRA LOGIN NOTIFICATION SERVICE
- * 
- * Orchestrates dual-recipient login security notifications (User Email A + Admin Email B).
+ * VIZRA LOGIN NOTIFICATION SERVICE (CENTRALIZED AGENTMAIL)
+ *
+ * Orchestrates dual-recipient login security notifications (User + Admin)
+ * and differentiates first-time Google registrations from returning logins.
  * Enforces:
  * - Server-side verified authentication events only
  * - Independent delivery tracking for user and administrator
  * - Persistent idempotency & replay protection
- * - Bounded retries with exponential backoff and timeouts
- * - Provider abstraction (Resend REST API / Simulated Sandbox for dev & testing)
+ * - Centralized AgentMail SDK dispatch with bounded retries
  * - Zero secret leakage in logs or responses
  */
 
 import crypto from 'crypto';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import {
-  renderUserLoginEmailHtml,
-  renderUserLoginEmailText,
-  renderAdminLoginEmailHtml,
-  renderAdminLoginEmailText,
-} from './templates/signatureFusionTemplates';
+  renderLoginNotificationTemplate,
+  renderAdminLoginNotificationTemplate,
+} from './templates/vizraEmailTemplates';
+import { sendViaAgentMail } from './agentMailService';
 import {
-  sendTransactionalEmail,
-  getDefaultSenderEmail,
-  getAdminNotificationEmail,
-} from '../../lib/email';
+  dispatchWelcomeVerifiedEmail,
+  dispatchNewAccountAdminNotification,
+  formatAuthProviderLabel,
+} from './notificationOrchestrator';
+import { getDefaultSenderEmail, getAdminNotificationEmail } from '../../lib/email';
 import { maskIpAddress } from '../security';
 import { getAppUrl } from '../config/envConfig';
 
 export interface LoginNotificationRequest {
   uid: string;
   email: string;
+  displayName?: string;
   authTime: number; // Seconds from Firebase Auth JWT auth_time claim
+  authProvider?: string;
+  emailVerified?: boolean;
+  isNewUser?: boolean;
   ipAddress?: string;
   userAgent?: string;
   deviceSummary?: string;
@@ -39,7 +44,7 @@ export interface LoginNotificationRequest {
 
 export interface DeliveryResult {
   recipient: string;
-  status: 'sent' | 'simulated' | 'failed' | 'skipped';
+  status: 'accepted' | 'duplicate_suppressed' | 'unconfigured' | 'failed' | 'skipped';
   messageId?: string;
   error?: string;
   attempts: number;
@@ -51,15 +56,30 @@ export interface NotificationEventRecord {
   uid: string;
   userEmail: string;
   authTime: number;
+  authProvider: string;
+  isNewUser: boolean;
   timestamp: string;
   userDelivery: DeliveryResult;
   adminDelivery: DeliveryResult;
+  welcomeDelivery?: DeliveryResult;
   isDuplicate: boolean;
 }
 
-// Durable + in-memory idempotency cache (keyed by uid_authTime) with 24-hour TTL
+function resolveIdempotencyPath(): string {
+  const preferredDir = path.resolve(process.cwd(), 'data');
+  try {
+    if (!fs.existsSync(preferredDir)) {
+      fs.mkdirSync(preferredDir, { recursive: true });
+    }
+    fs.accessSync(preferredDir, fs.constants.W_OK);
+    return path.join(preferredDir, 'login_idempotency_store.json');
+  } catch {
+    return path.join(os.tmpdir(), 'vizra_login_idempotency_store.json');
+  }
+}
+
 const idempotencyStore = new Map<string, NotificationEventRecord>();
-const IDEMPOTENCY_FILE = path.resolve('data/login_idempotency_store.json');
+const IDEMPOTENCY_FILE = resolveIdempotencyPath();
 
 function loadDurableIdempotency(): void {
   try {
@@ -82,15 +102,13 @@ function loadDurableIdempotency(): void {
 
 function saveDurableIdempotency(): void {
   try {
-    const dir = path.dirname(IDEMPOTENCY_FILE);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
-    }
     const serialized: Record<string, NotificationEventRecord> = {};
     for (const [k, v] of idempotencyStore.entries()) {
       serialized[k] = v;
     }
-    fs.writeFileSync(IDEMPOTENCY_FILE, JSON.stringify(serialized, null, 2), 'utf8');
+    const tmp = `${IDEMPOTENCY_FILE}.${process.pid}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(serialized, null, 2), 'utf8');
+    fs.renameSync(tmp, IDEMPOTENCY_FILE);
   } catch {
     // Non-fatal in read-only serverless fs
   }
@@ -124,89 +142,84 @@ export function clearIdempotencyStoreForTesting(): void {
   }
 }
 
-/**
- * Dispatches an email via the Resend SDK service (src/lib/email.ts) or test/sandbox dispatcher with bounded retries.
- */
-async function dispatchEmailWithRetries(
-  payload: {
-    from: string;
-    to: string;
-    subject: string;
-    html: string;
-    text: string;
-  },
-  maxRetries = 2
-): Promise<{ status: 'sent' | 'simulated' | 'failed'; messageId?: string; error?: string; attempts: number }> {
-  // 1. If mock dispatcher is set (e.g. during automated test suite), use it
+async function dispatchLoginEmail(payload: {
+  from: string;
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+  eventType: string;
+  dedupKey: string;
+}): Promise<DeliveryResult> {
   if (mockEmailDispatcher) {
     try {
-      const res = await mockEmailDispatcher(payload);
+      const res = await mockEmailDispatcher({
+        from: payload.from,
+        to: payload.to,
+        subject: payload.subject,
+        html: payload.html,
+        text: payload.text,
+      });
       if (res.error) {
-        return { status: 'failed', error: res.error, attempts: 1 };
+        return { recipient: payload.to, status: 'failed', error: res.error, attempts: 1 };
       }
-      return { status: 'sent', messageId: res.id || `mock_${Date.now()}`, attempts: 1 };
-    } catch (err: any) {
-      return { status: 'failed', error: err.message, attempts: 1 };
-    }
-  }
-
-  // 2. Dispatch via Resend SDK service with bounded retries
-  let attempts = 0;
-  let lastError = '';
-
-  for (let attempt = 0; attempt <= maxRetries; attempt++) {
-    attempts++;
-    const result = await sendTransactionalEmail({
-      from: payload.from || getDefaultSenderEmail(),
-      to: payload.to,
-      subject: payload.subject,
-      html: payload.html,
-      text: payload.text,
-    });
-
-    if (result.status === 'sent' || result.status === 'simulated') {
       return {
-        status: result.status,
-        messageId: result.messageId,
-        attempts,
+        recipient: payload.to,
+        status: 'accepted',
+        messageId: res.id || `mock_${Date.now()}`,
+        attempts: 1,
       };
-    }
-
-    lastError = result.error || 'Unknown email dispatch error';
-    // Do not retry permanent validation errors
-    if (lastError.includes('validation_error') || lastError.includes('Invalid recipient')) {
-      break;
-    }
-
-    if (attempt < maxRetries) {
-      const backoffMs = Math.min(300 * Math.pow(2, attempt) + Math.random() * 100, 1500);
-      await new Promise((r) => setTimeout(r, backoffMs));
+    } catch (err: any) {
+      return { recipient: payload.to, status: 'failed', error: err.message, attempts: 1 };
     }
   }
+
+  const res = await sendViaAgentMail({
+    to: payload.to,
+    subject: payload.subject,
+    html: payload.html,
+    text: payload.text,
+    eventType: payload.eventType,
+    dedupKey: payload.dedupKey,
+    maxRetries: 2,
+  });
 
   return {
-    status: 'failed',
-    error: lastError,
-    attempts,
+    recipient: payload.to,
+    status: res.status,
+    messageId: res.messageId,
+    error: res.error,
+    attempts: res.attempts,
   };
 }
 
 /**
- * Main service method: Processes verified login and initiates independent dual notifications.
+ * Processes a verified login event and dispatches notifications via AgentMail.
+ * Handles first-time Google registration separately from subsequent logins.
  */
 export async function processLoginNotifications(
   request: LoginNotificationRequest
 ): Promise<NotificationEventRecord> {
-  const { uid, email, authTime, ipAddress, deviceSummary } = request;
+  const {
+    uid,
+    email,
+    displayName,
+    authTime,
+    authProvider = 'google.com',
+    emailVerified = true,
+    isNewUser = false,
+    ipAddress,
+    deviceSummary,
+  } = request;
+
   const maskedIp = maskIpAddress(ipAddress);
   const minimizedUserAgent = deviceSummary || 'Verified Web Client';
+  const providerLabel = formatAuthProviderLabel(authProvider);
 
-  // 1. Build persistent idempotency key based on user UID and cryptographic auth_time
   const idempotencyKey = `auth_${uid}_${authTime}`;
   const existingRecord = idempotencyStore.get(idempotencyKey);
 
   if (existingRecord) {
-    console.log(`[Notification Engine] Duplicate login event suppressed for key: ${idempotencyKey}`);
     return {
       ...existingRecord,
       isDuplicate: true,
@@ -214,64 +227,74 @@ export async function processLoginNotifications(
   }
 
   const correlationId = `viz_sec_${Date.now().toString(36)}_${crypto.randomBytes(4).toString('hex')}`;
-  const dateObj = new Date(authTime * 1000);
-  const loginTime = dateObj.toUTCString();
-  const timezone = 'UTC';
-
+  const loginTime = new Date(authTime * 1000).toUTCString();
   const appBaseUrl = getAppUrl();
   const securityUrl = `${appBaseUrl}/settings`;
-  const adminDashboardUrl = `${appBaseUrl}/api/metrics`;
-
   const senderEmail = getDefaultSenderEmail();
-  // System administrator recipient is strictly server-configured and cannot be modified by user
   const adminEmail = getAdminNotificationEmail();
 
-  // 2. Render templates with masked IP and minimized client summary (GDPR data minimization)
-  const userHtml = renderUserLoginEmailHtml({
-    email,
-    loginTime,
-    timezone,
-    ipAddress: maskedIp,
-    userAgent: minimizedUserAgent,
-    deviceSummary,
-    securityUrl,
-    correlationId,
-  });
+  let welcomeDelivery: DeliveryResult | undefined;
 
-  const userText = renderUserLoginEmailText({
-    email,
-    loginTime,
-    timezone,
-    ipAddress: maskedIp,
-    userAgent: minimizedUserAgent,
-    deviceSummary,
-    securityUrl,
-    correlationId,
-  });
+  // Handle first-time verified registration (e.g. Google SSO first sign-in)
+  if (isNewUser && emailVerified && email && email.includes('@')) {
+    if (mockEmailDispatcher) {
+      welcomeDelivery = {
+        recipient: email,
+        status: 'accepted',
+        messageId: `mock_welcome_${Date.now()}`,
+        attempts: 1,
+      };
+    } else {
+      const welcomeRes = await dispatchWelcomeVerifiedEmail({
+        uid,
+        email,
+        displayName,
+        authProvider,
+        appUrl: appBaseUrl,
+      });
+      welcomeDelivery = {
+        recipient: email,
+        status: welcomeRes.status,
+        messageId: welcomeRes.messageId,
+        error: welcomeRes.error,
+        attempts: welcomeRes.attempts,
+      };
 
-  // 3. Independent Dispatch: Email A to Authenticated User
-  let userDeliveryResult: DeliveryResult = {
-    recipient: email,
-    status: 'failed',
-    attempts: 0,
-  };
+      // Also send admin new-account alert (non-blocking)
+      void dispatchNewAccountAdminNotification({
+        uid,
+        email,
+        displayName,
+        authProvider,
+        emailVerified,
+        appUrl: appBaseUrl,
+      }).catch(() => {});
+    }
+  }
 
+  // 1. User login security notification
+  let userDeliveryResult: DeliveryResult;
   if (email && email.includes('@')) {
-    const resA = await dispatchEmailWithRetries({
-      from: senderEmail,
-      to: email,
-      subject: 'Security Notification: Successful sign-in to VIZRA',
-      html: userHtml,
-      text: userText,
+    const userRendered = renderLoginNotificationTemplate({
+      email,
+      loginTime,
+      ipAddress: maskedIp,
+      deviceSummary: minimizedUserAgent,
+      authProvider: providerLabel,
+      securityUrl,
+      appUrl: appBaseUrl,
+      correlationId,
     });
 
-    userDeliveryResult = {
-      recipient: email,
-      status: resA.status,
-      messageId: resA.messageId,
-      error: resA.error,
-      attempts: resA.attempts,
-    };
+    userDeliveryResult = await dispatchLoginEmail({
+      from: senderEmail,
+      to: email,
+      subject: userRendered.subject,
+      html: userRendered.html,
+      text: userRendered.text,
+      eventType: 'login_notification',
+      dedupKey: `${idempotencyKey}_user`,
+    });
   } else {
     userDeliveryResult = {
       recipient: email || 'unspecified',
@@ -281,55 +304,34 @@ export async function processLoginNotifications(
     };
   }
 
-  // 4. Independent Dispatch: Email B to Administrator (only if VIZRA_ADMIN_NOTIFICATION_EMAIL is configured or mock dispatcher is active)
-  const effectiveAdminRecipient = adminEmail || (mockEmailDispatcher ? 'security-admin@vizra.ai' : '');
+  // 2. Admin security audit notification (only if configured or in test mock mode)
+  const effectiveAdminRecipient =
+    adminEmail || (mockEmailDispatcher ? 'security-admin@vizra.ai' : '');
   let adminDeliveryResult: DeliveryResult;
 
   if (effectiveAdminRecipient && effectiveAdminRecipient.includes('@')) {
     const anonymizedUid = uid.length > 8 ? `${uid.slice(0, 4)}...${uid.slice(-4)}` : uid;
-    const adminHtml = renderAdminLoginEmailHtml({
+    const adminRendered = renderAdminLoginNotificationTemplate({
       userEmail: email,
-      userId: anonymizedUid,
+      anonymizedUid,
       loginTime,
-      timezone,
       ipAddress: maskedIp,
-      userAgent: minimizedUserAgent,
-      deviceSummary,
+      deviceSummary: minimizedUserAgent,
+      authProvider: providerLabel,
+      userDeliveryStatus: `User Delivery: ${userDeliveryResult.status.toUpperCase()}`,
+      appUrl: appBaseUrl,
       correlationId,
-      authProvider: 'Google OAuth 2.0 (Firebase)',
-      adminDashboardUrl,
-      deliveryStatus: `User Delivery: ${userDeliveryResult.status.toUpperCase()}`,
     });
 
-    const adminText = renderAdminLoginEmailText({
-      userEmail: email,
-      userId: anonymizedUid,
-      loginTime,
-      timezone,
-      ipAddress: maskedIp,
-      userAgent: minimizedUserAgent,
-      deviceSummary,
-      correlationId,
-      authProvider: 'Google OAuth 2.0 (Firebase)',
-      adminDashboardUrl,
-      deliveryStatus: `User Delivery: ${userDeliveryResult.status.toUpperCase()}`,
-    });
-
-    const resB = await dispatchEmailWithRetries({
+    adminDeliveryResult = await dispatchLoginEmail({
       from: senderEmail,
       to: effectiveAdminRecipient,
-      subject: `[VIZRA Security Alert] Authenticated Session (${correlationId})`,
-      html: adminHtml,
-      text: adminText,
+      subject: adminRendered.subject,
+      html: adminRendered.html,
+      text: adminRendered.text,
+      eventType: 'login_notification_admin',
+      dedupKey: `${idempotencyKey}_admin`,
     });
-
-    adminDeliveryResult = {
-      recipient: effectiveAdminRecipient,
-      status: resB.status,
-      messageId: resB.messageId,
-      error: resB.error,
-      attempts: resB.attempts,
-    };
   } else {
     adminDeliveryResult = {
       recipient: 'unconfigured',
@@ -345,16 +347,16 @@ export async function processLoginNotifications(
     uid,
     userEmail: email,
     authTime,
+    authProvider: providerLabel,
+    isNewUser,
     timestamp: new Date().toISOString(),
     userDelivery: userDeliveryResult,
     adminDelivery: adminDeliveryResult,
+    ...(welcomeDelivery ? { welcomeDelivery } : {}),
     isDuplicate: false,
   };
 
-  // Cache in idempotency store & persist durably
   idempotencyStore.set(idempotencyKey, record);
-
-  // Bound store size to prevent unbounded memory growth
   if (idempotencyStore.size > 2000) {
     const oldestKey = idempotencyStore.keys().next().value;
     if (oldestKey) idempotencyStore.delete(oldestKey);

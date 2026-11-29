@@ -26,6 +26,7 @@ import { getPersonalMemories, isMemoryEnabled } from './memoryService';
 import { evaluateSafeMath, MathEvaluationResult } from '../utils/mathReasoning';
 import { validateCodeSnippet } from '../utils/codeValidator';
 import { fetchWithRetry, classifyApiError, HIGH_TRAFFIC_MESSAGE } from '../utils/apiErrorHandler';
+import { auth } from '../lib/firebase';
 
 export type UserIntent =
   | 'CHAT'
@@ -148,6 +149,14 @@ async function tryRecoverChatRequestStatus(
     headers['X-Vizra-Client-Id'] = getOrCreateVizraClientId();
   } catch {
     // Fallback if unavailable
+  }
+  if (auth?.currentUser) {
+    try {
+      const idToken = await auth.currentUser.getIdToken();
+      if (idToken) headers.Authorization = `Bearer ${idToken}`;
+    } catch {
+      // Ignore token retrieval error
+    }
   }
 
   for (let poll = 0; poll < 4; poll++) {
@@ -374,16 +383,26 @@ async function postChatToServer(
   };
 
   try {
+    const requestHeaders: Record<string, string> = {
+      'Content-Type': 'application/json',
+      Accept: useStream ? 'text/event-stream, application/json' : 'application/json',
+      'X-Request-Id': requestId,
+      'X-Idempotency-Key': idempotencyKey,
+    };
+    if (auth?.currentUser) {
+      try {
+        const idToken = await auth.currentUser.getIdToken();
+        if (idToken) requestHeaders.Authorization = `Bearer ${idToken}`;
+      } catch {
+        // Proceed with client ID if token retrieval fails
+      }
+    }
+
     const res = await fetchWithRetry(
       '/api/chat',
       {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: useStream ? 'text/event-stream, application/json' : 'application/json',
-          'X-Request-Id': requestId,
-          'X-Idempotency-Key': idempotencyKey,
-        },
+        headers: requestHeaders,
         body: JSON.stringify(enrichedPayload),
       },
       {

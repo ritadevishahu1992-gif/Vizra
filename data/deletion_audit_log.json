@@ -1,5 +1,13 @@
 [
   {
+    "receiptId": "del_mx1hmgtc",
+    "deletedAt": "2026-11-29T06:58:15.072Z",
+    "subjectHash": "7961fa379747c2a55aeb5bfc",
+    "purgedStores": [
+      "age_assurance_and_parental_consent_records"
+    ]
+  },
+  {
     "receiptId": "del_mx0icr7t",
     "deletedAt": "2026-11-28T14:30:55.433Z",
     "subjectHash": "9ace9276ae33dee94c282022",

@@ -15,6 +15,11 @@ interface GooglePublicKeys {
 
 let cachedKeys: GooglePublicKeys | null = null;
 let cachedKeysExpiry = 0;
+let testPublicKeysOverride: GooglePublicKeys | null = null;
+
+export function setGooglePublicKeysOverrideForTests(keys: GooglePublicKeys | null): void {
+  testPublicKeysOverride = keys;
+}
 
 function resolveFirebaseProjectId(): string {
   return getFirebaseProjectId().projectId;
@@ -24,6 +29,10 @@ function resolveFirebaseProjectId(): string {
  * Fetches Google public certificates for Firebase ID token verification.
  */
 async function getGooglePublicKeys(): Promise<GooglePublicKeys> {
+  if (testPublicKeysOverride) {
+    return testPublicKeysOverride;
+  }
+
   const now = Date.now();
   if (cachedKeys && now < cachedKeysExpiry) {
     return cachedKeys;

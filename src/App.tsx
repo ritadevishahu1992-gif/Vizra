@@ -84,6 +84,11 @@ const ParentalConsentPage = lazy(() =>
     default: m.ParentalConsentPage,
   }))
 );
+const AuthActionPage = lazy(() =>
+  import('./pages/AuthActionPage').then((m) => ({
+    default: m.AuthActionPage,
+  }))
+);
 
 const RouteMetadataSync: React.FC = () => {
   const location = useLocation();
@@ -198,6 +203,7 @@ export default function App() {
                 <Route path="/history" element={<HistoryPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
                 <Route path="/parental-consent" element={<ParentalConsentPage />} />
+                <Route path="/auth/action" element={<AuthActionPage />} />
                 <Route path="/workspace" element={<WorkspaceDashboardPage />} />
                 <Route
                   path="/dashboard"

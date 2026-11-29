@@ -34,6 +34,7 @@ import { sendMessage } from '../services/aiService';
 import { logSafeInteractionEvent } from '../services/engageEventLogger';
 import { recordAICreditUsage } from '../components/ui/CreditUsageIndicator';
 import { useAuth } from '../context/AuthContext';
+import { VerificationPendingScreen } from '../components/auth/VerificationPendingScreen';
 import { useToast } from '../components/ui/Toast';
 import { classifyApiError } from '../utils/apiErrorHandler';
 import {
@@ -61,7 +62,7 @@ import {
 } from '../types/ai';
 
 export const AIPage: React.FC = () => {
-  const { user } = useAuth();
+  const { user, isVerificationPending } = useAuth();
   const { toast } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
   const [conversations, setConversations] = useState<Conversation[]>(() => createInitialConversations());
@@ -454,7 +455,7 @@ export const AIPage: React.FC = () => {
     const loadedProjects = getAllProjects();
     setProjects(loadedProjects);
 
-    if (user?.uid) {
+    if (user?.uid && user.emailVerified) {
       getUserProjectsFromFirestore(user.uid)
         .then((remoteProjects) => {
           if (remoteProjects && remoteProjects.length > 0) {
@@ -471,7 +472,7 @@ export const AIPage: React.FC = () => {
         })
         .catch((err) => console.warn('Could not sync remote projects:', err));
     }
-  }, [user?.uid]);
+  }, [user?.uid, user?.emailVerified]);
 
   const activeConversation = conversations.find((c) => c.id === activeConversationId);
   const messages = isTemporaryChat
@@ -1083,6 +1084,10 @@ export const AIPage: React.FC = () => {
   };
 
   const threadWidthClass = isWideCanvas ? 'max-w-5xl' : 'max-w-3xl';
+
+  if (isVerificationPending) {
+    return <VerificationPendingScreen featureName="Omnia 1.0 AI Studio" />;
+  }
 
   return (
     <div className="h-[100dvh] w-screen bg-[#0A0A0C] text-zinc-100 flex flex-col overflow-hidden font-inter selection:bg-[#DC143C] selection:text-white">

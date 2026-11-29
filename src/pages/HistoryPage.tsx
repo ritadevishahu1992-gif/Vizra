@@ -15,11 +15,14 @@ import {
   Download,
 } from 'lucide-react';
 import { PageLayout } from '../components/PageLayout';
+import { useAuth } from '../context/AuthContext';
+import { VerificationPendingScreen } from '../components/auth/VerificationPendingScreen';
 import { Conversation } from '../types/ai';
 import { createInitialConversations } from '../services/conversationSeeds';
 
 export const HistoryPage: React.FC = () => {
   const navigate = useNavigate();
+  const { isVerificationPending } = useAuth();
   const [conversations, setConversations] = useState<Conversation[]>(() => {
     try {
       const stored = localStorage.getItem('omnia_conversations_v1');
@@ -87,6 +90,10 @@ export const HistoryPage: React.FC = () => {
     downloadAnchor.click();
     downloadAnchor.remove();
   };
+
+  if (isVerificationPending) {
+    return <VerificationPendingScreen featureName="Conversation History" />;
+  }
 
   return (
     <PageLayout

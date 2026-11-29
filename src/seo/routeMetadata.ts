@@ -59,6 +59,7 @@ export const PRIVATE_OR_UTILITY_ROUTES = [
   '/settings',
   '/workspace',
   '/seo-diagnostics',
+  '/auth/action',
 ] as const;
 
 export interface RoutePrehydrationSection {
@@ -980,6 +981,21 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
       eyebrow: 'STUDIO WORKSPACE · NOINDEX',
       h1: 'Studio Workspace',
       lead: 'Private user workspace for 10-stage creative projects, usage telemetry, and creative assets.',
+      sections: [],
+    },
+  },
+  '/auth/action': {
+    canonicalPath: '/auth/action',
+    title: 'Account Security Action — VIZRA',
+    description: 'Verify your VIZRA email address or reset your workspace password securely.',
+    isIndexable: false,
+    robots: 'noindex, nofollow',
+    ogType: 'website',
+    jsonLd: [],
+    prehydration: {
+      eyebrow: 'VIZRA AUTHENTICATION ACTION · NOINDEX',
+      h1: 'Account Security Verification',
+      lead: 'Verify your email address or complete your VIZRA password reset.',
       sections: [],
     },
   },
