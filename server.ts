@@ -166,6 +166,8 @@ import {
   getPort,
   getNodeEnv,
   isProductionEnv,
+  getAppUrl,
+  isRealEnvValue,
   getGeminiApiKey,
   getConfiguredAdminKey,
   getAdminAllowlistEmails,
@@ -4726,6 +4728,26 @@ Core Responsibilities:
     res.json(getSystemConfigurationSnapshot());
   });
 
+  function resolveTrustedRequestAppUrl(req: express.Request): string {
+    const configuredAppUrl = process.env.APP_URL?.trim() || '';
+    if (isRealEnvValue(configuredAppUrl) && /^https?:\/\//i.test(configuredAppUrl)) {
+      return configuredAppUrl.replace(/\/+$/, '');
+    }
+    const rawOrigin = typeof req.headers.origin === 'string' ? req.headers.origin.trim() : '';
+    if (rawOrigin && isTrustedOrigin(rawOrigin)) {
+      return rawOrigin.replace(/\/+$/, '');
+    }
+    const rawHost = (req.get('x-forwarded-host') || req.get('host') || '').split(',')[0].trim();
+    const proto = req.headers['x-forwarded-proto'] === 'https' || req.secure ? 'https' : req.protocol;
+    if (rawHost) {
+      const candidate = `${proto}://${rawHost}`;
+      if (isTrustedOrigin(candidate)) {
+        return candidate.replace(/\/+$/, '');
+      }
+    }
+    return getAppUrl();
+  }
+
   // Cryptographically verified user login notification & webhook endpoints
   app.post(
     ['/api/auth/login-notification', '/api/auth/login-webhook'],
@@ -4766,6 +4788,7 @@ Core Responsibilities:
         const userAgent = (req.headers['user-agent'] as string) || '';
         const deviceSummary = parseDeviceSummary(userAgent);
         const isNewUser = Boolean(req.body?.isNewUser);
+        const appUrl = resolveTrustedRequestAppUrl(req);
 
         // 2. Dispatch notifications (never emits redundant verification link for verified Google logins)
         const result = await processLoginNotifications({
@@ -4779,6 +4802,7 @@ Core Responsibilities:
           ipAddress,
           userAgent,
           deviceSummary,
+          appUrl,
         });
 
         res.json({
@@ -4841,12 +4865,14 @@ Core Responsibilities:
         return;
       }
 
+      const appUrl = resolveTrustedRequestAppUrl(req);
       if (authEvent.emailVerified === true) {
         void dispatchWelcomeVerifiedEmail({
           uid: authEvent.uid,
           email: authEvent.email,
           displayName: authEvent.displayName,
           authProvider: authEvent.provider,
+          appUrl,
         }).catch(() => {});
         res.json({
           ok: true,
@@ -4864,6 +4890,7 @@ Core Responsibilities:
         uid: authEvent.uid,
         email: authEvent.email,
         displayName: authEvent.displayName || rawDisplayName,
+        appUrl,
       });
 
       if (outcome.code === 'COOLDOWN_ACTIVE' || outcome.code === 'HOURLY_LIMIT_REACHED') {
@@ -4933,12 +4960,14 @@ Core Responsibilities:
       const verified = authEvent.emailVerified === true;
       let welcomeStatus: string | undefined;
 
+      const appUrl = resolveTrustedRequestAppUrl(req);
       if (verified && authEvent.email) {
         const welcomeRes = await dispatchWelcomeVerifiedEmail({
           uid: authEvent.uid,
           email: authEvent.email,
           displayName: authEvent.displayName,
           authProvider: authEvent.provider,
+          appUrl,
         }).catch(() => null);
         welcomeStatus = welcomeRes?.status;
 
@@ -4949,6 +4978,7 @@ Core Responsibilities:
             displayName: authEvent.displayName,
             authProvider: authEvent.provider,
             emailVerified: true,
+            appUrl,
           }).catch(() => {});
         }
       }
@@ -4982,6 +5012,7 @@ Core Responsibilities:
       const outcome = await dispatchPasswordResetEmail({
         email: rawEmail,
         ipAddress: getTrustedClientIp(req),
+        appUrl: resolveTrustedRequestAppUrl(req),
       });
 
       res.status(200).json({
@@ -6656,6 +6687,17 @@ Core Responsibilities:
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=86400');
     res.sendFile(path.resolve(__dirname, 'public', '5ca94201a0d04f8ea805259202bffce5.txt'));
+  });
+
+  // Monetag site verification service worker at root (/sw.js)
+  app.get('/sw.js', (_req, res) => {
+    const publicSwPath = path.resolve(__dirname, 'public', 'sw.js');
+    const rootSwPath = path.resolve(__dirname, 'sw.js');
+    const targetPath = fs.existsSync(publicSwPath) ? publicSwPath : rootSwPath;
+    res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+    res.setHeader('Service-Worker-Allowed', '/');
+    res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+    res.sendFile(targetPath);
   });
 
   // Explicit ads.txt, robots.txt, sitemap.xml & og-image.png handlers guaranteeing exact MIME types

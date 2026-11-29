@@ -1,4 +1,4 @@
-import { initializeApp } from 'firebase/app';
+import { initializeApp, getApps, getApp, type FirebaseOptions } from 'firebase/app';
 import {
   getAuth,
   setPersistence,
@@ -42,8 +42,23 @@ import {
 import { getDatabase, Database } from 'firebase/database';
 import firebaseConfig from '../../firebase-applet-config.json';
 
-// Initialize the Firebase application
-const app = initializeApp(firebaseConfig);
+const resolvedAuthDomain =
+  typeof firebaseConfig.authDomain === 'string' && firebaseConfig.authDomain.trim()
+    ? firebaseConfig.authDomain.trim()
+    : `${firebaseConfig.projectId}.firebaseapp.com`;
+
+const firebaseOptions: FirebaseOptions = {
+  apiKey: firebaseConfig.apiKey,
+  authDomain: resolvedAuthDomain,
+  projectId: firebaseConfig.projectId,
+  storageBucket: firebaseConfig.storageBucket,
+  messagingSenderId: firebaseConfig.messagingSenderId,
+  appId: firebaseConfig.appId,
+  ...(firebaseConfig.measurementId ? { measurementId: firebaseConfig.measurementId } : {}),
+};
+
+// Initialize the Firebase application with explicit authDomain from firebase-applet-config.json
+const app = getApps().length > 0 ? getApp() : initializeApp(firebaseOptions);
 
 // Initialize Firestore specifying database ID and long-polling to avoid iframe/proxy stream timeouts
 export const db: Firestore = initializeFirestore(
@@ -77,7 +92,7 @@ try {
 
 export const rtdb: Database | null = rtdbInstance;
 
-// Initialize Firebase Authentication with persistent IndexedDB / localStorage session storage
+// Initialize Firebase Authentication bound to the initialized app with persistent IndexedDB / localStorage storage
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({

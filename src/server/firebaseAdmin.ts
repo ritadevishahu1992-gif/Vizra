@@ -176,6 +176,7 @@ export interface ActionLinkGenerationResult {
     | 'GENERATED'
     | 'USER_NOT_FOUND'
     | 'INVALID_EMAIL'
+    | 'UNAUTHORIZED_CONTINUE_URI'
     | 'ADMIN_IAM_UNAVAILABLE'
     | 'FIREBASE_ADMIN_ERROR';
   error?: string;
@@ -213,6 +214,19 @@ export function buildVizraActionUrlFromFirebaseLink(
   }
 }
 
+function isUnauthorizedContinueUriError(err: any): boolean {
+  const errCode = String(err?.code || err?.errorInfo?.code || '').toLowerCase();
+  const errMsg = String(err?.message || '').toLowerCase();
+  return (
+    errCode.includes('unauthorized-continue-uri') ||
+    errCode.includes('unauthorized-domain') ||
+    errCode.includes('invalid-continue-uri') ||
+    errMsg.includes('unauthorized_domain') ||
+    errMsg.includes('domain not whitelisted') ||
+    errMsg.includes('continue url')
+  );
+}
+
 function classifyFirebaseAdminError(err: any): {
   code: ActionLinkGenerationResult['code'];
   iamPermissionDenied: boolean;
@@ -233,6 +247,14 @@ function classifyFirebaseAdminError(err: any): {
       code: 'INVALID_EMAIL',
       iamPermissionDenied: false,
       safeMessage: 'Invalid email address format.',
+    };
+  }
+  if (isUnauthorizedContinueUriError(err)) {
+    return {
+      code: 'UNAUTHORIZED_CONTINUE_URI',
+      iamPermissionDenied: false,
+      safeMessage:
+        'The application domain is not authorized in Firebase Authentication Authorized Domains yet.',
     };
   }
   if (
@@ -264,8 +286,8 @@ function classifyFirebaseAdminError(err: any): {
 
 // Optional test override for automated verification without live IAM mutations
 export interface FirebaseAdminAuthTestAdapter {
-  generateEmailVerificationLink: (email: string, actionCodeSettings: { url: string; handleCodeInApp?: boolean }) => Promise<string>;
-  generatePasswordResetLink: (email: string, actionCodeSettings: { url: string; handleCodeInApp?: boolean }) => Promise<string>;
+  generateEmailVerificationLink: (email: string, actionCodeSettings?: { url: string; handleCodeInApp?: boolean }) => Promise<string>;
+  generatePasswordResetLink: (email: string, actionCodeSettings?: { url: string; handleCodeInApp?: boolean }) => Promise<string>;
   getUser: (uid: string) => Promise<Partial<UserRecord>>;
   getUserByEmail?: (email: string) => Promise<Partial<UserRecord>>;
 }
@@ -291,10 +313,20 @@ export async function generateSecureEmailVerificationLink(
 
   try {
     const authClient = testAdminAuthAdapter || getFirebaseAdminAuth();
-    const rawLink = await authClient.generateEmailVerificationLink(normalizedEmail, {
-      url: continueUrl,
-      handleCodeInApp: true,
-    });
+    let rawLink: string;
+    try {
+      rawLink = await authClient.generateEmailVerificationLink(normalizedEmail, {
+        url: continueUrl,
+        handleCodeInApp: true,
+      });
+    } catch (primaryErr: any) {
+      if (!isUnauthorizedContinueUriError(primaryErr)) {
+        throw primaryErr;
+      }
+      // Fallback: omit custom actionCodeSettings if the continueUrl domain isn't whitelisted yet;
+      // Firebase still generates a valid oobCode wrapped into VIZRA's /auth/action page.
+      rawLink = await authClient.generateEmailVerificationLink(normalizedEmail);
+    }
     const actionUrl = buildVizraActionUrlFromFirebaseLink(
       rawLink,
       cleanBase,
@@ -333,10 +365,18 @@ export async function generateSecurePasswordResetLink(
 
   try {
     const authClient = testAdminAuthAdapter || getFirebaseAdminAuth();
-    const rawLink = await authClient.generatePasswordResetLink(normalizedEmail, {
-      url: continueUrl,
-      handleCodeInApp: true,
-    });
+    let rawLink: string;
+    try {
+      rawLink = await authClient.generatePasswordResetLink(normalizedEmail, {
+        url: continueUrl,
+        handleCodeInApp: true,
+      });
+    } catch (primaryErr: any) {
+      if (!isUnauthorizedContinueUriError(primaryErr)) {
+        throw primaryErr;
+      }
+      rawLink = await authClient.generatePasswordResetLink(normalizedEmail);
+    }
     const actionUrl = buildVizraActionUrlFromFirebaseLink(
       rawLink,
       cleanBase,

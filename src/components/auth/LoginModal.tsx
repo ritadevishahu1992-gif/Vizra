@@ -320,14 +320,22 @@ export const LoginModal: React.FC = () => {
               <>
                 <button
                   type="button"
+                  disabled={isSubmitting}
                   onClick={async () => {
-                    trackConversionEvent('registration_started', {
-                      method: 'google',
-                      source: mode === 'signup' ? 'login_modal_signup' : 'login_modal_signin',
-                    });
-                    await signInWithGoogle();
+                    if (isSubmitting) return;
+                    setLocalValidationError(null);
+                    setIsSubmitting(true);
+                    try {
+                      trackConversionEvent('registration_started', {
+                        method: 'google',
+                        source: mode === 'signup' ? 'login_modal_signup' : 'login_modal_signin',
+                      });
+                      await signInWithGoogle();
+                    } finally {
+                      setIsSubmitting(false);
+                    }
                   }}
-                  className="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-xl bg-white text-black font-semibold text-xs sm:text-sm hover:bg-neutral-200 transition-all duration-200 shadow-md cursor-pointer group"
+                  className="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-xl bg-white text-black font-semibold text-xs sm:text-sm hover:bg-neutral-200 disabled:opacity-60 transition-all duration-200 shadow-md cursor-pointer group"
                 >
                   <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
                     <path
@@ -347,7 +355,7 @@ export const LoginModal: React.FC = () => {
                       d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"
                     />
                   </svg>
-                  <span>Continue with Google</span>
+                  <span>{isSubmitting ? 'Opening Google Sign-In…' : 'Continue with Google'}</span>
                   <ArrowRight
                     size={14}
                     className="group-hover:translate-x-0.5 transition-transform text-neutral-600"

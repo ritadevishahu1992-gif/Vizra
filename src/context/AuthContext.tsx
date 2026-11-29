@@ -82,16 +82,38 @@ const AuthContext = createContext<AuthContextType>({
   updateUserEmail: async () => ({ ok: false, message: 'Not signed in.' }),
 });
 
+function isEmbeddedIframe(): boolean {
+  try {
+    return typeof window !== 'undefined' && window.self !== window.top;
+  } catch {
+    return true;
+  }
+}
+
+function getCurrentAuthHostname(): string {
+  try {
+    return typeof window !== 'undefined' && window.location?.hostname
+      ? window.location.hostname
+      : 'this domain';
+  } catch {
+    return 'this domain';
+  }
+}
+
 function formatFirebaseAuthError(err: any): string {
   const code = err?.code || '';
   if (code === 'auth/popup-closed-by-user') {
-    return 'Sign-in popup was closed. Please try again.';
+    return 'Sign-in popup was closed before completing authentication. Please try again.';
+  }
+  if (code === 'auth/cancelled-popup-request') {
+    return 'A sign-in popup is already open. Complete that window or try again once.';
   }
   if (code === 'auth/popup-blocked') {
-    return 'Browser blocked the sign-in popup. Allow popups or wait for redirect sign-in.';
+    return 'Browser blocked the Google sign-in popup. Please allow popups for this site and click Continue with Google again.';
   }
-  if (code === 'auth/unauthorized-domain') {
-    return 'This domain is not authorized in Firebase Authentication settings. Add it under Firebase Console → Authentication → Settings → Authorized domains.';
+  if (code === 'auth/unauthorized-domain' || code === 'auth/unauthorized-continue-uri') {
+    const currentHost = getCurrentAuthHostname();
+    return `Domain "${currentHost}" is not authorized in Firebase Authentication. Add "${currentHost}" under Firebase Console → Authentication → Settings → Authorized domains.`;
   }
   if (code === 'auth/user-disabled') {
     return 'This account has been disabled. Contact VIZRA support for assistance.';
@@ -201,43 +223,45 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         // Ignore storage cleanup errors
       }
 
-      // Complete any pending signInWithRedirect / linkWithRedirect flow before finalizing auth state
-      try {
-        const redirectResult = await getRedirectResult(auth);
-        if (redirectResult?.user && isMounted) {
-          try {
-            await reload(redirectResult.user);
-            await redirectResult.user.getIdToken(true);
-          } catch {
-            // Non-fatal
-          }
-          const additionalInfo = getAdditionalUserInfo(redirectResult);
-          const isNewUser = Boolean(additionalInfo?.isNewUser);
-          recordActiveUserUid(redirectResult.user);
-          setUser(redirectResult.user);
-          setSessionRevision((n) => n + 1);
-
-          if (redirectResult.user.emailVerified) {
+      // Complete any pending signInWithRedirect / linkWithRedirect flow in top-level windows
+      if (!isEmbeddedIframe()) {
+        try {
+          const redirectResult = await getRedirectResult(auth);
+          if (redirectResult?.user && isMounted) {
             try {
-              await syncUserProfile({
-                uid: redirectResult.user.uid,
-                email: redirectResult.user.email,
-                displayName: redirectResult.user.displayName,
-                photoURL: redirectResult.user.photoURL,
-              });
-            } catch (syncErr) {
-              console.warn('Redirect profile sync warning:', syncErr);
+              await reload(redirectResult.user);
+              await redirectResult.user.getIdToken(true);
+            } catch {
+              // Non-fatal
             }
-            await dispatchServerLoginNotification(redirectResult.user, { isNewUser });
-            setIsLoginModalOpen(false);
-          } else {
-            setStatusMessage('Please verify your email address to unlock full VIZRA access.');
+            const additionalInfo = getAdditionalUserInfo(redirectResult);
+            const isNewUser = Boolean(additionalInfo?.isNewUser);
+            recordActiveUserUid(redirectResult.user);
+            setUser(redirectResult.user);
+            setSessionRevision((n) => n + 1);
+
+            if (redirectResult.user.emailVerified) {
+              try {
+                await syncUserProfile({
+                  uid: redirectResult.user.uid,
+                  email: redirectResult.user.email,
+                  displayName: redirectResult.user.displayName,
+                  photoURL: redirectResult.user.photoURL,
+                });
+              } catch (syncErr) {
+                console.warn('Redirect profile sync warning:', syncErr);
+              }
+              await dispatchServerLoginNotification(redirectResult.user, { isNewUser });
+              setIsLoginModalOpen(false);
+            } else {
+              setStatusMessage('Please verify your email address to unlock full VIZRA access.');
+            }
           }
-        }
-      } catch (redirectErr: any) {
-        if (isMounted && redirectErr?.code) {
-          console.error('Google redirect completion failed:', redirectErr);
-          setError(formatFirebaseAuthError(redirectErr));
+        } catch (redirectErr: any) {
+          if (isMounted && redirectErr?.code) {
+            console.error('Google redirect completion failed:', redirectErr);
+            setError(formatFirebaseAuthError(redirectErr));
+          }
         }
       }
 
@@ -465,9 +489,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch (err: any) {
       const code = err?.code || '';
       if (
-        code === 'auth/popup-blocked' ||
-        code === 'auth/operation-not-supported-in-this-environment' ||
-        code === 'auth/cancelled-popup-request'
+        !isEmbeddedIframe() &&
+        (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment')
       ) {
         try {
           setStatusMessage('Popup unavailable in this browser. Redirecting to Google Sign-In…');
@@ -631,7 +654,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return { ok: true, message: 'Google sign-in linked to your account.' };
     } catch (err: any) {
       const code = err?.code || '';
-      if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+      if (
+        !isEmbeddedIframe() &&
+        (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment')
+      ) {
         try {
           await linkWithRedirect(auth.currentUser, googleProvider);
           return { ok: true, message: 'Redirecting to Google to complete account linking…' };

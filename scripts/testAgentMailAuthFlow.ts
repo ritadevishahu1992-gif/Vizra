@@ -218,7 +218,7 @@ async function main() {
   const mockAdminAuth: FirebaseAdminAuthTestAdapter = {
     generateEmailVerificationLink: async (email, settings) => {
       const clean = email.trim().toLowerCase();
-      return `https://nice-dolphin-n7c1c.firebaseapp.com/__/auth/action?mode=verifyEmail&oobCode=REAL_ADMIN_VER_${Buffer.from(clean).toString('base64url')}&continueUrl=${encodeURIComponent(settings.url)}`;
+      return `https://nice-dolphin-n7c1c.firebaseapp.com/__/auth/action?mode=verifyEmail&oobCode=REAL_ADMIN_VER_${Buffer.from(clean).toString('base64url')}&continueUrl=${encodeURIComponent(settings?.url || 'https://vizra.vercel.app/ai')}`;
     },
     generatePasswordResetLink: async (email, settings) => {
       const clean = email.trim().toLowerCase();
@@ -228,7 +228,7 @@ async function main() {
         err.code = 'auth/user-not-found';
         throw err;
       }
-      return `https://nice-dolphin-n7c1c.firebaseapp.com/__/auth/action?mode=resetPassword&oobCode=REAL_ADMIN_RST_${Buffer.from(clean).toString('base64url')}&continueUrl=${encodeURIComponent(settings.url)}`;
+      return `https://nice-dolphin-n7c1c.firebaseapp.com/__/auth/action?mode=resetPassword&oobCode=REAL_ADMIN_RST_${Buffer.from(clean).toString('base64url')}&continueUrl=${encodeURIComponent(settings?.url || 'https://vizra.vercel.app/ai')}`;
     },
     getUser: async (uid) => {
       const u = mockUsers.get(uid);

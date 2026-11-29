@@ -40,6 +40,7 @@ export interface LoginNotificationRequest {
   ipAddress?: string;
   userAgent?: string;
   deviceSummary?: string;
+  appUrl?: string;
 }
 
 export interface DeliveryResult {
@@ -210,6 +211,7 @@ export async function processLoginNotifications(
     isNewUser = false,
     ipAddress,
     deviceSummary,
+    appUrl,
   } = request;
 
   const maskedIp = maskIpAddress(ipAddress);
@@ -228,7 +230,7 @@ export async function processLoginNotifications(
 
   const correlationId = `viz_sec_${Date.now().toString(36)}_${crypto.randomBytes(4).toString('hex')}`;
   const loginTime = new Date(authTime * 1000).toUTCString();
-  const appBaseUrl = getAppUrl();
+  const appBaseUrl = appUrl || getAppUrl();
   const securityUrl = `${appBaseUrl}/settings`;
   const senderEmail = getDefaultSenderEmail();
   const adminEmail = getAdminNotificationEmail();
