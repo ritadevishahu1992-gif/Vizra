@@ -19,13 +19,38 @@ export interface ReliabilityMetrics {
   fallbackRatePct: number;
   queue: {
     activeCount: number;
+    maxConcurrent?: number;
     queuedCount: number;
+    maxQueueSize?: number;
+    maxQueueDepthSeen?: number;
     totalQueued: number;
     queueTimeouts: number;
     queueRejections: number;
+    cancelledInQueue?: number;
     duplicateBlocked: number;
+    globalRateLimited?: number;
     avgQueueWaitMs: number;
+    p95QueueWaitMs?: number;
   };
+  durableStore: {
+    backend: 'upstash_redis' | 'local_wal';
+    trackedRecords: number;
+    activeInFlightCoalesced: number;
+    idempotentReplays: number;
+    recoveredReads: number;
+    persistenceErrors: number;
+  };
+  modelHealth: Record<
+    string,
+    {
+      degraded: boolean;
+      consecutiveFailures: number;
+      quotaErrors?: number;
+      serverErrors?: number;
+      totalSuccesses?: number;
+      totalFailures?: number;
+    }
+  >;
   retrieval: {
     totalRuns: number;
     failures: number;
@@ -171,13 +196,28 @@ const metricsStore: RequestMetrics = {
     fallbackRatePct: 0,
     queue: {
       activeCount: 0,
+      maxConcurrent: 24,
       queuedCount: 0,
+      maxQueueSize: 600,
+      maxQueueDepthSeen: 0,
       totalQueued: 0,
       queueTimeouts: 0,
       queueRejections: 0,
+      cancelledInQueue: 0,
       duplicateBlocked: 0,
+      globalRateLimited: 0,
       avgQueueWaitMs: 0,
+      p95QueueWaitMs: 0,
     },
+    durableStore: {
+      backend: 'local_wal',
+      trackedRecords: 0,
+      activeInFlightCoalesced: 0,
+      idempotentReplays: 0,
+      recoveredReads: 0,
+      persistenceErrors: 0,
+    },
+    modelHealth: {},
     retrieval: {
       totalRuns: 0,
       failures: 0,
@@ -317,14 +357,47 @@ export function recordAiReliabilityOutcome(event: {
 
 export function syncQueueReliabilitySnapshot(snapshot: {
   activeCount: number;
+  maxConcurrent?: number;
   queuedCount: number;
+  maxQueueSize?: number;
+  maxQueueDepthSeen?: number;
   totalQueued: number;
   queueTimeouts: number;
   queueRejections: number;
+  cancelledInQueue?: number;
   duplicateBlocked: number;
+  globalRateLimited?: number;
   avgQueueWaitMs: number;
+  p95QueueWaitMs?: number;
 }): void {
-  metricsStore.reliability.queue = { ...snapshot };
+  metricsStore.reliability.queue = { ...metricsStore.reliability.queue, ...snapshot };
+}
+
+export function syncDurableStoreSnapshot(snapshot: {
+  backend: 'upstash_redis' | 'local_wal';
+  trackedRecords: number;
+  activeInFlightCoalesced: number;
+  idempotentReplays: number;
+  recoveredReads: number;
+  persistenceErrors: number;
+}): void {
+  metricsStore.reliability.durableStore = { ...snapshot };
+}
+
+export function syncModelHealthSnapshot(
+  health: Record<
+    string,
+    {
+      degraded: boolean;
+      consecutiveFailures: number;
+      quotaErrors?: number;
+      serverErrors?: number;
+      totalSuccesses?: number;
+      totalFailures?: number;
+    }
+  >
+): void {
+  metricsStore.reliability.modelHealth = { ...health };
 }
 
 export function recordRateLimitHit(): void {

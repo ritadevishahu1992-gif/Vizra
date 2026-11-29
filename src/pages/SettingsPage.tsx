@@ -18,6 +18,8 @@ import {
   AlertTriangle,
   Database,
   X,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { PageLayout } from '../components/PageLayout';
 import { LiquidGlassToggle } from '../components/ui/LiquidGlassToggle';
@@ -27,6 +29,12 @@ import { useToast } from '../components/ui/Toast';
 import { CreditUsageIndicator } from '../components/ui/CreditUsageIndicator';
 import { deleteUserFirestoreWorkspace } from '../services/firestoreService';
 import { auth, deleteUser } from '../lib/firebase';
+import {
+  isSystemAudioMuted,
+  setSystemAudioMuted,
+  subscribeSystemAudioMute,
+  playThinkingCompleteCue,
+} from '../utils/uiSoundCues';
 
 const DPDP_DATA_INVENTORY = [
   {
@@ -89,6 +97,9 @@ export const SettingsPage: React.FC = () => {
   const [streamSpeed, setStreamSpeed] = useState<'fast' | 'natural'>(() => {
     return (localStorage.getItem('vizra_pref_speed') as any) || 'fast';
   });
+  const [systemAudioMuted, setSystemAudioMutedState] = useState<boolean>(() => isSystemAudioMuted());
+
+  useEffect(() => subscribeSystemAudioMute(setSystemAudioMutedState), []);
 
   const [savedNotice, setSavedNotice] = useState(false);
   const [clearedNotice, setClearedNotice] = useState(false);
@@ -725,6 +736,56 @@ export const SettingsPage: React.FC = () => {
                 <option value="fast">High-Throughput (Fast)</option>
                 <option value="natural">Natural Pacing</option>
               </select>
+            </div>
+          </div>
+
+          <div className="p-4 rounded-xl bg-neutral-100 dark:bg-neutral-950/70 border border-neutral-200 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-2.5">
+              {systemAudioMuted ? (
+                <VolumeX size={16} className="text-neutral-500 mt-0.5 shrink-0" />
+              ) : (
+                <Volume2 size={16} className="text-[#eb3b2d] mt-0.5 shrink-0" />
+              )}
+              <div>
+                <div className="text-xs font-semibold text-neutral-900 dark:text-white">
+                  System Audio &amp; Thinking Indicator Cues
+                </div>
+                <div className="text-[11px] text-neutral-600 dark:text-neutral-400">
+                  Play subtle, non-intrusive chimes when Omnia starts and completes thinking. Muting applies system-wide.
+                </div>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              {!systemAudioMuted && (
+                <button
+                  type="button"
+                  onClick={() => playThinkingCompleteCue()}
+                  className="px-2.5 py-1.5 rounded-lg bg-neutral-200 dark:bg-neutral-800 hover:bg-neutral-300 dark:hover:bg-neutral-700 text-[11px] font-medium text-neutral-700 dark:text-neutral-200 transition-colors cursor-pointer"
+                >
+                  Preview
+                </button>
+              )}
+              <button
+                type="button"
+                role="switch"
+                aria-checked={!systemAudioMuted}
+                aria-label="Toggle system audio cues"
+                onClick={() => {
+                  const nextMuted = !systemAudioMuted;
+                  setSystemAudioMuted(nextMuted);
+                  setSystemAudioMutedState(nextMuted);
+                  if (!nextMuted) {
+                    playThinkingCompleteCue();
+                  }
+                }}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                  systemAudioMuted
+                    ? 'bg-neutral-200 dark:bg-neutral-900 border-neutral-300 dark:border-white/10 text-neutral-600 dark:text-neutral-400'
+                    : 'bg-[#eb3b2d] border-[#eb3b2d] text-white hover:bg-[#dc2626]'
+                }`}
+              >
+                {systemAudioMuted ? 'Muted' : 'Enabled'}
+              </button>
             </div>
           </div>
 

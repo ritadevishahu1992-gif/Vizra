@@ -57,8 +57,11 @@ export class CapacityBackpressureError extends Error {
 interface PendingWaiter {
   ticketId: string;
   userKey: string;
+  duplicateKey?: string;
   enqueuedAt: number;
   timer: ReturnType<typeof setTimeout>;
+  onAbort?: () => void;
+  signal?: AbortSignal;
   resolve: (result: QueueAcquireResult) => void;
   reject: (err: Error) => void;
 }
@@ -78,13 +81,29 @@ export interface TrafficControllerSnapshot {
   maxConcurrent: number;
   queuedCount: number;
   maxQueueSize: number;
+  maxQueueDepthSeen: number;
   totalAdmitted: number;
   totalQueued: number;
   queueTimeouts: number;
   queueRejections: number;
+  cancelledInQueue: number;
   duplicateBlocked: number;
   globalRateLimited: number;
   avgQueueWaitMs: number;
+  p95QueueWaitMs: number;
+}
+
+function parsePositiveIntEnv(raw: string | undefined, fallback: number, min: number, max: number): number {
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed) || parsed <= 0) return fallback;
+  return Math.min(max, Math.max(min, Math.floor(parsed)));
+}
+
+function computePercentile(samples: number[], percentile: number): number {
+  if (samples.length === 0) return 0;
+  const sorted = [...samples].sort((a, b) => a - b);
+  const idx = Math.floor(sorted.length * percentile);
+  return sorted[Math.min(idx, sorted.length - 1)];
 }
 
 export class BoundedFairTrafficController {
@@ -96,24 +115,33 @@ export class BoundedFairTrafficController {
   private lastServedUserIndex = 0;
   private globalTimestamps: number[] = [];
   private inFlightSignatures = new Map<string, number>();
+  private recentQueueWaits: number[] = [];
+  private readonly maxWaitSamples = 500;
 
   // Operational metrics
+  private maxQueueDepthSeen = 0;
   private totalAdmitted = 0;
   private totalQueued = 0;
   private totalQueueWaitMs = 0;
   private queueTimeouts = 0;
   private queueRejections = 0;
+  private cancelledInQueue = 0;
   private duplicateBlocked = 0;
   private globalRateLimited = 0;
 
   constructor(config?: Partial<TrafficControllerConfig>) {
     this.cfg = {
-      maxConcurrent: config?.maxConcurrent ?? Number(process.env.OMNIA_MAX_CONCURRENT_AI || 6),
-      maxQueueSize: config?.maxQueueSize ?? Number(process.env.OMNIA_MAX_QUEUE_SIZE || 24),
-      queueTimeoutMs: config?.queueTimeoutMs ?? Number(process.env.OMNIA_QUEUE_TIMEOUT_MS || 12000),
-      maxPerUserInFlight: config?.maxPerUserInFlight ?? Number(process.env.OMNIA_MAX_PER_USER_INFLIGHT || 2),
+      maxConcurrent:
+        config?.maxConcurrent ?? parsePositiveIntEnv(process.env.OMNIA_MAX_CONCURRENT_AI, 24, 1, 200),
+      maxQueueSize:
+        config?.maxQueueSize ?? parsePositiveIntEnv(process.env.OMNIA_MAX_QUEUE_SIZE, 600, 10, 5000),
+      queueTimeoutMs:
+        config?.queueTimeoutMs ?? parsePositiveIntEnv(process.env.OMNIA_QUEUE_TIMEOUT_MS, 45_000, 2000, 120_000),
+      maxPerUserInFlight:
+        config?.maxPerUserInFlight ?? parsePositiveIntEnv(process.env.OMNIA_MAX_PER_USER_INFLIGHT, 4, 1, 50),
       globalWindowMs: config?.globalWindowMs ?? 60_000,
-      globalMaxRequests: config?.globalMaxRequests ?? Number(process.env.OMNIA_GLOBAL_RPM_LIMIT || 120),
+      globalMaxRequests:
+        config?.globalMaxRequests ?? parsePositiveIntEnv(process.env.OMNIA_GLOBAL_RPM_LIMIT, 1200, 30, 50_000),
       duplicateWindowMs: config?.duplicateWindowMs ?? 2000,
     };
   }
@@ -124,14 +152,21 @@ export class BoundedFairTrafficController {
       maxConcurrent: this.cfg.maxConcurrent,
       queuedCount: this.queue.length,
       maxQueueSize: this.cfg.maxQueueSize,
+      maxQueueDepthSeen: this.maxQueueDepthSeen,
       totalAdmitted: this.totalAdmitted,
       totalQueued: this.totalQueued,
       queueTimeouts: this.queueTimeouts,
       queueRejections: this.queueRejections,
+      cancelledInQueue: this.cancelledInQueue,
       duplicateBlocked: this.duplicateBlocked,
       globalRateLimited: this.globalRateLimited,
       avgQueueWaitMs: this.totalQueued > 0 ? Math.round(this.totalQueueWaitMs / this.totalQueued) : 0,
+      p95QueueWaitMs: computePercentile(this.recentQueueWaits, 0.95),
     };
+  }
+
+  public getEstimatedQueuePosition(): number {
+    return this.queue.length + 1;
   }
 
   public computeDuplicateKey(userKey: string, prompt: string, mode?: string): string {
@@ -153,12 +188,26 @@ export class BoundedFairTrafficController {
     return { allowed: true, retryAfterSec: 0 };
   }
 
-  public async acquire(userKey: string, duplicateKey?: string): Promise<QueueAcquireResult> {
+  public async acquire(
+    userKey: string,
+    duplicateKey?: string,
+    signal?: AbortSignal
+  ): Promise<QueueAcquireResult> {
+    if (signal?.aborted) {
+      throw new CapacityBackpressureError({
+        message: 'Request was cancelled by client before processing began.',
+        status: 499,
+        code: 'CLIENT_DISCONNECTED',
+        category: 'REQUEST_TIMEOUT',
+        retryAfterSec: 1,
+      });
+    }
+
     const now = Date.now();
 
     // 1. Clean expired duplicate entries & protect against accidental rapid duplicate submissions
     for (const [sig, ts] of this.inFlightSignatures.entries()) {
-      if (now - ts > Math.max(this.cfg.duplicateWindowMs, 35_000)) {
+      if (now - ts > Math.max(this.cfg.duplicateWindowMs, 45_000)) {
         this.inFlightSignatures.delete(sig);
       }
     }
@@ -177,12 +226,12 @@ export class BoundedFairTrafficController {
       }
     }
 
-    // 2. Global rate limit check (protects upstream Gemini quota under massive launch spikes)
+    // 2. Global rate limit check (protects upstream Gemini quota under extreme bursts)
     const globalCheck = this.checkGlobalWindow(now);
     if (!globalCheck.allowed) {
       this.globalRateLimited += 1;
       throw new CapacityBackpressureError({
-        message: 'Omnia is temporarily at global capacity. Please retry shortly.',
+        message: 'Omnia is temporarily pacing requests to match provider quota. Please retry shortly.',
         status: 429,
         code: 'GLOBAL_RATE_LIMIT',
         category: 'CAPACITY_QUEUE_FULL',
@@ -190,7 +239,7 @@ export class BoundedFairTrafficController {
       });
     }
 
-    // 3. Per-user fairness guard (prevents a single user from exhausting concurrency/queue)
+    // 3. Per-user fairness guard (prevents a single user from monopolizing concurrency/queue)
     const userActive = this.activeByUser.get(userKey) || 0;
     const userQueued = this.queuedByUser.get(userKey) || 0;
     if (userActive + userQueued >= this.cfg.maxPerUserInFlight) {
@@ -200,7 +249,7 @@ export class BoundedFairTrafficController {
         status: 429,
         code: 'USER_CONCURRENCY_LIMIT',
         category: 'CAPACITY_QUEUE_FULL',
-        retryAfterSec: 3,
+        retryAfterSec: 2,
       });
     }
 
@@ -214,57 +263,90 @@ export class BoundedFairTrafficController {
       return this.admitImmediate(ticketId, userKey, duplicateKey, 0, false);
     }
 
-    // 5. Bounded queue backpressure (never unlimited queue!)
+    // 5. Bounded queue backpressure (protects memory while accommodating high concurrent spikes)
     if (this.queue.length >= this.cfg.maxQueueSize) {
       if (duplicateKey) this.inFlightSignatures.delete(duplicateKey);
       this.queueRejections += 1;
       throw new CapacityBackpressureError({
-        message: 'Omnia is currently handling high demand. Please retry in a few seconds.',
+        message: 'Omnia is currently handling peak demand. Your request is safe — please retry in a few seconds.',
         status: 503,
         code: 'CAPACITY_QUEUE_FULL',
         category: 'CAPACITY_QUEUE_FULL',
-        retryAfterSec: 5,
+        retryAfterSec: 4,
       });
     }
 
-    // 6. Enqueue with strict timeout and fair round-robin dispatch
+    // 6. Enqueue with strict timeout, AbortSignal cleanup, and aging-aware fair scheduling
     this.totalQueued += 1;
     this.queuedByUser.set(userKey, userQueued + 1);
 
     return new Promise<QueueAcquireResult>((resolve, reject) => {
       const enqueuedAt = Date.now();
-      const timer = setTimeout(() => {
+
+      const removeFromQueue = (): PendingWaiter | null => {
         const idx = this.queue.findIndex((w) => w.ticketId === ticketId);
-        if (idx !== -1) {
-          this.queue.splice(idx, 1);
-          this.decrementUserMap(this.queuedByUser, userKey);
-          if (duplicateKey) this.inFlightSignatures.delete(duplicateKey);
+        if (idx === -1) return null;
+        const [removed] = this.queue.splice(idx, 1);
+        clearTimeout(removed.timer);
+        if (removed.signal && removed.onAbort) {
+          removed.signal.removeEventListener('abort', removed.onAbort);
+        }
+        this.decrementUserMap(this.queuedByUser, userKey);
+        if (duplicateKey) this.inFlightSignatures.delete(duplicateKey);
+        return removed;
+      };
+
+      const timer = setTimeout(() => {
+        const removed = removeFromQueue();
+        if (removed) {
           this.queueTimeouts += 1;
           reject(
             new CapacityBackpressureError({
-              message: 'Wait time for capacity exceeded. Please click Retry to try again.',
+              message: 'Wait time for capacity exceeded. Your message is preserved — please click Retry.',
               status: 503,
               code: 'CAPACITY_QUEUE_TIMEOUT',
               category: 'CAPACITY_QUEUE_TIMEOUT',
-              retryAfterSec: 4,
+              retryAfterSec: 3,
             })
           );
         }
       }, this.cfg.queueTimeoutMs);
 
+      const onAbort = () => {
+        const removed = removeFromQueue();
+        if (removed) {
+          this.cancelledInQueue += 1;
+          reject(
+            new CapacityBackpressureError({
+              message: 'Client disconnected while waiting in queue.',
+              status: 499,
+              code: 'CLIENT_DISCONNECTED',
+              category: 'REQUEST_TIMEOUT',
+              retryAfterSec: 1,
+            })
+          );
+        }
+      };
+
+      if (signal) {
+        signal.addEventListener('abort', onAbort, { once: true });
+      }
+
       this.queue.push({
         ticketId,
         userKey,
+        duplicateKey,
         enqueuedAt,
         timer,
-        resolve: (result) => {
-          resolve(result);
-        },
+        onAbort,
+        signal,
+        resolve,
         reject,
       });
 
-      // Attach duplicateKey cleanup to ticket via closure when dequeued
-      (this.queue[this.queue.length - 1] as any).duplicateKey = duplicateKey;
+      if (this.queue.length > this.maxQueueDepthSeen) {
+        this.maxQueueDepthSeen = this.queue.length;
+      }
     });
   }
 
@@ -280,6 +362,10 @@ export class BoundedFairTrafficController {
     this.activeByUser.set(userKey, (this.activeByUser.get(userKey) || 0) + 1);
     if (wasQueued) {
       this.totalQueueWaitMs += queueWaitMs;
+      this.recentQueueWaits.push(queueWaitMs);
+      if (this.recentQueueWaits.length > this.maxWaitSamples) {
+        this.recentQueueWaits.shift();
+      }
     }
 
     let released = false;
@@ -303,14 +389,16 @@ export class BoundedFairTrafficController {
   }
 
   /**
-   * Fair scheduler: selects the next queued waiter preferring users with the fewest active slots
-   * (round-robin tie-break) so no single user can monopolize capacity during a spike.
+   * Aging-aware deficit round-robin fair scheduler:
+   * Prefers users with the fewest active slots so no single user monopolizes capacity,
+   * while gradually boosting priority of long-waiting tickets to prevent starvation.
    */
   private dispatchNextFair(): void {
     if (this.activeCount >= this.cfg.maxConcurrent || this.queue.length === 0) {
       return;
     }
 
+    const now = Date.now();
     let bestIndex = 0;
     let bestScore = Infinity;
 
@@ -318,10 +406,13 @@ export class BoundedFairTrafficController {
       const idx = (this.lastServedUserIndex + i) % this.queue.length;
       const waiter = this.queue[idx];
       const activeForUser = this.activeByUser.get(waiter.userKey) || 0;
-      if (activeForUser < bestScore) {
-        bestScore = activeForUser;
+      const waitMs = now - waiter.enqueuedAt;
+      // Aging bonus: every 10s waited reduces effective active penalty by 1 (capped at 2)
+      const agingBoost = Math.min(2, waitMs / 10_000);
+      const effectiveScore = activeForUser - agingBoost;
+      if (effectiveScore < bestScore) {
+        bestScore = effectiveScore;
         bestIndex = idx;
-        if (activeForUser === 0) break;
       }
     }
 
@@ -330,11 +421,13 @@ export class BoundedFairTrafficController {
 
     this.lastServedUserIndex = bestIndex % Math.max(1, this.queue.length);
     clearTimeout(next.timer);
+    if (next.signal && next.onAbort) {
+      next.signal.removeEventListener('abort', next.onAbort);
+    }
     this.decrementUserMap(this.queuedByUser, next.userKey);
 
-    const waitMs = Date.now() - next.enqueuedAt;
-    const duplicateKey = (next as any).duplicateKey as string | undefined;
-    const result = this.admitImmediate(next.ticketId, next.userKey, duplicateKey, waitMs, true);
+    const waitMs = Math.max(0, Date.now() - next.enqueuedAt);
+    const result = this.admitImmediate(next.ticketId, next.userKey, next.duplicateKey, waitMs, true);
     next.resolve(result);
   }
 
@@ -519,29 +612,84 @@ export async function executeWithIntelligentRetry<T>(
 // 3. MODEL HEALTH TRACKER (AUTOMATIC COMPATIBLE FALLBACK PROMOTION)
 // ============================================================================
 
+export const ALLOWED_ACTIVE_GEMINI_MODELS = new Set<string>([
+  'gemini-3.1-flash-lite',
+  'gemini-4-hydrogen',
+  'gemini-4-neon',
+  'gemini-4-argon',
+  'gemini-4-carbon',
+]);
+
+/**
+ * Resolves the ordered fallback chain for Omnia by combining the preferred
+ * free-tier-compatible active models with any operator-configured active models
+ * in OMNIA_FALLBACK_MODELS (rejecting deprecated or unknown model names).
+ */
+export function resolveFallbackModelChain(preferredOrder: string[]): string[] {
+  const seen = new Set<string>();
+  const chain: string[] = [];
+
+  for (const model of preferredOrder) {
+    const clean = model.trim();
+    if (ALLOWED_ACTIVE_GEMINI_MODELS.has(clean) && !seen.has(clean)) {
+      seen.add(clean);
+      chain.push(clean);
+    }
+  }
+
+  const configuredRaw = (process.env.OMNIA_FALLBACK_MODELS || '').trim();
+  if (configuredRaw) {
+    for (const rawItem of configuredRaw.split(',')) {
+      const clean = rawItem.trim();
+      if (ALLOWED_ACTIVE_GEMINI_MODELS.has(clean) && !seen.has(clean)) {
+        seen.add(clean);
+        chain.push(clean);
+      }
+    }
+  }
+
+  return chain.length > 0 ? chain : ['gemini-3.1-flash-lite', 'gemini-4-hydrogen'];
+}
+
 interface ModelHealthEntry {
   consecutiveFailures: number;
   degradedUntil: number;
   lastErrorStatus?: number;
+  quotaErrors: number;
+  serverErrors: number;
+  totalSuccesses: number;
+  totalFailures: number;
 }
 
 export class ModelHealthTracker {
   private readonly health = new Map<string, ModelHealthEntry>();
   private readonly cooldownMs: number;
 
-  constructor(cooldownMs = 20_000) {
+  constructor(cooldownMs = 15_000) {
     this.cooldownMs = cooldownMs;
   }
 
   public recordSuccess(model: string): void {
+    const prev = this.health.get(model);
     this.health.set(model, {
       consecutiveFailures: 0,
       degradedUntil: 0,
+      quotaErrors: prev?.quotaErrors ?? 0,
+      serverErrors: prev?.serverErrors ?? 0,
+      totalSuccesses: (prev?.totalSuccesses ?? 0) + 1,
+      totalFailures: prev?.totalFailures ?? 0,
     });
   }
 
   public recordFailure(model: string, status?: number): void {
-    const prev = this.health.get(model) || { consecutiveFailures: 0, degradedUntil: 0 };
+    const prev = this.health.get(model) || {
+      consecutiveFailures: 0,
+      degradedUntil: 0,
+      quotaErrors: 0,
+      serverErrors: 0,
+      totalSuccesses: 0,
+      totalFailures: 0,
+    };
     const nextFailures = prev.consecutiveFailures + 1;
     // After 2 consecutive 429/5xx failures, temporarily demote model behind healthy secondary
     const isProviderPressure = status === 429 || status === 500 || status === 502 || status === 503 || status === 504;
@@ -552,6 +700,10 @@ export class ModelHealthTracker {
       consecutiveFailures: nextFailures,
       degradedUntil,
       lastErrorStatus: status,
+      quotaErrors: prev.quotaErrors + (status === 429 ? 1 : 0),
+      serverErrors: prev.serverErrors + (status && status >= 500 ? 1 : 0),
+      totalSuccesses: prev.totalSuccesses,
+      totalFailures: prev.totalFailures + 1,
     });
   }
 
@@ -584,6 +736,41 @@ export class ModelHealthTracker {
       out[model] = {
         degraded: entry.degradedUntil > Date.now(),
         consecutiveFailures: entry.consecutiveFailures,
+      };
+    }
+    return out;
+  }
+
+  public getDetailedStatus(): Record<
+    string,
+    {
+      degraded: boolean;
+      consecutiveFailures: number;
+      quotaErrors: number;
+      serverErrors: number;
+      totalSuccesses: number;
+      totalFailures: number;
+    }
+  > {
+    const out: Record<
+      string,
+      {
+        degraded: boolean;
+        consecutiveFailures: number;
+        quotaErrors: number;
+        serverErrors: number;
+        totalSuccesses: number;
+        totalFailures: number;
+      }
+    > = {};
+    for (const [model, entry] of this.health.entries()) {
+      out[model] = {
+        degraded: entry.degradedUntil > Date.now(),
+        consecutiveFailures: entry.consecutiveFailures,
+        quotaErrors: entry.quotaErrors,
+        serverErrors: entry.serverErrors,
+        totalSuccesses: entry.totalSuccesses,
+        totalFailures: entry.totalFailures,
       };
     }
     return out;

@@ -1,6 +1,7 @@
-import React, { useEffect, useId, useMemo, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { cn } from '@/lib/utils';
+import { playThinkingCompleteCue, playThinkingStartCue } from '../../utils/uiSoundCues';
 
 export interface ThinkingIndicatorProps {
   /** Ordered list of status words to cycle through while processing */
@@ -9,6 +10,10 @@ export interface ThinkingIndicatorProps {
   interval?: number;
   /** Whether to render the animated morphing gradient sparkle icon (default: true) */
   showIcon?: boolean;
+  /** Play subtle start/complete audio cues when system audio is not muted (default: true) */
+  soundEnabled?: boolean;
+  /** Play completion cue automatically on unmount (can be controlled by parent to skip on error/cancel) */
+  playCompleteOnUnmount?: boolean;
   /** Optional className for container layout adjustments */
   className?: string;
 }
@@ -129,9 +134,31 @@ export const ThinkingIndicator: React.FC<ThinkingIndicatorProps> = ({
   words = DEFAULT_WORDS,
   interval = 3200,
   showIcon = true,
+  soundEnabled = true,
+  playCompleteOnUnmount = true,
   className,
 }) => {
   const prefersReducedMotion = Boolean(useReducedMotion());
+  const soundEnabledRef = useRef(soundEnabled);
+  const playCompleteRef = useRef(playCompleteOnUnmount);
+
+  useEffect(() => {
+    soundEnabledRef.current = soundEnabled;
+    playCompleteRef.current = playCompleteOnUnmount;
+  }, [soundEnabled, playCompleteOnUnmount]);
+
+  // Subtle start & completion audio cues respecting system-wide mute settings
+  useEffect(() => {
+    if (!soundEnabledRef.current) return;
+    const mountedAt = Date.now();
+    playThinkingStartCue();
+
+    return () => {
+      if (soundEnabledRef.current && playCompleteRef.current && Date.now() - mountedAt >= 120) {
+        playThinkingCompleteCue();
+      }
+    };
+  }, []);
 
   const safeWords = useMemo(() => {
     const cleaned = Array.isArray(words)

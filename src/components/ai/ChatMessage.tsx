@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { VizraLogo } from '../VizraLogo';
 import { MarkdownRenderer } from './MarkdownRenderer';
@@ -10,6 +10,7 @@ import { SourcesBar } from './SourcesBar';
 import { ThinkingIndicator } from '@/components/ui/thinking-indicator';
 import { ImageGenerationCard } from './ImageGenerationCard';
 import { useCopyToClipboard } from '../../utils/clipboard';
+import { playThinkingCompleteCue } from '../../utils/uiSoundCues';
 
 export function deriveEngageLifecycleFromMessage(
   message: Pick<Message, 'status' | 'content'>
@@ -83,6 +84,24 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
   const { copied: quickCopied, copy: quickCopy } = useCopyToClipboard({
     defaultLabel: 'AI output copied to clipboard.',
   });
+
+  const hasVisibleTokens = Boolean(message.content && message.content.trim().length > 0);
+  const isActivelyThinking = !isUser && message.status === 'streaming' && !hasVisibleTokens;
+  const wasThinkingRef = useRef(isActivelyThinking);
+
+  useEffect(() => {
+    const wasThinking = wasThinkingRef.current;
+    wasThinkingRef.current = isActivelyThinking;
+    if (
+      wasThinking &&
+      !isActivelyThinking &&
+      message.status !== 'error' &&
+      message.status !== 'cancelled' &&
+      (hasVisibleTokens || message.status === 'done')
+    ) {
+      playThinkingCompleteCue();
+    }
+  }, [isActivelyThinking, message.status, hasVisibleTokens]);
 
   const handleSaveEdit = () => {
     if (editText.trim() && onEditUserMessage) {
@@ -346,6 +365,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                         <ThinkingIndicator
                           words={['Thinking', 'Reasoning', 'Planning']}
                           interval={3200}
+                          playCompleteOnUnmount={false}
                         />
                         {message.statusHint && (
                           <span className="text-[11px] font-mono text-amber-600 dark:text-amber-400/90">

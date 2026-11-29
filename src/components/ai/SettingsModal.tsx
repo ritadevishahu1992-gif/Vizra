@@ -16,10 +16,18 @@ import {
   Moon,
   Sun,
   Monitor,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { VizraLogo } from '../VizraLogo';
 import { useTheme, ThemePreference } from '../../context/ThemeContext';
 import { AIMode, PersonalMemoryItem, Integration } from '../../types/ai';
+import {
+  isSystemAudioMuted,
+  setSystemAudioMuted,
+  subscribeSystemAudioMute,
+  playThinkingCompleteCue,
+} from '../../utils/uiSoundCues';
 import {
   getPersonalMemories,
   addPersonalMemory,
@@ -58,6 +66,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [language, setLanguage] = useState<'auto' | 'en' | 'hi' | 'hinglish'>('auto');
   const [defaultMode, setDefaultMode] = useState<AIMode>('quick');
   const [responseStyle, setResponseStyle] = useState<'concise' | 'detailed' | 'kinetic'>('kinetic');
+  const [systemMuted, setSystemMuted] = useState<boolean>(() => isSystemAudioMuted());
 
   // Memory Tab State
   const [memories, setMemories] = useState<PersonalMemoryItem[]>([]);
@@ -69,10 +78,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [integrations, setIntegrations] = useState<Integration[]>([]);
   const [copiedExport, setCopiedExport] = useState(false);
 
+  useEffect(() => subscribeSystemAudioMute(setSystemMuted), []);
+
   useEffect(() => {
     if (isOpen) {
       setActiveTab(initialTab);
       setConfirmClearHistory(false);
+      setSystemMuted(isSystemAudioMuted());
       setMemories(getPersonalMemories());
       setMemoryActive(isMemoryEnabled());
       setIntegrations(getIntegrations());
@@ -288,6 +300,43 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     );
                   })}
                 </div>
+              </div>
+
+              <div className="p-3 rounded-xl bg-neutral-900/60 border border-neutral-800 flex items-center justify-between gap-3">
+                <div className="flex items-start gap-2.5">
+                  {systemMuted ? (
+                    <VolumeX size={15} className="text-neutral-500 mt-0.5 shrink-0" />
+                  ) : (
+                    <Volume2 size={15} className="text-[#eb3b2d] mt-0.5 shrink-0" />
+                  )}
+                  <div>
+                    <div className="font-semibold text-xs text-white">System Audio &amp; Thinking Cues</div>
+                    <div className="text-[10px] text-neutral-400 mt-0.5">
+                      Subtle non-intrusive chimes when Omnia starts and finishes thinking.
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={!systemMuted}
+                  aria-label="Toggle system audio and thinking cues"
+                  onClick={() => {
+                    const nextMuted = !systemMuted;
+                    setSystemAudioMuted(nextMuted);
+                    setSystemMuted(nextMuted);
+                    if (!nextMuted) {
+                      playThinkingCompleteCue();
+                    }
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer shrink-0 ${
+                    systemMuted
+                      ? 'bg-neutral-950 border-neutral-800 text-neutral-400 hover:text-white'
+                      : 'bg-[#eb3b2d]/15 border-[#eb3b2d]/60 text-white hover:bg-[#eb3b2d]/25'
+                  }`}
+                >
+                  {systemMuted ? 'Muted' : 'Enabled'}
+                </button>
               </div>
             </div>
           )}

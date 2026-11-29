@@ -105,6 +105,8 @@ interface ServerChatCallOutcome {
   sources?: any[];
   webSearchQueries?: string[];
   partialSources?: any[];
+  streamedDirectly?: boolean;
+  requestId?: string;
   error?: {
     message: string;
     category: string;
@@ -127,23 +129,268 @@ function buildCompactHistoryPayload(history: Message[]): Array<{ role: 'user' | 
     }));
 }
 
+function createClientRequestToken(prefix: string): string {
+  const rand =
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID().replace(/-/g, '').slice(0, 14)
+      : `${Math.random().toString(36).slice(2, 10)}${Math.random().toString(36).slice(2, 8)}`;
+  return `${prefix}_${Date.now().toString(36)}_${rand}`;
+}
+
+async function tryRecoverChatRequestStatus(
+  requestId: string,
+  signal?: AbortSignal,
+  onStatusChange?: (hint: string) => void
+): Promise<ServerChatCallOutcome | null> {
+  const headers: Record<string, string> = {};
+  try {
+    const { getOrCreateVizraClientId } = await import('../utils/apiErrorHandler');
+    headers['X-Vizra-Client-Id'] = getOrCreateVizraClientId();
+  } catch {
+    // Fallback if unavailable
+  }
+
+  for (let poll = 0; poll < 4; poll++) {
+    if (signal?.aborted) {
+      throw new DOMException('Request aborted', 'AbortError');
+    }
+    try {
+      const statusRes = await fetch(`/api/chat/status/${encodeURIComponent(requestId)}`, {
+        method: 'GET',
+        headers,
+        signal,
+      });
+      if (!statusRes.ok) return null;
+      const statusData = await statusRes.json().catch(() => null);
+      if (!statusData) return null;
+
+      if (statusData.status === 'completed' && statusData.result?.text) {
+        return {
+          ok: true,
+          text: String(statusData.result.text).trim(),
+          sources: Array.isArray(statusData.result.sources) ? statusData.result.sources : undefined,
+          webSearchQueries: Array.isArray(statusData.result.webSearchQueries)
+            ? statusData.result.webSearchQueries
+            : undefined,
+          requestId,
+        };
+      }
+
+      if (statusData.status === 'failed') {
+        if (statusData.error?.retryable === false) {
+          const classified = classifyApiError(
+            statusData.error?.status,
+            statusData.error?.code,
+            statusData.error?.message
+          );
+          return {
+            ok: false,
+            requestId,
+            partialSources: Array.isArray(statusData.error?.partialSources)
+              ? statusData.error.partialSources
+              : undefined,
+            error: {
+              message: classified.userMessage || HIGH_TRAFFIC_MESSAGE,
+              category: classified.category,
+              retryable: false,
+            },
+          };
+        }
+        return null;
+      }
+
+      if (
+        statusData.status === 'queued' ||
+        statusData.status === 'processing' ||
+        statusData.status === 'streaming'
+      ) {
+        onStatusChange?.('Recovering in-progress response…');
+        await new Promise((resolve) => setTimeout(resolve, 900 + poll * 400));
+        continue;
+      }
+
+      return null;
+    } catch (err: any) {
+      if (err?.name === 'AbortError' || signal?.aborted) throw err;
+      return null;
+    }
+  }
+  return null;
+}
+
+async function parseSseChatResponse(
+  res: Response,
+  requestId: string,
+  options: {
+    signal?: AbortSignal;
+    onChunk?: (accumulatedText: string) => void;
+    onStatusChange?: (hint: string) => void;
+  }
+): Promise<ServerChatCallOutcome> {
+  const reader = res.body?.getReader();
+  if (!reader) {
+    return {
+      ok: false,
+      requestId,
+      error: {
+        message: HIGH_TRAFFIC_MESSAGE,
+        category: 'NETWORK_INTERRUPTION',
+        retryable: true,
+        retryAfterSec: 2,
+      },
+    };
+  }
+
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let streamedText = '';
+  let streamedAnyDelta = false;
+  let donePayload: any = null;
+  let errorPayload: any = null;
+
+  const processEventBlock = (rawBlock: string) => {
+    const lines = rawBlock.split(/\r?\n/);
+    let eventName = 'message';
+    const dataLines: string[] = [];
+    for (const line of lines) {
+      if (line.startsWith('event:')) {
+        eventName = line.slice(6).trim();
+      } else if (line.startsWith('data:')) {
+        dataLines.push(line.slice(5).trim());
+      }
+    }
+    if (dataLines.length === 0) return;
+    let parsed: any = null;
+    try {
+      parsed = JSON.parse(dataLines.join('\n'));
+    } catch {
+      return;
+    }
+
+    if (eventName === 'status') {
+      if (parsed?.status === 'queued' && parsed?.queuePosition > 0) {
+        options.onStatusChange?.(`Queued (#${parsed.queuePosition}) — your request is preserved…`);
+      } else if (parsed?.status === 'retrying') {
+        options.onStatusChange?.(`High demand — retrying automatically (attempt ${parsed.attempt || 1})…`);
+      } else if (parsed?.status === 'fallback') {
+        options.onStatusChange?.('Switching to backup model for faster response…');
+      }
+    } else if (eventName === 'delta' && typeof parsed?.text === 'string' && parsed.text.length > 0) {
+      streamedText += parsed.text;
+      streamedAnyDelta = true;
+      options.onChunk?.(streamedText);
+    } else if (eventName === 'done') {
+      donePayload = parsed;
+    } else if (eventName === 'error') {
+      errorPayload = parsed?.error || parsed;
+    }
+  };
+
+  try {
+    while (true) {
+      if (options.signal?.aborted) {
+        await reader.cancel().catch(() => {});
+        throw new DOMException('Request aborted', 'AbortError');
+      }
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const blocks = buffer.split('\n\n');
+      buffer = blocks.pop() || '';
+      for (const block of blocks) {
+        if (block.trim()) processEventBlock(block);
+      }
+    }
+    if (buffer.trim()) {
+      processEventBlock(buffer);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  if (donePayload && typeof donePayload.text === 'string' && donePayload.text.trim()) {
+    const finalClean = donePayload.text.trim();
+    if (streamedAnyDelta && finalClean !== streamedText) {
+      options.onChunk?.(finalClean);
+    }
+    return {
+      ok: true,
+      text: finalClean,
+      sources: Array.isArray(donePayload.sources) ? donePayload.sources : undefined,
+      webSearchQueries: Array.isArray(donePayload.webSearchQueries)
+        ? donePayload.webSearchQueries
+        : undefined,
+      streamedDirectly: streamedAnyDelta,
+      requestId,
+    };
+  }
+
+  if (streamedAnyDelta && streamedText.trim() && !errorPayload) {
+    return {
+      ok: true,
+      text: streamedText.trim(),
+      streamedDirectly: true,
+      requestId,
+    };
+  }
+
+  const classified = classifyApiError(
+    errorPayload?.status || 503,
+    errorPayload?.code,
+    errorPayload?.message,
+    undefined,
+    errorPayload?.retryAfterSec
+  );
+
+  return {
+    ok: false,
+    requestId,
+    partialSources: Array.isArray(errorPayload?.partialSources) ? errorPayload.partialSources : undefined,
+    error: {
+      message: classified.userMessage || HIGH_TRAFFIC_MESSAGE,
+      category: classified.category,
+      retryable: errorPayload?.retryable ?? classified.retryable,
+      retryAfterSec: errorPayload?.retryAfterSec ?? classified.retryAfterSec,
+    },
+  };
+}
+
 async function postChatToServer(
   payload: Record<string, unknown>,
-  options: { signal?: AbortSignal; onStatusChange?: (hint: string) => void }
+  options: {
+    signal?: AbortSignal;
+    onChunk?: (accumulatedText: string) => void;
+    onStatusChange?: (hint: string) => void;
+  }
 ): Promise<ServerChatCallOutcome> {
+  const requestId = createClientRequestToken('req');
+  const idempotencyKey = createClientRequestToken('idem');
+  const useStream = Boolean(options.onChunk);
+  const enrichedPayload = {
+    ...payload,
+    requestId,
+    idempotencyKey,
+    stream: useStream,
+  };
+
   try {
     const res = await fetchWithRetry(
       '/api/chat',
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: useStream ? 'text/event-stream, application/json' : 'application/json',
+          'X-Request-Id': requestId,
+          'X-Idempotency-Key': idempotencyKey,
+        },
+        body: JSON.stringify(enrichedPayload),
       },
       {
-        timeoutMs: 36000,
-        maxRetries: 1,
-        baseDelayMs: 750,
-        maxDelayMs: 4500,
+        timeoutMs: 52000,
+        maxRetries: 3,
+        baseDelayMs: 700,
+        maxDelayMs: 5500,
         signal: options.signal,
         onRetry: ({ attempt, status }) => {
           if (status === 429 || status === 503) {
@@ -155,6 +402,22 @@ async function postChatToServer(
       }
     );
 
+    const contentType = (res.headers.get('content-type') || '').toLowerCase();
+    if (res.ok && contentType.includes('text/event-stream')) {
+      const sseOutcome = await parseSseChatResponse(res, requestId, options);
+      if (sseOutcome.ok) return sseOutcome;
+      // If stream closed before completion with a retryable error, check server durable status once
+      if (sseOutcome.error?.retryable) {
+        const recovered = await tryRecoverChatRequestStatus(
+          requestId,
+          options.signal,
+          options.onStatusChange
+        );
+        if (recovered) return recovered;
+      }
+      return sseOutcome;
+    }
+
     const data = await res.json().catch(() => null);
 
     if (res.ok && data?.text && typeof data.text === 'string' && data.text.trim()) {
@@ -163,6 +426,7 @@ async function postChatToServer(
         text: data.text.trim(),
         sources: Array.isArray(data.sources) ? data.sources : undefined,
         webSearchQueries: Array.isArray(data.webSearchQueries) ? data.webSearchQueries : undefined,
+        requestId,
       };
     }
 
@@ -184,8 +448,18 @@ async function postChatToServer(
       retryAfterSec
     );
 
+    if (classified.retryable && (res.status === 502 || res.status === 503 || res.status === 504)) {
+      const recovered = await tryRecoverChatRequestStatus(
+        requestId,
+        options.signal,
+        options.onStatusChange
+      );
+      if (recovered) return recovered;
+    }
+
     return {
       ok: false,
+      requestId,
       partialSources: Array.isArray(data?.partialSources) ? data.partialSources : undefined,
       error: {
         message: classified.userMessage || HIGH_TRAFFIC_MESSAGE,
@@ -198,9 +472,19 @@ async function postChatToServer(
     if (err?.name === 'AbortError' || options.signal?.aborted) {
       throw err;
     }
+
+    // Attempt status recovery in case the server finished while the client network dropped
+    const recovered = await tryRecoverChatRequestStatus(
+      requestId,
+      options.signal,
+      options.onStatusChange
+    );
+    if (recovered) return recovered;
+
     const classified = classifyApiError(undefined, undefined, err?.message, err);
     return {
       ok: false,
+      requestId,
       error: {
         message: classified.userMessage || HIGH_TRAFFIC_MESSAGE,
         category: classified.category,
@@ -936,6 +1220,7 @@ export async function sendMessage(options: SendMessageOptions): Promise<SendMess
   const intent = classifyUserIntent(rawPrompt, conversationHistory, attachments);
 
   let responseText = '';
+  let streamedDirectly = false;
   let thoughtProcess: ThoughtStep[] | undefined = undefined;
   let sources: VerifiedSource[] | undefined = undefined;
   let sourceValidationGate: SourceValidationGateReport | undefined = undefined;
@@ -1289,11 +1574,12 @@ export async function sendMessage(options: SendMessageOptions): Promise<SendMess
           temporarySession: Boolean(options.temporarySession),
           sessionInstructions: options.temporarySession ? options.sessionInstructions : undefined,
         },
-        { signal, onStatusChange: options.onStatusChange }
+        { signal, onChunk, onStatusChange: options.onStatusChange }
       );
 
       if (serverOutcome.ok && serverOutcome.text) {
         responseText = serverOutcome.text;
+        if (serverOutcome.streamedDirectly) streamedDirectly = true;
 
         // Process retrieved grounding sources through strict Source Validation Gate
         if (serverOutcome.sources && serverOutcome.sources.length > 0) {
@@ -1360,11 +1646,12 @@ export async function sendMessage(options: SendMessageOptions): Promise<SendMess
         temporarySession: Boolean(options.temporarySession),
         sessionInstructions: options.temporarySession ? options.sessionInstructions : undefined,
       },
-      { signal, onStatusChange: options.onStatusChange }
+      { signal, onChunk, onStatusChange: options.onStatusChange }
     );
 
     if (codeOutcome.ok && codeOutcome.text) {
       responseText = codeOutcome.text;
+      if (codeOutcome.streamedDirectly) streamedDirectly = true;
     } else {
       serverErrorResult = codeOutcome.error || {
         message: HIGH_TRAFFIC_MESSAGE,
@@ -1403,10 +1690,11 @@ export async function sendMessage(options: SendMessageOptions): Promise<SendMess
           temporarySession: Boolean(options.temporarySession),
           sessionInstructions: options.temporarySession ? options.sessionInstructions : undefined,
         },
-        { signal, onStatusChange: options.onStatusChange }
+        { signal, onChunk, onStatusChange: options.onStatusChange }
       );
       if (createOutcome.ok && createOutcome.text) {
         responseText = createOutcome.text;
+        if (createOutcome.streamedDirectly) streamedDirectly = true;
         serverFetched = true;
       } else {
         serverErrorResult = createOutcome.error || {
@@ -1497,10 +1785,11 @@ export async function sendMessage(options: SendMessageOptions): Promise<SendMess
           temporarySession: Boolean(options.temporarySession),
           sessionInstructions: options.temporarySession ? options.sessionInstructions : undefined,
         },
-        { signal, onStatusChange: options.onStatusChange }
+        { signal, onChunk, onStatusChange: options.onStatusChange }
       );
       if (mathOutcome.ok && mathOutcome.text) {
         responseText = mathOutcome.text;
+        if (mathOutcome.streamedDirectly) streamedDirectly = true;
       } else {
         serverErrorResult = mathOutcome.error || {
           message: HIGH_TRAFFIC_MESSAGE,
@@ -1548,11 +1837,12 @@ export async function sendMessage(options: SendMessageOptions): Promise<SendMess
         temporarySession: Boolean(options.temporarySession),
         sessionInstructions: options.temporarySession ? options.sessionInstructions : undefined,
       },
-      { signal, onStatusChange: options.onStatusChange }
+      { signal, onChunk, onStatusChange: options.onStatusChange }
     );
 
     if (analyzeOutcome.ok && analyzeOutcome.text) {
       responseText = analyzeOutcome.text;
+      if (analyzeOutcome.streamedDirectly) streamedDirectly = true;
       if (analyzeOutcome.sources && analyzeOutcome.sources.length > 0) {
         const gateResult = runSourceValidationGate(analyzeOutcome.sources, rawPrompt);
         sources = gateResult.passedSources;
@@ -1643,16 +1933,23 @@ export async function sendMessage(options: SendMessageOptions): Promise<SendMess
     };
   }
 
-  // Fast streaming output
-  const chunks = responseText.split(/(?<=\s|[,.!?\n])/);
+  // Fast streaming output (skipped when true SSE streaming already emitted live deltas)
   let accumulated = '';
+  if (streamedDirectly) {
+    accumulated = responseText;
+    if (!signal?.aborted && onChunk) {
+      onChunk(accumulated);
+    }
+  } else {
+    const chunks = responseText.split(/(?<=\s|[,.!?\n])/);
 
-  for (let i = 0; i < chunks.length; i++) {
-    if (signal?.aborted) break;
-    accumulated += chunks[i];
-    if (onChunk) onChunk(accumulated);
-    const delay = chunks[i].includes('\n') ? 20 : Math.random() * 8 + 6;
-    await new Promise((resolve) => setTimeout(resolve, delay));
+    for (let i = 0; i < chunks.length; i++) {
+      if (signal?.aborted) break;
+      accumulated += chunks[i];
+      if (onChunk) onChunk(accumulated);
+      const delay = chunks[i].includes('\n') ? 20 : Math.random() * 8 + 6;
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
   }
 
   // Log immutable Reasoning Trace (strictly skipped for Temporary Chat sessions)

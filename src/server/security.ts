@@ -193,20 +193,52 @@ export class SlidingWindowRateLimiter {
     }
   }
 
-  public getMiddleware() {
+  public getMiddleware(options?: { sharedIpMultiplier?: number }) {
+    const sharedIpMultiplier = Math.max(1, options?.sharedIpMultiplier ?? 8);
     return (req: Request, res: Response, next: NextFunction): void => {
       // Determine trusted client IP honoring Express trust proxy (never blindly trusting spoofable leftmost X-Forwarded-For)
       const rawIp = getTrustedClientIp(req);
+      const rawClientId =
+        typeof req.headers['x-vizra-client-id'] === 'string'
+          ? req.headers['x-vizra-client-id'].trim()
+          : '';
+      const hasValidClientId = /^[a-z0-9_-]{12,64}$/i.test(rawClientId);
 
-      const clientKey = `${this.name}:${rawIp}`;
-      const result = this.check(clientKey);
+      // Per-client fairness key prevents multiple legitimate users behind shared NAT/carrier IPs
+      // from tripping each other's rate limits, while still enforcing an elevated shared-IP ceiling.
+      const primaryKey = hasValidClientId
+        ? `${this.name}:cid:${rawClientId}`
+        : `${this.name}:ip:${rawIp}`;
+      const result = this.check(primaryKey);
+
+      let blocked = !result.allowed;
+      let effectiveResetMs = result.resetMs;
+
+      if (!blocked && hasValidClientId) {
+        const ipCeilingKey = `${this.name}:nat_ip:${rawIp}`;
+        const ipCeilingMax = this.maxRequests * sharedIpMultiplier;
+        const now = Date.now();
+        const windowStart = now - this.windowMs;
+        let ipRecord = this.store.get(ipCeilingKey);
+        if (!ipRecord) {
+          ipRecord = { timestamps: [] };
+          this.store.set(ipCeilingKey, ipRecord);
+        }
+        ipRecord.timestamps = ipRecord.timestamps.filter((t) => t > windowStart);
+        if (ipRecord.timestamps.length >= ipCeilingMax) {
+          blocked = true;
+          effectiveResetMs = Math.max(1000, ipRecord.timestamps[0] + this.windowMs - now);
+        } else {
+          ipRecord.timestamps.push(now);
+        }
+      }
 
       res.setHeader('X-RateLimit-Limit', result.limit.toString());
       res.setHeader('X-RateLimit-Remaining', result.remaining.toString());
-      res.setHeader('X-RateLimit-Reset', Math.ceil(result.resetMs / 1000).toString());
+      res.setHeader('X-RateLimit-Reset', Math.ceil(effectiveResetMs / 1000).toString());
 
-      if (!result.allowed) {
-        const retryAfterSeconds = Math.max(1, Math.ceil(result.resetMs / 1000));
+      if (blocked) {
+        const retryAfterSeconds = Math.max(1, Math.ceil(effectiveResetMs / 1000));
         recordRateLimitHit();
         res.setHeader('Retry-After', String(retryAfterSeconds));
         res.status(429).json({
@@ -230,7 +262,7 @@ export class SlidingWindowRateLimiter {
 // Preset rate limiters
 export const chatRateLimiter = new SlidingWindowRateLimiter({
   windowMs: 60 * 1000,
-  max: 40,
+  max: 60,
   name: 'chat',
 });
 
@@ -294,22 +326,32 @@ export const wsConnectionLimiter = new SlidingWindowRateLimiter({
  */
 export const publicApiRateLimiter = rateLimit({
   windowMs: 60 * 1000, // 1 minute window
-  limit: 120, // 120 requests per minute per IP across /api/*
+  limit: 240, // 240 requests per minute per client/IP across /api/*
   standardHeaders: 'draft-7',
   legacyHeaders: true,
   validate: false,
+  keyGenerator: (req: Request) => {
+    const rawClientId =
+      typeof req.headers['x-vizra-client-id'] === 'string'
+        ? req.headers['x-vizra-client-id'].trim()
+        : '';
+    if (/^[a-z0-9_-]{12,64}$/i.test(rawClientId)) {
+      return `cid:${rawClientId}`;
+    }
+    return `ip:${getTrustedClientIp(req)}`;
+  },
   handler: (_req: Request, res: Response) => {
     recordRateLimitHit();
-    res.setHeader('Retry-After', '60');
+    res.setHeader('Retry-After', '15');
     res.status(429).json({
       error: {
         code: 'RATE_LIMIT_EXCEEDED',
         category: 'RATE_LIMIT_EXCEEDED',
-        message: 'Too many API requests from this IP address. Please wait a moment and try again.',
-        retryAfterSeconds: 60,
+        message: 'Too many API requests from this client. Please wait a moment and try again.',
+        retryAfterSeconds: 15,
         retryable: true,
       },
-      retryAfterSec: 60,
+      retryAfterSec: 15,
     });
   },
 });
@@ -770,7 +812,10 @@ export function corsSecurityMiddleware(req: Request, res: Response, next: NextFu
       res.setHeader('Access-Control-Allow-Origin', origin);
       res.setHeader('Vary', 'Origin');
       res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, POST, PATCH, DELETE, OPTIONS');
-      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Admin-Key, X-Vizra-Client-Id');
+      res.setHeader(
+        'Access-Control-Allow-Headers',
+        'Content-Type, Authorization, X-Admin-Key, X-Vizra-Client-Id, X-Idempotency-Key, X-Request-Id'
+      );
     } else if (req.path.startsWith('/api/')) {
       res.status(403).json({
         error: {
