@@ -3,7 +3,7 @@ import { X, ShieldCheck, ExternalLink, Lock, AlertCircle } from 'lucide-react';
 import { Integration } from '../../types/ai';
 import { VizraLogo } from '../VizraLogo';
 import { useAuth } from '../../context/AuthContext';
-import { auth } from '../../lib/firebase';
+import { getActiveSupabaseAccessToken } from '../../lib/supabase';
 import {
   fetchServerIntegrations,
   initiateIntegrationOAuth,
@@ -39,7 +39,7 @@ export const IntegrationPermissionModal: React.FC<IntegrationPermissionModalProp
     let cancelled = false;
     (async () => {
       try {
-        const token = auth?.currentUser ? await auth.currentUser.getIdToken() : null;
+        const token = await getActiveSupabaseAccessToken();
         const serverList = await fetchServerIntegrations(token);
         const match = serverList.find((i) => i.id === integration.id);
         if (!cancelled && match) {
@@ -69,13 +69,13 @@ export const IntegrationPermissionModal: React.FC<IntegrationPermissionModalProp
   const handleStartOAuth = async () => {
     setOauthNotice(null);
     setPendingAuthUrl(null);
-    if (!user || !auth?.currentUser) {
+    if (!user) {
       openLoginModal();
       return;
     }
     setIsChecking(true);
     try {
-      const idToken = await auth.currentUser.getIdToken();
+      const idToken = await user.getIdToken();
       const result = await initiateIntegrationOAuth(liveIntegration.id, idToken);
       if (result.ok && result.authUrl) {
         setPendingAuthUrl(result.authUrl);

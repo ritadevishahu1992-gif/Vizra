@@ -6,7 +6,7 @@ import {
   authLockoutTracker,
   sanitizeServerError,
 } from '../security';
-import { verifyFirebaseIdToken } from '../authVerification';
+import { verifySupabaseAccessToken } from '../authVerification';
 import { resolveRequestAgePolicyContext } from '../compliance/ageAssurance';
 import {
   getConfiguredAdminKey,
@@ -102,7 +102,7 @@ function safeCompareStrings(a: string, b: string): boolean {
  * Always fails closed when credentials are missing or invalid.
  * Supports:
  * 1. Valid server ADMIN_API_KEY via X-Admin-Key or Authorization Bearer header.
- * 2. Verified Firebase ID Token with verified email belonging to ADMIN_ALLOWLIST_EMAILS.
+ * 2. Verified Supabase access token with verified email belonging to ADMIN_ALLOWLIST_EMAILS.
  */
 export async function engageAdminAuthMiddleware(
   req: Request,
@@ -159,9 +159,9 @@ export async function engageAdminAuthMiddleware(
     return;
   }
 
-  // 2. Check Firebase JWT if Bearer token is provided
+  // 2. Check Supabase JWT if Bearer token is provided
   if (bearerToken) {
-    const verified = await verifyFirebaseIdToken(bearerToken);
+    const verified = await verifySupabaseAccessToken(bearerToken);
     if (!verified.valid || !verified.email) {
       await authLockoutTracker.recordFailureAsync(lockKey);
       res.status(401).json({

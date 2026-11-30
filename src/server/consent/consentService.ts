@@ -9,7 +9,7 @@ import {
   isProductionEnv,
 } from '../security';
 import { getGoogleSheetsConsentConfig } from '../config/envConfig';
-import { verifyFirebaseIdToken } from '../authVerification';
+import { verifySupabaseAccessToken } from '../authVerification';
 import {
   isUpstashRedisConfigured,
   parseCookiesFromHeader,
@@ -567,7 +567,7 @@ const CONSENT_CAPABILITY_COOKIE = 'vizra_consent_cap';
 async function resolveOptionalVerifiedUid(req: Request): Promise<string | undefined> {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) return undefined;
-  const verified = await verifyFirebaseIdToken(authHeader.slice(7).trim());
+  const verified = await verifySupabaseAccessToken(authHeader.slice(7).trim());
   return verified.valid && verified.uid ? verified.uid : undefined;
 }
 

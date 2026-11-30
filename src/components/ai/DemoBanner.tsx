@@ -1,26 +1,36 @@
 import React, { useState } from 'react';
-import { Info, Sparkles, X, ChevronRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { X, ChevronRight, LogIn } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 
 interface DemoBannerProps {
   onOpenSettings?: () => void;
 }
 
 export const DemoBanner: React.FC<DemoBannerProps> = ({ onOpenSettings }) => {
+  const { user } = useAuth();
   const [dismissed, setDismissed] = useState(false);
 
-  if (dismissed) return null;
+  if (user || dismissed) return null;
 
   return (
     <div className="bg-neutral-950 border-b border-neutral-900 px-4 py-1.5 flex items-center justify-between text-[11px] select-none text-neutral-400">
       <div className="flex items-center gap-2 max-w-2xl">
         <span className="w-1.5 h-1.5 rounded-full bg-[#eb3b2d]" />
-        <span className="font-semibold text-neutral-200">Omnia 1.0 Demo Mode:</span>
+        <span className="font-semibold text-neutral-200">Omnia 1.0 Demo Preview:</span>
         <span className="truncate">
-          Interactive multimodal workspace preview. Live production architecture with pluggable backend endpoints.
+          Workspace preview mode. Sign in with a verified VIZRA account for live AI models and 60 free monthly credits.
         </span>
       </div>
 
       <div className="flex items-center gap-3">
+        <Link
+          to="/auth/login"
+          className="text-[#eb3b2d] hover:text-white flex items-center gap-1 font-semibold transition-colors whitespace-nowrap"
+        >
+          <LogIn size={12} />
+          <span>Sign In</span>
+        </Link>
         {onOpenSettings && (
           <button
             onClick={onOpenSettings}

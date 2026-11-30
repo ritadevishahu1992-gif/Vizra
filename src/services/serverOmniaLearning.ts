@@ -29,7 +29,7 @@ import {
   safeCompare,
   sanitizeServerError,
 } from '../server/security';
-import { verifyFirebaseIdToken } from '../server/authVerification';
+import { verifySupabaseAccessToken } from '../server/authVerification';
 import { getCronSecret } from '../server/config/envConfig';
 
 const ALLOWED_FEEDBACK_TYPES = new Set(['HELPFUL', 'NOT_HELPFUL', 'CORRECTION', 'REPORT']);
@@ -942,7 +942,7 @@ export function setupOmniaLearningRoutes(app: express.Application, ai?: GoogleGe
     const authHeader = req.headers.authorization;
     if (authHeader && authHeader.startsWith('Bearer ')) {
       const token = authHeader.slice(7).trim();
-      const verified = await verifyFirebaseIdToken(token);
+      const verified = await verifySupabaseAccessToken(token);
       if (!verified.valid || !verified.uid) {
         res.status(401).json({
           error: {

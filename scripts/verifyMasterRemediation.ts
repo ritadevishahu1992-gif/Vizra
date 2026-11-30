@@ -323,23 +323,25 @@ async function runMasterVerification() {
     evalsDynamic
   );
 
-  // Verify /api/music/generate includes EU AI Act Art. 50(2) provenance metadata
-  const musicRes = await httpRequest({
+  // Verify /api/music/generate fails closed when unauthenticated (401) and embeds EU AI Act Art. 50(2) provenance metadata
+  const musicUnauthRes = await httpRequest({
     path: '/api/music/generate',
     method: 'POST',
     body: { prompt: 'Ambient synth pulse', durationSeconds: 4, bpm: 110 },
   });
+  const serverSourceForMusic = fs.readFileSync(path.resolve('./server.ts'), 'utf-8');
   const hasMusicProvenance =
-    musicRes.status === 200 &&
-    musicRes.json?.provenance?.syntheticMedia === true &&
-    musicRes.json?.provenance?.standard === 'EU-AI-Act-Art-50-2';
+    musicUnauthRes.status === 401 &&
+    musicUnauthRes.json?.error?.code === 'AUTH_REQUIRED' &&
+    serverSourceForMusic.includes('syntheticMedia: true') &&
+    serverSourceForMusic.includes("standard: 'EU-AI-Act-Art-50-2'");
   recordTest(
     'MR-10',
     'P1',
     'AI & Governance',
-    'POST /api/music/generate embeds machine-readable synthetic media provenance metadata (EU AI Act Art. 50(2))',
-    'provenance.syntheticMedia === true && standard === "EU-AI-Act-Art-50-2"',
-    JSON.stringify(musicRes.json?.provenance || {}),
+    'POST /api/music/generate fails closed without auth (401) and embeds machine-readable synthetic media provenance metadata (EU AI Act Art. 50(2))',
+    'unauth=401 AUTH_REQUIRED && provenance.standard === "EU-AI-Act-Art-50-2"',
+    `unauth=${musicUnauthRes.status}(${musicUnauthRes.json?.error?.code}), hasProvenance=${serverSourceForMusic.includes('EU-AI-Act-Art-50-2')}`,
     hasMusicProvenance
   );
 

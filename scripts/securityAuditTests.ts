@@ -8,7 +8,7 @@
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
-import { verifyFirebaseIdToken } from '../src/server/authVerification';
+import { verifySupabaseAccessToken } from '../src/server/authVerification';
 import {
   isTrustedOrigin,
   getTrustedClientIp,
@@ -60,43 +60,44 @@ async function runTests() {
   // 1. AUTHENTICATION & JWT VERIFICATION (FAIL-CLOSED)
   // ---------------------------------------------------------------------------
   const nowSec = Math.floor(Date.now() / 1000);
+  const supabaseIss = 'https://vuhgmnqwlysoeesuecfg.supabase.co/auth/v1';
   const algNoneToken = makeFakeJwt(
     { alg: 'none', typ: 'JWT' },
-    { aud: 'nice-dolphin-n7c1c', iss: 'https://securetoken.google.com/nice-dolphin-n7c1c', sub: 'attacker_uid', exp: nowSec + 3600, iat: nowSec }
+    { aud: 'authenticated', iss: supabaseIss, sub: 'attacker_uid', exp: nowSec + 3600, iat: nowSec }
   );
   const forgedKidToken = makeFakeJwt(
-    { alg: 'RS256', kid: 'nonexistent_kid_attack_12345', typ: 'JWT' },
-    { aud: 'nice-dolphin-n7c1c', iss: 'https://securetoken.google.com/nice-dolphin-n7c1c', sub: 'attacker_uid', email: 'ritadevishahu1992@gmail.com', email_verified: true, exp: nowSec + 3600, iat: nowSec }
+    { alg: 'ES256', kid: 'nonexistent_kid_attack_12345', typ: 'JWT' },
+    { aud: 'authenticated', iss: supabaseIss, sub: 'attacker_uid', email: 'ritadevishahu1992@gmail.com', email_verified: true, exp: nowSec + 3600, iat: nowSec }
   );
   const expiredToken = makeFakeJwt(
-    { alg: 'RS256', kid: 'expired_kid', typ: 'JWT' },
-    { aud: 'nice-dolphin-n7c1c', iss: 'https://securetoken.google.com/nice-dolphin-n7c1c', sub: 'attacker_uid', exp: nowSec - 600, iat: nowSec - 3600 }
+    { alg: 'ES256', kid: 'expired_kid', typ: 'JWT' },
+    { aud: 'authenticated', iss: supabaseIss, sub: 'attacker_uid', exp: nowSec - 600, iat: nowSec - 3600 }
   );
   const wrongAudToken = makeFakeJwt(
-    { alg: 'RS256', kid: 'wrong_aud_kid', typ: 'JWT' },
-    { aud: 'other-firebase-project', iss: 'https://securetoken.google.com/nice-dolphin-n7c1c', sub: 'attacker_uid', exp: nowSec + 3600, iat: nowSec }
+    { alg: 'ES256', kid: 'wrong_aud_kid', typ: 'JWT' },
+    { aud: 'other-audience', iss: supabaseIss, sub: 'attacker_uid', exp: nowSec + 3600, iat: nowSec }
   );
 
   const [rNone, rForged, rExp, rAud] = await Promise.all([
-    verifyFirebaseIdToken(algNoneToken),
-    verifyFirebaseIdToken(forgedKidToken),
-    verifyFirebaseIdToken(expiredToken),
-    verifyFirebaseIdToken(wrongAudToken),
+    verifySupabaseAccessToken(algNoneToken),
+    verifySupabaseAccessToken(forgedKidToken),
+    verifySupabaseAccessToken(expiredToken),
+    verifySupabaseAccessToken(wrongAudToken),
   ]);
   record(
     'SEC-01',
     'Auth/JWT',
-    'Reject alg=none, forged RS256 kid, expired, and wrong-audience tokens (fail-closed)',
+    'Reject alg=none, forged ES256 kid, expired, and wrong-audience Supabase tokens (fail-closed)',
     !rNone.valid && !rForged.valid && !rExp.valid && !rAud.valid,
     `none=${rNone.valid}, forged=${rForged.valid}, exp=${rExp.valid}, wrongAud=${rAud.valid}`
   );
 
-  // Verify authVerification.ts source has no unsafe bypass and requires email_verified === true
+  // Verify authVerification.ts source has no unsafe bypass and requires email verification claim
   const authSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/server/authVerification.ts'), 'utf8');
   record(
     'SEC-02',
     'Auth/JWT',
-    'emailVerified strictly requires payload.email_verified === true and no offline sig bypass exists',
+    'emailVerified strictly requires verified email claim and no offline sig bypass exists',
     authSrc.includes('payload.email_verified === true') && !authSrc.includes('signatureBuf.length < 32'),
     'Verified strict fail-closed signature verification and boolean email_verified claim check'
   );

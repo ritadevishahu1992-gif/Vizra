@@ -10,7 +10,7 @@ import {
   safeCompare,
   isProductionEnv,
 } from '../security';
-import { verifyFirebaseIdToken } from '../authVerification';
+import { verifySupabaseAccessToken } from '../authVerification';
 import { getParentalConsentConfig } from '../config/envConfig';
 import {
   isUpstashRedisConfigured,
@@ -594,7 +594,7 @@ export const PARENTAL_CONSENT_DISCLOSURE_PAYLOAD = {
     'Parental consent cannot override mandatory legal or safety restrictions.',
   ],
   dataCollected: [
-    'Firebase Authentication account identifier (UID) and email verification state.',
+    'Supabase Authentication account identifier (UID) and email verification state.',
     'Jurisdiction code and age-bracket classification (raw date of birth is never stored).',
     'Parental consent record, parent-child relationship verification reference, policy version, and non-PII consent audit timestamps.',
     'Zero raw identity documents, facial images, biometric templates, passwords, OTPs, or payment details are stored in Firestore.',
@@ -1355,7 +1355,7 @@ export function resolvePolicyContextForIdentity(params: {
 
 /**
  * Resolves the server-side persisted age-assurance state for an incoming HTTP request.
- * Checks verified Firebase UID first (`uid:<uid>`), then `X-Vizra-Client-Id` (`client:<id>`).
+ * Checks verified Supabase UID first (`uid:<uid>`), then `X-Vizra-Client-Id` (`client:<id>`).
  * NEVER trusts client headers to self-declare or upgrade to adult access when a minor record exists.
  */
 export async function resolveRequestAgePolicyContext(
@@ -1368,7 +1368,7 @@ export async function resolveRequestAgePolicyContext(
   const authHeader = req.headers.authorization;
   if (authHeader && authHeader.startsWith('Bearer ')) {
     const token = authHeader.slice(7).trim();
-    const verified = await verifyFirebaseIdToken(token);
+    const verified = await verifySupabaseAccessToken(token);
     if (verified.valid && verified.uid) {
       uid = verified.uid;
       subjectSeed = `uid:${verified.uid}`;
@@ -1595,7 +1595,7 @@ async function resolveBoundSubjectSeed(
 ): Promise<{ seed: string; uid?: string; email?: string; emailVerified?: boolean; authenticated: boolean }> {
   const authHeader = req.headers.authorization;
   if (authHeader && authHeader.startsWith('Bearer ')) {
-    const verified = await verifyFirebaseIdToken(authHeader.slice(7).trim());
+    const verified = await verifySupabaseAccessToken(authHeader.slice(7).trim());
     if (verified.valid && verified.uid) {
       return {
         seed: `uid:${verified.uid}`,
@@ -1818,7 +1818,7 @@ export function setupAgeAssuranceRoutes(app: express.Application): void {
       return;
     }
 
-    // Never expose records bound to a verified Firebase UID to unauthenticated header-only callers
+    // Never expose records bound to a verified Supabase UID to unauthenticated header-only callers
     if (!ctx.authenticated && ctx.record?.childUid) {
       res.status(401).json({
         error: {
@@ -2043,13 +2043,13 @@ export function setupAgeAssuranceRoutes(app: express.Application): void {
         res.status(401).json({
           error: {
             code: 'AUTHENTICATION_REQUIRED',
-            message: 'Sign in with Firebase Authentication to initiate a parental consent request.',
+            message: 'Sign in with Supabase Authentication to initiate a parental consent request.',
           },
         });
         return;
       }
 
-      const verified = await verifyFirebaseIdToken(authHeader.slice(7).trim());
+      const verified = await verifySupabaseAccessToken(authHeader.slice(7).trim());
       if (!verified.valid || !verified.uid) {
         res.status(401).json({
           error: {
@@ -2235,13 +2235,13 @@ export function setupAgeAssuranceRoutes(app: express.Application): void {
         res.status(401).json({
           error: {
             code: 'PARENT_AUTHENTICATION_REQUIRED',
-            message: 'Parent or legal guardian must independently sign in with Firebase Authentication.',
+            message: 'Parent or legal guardian must independently sign in with Supabase Authentication.',
           },
         });
         return;
       }
 
-      const verifiedParent = await verifyFirebaseIdToken(authHeader.slice(7).trim());
+      const verifiedParent = await verifySupabaseAccessToken(authHeader.slice(7).trim());
       if (!verifiedParent.valid || !verifiedParent.uid) {
         res.status(401).json({
           error: {
@@ -2472,7 +2472,7 @@ export function setupAgeAssuranceRoutes(app: express.Application): void {
         return;
       }
 
-      const verified = await verifyFirebaseIdToken(authHeader.slice(7).trim());
+      const verified = await verifySupabaseAccessToken(authHeader.slice(7).trim());
       if (!verified.valid || !verified.uid) {
         res.status(401).json({
           error: {
@@ -2524,7 +2524,7 @@ export function setupAgeAssuranceRoutes(app: express.Application): void {
         return;
       }
 
-      const verified = await verifyFirebaseIdToken(authHeader.slice(7).trim());
+      const verified = await verifySupabaseAccessToken(authHeader.slice(7).trim());
       if (!verified.valid || !verified.uid) {
         res.status(401).json({
           error: {
@@ -2849,7 +2849,7 @@ export function setupAgeAssuranceRoutes(app: express.Application): void {
             error: {
               code: 'WITHDRAWAL_AUTHORIZATION_REQUIRED',
               message:
-                'Authenticated Firebase account or signed session capability token is required to withdraw consent.',
+                'Authenticated Supabase account or signed session capability token is required to withdraw consent.',
             },
           });
           return;

@@ -161,6 +161,35 @@ export function getFirebaseProjectId(): {
   return { projectId: 'nice-dolphin-n7c1c', source: 'default' };
 }
 
+export function getSupabaseAuthEnvStatus(): {
+  urlConfigured: boolean;
+  publicKeyConfigured: boolean;
+  serviceRoleConfigured: boolean;
+  jwtSecretConfigured: boolean;
+} {
+  const url =
+    getCleanEnv('SUPABASE_URL') ||
+    getCleanEnv('NEXT_PUBLIC_SUPABASE_URL') ||
+    getCleanEnv('VITE_SUPABASE_URL');
+  const pubKey =
+    getCleanEnv('SUPABASE_PUBLISHABLE_KEY') ||
+    getCleanEnv('SUPABASE_ANON_KEY') ||
+    getCleanEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY') ||
+    getCleanEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY') ||
+    getCleanEnv('VITE_SUPABASE_PUBLISHABLE_KEY') ||
+    getCleanEnv('VITE_SUPABASE_ANON_KEY');
+  const serviceKey =
+    getCleanEnv('SUPABASE_SERVICE_ROLE_KEY') || getCleanEnv('SUPABASE_SECRET_KEY');
+  const jwtSecret = getCleanEnv('SUPABASE_JWT_SECRET');
+
+  return {
+    urlConfigured: Boolean(url),
+    publicKeyConfigured: Boolean(pubKey),
+    serviceRoleConfigured: Boolean(serviceKey),
+    jwtSecretConfigured: Boolean(jwtSecret),
+  };
+}
+
 // ============================================================================
 // ADMIN, CRON & CRYPTOGRAPHIC SECRETS
 // ============================================================================
@@ -540,15 +569,46 @@ export function getSystemConfigurationSnapshot(): SystemConfigurationSnapshot {
         : 'Server boots cleanly; chat degrades gracefully to local fallback intelligence until GEMINI_API_KEY is supplied.',
     },
     {
-      id: 'firebase_auth',
-      label: 'Firebase Authentication & Firestore Ownership Verification',
+      id: 'supabase_auth',
+      label: 'Supabase Authentication (JWT, Email/Password & Google OAuth)',
+      classification: 'REQUIRED',
+      configured: (() => {
+        const sb = getSupabaseAuthEnvStatus();
+        return sb.urlConfigured && sb.publicKeyConfigured;
+      })(),
+      status: (() => {
+        const sb = getSupabaseAuthEnvStatus();
+        return sb.urlConfigured && sb.publicKeyConfigured ? 'CONFIGURED' : 'NOT_CONFIGURED';
+      })(),
+      requiredToBootCoreApp: false,
+      envVars: [
+        'SUPABASE_URL',
+        'SUPABASE_PUBLISHABLE_KEY',
+        'SUPABASE_ANON_KEY',
+        'SUPABASE_SERVICE_ROLE_KEY',
+        'SUPABASE_JWT_SECRET',
+      ],
+      missingEnvVars: (() => {
+        const sb = getSupabaseAuthEnvStatus();
+        const missing: string[] = [];
+        if (!sb.urlConfigured) missing.push('SUPABASE_URL');
+        if (!sb.publicKeyConfigured) missing.push('SUPABASE_PUBLISHABLE_KEY / SUPABASE_ANON_KEY');
+        if (!sb.serviceRoleConfigured) missing.push('SUPABASE_SERVICE_ROLE_KEY');
+        return missing;
+      })(),
+      notes:
+        'Primary authentication provider via @supabase/supabase-js. Server verifies access tokens via Supabase JWKS, SUPABASE_JWT_SECRET, or live auth.getUser(); SUPABASE_SERVICE_ROLE_KEY enables admin account deletion and link generation.',
+    },
+    {
+      id: 'firebase_firestore',
+      label: 'Firebase Cloud Firestore & Realtime Database',
       classification: 'OPTIONAL',
       configured: true,
       status: 'CONFIGURED',
       requiredToBootCoreApp: false,
       envVars: ['FIREBASE_PROJECT_ID'],
       missingEnvVars: [],
-      notes: `Resolved project ID via ${firebase.source}. Admin SDK accepts FIREBASE_SERVICE_ACCOUNT_JSON or FIREBASE_CLIENT_EMAIL + FIREBASE_PRIVATE_KEY with ADC fallback; public web config loaded from firebase-applet-config.json.`,
+      notes: `Resolved project ID via ${firebase.source}. Used exclusively for Firestore workspace data and Realtime Database presence (authentication migrated to Supabase Auth).`,
     },
     {
       id: 'admin_governance',

@@ -73,13 +73,15 @@ import {
   signCapabilityToken,
   verifyCapabilityToken,
 } from './src/server/redisStore';
-import { verifyFirebaseIdToken, parseDeviceSummary } from './src/server/authVerification';
 import {
-  verifyIdTokenAndAdminStatus,
-  getAdminUserRecord,
-  getAdminUserByEmailRecord,
-  type EnrichedVerifiedAuth,
-} from './src/server/firebaseAdmin';
+  verifySupabaseAccessToken,
+  parseDeviceSummary,
+  type VerifiedAuthEvent,
+} from './src/server/authVerification';
+import {
+  getSupabaseAdminUserById,
+  deleteSupabaseAuthUser,
+} from './src/server/supabaseAdmin';
 import { processLoginNotifications } from './src/server/email/loginNotificationService';
 import {
   dispatchVerificationEmailForUser,
@@ -1425,7 +1427,7 @@ Revise only where necessary. Do not expose this checklist or describe internal r
   }
 
   // Helper to derive consistent privacy-hashed caller key for fairness & status ownership
-  // Prioritizes verified Firebase UID so authenticated users retain access across IP/session changes.
+  // Prioritizes verified Supabase UID so authenticated users retain access across IP/session changes.
   function resolveChatCallerKey(req: express.Request, verifiedUid?: string): string {
     if (verifiedUid) {
       return derivePrivacySessionHash(`uid:${verifiedUid}`);
@@ -1457,11 +1459,11 @@ Revise only where necessary. Do not expose this checklist or describe internal r
     }
   }
 
-  async function enforceVerifiedFirebaseSessionIfPresent(
+  async function enforceVerifiedSupabaseSessionIfPresent(
     req: express.Request,
     res: express.Response,
     requestId?: string
-  ): Promise<{ allowed: boolean; auth: EnrichedVerifiedAuth | null }> {
+  ): Promise<{ allowed: boolean; auth: VerifiedAuthEvent | null }> {
     const authHeader = req.headers.authorization;
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
       return { allowed: true, auth: null };
@@ -1470,7 +1472,7 @@ Revise only where necessary. Do not expose this checklist or describe internal r
     if (!token || token.startsWith('vz_live_')) {
       return { allowed: true, auth: null };
     }
-    const verified = await verifyIdTokenAndAdminStatus(token, { checkAdminRecord: true });
+    const verified = await verifySupabaseAccessToken(token, { checkLiveUserRecord: true });
     if (!verified.valid || !verified.uid) {
       res.status(401).json({
         error: {
@@ -1497,6 +1499,85 @@ Revise only where necessary. Do not expose this checklist or describe internal r
     return { allowed: true, auth: verified };
   }
 
+  async function requireVerifiedSessionForPaidAi(
+    req: express.Request,
+    res: express.Response,
+    requestId?: string
+  ): Promise<{ allowed: boolean; uid?: string; auth?: VerifiedAuthEvent }> {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      sendSafeErrorResponse(res, {
+        status: 401,
+        code: 'AUTH_REQUIRED',
+        category: 'AUTH_FAILURE',
+        message:
+          'Sign in with a verified VIZRA account to run live Omnia 1.0 AI models and use studio credits.',
+        requestId: requestId || (req as any).id || 'auth_required',
+        extra: { demoAvailable: true },
+      });
+      return { allowed: false };
+    }
+
+    const token = authHeader.slice(7).trim();
+    if (!token) {
+      sendSafeErrorResponse(res, {
+        status: 401,
+        code: 'AUTH_REQUIRED',
+        category: 'AUTH_FAILURE',
+        message: 'Authentication token is missing. Please sign in to continue.',
+        requestId: requestId || (req as any).id || 'auth_required',
+        extra: { demoAvailable: true },
+      });
+      return { allowed: false };
+    }
+
+    if (token.startsWith('vz_live_')) {
+      const tokenRec = verifyWorkspaceBearerSecret(token);
+      if (tokenRec && tokenRec.tenantKey.startsWith('uid:')) {
+        return { allowed: true, uid: tokenRec.tenantKey.slice(4) };
+      }
+      sendSafeErrorResponse(res, {
+        status: 401,
+        code: 'AUTH_REQUIRED',
+        category: 'AUTH_FAILURE',
+        message: 'Live AI endpoints require an authenticated VIZRA user session.',
+        requestId: requestId || (req as any).id || 'auth_required',
+        extra: { demoAvailable: true },
+      });
+      return { allowed: false };
+    }
+
+    const existingUser = (req as any).user as VerifiedAuthEvent | undefined;
+    if (existingUser?.valid && existingUser.uid && existingUser.emailVerified === true) {
+      return { allowed: true, uid: existingUser.uid, auth: existingUser };
+    }
+
+    const verified = await verifySupabaseAccessToken(token, { checkLiveUserRecord: true });
+    if (!verified.valid || !verified.uid) {
+      sendSafeErrorResponse(res, {
+        status: 401,
+        code: 'INVALID_AUTH_TOKEN',
+        category: 'AUTH_FAILURE',
+        message: verified.error || 'Invalid or expired authentication token.',
+        requestId: requestId || (req as any).id || 'auth_required',
+      });
+      return { allowed: false };
+    }
+    if (verified.emailVerified !== true) {
+      sendSafeErrorResponse(res, {
+        status: 403,
+        code: 'EMAIL_VERIFICATION_REQUIRED',
+        category: 'INSUFFICIENT_PERMISSIONS',
+        message:
+          'Please verify your email address before accessing protected VIZRA AI and workspace features.',
+        requestId: requestId || (req as any).id || 'email_verification_required',
+      });
+      return { allowed: false };
+    }
+    (req as any).user = verified;
+    return { allowed: true, uid: verified.uid, auth: verified };
+  }
+
   // Request status & interrupted-request recovery endpoint (strict caller ownership & capability check)
   app.get('/api/chat/status/:requestId', async (req, res) => {
     const rawId = typeof req.params.requestId === 'string' ? req.params.requestId.trim() : '';
@@ -1511,7 +1592,7 @@ Revise only where necessary. Do not expose this checklist or describe internal r
       return;
     }
 
-    const statusSessionGate = await enforceVerifiedFirebaseSessionIfPresent(req, res, rawId);
+    const statusSessionGate = await enforceVerifiedSupabaseSessionIfPresent(req, res, rawId);
     if (!statusSessionGate.allowed) {
       return;
     }
@@ -1674,7 +1755,7 @@ Revise only where necessary. Do not expose this checklist or describe internal r
         return;
       }
 
-      const chatSessionGate = await enforceVerifiedFirebaseSessionIfPresent(req, res, requestId);
+      const chatSessionGate = await enforceVerifiedSupabaseSessionIfPresent(req, res, requestId);
       if (!chatSessionGate.allowed) {
         return;
       }
@@ -1716,6 +1797,11 @@ Revise only where necessary. Do not expose this checklist or describe internal r
         return;
       }
 
+      const paidChatAuth = await requireVerifiedSessionForPaidAi(req, res, requestId);
+      if (!paidChatAuth.allowed || !paidChatAuth.uid) {
+        return;
+      }
+
       if (!ai) {
         sendSafeErrorResponse(res, {
           status: 503,
@@ -1742,8 +1828,10 @@ Revise only where necessary. Do not expose this checklist or describe internal r
         historyCheck.turns
       );
 
-      // Determine caller identity key for fair per-user concurrency, durability & ownership
-      const userKey = resolveChatCallerKey(req, chatSessionGate.auth?.uid);
+      // Determine verified caller identity key for per-user concurrency, durability, ownership & credits
+      const userKey = resolveChatCallerKey(req, paidChatAuth.uid);
+      const chatCreditTenantKey = `uid:${paidChatAuth.uid}`;
+      const chatCreditCategory: 'reasoning' | 'grounding' = needWebResearch ? 'grounding' : 'reasoning';
 
       // Explicit idempotency key (from header or body) enables safe retries & replay without double-processing
       const rawExplicitIdem =
@@ -1879,7 +1967,7 @@ Revise only where necessary. Do not expose this checklist or describe internal r
         }
       }
 
-      // 4. Safe public response cache BEFORE acquiring a concurrency slot (strictly public, non-personalized, non-time-sensitive)
+      // 4. Safe public response cache BEFORE acquiring a concurrency slot (strictly disabled for authenticated personalized traffic)
       const isPublicCacheable = isSafeForPublicResponseCache({
         prompt: cleanPromptText,
         hasAttachments: attachments.length > 0,
@@ -1887,7 +1975,7 @@ Revise only where necessary. Do not expose this checklist or describe internal r
         hasHistory: historyCheck.turns.length > 0,
         isTemporarySession: isTempSession,
         hasSessionInstructions: Boolean(cleanSessionInstructions),
-        isAuthenticatedUser: Boolean(req.headers.authorization),
+        isAuthenticatedUser: true,
         mode,
       });
       const publicResponseCacheKey = isPublicCacheable
@@ -1955,6 +2043,30 @@ Revise only where necessary. Do not expose this checklist or describe internal r
         }
       }
 
+      // 4b. Authoritative server-side credit reservation before live model execution
+      const chatCreditReservation = reserveServerAiCredit(
+        chatCreditTenantKey,
+        1,
+        chatCreditCategory,
+        `Omnia 1.0 ${mode} turn`
+      );
+      if (chatCreditReservation.ok === false) {
+        sendSafeErrorResponse(res, {
+          status: 402,
+          code: 'CREDIT_LIMIT_EXCEEDED',
+          category: 'PROVIDER_QUOTA',
+          message: chatCreditReservation.message,
+          requestId,
+          retryable: false,
+          extra: {
+            remaining: chatCreditReservation.remaining,
+            limit: chatCreditReservation.limit,
+          },
+        });
+        return;
+      }
+      let chatCreditCharged = true;
+
       // 5. Persist durable queued record immediately so the request is tracked across retries/restarts
       await durableChatRequestStore.createQueuedRecord({
         requestId,
@@ -2010,6 +2122,15 @@ Revise only where necessary. Do not expose this checklist or describe internal r
           syncQueueReliabilitySnapshot(chatTrafficController.getSnapshot());
         } catch (capErr: any) {
           syncQueueReliabilitySnapshot(chatTrafficController.getSnapshot());
+          if (chatCreditCharged) {
+            chatCreditCharged = false;
+            refundServerAiCredit(
+              chatCreditTenantKey,
+              1,
+              chatCreditCategory,
+              'Refund: Omnia 1.0 queue backpressure/cancelled'
+            );
+          }
           if (capErr instanceof CapacityBackpressureError) {
             const isCancelled = capErr.code === 'CLIENT_DISCONNECTED';
             if (!isCancelled) {
@@ -2611,6 +2732,16 @@ Revise only where necessary. Do not expose this checklist or describe internal r
               retryAfterSec,
               partialSources: vizraBlogResult.sources.length > 0 ? vizraBlogResult.sources : undefined,
             };
+
+            if (chatCreditCharged) {
+              chatCreditCharged = false;
+              refundServerAiCredit(
+                chatCreditTenantKey,
+                1,
+                chatCreditCategory,
+                'Refund: Omnia 1.0 provider failure'
+              );
+            }
 
             const failedRecord = await durableChatRequestStore.updateRecord(requestId, {
               status: 'failed',
@@ -3260,13 +3391,9 @@ Revise only where necessary. Do not expose this checklist or describe internal r
         return;
       }
 
-      // Acquire bounded fair concurrency slot with duplicate-submission protection and queue backpressure
+      // Acquire bounded fair concurrency slot keyed strictly by trusted client IP (header rotation cannot bypass limits)
       const agentForwardedIp = getTrustedClientIp(req);
-      const agentClientId =
-        typeof req.headers['x-vizra-client-id'] === 'string' ? req.headers['x-vizra-client-id'].trim() : '';
-      const agentUserKey = derivePrivacySessionHash(
-        agentClientId ? `client:${agentClientId}` : `ip:${agentForwardedIp}`
-      );
+      const agentUserKey = derivePrivacySessionHash(`ip:${agentForwardedIp}`);
       const agentDuplicateKey = chatTrafficController.computeDuplicateKey(
         agentUserKey,
         `${post?.slug || 'global'}:${cleanQuestion}`,
@@ -3782,7 +3909,7 @@ Core Responsibilities:
         return;
       }
 
-      const researchSessionGate = await enforceVerifiedFirebaseSessionIfPresent(req, res, requestId);
+      const researchSessionGate = await enforceVerifiedSupabaseSessionIfPresent(req, res, requestId);
       if (!researchSessionGate.allowed) {
         return;
       }
@@ -3799,6 +3926,11 @@ Core Responsibilities:
         return;
       }
 
+      const paidResearchAuth = await requireVerifiedSessionForPaidAi(req, res, requestId);
+      if (!paidResearchAuth.allowed || !paidResearchAuth.uid) {
+        return;
+      }
+
       if (!ai) {
         res.status(503).json({
           error: {
@@ -3811,13 +3943,29 @@ Core Responsibilities:
         return;
       }
 
-      const cleanResearchQuery = queryCheck.cleanText || '';
-      const resForwardedIp = getTrustedClientIp(req);
-      const resClientId =
-        typeof req.headers['x-vizra-client-id'] === 'string' ? req.headers['x-vizra-client-id'].trim() : '';
-      const resUserKey = derivePrivacySessionHash(
-        resClientId ? `client:${resClientId}` : `ip:${resForwardedIp}`
+      const researchCreditTenantKey = `uid:${paidResearchAuth.uid}`;
+      const researchCredit = reserveServerAiCredit(
+        researchCreditTenantKey,
+        1,
+        'grounding',
+        'Omnia Web Research query'
       );
+      if (researchCredit.ok === false) {
+        sendSafeErrorResponse(res, {
+          status: 402,
+          code: 'CREDIT_LIMIT_EXCEEDED',
+          category: 'PROVIDER_QUOTA',
+          message: researchCredit.message,
+          requestId,
+          retryable: false,
+          extra: { remaining: researchCredit.remaining, limit: researchCredit.limit },
+        });
+        return;
+      }
+      let researchCreditCharged = true;
+
+      const cleanResearchQuery = queryCheck.cleanText || '';
+      const resUserKey = derivePrivacySessionHash(`uid:${paidResearchAuth.uid}`);
       const resDuplicateKey = chatTrafficController.computeDuplicateKey(
         resUserKey,
         cleanResearchQuery,
@@ -3979,6 +4127,15 @@ Core Responsibilities:
       }
 
       if (!response) {
+        if (researchCreditCharged) {
+          researchCreditCharged = false;
+          refundServerAiCredit(
+            researchCreditTenantKey,
+            1,
+            'grounding',
+            'Refund: Web Research provider unavailable'
+          );
+        }
         const classified = classifyUpstreamError(lastResearchError);
         const retryAfterSec = classified.status === 429 ? 5 : 3;
         recordModelCall({
@@ -4126,8 +4283,8 @@ Core Responsibilities:
       return;
     }
 
-    // 2. Cryptographically verify Firebase ID Token + Admin status and enforce Administrator Email RBAC
-    const authResult = await verifyIdTokenAndAdminStatus(token, { checkAdminRecord: true });
+    // 2. Cryptographically verify Supabase Access Token + live session and enforce Administrator Email RBAC
+    const authResult = await verifySupabaseAccessToken(token, { checkLiveUserRecord: true });
     if (authResult.valid) {
       const allowedEmails = getAdminAllowlistEmails();
       const userEmail = (authResult.email || '').trim().toLowerCase();
@@ -4212,7 +4369,7 @@ Core Responsibilities:
         return;
       }
 
-      const scienceSessionGate = await enforceVerifiedFirebaseSessionIfPresent(req, res);
+      const scienceSessionGate = await enforceVerifiedSupabaseSessionIfPresent(req, res);
       if (!scienceSessionGate.allowed) {
         return;
       }
@@ -4349,7 +4506,7 @@ Core Responsibilities:
         return;
       }
 
-      const musicSessionGate = await enforceVerifiedFirebaseSessionIfPresent(req, res);
+      const musicSessionGate = await enforceVerifiedSupabaseSessionIfPresent(req, res);
       if (!musicSessionGate.allowed) {
         return;
       }
@@ -4362,6 +4519,11 @@ Core Responsibilities:
             message: musicAgeGate.message,
           },
         });
+        return;
+      }
+
+      const paidMusicAuth = await requireVerifiedSessionForPaidAi(req, res);
+      if (!paidMusicAuth.allowed || !paidMusicAuth.uid) {
         return;
       }
 
@@ -4386,6 +4548,9 @@ Core Responsibilities:
         return;
       }
 
+      let musicCreditCharged = false;
+      const musicCreditTenantKey = `uid:${paidMusicAuth.uid}`;
+
       try {
         let streamContents: any = prompt;
         if (imageBase64 !== undefined && imageBase64 !== null && imageBase64 !== '') {
@@ -4406,6 +4571,25 @@ Core Responsibilities:
             ],
           };
         }
+
+        const musicCredit = reserveServerAiCredit(
+          musicCreditTenantKey,
+          1,
+          'audio',
+          `Lyria 3 ${selectedModel} audio generation`
+        );
+        if (musicCredit.ok === false) {
+          res.status(402).json({
+            error: {
+              code: 'CREDIT_LIMIT_EXCEEDED',
+              message: musicCredit.message,
+              remaining: musicCredit.remaining,
+              limit: musicCredit.limit,
+            },
+          });
+          return;
+        }
+        musicCreditCharged = true;
 
         const streamResponse = await ai.models.generateContentStream({
           model: selectedModel,
@@ -4444,6 +4628,10 @@ Core Responsibilities:
         }
 
         if (blockedBySafety) {
+          if (musicCreditCharged) {
+            musicCreditCharged = false;
+            refundServerAiCredit(musicCreditTenantKey, 1, 'audio', 'Refund: music safety filter');
+          }
           res.status(400).json({
             error: {
               code: 'MUSIC_SAFETY_FILTERED',
@@ -4469,6 +4657,10 @@ Core Responsibilities:
           return;
         }
 
+        if (musicCreditCharged) {
+          musicCreditCharged = false;
+          refundServerAiCredit(musicCreditTenantKey, 1, 'audio', 'Refund: Lyria fallback');
+        }
         // If model didn't return binary audio stream, signal fallback with provenance
         res.status(200).json({
           fallback: true,
@@ -4477,6 +4669,10 @@ Core Responsibilities:
           message: 'Lyria stream yielded no inline audio',
         });
       } catch (lyriaErr: any) {
+        if (musicCreditCharged) {
+          musicCreditCharged = false;
+          refundServerAiCredit(musicCreditTenantKey, 1, 'audio', 'Refund: Lyria error fallback');
+        }
         console.warn('Lyria live generation failed (falling back to procedural audio):', lyriaErr.message);
         res.status(200).json({
           fallback: true,
@@ -4494,7 +4690,7 @@ Core Responsibilities:
   // RAG Embedding single endpoint
   app.post('/api/rag/embed', ragRateLimiter.getMiddleware(), async (req, res) => {
     try {
-      const ragSessionGate = await enforceVerifiedFirebaseSessionIfPresent(req, res);
+      const ragSessionGate = await enforceVerifiedSupabaseSessionIfPresent(req, res);
       if (!ragSessionGate.allowed) {
         return;
       }
@@ -4530,8 +4726,32 @@ Core Responsibilities:
         return;
       }
 
+      const paidRagAuth = await requireVerifiedSessionForPaidAi(req, res);
+      if (!paidRagAuth.allowed || !paidRagAuth.uid) {
+        return;
+      }
+
       if (!ai) {
         res.status(503).json({ fallback: true });
+        return;
+      }
+
+      const ragCreditTenantKey = `uid:${paidRagAuth.uid}`;
+      const ragCredit = reserveServerAiCredit(
+        ragCreditTenantKey,
+        1,
+        'reasoning',
+        'Omnia Knowledge Base embedding'
+      );
+      if (ragCredit.ok === false) {
+        res.status(402).json({
+          error: {
+            code: 'CREDIT_LIMIT_EXCEEDED',
+            message: ragCredit.message,
+            remaining: ragCredit.remaining,
+            limit: ragCredit.limit,
+          },
+        });
         return;
       }
 
@@ -4568,6 +4788,10 @@ Core Responsibilities:
         respAny.embeddings?.[0]?.values || respAny.embedding?.values || [];
       res.json({ embedding });
     } catch (err: any) {
+      const uid = (req as any).user?.uid as string | undefined;
+      if (uid) {
+        refundServerAiCredit(`uid:${uid}`, 1, 'reasoning', 'Refund: RAG embedding failed');
+      }
       const errStatus = extractHttpStatusFromError(err) || 500;
       if (errStatus === 429 || errStatus === 503) {
         res.setHeader('Retry-After', '3');
@@ -4582,7 +4806,7 @@ Core Responsibilities:
   // RAG Embedding batch endpoint
   app.post('/api/rag/embed/batch', ragRateLimiter.getMiddleware(), async (req, res) => {
     try {
-      const ragBatchSessionGate = await enforceVerifiedFirebaseSessionIfPresent(req, res);
+      const ragBatchSessionGate = await enforceVerifiedSupabaseSessionIfPresent(req, res);
       if (!ragBatchSessionGate.allowed) {
         return;
       }
@@ -4604,8 +4828,32 @@ Core Responsibilities:
         return;
       }
 
+      const paidRagBatchAuth = await requireVerifiedSessionForPaidAi(req, res);
+      if (!paidRagBatchAuth.allowed || !paidRagBatchAuth.uid) {
+        return;
+      }
+
       if (!ai) {
         res.status(503).json({ fallback: true });
+        return;
+      }
+
+      const ragBatchCreditTenantKey = `uid:${paidRagBatchAuth.uid}`;
+      const ragBatchCredit = reserveServerAiCredit(
+        ragBatchCreditTenantKey,
+        1,
+        'reasoning',
+        'Omnia Knowledge Base batch embedding'
+      );
+      if (ragBatchCredit.ok === false) {
+        res.status(402).json({
+          error: {
+            code: 'CREDIT_LIMIT_EXCEEDED',
+            message: ragBatchCredit.message,
+            remaining: ragBatchCredit.remaining,
+            limit: ragBatchCredit.limit,
+          },
+        });
         return;
       }
 
@@ -4658,6 +4906,10 @@ Core Responsibilities:
 
       res.json({ embeddings });
     } catch (err: any) {
+      const uid = (req as any).user?.uid as string | undefined;
+      if (uid) {
+        refundServerAiCredit(`uid:${uid}`, 1, 'reasoning', 'Refund: RAG batch embedding failed');
+      }
       res.status(500).json({ fallback: true, error: sanitizeServerError(err, 'Error generating batch embeddings') });
     }
   });
@@ -4765,14 +5017,14 @@ Core Responsibilities:
         res.status(401).json({
           error: {
             code: 'MISSING_AUTH_TOKEN',
-            message: 'Firebase authentication ID token required to verify login event',
+            message: 'Supabase authentication access token required to verify login event',
           },
         });
         return;
       }
 
-      // 1. Cryptographically verify Firebase ID token and authoritative Admin state
-      const authEvent = await verifyIdTokenAndAdminStatus(token, { checkAdminRecord: true });
+      // 1. Cryptographically verify Supabase access token and live session state
+      const authEvent = await verifySupabaseAccessToken(token, { checkLiveUserRecord: true });
       if (!authEvent.valid || !authEvent.uid || !authEvent.email) {
         res.status(401).json({
           error: {
@@ -4838,7 +5090,7 @@ Core Responsibilities:
     }
   );
 
-  // Centralized AgentMail Email Verification Dispatch (Firebase Admin generateEmailVerificationLink)
+  // Centralized AgentMail Email Verification Dispatch (Supabase Admin generateLink)
   app.post(
     '/api/auth/send-verification',
     async (req, res) => {
@@ -4854,7 +5106,7 @@ Core Responsibilities:
         return;
       }
 
-      const authEvent = await verifyIdTokenAndAdminStatus(token, { checkAdminRecord: true });
+      const authEvent = await verifySupabaseAccessToken(token, { checkLiveUserRecord: true });
       if (!authEvent.valid || !authEvent.uid || !authEvent.email) {
         res.status(401).json({
           error: {
@@ -4946,7 +5198,7 @@ Core Responsibilities:
         return;
       }
 
-      const authEvent = await verifyIdTokenAndAdminStatus(token, { checkAdminRecord: true });
+      const authEvent = await verifySupabaseAccessToken(token, { checkLiveUserRecord: true });
       if (!authEvent.valid || !authEvent.uid) {
         res.status(401).json({
           error: {
@@ -5022,38 +5274,27 @@ Core Responsibilities:
     }
   );
 
-  // Post-Reset Confirmation Hook (validates recent Firebase tokensValidAfterTime via Admin SDK before sending alert)
+  // Post-Reset Confirmation Hook (verifies Supabase Bearer token if present before dispatching alert)
   app.post(
     '/api/auth/password-reset-completed',
     async (req, res) => {
-      const rawEmail = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
-      if (!rawEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail)) {
-        res.status(200).json({ ok: true });
-        return;
-      }
-
-      try {
-        const userRecord = await getAdminUserByEmailRecord(rawEmail);
-        const tokensValidAfterMs = userRecord.tokensValidAfterTime
-          ? Date.parse(userRecord.tokensValidAfterTime)
-          : 0;
-        const recentlyRevoked =
-          userRecord.checkedViaAdminSdk &&
-          Number.isFinite(tokensValidAfterMs) &&
-          Date.now() - tokensValidAfterMs >= -10000 &&
-          Date.now() - tokensValidAfterMs <= 10 * 60 * 1000;
-
-        if (userRecord.uid && userRecord.email && recentlyRevoked) {
-          void dispatchPasswordChangedNotification({
-            uid: userRecord.uid,
-            email: userRecord.email,
-            ipAddress: getTrustedClientIp(req),
-            deviceSummary: parseDeviceSummary((req.headers['user-agent'] as string) || ''),
-            eventNonce: String(Math.floor(tokensValidAfterMs / 1000)),
-          }).catch(() => {});
+      const authHeader = req.headers.authorization;
+      const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+      if (token) {
+        try {
+          const authEvent = await verifySupabaseAccessToken(token, { checkLiveUserRecord: true });
+          if (authEvent.valid && authEvent.uid && authEvent.email) {
+            void dispatchPasswordChangedNotification({
+              uid: authEvent.uid,
+              email: authEvent.email,
+              ipAddress: getTrustedClientIp(req),
+              deviceSummary: parseDeviceSummary((req.headers['user-agent'] as string) || ''),
+              eventNonce: String(authEvent.tokenIssuedAt || Math.floor(Date.now() / 1000)),
+            }).catch(() => {});
+          }
+        } catch {
+          // Non-enumerating: fail silently if token is invalid
         }
-      } catch {
-        // Non-enumerating: fail silently if Admin SDK is unavailable or email does not exist
       }
 
       res.status(200).json({ ok: true });
@@ -5076,7 +5317,7 @@ Core Responsibilities:
         return;
       }
 
-      const authEvent = await verifyIdTokenAndAdminStatus(token, { checkAdminRecord: true });
+      const authEvent = await verifySupabaseAccessToken(token, { checkLiveUserRecord: true });
       if (!authEvent.valid || !authEvent.uid || !authEvent.email) {
         res.status(401).json({
           error: {
@@ -5244,110 +5485,41 @@ Core Responsibilities:
     }>;
   }
 
+  function getCurrentYearMonthMeta(): { id: string; month: string; label: string } {
+    const now = new Date();
+    const year = now.getUTCFullYear();
+    const monthIdx = now.getUTCMonth();
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const m = months[monthIdx] || 'Nov';
+    const mm = String(monthIdx + 1).padStart(2, '0');
+    return { id: `${year}-${mm}`, month: m, label: `${m} ${year}` };
+  }
+
   function createInitialCreditLedger(): CreditLedgerRecord {
+    const cur = getCurrentYearMonthMeta();
     return {
       planId: 'starter',
-      used: 14,
+      used: 0,
       categories: {
-        reasoning: 7,
-        grounding: 4,
-        visuals: 2,
-        audio: 1,
+        reasoning: 0,
+        grounding: 0,
+        visuals: 0,
+        audio: 0,
       },
       monthlyHistory: [
         {
-          id: '2026-06',
-          month: 'Jun',
-          label: 'Jun 2026',
-          reasoning: 16,
-          grounding: 9,
-          visuals: 7,
-          audio: 3,
-          totalUsed: 35,
-          limit: 60,
-        },
-        {
-          id: '2026-07',
-          month: 'Jul',
-          label: 'Jul 2026',
-          reasoning: 21,
-          grounding: 12,
-          visuals: 9,
-          audio: 4,
-          totalUsed: 46,
-          limit: 60,
-        },
-        {
-          id: '2026-08',
-          month: 'Aug',
-          label: 'Aug 2026',
-          reasoning: 19,
-          grounding: 11,
-          visuals: 8,
-          audio: 3,
-          totalUsed: 41,
-          limit: 60,
-        },
-        {
-          id: '2026-09',
-          month: 'Sep',
-          label: 'Sep 2026',
-          reasoning: 24,
-          grounding: 14,
-          visuals: 11,
-          audio: 5,
-          totalUsed: 54,
-          limit: 60,
-        },
-        {
-          id: '2026-10',
-          month: 'Oct',
-          label: 'Oct 2026',
-          reasoning: 22,
-          grounding: 13,
-          visuals: 10,
-          audio: 4,
-          totalUsed: 49,
-          limit: 60,
-        },
-        {
-          id: '2026-11',
-          month: 'Nov',
-          label: 'Nov 2026',
-          reasoning: 7,
-          grounding: 4,
-          visuals: 2,
-          audio: 1,
-          totalUsed: 14,
+          id: cur.id,
+          month: cur.month,
+          label: cur.label,
+          reasoning: 0,
+          grounding: 0,
+          visuals: 0,
+          audio: 0,
+          totalUsed: 0,
           limit: 60,
         },
       ],
-      recentEvents: [
-        {
-          id: 'evt-init-1',
-          timestamp: Date.now() - 1000 * 60 * 42,
-          category: 'reasoning',
-          delta: -1,
-          balanceAfter: 48,
-          description: 'Omnia 1.0 multi-step reasoning synthesis',
-        },
-        {
-          id: 'evt-init-2',
-          timestamp: Date.now() - 1000 * 60 * 18,
-          category: 'grounding',
-          delta: -1,
-          balanceAfter: 47,
-          description: 'Verified primary web citation retrieval',
-        },
-        {
-          id: 'evt-init-3',
-          timestamp: Date.now() - 1000 * 60 * 5,
-          category: 'visuals',
-          delta: -1,
-          balanceAfter: 46,
-          description: 'High-DPI procedural obsidian frame synthesis',
-        },
-      ],
+      recentEvents: [],
     };
   }
 
@@ -5462,7 +5634,7 @@ Core Responsibilities:
 
   async function resolveWorkspaceOwnerKey(req: express.Request): Promise<{
     tenantKey: string | null;
-    authMethod: 'firebase' | 'client_id' | null;
+    authMethod: 'supabase' | 'client_id' | null;
     uid?: string;
     email?: string;
     rawClientId?: string;
@@ -5473,7 +5645,7 @@ Core Responsibilities:
     if (authHeader && authHeader.startsWith('Bearer ')) {
       const token = authHeader.slice(7).trim();
       if (token && !token.startsWith('vz_live_')) {
-        const verified = await verifyIdTokenAndAdminStatus(token, { checkAdminRecord: true });
+        const verified = await verifySupabaseAccessToken(token, { checkLiveUserRecord: true });
         if (!verified.valid || !verified.uid) {
           return {
             tenantKey: null,
@@ -5494,7 +5666,7 @@ Core Responsibilities:
         (req as any).user = verified;
         return {
           tenantKey: `uid:${verified.uid}`,
-          authMethod: 'firebase',
+          authMethod: 'supabase',
           uid: verified.uid,
           email: verified.email,
         };
@@ -5517,7 +5689,7 @@ Core Responsibilities:
       authMethod: null,
       errorStatus: 401,
       errorMessage:
-        'Provide a verified Firebase Bearer token or a high-entropy X-Vizra-Client-Id header (min 16 chars) to access workspace resources.',
+        'Provide a verified Supabase Bearer token or a high-entropy X-Vizra-Client-Id header (min 16 chars) to access workspace resources.',
     };
   }
 
@@ -5577,7 +5749,7 @@ Core Responsibilities:
 
     const allowedEmails = getAdminAllowlistEmails();
     const isAllowlistedAdmin = Boolean(
-      owner?.authMethod === 'firebase' &&
+      owner?.authMethod === 'supabase' &&
         owner.email &&
         allowedEmails.includes(owner.email.trim().toLowerCase())
     );
@@ -5585,7 +5757,7 @@ Core Responsibilities:
 
     const ownerScopeHash = !includeAllTenants && owner
       ? computeSystemLogOwnerHash(
-          owner.authMethod === 'firebase' && owner.uid
+          owner.authMethod === 'supabase' && owner.uid
             ? `uid:${owner.uid}`
             : `client:${owner.rawClientId || ''}`
         )
@@ -5713,12 +5885,16 @@ Core Responsibilities:
     }
   );
 
-  async function resolveCreditTenantKey(req: express.Request): Promise<string> {
+  async function resolveCreditTenantKey(
+    req: express.Request
+  ): Promise<{ tenantKey: string | null; authError?: string; status?: number }> {
     const workspaceTokenHeader = req.headers['x-workspace-token'];
     if (typeof workspaceTokenHeader === 'string' && workspaceTokenHeader.startsWith('vz_live_')) {
       const tokenRec = verifyWorkspaceBearerSecret(workspaceTokenHeader.trim());
       if (tokenRec) {
-        return tokenRec.tenantKey;
+        return {
+          tenantKey: tokenRec.tenantKey.startsWith('uid:') ? tokenRec.tenantKey : null,
+        };
       }
     }
     const authHeader = req.headers.authorization;
@@ -5727,22 +5903,33 @@ Core Responsibilities:
       if (token.startsWith('vz_live_')) {
         const tokenRec = verifyWorkspaceBearerSecret(token);
         if (tokenRec) {
-          return tokenRec.tenantKey;
+          return {
+            tenantKey: tokenRec.tenantKey.startsWith('uid:') ? tokenRec.tenantKey : null,
+          };
         }
-      } else {
-        const verified = await verifyFirebaseIdToken(token);
-        if (verified.valid && verified.uid) {
-          return `uid:${verified.uid}`;
+        return { tenantKey: null, authError: 'Invalid workspace token.', status: 401 };
+      } else if (token) {
+        const verified = await verifySupabaseAccessToken(token, { checkLiveUserRecord: true });
+        if (!verified.valid || !verified.uid) {
+          return {
+            tenantKey: null,
+            authError: verified.error || 'Invalid or expired authentication token.',
+            status: 401,
+          };
         }
+        if (verified.emailVerified !== true) {
+          return {
+            tenantKey: null,
+            authError: 'Please verify your email address before accessing account credits.',
+            status: 403,
+          };
+        }
+        (req as any).user = verified;
+        return { tenantKey: `uid:${verified.uid}` };
       }
     }
-    const clientTenantHeader = req.headers['x-vizra-client-id'];
-    if (typeof clientTenantHeader === 'string' && /^[a-zA-Z0-9_-]{16,64}$/.test(clientTenantHeader.trim())) {
-      return `client:${derivePrivacySessionHash(clientTenantHeader.trim())}`;
-    }
-    const ip = getTrustedClientIp(req);
-    const ua = (req.headers['user-agent'] || 'default').slice(0, 64);
-    return `anon:${derivePrivacySessionHash(`${ip}:${ua}`)}`;
+    // Never resolve credits from untrusted X-Vizra-Client-Id or IP headers (VIZ-003)
+    return { tenantKey: null };
   }
 
   function getOrCreateTenantLedger(tenantKey: string): CreditLedgerRecord {
@@ -5759,6 +5946,72 @@ Core Responsibilities:
     return record;
   }
 
+  function reserveServerAiCredit(
+    uidKey: string,
+    cost: number,
+    category: 'reasoning' | 'grounding' | 'visuals' | 'audio',
+    description: string
+  ):
+    | { ok: true; used: number; remaining: number; limit: number }
+    | { ok: false; status: 402; code: 'CREDIT_LIMIT_EXCEEDED'; message: string; remaining: number; limit: number } {
+    const ledger = getOrCreateTenantLedger(uidKey);
+    const planMeta = PLAN_CREDIT_CATALOG[ledger.planId] || PLAN_CREDIT_CATALOG.starter;
+    const limit = planMeta.limit;
+    const remaining = Math.max(0, limit - ledger.used);
+    if (remaining < cost) {
+      return {
+        ok: false,
+        status: 402,
+        code: 'CREDIT_LIMIT_EXCEEDED',
+        message: 'Monthly AI credit limit reached. Upgrade your plan in Pricing to continue.',
+        remaining,
+        limit,
+      };
+    }
+    ledger.used = Math.min(limit, ledger.used + cost);
+    ledger.categories[category] = (ledger.categories[category] || 0) + cost;
+    const afterRem = Math.max(0, limit - ledger.used);
+    ledger.recentEvents.unshift({
+      id: `evt-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+      timestamp: Date.now(),
+      category,
+      delta: -cost,
+      balanceAfter: afterRem,
+      description: description.slice(0, 100),
+    });
+    if (ledger.recentEvents.length > 50) {
+      ledger.recentEvents = ledger.recentEvents.slice(0, 50);
+    }
+    saveCreditLedgerStore();
+    return { ok: true, used: ledger.used, remaining: afterRem, limit };
+  }
+
+  function refundServerAiCredit(
+    uidKey: string,
+    cost: number,
+    category: 'reasoning' | 'grounding' | 'visuals' | 'audio',
+    reason: string
+  ): void {
+    const ledger = creditLedgerStore.get(uidKey);
+    if (!ledger) return;
+    const planMeta = PLAN_CREDIT_CATALOG[ledger.planId] || PLAN_CREDIT_CATALOG.starter;
+    ledger.used = Math.max(0, ledger.used - cost);
+    ledger.categories[category] = Math.max(0, (ledger.categories[category] || 0) - cost);
+    const afterRem = Math.max(0, planMeta.limit - ledger.used);
+    ledger.recentEvents.unshift({
+      id: `evt-ref-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+      timestamp: Date.now(),
+      category: 'refund',
+      delta: cost,
+      balanceAfter: afterRem,
+      description: reason.slice(0, 100),
+    });
+    if (ledger.recentEvents.length > 50) {
+      ledger.recentEvents = ledger.recentEvents.slice(0, 50);
+    }
+    saveCreditLedgerStore();
+  }
+
   /**
    * Builds the authoritative credit ledger response without ever trusting client-supplied planId overrides.
    */
@@ -5767,12 +6020,12 @@ Core Responsibilities:
     const limit = planMeta.limit;
     const effectiveUsed = Math.min(limit, Math.max(0, creditLedgerState.used));
     const remaining = Math.max(0, limit - effectiveUsed);
+    const cur = getCurrentYearMonthMeta();
 
-    // Sync current month ('2026-11') with live category breakdown
-    const currentMonthIndex = creditLedgerState.monthlyHistory.length - 1;
-    if (currentMonthIndex >= 0) {
-      creditLedgerState.monthlyHistory[currentMonthIndex] = {
-        ...creditLedgerState.monthlyHistory[currentMonthIndex],
+    const existingCurrentIdx = creditLedgerState.monthlyHistory.findIndex((m) => m.id === cur.id);
+    if (existingCurrentIdx >= 0) {
+      creditLedgerState.monthlyHistory[existingCurrentIdx] = {
+        ...creditLedgerState.monthlyHistory[existingCurrentIdx],
         reasoning: creditLedgerState.categories.reasoning,
         grounding: creditLedgerState.categories.grounding,
         visuals: creditLedgerState.categories.visuals,
@@ -5780,10 +6033,27 @@ Core Responsibilities:
         totalUsed: effectiveUsed,
         limit,
       };
+    } else {
+      creditLedgerState.monthlyHistory.push({
+        id: cur.id,
+        month: cur.month,
+        label: cur.label,
+        reasoning: creditLedgerState.categories.reasoning,
+        grounding: creditLedgerState.categories.grounding,
+        visuals: creditLedgerState.categories.visuals,
+        audio: creditLedgerState.categories.audio,
+        totalUsed: effectiveUsed,
+        limit,
+      });
+      if (creditLedgerState.monthlyHistory.length > 12) {
+        creditLedgerState.monthlyHistory = creditLedgerState.monthlyHistory.slice(-12);
+      }
     }
 
     return {
       success: true,
+      authenticated: true,
+      isDemo: false,
       balance: {
         used: effectiveUsed,
         limit,
@@ -5803,21 +6073,51 @@ Core Responsibilities:
   }
 
   app.get('/api/credits/usage', generalApiRateLimiter.getMiddleware(), async (req, res) => {
-    const tenantKey = await resolveCreditTenantKey(req);
-    const ledger = getOrCreateTenantLedger(tenantKey);
-    // Never mutate planId from untrusted ?plan query strings
+    const resolved = await resolveCreditTenantKey(req);
+    if (resolved.authError) {
+      res.status(resolved.status || 401).json({
+        error: {
+          code: resolved.status === 403 ? 'EMAIL_VERIFICATION_REQUIRED' : 'INVALID_AUTH_TOKEN',
+          message: resolved.authError,
+        },
+      });
+      return;
+    }
+    if (!resolved.tenantKey) {
+      res.json({
+        success: true,
+        authenticated: false,
+        isDemo: true,
+        balance: {
+          used: 0,
+          limit: 0,
+          remaining: 0,
+          percentRemaining: 0,
+          percentUsed: 0,
+          planId: 'starter',
+          planName: 'Demo Preview',
+          monthlyPriceUsd: 0,
+          yearlyPriceUsd: 0,
+          updatedAt: Date.now(),
+        },
+        categories: { reasoning: 0, grounding: 0, visuals: 0, audio: 0 },
+        monthlyHistory: [],
+        recentEvents: [],
+      });
+      return;
+    }
+    const ledger = getOrCreateTenantLedger(resolved.tenantKey);
     res.json(buildCreditUsagePayload(ledger));
   });
 
   app.post('/api/credits/usage', generalApiRateLimiter.getMiddleware(), async (req, res) => {
-    const tenantKey = await resolveCreditTenantKey(req);
-    const creditLedgerState = getOrCreateTenantLedger(tenantKey);
     const {
       action = 'consume',
       amount = 1,
       category = 'reasoning',
       planId,
       description,
+      uid: bodyTargetUid,
     } = req.body || {};
 
     if (action !== 'consume' && action !== 'refill') {
@@ -5850,20 +6150,70 @@ Core Responsibilities:
       adminSecret && providedAdminKey && safeCompare(providedAdminKey, adminSecret)
     );
 
-    // Block client-side plan elevation (pro/studio) and unverified credit refills
+    if (!isVerifiedServerAdmin) {
+      if (planId === 'pro' || planId === 'studio' || action === 'refill') {
+        res.status(403).json({
+          error: {
+            code: 'PAYMENT_VERIFICATION_REQUIRED',
+            message:
+              'Paid plan entitlements and credit refills require a cryptographically verified payment webhook or administrator authorization.',
+          },
+        });
+        return;
+      }
+
+      const resolved = await resolveCreditTenantKey(req);
+      if (resolved.authError) {
+        res.status(resolved.status || 401).json({
+          error: {
+            code: resolved.status === 403 ? 'EMAIL_VERIFICATION_REQUIRED' : 'INVALID_AUTH_TOKEN',
+            message: resolved.authError,
+          },
+        });
+        return;
+      }
+
+      if (!resolved.tenantKey) {
+        res.status(401).json({
+          error: {
+            code: 'AUTH_REQUIRED',
+            message: 'Sign in with a verified VIZRA account to access studio credits.',
+          },
+        });
+        return;
+      }
+
+      res.status(403).json({
+        error: {
+          code: 'SERVER_CREDIT_TRACKING_ONLY',
+          message:
+            'Credit balances are metered automatically on the server when executing verified AI operations.',
+        },
+      });
+      return;
+    }
+
+    const resolvedAdminTarget = await resolveCreditTenantKey(req);
+    const adminUidKey =
+      typeof bodyTargetUid === 'string' && /^[a-zA-Z0-9_-]{4,128}$/.test(bodyTargetUid.trim())
+        ? `uid:${bodyTargetUid.trim()}`
+        : resolvedAdminTarget.tenantKey;
+
+    if (!adminUidKey) {
+      res.status(400).json({
+        error: {
+          code: 'TARGET_UID_REQUIRED',
+          message: 'Verified user session or target uid is required for administrative ledger updates.',
+        },
+      });
+      return;
+    }
+
+    const creditLedgerState = getOrCreateTenantLedger(adminUidKey);
+
     if (planId !== undefined && planId !== creditLedgerState.planId) {
       if (planId === 'pro' || planId === 'studio') {
-        if (!isVerifiedServerAdmin) {
-          res.status(403).json({
-            error: {
-              code: 'PAYMENT_VERIFICATION_REQUIRED',
-              message:
-                'Paid plan entitlements can only be activated after a verified payment-provider webhook or administrator authorization.',
-            },
-          });
-          return;
-        }
-        const billingAgeGate = await enforceFeatureAccessForRequest(req, 'paid_billing');
+        const billingAgeGate = enforceFeatureAccessForUid(adminUidKey.slice(4), 'paid_billing');
         if (!billingAgeGate.allowed) {
           res.status(billingAgeGate.status).json({
             error: {
@@ -5906,22 +6256,11 @@ Core Responsibilities:
         description:
           typeof description === 'string' && description.trim()
             ? description.trim().slice(0, 100)
-            : `Omnia 1.0 ${validCat} generation (${amount} credit${amount > 1 ? 's' : ''})`,
+            : `Admin ledger adjustment (-${amount} credit${amount > 1 ? 's' : ''})`,
       });
       saveCreditLedgerStore();
     } else if (action === 'refill') {
-      if (!isVerifiedServerAdmin) {
-        res.status(403).json({
-          error: {
-            code: 'PAYMENT_VERIFICATION_REQUIRED',
-            message:
-              'Credit refills require a cryptographically verified payment-provider webhook or administrator authorization.',
-          },
-        });
-        return;
-      }
-
-      const billingAgeGate = await enforceFeatureAccessForRequest(req, 'paid_billing');
+      const billingAgeGate = enforceFeatureAccessForUid(adminUidKey.slice(4), 'paid_billing');
       if (!billingAgeGate.allowed) {
         res.status(billingAgeGate.status).json({
           error: {
@@ -6056,7 +6395,7 @@ Core Responsibilities:
     saveCreditLedgerStore();
 
     // Non-blocking subscription & billing receipt notification via AgentMail
-    void getAdminUserRecord(uid)
+    void getSupabaseAdminUserById(uid)
       .then((userRecord) => {
         if (userRecord.email && userRecord.email.includes('@')) {
           return dispatchBillingNotification({
@@ -6274,7 +6613,7 @@ Core Responsibilities:
     let sessionSeed = `ip:${req.socket.remoteAddress || 'local'}`;
     const authHeader = req.headers.authorization;
     if (authHeader && authHeader.startsWith('Bearer ')) {
-      const verified = await verifyFirebaseIdToken(authHeader.slice(7).trim());
+      const verified = await verifySupabaseAccessToken(authHeader.slice(7).trim());
       if (verified.valid && verified.uid) {
         sessionSeed = `uid:${verified.uid}`;
       }
@@ -6398,7 +6737,7 @@ Core Responsibilities:
 
       if (authHeader && authHeader.startsWith('Bearer ')) {
         const token = authHeader.slice(7).trim();
-        const verified = await verifyFirebaseIdToken(token);
+        const verified = await verifySupabaseAccessToken(token);
         if (!verified.valid || !verified.uid) {
           res.status(401).json({
             error: {
@@ -6551,6 +6890,19 @@ Core Responsibilities:
         console.warn('[Account Deletion] Could not record non-PII deletion audit entry:', auditErr);
       }
 
+      let supabaseAuthDeleted = false;
+      let supabaseAuthDeleteNote: string | undefined;
+      if (verifiedUid) {
+        const authDeleteOutcome = await deleteSupabaseAuthUser(verifiedUid);
+        supabaseAuthDeleted = authDeleteOutcome.deleted;
+        supabaseAuthDeleteNote =
+          authDeleteOutcome.reason ||
+          (authDeleteOutcome.deleted ? 'Supabase Authentication user account deleted.' : undefined);
+        if (authDeleteOutcome.deleted) {
+          purgedKeys.push('supabase_auth_user');
+        }
+      }
+
       if (verifiedUid && verifiedEmail) {
         void dispatchAccountUpdateNotification({
           uid: verifiedUid,
@@ -6571,6 +6923,8 @@ Core Responsibilities:
         uid: verifiedUid || 'anonymous-client',
         purgedStores: purgedKeys,
         purgedAgeAssuranceCount: purgedAgeCount,
+        supabaseAuthDeleted,
+        ...(supabaseAuthDeleteNote ? { supabaseAuthDeleteNote } : {}),
         legalAuditRecorded,
         retainedNonPiiNote:
           'Only a non-personal cryptographic deletion receipt hash and timestamp are retained for legal audit accountability.',
@@ -6603,11 +6957,11 @@ Core Responsibilities:
       },
       googleSheetsBoundary: {
         usedForAuthOrPii: false,
-        authoritativeStore: 'Firebase Authentication & Cloud Firestore',
+        authoritativeStore: 'Supabase Authentication & Cloud Firestore',
         note: 'Google Sheets/Docs are NOT used as an authentication, user profile, or personal data store.',
       },
       isolation: {
-        tenantIsolation: 'Strict user-specific Firestore security rules (request.auth.uid == userId); parental consent collections are server-write-only',
+        tenantIsolation: 'Strict user-specific authenticated UID scoping and Firestore security isolation; parental consent collections are server-write-only',
         crossUserAccess: 'Forbidden. No global collection list permissions exist for user profiles, private documents, or parental consent records.',
         promptExfiltration: 'Project assets and personal memories are isolated per user and scrubbed for PII prior to model context assembly.',
       },
@@ -6618,13 +6972,18 @@ Core Responsibilities:
           dataRetention: 'Server proxy prevents client-side API key exposure; governed by Google Cloud / Gemini API data processing terms',
         },
         {
-          provider: 'Google Firebase (Authentication & Cloud Firestore)',
-          purpose: 'Identity verification, session management, user-scoped cloud workspace sync, and parental consent relationship storage',
+          provider: 'Supabase Authentication',
+          purpose: 'Identity verification, email/password & Google OAuth authentication, and JWT session management',
+          dataRetention: 'Retained until user initiates Delete Account & Cloud Data erasure',
+        },
+        {
+          provider: 'Google Firebase (Cloud Firestore & Realtime Database)',
+          purpose: 'User-scoped cloud workspace sync, live presence, and parental consent relationship storage',
           dataRetention: 'Retained until user or parent/guardian initiates withdrawal or Delete Account & Cloud Data erasure',
         },
         {
-          provider: 'Transactional Email (Resend SDK, optional via RESEND_API_KEY)',
-          purpose: 'Security login alerts with masked IP (/24 or /48) and device summary',
+          provider: 'Transactional Email (AgentMail SDK, optional via AGENTMAIL_API_KEY)',
+          purpose: 'Security login alerts with masked IP (/24 or /48) and device summary, plus verification and password reset emails',
           dataRetention: 'Idempotency hashes retained for 7 days to prevent duplicate alerts',
         },
         {
@@ -6916,7 +7275,7 @@ Core Responsibilities:
     }
 
     const token = authHeader.slice(7).trim();
-    const verified = await verifyIdTokenAndAdminStatus(token, { checkAdminRecord: true });
+    const verified = await verifySupabaseAccessToken(token, { checkLiveUserRecord: true });
     if (!verified.valid || !verified.uid) {
       res.status(401).json({
         error: {
@@ -6954,6 +7313,24 @@ Core Responsibilities:
         error: {
           code: 'LIVE_CONCURRENT_LIMIT_REACHED',
           message: `Maximum ${MAX_LIVE_CONCURRENT_PER_UID} concurrent Live Voice sessions allowed per user.`,
+        },
+      });
+      return;
+    }
+
+    const liveCredit = reserveServerAiCredit(
+      `uid:${verified.uid}`,
+      1,
+      'audio',
+      'Omnia Live Voice session'
+    );
+    if (liveCredit.ok === false) {
+      res.status(402).json({
+        error: {
+          code: 'CREDIT_LIMIT_EXCEEDED',
+          message: liveCredit.message,
+          remaining: liveCredit.remaining,
+          limit: liveCredit.limit,
         },
       });
       return;

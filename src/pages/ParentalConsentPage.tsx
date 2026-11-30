@@ -18,7 +18,7 @@ import {
 import { PageLayout } from '../components/PageLayout';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/ui/Toast';
-import { auth } from '../lib/firebase';
+import { getActiveSupabaseAccessToken, getCurrentSupabaseUserSnapshot } from '../lib/supabase';
 
 type JurisdictionCode = 'IN' | 'US' | 'EU' | 'UK' | 'GLOBAL';
 type ActiveTab = 'routing' | 'minor_invite' | 'parent_review' | 'manage';
@@ -95,14 +95,11 @@ async function getRequestHeaders(): Promise<Record<string, string>> {
     'Content-Type': 'application/json',
     'X-Vizra-Client-Id': getOrCreateClientId(),
   };
-  const currentUser = auth.currentUser;
-  if (currentUser) {
-    try {
-      const token = await currentUser.getIdToken();
-      if (token) headers.Authorization = `Bearer ${token}`;
-    } catch {
-      // Proceed with client ID header
-    }
+  try {
+    const token = await getActiveSupabaseAccessToken();
+    if (token) headers.Authorization = `Bearer ${token}`;
+  } catch {
+    // Proceed with client ID header
   }
   return headers;
 }
@@ -178,7 +175,8 @@ export const ParentalConsentPage: React.FC = () => {
   }, []);
 
   const fetchConsentRecords = useCallback(async () => {
-    if (!auth.currentUser) {
+    const activeUser = user || (await getCurrentSupabaseUserSnapshot());
+    if (!activeUser) {
       setConsentRecords([]);
       return;
     }
@@ -304,7 +302,8 @@ export const ParentalConsentPage: React.FC = () => {
 
   const handleCreateInvitation = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!auth.currentUser) {
+    const activeUser = user || (await getCurrentSupabaseUserSnapshot());
+    if (!activeUser) {
       toast({
         title: 'Sign-in required',
         description: 'Sign in with the minor account first to generate a parental consent invitation.',
@@ -384,7 +383,8 @@ export const ParentalConsentPage: React.FC = () => {
 
   const handleParentApprove = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!auth.currentUser) {
+    const activeUser = user || (await getCurrentSupabaseUserSnapshot());
+    if (!activeUser) {
       toast({
         title: 'Parent sign-in required',
         description: 'Sign in with your own parent/guardian account (separate from the child account) to review and approve consent.',
@@ -465,7 +465,8 @@ export const ParentalConsentPage: React.FC = () => {
   };
 
   const handleRevokeConsent = async (consentId: string) => {
-    if (!auth.currentUser) {
+    const activeUser = user || (await getCurrentSupabaseUserSnapshot());
+    if (!activeUser) {
       toast({
         title: 'Sign-in required',
         description: 'Sign in to revoke parental consent.',
@@ -584,7 +585,7 @@ export const ParentalConsentPage: React.FC = () => {
 
           {!user && (
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-neutral-200 dark:border-white/10 text-xs text-neutral-600 dark:text-neutral-400">
-              <span>Sign in with Firebase Authentication to initiate, approve, or revoke parental consent records.</span>
+              <span>Sign in to initiate, approve, or revoke parental consent records.</span>
               <button
                 type="button"
                 onClick={() => openLoginModal()}
@@ -720,7 +721,7 @@ export const ParentalConsentPage: React.FC = () => {
                 Steps 2 &amp; 3 — Generate Secure Parent/Guardian Invitation
               </h2>
               <p className="text-xs text-neutral-600 dark:text-neutral-400">
-                Signed-in minors can generate a cryptographically signed, 72-hour expiring invitation link. Your parent or guardian must sign in with their own separate Firebase account — self-approval using the same account is strictly blocked.
+                Signed-in minors can generate a cryptographically signed, 72-hour expiring invitation link. Your parent or guardian must sign in with their own separate Supabase account — self-approval using the same account is strictly blocked.
               </p>
             </div>
 

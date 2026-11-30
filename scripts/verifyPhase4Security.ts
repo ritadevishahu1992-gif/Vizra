@@ -12,7 +12,7 @@ import {
   sanitizeServerError,
   isTrustedOrigin,
 } from '../src/server/security';
-import { verifyFirebaseIdToken } from '../src/server/authVerification';
+import { verifySupabaseAccessToken } from '../src/server/authVerification';
 import { evaluateSafeMath } from '../src/utils/mathReasoning';
 
 export interface Phase4TestRecord {
@@ -123,7 +123,7 @@ async function main() {
   // ---------------------------------------------------------------------------
   // 1. AUTHENTICATION TESTS
   // ---------------------------------------------------------------------------
-  const emptyTok = await verifyFirebaseIdToken('');
+  const emptyTok = await verifySupabaseAccessToken('');
   recordTest(
     'SEC-01',
     '1. Authentication',
@@ -134,31 +134,31 @@ async function main() {
   );
 
   const algNoneTok = createMockJwt({ alg: 'none', kid: 'k1' }, { sub: 'u1', exp: Math.floor(Date.now() / 1000) + 3600 });
-  const algNoneRes = await verifyFirebaseIdToken(algNoneTok);
+  const algNoneRes = await verifySupabaseAccessToken(algNoneTok);
   recordTest(
     'SEC-02',
     '1. Authentication',
-    'Rejects JWT with non-RS256 algorithm (alg: none)',
-    'valid === false, Invalid algorithm',
+    'Rejects JWT with insecure algorithm (alg: none)',
+    'valid === false, Insecure JWT algorithm rejected',
     `valid === ${algNoneRes.valid} (${algNoneRes.error})`,
-    algNoneRes.valid === false && Boolean(algNoneRes.error?.includes('Invalid algorithm'))
+    algNoneRes.valid === false && Boolean(algNoneRes.error?.toLowerCase().includes('algorithm'))
   );
 
   const expiredTok = createMockJwt(
     { alg: 'RS256', kid: 'k1' },
     {
       sub: 'user123',
-      aud: 'nice-dolphin-n7c1c',
-      iss: 'https://securetoken.google.com/nice-dolphin-n7c1c',
+      aud: 'authenticated',
+      iss: 'https://vuhgmnqwlysoeesuecfg.supabase.co/auth/v1',
       exp: Math.floor(Date.now() / 1000) - 600,
     }
   );
-  const expiredRes = await verifyFirebaseIdToken(expiredTok);
+  const expiredRes = await verifySupabaseAccessToken(expiredTok);
   recordTest(
     'SEC-03',
     '1. Authentication',
-    'Rejects expired Firebase ID token',
-    'valid === false, Token has expired',
+    'Rejects expired Supabase access token',
+    'valid === false, Session token has expired',
     `valid === ${expiredRes.valid} (${expiredRes.error})`,
     expiredRes.valid === false && Boolean(expiredRes.error?.includes('expired'))
   );
@@ -169,13 +169,13 @@ async function main() {
       sub: 'admin_spoof',
       email: 'spoofed-admin@example.com',
       email_verified: true,
-      aud: 'nice-dolphin-n7c1c',
-      iss: 'https://securetoken.google.com/nice-dolphin-n7c1c',
+      aud: 'authenticated',
+      iss: 'https://vuhgmnqwlysoeesuecfg.supabase.co/auth/v1',
       iat: Math.floor(Date.now() / 1000) - 10,
       exp: Math.floor(Date.now() / 1000) + 3600,
     }
   );
-  const forgedKidRes = await verifyFirebaseIdToken(forgedKidTok);
+  const forgedKidRes = await verifySupabaseAccessToken(forgedKidTok);
   recordTest(
     'SEC-04',
     '1. Authentication',
@@ -280,19 +280,25 @@ async function main() {
     'SEC-10',
     '3. Cross-User & Firestore Isolation',
     'Client AuthContext purges user-scoped localStorage and sessionStorage on sign-out and user UID switch',
-    'purgeUserSessionStorage wired to onAuthStateChanged & signOutUser',
+    'purgeUserSessionStorage wired to onAuthStateChange & signOutUser',
     `Wired: ${hasSessionPurge}`,
     hasSessionPurge
   );
 
-  // Test per-tenant isolation on /api/credits/usage
+  // Test per-tenant / unauthenticated isolation on /api/credits/usage (VIZ-003 fail-closed)
   const tenantIdA = `tenantA_${Date.now()}`;
   const tenantIdB = `tenantB_${Date.now()}`;
-  await httpRequest({
+  const postPlanTamper = await httpRequest({
     path: '/api/credits/usage',
     method: 'POST',
     headers: { 'X-Vizra-Client-Id': tenantIdA },
     body: { action: 'consume', amount: 20, category: 'reasoning', planId: 'studio' },
+  });
+  const postUnauthConsume = await httpRequest({
+    path: '/api/credits/usage',
+    method: 'POST',
+    headers: { 'X-Vizra-Client-Id': tenantIdA },
+    body: { action: 'consume', amount: 5, category: 'reasoning' },
   });
   const resTenantA = await httpRequest({
     path: '/api/credits/usage',
@@ -305,16 +311,22 @@ async function main() {
     headers: { 'X-Vizra-Client-Id': tenantIdB },
   });
   const tenantIsolated =
-    resTenantA.json?.balance?.planId === 'studio' &&
-    resTenantA.json?.balance?.used === 34 &&
+    postPlanTamper.status === 403 &&
+    postUnauthConsume.status === 401 &&
+    resTenantA.json?.authenticated === false &&
+    resTenantA.json?.isDemo === true &&
+    resTenantA.json?.balance?.planId === 'starter' &&
+    resTenantA.json?.balance?.used === 0 &&
+    resTenantA.json?.balance?.limit === 0 &&
+    resTenantB.json?.authenticated === false &&
     resTenantB.json?.balance?.planId === 'starter' &&
-    resTenantB.json?.balance?.used === 14;
+    resTenantB.json?.balance?.used === 0;
   recordTest(
     'SEC-11',
     '3. Cross-User & Firestore Isolation',
-    'Credit ledger (/api/credits/usage) isolates state per tenant/user so Tenant A mutations never affect Tenant B',
-    'Tenant A: studio/34 used; Tenant B: starter/14 used',
-    `Tenant A: ${resTenantA.json?.balance?.planId}/${resTenantA.json?.balance?.used}; Tenant B: ${resTenantB.json?.balance?.planId}/${resTenantB.json?.balance?.used}`,
+    'Credit ledger (/api/credits/usage) rejects client-side mutations (403/401) and isolates unauthenticated tenants in read-only Demo Preview (0/0)',
+    'planTamper=403, consumeUnauth=401, A & B Demo Preview 0/0',
+    `planTamper=${postPlanTamper.status}, consumeUnauth=${postUnauthConsume.status}, A=${resTenantA.json?.balance?.used}/${resTenantA.json?.balance?.limit}, B=${resTenantB.json?.balance?.used}/${resTenantB.json?.balance?.limit}`,
     tenantIsolated
   );
 

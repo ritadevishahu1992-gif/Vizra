@@ -74,6 +74,7 @@
         });
         window.adsbygoogle = window.adsbygoogle || [];
         window.adsbygoogle.requestNonPersonalizedAds = 1;
+        window.adsbygoogle.pauseAdRequests = 1;
         try {
           var raw = localStorage.getItem('vizra_cookie_consent_v1');
           if (raw) {
@@ -96,8 +97,7 @@
       })();
     </script>
     <!-- VIZRA_ADSENSE_HEAD_START -->
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2808034055890408"
-     crossorigin="anonymous"></script>
+    <meta name="google-adsense-account" content="ca-pub-2808034055890408" />
     <!-- VIZRA_ADSENSE_HEAD_END -->
   </head>
   <body class="bg-[var(--vizra-bg)] text-[var(--vizra-text)] antialiased selection:bg-[#eb3b2d] selection:text-white">

@@ -21,7 +21,7 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
-import { auth } from '../../../lib/firebase';
+import { getActiveSupabaseAccessToken } from '../../../lib/supabase';
 import { AIMode } from '../../../types/ai';
 import { toSafeExternalHref } from '../../../utils/safeUrl';
 import {
@@ -145,11 +145,9 @@ export const EngageAdminModal: React.FC<EngageAdminModalProps> = ({
       'Content-Type': 'application/json',
     };
     try {
-      if (auth?.currentUser) {
-        const token = await auth.currentUser.getIdToken();
-        if (token) {
-          headers.Authorization = `Bearer ${token}`;
-        }
+      const token = await getActiveSupabaseAccessToken();
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
       }
     } catch {
       // Fallback to local studio preview session

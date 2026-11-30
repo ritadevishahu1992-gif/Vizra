@@ -8,8 +8,6 @@ import {
   Sparkles,
   RefreshCw,
   ArrowUpRight,
-  Plus,
-  Minus,
   Layers,
   Globe,
   Image as ImageIcon,
@@ -18,9 +16,10 @@ import {
 } from 'lucide-react';
 import {
   CREDITS_EVENT_NAME,
-  recordAICreditUsage,
   useAnimatedNumber,
 } from './CreditUsageIndicator';
+import { useAuth } from '../../context/AuthContext';
+import { getActiveSupabaseAccessToken } from '../../lib/supabase';
 
 export interface MonthlyCreditRecord {
   id: string;
@@ -42,75 +41,6 @@ export interface CreditEventRecord {
   balanceAfter: number;
   description: string;
 }
-
-const FALLBACK_MONTHLY_HISTORY: MonthlyCreditRecord[] = [
-  {
-    id: '2026-06',
-    month: 'Jun',
-    label: 'Jun 2026',
-    reasoning: 16,
-    grounding: 9,
-    visuals: 7,
-    audio: 3,
-    totalUsed: 35,
-    limit: 60,
-  },
-  {
-    id: '2026-07',
-    month: 'Jul',
-    label: 'Jul 2026',
-    reasoning: 21,
-    grounding: 12,
-    visuals: 9,
-    audio: 4,
-    totalUsed: 46,
-    limit: 60,
-  },
-  {
-    id: '2026-08',
-    month: 'Aug',
-    label: 'Aug 2026',
-    reasoning: 19,
-    grounding: 11,
-    visuals: 8,
-    audio: 3,
-    totalUsed: 41,
-    limit: 60,
-  },
-  {
-    id: '2026-09',
-    month: 'Sep',
-    label: 'Sep 2026',
-    reasoning: 24,
-    grounding: 14,
-    visuals: 11,
-    audio: 5,
-    totalUsed: 54,
-    limit: 60,
-  },
-  {
-    id: '2026-10',
-    month: 'Oct',
-    label: 'Oct 2026',
-    reasoning: 22,
-    grounding: 13,
-    visuals: 10,
-    audio: 4,
-    totalUsed: 49,
-    limit: 60,
-  },
-  {
-    id: '2026-11',
-    month: 'Nov',
-    label: 'Nov 2026',
-    reasoning: 7,
-    grounding: 4,
-    visuals: 2,
-    audio: 1,
-    totalUsed: 14,
-    limit: 60,
-  },
-];
 
 const CATEGORY_KEYS = ['reasoning', 'grounding', 'visuals', 'audio'] as const;
 type CategoryKey = (typeof CATEGORY_KEYS)[number];
@@ -148,16 +78,15 @@ const CATEGORY_META: Record<
  */
 export const UsageAnalyticsDashboard: React.FC = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [chartType, setChartType] = useState<'trend' | 'stacked'>('trend');
   const [windowMonths, setWindowMonths] = useState<3 | 6>(6);
-  const [monthlyHistory, setMonthlyHistory] = useState<MonthlyCreditRecord[]>(
-    FALLBACK_MONTHLY_HISTORY
-  );
+  const [monthlyHistory, setMonthlyHistory] = useState<MonthlyCreditRecord[]>([]);
   const [recentEvents, setRecentEvents] = useState<CreditEventRecord[]>([]);
   const [balance, setBalance] = useState({
-    used: 14,
+    used: 0,
     limit: 60,
-    remaining: 46,
+    remaining: 60,
     planId: 'starter',
     planName: 'Creator Free',
   });
@@ -165,18 +94,32 @@ export const UsageAnalyticsDashboard: React.FC = () => {
   const [isLoading, setIsLoading] = useState(false);
 
   const fetchUsageAnalytics = useCallback(async () => {
+    if (!user) {
+      setMonthlyHistory([]);
+      setRecentEvents([]);
+      setBalance({
+        used: 0,
+        limit: 0,
+        remaining: 0,
+        planId: 'starter',
+        planName: 'Demo Preview',
+      });
+      return;
+    }
     setIsLoading(true);
     try {
-      const savedPlan =
-        typeof window !== 'undefined'
-          ? localStorage.getItem('vizra_active_plan_v1') || 'starter'
-          : 'starter';
-      const res = await fetch(
-        `/api/credits/usage?plan=${encodeURIComponent(savedPlan)}`
-      );
+      const accessToken = await getActiveSupabaseAccessToken().catch(() => null);
+      if (!accessToken) {
+        return;
+      }
+      const res = await fetch('/api/credits/usage', {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      });
       if (res.ok) {
         const data = await res.json();
-        if (Array.isArray(data.monthlyHistory) && data.monthlyHistory.length > 0) {
+        if (Array.isArray(data.monthlyHistory)) {
           setMonthlyHistory(data.monthlyHistory);
         }
         if (Array.isArray(data.recentEvents)) {
@@ -184,20 +127,20 @@ export const UsageAnalyticsDashboard: React.FC = () => {
         }
         if (data.balance) {
           setBalance({
-            used: Number(data.balance.used ?? 14),
+            used: Number(data.balance.used ?? 0),
             limit: Number(data.balance.limit ?? 60),
-            remaining: Number(data.balance.remaining ?? 46),
+            remaining: Number(data.balance.remaining ?? 60),
             planId: data.balance.planId || 'starter',
             planName: data.balance.planName || 'Creator Free',
           });
         }
       }
     } catch {
-      // Keep fallback data
+      // Non-fatal fallback
     } finally {
       window.setTimeout(() => setIsLoading(false), 200);
     }
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     fetchUsageAnalytics();
@@ -206,6 +149,10 @@ export const UsageAnalyticsDashboard: React.FC = () => {
   useEffect(() => {
     const handleCreditsUpdated = (e: Event) => {
       const custom = e as CustomEvent;
+      if (custom.detail?.refresh) {
+        fetchUsageAnalytics();
+        return;
+      }
       if (custom.detail?.monthlyHistory && custom.detail?.balance) {
         setMonthlyHistory(custom.detail.monthlyHistory);
         setBalance({
@@ -371,43 +318,17 @@ export const UsageAnalyticsDashboard: React.FC = () => {
           </p>
         </div>
 
-        {/* Right Toolbar: Live Backend Credit Test Controls + Chart Switchers */}
+        {/* Right Toolbar: Chart Switchers */}
         <div className="flex flex-wrap items-center gap-2">
-          {/* Interactive Backend Ledger Controls to test real-time numerical animations */}
-          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#090909] border border-white/[0.08]">
+          {!user && (
             <button
               type="button"
-              onClick={() =>
-                recordAICreditUsage(
-                  3,
-                  'reasoning',
-                  'consume',
-                  'Batch Omnia 1.0 synthesis (-3 credits)'
-                )
-              }
-              className="px-2.5 py-1 rounded-lg bg-[#171717] hover:bg-neutral-800 text-[11px] font-mono text-[#EB3B2D] flex items-center gap-1 transition-colors cursor-pointer"
-              title="Record 3 credits consumed on backend and watch counters animate down"
+              onClick={() => navigate('/auth/login')}
+              className="px-3 py-1.5 rounded-xl bg-[#DC2626] hover:bg-red-700 text-[11px] font-semibold text-white transition-colors cursor-pointer"
             >
-              <Minus size={11} />
-              <span>Use 3 Credits</span>
+              Sign In for Live Credits
             </button>
-            <button
-              type="button"
-              onClick={() =>
-                recordAICreditUsage(
-                  10,
-                  'reasoning',
-                  'refill',
-                  'Workspace credit refill (+10 credits)'
-                )
-              }
-              className="px-2.5 py-1 rounded-lg bg-[#171717] hover:bg-neutral-800 text-[11px] font-mono text-emerald-400 flex items-center gap-1 transition-colors cursor-pointer"
-              title="Top up 10 credits on backend and watch counters animate up"
-            >
-              <Plus size={11} />
-              <span>Top-Up +10</span>
-            </button>
-          </div>
+          )}
 
           {/* 3M / 6M Window Selector */}
           <div
@@ -544,7 +465,7 @@ export const UsageAnalyticsDashboard: React.FC = () => {
             <div className="text-lg font-bold text-white mt-0.5">
               {peakMonthRecord
                 ? `${peakMonthRecord.label} (${peakMonthRecord.totalUsed} cr)`
-                : 'Nov 2026'}
+                : 'No activity yet'}
             </div>
           </div>
           <button

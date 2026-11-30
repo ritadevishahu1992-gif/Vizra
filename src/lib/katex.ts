@@ -1,4 +1,5 @@
 import katex, { type KatexOptions } from 'katex';
+import DOMPurify from 'dompurify';
 
 export interface RenderLatexOptions {
   /** Render in display (block) mode rather than inline mode. Default: false */
@@ -13,11 +14,48 @@ export interface RenderLatexOptions {
   output?: KatexOptions['output'];
   /** Strictness mode for KaTeX warnings/errors. Default: false */
   strict?: KatexOptions['strict'];
-  /** Whether to trust potentially unsafe LaTeX commands. Default: false */
-  trust?: boolean;
+  /** Locked to false for untrusted input safety. Kept on type for backward compatibility only. */
+  trust?: false;
   /** Optional CSS class names applied to a wrapper element when provided. */
   className?: string;
 }
+
+const KATEX_MAX_EXPAND = 200;
+const KATEX_MAX_SIZE = 10;
+
+const KATEX_SANITIZE_CONFIG = {
+  USE_PROFILES: { html: true, mathMl: true, svg: true },
+  FORBID_TAGS: [
+    'script',
+    'style',
+    'iframe',
+    'object',
+    'embed',
+    'form',
+    'input',
+    'textarea',
+    'button',
+    'select',
+    'meta',
+    'link',
+    'base',
+    'foreignobject',
+  ],
+  FORBID_ATTR: [
+    'onerror',
+    'onload',
+    'onclick',
+    'onmouseover',
+    'onmouseout',
+    'onfocus',
+    'onblur',
+    'srcdoc',
+    'formaction',
+    'xlink:href',
+  ],
+  ALLOW_DATA_ATTR: false,
+  ALLOWED_URI_REGEXP: /^(?:https?|mailto):/i,
+};
 
 function escapeHtml(value: string): string {
   return value
@@ -26,6 +64,27 @@ function escapeHtml(value: string): string {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+function sanitizeSafeClassName(rawClassName: string | undefined): string {
+  if (!rawClassName || typeof rawClassName !== 'string') return '';
+  return rawClassName
+    .split(/\s+/)
+    .filter((token) => /^[a-zA-Z0-9_:\-\[\]\/.]+$/.test(token))
+    .join(' ');
+}
+
+function sanitizeRenderedKatexHtml(rawHtml: string): string {
+  if (!rawHtml) return '';
+  if (typeof window !== 'undefined' && typeof DOMPurify?.sanitize === 'function') {
+    return String(DOMPurify.sanitize(rawHtml, KATEX_SANITIZE_CONFIG));
+  }
+  // Headless/SSR defense-in-depth fallback when window is absent
+  return rawHtml
+    .replace(/<(script|style|iframe|object|embed|form|foreignobject)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
+    .replace(/<(meta|link|base|input)\b[^>]*\/?>/gi, '')
+    .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/(?:href|xlink:href|src)\s*=\s*(?:"\s*(?:javascript|vbscript|data):[^"]*"|'\s*(?:javascript|vbscript|data):[^']*')/gi, '');
 }
 
 function unwrapMathDelimiters(
@@ -82,8 +141,9 @@ function unwrapMathDelimiters(
 }
 
 /**
- * Renders a LaTeX math expression into an HTML string using KaTeX,
- * configured with safe defaults and VIZRA theme-compatible styling.
+ * Renders a LaTeX math expression into a sanitized HTML string using KaTeX,
+ * strictly enforcing `trust: false`, bounded macro expansion (`maxExpand`),
+ * bounded sizing (`maxSize`), and DOMPurify HTML/MathML sanitization.
  */
 export function renderLatexToHtml(
   expression: string,
@@ -100,7 +160,6 @@ export function renderLatexToHtml(
     macros,
     output = 'htmlAndMathml',
     strict = false,
-    trust = false,
     className,
   } = options;
 
@@ -110,30 +169,36 @@ export function renderLatexToHtml(
   }
 
   try {
-    const html = katex.renderToString(unwrapped.expression, {
+    const rawHtml = katex.renderToString(unwrapped.expression, {
       displayMode: unwrapped.displayMode,
       throwOnError,
       errorColor,
       macros,
       output,
       strict,
-      trust,
+      trust: false,
+      maxExpand: KATEX_MAX_EXPAND,
+      maxSize: KATEX_MAX_SIZE,
     });
 
-    if (className) {
+    const sanitizedHtml = sanitizeRenderedKatexHtml(rawHtml);
+    const safeClass = sanitizeSafeClassName(className);
+    if (safeClass) {
       const tag = unwrapped.displayMode ? 'div' : 'span';
-      return `<${tag} class="${escapeHtml(className)}">${html}</${tag}>`;
+      return `<${tag} class="${escapeHtml(safeClass)}">${sanitizedHtml}</${tag}>`;
     }
 
-    return html;
+    return sanitizedHtml;
   } catch (error) {
     if (throwOnError) {
       throw error;
     }
     const message =
       error instanceof Error ? error.message : 'Invalid LaTeX expression';
-    return `<span class="katex-error" title="${escapeHtml(message)}">${escapeHtml(
-      unwrapped.expression,
-    )}</span>`;
+    return sanitizeRenderedKatexHtml(
+      `<span class="katex-error" title="${escapeHtml(message)}">${escapeHtml(
+        unwrapped.expression,
+      )}</span>`
+    );
   }
 }

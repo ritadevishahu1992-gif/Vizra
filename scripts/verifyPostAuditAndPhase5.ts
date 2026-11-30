@@ -398,14 +398,15 @@ async function runTests() {
     const cloudCascadeWired =
       fsSvcSrc.includes('export async function deleteUserFirestoreWorkspace') &&
       settingsSrc.includes('deleteUserFirestoreWorkspace') &&
-      settingsSrc.includes('deleteUser(auth.currentUser)') &&
+      settingsSrc.includes('supabaseAuthDeleted') &&
+      serverSrc.includes('deleteSupabaseAuthUser(verifiedUid)') &&
       serverSrc.includes('purgeVaultRecordsForUser(verifiedUid)') &&
       serverSrc.includes("'safety_report_session_links'");
 
     record(
       'P5-02',
       'Privacy & GDPR',
-      'Account erasure cascades across Firestore workspace, Firebase Auth user, OAuth token vault, age-assurance hashes, and safety links',
+      'Account erasure cascades across Firestore workspace, Supabase Auth user, OAuth token vault, age-assurance hashes, and safety links',
       cloudCascadeWired,
       `cloudCascadeWired=${cloudCascadeWired}`
     );

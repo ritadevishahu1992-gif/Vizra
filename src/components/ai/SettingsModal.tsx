@@ -43,7 +43,7 @@ import {
   disconnectServerIntegration,
 } from '../../services/integrationService';
 import { Link } from 'react-router-dom';
-import { auth } from '../../lib/firebase';
+import { getActiveSupabaseAccessToken } from '../../lib/supabase';
 import { openCookiePreferencesModal } from '../ui/CookieConsent';
 
 export type SettingsModalTab = 'general' | 'ai' | 'memory' | 'integrations' | 'privacy';
@@ -91,7 +91,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       setIntegrations(getIntegrations());
       (async () => {
         try {
-          const token = auth?.currentUser ? await auth.currentUser.getIdToken() : null;
+          const token = await getActiveSupabaseAccessToken();
           const live = await fetchServerIntegrations(token);
           setIntegrations(live);
         } catch {
@@ -134,7 +134,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       return;
     }
     try {
-      const token = auth?.currentUser ? await auth.currentUser.getIdToken() : null;
+      const token = await getActiveSupabaseAccessToken();
       const res = await disconnectServerIntegration(id, token);
       if (res.ok) {
         const refreshed = await fetchServerIntegrations(token);

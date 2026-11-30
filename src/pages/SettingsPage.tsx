@@ -28,7 +28,6 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/ui/Toast';
 import { CreditUsageIndicator } from '../components/ui/CreditUsageIndicator';
 import { deleteUserFirestoreWorkspace } from '../services/firestoreService';
-import { auth, deleteUser } from '../lib/firebase';
 import {
   isSystemAudioMuted,
   setSystemAudioMuted,
@@ -45,7 +44,7 @@ import {
 const DPDP_DATA_INVENTORY = [
   {
     category: 'Account Identity & Linked Providers',
-    location: 'Firebase Auth & Firestore users/{uid}',
+    location: 'Supabase Auth & Firestore users/{uid}',
     purpose: 'Sign-in authentication, email verification, and session continuity',
     retention: 'Until account deletion',
     erasure: 'Purged on Delete Account',
@@ -166,7 +165,7 @@ export const SettingsPage: React.FC = () => {
     };
   }, []);
 
-  const linkedProviders = auth.currentUser?.providerData || user?.providerData || [];
+  const linkedProviders = user?.providerData || [];
   const hasGoogleLinked = linkedProviders.some((p) => p.providerId === 'google.com');
   const hasPasswordLinked = linkedProviders.some((p) => p.providerId === 'password');
 
@@ -326,15 +325,10 @@ export const SettingsPage: React.FC = () => {
       if (user?.uid) {
         const fsRes = await deleteUserFirestoreWorkspace(user.uid, conversationIds);
         cloudDeletedNote = ` Cloud docs purged (projects: ${fsRes.deletedProjects}, messages: ${fsRes.deletedMessages}).`;
-        if (auth.currentUser && auth.currentUser.uid === user.uid) {
-          try {
-            await deleteUser(auth.currentUser);
-            cloudDeletedNote += ' Firebase Auth account deleted.';
-          } catch (authDelErr: any) {
-            if (authDelErr?.code === 'auth/requires-recent-login') {
-              cloudDeletedNote += ' Re-authenticate cleanly to finalize Firebase login credential removal.';
-            }
-          }
+        if (data?.supabaseAuthDeleted) {
+          cloudDeletedNote += ' Supabase Auth account deleted.';
+        } else if (data?.supabaseAuthDeleteNote) {
+          cloudDeletedNote += ` ${data.supabaseAuthDeleteNote}`;
         }
       }
 
@@ -940,7 +934,7 @@ export const SettingsPage: React.FC = () => {
               <strong className="text-neutral-900 dark:text-neutral-200">
                 Database Isolation Guarantee:
               </strong>{' '}
-              Firebase Authentication and Cloud Firestore are VIZRA&apos;s sole authoritative identity and user data stores. Google Sheets and Google Docs are <strong>never</strong> used to store user accounts, credentials, or personal data.
+              Supabase Authentication and Cloud Firestore are VIZRA&apos;s authoritative identity and user data stores. Google Sheets and Google Docs are <strong>never</strong> used to store user accounts, credentials, or personal data.
             </p>
             <p>
               <strong className="text-neutral-900 dark:text-neutral-200">

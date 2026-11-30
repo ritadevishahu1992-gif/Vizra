@@ -26,7 +26,7 @@ import { getPersonalMemories, isMemoryEnabled } from './memoryService';
 import { evaluateSafeMath, MathEvaluationResult } from '../utils/mathReasoning';
 import { validateCodeSnippet } from '../utils/codeValidator';
 import { fetchWithRetry, classifyApiError, HIGH_TRAFFIC_MESSAGE } from '../utils/apiErrorHandler';
-import { auth } from '../lib/firebase';
+import { getActiveSupabaseAccessToken } from '../lib/supabase';
 
 export type UserIntent =
   | 'CHAT'
@@ -150,13 +150,11 @@ async function tryRecoverChatRequestStatus(
   } catch {
     // Fallback if unavailable
   }
-  if (auth?.currentUser) {
-    try {
-      const idToken = await auth.currentUser.getIdToken();
-      if (idToken) headers.Authorization = `Bearer ${idToken}`;
-    } catch {
-      // Ignore token retrieval error
-    }
+  try {
+    const idToken = await getActiveSupabaseAccessToken();
+    if (idToken) headers.Authorization = `Bearer ${idToken}`;
+  } catch {
+    // Ignore token retrieval error
   }
 
   for (let poll = 0; poll < 4; poll++) {
@@ -383,20 +381,27 @@ async function postChatToServer(
   };
 
   try {
+    const idToken = await getActiveSupabaseAccessToken().catch(() => null);
+    if (!idToken) {
+      return {
+        ok: false,
+        requestId,
+        error: {
+          message:
+            'Sign in with a verified VIZRA account to run live Omnia 1.0 AI models and use studio credits.',
+          category: 'AUTH_FAILURE',
+          retryable: false,
+        },
+      };
+    }
+
     const requestHeaders: Record<string, string> = {
       'Content-Type': 'application/json',
       Accept: useStream ? 'text/event-stream, application/json' : 'application/json',
       'X-Request-Id': requestId,
       'X-Idempotency-Key': idempotencyKey,
+      Authorization: `Bearer ${idToken}`,
     };
-    if (auth?.currentUser) {
-      try {
-        const idToken = await auth.currentUser.getIdToken();
-        if (idToken) requestHeaders.Authorization = `Bearer ${idToken}`;
-      } catch {
-        // Proceed with client ID if token retrieval fails
-      }
-    }
 
     const res = await fetchWithRetry(
       '/api/chat',
@@ -1235,6 +1240,9 @@ export async function sendMessage(options: SendMessageOptions): Promise<SendMess
     };
   }
 
+  const activeAccessToken = await getActiveSupabaseAccessToken().catch(() => null);
+  const isAuthenticatedUser = Boolean(activeAccessToken);
+
   // 1. Classify the user's intent
   const intent = classifyUserIntent(rawPrompt, conversationHistory, attachments);
 
@@ -1578,11 +1586,17 @@ export async function sendMessage(options: SendMessageOptions): Promise<SendMess
     if (directAns) {
       responseText = directAns;
     } else {
-      // 3. Check temporary source cache (if not time-sensitive)
-      const isTimeSensitive = /\b(latest|current|recent|today|now|2025|2026|price|weather|election)\b/i.test(rawPrompt);
-      const cachedSources = (!isTimeSensitive && needWebResearch) ? webResearchCache.get(rawPrompt) : null;
+      if (!isAuthenticatedUser) {
+        responseText =
+          lang === 'hinglish'
+            ? '**Omnia 1.0 Demo Preview:** Live AI reasoning, web search citations, aur code generation ke liye apna verified VIZRA account sign in karein (60 free monthly credits included).'
+            : '**Omnia 1.0 Demo Preview:** Local math, workspace previews, and quick greetings work offline. Sign in with a verified VIZRA account (`/auth/login`) to run live Omnia 1.0 AI reasoning, grounded web citations, and file analysis with 60 free monthly credits.';
+      } else {
+        // 3. Check temporary source cache (if not time-sensitive)
+        const isTimeSensitive = /\b(latest|current|recent|today|now|2025|2026|price|weather|election)\b/i.test(rawPrompt);
+        const cachedSources = (!isTimeSensitive && needWebResearch) ? webResearchCache.get(rawPrompt) : null;
 
-      const serverOutcome = await postChatToServer(
+        const serverOutcome = await postChatToServer(
         {
           prompt: rawPrompt,
           conversationHistory: compactHistory,
@@ -1648,6 +1662,7 @@ export async function sendMessage(options: SendMessageOptions): Promise<SendMess
             detail: `Verified URL validity, domain authenticity, content availability, and claim grounding. Zero fabricated sources permitted.`,
           },
         ];
+      }
       }
     }
   }
@@ -1999,7 +2014,7 @@ export async function sendMessage(options: SendMessageOptions): Promise<SendMess
 
   return {
     fullText: accumulated,
-    isDemo: false,
+    isDemo: !isAuthenticatedUser,
     intent,
     thoughtProcess,
     sources,

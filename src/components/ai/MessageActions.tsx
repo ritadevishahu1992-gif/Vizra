@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Copy, Check, RotateCw, ThumbsUp, ThumbsDown, Edit3, X, Send, Flag, AlertCircle } from 'lucide-react';
 import { omniaLearningService } from '../../services/omniaLearningService';
-import { auth } from '../../lib/firebase';
+import { getActiveSupabaseAccessToken } from '../../lib/supabase';
 import { useCopyToClipboard } from '../../utils/clipboard';
 
 function getClientSessionHeaderId(): string {
@@ -100,13 +100,11 @@ export const MessageActions: React.FC<MessageActionsProps> = ({
         'Content-Type': 'application/json',
         'X-Vizra-Client-Id': getClientSessionHeaderId(),
       };
-      if (auth?.currentUser) {
-        try {
-          const idToken = await auth.currentUser.getIdToken();
-          if (idToken) headers.Authorization = `Bearer ${idToken}`;
-        } catch {
-          // Proceed anonymously if token refresh fails
-        }
+      try {
+        const idToken = await getActiveSupabaseAccessToken();
+        if (idToken) headers.Authorization = `Bearer ${idToken}`;
+      } catch {
+        // Proceed anonymously if token refresh fails
       }
 
       const res = await fetch('/api/safety/report', {

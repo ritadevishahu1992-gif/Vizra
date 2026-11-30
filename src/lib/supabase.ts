@@ -4,14 +4,15 @@ import {
   type Session,
   type SupabaseClient,
   type User as SupabaseUser,
+  type UserIdentity,
 } from '@supabase/supabase-js';
 
 /**
- * Centralized Supabase Client & Authentication Helpers for VIZRA.
+ * Centralized Supabase Browser Client & Authentication Helpers for VIZRA.
  *
  * Security boundaries:
- * - Reads ONLY public browser-safe environment variables (URL + Publishable Key).
- * - Never embeds secret/service-role keys or database credentials.
+ * - Reads ONLY public browser-safe environment variables (URL + Publishable/Anon Key).
+ * - Never reads or embeds service_role, secret, JWT secret, or Postgres credentials.
  * - Uses PKCE flow with persistent browser sessions and automatic token refresh.
  */
 
@@ -46,11 +47,17 @@ function readPublicEnv(key: string): string {
 }
 
 export const SUPABASE_URL: string =
-  readPublicEnv('VITE_SUPABASE_URL') || readPublicEnv('SUPABASE_URL');
+  readPublicEnv('VITE_SUPABASE_URL') ||
+  readPublicEnv('NEXT_PUBLIC_SUPABASE_URL') ||
+  readPublicEnv('SUPABASE_URL');
 
 export const SUPABASE_PUBLISHABLE_KEY: string =
   readPublicEnv('VITE_SUPABASE_PUBLISHABLE_KEY') ||
-  readPublicEnv('SUPABASE_PUBLISHABLE_KEY');
+  readPublicEnv('VITE_SUPABASE_ANON_KEY') ||
+  readPublicEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY') ||
+  readPublicEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY') ||
+  readPublicEnv('SUPABASE_PUBLISHABLE_KEY') ||
+  readPublicEnv('SUPABASE_ANON_KEY');
 
 export const isSupabaseConfigured: boolean = Boolean(
   SUPABASE_URL &&
@@ -58,7 +65,7 @@ export const isSupabaseConfigured: boolean = Boolean(
     /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/.*)?$/i.test(SUPABASE_URL)
 );
 
-const SUPABASE_AUTH_STORAGE_KEY = 'vizra_supabase_auth_session_v1';
+export const SUPABASE_AUTH_STORAGE_KEY = 'vizra_supabase_auth_session_v1';
 
 let singletonClient: SupabaseClient | null = null;
 
@@ -90,13 +97,15 @@ export const supabase: SupabaseClient | null = (() => {
 export function getSupabaseClient(): SupabaseClient {
   if (!supabase) {
     throw new Error(
-      'Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in your environment.'
+      'Supabase is not configured. Ensure SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY (or SUPABASE_ANON_KEY) are configured.'
     );
   }
   return supabase;
 }
 
-export function getAuthActionRedirectUrl(mode?: 'signup' | 'recovery'): string | undefined {
+export function getAuthActionRedirectUrl(
+  mode?: 'signup' | 'recovery' | 'oauth' | 'email_change'
+): string | undefined {
   if (typeof window === 'undefined' || !window.location?.origin) {
     return undefined;
   }
@@ -105,6 +114,45 @@ export function getAuthActionRedirectUrl(mode?: 'signup' | 'recovery'): string |
     params.set('mode', mode);
   }
   return `${window.location.origin}/auth/action?${params.toString()}`;
+}
+
+export async function getActiveSupabaseAccessToken(
+  forceRefresh = false
+): Promise<string | null> {
+  if (!supabase) return null;
+  try {
+    if (forceRefresh) {
+      const { data } = await supabase.auth.refreshSession();
+      if (data.session?.access_token) {
+        return data.session.access_token;
+      }
+    }
+    const { data } = await supabase.auth.getSession();
+    const session = data.session;
+    if (!session?.access_token) return null;
+
+    // Proactively refresh if token expires within 45 seconds
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (typeof session.expires_at === 'number' && session.expires_at <= nowSec + 45) {
+      const { data: refreshed } = await supabase.auth.refreshSession();
+      if (refreshed.session?.access_token) {
+        return refreshed.session.access_token;
+      }
+    }
+    return session.access_token;
+  } catch {
+    return null;
+  }
+}
+
+export async function getCurrentSupabaseUserSnapshot(): Promise<SupabaseUser | null> {
+  if (!supabase) return null;
+  try {
+    const { data } = await supabase.auth.getSession();
+    return data.session?.user ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export function formatSupabaseAuthError(err: unknown): string {
@@ -129,7 +177,11 @@ export function formatSupabaseAuthError(err: unknown): string {
   if (lower.includes('password should be at least') || lower.includes('weak password')) {
     return 'Password is too weak. Please use at least 8 characters with numbers and symbols.';
   }
-  if (lower.includes('rate limit') || lower.includes('too many requests') || lower.includes('over_email_send_rate_limit')) {
+  if (
+    lower.includes('rate limit') ||
+    lower.includes('too many requests') ||
+    lower.includes('over_email_send_rate_limit')
+  ) {
     return 'Too many authentication requests. Please wait a moment and try again.';
   }
   if (lower.includes('invalid email') || lower.includes('unable to validate email')) {
@@ -137,6 +189,12 @@ export function formatSupabaseAuthError(err: unknown): string {
   }
   if (lower.includes('same password') || lower.includes('different from the old password')) {
     return 'New password must be different from your current password.';
+  }
+  if (lower.includes('provider is not enabled') || lower.includes('unsupported provider')) {
+    return 'Google sign-in provider is not yet enabled in Supabase Authentication → Providers.';
+  }
+  if (lower.includes('manual linking') || lower.includes('identity')) {
+    return message;
   }
   if (lower.includes('network') || lower.includes('failed to fetch')) {
     return 'Network error while communicating with authentication servers. Check your connection and try again.';
@@ -149,8 +207,7 @@ export function formatSupabaseAuthError(err: unknown): string {
 }
 
 /**
- * Provider-agnostic user facade compatible with existing VIZRA UI components
- * while Firebase and Supabase coexist during phased migration.
+ * Provider-agnostic VIZRA Auth User interface backed by Supabase Auth.
  */
 export interface VizraAuthUser {
   uid: string;
@@ -162,6 +219,7 @@ export interface VizraAuthUser {
   providerData: Array<{
     providerId: string;
     uid: string;
+    identityId?: string;
     displayName: string | null;
     email: string | null;
     photoURL: string | null;
@@ -170,13 +228,13 @@ export interface VizraAuthUser {
     creationTime?: string;
     lastSignInTime?: string;
   };
-  authProvider: 'supabase' | 'firebase';
+  authProvider: 'supabase';
   getIdToken: (forceRefresh?: boolean) => Promise<string>;
 }
 
 /**
- * Maps a Supabase User + Session into the VIZRA unified auth user contract
- * without modifying any existing UI components.
+ * Maps a Supabase User + Session into the VIZRA AuthUser contract
+ * so existing UI components work seamlessly without redesign.
  */
 export function mapSupabaseUserToVizraUser(
   sbUser: SupabaseUser,
@@ -197,15 +255,22 @@ export function mapSupabaseUserToVizraUser(
   const providerData =
     identities.length > 0
       ? identities.map((identity) => ({
-          providerId: identity.provider === 'email' ? 'password' : identity.provider,
+          providerId:
+            identity.provider === 'email'
+              ? 'password'
+              : identity.provider === 'google'
+              ? 'google.com'
+              : identity.provider,
           uid: identity.id || sbUser.id,
+          identityId: identity.identity_id,
           displayName,
           email: sbUser.email ?? null,
           photoURL,
         }))
       : [
           {
-            providerId: 'password',
+            providerId:
+              sbUser.app_metadata?.provider === 'google' ? 'google.com' : 'password',
             uid: sbUser.id,
             displayName,
             email: sbUser.email ?? null,
@@ -218,7 +283,9 @@ export function mapSupabaseUserToVizraUser(
     email: sbUser.email ?? null,
     displayName,
     photoURL,
-    emailVerified: Boolean(sbUser.email_confirmed_at || sbUser.confirmed_at),
+    emailVerified: Boolean(
+      !sbUser.is_anonymous && (sbUser.email_confirmed_at || sbUser.confirmed_at)
+    ),
     isAnonymous: Boolean(sbUser.is_anonymous),
     providerData,
     metadata: {
@@ -227,15 +294,8 @@ export function mapSupabaseUserToVizraUser(
     },
     authProvider: 'supabase',
     getIdToken: async (forceRefresh?: boolean): Promise<string> => {
-      if (!supabase) return session?.access_token || '';
-      if (forceRefresh) {
-        const { data } = await supabase.auth.refreshSession();
-        if (data.session?.access_token) {
-          return data.session.access_token;
-        }
-      }
-      const { data } = await supabase.auth.getSession();
-      return data.session?.access_token || session?.access_token || '';
+      const active = await getActiveSupabaseAccessToken(Boolean(forceRefresh));
+      return active || session?.access_token || '';
     },
   };
 }
@@ -272,6 +332,20 @@ export async function supabaseLoginWithEmail(email: string, password: string) {
   });
 }
 
+export async function supabaseLoginWithGoogle() {
+  const client = getSupabaseClient();
+  return client.auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      redirectTo: getAuthActionRedirectUrl('oauth'),
+      queryParams: {
+        access_type: 'offline',
+        prompt: 'select_account',
+      },
+    },
+  });
+}
+
 export async function supabaseLogout() {
   if (!supabase) return { error: null };
   return supabase.auth.signOut();
@@ -293,7 +367,7 @@ export async function supabaseUpdateEmail(newEmail: string) {
   const client = getSupabaseClient();
   return client.auth.updateUser(
     { email: newEmail.trim().toLowerCase() },
-    { emailRedirectTo: getAuthActionRedirectUrl('signup') }
+    { emailRedirectTo: getAuthActionRedirectUrl('email_change') }
   );
 }
 
@@ -308,4 +382,29 @@ export async function supabaseResendConfirmationEmail(email: string) {
   });
 }
 
-export type { AuthChangeEvent, Session, SupabaseClient, SupabaseUser };
+export async function supabaseGetUserIdentities(): Promise<UserIdentity[]> {
+  const client = getSupabaseClient();
+  const { data, error } = await client.auth.getUserIdentities();
+  if (error || !data?.identities) return [];
+  return data.identities;
+}
+
+export async function supabaseLinkGoogleIdentity() {
+  const client = getSupabaseClient();
+  return client.auth.linkIdentity({
+    provider: 'google',
+    options: {
+      redirectTo: getAuthActionRedirectUrl('oauth'),
+      queryParams: {
+        prompt: 'select_account',
+      },
+    },
+  });
+}
+
+export async function supabaseUnlinkIdentity(identity: UserIdentity) {
+  const client = getSupabaseClient();
+  return client.auth.unlinkIdentity(identity);
+}
+
+export type { AuthChangeEvent, Session, SupabaseClient, SupabaseUser, UserIdentity };

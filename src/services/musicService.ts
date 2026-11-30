@@ -1,4 +1,5 @@
 import { GeneratedTrackResult, generateProceduralSoundtrack } from './proceduralAudio';
+import { getActiveSupabaseAccessToken } from '../lib/supabase';
 
 export interface GenerateMusicOptions {
   prompt: string;
@@ -51,10 +52,16 @@ export async function generateMusicTrack(options: GenerateMusicOptions): Promise
   }
 
   try {
+    const accessToken = await getActiveSupabaseAccessToken().catch(() => null);
+    if (!accessToken) {
+      return generateProceduralSoundtrack(prompt, durationSeconds, genre);
+    }
+
     const response = await fetch('/api/music/generate', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`,
       },
       body: JSON.stringify({
         prompt,

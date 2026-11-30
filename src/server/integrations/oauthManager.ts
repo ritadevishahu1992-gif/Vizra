@@ -2,7 +2,7 @@ import express from 'express';
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
-import { verifyIdTokenAndAdminStatus } from '../firebaseAdmin';
+import { verifySupabaseAccessToken } from '../authVerification';
 import { generalApiRateLimiter, feedbackRateLimiter, isTrustedOrigin, safeCompare } from '../security';
 import { enforceFeatureAccessForRequest } from '../compliance/ageAssurance';
 import {
@@ -530,8 +530,8 @@ async function resolveOptionalUid(req: express.Request): Promise<string | null> 
   try {
     const authHeader = req.headers.authorization;
     if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
-    const verified = await verifyIdTokenAndAdminStatus(authHeader.slice(7).trim(), {
-      checkAdminRecord: true,
+    const verified = await verifySupabaseAccessToken(authHeader.slice(7).trim(), {
+      checkLiveUserRecord: true,
     });
     return verified.valid && verified.uid && verified.emailVerified === true ? verified.uid : null;
   } catch {

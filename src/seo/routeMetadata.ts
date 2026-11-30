@@ -2133,24 +2133,35 @@ export function applySeoToDocument(payload: RouteSeoPayload): void {
     existingJsonLd.forEach((el) => el.remove());
   }
 
-  // Ensure Google AdSense script is mounted once if user navigated client-side from a private route onto an eligible public route
-  if (payload.isIndexable && typeof document.head?.querySelectorAll === 'function') {
-    const existingAdSenseScripts = Array.from(
-      document.head.querySelectorAll('script')
-    ).filter((el) => {
-      const src = el.getAttribute?.('src') || '';
-      return src.includes('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js');
-    });
-
-    if (existingAdSenseScripts.length === 0) {
-      const adScript = document.createElement('script');
-      adScript.async = true;
-      adScript.setAttribute(
-        'src',
-        'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2808034055890408'
-      );
-      adScript.setAttribute('crossorigin', 'anonymous');
-      document.head.appendChild(adScript);
+  // AdSense and Monetag executable scripts are strictly consent-gated in adConsentController.ts.
+  // Keep only the non-executing AdSense account meta verification tag on eligible public pages.
+  if (typeof document.head?.querySelectorAll === 'function') {
+    const adExcludedRoutes = new Set([
+      '/contact',
+      '/privacy-policy',
+      '/terms-and-conditions',
+      '/cookie-policy',
+      '/advertising-disclosure',
+      '/ai-disclaimer',
+      '/acceptable-use-policy',
+      '/data-deletion',
+    ]);
+    const allowAdMeta =
+      payload.isIndexable &&
+      Boolean(payload.canonicalPath) &&
+      !adExcludedRoutes.has(payload.canonicalPath!);
+    const existingMeta = Array.from(
+      document.head.querySelectorAll('meta[name="google-adsense-account"]')
+    );
+    if (allowAdMeta) {
+      if (existingMeta.length === 0) {
+        const meta = document.createElement('meta');
+        meta.setAttribute('name', 'google-adsense-account');
+        meta.setAttribute('content', 'ca-pub-2808034055890408');
+        document.head.appendChild(meta);
+      }
+    } else {
+      existingMeta.forEach((el) => el.remove());
     }
   }
 }
@@ -2360,8 +2371,8 @@ export function injectSeoIntoHtml(
     html = html.replace(fallbackPattern, headBlock);
   }
 
-  // Conditionally include Google AdSense script ONLY on ad-eligible public content HTML routes
-  // (strictly excluded from /ai, /history, /settings, /workspace, /seo-diagnostics, legal pages, /contact, and 404s)
+  // Conditionally include non-executing Google AdSense account verification meta tag ONLY on ad-eligible public content HTML routes
+  // Executable adsbygoogle.js scripts are strictly loaded at runtime by adConsentController after explicit consent.
   const adExcludedLegalOrFormPaths = new Set([
     '/contact',
     '/privacy-policy',
@@ -2379,8 +2390,7 @@ export function injectSeoIntoHtml(
 
   const adSenseTag = allowAdSenseHead
     ? `<!-- VIZRA_ADSENSE_HEAD_START -->
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2808034055890408"
-     crossorigin="anonymous"></script>
+    <meta name="google-adsense-account" content="ca-pub-2808034055890408" />
     <!-- VIZRA_ADSENSE_HEAD_END -->`
     : '<!-- VIZRA_ADSENSE_HEAD_START --><!-- VIZRA_ADSENSE_HEAD_END -->';
 
@@ -2388,12 +2398,11 @@ export function injectSeoIntoHtml(
     /<!--\s*VIZRA_ADSENSE_HEAD_START\s*-->[\s\S]*?<!--\s*VIZRA_ADSENSE_HEAD_END\s*-->/i;
   if (adSenseMarkerPattern.test(html)) {
     html = html.replace(adSenseMarkerPattern, adSenseTag);
-  } else if (!allowAdSenseHead) {
-    html = html.replace(
-      /<script[^>]+pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js[^>]*>\s*<\/script>/gi,
-      ''
-    );
   }
+  html = html.replace(
+    /<script[^>]+pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js[^>]*>\s*<\/script>/gi,
+    ''
+  );
 
   const prerenderHtml = buildPrehydrationRootHtml(payload);
   const prerenderMarkerPattern =

@@ -1,14 +1,14 @@
 /**
  * VIZRA AUTHENTICATION LOGIN WEBHOOK HANDLER
  *
- * Listens for verified authentication events, validates the Firebase ID token
- * on the server, and triggers transactional email notifications via Resend
+ * Listens for verified authentication events, validates the Supabase access token
+ * on the server, and triggers transactional email notifications
  * (`sendEmail` / `processLoginNotifications`) to notify both the authenticated
  * user and the system administrator.
  */
 
 import type { Request, Response } from 'express';
-import { verifyFirebaseIdToken, parseDeviceSummary } from '../../server/authVerification';
+import { verifySupabaseAccessToken, parseDeviceSummary } from '../../server/authVerification';
 import { getTrustedClientIp, sanitizeServerError } from '../../server/security';
 import { processLoginNotifications } from '../../server/email/loginNotificationService';
 import { sendEmail, getDefaultSenderEmail, getAdminNotificationEmail } from '../../lib/email';
@@ -40,13 +40,13 @@ export async function handleLoginWebhook(req: Request, res: Response): Promise<v
     res.status(401).json({
       error: {
         code: 'MISSING_AUTH_TOKEN',
-        message: 'Firebase authentication ID token required to verify login event',
+        message: 'Supabase authentication access token required to verify login event',
       },
     });
     return;
   }
 
-  const authEvent = await verifyFirebaseIdToken(token);
+  const authEvent = await verifySupabaseAccessToken(token);
   if (!authEvent.valid || !authEvent.uid || !authEvent.email) {
     res.status(401).json({
       error: {

@@ -10,6 +10,7 @@ import { Analytics } from '@vercel/analytics/react';
 import { MotionConfig } from 'motion/react';
 const SpeedInsights = () => null;
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { getActiveSupabaseAccessToken } from './lib/supabase';
 import { ThemeProvider } from './context/ThemeContext';
 import { SystemStatusProvider } from './context/SystemStatusContext';
 import { CommandPaletteProvider } from './context/CommandPaletteContext';
@@ -128,9 +129,8 @@ const AdvertisingConsentBridge: React.FC<{
     (async () => {
       try {
         const idToken =
-          typeof (user as any).getIdToken === 'function'
-            ? await (user as any).getIdToken()
-            : null;
+          (await getActiveSupabaseAccessToken()) ||
+          (typeof user.getIdToken === 'function' ? await user.getIdToken() : null);
         if (!idToken || !active) return;
         const res = await fetch('/api/compliance/age-assurance/status', {
           headers: { Authorization: `Bearer ${idToken}` },
@@ -161,8 +161,9 @@ const AdvertisingConsentBridge: React.FC<{
       pathname: location.pathname,
       consent: cookieConsent,
       isMinorOrYouth,
+      isAuthenticated: Boolean(user),
     });
-  }, [location.pathname, cookieConsent, isMinorOrYouth]);
+  }, [location.pathname, cookieConsent, isMinorOrYouth, user]);
 
   return null;
 };

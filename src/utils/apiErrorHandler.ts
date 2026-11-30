@@ -165,6 +165,19 @@ export function classifyApiError(
     };
   }
 
+  if (status === 402 || code === 'CREDIT_LIMIT_EXCEEDED') {
+    return {
+      category: 'PROVIDER_QUOTA',
+      code: code || 'CREDIT_LIMIT_EXCEEDED',
+      status: 402,
+      userMessage:
+        serverMessage && serverMessage.length < 220
+          ? serverMessage
+          : 'Monthly AI credit limit reached. Upgrade your plan in Pricing to continue.',
+      retryable: false,
+    };
+  }
+
   if (
     status === 429 ||
     code.includes('RATE_LIMIT') ||

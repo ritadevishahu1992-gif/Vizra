@@ -47,7 +47,7 @@ import {
   saveUserProjectToFirestore,
   deleteUserProjectFromFirestore,
 } from '../services/firestoreService';
-import { auth } from '../lib/firebase';
+import { getActiveSupabaseAccessToken } from '../lib/supabase';
 import { Project, Attachment } from '../types/ai';
 import {
   resolveRouteSeoPayload,
@@ -239,15 +239,13 @@ export const WorkspaceDashboardPage: React.FC = () => {
       'Content-Type': 'application/json',
       'X-Vizra-Client-Id': getOrCreateWorkspaceClientId(),
     };
-    if (auth?.currentUser) {
-      try {
-        const idToken = await auth.currentUser.getIdToken();
-        if (idToken) {
-          headers.Authorization = `Bearer ${idToken}`;
-        }
-      } catch {
-        // Fallback to X-Vizra-Client-Id
+    try {
+      const idToken = await getActiveSupabaseAccessToken();
+      if (idToken) {
+        headers.Authorization = `Bearer ${idToken}`;
       }
+    } catch {
+      // Fallback to X-Vizra-Client-Id
     }
     return headers;
   }, []);
@@ -757,7 +755,7 @@ export const WorkspaceDashboardPage: React.FC = () => {
           </div>
           <div className="text-[11px] font-mono text-neutral-500">
             {user ? (
-              <span className="text-emerald-400">Firebase Auth Synced</span>
+              <span className="text-emerald-400">Supabase Auth Synced</span>
             ) : (
               <button
                 type="button"

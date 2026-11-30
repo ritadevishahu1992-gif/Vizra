@@ -1,39 +1,5 @@
 import { initializeApp, getApps, getApp, type FirebaseOptions } from 'firebase/app';
 import {
-  getAuth,
-  setPersistence,
-  indexedDBLocalPersistence,
-  browserLocalPersistence,
-  GoogleAuthProvider,
-  signInWithPopup,
-  signInWithRedirect,
-  getRedirectResult,
-  signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
-  sendPasswordResetEmail,
-  sendEmailVerification,
-  applyActionCode,
-  checkActionCode,
-  verifyPasswordResetCode,
-  confirmPasswordReset,
-  reload,
-  updateProfile,
-  updatePassword,
-  verifyBeforeUpdateEmail,
-  getAdditionalUserInfo,
-  signOut,
-  deleteUser,
-  onAuthStateChanged,
-  linkWithPopup,
-  linkWithRedirect,
-  linkWithCredential,
-  unlink,
-  EmailAuthProvider,
-  reauthenticateWithPopup,
-  reauthenticateWithRedirect,
-  User as FirebaseUser,
-} from 'firebase/auth';
-import {
   initializeFirestore,
   doc,
   getDocFromServer,
@@ -57,7 +23,8 @@ const firebaseOptions: FirebaseOptions = {
   ...(firebaseConfig.measurementId ? { measurementId: firebaseConfig.measurementId } : {}),
 };
 
-// Initialize the Firebase application with explicit authDomain from firebase-applet-config.json
+// Initialize the Firebase application for Firestore and Realtime Database services
+// (Authentication is handled exclusively by Supabase Auth in src/lib/supabase.ts)
 const app = getApps().length > 0 ? getApp() : initializeApp(firebaseOptions);
 
 // Initialize Firestore specifying database ID and long-polling to avoid iframe/proxy stream timeouts
@@ -91,33 +58,6 @@ try {
 }
 
 export const rtdb: Database | null = rtdbInstance;
-
-// Initialize Firebase Authentication bound to the initialized app with persistent IndexedDB / localStorage storage
-export const auth = getAuth(app);
-export const googleProvider = new GoogleAuthProvider();
-googleProvider.setCustomParameters({
-  prompt: 'select_account',
-});
-
-let persistencePromise: Promise<void> | null = null;
-
-/**
- * Ensures Firebase Auth persists sessions across page refreshes using IndexedDB
- * first, with automatic fallback to browser localStorage.
- */
-export function ensureAuthPersistence(): Promise<void> {
-  if (!persistencePromise) {
-    persistencePromise = setPersistence(auth, indexedDBLocalPersistence).catch(() =>
-      setPersistence(auth, browserLocalPersistence).catch((err) => {
-        console.warn('[Firebase Auth] Persistence fallback warning:', err);
-      })
-    );
-  }
-  return persistencePromise;
-}
-
-// Kick off persistence configuration immediately on module load
-ensureAuthPersistence();
 
 // Operation Types for error diagnosis
 export enum OperationType {
@@ -154,20 +94,10 @@ export function handleFirestoreError(
   operationType: OperationType,
   path: string | null
 ): never {
-  const currentUser: FirebaseUser | null = auth.currentUser;
   const errInfo: FirestoreErrorInfo = {
     error: error instanceof Error ? error.message : String(error),
     authInfo: {
-      userId: currentUser?.uid,
-      email: currentUser?.email,
-      emailVerified: currentUser?.emailVerified,
-      isAnonymous: currentUser?.isAnonymous,
-      tenantId: currentUser?.tenantId,
-      providerInfo:
-        currentUser?.providerData?.map((provider) => ({
-          providerId: provider.providerId,
-          email: provider.email,
-        })) || [],
+      providerInfo: [],
     },
     operationType,
     path,
@@ -195,33 +125,3 @@ export async function testFirestoreConnection(): Promise<boolean> {
 testFirestoreConnection().catch(() => {
   // Silent catch on boot
 });
-
-export {
-  signInWithPopup,
-  signInWithRedirect,
-  getRedirectResult,
-  signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
-  sendPasswordResetEmail,
-  sendEmailVerification,
-  applyActionCode,
-  checkActionCode,
-  verifyPasswordResetCode,
-  confirmPasswordReset,
-  reload,
-  updateProfile,
-  updatePassword,
-  verifyBeforeUpdateEmail,
-  getAdditionalUserInfo,
-  signOut,
-  deleteUser,
-  onAuthStateChanged,
-  linkWithPopup,
-  linkWithRedirect,
-  linkWithCredential,
-  unlink,
-  EmailAuthProvider,
-  reauthenticateWithPopup,
-  reauthenticateWithRedirect,
-};
-export type { FirebaseUser };

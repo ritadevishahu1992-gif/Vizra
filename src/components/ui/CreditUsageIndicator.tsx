@@ -9,9 +9,9 @@ import {
   RefreshCw,
   CheckCircle2,
   Layers,
-  Plus,
 } from 'lucide-react';
-import { getOrCreateVizraClientId } from '../../utils/apiErrorHandler';
+import { useAuth } from '../../context/AuthContext';
+import { getActiveSupabaseAccessToken } from '../../lib/supabase';
 
 export type CreditIndicatorVariant = 'header' | 'sidebar' | 'rail';
 
@@ -113,74 +113,17 @@ export function useAnimatedNumber(
 }
 
 /**
- * Helper to record AI generation credit consumption or refill via the backend (`/api/credits/usage`)
- * and broadcast live updates so all mounted CreditUsageIndicator instances count up/down smoothly.
+ * Requests mounted credit indicators and analytics dashboards to refresh their
+ * read-only balance from the authoritative `/api/credits/usage` backend endpoint.
  */
-export function recordAICreditUsage(
-  amount: number = 1,
-  category: 'reasoning' | 'grounding' | 'visuals' | 'audio' = 'reasoning',
-  action: 'consume' | 'refill' = 'consume',
-  description?: string
-): number {
-  let optimisticNext = 14;
+export function requestCreditBalanceRefresh(): void {
   try {
-    const raw = localStorage.getItem(CREDITS_USED_STORAGE_KEY);
-    const current = raw ? Math.max(0, parseInt(raw, 10) || 0) : 14;
-    optimisticNext =
-      action === 'refill'
-        ? Math.max(0, current - Math.max(1, amount))
-        : current + Math.max(1, amount);
-    localStorage.setItem(CREDITS_USED_STORAGE_KEY, String(optimisticNext));
     window.dispatchEvent(
-      new CustomEvent(CREDITS_EVENT_NAME, { detail: { used: optimisticNext } })
+      new CustomEvent(CREDITS_EVENT_NAME, { detail: { refresh: true } })
     );
   } catch {
-    // Ignore storage error
+    // Ignore dispatch error in non-DOM environments
   }
-
-  // Synchronize with authoritative backend ledger asynchronously (server owns plan/tier & pricing)
-  const clientId = getOrCreateVizraClientId();
-  fetch('/api/credits/usage', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-Vizra-Client-Id': clientId,
-    },
-    body: JSON.stringify({
-      action,
-      amount: Math.max(1, Math.min(50, Math.trunc(amount))),
-      category,
-      description,
-    }),
-  })
-    .then((res) => (res.ok ? res.json() : null))
-    .then((payload) => {
-      if (payload?.balance && typeof payload.balance.used === 'number') {
-        try {
-          localStorage.setItem(
-            CREDITS_USED_STORAGE_KEY,
-            String(payload.balance.used)
-          );
-          if (
-            payload.balance.planId === 'starter' ||
-            payload.balance.planId === 'pro' ||
-            payload.balance.planId === 'studio'
-          ) {
-            localStorage.setItem(PLAN_STORAGE_KEY, payload.balance.planId);
-          }
-          window.dispatchEvent(
-            new CustomEvent(CREDITS_EVENT_NAME, { detail: payload })
-          );
-        } catch {
-          // Ignore
-        }
-      }
-    })
-    .catch(() => {
-      // Non-fatal fallback
-    });
-
-  return optimisticNext;
 }
 
 export function getStoredCreditState(
@@ -198,7 +141,7 @@ export function getStoredCreditState(
     // Ignore storage error
   }
 
-  let storedUsed = 14;
+  let storedUsed = 0;
   try {
     const rawUsed = localStorage.getItem(CREDITS_USED_STORAGE_KEY);
     if (rawUsed !== null) {
@@ -206,8 +149,6 @@ export function getStoredCreditState(
       if (Number.isFinite(parsed) && parsed >= 0) {
         storedUsed = parsed;
       }
-    } else {
-      localStorage.setItem(CREDITS_USED_STORAGE_KEY, String(storedUsed));
     }
   } catch {
     // Ignore storage error
@@ -260,6 +201,7 @@ export const CreditUsageIndicator: React.FC<CreditUsageIndicatorProps> = ({
   className = '',
 }) => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [state, setState] = useState<CreditUsageState>(() =>
     getStoredCreditState(usedOverride, limitOverride, planNameOverride)
   );
@@ -281,17 +223,31 @@ export const CreditUsageIndicator: React.FC<CreditUsageIndicatorProps> = ({
   );
 
   const syncWithBackendCredits = useCallback(async () => {
+    if (!user) {
+      return;
+    }
     setIsSyncing(true);
     try {
+      const accessToken = await getActiveSupabaseAccessToken().catch(() => null);
+      if (!accessToken) {
+        return;
+      }
       const res = await fetch('/api/credits/usage', {
         headers: {
-          'X-Vizra-Client-Id': getOrCreateVizraClientId(),
+          Authorization: `Bearer ${accessToken}`,
         },
       });
       if (res.ok) {
         const data = await res.json();
         const serverUsed = Number(data?.balance?.used);
-        if (Number.isFinite(serverUsed) && serverUsed >= 0) {
+        const serverLimit = Number(data?.balance?.limit);
+        if (
+          data?.authenticated === true &&
+          Number.isFinite(serverUsed) &&
+          serverUsed >= 0 &&
+          Number.isFinite(serverLimit) &&
+          serverLimit > 0
+        ) {
           try {
             localStorage.setItem(CREDITS_USED_STORAGE_KEY, String(serverUsed));
             if (
@@ -310,24 +266,31 @@ export const CreditUsageIndicator: React.FC<CreditUsageIndicatorProps> = ({
         }
       }
     } catch {
-      // Non-fatal fallback to local state
+      // Non-fatal fallback
     } finally {
       setState(getStoredCreditState(usedOverride, limitOverride, planNameOverride));
       window.setTimeout(() => setIsSyncing(false), 260);
     }
-  }, [usedOverride, limitOverride, planNameOverride]);
+  }, [user, usedOverride, limitOverride, planNameOverride]);
 
   useEffect(() => {
     setState(getStoredCreditState(usedOverride, limitOverride, planNameOverride));
   }, [usedOverride, limitOverride, planNameOverride]);
 
-  // Initial backend sync on mount
+  // Initial backend sync on mount / auth transition
   useEffect(() => {
-    syncWithBackendCredits();
-  }, [syncWithBackendCredits]);
+    if (user) {
+      syncWithBackendCredits();
+    }
+  }, [user, syncWithBackendCredits]);
 
   useEffect(() => {
-    const handleUpdate = () => {
+    const handleUpdate = (e: Event) => {
+      const custom = e as CustomEvent;
+      if (custom.detail?.refresh) {
+        syncWithBackendCredits();
+        return;
+      }
       setState(getStoredCreditState(usedOverride, limitOverride, planNameOverride));
     };
     window.addEventListener(CREDITS_EVENT_NAME, handleUpdate);
@@ -336,7 +299,7 @@ export const CreditUsageIndicator: React.FC<CreditUsageIndicatorProps> = ({
       window.removeEventListener(CREDITS_EVENT_NAME, handleUpdate);
       window.removeEventListener('storage', handleUpdate);
     };
-  }, [usedOverride, limitOverride, planNameOverride]);
+  }, [syncWithBackendCredits, usedOverride, limitOverride, planNameOverride]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -372,6 +335,73 @@ export const CreditUsageIndicator: React.FC<CreditUsageIndicatorProps> = ({
       : remainingDirection === 'down'
       ? 'text-[#EB3B2D] scale-105'
       : 'text-white scale-100';
+
+  const handleNavigateToSignIn = () => {
+    setIsOpen(false);
+    navigate('/auth/login');
+  };
+
+  if (!user) {
+    if (variant === 'rail') {
+      return (
+        <button
+          type="button"
+          onClick={handleNavigateToSignIn}
+          className={`group flex flex-col items-center justify-center w-11 py-1.5 rounded-xl bg-[#111111] hover:bg-[#171717] border border-white/[0.08] hover:border-[#DC2626]/50 transition-all cursor-pointer select-none ${className}`}
+          title="Demo Preview — Sign in for 60 free monthly AI credits"
+          aria-label="Demo Preview. Sign in for AI credits"
+        >
+          <Zap size={14} className="text-[#EB3B2D]" />
+          <span className="text-[8px] font-mono font-semibold text-neutral-300 group-hover:text-white mt-0.5">
+            Demo
+          </span>
+        </button>
+      );
+    }
+
+    if (variant === 'sidebar') {
+      return (
+        <div
+          className={`p-3 rounded-xl bg-[#090909] border border-white/[0.08] space-y-2 select-none ${className}`}
+          role="region"
+          aria-label="Demo Preview Credit Status"
+        >
+          <div className="flex items-center justify-between text-[11px]">
+            <div className="flex items-center gap-1.5 font-semibold text-white">
+              <Zap size={12} className="text-[#EB3B2D] shrink-0" />
+              <span>Demo Preview</span>
+            </div>
+            <span className="font-mono text-[10px] text-neutral-400">0 / 60 live</span>
+          </div>
+          <p className="text-[10px] text-neutral-400 leading-relaxed">
+            Sign in with a verified account to unlock live Omnia 1.0 AI models & 60 free monthly credits.
+          </p>
+          <button
+            type="button"
+            onClick={handleNavigateToSignIn}
+            className="w-full py-1.5 px-2.5 rounded-lg bg-[#DC2626] hover:bg-red-700 text-white font-semibold text-[11px] transition-colors flex items-center justify-center gap-1 cursor-pointer"
+          >
+            <span>Sign In to Start</span>
+            <ArrowUpRight size={11} />
+          </button>
+        </div>
+      );
+    }
+
+    return (
+      <button
+        type="button"
+        onClick={handleNavigateToSignIn}
+        className={`flex items-center gap-2 px-2.5 py-1.5 rounded-xl border bg-[#111111] hover:bg-[#171717] border-white/[0.09] text-xs text-neutral-200 hover:text-white transition-all cursor-pointer select-none ${className}`}
+        title="Demo Preview — Sign in for live Omnia 1.0 & 60 free monthly credits"
+      >
+        <Zap size={13} className="text-[#EB3B2D] shrink-0" />
+        <span className="font-mono text-[11px] font-semibold whitespace-nowrap">
+          Demo · Sign in
+        </span>
+      </button>
+    );
+  }
 
   // ---------------------------------------------------------------------------
   // VARIANT 1: COLLAPSED ICON RAIL (60px / 68px width)
@@ -573,22 +603,6 @@ export const CreditUsageIndicator: React.FC<CreditUsageIndicatorProps> = ({
               </div>
 
               <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() =>
-                    recordAICreditUsage(
-                      5,
-                      'reasoning',
-                      'refill',
-                      'Bonus studio credit top-up (+5)'
-                    )
-                  }
-                  className="px-2 py-1 rounded-lg bg-[#171717] hover:bg-neutral-800 border border-white/[0.08] text-[10px] font-mono text-emerald-400 hover:text-emerald-300 flex items-center gap-1 transition-colors cursor-pointer"
-                  title="Simulate backend credit top-up (+5 credits)"
-                >
-                  <Plus size={10} />
-                  <span>+5</span>
-                </button>
                 <button
                   type="button"
                   onClick={syncWithBackendCredits}

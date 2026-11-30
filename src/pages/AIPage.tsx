@@ -32,7 +32,7 @@ import {
 } from '../seo/routeMetadata';
 import { sendMessage } from '../services/aiService';
 import { logSafeInteractionEvent } from '../services/engageEventLogger';
-import { recordAICreditUsage } from '../components/ui/CreditUsageIndicator';
+import { requestCreditBalanceRefresh } from '../components/ui/CreditUsageIndicator';
 import { useAuth } from '../context/AuthContext';
 import { VerificationPendingScreen } from '../components/auth/VerificationPendingScreen';
 import { useToast } from '../components/ui/Toast';
@@ -804,7 +804,7 @@ export const AIPage: React.FC = () => {
       content: '',
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       status: 'streaming',
-      isDemo: true,
+      isDemo: !user,
       mode: currentMode,
     };
 
@@ -843,7 +843,6 @@ export const AIPage: React.FC = () => {
         hasAttachments: attachments.length > 0,
       });
     }
-    recordAICreditUsage(1);
 
     try {
       const result = await sendMessage({
@@ -913,6 +912,7 @@ export const AIPage: React.FC = () => {
             ? {
                 ...m,
                 status: 'done',
+                isDemo: result.isDemo,
                 statusHint: undefined,
                 content: m.content || result.fullText,
                 thoughtProcess: result.thoughtProcess,
@@ -956,6 +956,10 @@ export const AIPage: React.FC = () => {
             content: result.fullText,
           }).catch((err) => console.warn('Could not save assistant message to Firestore:', err));
         }
+      }
+
+      if (user) {
+        requestCreditBalanceRefresh();
       }
 
       // Handle immediate workflow execution triggered by user intent

@@ -9,7 +9,13 @@ const __dirname = path.dirname(__filename);
 
 export default defineConfig(() => {
   return {
-    envPrefix: ['VITE_', 'SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY'],
+    envPrefix: [
+      'VITE_',
+      'NEXT_PUBLIC_SUPABASE_',
+      'SUPABASE_URL',
+      'SUPABASE_PUBLISHABLE_KEY',
+      'SUPABASE_ANON_KEY',
+    ],
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {

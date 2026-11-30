@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Mic, MicOff, Volume2, X, AlertCircle, Lock, LogIn } from 'lucide-react';
 import { VizraLogo } from '../VizraLogo';
 import { useAuth } from '../../context/AuthContext';
-import { auth } from '../../lib/firebase';
 
 interface VoiceLiveModalProps {
   isOpen: boolean;
@@ -53,8 +52,7 @@ export const VoiceLiveModal: React.FC<VoiceLiveModalProps> = ({ isOpen, onClose 
     setErrorMessage(null);
     setIsAuthRequired(false);
 
-    const currentUser = auth?.currentUser;
-    if (!user || !currentUser) {
+    if (!user) {
       setIsAuthRequired(true);
       setStatusText('Sign in required for Live Voice');
       setErrorMessage(
@@ -66,7 +64,7 @@ export const VoiceLiveModal: React.FC<VoiceLiveModalProps> = ({ isOpen, onClose 
     setStatusText('Requesting authorized Live Voice ticket...');
 
     try {
-      const idToken = await currentUser.getIdToken();
+      const idToken = await user.getIdToken();
       const ticketRes = await fetch('/api/live/session', {
         method: 'POST',
         headers: {

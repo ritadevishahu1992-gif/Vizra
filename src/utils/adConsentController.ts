@@ -134,19 +134,22 @@ function ensureGtagShim(): void {
 
 /**
  * Updates Google Consent Mode v2 signals and AdSense non-personalized / pause flags.
- * Strictly forces denied ad personalization for minors or ineligible routes.
+ * Strictly forces denied ad personalization and pauses requests for minors, authenticated workspaces,
+ * unconsented sessions, or ineligible routes.
  */
 export function applyGoogleConsentModeUpdate(
   consent: AdConsentSnapshot | null,
-  options: { pathname: string; isMinorOrYouth?: boolean }
+  options: { pathname: string; isMinorOrYouth?: boolean; isAuthenticated?: boolean }
 ): void {
   if (typeof window === 'undefined') return;
   ensureGtagShim();
 
   const isMinor = Boolean(options.isMinorOrYouth);
+  const isAuthenticated = Boolean(options.isAuthenticated);
   const routeEligible = isAdEligibleRoute(options.pathname);
   const advertisingGranted =
     !isMinor &&
+    !isAuthenticated &&
     routeEligible &&
     Boolean(consent?.advertising ?? consent?.marketing);
   const analyticsGranted = !isMinor && Boolean(consent?.analytics);
@@ -165,10 +168,62 @@ export function applyGoogleConsentModeUpdate(
 
     const adsbygoogle = (window.adsbygoogle = window.adsbygoogle || []);
     adsbygoogle.requestNonPersonalizedAds = advertisingGranted ? 0 : 1;
-    adsbygoogle.pauseAdRequests = isMinor || !routeEligible ? 1 : 0;
+    adsbygoogle.pauseAdRequests = advertisingGranted ? 0 : 1;
   } catch {
     // Non-fatal if browser extensions block globals
   }
+}
+
+export const ADSENSE_CLIENT_ID = 'ca-pub-2808034055890408';
+const ADSENSE_SCRIPT_SRC = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT_ID}`;
+
+/**
+ * Loads Google AdSense strictly once when consent, route, non-minor, and public session checks pass.
+ */
+export function ensureAdSenseScriptLoaded(): boolean {
+  if (typeof document === 'undefined') return false;
+  const existing = Array.from(document.querySelectorAll('script')).some((el) => {
+    const src = el.getAttribute?.('src') || '';
+    return (
+      el.getAttribute?.('data-vizra-adsense') === ADSENSE_CLIENT_ID ||
+      src.includes('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js')
+    );
+  });
+  if (existing) return true;
+
+  const script = document.createElement('script');
+  script.src = ADSENSE_SCRIPT_SRC;
+  script.async = true;
+  script.setAttribute('crossorigin', 'anonymous');
+  script.setAttribute('data-vizra-adsense', ADSENSE_CLIENT_ID);
+
+  const target = document.head || document.documentElement || document.body;
+  if (target) {
+    target.appendChild(script);
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Removes AdSense script tags when consent is withdrawn/denied, user navigates to private/legal routes,
+ * user is authenticated, or minor/youth restrictions apply.
+ */
+export function removeAdSenseScripts(): number {
+  if (typeof document === 'undefined') return 0;
+  let removed = 0;
+  const matches = Array.from(document.querySelectorAll('script')).filter((el) => {
+    const src = el.getAttribute?.('src') || '';
+    return (
+      el.getAttribute?.('data-vizra-adsense') === ADSENSE_CLIENT_ID ||
+      src.includes('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js')
+    );
+  });
+  for (const node of matches) {
+    node.parentNode?.removeChild(node);
+    removed += 1;
+  }
+  return removed;
 }
 
 /**
@@ -212,7 +267,7 @@ export function ensureMonetagScriptsLoaded(): string[] {
 
 /**
  * Removes consent-gated Monetag script tags from the DOM when consent is withdrawn,
- * rejected, user enters a private/legal route, or minor/youth restrictions apply.
+ * rejected, user enters a private/legal route, user authenticates, or minor/youth restrictions apply.
  */
 export function removeMonetagScripts(): number {
   if (typeof document === 'undefined') return 0;
@@ -232,21 +287,27 @@ export function removeMonetagScripts(): number {
 export interface AdSyncResult {
   routeEligible: boolean;
   isMinorOrYouth: boolean;
+  isAuthenticated: boolean;
   advertisingConsentGranted: boolean;
   monetagActive: boolean;
+  adSenseActive: boolean;
   activeMonetagZones: string[];
 }
 
 /**
  * Master reconciliation entry point invoked on route change, consent change,
  * and authentication / age-assurance state updates.
+ * Strictly suppresses third-party ad networks on authenticated sessions, minor accounts,
+ * unconsented sessions, and private/legal/contact routes.
  */
 export function syncAdvertisingAndConsentRuntime(params: {
   pathname: string;
   consent: AdConsentSnapshot | null;
   isMinorOrYouth?: boolean;
+  isAuthenticated?: boolean;
 }): AdSyncResult {
   const isMinorOrYouth = Boolean(params.isMinorOrYouth);
+  const isAuthenticated = Boolean(params.isAuthenticated);
   const routeEligible = isAdEligibleRoute(params.pathname);
   const advertisingConsentGranted = Boolean(
     params.consent?.advertising ?? params.consent?.marketing
@@ -255,25 +316,32 @@ export function syncAdvertisingAndConsentRuntime(params: {
   applyGoogleConsentModeUpdate(params.consent, {
     pathname: params.pathname,
     isMinorOrYouth,
+    isAuthenticated,
   });
 
-  if (routeEligible && !isMinorOrYouth && advertisingConsentGranted) {
+  if (routeEligible && !isMinorOrYouth && !isAuthenticated && advertisingConsentGranted) {
     const activeMonetagZones = ensureMonetagScriptsLoaded();
+    const adSenseActive = ensureAdSenseScriptLoaded();
     return {
       routeEligible,
       isMinorOrYouth,
+      isAuthenticated,
       advertisingConsentGranted,
       monetagActive: activeMonetagZones.length > 0,
+      adSenseActive,
       activeMonetagZones,
     };
   }
 
   removeMonetagScripts();
+  removeAdSenseScripts();
   return {
     routeEligible,
     isMinorOrYouth,
+    isAuthenticated,
     advertisingConsentGranted,
     monetagActive: false,
+    adSenseActive: false,
     activeMonetagZones: [],
   };
 }

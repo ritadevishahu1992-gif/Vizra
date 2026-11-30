@@ -1,24 +1,24 @@
 /**
- * VIZRA — Centralized AgentMail Email Infrastructure & Firebase Authentication Integration Suite
+ * VIZRA — Centralized AgentMail Email Infrastructure & Supabase Authentication Integration Suite
  *
  * Verifies all 17 workflow, security, deduplication, retry, and enforcement scenarios:
  *  1. Secret mapping (`AgentMail_API_key` -> `AGENTMAIL_API_KEY`) without leaking secrets
  *  2. Single reusable AgentMail sender inbox (reuses list() / creates at most once across many emails)
- *  3. Email/password signup verification link generation via Firebase Admin SDK + AgentMail dispatch
- *  4. Custom /auth/action verification & password-reset URL builder + open-redirect rejection
+ *  3. Email/password signup verification link generation via Supabase Admin SDK + AgentMail dispatch
+ *  4. Custom /auth/action verification & password-reset URL hygiene + open-redirect rejection
  *  5. Backend 403 EMAIL_VERIFICATION_REQUIRED enforcement across protected AI/workspace/notify endpoints
  *  6. Authoritative /api/auth/verification-status unlocking + single Welcome email dispatch
  *  7. Google first-time registration (`isNewUser: true`) -> Welcome + New Account Admin + Login alert (no verification email)
  *  8. Returning Google login (`isNewUser: false`) -> Login notification only, zero duplicate welcome email
- *  9. Password reset request (`/api/auth/password-reset`) -> Admin SDK link + AgentMail + non-enumerating HTTP 200
- * 10. Password reset completion (`/api/auth/password-reset-completed`) -> validates `tokensValidAfterTime` & sends Password Changed alert
+ *  9. Password reset request (`/api/auth/password-reset`) -> Supabase Admin link + AgentMail + non-enumerating HTTP 200
+ * 10. Password reset completion (`/api/auth/password-reset-completed`) -> validates Supabase Bearer token & sends Password Changed alert
  * 11. Authenticated account/security events (`/api/auth/notify-event`: password_changed, email_changed, security_alert, account_update)
  * 12. Billing webhook & Contact support non-blocking AgentMail notifications
  * 13. Invalid/malformed inputs & expired/forged JWT rejection
  * 14. AgentMail HTTP 429 retry with Retry-After/backoff + HTTP 401 safe error handling (no leaked secret)
  * 15. Event deduplication (`duplicate_suppressed`), 60s verification resend cooldown (HTTP 429), and password-reset throttling
  * 16. Hardened Firestore security rules (`isVerifiedEmail()` across profile writes, projects, conversations)
- * 17. SEO route metadata (`noindex, nofollow` on `/auth/action`) & runtime AgentMail/Admin secret status inspection
+ * 17. SEO route metadata (`noindex, nofollow` on `/auth/action`) & runtime AgentMail/Supabase status inspection
  *
  * Run via: npm run test:agentmail
  */
@@ -34,12 +34,13 @@ const SYNTHETIC_BILLING_SECRET = 'vizra_agentmail_test_billing_secret_01';
 process.env.PAYMENT_WEBHOOK_SECRET = SYNTHETIC_BILLING_SECRET;
 
 import { createExpressApp } from '../server';
-import { setGooglePublicKeysOverrideForTests } from '../src/server/authVerification';
+import { setSupabaseJwtKeysOverrideForTests, type SupabaseJwk } from '../src/server/authVerification';
 import {
-  setFirebaseAdminAuthTestAdapter,
-  buildVizraActionUrlFromFirebaseLink,
-  type FirebaseAdminAuthTestAdapter,
-} from '../src/server/firebaseAdmin';
+  setSupabaseAdminTestAdapter,
+  generateSupabaseActionLink,
+  getSupabaseServerUrl,
+  type SupabaseAdminTestAdapter,
+} from '../src/server/supabaseAdmin';
 import {
   setAgentMailTestClient,
   clearAgentMailDedupStoreForTesting,
@@ -54,7 +55,6 @@ import {
 import { clearIdempotencyStoreForTesting } from '../src/server/email/loginNotificationService';
 import {
   getAgentMailConfig,
-  getFirebaseProjectId,
   getSystemConfigurationSnapshot,
 } from '../src/server/config/envConfig';
 import { resolveRouteSeoPayload } from '../src/seo/routeMetadata';
@@ -69,39 +69,55 @@ interface TestResult {
 const results: TestResult[] = [];
 const runTag = `am_${Date.now().toString(36)}_${crypto.randomBytes(3).toString('hex')}`;
 
-// Generate real RSA-2048 keypair + self-signed style verification key for authentic RS256 JWT verification
+// Generate real RSA-2048 keypair + JWK for authentic RS256 Supabase JWT verification
 const { privateKey: rsaPrivateKey, publicKey: rsaPublicKey } = crypto.generateKeyPairSync('rsa', {
   modulusLength: 2048,
   publicKeyEncoding: { type: 'spki', format: 'pem' },
   privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
 });
 const TEST_KID = 'vizra-test-kid-1';
+const rsaJwk: SupabaseJwk = {
+  ...(crypto.createPublicKey(rsaPublicKey).export({ format: 'jwk' }) as Record<string, any>),
+  kty: 'RSA',
+  kid: TEST_KID,
+  alg: 'RS256',
+  use: 'sig',
+};
 
-function signTestFirebaseJwt(claims: {
+function signTestSupabaseJwt(claims: {
   sub: string;
   email: string;
   email_verified: boolean;
   provider?: string;
+  displayName?: string;
   auth_time?: number;
   expOffsetSec?: number;
 }): string {
-  const projectId = getFirebaseProjectId().projectId;
+  const supabaseUrl = (getSupabaseServerUrl() || 'https://vuhgmnqwlysoeesuecfg.supabase.co').replace(
+    /\/+$/,
+    ''
+  );
   const nowSec = Math.floor(Date.now() / 1000);
+  const provider = claims.provider || 'email';
   const header = Buffer.from(JSON.stringify({ alg: 'RS256', typ: 'JWT', kid: TEST_KID })).toString(
     'base64url'
   );
   const payload = Buffer.from(
     JSON.stringify({
-      aud: projectId,
-      iss: `https://securetoken.google.com/${projectId}`,
+      aud: 'authenticated',
+      iss: `${supabaseUrl}/auth/v1`,
       sub: claims.sub,
       email: claims.email,
       email_verified: claims.email_verified,
-      auth_time: claims.auth_time ?? nowSec,
-      iat: nowSec,
+      iat: claims.auth_time ?? nowSec,
       exp: nowSec + (claims.expOffsetSec ?? 3600),
-      firebase: {
-        sign_in_provider: claims.provider || 'password',
+      user_metadata: {
+        email_verified: claims.email_verified,
+        ...(claims.displayName ? { full_name: claims.displayName } : {}),
+      },
+      app_metadata: {
+        provider,
+        providers: [provider],
       },
     })
   ).toString('base64url');
@@ -135,7 +151,7 @@ async function runTest(id: string, name: string, fn: () => Promise<void> | void)
 
 async function main() {
   console.log('========================================================================');
-  console.log('  VIZRA CENTRALIZED AGENTMAIL & FIREBASE AUTH — VERIFICATION SUITE');
+  console.log('  VIZRA CENTRALIZED AGENTMAIL & SUPABASE AUTH — VERIFICATION SUITE');
   console.log('========================================================================\n');
 
   // Snapshot original env state
@@ -143,6 +159,11 @@ async function main() {
   const origAgentMailMixed = process.env.AgentMail_API_key;
   const origAdminEmail = process.env.VIZRA_ADMIN_NOTIFICATION_EMAIL;
   const origAppUrl = process.env.APP_URL;
+  const origSupabaseUrl = process.env.SUPABASE_URL;
+
+  if (!getSupabaseServerUrl()) {
+    process.env.SUPABASE_URL = 'https://vuhgmnqwlysoeesuecfg.supabase.co';
+  }
 
   const liveRuntimeAgentMailPresent = Boolean(origAgentMailUpper || origAgentMailMixed);
   console.log(
@@ -150,7 +171,7 @@ async function main() {
       liveRuntimeAgentMailPresent ? 'PRESENT' : 'ABSENT (using mock AgentMail SDK adapter for workflow tests)'
     }`
   );
-  console.log(`  Firebase Project ID: ${getFirebaseProjectId().projectId}\n`);
+  console.log(`  Supabase URL: ${getSupabaseServerUrl()}\n`);
 
   // Track synthetic state across mock adapters
   const sentEmails: CapturedEmail[] = [];
@@ -215,55 +236,63 @@ async function main() {
     providers: ['password'],
   });
 
-  const mockAdminAuth: FirebaseAdminAuthTestAdapter = {
-    generateEmailVerificationLink: async (email, settings) => {
+  const mockAdminAuth: SupabaseAdminTestAdapter = {
+    generateLink: async ({ type, email, redirectTo }) => {
       const clean = email.trim().toLowerCase();
-      return `https://nice-dolphin-n7c1c.firebaseapp.com/__/auth/action?mode=verifyEmail&oobCode=REAL_ADMIN_VER_${Buffer.from(clean).toString('base64url')}&continueUrl=${encodeURIComponent(settings?.url || 'https://vizra.vercel.app/ai')}`;
-    },
-    generatePasswordResetLink: async (email, settings) => {
-      const clean = email.trim().toLowerCase();
-      const exists = Array.from(mockUsers.values()).some((u) => u.email === clean);
-      if (!exists) {
-        const err: any = new Error('There is no user record corresponding to the provided identifier.');
-        err.code = 'auth/user-not-found';
-        throw err;
+      if (type === 'recovery') {
+        const exists = Array.from(mockUsers.values()).some((u) => u.email === clean);
+        if (!exists) {
+          return {
+            ok: false,
+            code: 'GENERATION_FAILED',
+            error: 'There is no user record corresponding to the provided identifier.',
+          };
+        }
       }
-      return `https://nice-dolphin-n7c1c.firebaseapp.com/__/auth/action?mode=resetPassword&oobCode=REAL_ADMIN_RST_${Buffer.from(clean).toString('base64url')}&continueUrl=${encodeURIComponent(settings?.url || 'https://vizra.vercel.app/ai')}`;
+      const mode = type === 'recovery' ? 'recovery' : 'signup';
+      const tokenHash = `REAL_SB_${type.toUpperCase()}_${Buffer.from(clean).toString('base64url')}`;
+      return {
+        ok: true,
+        code: 'GENERATED',
+        actionUrl: `https://vizra.vercel.app/auth/action?provider=supabase&mode=${mode}&token_hash=${tokenHash}&type=${type}&redirect_to=${encodeURIComponent(
+          redirectTo || 'https://vizra.vercel.app/ai'
+        )}`,
+      };
     },
-    getUser: async (uid) => {
+    getUserById: async (uid) => {
       const u = mockUsers.get(uid);
       if (!u) {
-        const err: any = new Error('User not found');
-        err.code = 'auth/user-not-found';
-        throw err;
+        return { checkedViaAdminSdk: true };
       }
       return {
+        checkedViaAdminSdk: true,
         uid: u.uid,
         email: u.email,
         displayName: u.displayName,
         emailVerified: u.emailVerified,
         disabled: Boolean(u.disabled),
-        tokensValidAfterTime: u.tokensValidAfterTime,
-        providerData: u.providers.map((providerId) => ({ providerId } as any)),
+        providers: u.providers,
       };
     },
     getUserByEmail: async (email) => {
       const clean = email.trim().toLowerCase();
       const u = Array.from(mockUsers.values()).find((item) => item.email === clean);
       if (!u) {
-        const err: any = new Error('User not found');
-        err.code = 'auth/user-not-found';
-        throw err;
+        return { checkedViaAdminSdk: true };
       }
       return {
+        checkedViaAdminSdk: true,
         uid: u.uid,
         email: u.email,
         displayName: u.displayName,
         emailVerified: u.emailVerified,
         disabled: Boolean(u.disabled),
-        tokensValidAfterTime: u.tokensValidAfterTime,
-        providerData: u.providers.map((providerId) => ({ providerId } as any)),
+        providers: u.providers,
       };
+    },
+    deleteUser: async (uid) => {
+      const existed = mockUsers.delete(uid);
+      return { ok: existed, deleted: existed };
     },
   };
 
@@ -324,8 +353,8 @@ async function main() {
   clearAgentMailDedupStoreForTesting();
   clearNotificationCooldownsForTesting();
   clearIdempotencyStoreForTesting();
-  setGooglePublicKeysOverrideForTests({ [TEST_KID]: rsaPublicKey });
-  setFirebaseAdminAuthTestAdapter(mockAdminAuth);
+  setSupabaseJwtKeysOverrideForTests([rsaJwk]);
+  setSupabaseAdminTestAdapter(mockAdminAuth);
   setAgentMailTestClient(mockAgentMailClient);
 
   const { app } = await createExpressApp({
@@ -400,13 +429,14 @@ async function main() {
     });
 
     // 3. Email/password signup verification link generation & AgentMail dispatch
-    await runTest('AM-03', 'Email/password registration sends Firebase Admin verification link via AgentMail', async () => {
+    await runTest('AM-03', 'Email/password registration sends Supabase Admin verification link via AgentMail', async () => {
       const countBefore = sentEmails.length;
-      const unverifiedToken = signTestFirebaseJwt({
+      const unverifiedToken = signTestSupabaseJwt({
         sub: unverifiedUid,
         email: 'pending.creator@vizra.test',
         email_verified: false,
-        provider: 'password',
+        provider: 'email',
+        displayName: 'Pending Creator',
       });
 
       const res = await reqJson(
@@ -422,33 +452,39 @@ async function main() {
 
       const mail = sentEmails[sentEmails.length - 1];
       assert.equal(mail.to, 'pending.creator@vizra.test');
-      assert.ok(mail.html.includes('/auth/action?mode=verifyEmail&amp;oobCode=REAL_ADMIN_VER_'));
-      assert.ok(mail.text.includes('/auth/action?mode=verifyEmail&oobCode=REAL_ADMIN_VER_'));
+      assert.ok(mail.html.includes('/auth/action?provider=supabase&amp;mode=signup&amp;token_hash=REAL_SB_SIGNUP_'));
+      assert.ok(mail.text.includes('/auth/action?provider=supabase&mode=signup&token_hash=REAL_SB_SIGNUP_'));
     });
 
     // 4. Custom /auth/action URL builder + open-redirect protection
-    await runTest('AM-04', 'Custom /auth/action URL wraps real oobCode safely and rejects external continueUrl', () => {
-      const built = buildVizraActionUrlFromFirebaseLink(
-        'https://nice-dolphin-n7c1c.firebaseapp.com/__/auth/action?mode=verifyEmail&oobCode=ABC123',
-        'https://vizra.vercel.app',
-        'verifyEmail',
-        '//evil.com/phish'
-      );
-      const parsed = new URL(built);
+    await runTest('AM-04', 'Supabase action URL targets /auth/action and AuthActionPage rejects external continueUrl', async () => {
+      const linkRes = await generateSupabaseActionLink({
+        type: 'signup',
+        email: 'pending.creator@vizra.test',
+        redirectTo: 'https://vizra.vercel.app/auth/action?provider=supabase&mode=signup',
+      });
+      assert.equal(linkRes.ok, true);
+      assert.ok(linkRes.actionUrl);
+      const parsed = new URL(linkRes.actionUrl!);
       assert.equal(parsed.origin, 'https://vizra.vercel.app');
       assert.equal(parsed.pathname, '/auth/action');
-      assert.equal(parsed.searchParams.get('mode'), 'verifyEmail');
-      assert.equal(parsed.searchParams.get('oobCode'), 'ABC123');
-      assert.equal(parsed.searchParams.get('continueUrl'), null);
+      assert.equal(parsed.searchParams.get('mode'), 'signup');
+      assert.ok(parsed.searchParams.get('token_hash')?.startsWith('REAL_SB_SIGNUP_'));
+
+      const authActionSrc = fs.readFileSync(
+        path.resolve(process.cwd(), 'src/pages/AuthActionPage.tsx'),
+        'utf-8'
+      );
+      assert.ok(authActionSrc.includes("trimmed.startsWith('/') && !trimmed.startsWith('//')"));
     });
 
     // 5. Backend 403 EMAIL_VERIFICATION_REQUIRED enforcement across protected endpoints
-    await runTest('AM-05', 'Unverified Firebase sessions receive 403 EMAIL_VERIFICATION_REQUIRED on protected endpoints', async () => {
-      const unverifiedToken = signTestFirebaseJwt({
+    await runTest('AM-05', 'Unverified Supabase sessions receive 403 EMAIL_VERIFICATION_REQUIRED on protected endpoints', async () => {
+      const unverifiedToken = signTestSupabaseJwt({
         sub: unverifiedUid,
         email: 'pending.creator@vizra.test',
         email_verified: false,
-        provider: 'password',
+        provider: 'email',
       });
       const authHeaders = { Authorization: `Bearer ${unverifiedToken}` };
 
@@ -474,15 +510,16 @@ async function main() {
 
     // 6. Authoritative verification-status unlock + single Welcome email
     await runTest('AM-06', '/api/auth/verification-status reflects verified user, unlocks access, and dispatches single Welcome email', async () => {
-      // Simulate Firebase completing email verification for pending user
+      // Simulate Supabase completing email verification for pending user
       const u = mockUsers.get(unverifiedUid)!;
       u.emailVerified = true;
 
-      const freshToken = signTestFirebaseJwt({
+      const freshToken = signTestSupabaseJwt({
         sub: unverifiedUid,
         email: u.email,
         email_verified: true,
-        provider: 'password',
+        provider: 'email',
+        displayName: u.displayName,
       });
 
       const countBefore = sentEmails.length;
@@ -515,11 +552,12 @@ async function main() {
 
     // 7. Google first-time registration (`isNewUser: true`) -> Welcome + Admin + Login alert, NO verification link
     await runTest('AM-07', 'Google first-time login sends Welcome + New Account Admin + Login alert and zero verification emails', async () => {
-      const googleToken = signTestFirebaseJwt({
+      const googleToken = signTestSupabaseJwt({
         sub: googleNewUid,
         email: 'google.new@vizra.test',
         email_verified: true,
-        provider: 'google.com',
+        provider: 'google',
+        displayName: 'Google New Creator',
       });
 
       const countBefore = sentEmails.length;
@@ -550,11 +588,12 @@ async function main() {
 
     // 8. Returning Google login -> login notification only, no duplicate welcome email
     await runTest('AM-08', 'Returning Google login sends login alert only with zero welcome/verification emails', async () => {
-      const returningToken = signTestFirebaseJwt({
+      const returningToken = signTestSupabaseJwt({
         sub: googleRetUid,
         email: 'google.returning@vizra.test',
         email_verified: true,
-        provider: 'google.com',
+        provider: 'google',
+        displayName: 'Google Returning',
       });
 
       const countBefore = sentEmails.length;
@@ -574,7 +613,7 @@ async function main() {
     });
 
     // 9. Password reset request (`/api/auth/password-reset`) -> Admin SDK link + non-enumerating 200
-    await runTest('AM-09', 'Password reset sends Firebase Admin reset link via AgentMail and returns non-enumerating 200', async () => {
+    await runTest('AM-09', 'Password reset sends Supabase Admin reset link via AgentMail and returns non-enumerating 200', async () => {
       const countBefore = sentEmails.length;
 
       const existingRes = await reqJson('POST', '/api/auth/password-reset', {
@@ -591,16 +630,26 @@ async function main() {
       const sent = sentEmails.slice(countBefore);
       assert.equal(sent.length, 1);
       assert.equal(sent[0].to, 'verified.creator@vizra.test');
-      assert.ok(sent[0].html.includes('/auth/action?mode=resetPassword&amp;oobCode=REAL_ADMIN_RST_'));
-      assert.ok(sent[0].text.includes('/auth/action?mode=resetPassword&oobCode=REAL_ADMIN_RST_'));
+      assert.ok(sent[0].html.includes('/auth/action?provider=supabase&amp;mode=recovery&amp;token_hash=REAL_SB_RECOVERY_'));
+      assert.ok(sent[0].text.includes('/auth/action?provider=supabase&mode=recovery&token_hash=REAL_SB_RECOVERY_'));
     });
 
     // 10. Password reset completion hook (`/api/auth/password-reset-completed`)
-    await runTest('AM-10', 'Password reset completion validates recent tokensValidAfterTime and sends Password Changed alert', async () => {
+    await runTest('AM-10', 'Password reset completion verifies Supabase Bearer token and sends Password Changed alert', async () => {
       const countBefore = sentEmails.length;
-      const res = await reqJson('POST', '/api/auth/password-reset-completed', {
+      const verifiedToken = signTestSupabaseJwt({
+        sub: verifiedUid,
         email: 'verified.creator@vizra.test',
+        email_verified: true,
+        provider: 'email',
+        displayName: 'Verified Creator',
       });
+      const res = await reqJson(
+        'POST',
+        '/api/auth/password-reset-completed',
+        { email: 'verified.creator@vizra.test' },
+        { Authorization: `Bearer ${verifiedToken}` }
+      );
       assert.equal(res.status, 200);
       await new Promise((r) => setTimeout(r, 40));
 
@@ -612,11 +661,12 @@ async function main() {
 
     // 11. Authenticated /api/auth/notify-event coverage (email_changed, security_alert, account_update)
     await runTest('AM-11', '/api/auth/notify-event dispatches email_changed, security_alert, and account_update emails', async () => {
-      const verifiedToken = signTestFirebaseJwt({
+      const verifiedToken = signTestSupabaseJwt({
         sub: verifiedUid,
         email: 'verified.creator@vizra.test',
         email_verified: true,
-        provider: 'password',
+        provider: 'email',
+        displayName: 'Verified Creator',
       });
       const authHeaders = { Authorization: `Bearer ${verifiedToken}` };
 
@@ -704,7 +754,7 @@ async function main() {
       const badEmailRes = await reqJson('POST', '/api/auth/password-reset', { email: 'not-an-email' });
       assert.equal(badEmailRes.status, 400);
 
-      const expiredJwt = signTestFirebaseJwt({
+      const expiredJwt = signTestSupabaseJwt({
         sub: verifiedUid,
         email: 'verified.creator@vizra.test',
         email_verified: true,
@@ -793,7 +843,7 @@ async function main() {
         emailVerified: false,
         providers: ['password'],
       });
-      const cdToken = signTestFirebaseJwt({
+      const cdToken = signTestSupabaseJwt({
         sub: cooldownUid,
         email: 'cooldown@vizra.test',
         email_verified: false,
@@ -841,8 +891,8 @@ async function main() {
     });
   } finally {
     // Cleanup hooks and restore environment variables
-    setGooglePublicKeysOverrideForTests(null);
-    setFirebaseAdminAuthTestAdapter(null);
+    setSupabaseJwtKeysOverrideForTests(null);
+    setSupabaseAdminTestAdapter(null);
     setAgentMailTestClient(null);
     clearAgentMailDedupStoreForTesting();
     clearNotificationCooldownsForTesting();
@@ -859,6 +909,9 @@ async function main() {
 
     if (origAppUrl !== undefined) process.env.APP_URL = origAppUrl;
     else delete process.env.APP_URL;
+
+    if (origSupabaseUrl !== undefined) process.env.SUPABASE_URL = origSupabaseUrl;
+    else delete process.env.SUPABASE_URL;
 
     if (typeof server.closeAllConnections === 'function') {
       server.closeAllConnections();

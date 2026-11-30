@@ -27,7 +27,7 @@ import {
   renderAdminLoginEmailHtml,
   renderAdminLoginEmailText,
 } from '../src/server/email/templates/signatureFusionTemplates';
-import { verifyFirebaseIdToken, parseDeviceSummary } from '../src/server/authVerification';
+import { verifySupabaseAccessToken, parseDeviceSummary } from '../src/server/authVerification';
 
 interface TestResult {
   id: string;
@@ -244,9 +244,9 @@ export async function runLoginNotificationTests() {
 
   // SCENARIO 9: Token validation rejects forged / unauthenticated requests
   await assertTest('NOTIF-09', 'Token verification rejects empty, malformed, or fake tokens', async () => {
-    const emptyCheck = await verifyFirebaseIdToken('');
-    const malformedCheck = await verifyFirebaseIdToken('not.a.valid.jwt');
-    const fakeToken = await verifyFirebaseIdToken('eyJhbGciOiJub25lIn0.eyJzdWIiOiIxMjMifQ.');
+    const emptyCheck = await verifySupabaseAccessToken('');
+    const malformedCheck = await verifySupabaseAccessToken('not.a.valid.jwt');
+    const fakeToken = await verifySupabaseAccessToken('eyJhbGciOiJub25lIn0.eyJzdWIiOiIxMjMifQ.');
 
     return !emptyCheck.valid && !malformedCheck.valid && !fakeToken.valid;
   });

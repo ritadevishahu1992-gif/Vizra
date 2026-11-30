@@ -230,17 +230,20 @@ function runClientNavigationSimulation(): { passed: boolean; details: string } {
       .filter((el) =>
         (el.getAttribute('src') || '').includes('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js')
       );
+    const adSenseMetaEls = mockDocument.head
+      .querySelectorAll('meta')
+      .filter((el) => el.getAttribute('name') === 'google-adsense-account');
 
-    if (adSenseScriptEls.length !== 1) {
+    if (adSenseScriptEls.length !== 0 || adSenseMetaEls.length !== 1) {
       return {
         passed: false,
-        details: `Expected strictly 1 AdSense script after client navigation across public routes, found ${adSenseScriptEls.length}`,
+        details: `Expected 0 unconsented AdSense scripts and 1 google-adsense-account meta tag, found scripts=${adSenseScriptEls.length}, meta=${adSenseMetaEls.length}`,
       };
     }
 
     return {
       passed: true,
-      details: `Verified 8 sequential client-side & popstate route transitions (/ -> /features -> /pricing -> /docs -> /workspace -> /explore -> /non-existent-404 -> /studio) with 0 duplicates and single AdSense script`,
+      details: `Verified 8 sequential client-side & popstate route transitions (/ -> /features -> /pricing -> /docs -> /workspace -> /explore -> /non-existent-404 -> /studio) with 0 duplicates and consent-gated AdSense isolation`,
     };
   } finally {
     (globalThis as any).document = prevDoc;
@@ -430,10 +433,19 @@ async function runVerification() {
       twImage === expected.twitterImage &&
       twAlt === ogAlt;
 
-    const adSenseMatches = countTag(
-      html,
-      /<script[^>]+pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js\?client=ca-pub-2808034055890408/gi
-    );
+    const adExcludedRoutes = new Set([
+      '/contact',
+      '/privacy-policy',
+      '/terms-and-conditions',
+      '/cookie-policy',
+      '/advertising-disclosure',
+      '/ai-disclaimer',
+      '/acceptable-use-policy',
+      '/data-deletion',
+    ]);
+    const expectAdMeta = !adExcludedRoutes.has(route);
+    const adSenseScriptMatches = countTag(html, /adsbygoogle\.js/gi);
+    const adSenseMetaMatches = countTag(html, /google-adsense-account/gi);
 
     const ok =
       res.status === 200 &&
@@ -442,13 +454,14 @@ async function runVerification() {
       singleTagCountsOk &&
       ogValuesOk &&
       twitterValuesOk &&
-      adSenseMatches === 1;
+      adSenseScriptMatches === 0 &&
+      adSenseMetaMatches === (expectAdMeta ? 1 : 0);
 
     record(
       'Public Social SEO & AdSense Route',
-      `GET ${route} (OG + Twitter Card + Canonical + Single AdSense)`,
+      `GET ${route} (OG + Twitter Card + Canonical + Consent-Gated AdSense)`,
       ok,
-      `HTTP ${res.status} | og:type=${ogType} | og:url=${ogUrl} | twitter:card=${twCard} | AdSense=${adSenseMatches}/1 | No duplicate tags=${singleTagCountsOk}`
+      `HTTP ${res.status} | og:type=${ogType} | og:url=${ogUrl} | twitter:card=${twCard} | AdSenseMeta=${adSenseMetaMatches}/${expectAdMeta ? 1 : 0} | UnconsentedScripts=${adSenseScriptMatches} | No duplicate tags=${singleTagCountsOk}`
     );
   }
 
@@ -601,6 +614,17 @@ async function runVerification() {
       fs.existsSync(path.join(distDir, 'ads.txt')) &&
       fs.readFileSync(path.join(distDir, 'ads.txt'), 'utf-8').trim() === expectedAdsLine;
 
+    const distAdExcluded = new Set([
+      '/contact',
+      '/privacy-policy',
+      '/terms-and-conditions',
+      '/cookie-policy',
+      '/advertising-disclosure',
+      '/ai-disclaimer',
+      '/acceptable-use-policy',
+      '/data-deletion',
+    ]);
+
     for (const route of PUBLIC_INDEXABLE_ROUTES) {
       const targetHtmlPath =
         route === '/'
@@ -612,13 +636,15 @@ async function runVerification() {
       }
       const distHtml = fs.readFileSync(targetHtmlPath, 'utf-8');
       const expected = resolveRouteSeoPayload(route);
+      const expectedAdMetaCount = distAdExcluded.has(route) ? 0 : 1;
       if (
         !distHtml.includes(`href="${expected.canonicalUrl}"`) ||
         extractMetaContent(distHtml, 'property', 'og:url') !== expected.canonicalUrl ||
         extractMetaContent(distHtml, 'property', 'og:image') !==
           expected.ogImage ||
         extractMetaContent(distHtml, 'name', 'twitter:card') !== 'summary_large_image' ||
-        countTag(distHtml, /adsbygoogle\.js/gi) !== 1
+        countTag(distHtml, /google-adsense-account/gi) !== expectedAdMetaCount ||
+        countTag(distHtml, /adsbygoogle\.js/gi) !== 0
       ) {
         distPublicValid = false;
         break;
@@ -644,7 +670,7 @@ async function runVerification() {
 
     record(
       'Vercel Static Build Prerender',
-      `dist/ static HTML files contain full OG/Twitter + single AdSense for ${expectedPublicCount} public routes, dist/ads.txt intact & zero AdSense/social on 5 private routes`,
+      `dist/ static HTML files contain full OG/Twitter + AdSense account meta (0 unconsented ad scripts) for ${expectedPublicCount} public routes, dist/ads.txt intact & zero AdSense/social on 5 private routes`,
       distPublicValid && distPrivateIsolated && distAdsTxtOk,
       `Public dist/ valid=${distPublicValid} | Private dist/ isolated=${distPrivateIsolated} | dist/ads.txt=${distAdsTxtOk}`
     );

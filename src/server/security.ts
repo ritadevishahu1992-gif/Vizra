@@ -5,7 +5,7 @@ import http from 'http';
 import https from 'https';
 import net from 'net';
 import crypto from 'crypto';
-import { verifyFirebaseIdToken } from './authVerification';
+import { verifySupabaseAccessToken } from './authVerification';
 import {
   getConfiguredAdminKey,
   getAdminAllowlistEmails,
@@ -896,12 +896,12 @@ export async function adminAuthMiddleware(req: Request, res: Response, next: Nex
     return;
   }
 
-  // 2. Cryptographically verify Firebase ID token & enforce administrator email allowlist
+  // 2. Cryptographically verify Supabase JWT & enforce administrator email allowlist
   let authResult: { valid: boolean; email?: string; emailVerified?: boolean; uid?: string } = {
     valid: false,
   };
   try {
-    authResult = await verifyFirebaseIdToken(token);
+    authResult = await verifySupabaseAccessToken(token);
   } catch {
     authResult = { valid: false };
   }
@@ -982,20 +982,71 @@ export function cronAuthMiddleware(req: Request, res: Response, next: NextFuncti
 // 4. SECURITY HEADERS, CORS & INPUT SANITIZATION
 // ============================================================================
 
-const CONTENT_SECURITY_POLICY = [
+const PUBLIC_CONTENT_CSP = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://apis.google.com https://www.gstatic.com https://accounts.google.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google https://3nbf4.com https://quge5.com https://al5sm.com https://nap5k.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob: https:",
   "media-src 'self' data: blob: https:",
-  "connect-src 'self' ws: wss: https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://*.web.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.google-analytics.com https://alphafold.ebi.ac.uk https://pubchem.ncbi.nlm.nih.gov https://eutils.ncbi.nlm.nih.gov https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://*.doubleclick.net https://fundingchoicesmessages.google.com https://*.adtrafficquality.google https://www.google.com https://csi.gstatic.com https://3nbf4.com https://quge5.com https://al5sm.com https://nap5k.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io",
+  "connect-src 'self' ws: wss: https://*.supabase.co wss://*.supabase.co https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://*.web.app https://www.google-analytics.com https://alphafold.ebi.ac.uk https://pubchem.ncbi.nlm.nih.gov https://eutils.ncbi.nlm.nih.gov https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://*.doubleclick.net https://fundingchoicesmessages.google.com https://*.adtrafficquality.google https://www.google.com https://csi.gstatic.com https://3nbf4.com https://quge5.com https://al5sm.com https://nap5k.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io",
   "frame-src 'self' https://*.firebaseapp.com https://*.web.app https://accounts.google.com https://apis.google.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://*.doubleclick.net https://fundingchoicesmessages.google.com https://*.adtrafficquality.google https://www.google.com https://quge5.com https://al5sm.com https://nap5k.com",
   "frame-ancestors 'self' https://*.run.app https://*.google.com https://aistudio.google.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
 ].join('; ');
+
+/**
+ * Strict CSP for authenticated workspaces, AI chat, auth flows, settings, legal pages, contact, and API endpoints:
+ * strictly excludes all third-party advertising networks (Monetag, AdSense, DoubleClick).
+ */
+const PRIVATE_ISOLATED_CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://apis.google.com https://www.gstatic.com https://accounts.google.com",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  "img-src 'self' data: blob: https:",
+  "media-src 'self' data: blob: https:",
+  "connect-src 'self' ws: wss: https://*.supabase.co wss://*.supabase.co https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://*.web.app https://www.google-analytics.com https://alphafold.ebi.ac.uk https://pubchem.ncbi.nlm.nih.gov https://eutils.ncbi.nlm.nih.gov https://www.google.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io",
+  "frame-src 'self' https://*.firebaseapp.com https://*.web.app https://accounts.google.com https://apis.google.com",
+  "frame-ancestors 'self' https://*.run.app https://*.google.com https://aistudio.google.com",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join('; ');
+
+const STRICT_CSP_PATH_PREFIXES = [
+  '/ai',
+  '/workspace',
+  '/history',
+  '/settings',
+  '/parental-consent',
+  '/auth',
+  '/seo-diagnostics',
+  '/dashboard',
+  '/crawler-audit',
+  '/contact',
+  '/privacy-policy',
+  '/privacy',
+  '/terms-and-conditions',
+  '/terms',
+  '/cookie-policy',
+  '/cookies',
+  '/advertising-disclosure',
+  '/ai-disclaimer',
+  '/acceptable-use-policy',
+  '/data-deletion',
+  '/api',
+  '/live',
+] as const;
+
+function shouldApplyStrictPrivateCsp(reqPath: string): boolean {
+  const cleanPath = (reqPath || '/').toLowerCase().replace(/\/+$/, '') || '/';
+  return STRICT_CSP_PATH_PREFIXES.some(
+    (prefix) => cleanPath === prefix || cleanPath.startsWith(`${prefix}/`)
+  );
+}
 
 const EXACT_TRUSTED_HTTPS_HOSTS = new Set<string>([
   'vizra.vercel.app',
@@ -1117,7 +1168,10 @@ export function securityHeadersMiddleware(req: Request, res: Response, next: Nex
   );
   res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
-  res.setHeader('Content-Security-Policy', CONTENT_SECURITY_POLICY);
+  res.setHeader(
+    'Content-Security-Policy',
+    shouldApplyStrictPrivateCsp(req.path) ? PRIVATE_ISOLATED_CSP : PUBLIC_CONTENT_CSP
+  );
 
   // Apply X-Robots-Tag: noindex, nofollow, CORP, and no-store cache policy strictly to API and private routes
   if (req.path.startsWith('/api/') || req.path.startsWith('/live')) {

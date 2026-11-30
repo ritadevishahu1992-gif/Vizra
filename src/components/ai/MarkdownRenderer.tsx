@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Copy, Check, ExternalLink } from 'lucide-react';
 import { useCopyToClipboard } from '../../utils/clipboard';
+import { toSafeMarkdownHref } from '../../utils/safeUrl';
 
 interface MarkdownRendererProps {
   content: string;
@@ -309,24 +310,25 @@ function renderInline(text: string): React.ReactNode {
       }
     }
 
-    // Safe Markdown Link: [label](url)
+    // Safe Markdown Link: [label](url) (never render unsafe schemes or executable links)
     const linkMatch = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
     if (linkMatch) {
       const label = linkMatch[1];
-      let href = linkMatch[2].trim();
+      const validatedHref = toSafeMarkdownHref(linkMatch[2]);
 
-      // XSS Protection: Allow only https:, http:, mailto:, or safe internal relative paths (/...)
-      const isInternalPath = href.startsWith('/') && !href.startsWith('//');
-      const isSafeExternal = /^(https?:\/\/|mailto:)/i.test(href);
-      if (!isInternalPath && !isSafeExternal) {
-        href = '#';
+      if (!validatedHref.safe) {
+        return (
+          <span key={i} className="text-neutral-300 underline decoration-neutral-700 underline-offset-2">
+            {label}
+          </span>
+        );
       }
 
-      if (isInternalPath) {
+      if (validatedHref.kind === 'internal') {
         return (
           <Link
             key={i}
-            to={href}
+            to={validatedHref.href}
             className="inline-flex items-center gap-1 text-[#eb3b2d] hover:text-[#ff5242] underline underline-offset-2 transition-colors font-medium"
           >
             <span>{label}</span>
@@ -337,7 +339,7 @@ function renderInline(text: string): React.ReactNode {
       return (
         <a
           key={i}
-          href={href}
+          href={validatedHref.href}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1 text-[#eb3b2d] hover:text-[#ff5242] underline underline-offset-2 transition-colors font-medium"

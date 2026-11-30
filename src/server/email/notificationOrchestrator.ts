@@ -2,10 +2,10 @@
  * VIZRA CENTRALIZED NOTIFICATION ORCHESTRATOR
  *
  * Coordinates all VIZRA authentication, security, account, billing, and support
- * email workflows through AgentMail + Firebase Admin SDK.
+ * email workflows through AgentMail + Supabase Auth Admin SDK.
  *
  * Guarantees:
- * - Zero fake verification or password-reset links (always Firebase Admin SDK)
+ * - Zero fake verification or password-reset links (always Supabase Auth Admin SDK)
  * - Verification resend cooldown (60 seconds per user, max 5/hour)
  * - Password-reset per-email throttling (prevents email bombing + enumeration)
  * - Event-based duplicate suppression across retries and reloads
@@ -14,10 +14,7 @@
 
 import crypto from 'crypto';
 import { getAgentMailConfig, getAppUrl } from '../config/envConfig';
-import {
-  generateSecureEmailVerificationLink,
-  generateSecurePasswordResetLink,
-} from '../firebaseAdmin';
+import { generateSupabaseActionLink } from '../supabaseAdmin';
 import { sendViaAgentMail, type AgentMailSendResult } from './agentMailService';
 import {
   renderEmailVerificationTemplate,
@@ -59,7 +56,7 @@ export function formatAuthProviderLabel(provider?: string): string {
   const normalized = (provider || '').toLowerCase();
   if (normalized.includes('google')) return 'Google Sign-In';
   if (normalized.includes('password')) return 'Email & Password';
-  return provider || 'Firebase Authentication';
+  return provider || 'Supabase Authentication';
 }
 
 export interface VerificationEmailDispatchOutcome {
@@ -115,16 +112,21 @@ export async function dispatchVerificationEmailForUser(params: {
   }
 
   const appUrl = params.appUrl || getAppUrl();
-  const linkResult = await generateSecureEmailVerificationLink(params.email, appUrl, '/ai');
+  const redirectTo = `${appUrl.replace(/\/+$/, '')}/auth/action?provider=supabase&mode=signup`;
+  const linkResult = await generateSupabaseActionLink({
+    type: 'signup',
+    email: params.email,
+    redirectTo,
+  });
 
   if (!linkResult.ok || !linkResult.actionUrl) {
+    const isAdminUnavailable = linkResult.code === 'SERVICE_ROLE_UNAVAILABLE';
     return {
       ok: false,
-      code: linkResult.iamPermissionDenied ? 'ADMIN_IAM_UNAVAILABLE' : 'LINK_GENERATION_FAILED',
-      message:
-        linkResult.iamPermissionDenied
-          ? 'Verification link service is temporarily awaiting server authorization.'
-          : 'Unable to generate a verification link right now. Please try again shortly.',
+      code: isAdminUnavailable ? 'ADMIN_IAM_UNAVAILABLE' : 'LINK_GENERATION_FAILED',
+      message: isAdminUnavailable
+        ? 'Verification link service is awaiting SUPABASE_SERVICE_ROLE_KEY configuration on the server.'
+        : 'Unable to generate a verification link right now. Please try again shortly.',
     };
   }
 
@@ -209,19 +211,18 @@ export async function dispatchPasswordResetEmail(params: {
   }
 
   const appUrl = params.appUrl || getAppUrl();
-  const linkResult = await generateSecurePasswordResetLink(cleanEmail, appUrl, '/ai');
+  const redirectTo = `${appUrl.replace(/\/+$/, '')}/auth/action?provider=supabase&mode=recovery`;
+  const linkResult = await generateSupabaseActionLink({
+    type: 'recovery',
+    email: cleanEmail,
+    redirectTo,
+  });
 
   if (!linkResult.ok || !linkResult.actionUrl) {
-    if (linkResult.code === 'USER_NOT_FOUND') {
-      return {
-        genericMessage,
-        internalStatus: 'user_not_found',
-        correlationId,
-      };
-    }
     return {
       genericMessage,
-      internalStatus: linkResult.iamPermissionDenied ? 'admin_iam_unavailable' : 'failed',
+      internalStatus:
+        linkResult.code === 'SERVICE_ROLE_UNAVAILABLE' ? 'admin_iam_unavailable' : 'failed',
       correlationId,
     };
   }

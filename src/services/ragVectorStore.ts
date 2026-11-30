@@ -17,6 +17,7 @@ import {
   sanitizeRetrievedEvidence,
   CHUNK_CONFIG,
 } from './ragIngestionService';
+import { getActiveSupabaseAccessToken } from '../lib/supabase';
 
 const RAG_DOCUMENTS_KEY = 'vizra_omnia_rag_documents_v1';
 const RAG_CHUNKS_KEY = 'vizra_omnia_rag_chunks_v1';
@@ -96,9 +97,16 @@ export class EmbeddingService {
    */
   static async generateEmbedding(text: string): Promise<number[]> {
     try {
+      const accessToken = await getActiveSupabaseAccessToken().catch(() => null);
+      if (!accessToken) {
+        return this.generateLocalSemanticEmbedding(text);
+      }
       const response = await fetch('/api/rag/embed', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
         body: JSON.stringify({ text }),
       });
 
@@ -120,9 +128,16 @@ export class EmbeddingService {
    */
   static async batchGenerateEmbeddings(texts: string[]): Promise<number[][]> {
     try {
+      const accessToken = await getActiveSupabaseAccessToken().catch(() => null);
+      if (!accessToken) {
+        return texts.map((t) => this.generateLocalSemanticEmbedding(t));
+      }
       const response = await fetch('/api/rag/embed/batch', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
         body: JSON.stringify({ texts }),
       });
 

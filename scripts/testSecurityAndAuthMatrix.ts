@@ -1,9 +1,12 @@
 import assert from 'assert';
+import crypto from 'crypto';
 import fs from 'fs';
 import http from 'http';
 import path from 'path';
 import express from 'express';
 import { createExpressApp } from '../server';
+import { setSupabaseJwtKeysOverrideForTests } from '../src/server/authVerification';
+import { setSupabaseAdminTestAdapter, getSupabaseServerUrl } from '../src/server/supabaseAdmin';
 import { parseConfiguredFirebaseServiceAccount } from '../src/server/firebaseAdmin';
 import {
   AuthLockoutTracker,
@@ -61,7 +64,7 @@ async function httpJson(
 
 async function runMatrix() {
   console.log('========================================================================');
-  console.log('VIZRA — SECURITY & FIREBASE AUTHENTICATION VERIFICATION MATRIX');
+  console.log('VIZRA — SECURITY & SUPABASE AUTHENTICATION VERIFICATION MATRIX');
   console.log('========================================================================\n');
 
   const envBackup = {
@@ -333,9 +336,9 @@ async function runMatrix() {
       oauthSrc.includes('verifyStatelessOAuthState') &&
       oauthSrc.includes('consumedOAuthNonceCache') &&
       oauthSrc.includes('upstashConsumeSingleUseJson') &&
-      oauthSrc.includes('verifyIdTokenAndAdminStatus') &&
+      oauthSrc.includes('verifySupabaseAccessToken') &&
       oauthSrc.includes('postMessage') &&
-      serverSrc.includes('verifyIdTokenAndAdminStatus');
+      serverSrc.includes('verifySupabaseAccessToken');
 
     const mat05Pass =
       unauthOAuth.status === 401 &&
@@ -391,10 +394,56 @@ async function runMatrix() {
       headers: { 'X-Vizra-Client-Id': tenantB },
     });
 
-    // Chat enqueue + status ownership & capability check
-    const enqRes = await httpJson(baseUrl, '/api/chat/enqueue', {
+    // Chat enqueue requires verified auth (401 when unauth), then status ownership & capability check
+    const unauthEnqRes = await httpJson(baseUrl, '/api/chat/enqueue', {
       method: 'POST',
       headers: { 'X-Vizra-Client-Id': tenantA },
+      body: {
+        prompt: 'Security matrix unauth enqueue check',
+        mode: 'fast',
+      },
+    });
+
+    const hsSecret = `mat_jwt_${crypto.randomBytes(16).toString('hex')}`;
+    const sbUrl = (getSupabaseServerUrl() || 'https://vuhgmnqwlysoeesuecfg.supabase.co').replace(/\/+$/, '');
+    const signMatrixJwt = (uid: string, email: string) => {
+      const nowSec = Math.floor(Date.now() / 1000);
+      const h = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
+      const p = Buffer.from(
+        JSON.stringify({
+          aud: 'authenticated',
+          iss: `${sbUrl}/auth/v1`,
+          sub: uid,
+          email,
+          email_verified: true,
+          iat: nowSec,
+          exp: nowSec + 3600,
+        })
+      ).toString('base64url');
+      const sig = crypto.createHmac('sha256', hsSecret).update(`${h}.${p}`).digest('base64url');
+      return `${h}.${p}.${sig}`;
+    };
+
+    const userAUid = `mat_user_a_${Date.now().toString(36)}`;
+    const userBUid = `mat_user_b_${Date.now().toString(36)}`;
+    const tokenA = signMatrixJwt(userAUid, 'matrix_a@vizra.test');
+    const tokenB = signMatrixJwt(userBUid, 'matrix_b@vizra.test');
+
+    setSupabaseJwtKeysOverrideForTests(null, hsSecret);
+    setSupabaseAdminTestAdapter({
+      getUserById: async (uid: string) => ({
+        checkedViaAdminSdk: true,
+        uid,
+        email: uid === userAUid ? 'matrix_a@vizra.test' : 'matrix_b@vizra.test',
+        emailVerified: true,
+        disabled: false,
+        providers: ['email'],
+      }),
+    });
+
+    const enqRes = await httpJson(baseUrl, '/api/chat/enqueue', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${tokenA}` },
       body: {
         prompt: 'Security matrix enqueue check',
         mode: 'fast',
@@ -411,20 +460,20 @@ async function runMatrix() {
 
     if (enqReqId) {
       const ownerRes = await httpJson(baseUrl, `/api/chat/status/${enqReqId}`, {
-        headers: { 'X-Vizra-Client-Id': tenantA },
+        headers: { Authorization: `Bearer ${tokenA}` },
       });
       const crossRes = await httpJson(baseUrl, `/api/chat/status/${enqReqId}`, {
-        headers: { 'X-Vizra-Client-Id': tenantB },
+        headers: { Authorization: `Bearer ${tokenB}` },
       });
       const forgedCapRes = await httpJson(baseUrl, `/api/chat/status/${enqReqId}`, {
         headers: {
-          'X-Vizra-Client-Id': tenantB,
+          Authorization: `Bearer ${tokenB}`,
           'X-Chat-Status-Token': 'v1.Zm9yZ2Vk.Zm9yZ2Vk',
         },
       });
       const validCapRes = await httpJson(baseUrl, `/api/chat/status/${enqReqId}`, {
         headers: {
-          'X-Vizra-Client-Id': tenantB,
+          Authorization: `Bearer ${tokenB}`,
           'X-Chat-Status-Token': enqStatusToken,
         },
       });
@@ -432,6 +481,24 @@ async function runMatrix() {
       statusCrossTenantCode = crossRes.status;
       statusForgedCapCode = forgedCapRes.status;
       statusValidCapCode = validCapRes.status;
+    }
+
+    setSupabaseJwtKeysOverrideForTests(null, null);
+    setSupabaseAdminTestAdapter(null);
+
+    // Clean up synthetic test user ledger entry if created on disk
+    const ledgerPath = path.resolve(process.cwd(), 'data/credit_ledger_store.json');
+    if (fs.existsSync(ledgerPath)) {
+      try {
+        const rawLedger = JSON.parse(fs.readFileSync(ledgerPath, 'utf-8'));
+        if (rawLedger && typeof rawLedger === 'object') {
+          delete rawLedger[`uid:${userAUid}`];
+          delete rawLedger[`uid:${userBUid}`];
+          fs.writeFileSync(ledgerPath, JSON.stringify(rawLedger, null, 2), 'utf-8');
+        }
+      } catch {
+        // Ignore cleanup errors
+      }
     }
 
     const mat07Pass =
@@ -443,6 +510,7 @@ async function runMatrix() {
       sysLogsB.status === 200 &&
       Array.isArray(sysLogsB.body?.logs) &&
       sysLogsB.body.logs.length >= 1 &&
+      unauthEnqRes.status === 401 &&
       enqRes.status === 202 &&
       Boolean(enqReqId) &&
       Boolean(enqStatusToken) &&
@@ -453,9 +521,9 @@ async function runMatrix() {
 
     record(
       'MAT-07',
-      'Cross-tenant system-logs & chat status ownership/capability isolation verified',
+      'Cross-tenant system-logs & authenticated chat enqueue/status capability isolation verified',
       mat07Pass,
-      `sysLogs(unauth=${unauthSysLogs.status}, A_sees_B=${sysLogsA.body?.logs?.length}, B_sees_B=${sysLogsB.body?.logs?.length}); chatStatus(enq=${enqRes.status}, owner=${statusOwnerCode}, cross=${statusCrossTenantCode}, forgedCap=${statusForgedCapCode}, validCap=${statusValidCapCode})`
+      `sysLogs(unauth=${unauthSysLogs.status}, A_sees_B=${sysLogsA.body?.logs?.length}, B_sees_B=${sysLogsB.body?.logs?.length}); chatStatus(unauthEnq=${unauthEnqRes.status}, enq=${enqRes.status}, owner=${statusOwnerCode}, cross=${statusCrossTenantCode}, forgedCap=${statusForgedCapCode}, validCap=${statusValidCapCode})`
     );
 
     // ------------------------------------------------------------------------
@@ -495,12 +563,14 @@ async function runMatrix() {
 
     const authContextHardened =
       !authContextSrc.includes('loadPersistedAuthSessionSnapshot') &&
-      authContextSrc.includes('getRedirectResult') &&
-      authContextSrc.includes('signInWithRedirect') &&
-      authContextSrc.includes('getIdToken(true)');
+      authContextSrc.includes('onAuthStateChange') &&
+      authContextSrc.includes('supabaseLoginWithGoogle') &&
+      authContextSrc.includes('purgeUserSessionStorage');
     const cspAllowsGoogleApis =
       securitySrc.includes('https://apis.google.com') &&
-      vercelJsonSrc.includes('https://apis.google.com');
+      vercelJsonSrc.includes('https://apis.google.com') &&
+      securitySrc.includes('https://*.supabase.co') &&
+      vercelJsonSrc.includes('https://*.supabase.co');
     const noPersonalEmailInEngageStore = !engageStoreRaw.includes('ritadevishahu1992@gmail.com');
     const rulesIdentical = rulesMain === rulesDraft;
 

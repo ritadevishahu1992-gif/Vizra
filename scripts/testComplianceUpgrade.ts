@@ -140,11 +140,17 @@ async function run() {
       );
     }
 
-    // Public eligible routes keep AdSense pending verification tag + Consent Mode v2 default denied
+    // Public eligible routes keep non-executing AdSense account meta verification + Consent Mode v2 default denied
+    // and load zero executable adsbygoogle.js / Monetag script tags before user consent
     const homeHtml = fs.readFileSync(path.join(ROOT, 'dist', 'index.html'), 'utf8');
     assert.ok(
-      homeHtml.includes('ca-pub-2808034055890408'),
-      'dist/index.html must keep AdSense publisher ID for site review'
+      homeHtml.includes('ca-pub-2808034055890408') &&
+        homeHtml.includes('google-adsense-account'),
+      'dist/index.html must keep AdSense account meta verification tag for site review'
+    );
+    assert.ok(
+      !homeHtml.includes('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'),
+      'dist/index.html must not execute AdSense scripts prior to explicit advertising consent'
     );
     assert.ok(
       homeHtml.includes("ad_storage: 'denied'"),

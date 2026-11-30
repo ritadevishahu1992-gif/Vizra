@@ -1,5 +1,6 @@
 // Science Skills Service for Omnia (DeepMind Science Suite)
 // Provides biomedical, protein, genomic, chemical, and PubMed literature querying.
+import { getActiveSupabaseAccessToken } from '../lib/supabase';
 
 export interface ScienceQueryItem {
   type: 'protein' | 'compound' | 'literature' | 'pathway';
@@ -51,10 +52,14 @@ export interface PubMedArticle {
 export async function fetchAlphaFoldStructure(uniprotOrGene: string): Promise<ProteinStructureData | null> {
   const clean = uniprotOrGene.trim().toUpperCase();
   try {
+    const accessToken = await getActiveSupabaseAccessToken().catch(() => null);
     // Query via server science proxy to avoid CORS/403 header restrictions
     const proxyRes = await fetch('/api/science/query', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+      },
       body: JSON.stringify({ domain: 'protein', query: clean }),
     });
 

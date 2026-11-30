@@ -3,7 +3,11 @@ import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { Shield, Sliders, Check, RotateCcw } from 'lucide-react';
 import { Dialog } from './Dialog';
-import { auth } from '../../lib/firebase';
+import {
+  supabase,
+  getActiveSupabaseAccessToken,
+  getCurrentSupabaseUserSnapshot,
+} from '../../lib/supabase';
 import {
   savePrivacyPreferencesToFirestore,
   getPrivacyPreferencesFromFirestore,
@@ -226,30 +230,29 @@ export async function syncConsentRecordToBackend(
       'Content-Type': 'application/json',
     };
 
-    const currentUser = auth?.currentUser;
-    if (currentUser) {
-      try {
-        const idToken = await currentUser.getIdToken();
-        if (idToken) {
-          headers['Authorization'] = `Bearer ${idToken}`;
-        }
-      } catch {
-        // Proceed with anonymous capability cookie if token retrieval fails
-      }
+    const [idToken, currentUser] = await Promise.all([
+      getActiveSupabaseAccessToken(),
+      getCurrentSupabaseUserSnapshot(),
+    ]);
+    if (idToken) {
+      headers['Authorization'] = `Bearer ${idToken}`;
+    }
 
-      if (currentUser.emailVerified) {
-        void savePrivacyPreferencesToFirestore({
-          userId: currentUser.uid,
-          consentId: record.consentId,
-          consentVersion: record.consentVersion,
-          policyVersion: record.policyVersion,
-          analytics: record.analytics,
-          functional: record.functional,
-          advertising: record.advertising,
-          action: record.action,
-          updatedAt: record.timestamp,
-        });
-      }
+    const isVerified = Boolean(
+      currentUser && (currentUser.email_confirmed_at || currentUser.confirmed_at)
+    );
+    if (currentUser && isVerified) {
+      void savePrivacyPreferencesToFirestore({
+        userId: currentUser.id,
+        consentId: record.consentId,
+        consentVersion: record.consentVersion,
+        policyVersion: record.policyVersion,
+        analytics: record.analytics,
+        functional: record.functional,
+        advertising: record.advertising,
+        action: record.action,
+        updatedAt: record.timestamp,
+      });
     }
 
     const response = await fetch('/api/privacy/consent', {
@@ -408,11 +411,12 @@ export const CookieConsent: React.FC<{
 
   // Hydrate authenticated user's saved Firestore consent preferences across devices when current version matches
   useEffect(() => {
-    const unsubscribe = auth?.onAuthStateChanged?.((fbUser) => {
-      if (!fbUser || !fbUser.emailVerified) return;
+    const authListener = supabase?.auth.onAuthStateChange((_event, session) => {
+      const sbUser = session?.user;
+      if (!sbUser || !(sbUser.email_confirmed_at || sbUser.confirmed_at)) return;
       if (getSavedCookieConsent()) return;
 
-      void getPrivacyPreferencesFromFirestore(fbUser.uid).then((remote) => {
+      void getPrivacyPreferencesFromFirestore(sbUser.id).then((remote) => {
         if (
           !remote ||
           remote.consentVersion !== CURRENT_CONSENT_VERSION ||
@@ -453,7 +457,7 @@ export const CookieConsent: React.FC<{
     });
 
     return () => {
-      unsubscribe?.();
+      authListener?.data.subscription.unsubscribe();
     };
   }, [onConsentChange]);
 
@@ -669,7 +673,7 @@ export const CookieConsent: React.FC<{
                 </span>
               </div>
               <p className="text-[11px] text-neutral-400 mt-1 leading-relaxed">
-                Essential for Firebase Authentication sessions, CSRF/SSRF protection, API rate-limiting, age-assurance routing, and storing your consent choices (vizra_cookie_consent_v1 and capability cookies). Cannot be disabled.
+                Essential for Supabase Authentication sessions, CSRF/SSRF protection, API rate-limiting, age-assurance routing, and storing your consent choices (vizra_cookie_consent_v1 and capability cookies). Cannot be disabled.
               </p>
             </div>
             <input
