@@ -40,6 +40,10 @@ Allow: /free-ai-prompt-optimizer
 Allow: /terms-and-conditions
 Allow: /privacy-policy
 Allow: /cookie-policy
+Allow: /advertising-disclosure
+Allow: /ai-disclaimer
+Allow: /acceptable-use-policy
+Allow: /data-deletion
 Allow: /ads.txt
 Allow: /llms.txt
 Allow: /llms-full.txt

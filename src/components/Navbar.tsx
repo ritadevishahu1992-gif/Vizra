@@ -26,6 +26,7 @@ import { LiquidGlassToggle } from './ui/LiquidGlassToggle';
 import { SystemStatusIndicator } from './ui/SystemStatusIndicator';
 import { useCommandPalette } from '../context/CommandPaletteContext';
 import { modKey } from '../hooks/useKeyboardShortcuts';
+import { openCookiePreferencesModal } from './ui/CookieConsent';
 
 export interface NavbarProps {
   onLaunchOmnia?: () => void;
@@ -584,18 +585,18 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
             <div className="space-y-3 pt-3 border-t border-white/[0.06]">
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-3 text-xs text-neutral-500">
                 <Link
-                  to="/terms-and-conditions"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="hover:text-neutral-200 transition-colors"
-                >
-                  Terms
-                </Link>
-                <Link
                   to="/privacy-policy"
                   onClick={() => setMobileMenuOpen(false)}
                   className="hover:text-neutral-200 transition-colors"
                 >
                   Privacy
+                </Link>
+                <Link
+                  to="/terms-and-conditions"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="hover:text-neutral-200 transition-colors"
+                >
+                  Terms
                 </Link>
                 <Link
                   to="/cookie-policy"
@@ -604,6 +605,37 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
                 >
                   Cookies
                 </Link>
+                <Link
+                  to="/advertising-disclosure"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="hover:text-neutral-200 transition-colors"
+                >
+                  Ads
+                </Link>
+                <Link
+                  to="/ai-disclaimer"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="hover:text-neutral-200 transition-colors"
+                >
+                  AI Disclaimer
+                </Link>
+                <Link
+                  to="/data-deletion"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="hover:text-neutral-200 transition-colors"
+                >
+                  Data Deletion
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    openCookiePreferencesModal('Footer Settings');
+                  }}
+                  className="text-neutral-400 hover:text-white underline underline-offset-4 transition-colors cursor-pointer"
+                >
+                  Privacy &amp; Cookie Settings
+                </button>
               </div>
 
               <button

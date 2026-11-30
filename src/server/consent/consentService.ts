@@ -19,12 +19,13 @@ import {
   verifyCapabilityToken,
 } from '../redisStore';
 
-export const CURRENT_CONSENT_VERSION = '1.0';
-export const CURRENT_POLICY_VERSION = '2026-11';
+export const CURRENT_CONSENT_VERSION = '2.0';
+export const CURRENT_POLICY_VERSION = '2026-11-29';
 
 export type ConsentActionType =
   | 'ACCEPT_ALL'
   | 'REJECT_OPTIONAL'
+  | 'REJECT_NON_ESSENTIAL'
   | 'CUSTOMIZE'
   | 'WITHDRAW';
 
@@ -32,7 +33,9 @@ export type ConsentSourceType =
   | 'Cookie Banner'
   | 'Settings'
   | 'Cookie Policy Page'
-  | 'Footer Settings';
+  | 'Footer Settings'
+  | 'Omnia Workspace'
+  | 'Advertising Disclosure';
 
 export interface ConsentRecord {
   consentVersion: string;
@@ -40,6 +43,7 @@ export interface ConsentRecord {
   necessary: true;
   analytics: boolean;
   functional: boolean;
+  advertising: boolean;
   marketing: boolean;
   action: ConsentActionType;
   timestamp: string;
@@ -124,6 +128,7 @@ export function isValidConsentAction(action: unknown): action is ConsentActionTy
   return (
     action === 'ACCEPT_ALL' ||
     action === 'REJECT_OPTIONAL' ||
+    action === 'REJECT_NON_ESSENTIAL' ||
     action === 'CUSTOMIZE' ||
     action === 'WITHDRAW'
   );
@@ -133,6 +138,10 @@ export function normalizeConsentSource(source: unknown): ConsentSourceType {
   if (source === 'Settings' || source === 'settings') return 'Settings';
   if (source === 'Cookie Policy Page' || source === 'cookie_policy') return 'Cookie Policy Page';
   if (source === 'Footer Settings' || source === 'footer') return 'Footer Settings';
+  if (source === 'Omnia Workspace' || source === 'omnia') return 'Omnia Workspace';
+  if (source === 'Advertising Disclosure' || source === 'advertising_disclosure') {
+    return 'Advertising Disclosure';
+  }
   return 'Cookie Banner';
 }
 
@@ -360,6 +369,7 @@ export async function processConsentSubmission(
     action: unknown;
     analytics?: unknown;
     functional?: unknown;
+    advertising?: unknown;
     marketing?: unknown;
     consentVersion?: unknown;
     policyVersion?: unknown;
@@ -390,7 +400,8 @@ export async function processConsentSubmission(
     return {
       ok: false,
       status: 400,
-      error: 'Invalid consent action. Must be ACCEPT_ALL, REJECT_OPTIONAL, CUSTOMIZE, or WITHDRAW.',
+      error:
+        'Invalid consent action. Must be ACCEPT_ALL, REJECT_OPTIONAL, REJECT_NON_ESSENTIAL, CUSTOMIZE, or WITHDRAW.',
     };
   }
 
@@ -409,24 +420,33 @@ export async function processConsentSubmission(
   // Enforce deterministic category states based on action
   let analytics = false;
   let functional = false;
-  let marketing = false;
+  let advertising = false;
 
   if (action === 'ACCEPT_ALL') {
     analytics = true;
     functional = true;
-    marketing = true;
-  } else if (action === 'REJECT_OPTIONAL' || action === 'WITHDRAW') {
+    advertising = true;
+  } else if (
+    action === 'REJECT_OPTIONAL' ||
+    action === 'REJECT_NON_ESSENTIAL' ||
+    action === 'WITHDRAW'
+  ) {
     analytics = false;
     functional = false;
-    marketing = false;
+    advertising = false;
   } else if (action === 'CUSTOMIZE') {
     analytics = Boolean(input.analytics);
     functional = Boolean(input.functional);
-    marketing = Boolean(input.marketing);
+    advertising =
+      typeof input.advertising === 'boolean'
+        ? input.advertising
+        : Boolean(input.marketing);
   }
 
+  const marketing = advertising;
+
   // Deduplication check (5-second window for identical state + action from same consentId)
-  const dedupKey = `${consentId}:${action}:${analytics}:${functional}:${marketing}:${consentVersion}:${policyVersion}`;
+  const dedupKey = `${consentId}:${action}:${analytics}:${functional}:${advertising}:${consentVersion}:${policyVersion}`;
   const nowMs = Date.now();
 
   if (!options?.bypassDedupWindow) {
@@ -452,6 +472,7 @@ export async function processConsentSubmission(
     necessary: true,
     analytics,
     functional,
+    advertising,
     marketing,
     action,
     timestamp,
@@ -585,8 +606,9 @@ export function setupConsentRoutes(app: Express): void {
       },
       categories: {
         necessary: { required: true, default: true },
-        analytics: { required: false, default: false },
         functional: { required: false, default: false },
+        analytics: { required: false, default: false },
+        advertising: { required: false, default: false },
         marketing: { required: false, default: false },
       },
     });
@@ -617,6 +639,7 @@ export function setupConsentRoutes(app: Express): void {
         action: req.body?.action,
         analytics: req.body?.analytics,
         functional: req.body?.functional,
+        advertising: req.body?.advertising,
         marketing: req.body?.marketing,
         consentVersion: req.body?.consentVersion,
         policyVersion: req.body?.policyVersion,
@@ -729,7 +752,8 @@ export function setupConsentRoutes(app: Express): void {
           necessary: e.necessary,
           analytics: e.analytics,
           functional: e.functional,
-          marketing: e.marketing,
+          advertising: Boolean(e.advertising ?? e.marketing),
+          marketing: Boolean(e.marketing ?? e.advertising),
           source: e.source,
           sheetsSyncStatus: e.sheetsSyncStatus,
         })),

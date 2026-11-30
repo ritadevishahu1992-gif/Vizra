@@ -8,7 +8,7 @@ import {
 } from 'react-router-dom';
 import { Analytics } from '@vercel/analytics/react';
 const SpeedInsights = () => null;
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { SystemStatusProvider } from './context/SystemStatusContext';
 import { CommandPaletteProvider } from './context/CommandPaletteContext';
@@ -19,6 +19,7 @@ import {
   CookiePreferences,
   getSavedCookieConsent,
 } from './components/ui/CookieConsent';
+import { syncAdvertisingAndConsentRuntime } from './utils/adConsentController';
 import { AppErrorBoundary } from './components/ui/AppErrorBoundary';
 import { GlobalCommandPalette } from './components/ui/GlobalCommandPalette';
 import { StudioPresenceOverlay } from './components/studio/StudioPresenceOverlay';
@@ -107,6 +108,64 @@ const RouteMetadataSync: React.FC = () => {
   return null;
 };
 
+const AdvertisingConsentBridge: React.FC<{
+  cookieConsent: CookiePreferences | null;
+}> = ({ cookieConsent }) => {
+  const location = useLocation();
+  const { user } = useAuth();
+  const [isMinorOrYouth, setIsMinorOrYouth] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    if (!user) {
+      setIsMinorOrYouth(false);
+      return () => {
+        active = false;
+      };
+    }
+
+    (async () => {
+      try {
+        const idToken =
+          typeof (user as any).getIdToken === 'function'
+            ? await (user as any).getIdToken()
+            : null;
+        if (!idToken || !active) return;
+        const res = await fetch('/api/compliance/age-assurance/status', {
+          headers: { Authorization: `Bearer ${idToken}` },
+        });
+        if (!res.ok || !active) return;
+        const data = await res.json();
+        const tier = String(data?.record?.tier || data?.tier || '').toUpperCase();
+        const minorFlag =
+          Boolean(data?.record?.isMinor) ||
+          tier === 'OMNIA_YOUTH' ||
+          tier === 'UNDER_13_BLOCKED' ||
+          tier === 'MINOR';
+        if (active) {
+          setIsMinorOrYouth(minorFlag);
+        }
+      } catch {
+        // Keep conservative state on network error
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  useEffect(() => {
+    syncAdvertisingAndConsentRuntime({
+      pathname: location.pathname,
+      consent: cookieConsent,
+      isMinorOrYouth,
+    });
+  }, [location.pathname, cookieConsent, isMinorOrYouth]);
+
+  return null;
+};
+
 const RedirectAlias: React.FC<{ to: string }> = ({ to }) => {
   const location = useLocation();
   return <Navigate to={{ pathname: to, search: location.search }} replace />;
@@ -142,6 +201,7 @@ export default function App() {
               <StudioPresenceProvider>
               <CommandPaletteProvider>
                 <RouteMetadataSync />
+                <AdvertisingConsentBridge cookieConsent={cookieConsent} />
             <AppErrorBoundary>
               <Suspense fallback={<RouteLoadingFallback />}>
                 <Routes>
@@ -181,7 +241,7 @@ export default function App() {
                   element={<PromptOptimizerPage />}
                 />
 
-                {/* Legal, Privacy & Cookie Policy Routes (including legacy aliases) */}
+                {/* Legal, Privacy, Advertising & Compliance Routes (including legacy aliases) */}
                 <Route path="/terms-and-conditions" element={<LegalPage />} />
                 <Route
                   path="/terms"
@@ -197,6 +257,10 @@ export default function App() {
                   path="/cookies"
                   element={<RedirectAlias to="/cookie-policy" />}
                 />
+                <Route path="/advertising-disclosure" element={<LegalPage />} />
+                <Route path="/ai-disclaimer" element={<LegalPage />} />
+                <Route path="/acceptable-use-policy" element={<LegalPage />} />
+                <Route path="/data-deletion" element={<LegalPage />} />
 
                 {/* Core Studio Application & Diagnostic Consoles */}
                 <Route path="/ai" element={<AIPage />} />

@@ -44,6 +44,7 @@ import {
 } from '../../services/integrationService';
 import { Link } from 'react-router-dom';
 import { auth } from '../../lib/firebase';
+import { openCookiePreferencesModal } from '../ui/CookieConsent';
 
 export type SettingsModalTab = 'general' | 'ai' | 'memory' | 'integrations' | 'privacy';
 
@@ -552,6 +553,25 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
               <div className="flex items-center justify-between p-3 rounded-xl bg-neutral-900/40 border border-neutral-800">
                 <div>
+                  <div className="font-semibold text-neutral-300">Privacy &amp; Cookie Settings</div>
+                  <div className="text-[11px] text-neutral-500">
+                    Manage Functional, Analytics, and Advertising consent preferences.
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    openCookiePreferencesModal('Omnia Workspace');
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-white text-xs transition-colors shrink-0 cursor-pointer"
+                >
+                  Manage Cookies
+                </button>
+              </div>
+
+              <div className="flex items-center justify-between p-3 rounded-xl bg-neutral-900/40 border border-neutral-800">
+                <div>
                   <div className="font-semibold text-neutral-300">Collected Data &amp; Account Controls</div>
                   <div className="text-[11px] text-neutral-500">
                     Review DPDP data categories, link accounts, clear cache, or delete your account.
@@ -563,6 +583,27 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   className="px-3 py-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-white text-xs transition-colors shrink-0"
                 >
                   Open Settings
+                </Link>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-1 text-[11px] text-neutral-400">
+                <Link to="/privacy-policy" onClick={onClose} className="hover:text-white underline underline-offset-4">
+                  Privacy Policy
+                </Link>
+                <Link to="/terms-and-conditions" onClick={onClose} className="hover:text-white underline underline-offset-4">
+                  Terms &amp; Conditions
+                </Link>
+                <Link to="/cookie-policy" onClick={onClose} className="hover:text-white underline underline-offset-4">
+                  Cookie Policy
+                </Link>
+                <Link to="/advertising-disclosure" onClick={onClose} className="hover:text-white underline underline-offset-4">
+                  Advertising Disclosure
+                </Link>
+                <Link to="/ai-disclaimer" onClick={onClose} className="hover:text-white underline underline-offset-4">
+                  AI Disclaimer
+                </Link>
+                <Link to="/data-deletion" onClick={onClose} className="hover:text-white underline underline-offset-4">
+                  Data Deletion
                 </Link>
               </div>
 

@@ -51,6 +51,10 @@ export const PUBLIC_INDEXABLE_ROUTES: readonly string[] = [
   '/terms-and-conditions',
   '/privacy-policy',
   '/cookie-policy',
+  '/advertising-disclosure',
+  '/ai-disclaimer',
+  '/acceptable-use-policy',
+  '/data-deletion',
 ];
 
 export const PRIVATE_OR_UTILITY_ROUTES = [
@@ -782,9 +786,9 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
       ),
     ],
     prehydration: {
-      eyebrow: 'PLATFORM AGREEMENT & RULES OF USE · POLICY V2026-11',
+      eyebrow: 'PLATFORM AGREEMENT & RULES OF USE · POLICY V2026-11-29',
       h1: 'Terms & Conditions',
-      lead: 'Effective Date: November 11, 2026 · Updated: November 18, 2026. Official Terms and Conditions governing access to VIZRA AI Creative Studio, Omnia 1.0, and advertising-supported public pages.',
+      lead: 'Effective Date: November 11, 2026 · Updated: November 29, 2026. Official Terms and Conditions governing access to VIZRA AI Creative Studio, Omnia 1.0, active Monetag advertising, and pending Google AdSense integration.',
       sections: [
         {
           heading: '1. VIZRA Age Assurance & Parental Consent Framework',
@@ -797,11 +801,11 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
         },
         {
           heading: '2. Intellectual Property, AI Copyrightability & DMCA Procedure',
-          body: 'Users retain ownership of original human inputs. VIZRA makes no guarantee of copyrightability or universal exclusive ownership over AI-generated outputs; copyright protection depends on jurisdiction and sufficient human authorship. Copyright takedown notices under 17 U.S.C. § 512 may be submitted via /contact.',
+          body: 'Users retain ownership of original human inputs. VIZRA makes no guarantee of copyrightability or universal exclusive ownership over AI-generated outputs; copyright protection depends on jurisdiction (such as USCO human-authorship standards) and sufficient human authorship. Copyright takedown notices under 17 U.S.C. § 512 may be submitted via /contact.',
         },
         {
           heading: '3. Acceptable Use, API Limits, AI Provenance & Third-Party Advertising',
-          body: 'Requests must respect the 50,000-character prompt limit (25,000 for Youth), 15MB payload cap, and safety prohibitions against CSAM/CSAE, self-harm, CBRN, and non-consensual synthetic media. Exported visuals and audio include machine-readable AI provenance aligned with EU AI Act Article 50(2). Public informational pages integrate Google AdSense (publisher pub-2808034055890408) with zero targeted advertising for Youth accounts.',
+          body: 'Requests must respect the 50,000-character prompt limit (25,000 for Youth), 15MB payload cap, and safety prohibitions against CSAM/CSAE, self-harm, CBRN, and non-consensual synthetic media. Exported visuals and audio include machine-readable AI provenance aligned with EU AI Act Article 50(2). Creator Free ($0/month) is active today while upcoming paid tiers remain early-access inquiries with no live billing active. Eligible public pages integrate Monetag (active, consent-gated) and Google AdSense (ca-pub-2808034055890408, pending approval) with zero targeted advertising for Youth accounts.',
         },
       ],
     },
@@ -830,9 +834,9 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
   },
   '/privacy-policy': {
     canonicalPath: '/privacy-policy',
-    title: 'Privacy Policy & Data Protection — Vizra AI Studio',
+    title: 'Privacy Policy & Data Protection — VIZRA AI Creative Studio',
     description:
-      'Privacy Policy detailing information collection, Google AdSense advertising disclosures, processing, retention, third-party processors, security controls, and user privacy rights in Vizra.',
+      'VIZRA Privacy Policy detailing account authentication, AI processing, Firebase storage, Monetag active advertising, pending Google AdSense, India DPDP Act, GDPR, CCPA/CPRA rights, and data deletion.',
     isIndexable: true,
     robots: 'index, follow',
     ogType: 'website',
@@ -840,42 +844,42 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     jsonLd: [
       buildBreadcrumbSchema('Privacy Policy', '/privacy-policy'),
       buildWebPageSchema(
-        'Privacy Policy & Data Protection — Vizra AI Studio',
-        'Privacy Policy detailing information collection, Google AdSense advertising disclosures, processing, retention, third-party processors, security controls, and user privacy rights in Vizra.',
+        'Privacy Policy & Data Protection — VIZRA AI Creative Studio',
+        'VIZRA Privacy Policy detailing account authentication, AI processing, Firebase storage, Monetag active advertising, pending Google AdSense, India DPDP Act, GDPR, CCPA/CPRA rights, and data deletion.',
         '/privacy-policy'
       ),
     ],
     prehydration: {
-      eyebrow: 'DATA PROTECTION & PRIVACY NOTICE · POLICY V2026-11',
+      eyebrow: 'DATA PROTECTION & PRIVACY NOTICE · POLICY V2026-11-29',
       h1: 'Privacy Policy',
-      lead: 'Effective Date: November 11, 2026 · Updated: November 18, 2026. How VIZRA AI Creative Studio collects, processes, protects, discloses Google AdSense advertising on public pages, and lets you export or erase your data.',
+      lead: 'Effective Date: November 11, 2026 · Updated: November 29, 2026. How VIZRA AI Creative Studio collects, processes, protects, and deletes personal data across Firebase, Omnia 1.0, active Monetag advertising, and pending Google AdSense.',
       sections: [
         {
           heading: '1. Data Collected & Legal Bases',
-          body: 'VIZRA practices strict data minimization (GDPR Arts. 6, 15–22; CCPA/CPRA; India DPDP Act 2023):',
+          body: 'VIZRA practices strict data minimization (India DPDP Act 2023 & IT Act, GDPR/UK GDPR Arts. 6 & 15–22, CCPA/CPRA):',
           bullets: [
-            'Account Information (Optional Google Sign-In): Firebase User UID, display name, email, and avatar (`users/{userId}`).',
-            'Workspace Prompts & Attachments: User prompts and uploaded multimodal files routed via HTTPS proxy (`/api/*`) to Google Gemini (`@google/genai`), with personal memories scoped per UID and scrubbed for email/phone/key patterns.',
-            'Consent & Security Records: Anonymous random consent UUID (`consentId`) without raw IP logging; login security notification alerts mask IPs (`/24` IPv4 or `/48` IPv6).',
+            'Account Information (Google Sign-In or Email/Password via Firebase Auth): Firebase User UID, display name, email, verification status, and avatar (`users/{userId}`).',
+            'Workspace Prompts & Attachments: User prompts and uploaded multimodal files routed via HTTPS proxy (`/api/*`) to Google Gemini (`@google/genai`), with personal memories scoped per UID and scrubbed for sensitive patterns.',
+            'Consent & Security Records: Anonymous random consent UUID (`consentId`) without raw IP logging; transactional login security alerts mask IPs (`/24` IPv4 or `/48` IPv6).',
             'Zero Data Sales: VIZRA never sells personal data to data brokers.',
           ],
         },
         {
-          heading: '2. Google AdSense, Advertising Technologies & Regional Rights',
-          body: 'Eligible public pages load Google AdSense (`ca-pub-2808034055890408`), which is excluded from private AI workspaces (`/ai`, `/workspace`, `/history`, `/settings`). Google and its partners may use cookies or device identifiers to serve personalized or non-personalized ads (see https://policies.google.com/technologies/ads). When enabled in the AdSense publisher console, regional consent for EEA/UK/Switzerland (GDPR/TCF) and applicable US states is managed via Google Privacy & Messaging alongside VIZRA consent controls.',
+          heading: '2. Advertising Technologies: Monetag (Active) & Google AdSense (Pending Approval)',
+          body: 'Eligible public content pages support consent-gated Monetag advertising tags (currently active) and include Google AdSense verification tags (`ca-pub-2808034055890408`, currently pending approval and subject to activation) with Google Consent Mode v2 initialized to denied by default. Private AI workspaces (`/ai`, `/workspace`, `/history`, `/settings`), legal pages, forms, and Omnia Youth minor accounts are strictly excluded from advertising scripts.',
         },
         {
-          heading: '3. Subprocessors & Self-Service Rights',
-          body: 'Infrastructure and advertising subprocessors include Google Cloud & Firebase (Auth/Firestore), Google Gemini API & Lyria, Google AdSense & Funding Choices, EMBL-EBI AlphaFold DB & NCBI PubChem/PubMed (Science Hub), Vercel Inc. (hosting & cookieless Web Analytics), Google Fonts, and optional Google Sheets / Resend email. Users can export JSON threads from /history or permanently erase server and local account records via `DELETE /api/account/data` on /settings.',
+          heading: '3. Subprocessors & Self-Service Erasure Rights',
+          body: 'Active and optional subprocessors include Google Cloud & Firebase (Auth/Firestore), Google Gemini API & Lyria, Vercel Inc. (hosting & cookieless Web Analytics), Monetag (active ad partner), Google AdSense (pending approval), AgentMail (and optional Resend), EMBL-EBI AlphaFold DB & NCBI PubChem/PubMed (Science Hub), optional Sentry/Upstash Redis, and optional non-PII Google Sheets audit export. Users can export JSON threads or permanently erase server, Firestore, and Firebase account records via `DELETE /api/account/data` on /settings (detailed at /data-deletion).',
         },
       ],
     },
   },
   '/cookie-policy': {
     canonicalPath: '/cookie-policy',
-    title: 'Cookie & Storage Policy — Vizra AI Creative Studio',
+    title: 'Cookie & Storage Policy — VIZRA AI Creative Studio',
     description:
-      'Cookie and browser storage policy explaining strictly necessary, analytics, functional, marketing, and Google AdSense advertising technologies used in Vizra and consent controls.',
+      'Cookie and browser storage policy explaining strictly necessary, functional, analytics, and advertising technologies (Monetag active, Google AdSense pending approval) and consent controls.',
     isIndexable: true,
     robots: 'index, follow',
     ogType: 'website',
@@ -883,37 +887,165 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     jsonLd: [
       buildBreadcrumbSchema('Cookie Policy', '/cookie-policy'),
       buildWebPageSchema(
-        'Cookie & Storage Policy — Vizra AI Creative Studio',
-        'Cookie and browser storage policy explaining strictly necessary, analytics, functional, marketing, and Google AdSense advertising technologies used in Vizra and consent controls.',
+        'Cookie & Storage Policy — VIZRA AI Creative Studio',
+        'Cookie and browser storage policy explaining strictly necessary, functional, analytics, and advertising technologies (Monetag active, Google AdSense pending approval) and consent controls.',
         '/cookie-policy'
       ),
     ],
     prehydration: {
-      eyebrow: 'CONSENT & BROWSER STORAGE GOVERNANCE · POLICY V2026-11',
+      eyebrow: 'CONSENT & BROWSER STORAGE GOVERNANCE · POLICY V2026-11-29',
       h1: 'Cookie & Storage Policy',
-      lead: 'Effective Date: November 11, 2026 · Updated: November 18, 2026. Transparent disclosure of browser localStorage, IndexedDB, cookieless Vercel Web Analytics, Google AdSense advertising technologies, and consent withdrawal controls.',
+      lead: 'Effective Date: November 11, 2026 · Updated: November 29, 2026. Transparent disclosure of browser localStorage, IndexedDB, HttpOnly capability cookies, cookieless Vercel Web Analytics, active Monetag advertising tags, pending Google AdSense, and consent withdrawal controls.',
       sections: [
         {
-          heading: '1. First-Party Storage Categories, Cookieless Analytics & Google AdSense',
-          body: 'VIZRA first-party optional categories (`Analytics` / `@vercel/speed-insights`, `Functional`, and `Marketing` / VIZRA Engage) default to OFF until explicit opt-in. `@vercel/analytics` operates cookieless without cross-site identifiers. On eligible public pages, Google AdSense (`pub-2808034055890408`) is integrated and may read/write advertising or measurement cookies subject to regional Google Privacy & Messaging CMP choices; rejecting optional advertising cookies affects personalization rather than removing non-personalized contextual ads.',
+          heading: '1. Consent Categories, Cookieless Analytics & Advertising Gating',
+          body: 'VIZRA non-essential categories (Functional, Analytics, and Advertising) default to OFF until explicit opt-in via our Consent Management banner or modal (Schema v2.0). `@vercel/analytics` operates cookieless without cross-site identifiers. Monetag ad tags are injected only on eligible public content routes after explicit Advertising consent, and Google AdSense (`ca-pub-2808034055890408`, pending approval) initializes with Google Consent Mode v2 denied defaults.',
         },
         {
           heading: '2. Browser Storage & Technology Inventory',
-          body: 'Complete inventory of browser keys, telemetry scripts, and third-party advertising technologies referenced in VIZRA:',
+          body: 'Complete inventory of browser keys, capability cookies, analytics, and third-party advertising technologies verified in VIZRA:',
           table: {
             headers: ['Key / Technology', 'Category', 'Storage Type', 'Purpose'],
             rows: [
-              ['vizra_cookie_consent_v1', 'Strictly Necessary', 'localStorage', 'Stores versioned first-party consent state'],
+              ['vizra_cookie_consent_v1', 'Strictly Necessary', 'localStorage', 'Stores versioned consent state (v2.0)'],
               ['vizra_anonymous_consent_id_v1', 'Strictly Necessary', 'localStorage', 'Anonymous UUID linking consent audit events'],
-              ['firebase:authUser:*', 'Strictly Necessary', 'IndexedDB / Local', 'Maintains authenticated Google sign-in session'],
+              ['vizra_consent_cap', 'Strictly Necessary', 'HttpOnly Cookie (365d)', 'Signed capability token for IDOR-protected consent retrieval'],
+              ['firebase:authUser:*', 'Strictly Necessary', 'IndexedDB / Local', 'Maintains authenticated Firebase sign-in session'],
               ['@vercel/analytics', 'Cookieless Web', 'Cookieless Beacon', 'Aggregate pageview metrics without cookies'],
-              ['@vercel/speed-insights', 'Analytics (Opt-In)', 'Telemetry Script', 'Core Web Vitals gated behind Analytics consent'],
-              ['vizra_theme_mode_v1', 'Functional', 'localStorage', 'Remembers Dark/Light UI theme across reloads'],
+              ['vizra_theme_mode_v1', 'Functional', 'localStorage', 'Remembers Dark/Light/System UI theme across reloads'],
               ['omnia_conversations_v1', 'Functional', 'localStorage', 'Local Omnia chat threads for /history and /ai'],
-              ['vizra_engage_dismissed_cards', 'Marketing (Opt-In)', 'sessionStorage', 'Dismissed studio tips purged on consent withdrawal'],
-              ['Google AdSense / Funding Choices', 'Advertising (Third-Party)', 'Third-Party Cookies / Storage', 'Ad delivery, frequency capping, fraud prevention, and regional consent signals on public pages'],
+              ['Monetag (zones 12381117, 12381122, 317777 & /sw.js)', 'Advertising (Active, Consent-Gated)', 'Third-Party Script / Cookies / SW', 'Active ad delivery on eligible public pages after Advertising consent'],
+              ['Google AdSense (ca-pub-2808034055890408)', 'Advertising (Pending Approval)', 'Third-Party Cookies (If Activated)', 'Pending approval; Consent Mode v2 defaults to denied and non-personalized ads'],
             ],
           },
+        },
+      ],
+    },
+  },
+  '/advertising-disclosure': {
+    canonicalPath: '/advertising-disclosure',
+    title: 'Advertising & Third-Party Disclosure — VIZRA AI Creative Studio',
+    description:
+      'Transparent disclosure of third-party advertising on VIZRA, covering active Monetag integration, pending Google AdSense application, ad consent controls, and ad-free protected surfaces.',
+    isIndexable: true,
+    robots: 'index, follow',
+    ogType: 'website',
+    breadcrumbLabel: 'Advertising Disclosure',
+    jsonLd: [
+      buildBreadcrumbSchema('Advertising Disclosure', '/advertising-disclosure'),
+      buildWebPageSchema(
+        'Advertising & Third-Party Disclosure — VIZRA AI Creative Studio',
+        'Transparent disclosure of third-party advertising on VIZRA, covering active Monetag integration, pending Google AdSense application, ad consent controls, and ad-free protected surfaces.',
+        '/advertising-disclosure'
+      ),
+    ],
+    prehydration: {
+      eyebrow: 'MONETIZATION & AD PARTNER TRANSPARENCY · POLICY V2026-11-29',
+      h1: 'Advertising & Third-Party Disclosure',
+      lead: 'Effective Date: November 11, 2026 · Updated: November 29, 2026. How VIZRA uses Monetag (active) and Google AdSense (pending approval) on eligible public pages while keeping AI workspaces, legal pages, and minor accounts ad-free.',
+      sections: [
+        {
+          heading: '1. Active Partner (Monetag) & Pending Partner (Google AdSense)',
+          body: 'VIZRA integrates Monetag (active, consent-gated behind the Advertising preference category) and has applied for Google AdSense (ca-pub-2808034055890408, currently pending approval and subject to activation). Google Consent Mode v2 defaults to denied until explicit consent is granted.',
+        },
+        {
+          heading: '2. Protected Ad-Free Surfaces & Third-Party Disclaimer',
+          body: 'Private AI workspaces (/ai, /workspace, /history, /settings), legal pages, forms, and Omnia Youth minor accounts never load third-party ad tags. VIZRA does not endorse third-party advertised products or external websites.',
+        },
+      ],
+    },
+  },
+  '/ai-disclaimer': {
+    canonicalPath: '/ai-disclaimer',
+    title: 'AI Content Disclaimer — Omnia 1.0 & VIZRA AI Creative Studio',
+    description:
+      'AI disclaimer explaining probabilistic Omnia 1.0 outputs, independent verification requirements, no medical/legal/financial advice, user responsibility, and AI provenance.',
+    isIndexable: true,
+    robots: 'index, follow',
+    ogType: 'website',
+    breadcrumbLabel: 'AI Disclaimer',
+    jsonLd: [
+      buildBreadcrumbSchema('AI Disclaimer', '/ai-disclaimer'),
+      buildWebPageSchema(
+        'AI Content Disclaimer — Omnia 1.0 & VIZRA AI Creative Studio',
+        'AI disclaimer explaining probabilistic Omnia 1.0 outputs, independent verification requirements, no medical/legal/financial advice, user responsibility, and AI provenance.',
+        '/ai-disclaimer'
+      ),
+    ],
+    prehydration: {
+      eyebrow: 'ARTIFICIAL INTELLIGENCE TRANSPARENCY · POLICY V2026-11-29',
+      h1: 'AI Content Disclaimer',
+      lead: 'Effective Date: November 11, 2026 · Updated: November 29, 2026. Important notice regarding probabilistic AI outputs, mandatory human verification, and non-professional advice boundaries.',
+      sections: [
+        {
+          heading: '1. Probabilistic Outputs & Independent Verification',
+          body: 'Omnia 1.0 generates probabilistic text, code, visual concepts, research summaries, and audio via server-side Gemini/Lyria APIs. Outputs may be inaccurate, incomplete, or outdated and must be independently verified before publication or deployment.',
+        },
+        {
+          heading: '2. No Professional Medical, Legal, or Financial Advice',
+          body: 'VIZRA AI outputs are strictly informational and creative. They do not constitute medical, legal, financial, tax, or safety-critical professional advice.',
+        },
+      ],
+    },
+  },
+  '/acceptable-use-policy': {
+    canonicalPath: '/acceptable-use-policy',
+    title: 'Acceptable Use Policy — VIZRA AI Creative Studio',
+    description:
+      'Platform safety standards and Acceptable Use Policy for VIZRA and Omnia 1.0, prohibiting illegal content, AI abuse, security exploitation, spam, IP infringement, and safety bypasses.',
+    isIndexable: true,
+    robots: 'index, follow',
+    ogType: 'website',
+    breadcrumbLabel: 'Acceptable Use Policy',
+    jsonLd: [
+      buildBreadcrumbSchema('Acceptable Use Policy', '/acceptable-use-policy'),
+      buildWebPageSchema(
+        'Acceptable Use Policy — VIZRA AI Creative Studio',
+        'Platform safety standards and Acceptable Use Policy for VIZRA and Omnia 1.0, prohibiting illegal content, AI abuse, security exploitation, spam, IP infringement, and safety bypasses.',
+        '/acceptable-use-policy'
+      ),
+    ],
+    prehydration: {
+      eyebrow: 'PLATFORM SAFETY & CONDUCT STANDARDS · POLICY V2026-11-29',
+      h1: 'Acceptable Use Policy',
+      lead: 'Effective Date: November 11, 2026 · Updated: November 29, 2026. Conduct standards protecting VIZRA users, minors, intellectual property, and infrastructure.',
+      sections: [
+        {
+          heading: '1. Prohibited Conduct & Security Boundaries',
+          body: 'VIZRA strictly prohibits illegal or harmful generation (CSAM/CSAE, self-harm, CBRN, non-consensual synthetic media), adversarial jailbreaks, SSRF/XSS/CSRF exploitation, automated scraping, rate-limit evasion, IP infringement, and bypassing age or parental-consent safeguards.',
+        },
+      ],
+    },
+  },
+  '/data-deletion': {
+    canonicalPath: '/data-deletion',
+    title: 'Account & Data Deletion Guide — VIZRA AI Creative Studio',
+    description:
+      'Step-by-step guide to permanently delete your VIZRA account and workspace data via self-service Settings or manual request, including exact deleted stores and retention limits.',
+    isIndexable: true,
+    robots: 'index, follow',
+    ogType: 'website',
+    breadcrumbLabel: 'Data Deletion',
+    jsonLd: [
+      buildBreadcrumbSchema('Data Deletion', '/data-deletion'),
+      buildWebPageSchema(
+        'Account & Data Deletion Guide — VIZRA AI Creative Studio',
+        'Step-by-step guide to permanently delete your VIZRA account and workspace data via self-service Settings or manual request, including exact deleted stores and retention limits.',
+        '/data-deletion'
+      ),
+    ],
+    prehydration: {
+      eyebrow: 'RIGHT TO ERASURE & SELF-SERVICE PURGE · POLICY V2026-11-29',
+      h1: 'Account & Data Deletion Guide',
+      lead: 'Effective Date: November 11, 2026 · Updated: November 29, 2026. How to permanently erase your VIZRA Firebase account, Firestore workspace, server stores, and local browser data.',
+      sections: [
+        {
+          heading: '1. Self-Service Account & Data Erasure (/settings)',
+          body: 'Sign in, open /settings, click "Delete Account & Data", type DELETE, and confirm. VIZRA executes DELETE /api/account/data, cascades Firestore profile/project/message/preference deletion, removes the Firebase Auth account, and clears local browser storage. Manual requests may be submitted via /contact (processed within 30 days).',
+        },
+        {
+          heading: '2. Retained Non-PII Receipt & Third-Party Limitations',
+          body: 'Only a non-personal cryptographic deletion receipt hash and timestamp remain in server audit logs. Transient cloud infrastructure logs and third-party browser cookies roll off or can be cleared in browser settings.',
         },
       ],
     },
@@ -2138,9 +2270,13 @@ export function buildPrehydrationRootHtml(payload: RouteSeoPayload): string {
       <footer style="background:#050505;border-top:1px solid #1a1a1a;padding:24px;color:#737373;font-size:12px;">
         <nav aria-label="Footer navigation" style="max-width:68rem;margin:0 auto;display:flex;flex-wrap:wrap;gap:16px;">
           <span>VIZRA — AI Creative Studio &amp; Omnia 1.0</span>
-          <a href="/terms-and-conditions" style="color:#a3a3a3;text-decoration:none;">Terms &amp; Conditions</a>
           <a href="/privacy-policy" style="color:#a3a3a3;text-decoration:none;">Privacy Policy</a>
+          <a href="/terms-and-conditions" style="color:#a3a3a3;text-decoration:none;">Terms &amp; Conditions</a>
           <a href="/cookie-policy" style="color:#a3a3a3;text-decoration:none;">Cookie Policy</a>
+          <a href="/advertising-disclosure" style="color:#a3a3a3;text-decoration:none;">Advertising Disclosure</a>
+          <a href="/ai-disclaimer" style="color:#a3a3a3;text-decoration:none;">AI Disclaimer</a>
+          <a href="/acceptable-use-policy" style="color:#a3a3a3;text-decoration:none;">Acceptable Use Policy</a>
+          <a href="/data-deletion" style="color:#a3a3a3;text-decoration:none;">Account &amp; Data Deletion</a>
           <a href="/llms.txt" style="color:#a3a3a3;text-decoration:none;">llms.txt</a>
           <a href="/sitemap.xml" style="color:#a3a3a3;text-decoration:none;">Sitemap</a>
         </nav>
@@ -2224,8 +2360,24 @@ export function injectSeoIntoHtml(
     html = html.replace(fallbackPattern, headBlock);
   }
 
-  // Conditionally include Google AdSense script ONLY on eligible public HTML routes (never on /ai, /history, /settings, /workspace, /seo-diagnostics, or 404s)
-  const adSenseTag = payload.isIndexable
+  // Conditionally include Google AdSense script ONLY on ad-eligible public content HTML routes
+  // (strictly excluded from /ai, /history, /settings, /workspace, /seo-diagnostics, legal pages, /contact, and 404s)
+  const adExcludedLegalOrFormPaths = new Set([
+    '/contact',
+    '/privacy-policy',
+    '/terms-and-conditions',
+    '/cookie-policy',
+    '/advertising-disclosure',
+    '/ai-disclaimer',
+    '/acceptable-use-policy',
+    '/data-deletion',
+  ]);
+  const allowAdSenseHead =
+    payload.isIndexable &&
+    Boolean(payload.canonicalPath) &&
+    !adExcludedLegalOrFormPaths.has(payload.canonicalPath!);
+
+  const adSenseTag = allowAdSenseHead
     ? `<!-- VIZRA_ADSENSE_HEAD_START -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2808034055890408"
      crossorigin="anonymous"></script>
@@ -2236,7 +2388,7 @@ export function injectSeoIntoHtml(
     /<!--\s*VIZRA_ADSENSE_HEAD_START\s*-->[\s\S]*?<!--\s*VIZRA_ADSENSE_HEAD_END\s*-->/i;
   if (adSenseMarkerPattern.test(html)) {
     html = html.replace(adSenseMarkerPattern, adSenseTag);
-  } else if (!payload.isIndexable) {
+  } else if (!allowAdSenseHead) {
     html = html.replace(
       /<script[^>]+pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js[^>]*>\s*<\/script>/gi,
       ''

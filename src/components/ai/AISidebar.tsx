@@ -23,6 +23,7 @@ import { Conversation, Project } from '../../types/ai';
 import { VizraLogo } from '../VizraLogo';
 import { modKey } from '../../hooks/useKeyboardShortcuts';
 import { CreditUsageIndicator } from '../ui/CreditUsageIndicator';
+import { openCookiePreferencesModal } from '../ui/CookieConsent';
 
 interface AISidebarProps {
   conversations: Conversation[];
@@ -424,6 +425,28 @@ export const AISidebar: React.FC<AISidebarProps> = ({
             </kbd>
           </button>
         )}
+
+        <div className="pt-1.5 border-t border-neutral-900 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10px] text-neutral-500">
+          <Link to="/privacy-policy" className="hover:text-neutral-200 transition-colors">
+            Privacy
+          </Link>
+          <Link to="/terms-and-conditions" className="hover:text-neutral-200 transition-colors">
+            Terms
+          </Link>
+          <Link to="/ai-disclaimer" className="hover:text-neutral-200 transition-colors">
+            AI Disclaimer
+          </Link>
+          <Link to="/data-deletion" className="hover:text-neutral-200 transition-colors">
+            Delete Data
+          </Link>
+          <button
+            type="button"
+            onClick={() => openCookiePreferencesModal('Omnia Workspace')}
+            className="hover:text-white text-neutral-400 underline underline-offset-2 transition-colors cursor-pointer"
+          >
+            Cookie Settings
+          </button>
+        </div>
       </div>
     </div>
   );

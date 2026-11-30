@@ -46,9 +46,13 @@ export interface SitemapBundle {
  */
 const VERIFIED_STATIC_PAGE_LASTMOD: Readonly<Record<string, string>> = {
   '/about': '2026-11-27', // Updated with The People Behind VIZRA founder profiles
-  '/terms-and-conditions': '2026-11-18', // Policy v2026-11 effective update
-  '/privacy-policy': '2026-11-18', // Policy v2026-11 effective update
-  '/cookie-policy': '2026-11-18', // Policy v2026-11 effective update
+  '/terms-and-conditions': '2026-11-29', // Policy v2026-11-29 compliance upgrade
+  '/privacy-policy': '2026-11-29', // Policy v2026-11-29 compliance upgrade
+  '/cookie-policy': '2026-11-29', // Policy v2026-11-29 compliance upgrade
+  '/advertising-disclosure': '2026-11-29', // Monetag + pending AdSense disclosure
+  '/ai-disclaimer': '2026-11-29', // Omnia 1.0 AI disclaimer
+  '/acceptable-use-policy': '2026-11-29', // Platform AUP
+  '/data-deletion': '2026-11-29', // Account & data deletion guide
   '/ai-creative-studio': '2026-11-28',
   '/ai-workspace-for-creators': '2026-11-28',
   '/ai-tools-for-motion-designers': '2026-11-28',

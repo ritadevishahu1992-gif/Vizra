@@ -250,8 +250,69 @@ export async function saveChatMessageToFirestore(
   }
 }
 
+export interface FirestorePrivacyPreferences {
+  userId: string;
+  consentId: string;
+  consentVersion: string;
+  policyVersion: string;
+  analytics: boolean;
+  functional: boolean;
+  advertising: boolean;
+  action: 'ACCEPT_ALL' | 'REJECT_OPTIONAL' | 'REJECT_NON_ESSENTIAL' | 'CUSTOMIZE' | 'WITHDRAW';
+  updatedAt: string;
+}
+
 /**
- * Deletes all user-owned Firestore projects, conversation messages, and profile documents
+ * Persists minimal non-PII cookie & advertising preferences to Firestore for verified signed-in users.
+ */
+export async function savePrivacyPreferencesToFirestore(
+  prefs: FirestorePrivacyPreferences
+): Promise<boolean> {
+  if (!prefs.userId) return false;
+  const path = `users/${prefs.userId}/privacy_preferences/cookie_consent`;
+  try {
+    const ref = doc(db, 'users', prefs.userId, 'privacy_preferences', 'cookie_consent');
+    await setDoc(ref, {
+      userId: prefs.userId,
+      consentId: prefs.consentId.slice(0, 80),
+      consentVersion: prefs.consentVersion.slice(0, 16),
+      policyVersion: prefs.policyVersion.slice(0, 24),
+      analytics: Boolean(prefs.analytics),
+      functional: Boolean(prefs.functional),
+      advertising: Boolean(prefs.advertising),
+      action: prefs.action,
+      updatedAt: prefs.updatedAt.slice(0, 64),
+    });
+    return true;
+  } catch (error) {
+    try {
+      handleFirestoreError(error, OperationType.WRITE, path);
+    } catch {
+      // Non-fatal fallback; localStorage & server consent API remain active
+    }
+    return false;
+  }
+}
+
+/**
+ * Fetches saved cookie & advertising consent preferences from Firestore for signed-in users.
+ */
+export async function getPrivacyPreferencesFromFirestore(
+  userId: string
+): Promise<FirestorePrivacyPreferences | null> {
+  if (!userId) return null;
+  try {
+    const ref = doc(db, 'users', userId, 'privacy_preferences', 'cookie_consent');
+    const snap = await getDoc(ref);
+    if (!snap.exists()) return null;
+    return snap.data() as FirestorePrivacyPreferences;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Deletes all user-owned Firestore projects, conversation messages, privacy preferences, and profile documents
  * while respecting firestore.rules ownership constraints.
  */
 export async function deleteUserFirestoreWorkspace(
@@ -295,6 +356,12 @@ export async function deleteUserFirestoreWorkspace(
     } catch (err) {
       console.warn(`[Firestore] Non-fatal message cascade warning (${convId}):`, err);
     }
+  }
+
+  try {
+    await deleteDoc(doc(db, 'users', userId, 'privacy_preferences', 'cookie_consent'));
+  } catch {
+    // Non-fatal if document does not exist
   }
 
   try {

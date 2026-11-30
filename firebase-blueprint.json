@@ -328,6 +328,68 @@
         "timestamp",
         "metadata_hash"
       ]
+    },
+    "PrivacyPreferences": {
+      "title": "PrivacyPreferences",
+      "description": "Minimal authenticated cookie and advertising consent preference record (non-PII, strictly owner-only).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID matching parent users/{userId}",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "consentId": {
+          "type": "string",
+          "description": "Anonymous consent UUID linking consent decisions",
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "consentVersion": {
+          "type": "string",
+          "description": "Consent schema version",
+          "maxLength": 16
+        },
+        "policyVersion": {
+          "type": "string",
+          "description": "Legal policy version",
+          "maxLength": 24
+        },
+        "analytics": {
+          "type": "boolean",
+          "description": "Whether optional Analytics consent is granted"
+        },
+        "functional": {
+          "type": "boolean",
+          "description": "Whether optional Functional consent is granted"
+        },
+        "advertising": {
+          "type": "boolean",
+          "description": "Whether optional Advertising consent is granted"
+        },
+        "action": {
+          "type": "string",
+          "enum": ["ACCEPT_ALL", "REJECT_OPTIONAL", "REJECT_NON_ESSENTIAL", "CUSTOMIZE", "WITHDRAW"],
+          "maxLength": 32
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO timestamp of last preference update"
+        }
+      },
+      "required": [
+        "userId",
+        "consentId",
+        "consentVersion",
+        "policyVersion",
+        "analytics",
+        "functional",
+        "advertising",
+        "action",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -342,6 +404,10 @@
     "/users/{userId}/conversations/{conversationId}/messages/{messageId}": {
       "schema": "ChatMessage",
       "description": "Subcollection of Omnia chat history messages for a user conversation (strict owner-only; NOT automatically exposed to parents)"
+    },
+    "/users/{userId}/privacy_preferences/{prefId}": {
+      "schema": "PrivacyPreferences",
+      "description": "Owner-only non-PII cookie and advertising consent preference sync document (prefId == cookie_consent)"
     },
     "/parental_consents/{consentId}": {
       "schema": "ParentalConsent",

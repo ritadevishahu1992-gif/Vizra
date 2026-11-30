@@ -35,6 +35,12 @@ import {
   subscribeSystemAudioMute,
   playThinkingCompleteCue,
 } from '../utils/uiSoundCues';
+import {
+  CookiePreferences,
+  getSavedCookieConsent,
+  openCookiePreferencesModal,
+  CONSENT_EVENT_NAME,
+} from '../components/ui/CookieConsent';
 
 const DPDP_DATA_INVENTORY = [
   {
@@ -99,8 +105,17 @@ export const SettingsPage: React.FC = () => {
     return (localStorage.getItem('vizra_pref_speed') as any) || 'fast';
   });
   const [systemAudioMuted, setSystemAudioMutedState] = useState<boolean>(() => isSystemAudioMuted());
+  const [cookieConsentState, setCookieConsentState] = useState<CookiePreferences | null>(() =>
+    getSavedCookieConsent()
+  );
 
   useEffect(() => subscribeSystemAudioMute(setSystemAudioMutedState), []);
+
+  useEffect(() => {
+    const syncCookieConsent = () => setCookieConsentState(getSavedCookieConsent());
+    window.addEventListener(CONSENT_EVENT_NAME, syncCookieConsent);
+    return () => window.removeEventListener(CONSENT_EVENT_NAME, syncCookieConsent);
+  }, []);
 
   const [savedNotice, setSavedNotice] = useState(false);
   const [clearedNotice, setClearedNotice] = useState(false);
@@ -845,17 +860,50 @@ export const SettingsPage: React.FC = () => {
                 Exact inventory of what VIZRA stores, why it is collected, and what happens when you clear data or delete your account.
               </p>
             </div>
-            <div className="flex items-center gap-3 text-[11px] font-mono">
+            <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono">
               <Link to="/privacy-policy" className="text-[#eb3b2d] hover:underline">
                 Privacy Policy
               </Link>
               <Link to="/terms-and-conditions" className="text-[#eb3b2d] hover:underline">
-                Terms &amp; Conditions
+                Terms
               </Link>
-              <Link to="/cookies" className="text-[#eb3b2d] hover:underline">
+              <Link to="/cookie-policy" className="text-[#eb3b2d] hover:underline">
                 Cookie Policy
               </Link>
+              <Link to="/advertising-disclosure" className="text-[#eb3b2d] hover:underline">
+                Advertising
+              </Link>
+              <Link to="/ai-disclaimer" className="text-[#eb3b2d] hover:underline">
+                AI Disclaimer
+              </Link>
+              <Link to="/acceptable-use-policy" className="text-[#eb3b2d] hover:underline">
+                Acceptable Use
+              </Link>
+              <Link to="/data-deletion" className="text-[#eb3b2d] hover:underline">
+                Data Deletion
+              </Link>
             </div>
+          </div>
+
+          <div className="p-4 rounded-xl bg-neutral-100 dark:bg-neutral-950/80 border border-neutral-200 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-1">
+              <div className="text-xs font-semibold text-neutral-900 dark:text-white">
+                Cookie &amp; Advertising Consent Preferences
+              </div>
+              <div className="text-[11px] text-neutral-600 dark:text-neutral-400">
+                {cookieConsentState
+                  ? `Functional: ${cookieConsentState.functional ? 'On' : 'Off'} · Analytics: ${cookieConsentState.analytics ? 'On' : 'Off'} · Advertising: ${cookieConsentState.advertising ? 'On' : 'Off'} (v${cookieConsentState.consentVersion})`
+                  : 'All non-essential categories default to Off until saved.'}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => openCookiePreferencesModal('Settings')}
+              className="px-3.5 py-2 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-black hover:bg-neutral-800 dark:hover:bg-neutral-200 text-xs font-semibold cursor-pointer transition-colors shrink-0 inline-flex items-center gap-1.5"
+            >
+              <Sliders size={12} />
+              <span>Privacy &amp; Cookie Settings</span>
+            </button>
           </div>
 
           <div className="overflow-x-auto rounded-xl border border-neutral-200 dark:border-white/10">

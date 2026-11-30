@@ -54,16 +54,19 @@ const FOOTER_SECTIONS: { title: string; links: FooterLinkItem[] }[] = [
     ],
   },
   {
-    title: 'Legal',
+    title: 'Legal & Privacy',
     links: [
-      { label: 'Terms & Conditions', to: '/terms-and-conditions' },
       { label: 'Privacy Policy', to: '/privacy-policy' },
+      { label: 'Terms & Conditions', to: '/terms-and-conditions' },
       { label: 'Cookie Policy', to: '/cookie-policy' },
+      { label: 'Advertising Disclosure', to: '/advertising-disclosure' },
+      { label: 'AI Disclaimer', to: '/ai-disclaimer' },
+      { label: 'Acceptable Use Policy', to: '/acceptable-use-policy' },
+      { label: 'Account & Data Deletion', to: '/data-deletion' },
       {
-        label: 'Manage Cookie Preferences',
+        label: 'Privacy & Cookie Settings',
         onClick: () => openCookiePreferencesModal('Footer Settings'),
       },
-      { label: 'Contact / Privacy Requests', to: '/contact' },
     ],
   },
   {
@@ -179,16 +182,28 @@ export const Footer: React.FC = () => {
           <div className="flex flex-wrap items-center gap-3">
             <span>&copy; {new Date().getFullYear()} {legalEntityDisplay}. All rights reserved.</span>
             <span aria-hidden="true">·</span>
-            <Link to="/terms-and-conditions" className="hover:text-neutral-300 transition-colors">
-              Terms &amp; Conditions
-            </Link>
-            <span aria-hidden="true">·</span>
             <Link to="/privacy-policy" className="hover:text-neutral-300 transition-colors">
               Privacy Policy
             </Link>
             <span aria-hidden="true">·</span>
+            <Link to="/terms-and-conditions" className="hover:text-neutral-300 transition-colors">
+              Terms
+            </Link>
+            <span aria-hidden="true">·</span>
             <Link to="/cookie-policy" className="hover:text-neutral-300 transition-colors">
-              Cookie Policy
+              Cookies
+            </Link>
+            <span aria-hidden="true">·</span>
+            <Link to="/advertising-disclosure" className="hover:text-neutral-300 transition-colors">
+              Advertising
+            </Link>
+            <span aria-hidden="true">·</span>
+            <Link to="/ai-disclaimer" className="hover:text-neutral-300 transition-colors">
+              AI Disclaimer
+            </Link>
+            <span aria-hidden="true">·</span>
+            <Link to="/data-deletion" className="hover:text-neutral-300 transition-colors">
+              Data Deletion
             </Link>
             <span aria-hidden="true">·</span>
             <button
@@ -197,15 +212,11 @@ export const Footer: React.FC = () => {
               className="hover:text-white text-neutral-400 transition-colors inline-flex items-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] rounded-sm"
             >
               <Sliders size={11} className="text-[#EB3B2D]" />
-              <span>Manage Cookie Preferences</span>
+              <span>Privacy &amp; Cookie Settings</span>
             </button>
             <span aria-hidden="true">·</span>
-            <Link to="/blog" className="hover:text-neutral-300 transition-colors">
-              Blog
-            </Link>
-            <span aria-hidden="true">·</span>
             <Link to="/contact" className="hover:text-neutral-300 transition-colors">
-              Contact / Privacy Requests
+              Contact
             </Link>
           </div>
 
