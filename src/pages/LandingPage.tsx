@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { motion } from 'motion/react';
 import {
   Layers,
   Wrench,
@@ -14,6 +15,14 @@ import {
 import { PageLayout } from '../components/PageLayout';
 import { HeroSection } from '../components/HeroSection';
 import { trackConversionEvent } from '../services/conversionTracking';
+
+const MotionLink = motion.create(Link);
+
+const FEATURE_CARD_MOTION = {
+  whileHover: { scale: 1.018, y: -2 },
+  whileTap: { scale: 0.99 },
+  transition: { duration: 0.18, ease: [0.16, 1, 0.3, 1] as const },
+};
 
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
@@ -164,11 +173,12 @@ export const LandingPage: React.FC = () => {
           {platformDestinations.map((card) => {
             const Icon = card.icon;
             return (
-              <Link
+              <MotionLink
                 key={card.to}
                 to={card.to}
                 onKeyDown={(e) => handleLinkSpaceKey(e, card.to)}
-                className={`${card.span} group rounded-2xl bg-[#111111] border border-white/[0.08] hover:border-[#DC2626]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] p-7 sm:p-8 flex flex-col justify-between transition-all`}
+                {...FEATURE_CARD_MOTION}
+                className={`${card.span} group rounded-2xl bg-[#111111] border border-white/[0.08] hover:border-[#DC2626]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] p-7 sm:p-8 flex flex-col justify-between transition-colors`}
               >
                 <div>
                   <div className="flex items-center justify-between gap-3 mb-5">
@@ -200,7 +210,7 @@ export const LandingPage: React.FC = () => {
                     <ArrowUpRight size={14} />
                   </span>
                 </div>
-              </Link>
+              </MotionLink>
             );
           })}
         </div>
@@ -210,10 +220,11 @@ export const LandingPage: React.FC = () => {
           {secondaryRoutes.map((item) => {
             const Icon = item.icon;
             return (
-              <Link
+              <MotionLink
                 key={item.to}
                 to={item.to}
                 onKeyDown={(e) => handleLinkSpaceKey(e, item.to)}
+                {...FEATURE_CARD_MOTION}
                 className="p-6 rounded-2xl bg-[#111111]/80 border border-white/[0.08] hover:border-white/[0.2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] flex items-start justify-between gap-4 transition-colors group"
               >
                 <div className="space-y-1.5">
@@ -231,7 +242,7 @@ export const LandingPage: React.FC = () => {
                   size={15}
                   className="text-neutral-500 group-hover:text-white group-focus-visible:text-white shrink-0 mt-1"
                 />
-              </Link>
+              </MotionLink>
             );
           })}
         </div>

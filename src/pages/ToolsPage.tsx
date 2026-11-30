@@ -214,9 +214,12 @@ export const ToolsPage: React.FC = () => {
           {filteredTools.map((tool) => {
             const Icon = tool.icon;
             return (
-              <div
+              <motion.div
                 key={tool.id}
-                className="p-6 rounded-2xl bg-[#111111] border border-white/[0.08] hover:border-[#DC2626]/60 transition-all flex flex-col justify-between group"
+                whileHover={{ scale: 1.02, y: -2 }}
+                whileTap={{ scale: 0.99 }}
+                transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                className="p-6 rounded-2xl bg-[#111111] border border-white/[0.08] hover:border-[#DC2626]/60 transition-colors flex flex-col justify-between group"
               >
                 <div>
                   <div className="flex items-center justify-between mb-4">
@@ -264,7 +267,7 @@ export const ToolsPage: React.FC = () => {
                     <ArrowUpRight size={13} />
                   </button>
                 </div>
-              </div>
+              </motion.div>
             );
           })}
         </div>

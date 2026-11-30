@@ -9,6 +9,7 @@ const __dirname = path.dirname(__filename);
 
 export default defineConfig(() => {
   return {
+    envPrefix: ['VITE_', 'SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY'],
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {
@@ -36,6 +37,9 @@ export default defineConfig(() => {
             }
             if (id.includes('node_modules/firebase/') || id.includes('node_modules/@firebase/')) {
               return 'vendor-firebase';
+            }
+            if (id.includes('node_modules/@supabase/')) {
+              return 'vendor-supabase';
             }
             if (id.includes('node_modules/d3') || id.includes('node_modules/internmap')) {
               return 'vendor-d3';

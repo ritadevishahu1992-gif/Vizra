@@ -121,9 +121,18 @@ export const FeaturesPage: React.FC = () => {
                 key={col.label}
                 initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
+                whileHover={{
+                  scale: 1.022,
+                  y: -2,
+                  transition: { duration: 0.18, ease: [0.16, 1, 0.3, 1], delay: 0 },
+                }}
+                whileTap={{
+                  scale: 0.99,
+                  transition: { duration: 0.1, delay: 0 },
+                }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.35, delay: idx * 0.06 }}
-                className="p-6 rounded-2xl bg-[#111111] border border-white/[0.08] hover:border-white/[0.18] transition-colors flex flex-col justify-between"
+                className="p-6 rounded-2xl bg-[#111111] border border-white/[0.08] hover:border-[#DC2626]/50 transition-colors flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between mb-5">
@@ -165,16 +174,19 @@ export const FeaturesPage: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
               {omniaCapabilities.map((item) => (
-                <div
+                <motion.div
                   key={item.title}
-                  className="p-4 rounded-xl bg-[#111111] border border-white/[0.07]"
+                  whileHover={{ scale: 1.022, y: -1 }}
+                  whileTap={{ scale: 0.99 }}
+                  transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                  className="p-4 rounded-xl bg-[#111111] border border-white/[0.07] hover:border-white/[0.18] transition-colors"
                 >
                   <div className="flex items-center gap-2 text-xs font-display font-semibold text-white mb-1">
                     <Check size={13} className="text-[#EB3B2D] shrink-0" />
                     <span>{item.title}</span>
                   </div>
                   <p className="text-xs text-neutral-400 leading-relaxed">{item.desc}</p>
-                </div>
+                </motion.div>
               ))}
             </div>
           </div>
@@ -378,9 +390,11 @@ export const FeaturesPage: React.FC = () => {
               { label: 'Content', count: 'Poster & Script' },
               { label: 'Outputs', count: 'Slide Deck' },
             ].map((item) => (
-              <div
+              <motion.div
                 key={item.label}
-                className="p-4 rounded-xl bg-[#090909] border border-white/[0.06]"
+                whileHover={{ scale: 1.025, y: -1 }}
+                transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                className="p-4 rounded-xl bg-[#090909] border border-white/[0.06] hover:border-white/[0.16] transition-colors"
               >
                 <div className="text-xs font-display font-semibold text-white mb-1">
                   {item.label}
@@ -388,7 +402,7 @@ export const FeaturesPage: React.FC = () => {
                 <div className="text-xs font-mono text-neutral-400 tabular-nums">
                   {item.count}
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
 

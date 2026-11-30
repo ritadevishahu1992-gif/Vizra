@@ -7,6 +7,7 @@ import {
   useLocation,
 } from 'react-router-dom';
 import { Analytics } from '@vercel/analytics/react';
+import { MotionConfig } from 'motion/react';
 const SpeedInsights = () => null;
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
@@ -193,6 +194,7 @@ export default function App() {
   const allowOptionalAnalytics = Boolean(cookieConsent?.analytics);
 
   return (
+    <MotionConfig reducedMotion="user">
     <ThemeProvider>
       <SystemStatusProvider>
         <AuthProvider>
@@ -301,5 +303,6 @@ export default function App() {
       </AuthProvider>
       </SystemStatusProvider>
     </ThemeProvider>
+    </MotionConfig>
   );
 }

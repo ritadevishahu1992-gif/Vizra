@@ -92,10 +92,14 @@ export const StudioEngines: React.FC<{ onLaunch: () => void }> = ({ onLaunch }) 
             {engines.map((engine) => {
               const isSelected = engine.id === activeEngine;
               return (
-                <button
+                <motion.button
                   key={engine.id}
+                  type="button"
                   onClick={() => setActiveEngine(engine.id)}
-                  className={`w-full text-left p-6 rounded-xl border transition-all duration-200 cursor-pointer ${
+                  whileHover={{ scale: 1.018 }}
+                  whileTap={{ scale: 0.99 }}
+                  transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                  className={`w-full text-left p-6 rounded-xl border transition-colors duration-200 cursor-pointer ${
                     isSelected
                       ? 'bg-neutral-950 border-neutral-700 shadow-lg'
                       : 'bg-transparent border-neutral-900 hover:border-neutral-800 hover:bg-neutral-950/40'
@@ -122,7 +126,7 @@ export const StudioEngines: React.FC<{ onLaunch: () => void }> = ({ onLaunch }) 
                   <p className="text-xs text-neutral-400 mt-2 leading-relaxed line-clamp-2">
                     {engine.description}
                   </p>
-                </button>
+                </motion.button>
               );
             })}
           </div>

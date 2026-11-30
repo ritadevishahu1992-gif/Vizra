@@ -75,9 +75,18 @@ export const WhyVizraSection: React.FC = () => {
                 key={item.label}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
+                whileHover={{
+                  scale: 1.024,
+                  y: -2,
+                  transition: { duration: 0.18, ease: [0.16, 1, 0.3, 1], delay: 0 },
+                }}
+                whileTap={{
+                  scale: 0.99,
+                  transition: { duration: 0.1, delay: 0 },
+                }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: index * 0.1 }}
-                className="p-6 rounded-2xl bg-neutral-950 border border-neutral-800/80 hover:border-neutral-700 transition-all flex flex-col justify-between group"
+                className="p-6 rounded-2xl bg-neutral-950 border border-neutral-800/80 hover:border-neutral-700 transition-colors flex flex-col justify-between group"
               >
                 <div>
                   <div className="flex items-center justify-between mb-4">

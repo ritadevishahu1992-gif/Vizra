@@ -20,6 +20,11 @@ import {
   confirmPasswordReset,
   reload,
 } from '../lib/firebase';
+import {
+  supabase,
+  formatSupabaseAuthError,
+  supabaseUpdatePassword,
+} from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 
 type ActionPhase =
@@ -93,15 +98,20 @@ export const AuthActionPage: React.FC = () => {
 
   const mode = searchParams.get('mode') || '';
   const oobCode = searchParams.get('oobCode') || '';
+  const providerParam = searchParams.get('provider') || '';
+  const supabaseCode = searchParams.get('code') || '';
+  const supabaseTokenHash = searchParams.get('token_hash') || '';
+  const supabaseType = searchParams.get('type') || '';
   const safeContinuePath = useMemo(
     () => resolveSafeInternalContinuePath(searchParams.get('continueUrl')),
     [searchParams]
   );
 
+  const [actionProvider, setActionProvider] = useState<'firebase' | 'supabase'>('firebase');
   const [phase, setPhase] = useState<ActionPhase>('validating');
   const [statusTitle, setStatusTitle] = useState('Validating security link…');
   const [statusDetail, setStatusDetail] = useState(
-    'Verifying your Firebase action code with VIZRA authentication servers.'
+    'Verifying your authentication link with VIZRA servers.'
   );
   const [targetEmail, setTargetEmail] = useState<string | null>(null);
   const [newPassword, setNewPassword] = useState('');
@@ -123,12 +133,130 @@ export const AuthActionPage: React.FC = () => {
     let cancelled = false;
 
     const processActionLink = async () => {
+      const hashParams =
+        typeof window !== 'undefined' && window.location.hash
+          ? new URLSearchParams(window.location.hash.replace(/^#/, ''))
+          : null;
+      const hashType = hashParams?.get('type') || '';
+      const hashAccessToken = hashParams?.get('access_token') || '';
+      const hashError = hashParams?.get('error_description') || hashParams?.get('error') || '';
+      const queryError = searchParams.get('error_description') || searchParams.get('error') || '';
+
+      const isSupabaseCallback =
+        providerParam === 'supabase' ||
+        Boolean(supabaseCode) ||
+        Boolean(supabaseTokenHash) ||
+        Boolean(hashAccessToken) ||
+        Boolean(hashType);
+
+      if (isSupabaseCallback && !oobCode) {
+        setActionProvider('supabase');
+
+        if (!supabase) {
+          if (cancelled) return;
+          setPhase('error');
+          setStatusTitle('Supabase authentication not configured');
+          setStatusDetail(
+            'Supabase client credentials are not configured in this environment.'
+          );
+          return;
+        }
+
+        if (hashError || queryError) {
+          if (cancelled) return;
+          setPhase('error');
+          setStatusTitle('Verification or reset link expired');
+          setStatusDetail(formatSupabaseAuthError(hashError || queryError));
+          return;
+        }
+
+        try {
+          let activeUserEmail: string | null = null;
+          let resolvedSessionActive = false;
+
+          if (supabaseCode) {
+            const { data, error } = await supabase.auth.exchangeCodeForSession(supabaseCode);
+            if (error) throw error;
+            activeUserEmail = data.user?.email ?? data.session?.user?.email ?? null;
+            resolvedSessionActive = Boolean(data.session);
+          } else if (supabaseTokenHash && supabaseType) {
+            const validOtpType =
+              supabaseType === 'recovery' ||
+              supabaseType === 'signup' ||
+              supabaseType === 'email' ||
+              supabaseType === 'email_change'
+                ? supabaseType
+                : 'email';
+            const { data, error } = await supabase.auth.verifyOtp({
+              token_hash: supabaseTokenHash,
+              type: validOtpType,
+            });
+            if (error) throw error;
+            activeUserEmail = data.user?.email ?? data.session?.user?.email ?? null;
+            resolvedSessionActive = Boolean(data.session);
+          } else {
+            const { data, error } = await supabase.auth.getSession();
+            if (error) throw error;
+            activeUserEmail = data.session?.user?.email ?? null;
+            resolvedSessionActive = Boolean(data.session);
+          }
+
+          if (cancelled) return;
+          if (activeUserEmail) {
+            setTargetEmail(activeUserEmail);
+          }
+
+          const isRecovery =
+            mode === 'recovery' ||
+            mode === 'resetPassword' ||
+            supabaseType === 'recovery' ||
+            hashType === 'recovery';
+
+          if (isRecovery) {
+            if (!resolvedSessionActive) {
+              setPhase('error');
+              setStatusTitle('Password reset session expired');
+              setStatusDetail(
+                'This recovery link has expired or was already used. Request a new password reset email from VIZRA.'
+              );
+              return;
+            }
+            setPhase('reset_form');
+            setStatusTitle('Set a new VIZRA password');
+            setStatusDetail(
+              activeUserEmail
+                ? `Choose a strong new password for ${activeUserEmail}.`
+                : 'Choose a strong new password for your VIZRA account.'
+            );
+            return;
+          }
+
+          setConfirmedSessionVerified(resolvedSessionActive);
+          setPhase('verify_success');
+          setStatusTitle('Email address verified');
+          setStatusDetail(
+            resolvedSessionActive
+              ? 'Your VIZRA account is verified and unlocked. You can continue straight into the studio.'
+              : 'Your email address has been confirmed. Sign in to VIZRA to continue.'
+          );
+          return;
+        } catch (err) {
+          if (cancelled) return;
+          setPhase('error');
+          setStatusTitle('Action could not be completed');
+          setStatusDetail(formatSupabaseAuthError(err));
+          return;
+        }
+      }
+
+      // Existing Firebase Auth action handler (preserved intact)
+      setActionProvider('firebase');
       if (!mode || !oobCode) {
         if (cancelled) return;
         setPhase('error');
         setStatusTitle('Invalid or incomplete security link');
         setStatusDetail(
-          'This URL is missing required Firebase verification parameters. Request a new link from VIZRA.'
+          'This URL is missing required verification parameters. Request a new link from VIZRA.'
         );
         return;
       }
@@ -201,7 +329,7 @@ export const AuthActionPage: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [mode, oobCode]);
+  }, [mode, oobCode, providerParam, supabaseCode, supabaseTokenHash, supabaseType]);
 
   const handleConfirmPasswordReset = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -218,6 +346,21 @@ export const AuthActionPage: React.FC = () => {
 
     setPhase('reset_submitting');
     try {
+      if (actionProvider === 'supabase') {
+        const { error } = await supabaseUpdatePassword(newPassword);
+        if (error) {
+          setFormError(formatSupabaseAuthError(error));
+          setPhase('reset_form');
+          return;
+        }
+        setPhase('reset_success');
+        setStatusTitle('Password updated successfully');
+        setStatusDetail(
+          'Your VIZRA password has been reset. You can now sign in with your new credentials.'
+        );
+        return;
+      }
+
       await confirmPasswordReset(auth, oobCode, newPassword);
 
       // Notify VIZRA backend to send password-changed security confirmation via AgentMail

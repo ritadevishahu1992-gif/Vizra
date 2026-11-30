@@ -34,6 +34,25 @@ export interface NavbarProps {
 
 type OpenDropdown = 'platform' | 'company' | null;
 
+const MotionLink = motion.create(Link);
+
+const NAV_SCALE_TRANSITION = {
+  duration: 0.16,
+  ease: [0.16, 1, 0.3, 1] as const,
+};
+
+const NAV_LINK_MOTION = {
+  whileHover: { scale: 1.035 },
+  whileTap: { scale: 0.975 },
+  transition: NAV_SCALE_TRANSITION,
+};
+
+const DROPDOWN_ITEM_MOTION = {
+  whileHover: { scale: 1.015 },
+  whileTap: { scale: 0.985 },
+  transition: NAV_SCALE_TRANSITION,
+};
+
 export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -173,15 +192,18 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
       >
         {/* Left Zone: Brand Lockup & Consolidated Desktop Navigation */}
         <div className="flex items-center gap-7 lg:gap-9 min-w-0">
-          <Link
+          <MotionLink
             to="/"
+            whileHover={{ scale: 1.025 }}
+            whileTap={{ scale: 0.98 }}
+            transition={NAV_SCALE_TRANSITION}
             className="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] rounded-md shrink-0"
           >
             <VizraLogo size={23} />
             <span className="font-display text-[17px] font-bold tracking-tight text-white transition-opacity group-hover:opacity-90 whitespace-nowrap">
               Vizra
             </span>
-          </Link>
+          </MotionLink>
 
           {/* Desktop Navigation: 5 Clean Top-Level Destinations */}
           <div ref={navRef} className="hidden lg:flex items-center gap-1">
@@ -191,13 +213,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
               onMouseEnter={() => setOpenDropdown('platform')}
               onMouseLeave={() => setOpenDropdown((prev) => (prev === 'platform' ? null : prev))}
             >
-              <button
+              <motion.button
                 type="button"
                 onClick={() =>
                   setOpenDropdown((prev) => (prev === 'platform' ? null : 'platform'))
                 }
                 aria-expanded={openDropdown === 'platform'}
                 aria-haspopup="menu"
+                {...NAV_LINK_MOTION}
                 className={`relative h-9 px-3 text-[13px] font-medium transition-colors duration-150 rounded-lg inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] ${
                   openDropdown === 'platform' || isPlatformRouteActive
                     ? 'text-white bg-white/[0.06]'
@@ -216,7 +239,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
                 {isPlatformRouteActive && (
                   <span className="absolute bottom-1 left-3 right-3 h-[1.5px] rounded-full bg-[#EB3B2D]" />
                 )}
-              </button>
+              </motion.button>
 
               <AnimatePresence>
                 {openDropdown === 'platform' && (
@@ -238,11 +261,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
                           const Icon = item.icon;
                           const active = isRouteActive(item.href);
                           return (
-                            <Link
+                            <MotionLink
                               key={item.href}
                               to={item.href}
                               role="menuitem"
                               onClick={() => setOpenDropdown(null)}
+                              {...DROPDOWN_ITEM_MOTION}
                               className={`flex items-start gap-3 p-2.5 rounded-lg transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] ${
                                 active ? 'bg-white/[0.06]' : 'hover:bg-white/[0.04]'
                               }`}
@@ -269,7 +293,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
                                   {item.desc}
                                 </p>
                               </div>
-                            </Link>
+                            </MotionLink>
                           );
                         })}
                       </div>
@@ -283,10 +307,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
             {directNavLinks.map((link) => {
               const active = isRouteActive(link.href);
               return (
-                <Link
+                <MotionLink
                   key={link.href}
                   to={link.href}
                   aria-current={active ? 'page' : undefined}
+                  {...NAV_LINK_MOTION}
                   className={`relative h-9 px-3 text-[13px] font-medium transition-colors duration-150 rounded-lg inline-flex items-center whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] ${
                     active
                       ? 'text-white bg-white/[0.06]'
@@ -297,7 +322,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
                   {active && (
                     <span className="absolute bottom-1 left-3 right-3 h-[1.5px] rounded-full bg-[#EB3B2D]" />
                   )}
-                </Link>
+                </MotionLink>
               );
             })}
 
@@ -307,13 +332,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
               onMouseEnter={() => setOpenDropdown('company')}
               onMouseLeave={() => setOpenDropdown((prev) => (prev === 'company' ? null : prev))}
             >
-              <button
+              <motion.button
                 type="button"
                 onClick={() =>
                   setOpenDropdown((prev) => (prev === 'company' ? null : 'company'))
                 }
                 aria-expanded={openDropdown === 'company'}
                 aria-haspopup="menu"
+                {...NAV_LINK_MOTION}
                 className={`relative h-9 px-3 text-[13px] font-medium transition-colors duration-150 rounded-lg inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] ${
                   openDropdown === 'company' || isCompanyRouteActive
                     ? 'text-white bg-white/[0.06]'
@@ -332,7 +358,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
                 {isCompanyRouteActive && (
                   <span className="absolute bottom-1 left-3 right-3 h-[1.5px] rounded-full bg-[#EB3B2D]" />
                 )}
-              </button>
+              </motion.button>
 
               <AnimatePresence>
                 {openDropdown === 'company' && (
@@ -349,11 +375,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
                         const Icon = item.icon;
                         const active = isRouteActive(item.href);
                         return (
-                          <Link
+                          <MotionLink
                             key={item.href}
                             to={item.href}
                             role="menuitem"
                             onClick={() => setOpenDropdown(null)}
+                            {...DROPDOWN_ITEM_MOTION}
                             className={`flex items-start gap-3 p-2.5 rounded-lg transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] ${
                               active ? 'bg-white/[0.06]' : 'hover:bg-white/[0.04]'
                             }`}
@@ -375,7 +402,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
                                 {item.desc}
                               </p>
                             </div>
-                          </Link>
+                          </MotionLink>
                         );
                       })}
                     </div>
@@ -479,9 +506,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
               <div className="text-[10px] font-mono uppercase tracking-wider text-neutral-500 px-3 pb-1">
                 Platform
               </div>
-              <Link
+              <MotionLink
                 to="/"
                 onClick={() => setMobileMenuOpen(false)}
+                {...DROPDOWN_ITEM_MOTION}
                 className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                   location.pathname === '/'
                     ? 'bg-white/[0.06] text-white border border-white/[0.08]'
@@ -492,15 +520,16 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
                 {location.pathname === '/' && (
                   <span className="text-[10px] font-mono text-[#EB3B2D]">Active</span>
                 )}
-              </Link>
+              </MotionLink>
               {platformDropdownItems.map((item) => {
                 const active = isRouteActive(item.href);
                 const Icon = item.icon;
                 return (
-                  <Link
+                  <MotionLink
                     key={item.href}
                     to={item.href}
                     onClick={() => setMobileMenuOpen(false)}
+                    {...DROPDOWN_ITEM_MOTION}
                     className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                       active
                         ? 'bg-white/[0.06] text-white border border-white/[0.08]'
@@ -514,7 +543,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
                     {active && (
                       <span className="text-[10px] font-mono text-[#EB3B2D]">Active</span>
                     )}
-                  </Link>
+                  </MotionLink>
                 );
               })}
             </div>
@@ -528,10 +557,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
                 const active = isRouteActive(link.href);
                 const Icon = link.icon;
                 return (
-                  <Link
+                  <MotionLink
                     key={link.href}
                     to={link.href}
                     onClick={() => setMobileMenuOpen(false)}
+                    {...DROPDOWN_ITEM_MOTION}
                     className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                       active
                         ? 'bg-white/[0.06] text-white border border-white/[0.08]'
@@ -545,7 +575,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
                     {active && (
                       <span className="text-[10px] font-mono text-[#EB3B2D]">Active</span>
                     )}
-                  </Link>
+                  </MotionLink>
                 );
               })}
             </div>
@@ -559,10 +589,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
                 const active = isRouteActive(item.href);
                 const Icon = item.icon;
                 return (
-                  <Link
+                  <MotionLink
                     key={item.href}
                     to={item.href}
                     onClick={() => setMobileMenuOpen(false)}
+                    {...DROPDOWN_ITEM_MOTION}
                     className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                       active
                         ? 'bg-white/[0.06] text-white border border-white/[0.08]'
@@ -576,7 +607,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
                     {active && (
                       <span className="text-[10px] font-mono text-[#EB3B2D]">Active</span>
                     )}
-                  </Link>
+                  </MotionLink>
                 );
               })}
             </div>
