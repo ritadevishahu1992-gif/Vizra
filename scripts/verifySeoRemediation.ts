@@ -147,6 +147,9 @@ function runClientNavigationSimulation(): { passed: boolean; details: string } {
                 el.getAttribute('type') === 'application/ld+json')
           );
         }
+        if (selector === 'meta') {
+          return headChildren.filter((el) => el.tagName === 'META');
+        }
         if (selector === 'script') {
           return headChildren.filter((el) => el.tagName === 'SCRIPT');
         }
