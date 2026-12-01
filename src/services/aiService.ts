@@ -25,7 +25,7 @@ import {
 import { getPersonalMemories, isMemoryEnabled } from './memoryService';
 import { evaluateSafeMath, MathEvaluationResult } from '../utils/mathReasoning';
 import { validateCodeSnippet } from '../utils/codeValidator';
-import { fetchWithRetry, classifyApiError, HIGH_TRAFFIC_MESSAGE } from '../utils/apiErrorHandler';
+import { fetchWithRetry, classifyApiError, HIGH_TRAFFIC_MESSAGE, getOrCreateVizraClientId } from '../utils/apiErrorHandler';
 import { getActiveSupabaseAccessToken } from '../lib/supabase';
 
 export type UserIntent =
@@ -145,7 +145,6 @@ async function tryRecoverChatRequestStatus(
 ): Promise<ServerChatCallOutcome | null> {
   const headers: Record<string, string> = {};
   try {
-    const { getOrCreateVizraClientId } = await import('../utils/apiErrorHandler');
     headers['X-Vizra-Client-Id'] = getOrCreateVizraClientId();
   } catch {
     // Fallback if unavailable
