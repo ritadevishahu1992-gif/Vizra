@@ -197,7 +197,7 @@ async function runTests() {
     '/about': ['Don’t just ask AI. Work with it', 'Zero Fabricated Citations'],
     '/contact': ['Under 4 Hours', 'Under 24 Hours', '/api/contact'],
     '/docs': ['Sections A–H', '50,000', '10 MB', '169.254.169.254', 'UNAVAILABLE'],
-    '/blog': ['No articles published yet', 'Blog', 'Browse Documentation'],
+    '/blog': ['Technical Monographs', 'Article 01:', 'Article 20:'],
     '/terms-and-conditions': ['STRICT_18_PLUS', 'USCO', '17 U.S.C.', '50(2)'],
     '/privacy-policy': ['DELETE /api/account/data', 'Google Cloud', 'DPDP'],
     '/cookie-policy': ['vizra_cookie_consent_v1', '@vercel/analytics', 'Cookieless'],
@@ -344,7 +344,7 @@ async function runTests() {
     fs.existsSync(path.join(distDir, 'blog', 'index.html')) &&
     extractReadableBodyText(fs.readFileSync(path.join(distDir, 'pricing', 'index.html'), 'utf-8')).includes('Creator Free') &&
     extractReadableBodyText(fs.readFileSync(path.join(distDir, 'docs', 'index.html'), 'utf-8')).includes('VIZRA Documentation') &&
-    extractReadableBodyText(fs.readFileSync(path.join(distDir, 'blog', 'index.html'), 'utf-8')).includes('No articles published yet');
+    extractReadableBodyText(fs.readFileSync(path.join(distDir, 'blog', 'index.html'), 'utf-8')).includes('Technical Monographs');
 
   record(
     'Vercel & Build Artifacts',

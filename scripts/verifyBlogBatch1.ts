@@ -35,8 +35,9 @@ function main() {
   const errors: string[] = [];
   const warnings: string[] = [];
 
-  if (BLOG_POSTS.length !== 10) {
-    errors.push(`Expected 10 Batch 1 articles, found ${BLOG_POSTS.length}`);
+  const batch1Posts = BLOG_POSTS.filter((p) => p.number <= 10);
+  if (batch1Posts.length !== 10) {
+    errors.push(`Expected 10 Batch 1 articles, found ${batch1Posts.length}`);
   }
 
   const seenSlugs = new Set<string>();
@@ -57,7 +58,7 @@ function main() {
   let totalFaqs = 0;
   let totalSources = 0;
 
-  for (const post of BLOG_POSTS) {
+  for (const post of batch1Posts) {
     const tag = `Article ${String(post.number).padStart(2, '0')} (${post.slug})`;
 
     // 1. Unique slug, SEO title, description
@@ -255,7 +256,7 @@ function main() {
 
   console.log('\n--- BATCH 1 VERIFICATION TOTALS ---');
   console.log(
-    `Articles: ${BLOG_POSTS.length}/10 | Words: ${totalWords.toLocaleString()} | Tables: ${totalTables} | Display Math: ${totalDisplayMath} | Inline Math: ${totalInlineMath} | FAQs: ${totalFaqs} | Sources: ${totalSources}`
+    `Articles: ${batch1Posts.length}/10 | Words: ${totalWords.toLocaleString()} | Tables: ${totalTables} | Display Math: ${totalDisplayMath} | Inline Math: ${totalInlineMath} | FAQs: ${totalFaqs} | Sources: ${totalSources}`
   );
   if (warnings.length > 0) {
     console.log(`\nWarnings (${warnings.length}):`);

@@ -8,7 +8,7 @@ export const article04: BlogPost = {
   "description": "Explore deep learning from hierarchical representation learning, ResNets, and Transformers to Mixture-of-Experts, Mamba-3, LoRA, Chinchilla scaling, and test-time compute.",
   "excerpt": "Deep learning eliminated hand-engineered feature pipelines by stacking differentiable transformations that learn hierarchical representations directly from raw pixels, waveforms, and text tokens.",
   "publishedAt": "2026-11-26",
-  "updatedAt": "2026-11-21",
+  "updatedAt": "2026-11-30",
   "category": "AI Foundations",
   "series": "Batch 1 · AI Foundations",
   "author": "VIZRA Editorial Research",
@@ -64,7 +64,7 @@ export const article04: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Depth alone is not enough. A raw stack offully connected layers treats every input coordinate as equally related to every other coordinate, wasting parameters and struggling to generalize. Much of deep learning's progress has come from designing inductive biases—structural priors baked into network wiring —that match the geometry of a problem, and then discovering which priors scale cleanly as datasets and compute grow."
+          "text": "Depth alone is not enough. A raw stack of fully connected layers treats every input coordinate as equally related to every other coordinate, wasting parameters and struggling to generalize. Much of deep learning's progress has come from designing inductive biases—structural priors baked into network wiring —that match the geometry of a problem, and then discovering which priors scale cleanly as datasets and compute grow."
         }
       ]
     },
@@ -103,7 +103,7 @@ export const article04: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Sepp Hochreiter and Jürgen Schmidhuber addressed this pathology in 1997 with Long Short-T erm Memory (LSTM) networks, introducing an explicit memory cell regulated by learned multiplicative gates that control what information is written, preserved, or read out at each step [4]. LSTMs powered the first wave of neural machine translation and modern speech recognition during the mid-2010s. Still, recurrence carried a fatal hardware limitation: because computing state h_t strictly depends on h_t-1, training could not be parallelized across sequence positions on massively parallel GPUs, bottlenecking both context length and model scale [9]."
+          "text": "Sepp Hochreiter and Jürgen Schmidhuber addressed this pathology in 1997 with Long Short-Term Memory (LSTM) networks, introducing an explicit memory cell regulated by learned multiplicative gates that control what information is written, preserved, or read out at each step [4]. LSTMs powered the first wave of neural machine translation and modern speech recognition during the mid-2010s. Still, recurrence carried a fatal hardware limitation: because computing state h_t strictly depends on h_t-1, training could not be parallelized across sequence positions on massively parallel GPUs, bottlenecking both context length and model scale [9]."
         }
       ]
     },
@@ -118,7 +118,7 @@ export const article04: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Autoencoders introduced the foundational encoder-decoder motif: compressing high-dimensional inputs into a lower-dimensional latent bottleneck and reconstructing them back. In 2013, Diederik P. Kingma and Max W elling elevated this framework into Variational Autoencoders (V AEs) by casting encoding and decoding as probabilistic variational inference [5]. Instead of mapping an input to a single deterministic point, a V AE encoder predicts the parameters of a continuous latent distribution and uses a differentiable reparameterization trick so stochastic sampling can be trained end to end via stochastic gradient methods [5]. VAEs produced smooth, structured latent spaces well suited for representation learning and compression, though early image samples often appeared slightly blurry."
+          "text": "Autoencoders introduced the foundational encoder-decoder motif: compressing high-dimensional inputs into a lower-dimensional latent bottleneck and reconstructing them back. In 2013, Diederik P. Kingma and Max Welling elevated this framework into Variational Autoencoders (V AEs) by casting encoding and decoding as probabilistic variational inference [5]. Instead of mapping an input to a single deterministic point, a V AE encoder predicts the parameters of a continuous latent distribution and uses a differentiable reparameterization trick so stochastic sampling can be trained end to end via stochastic gradient methods [5]. VAEs produced smooth, structured latent spaces well suited for representation learning and compression, though early image samples often appeared slightly blurry."
         },
         {
           "type": "paragraph",
@@ -126,7 +126,7 @@ export const article04: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Diffusion models broke through that stability-versus-fidelity trade-off. Building on non-equilibrium thermodynamics and score matching, Jonathan Ho, Ajay Jain, and Pieter Abbeel formalized Denoising Diffusion Probabilistic Models (DDPMs) in 2020 [7]. A diffusion model defines a fixed forward process that gradually corrupts training data with Gaussian noise over many steps until only pure noise remains, and trains a neural network to reverse that corruption step by step via a stable, stationary denoising objective [7]. Because running hundreds of denoising steps directly in high-resolution pixel space was computationally expensive, Robin Rombach and colleagues introduced Latent Diffusion Models in 2021– 2022, shifting the diffusion process into the compressed latent space of a pretrained autoencoder and adding cross-attention layers for conditioning on text prompts or spatial layouts [8]. That architectural marriage underpins modern high-resolution image, video, audio, and even molecular generation systems."
+          "text": "Diffusion models broke through that stability-versus-fidelity trade-off. Building on non-equilibrium thermodynamics and score matching, Jonathan Ho, Ajay Jain, and Pieter Abbeel formalized Denoising Diffusion Probabilistic Models (DDPMs) in 2020 [7]. A diffusion model defines a fixed forward process that gradually corrupts training data with Gaussian noise over many steps until only pure noise remains, and trains a neural network to reverse that corruption step by step via a stable, stationary denoising objective [7]. Because running hundreds of denoising steps directly in high-resolution pixel space was computationally expensive, Robin Rombach and colleagues introduced Latent Diffusion Models in 2021–2022, shifting the diffusion process into the compressed latent space of a pretrained autoencoder and adding cross-attention layers for conditioning on text prompts or spatial layouts [8]. That architectural marriage underpins modern high-resolution image, video, audio, and even molecular generation systems."
         }
       ]
     },
@@ -150,19 +150,15 @@ export const article04: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Multi-head attention runs several such projections simultaneously across different representation subspaces, letting a single layer track syntactic dependencies, coreference, and semantic context at once"
+          "text": "Multi-head attention runs several such projections simultaneously across different representation subspaces, letting a single layer track syntactic dependencies, coreference, and semantic context at once [9]. On the WMT 2014 English-to-German translation benchmark, the original Transformer reached 28.4 BLEU—improving over prior ensembles by more than 2 BLEU—and achieved 41.8 BLEU on English-to-French after training for just 3.5 days on eight GPUs, a small fraction of previous training costs [9]. Because self-attention operates across all tokens simultaneously as dense matrix multiplications, it aligned almost seamlessly with modern GPU and TPU tensor cores, enabling an unprecedented explosion in model size and multimodal generality—from language models to Vision Transformers and audio encoders."
         },
         {
           "type": "paragraph",
-          "text": "[9]. On the WMT 2014 English-to-German translation benchmark, the original Transformer reached 28.4 BLEU—improving over prior ensembles by more than 2 BLEU—and achieved 41.8 BLEU on English-to- French after training for just 3.5 days on eight GPUs, a small fraction of previous training costs [9]. Because self-attention operates across all tokens simultaneously as dense matrix multiplications, it aligned almost seamlessly with modern GPU and TPU tensor cores, enabling an unprecedented explosion in model size and multimodal generality—from language models to Vision Transformers and audio encoders."
+          "text": "Still, dense Transformers carry two structural costs: activating every parameter for every token scales compute linearly with total parameter count, and computing pairwise attention scales quadratically ($O(L^2)$) with sequence length L. Two major architectural innovations emerged to confront those constraints."
         },
         {
           "type": "paragraph",
-          "text": "Still, dense Transformers carry two structural costs: activating every parameter for every token scales compute linearly with total parameter count, and computing pairwise attention scales quadratically (O(L^2)) with sequence length L. Two major architectural innovations emerged to confront those constraints."
-        },
-        {
-          "type": "paragraph",
-          "text": "First, sparse Mixture-of-Experts (MoE) architectures decouple a model's total knowledge capacity from its per-token computational cost. Instead of routing every token through the same massive feed-forward network, an MoE layer maintains a pool of specialized expert sub-networks and uses a learned router to activate only a small subset—often one or two, or a handful offine-grained experts—per token [10]. William Fedus, Barret Zoph, and Noam Shazeer demonstrated with Switch Transformers that simplified top-1 routing could scale models past a trillion parameters while keeping per-token FLOPs constant [10]. By late 2024 and 2025, MoE had become a dominant blueprint for frontier open-weight and proprietary systems alike: DeepSeek-V3, for example, contains 671 billion total parameters while activating only 37 billion per token, pairing fine-grained experts with Multi-head Latent Attention (MLA) to compress key-value caches and an auxiliary-loss-free load-balancing scheme [27]."
+          "text": "First, sparse Mixture-of-Experts (MoE) architectures decouple a model's total knowledge capacity from its per-token computational cost. Instead of routing every token through the same massive feed-forward network, an MoE layer maintains a pool of specialized expert sub-networks and uses a learned router to activate only a small subset—often one or two, or a handful of fine-grained experts—per token [10]. William Fedus, Barret Zoph, and Noam Shazeer demonstrated with Switch Transformers that simplified top-1 routing could scale models past a trillion parameters while keeping per-token FLOPs constant [10]. By late 2024 and 2025, MoE had become a dominant blueprint for frontier open-weight and proprietary systems alike: DeepSeek-V3, for example, contains 671 billion total parameters while activating only 37 billion per token, pairing fine-grained experts with Multi-head Latent Attention (MLA) to compress key-value caches and an auxiliary-loss-free load-balancing scheme [27]."
         },
         {
           "type": "paragraph",
@@ -173,7 +169,7 @@ export const article04: BlogPost = {
           "headers": [
             "Architectural Paradigm",
             "Core Mechanism & Inductive Bias",
-            "Spatial Scaling",
+            "Sequence / Spatial Scaling",
             "Primary Strengths",
             "Key Limitations"
           ],
@@ -181,7 +177,7 @@ export const article04: BlogPost = {
             [
               "CNN & ResNet [1] [3]",
               "Local sliding filters with shared weights; residual skip connections",
-              "Linear in pixels (O(N)) Sequence /",
+              "Linear in pixels ($O(N)$)",
               "High sample efficiency on grids; strong spatial locality; fast edge inference",
               "Limited global receptive field without deep stacking; less flexible for unstructured text"
             ],
@@ -207,18 +203,11 @@ export const article04: BlogPost = {
               "Higher inference latency due to sequential denoising steps (mitigated by distillation)"
             ],
             [
-              "Dense Transformer",
-              "Global all-to-all self-attention with",
-              "Quadratic (2) O(L)",
-              "Maximum training parallelism; strong in-",
-              "High memory bandwidth for KV"
-            ],
-            [
-              "[9]",
-              "residual feed-forward blocks",
-              "compute, linear KV cache",
-              "context recall and cross-modal generality",
-              "caches; expensive quadratic cost at ultra-long contexts"
+              "Dense Transformer [9]",
+              "Global all-to-all self-attention with residual feed-forward blocks",
+              "Quadratic ($O(L^2)$) compute, linear KV cache",
+              "Maximum training parallelism; strong in-context recall and cross-modal generality",
+              "High memory bandwidth for KV caches; expensive quadratic cost at ultra-long contexts"
             ],
             [
               "Sparse MoE [10] [27]",
@@ -245,11 +234,7 @@ export const article04: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "An architecture on a whiteboard rarely trains cleanly at billion- or trillion-parameter scale. Turning mathematical blueprints into functioning foundation models required an entire discipline of optimization,"
-        },
-        {
-          "type": "paragraph",
-          "text": "numerical engineering, and distributed systems."
+          "text": "An architecture on a whiteboard rarely trains cleanly at billion- or trillion-parameter scale. Turning mathematical blueprints into functioning foundation models required an entire discipline of optimization, numerical engineering, and distributed systems."
         }
       ]
     },
@@ -279,7 +264,7 @@ export const article04: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Because FP16's narrow exponent range still caused overflow spikes in very large language models, the industry largely converged on Brain Floating Point (BF16), which preserves FP32's dynamic range at the expense of mantissa precision. Over 2024–2026, hardware and algorithmic co-design pushed lower still into 8-bit floating point (FP8). DeepSeek-V3 validated fine-grained FP8 mixed-precision training at 671-billion-parameter scale across 14.8 trillion tokens, completing its full pre-training and post-training pipeline in 2.788 million H800 GPU hours with zero irrecoverable loss spikes or rollbacks [27]."
+          "text": "Because FP16's narrow exponent range still caused overflow spikes in very large language models, the industry largely converged on Brain Floating Point (BF16), which preserves FP32's dynamic range at the expense of mantissa precision. Over 2024–2026, hardware and algorithmic co-design pushed lower still into 8-bit floating point (FP8). DeepSeek-V3 validated fine-grained FP8 mixed-precision training at 671-billion-parameter scale across 14.8 trillion tokens, completing its official final training run (covering pre-training, context extension, and post-training, excluding prior R&D ablations and cluster capital expenditure) in 2.788 million H800 GPU hours with zero irrecoverable loss spikes or rollbacks [27]."
         }
       ]
     },
@@ -298,7 +283,7 @@ export const article04: BlogPost = {
             "Parallelism Strategy",
             "What Is Partitioned",
             "Communication Pattern",
-            "Primary Engineering Trade- Off"
+            "Primary Engineering Trade-Off"
           ],
           "rows": [
             [
@@ -310,7 +295,7 @@ export const article04: BlogPost = {
             [
               "Sharded Data Parallelism (ZeRO / FSDP) [20] [21]",
               "Optimizer states, gradients, and parameters sharded across data-parallel ranks",
-              "All-Gather weights on demand; Reduce- Scatter gradients",
+              "All-Gather weights on demand; Reduce-Scatter gradients",
               "Eliminates memory redundancy —fitting trillion-parameter models on 1,024 GPUs—at the cost of extra network traffic"
             ],
             [
@@ -350,15 +335,11 @@ export const article04: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "In October 2018, Jacob Devlin and colleagues at Google introduced BER T (Bidirectional Encoder Representations from Transformers), pre-training a deep Transformer on massive corpora of unlabeled text via masked language modeling before fine-tuning it with a single additional output layer on downstream benchmarks [22]. BER T immediately set new state-of-the-art marks across eleven NLP tasks, lifting the GLUE benchmark score by 7.7 absolute percentage points to 80.5% and SQuAD v1.1 question-answering F1 to 93.2 [22]. Soon after, autoregressive pre-training—simply predicting the next token across trillions of words, code repositories, and multimodal streams—proved that a single base \"foundation model\" absorbs broad world knowledge, reasoning primitives, and linguistic structure that transfer across thousands of tasks without architectural redesign."
+          "text": "In October 2018, Jacob Devlin and colleagues at Google introduced BERT (Bidirectional Encoder Representations from Transformers), pre-training a deep Transformer on massive corpora of unlabeled text via masked language modeling before fine-tuning it with a single additional output layer on downstream benchmarks [22]. BERT immediately set new state-of-the-art marks across eleven NLP tasks, lifting the GLUE benchmark score by 7.7 absolute percentage points to 80.5% and SQuAD v1.1 question-answering F1 to 93.2 [22]. Soon after, autoregressive pre-training—simply predicting the next token across trillions of words, code repositories, and multimodal streams—proved that a single base \"foundation model\" absorbs broad world knowledge, reasoning primitives, and linguistic structure that transfer across thousands of tasks without architectural redesign."
         },
         {
           "type": "paragraph",
-          "text": "Yet as base models grew into the tens and hundreds of billions of parameters, full fine-tuning—updating and storing a separate copy of every weight for every enterprise use case—became prohibitively expensive. In 2021, Edward Hu and collaborators at Microsoft introduced Low-Rank Adaptation (LoRA), an insight rooted in the observation that task-specific weight updates during adaptation have a low intrinsic dimensionality [23]. Rather than modifying a frozen pre-trained weight matrix $W_0 \\in \\mathbb{R}^{d \\times k}$, LoRA"
-        },
-        {
-          "type": "paragraph",
-          "text": "injects two much smaller trainable matrices $B \\in \\mathbb{R}^{d \\times r}$ and $A \\in \\mathbb{R}^{r \\times k}$ with rank $r \\ll \\min(d, k)$, representing the adapted weight as:"
+          "text": "Yet as base models grew into the tens and hundreds of billions of parameters, full fine-tuning—updating and storing a separate copy of every weight for every enterprise use case—became prohibitively expensive. In 2021, Edward Hu and collaborators at Microsoft introduced Low-Rank Adaptation (LoRA), an insight rooted in the observation that task-specific weight updates during adaptation have a low intrinsic dimensionality [23]. Rather than modifying a frozen pre-trained weight matrix $W_0 \\in \\mathbb{R}^{d \\times k}$, LoRA injects two much smaller trainable matrices $B \\in \\mathbb{R}^{d \\times r}$ and $A \\in \\mathbb{R}^{r \\times k}$ with rank $r \\ll \\min(d, k)$, representing the adapted weight as:"
         },
         {
           "type": "math",
@@ -367,7 +348,7 @@ export const article04: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Because only A and B receive gradient updates, trainable parameter counts and optimizer memory drop by orders of magnitude—often to well under 1% of the base model [23]. Crucially, unlike earlier adapter layers that inserted extra sequential operations, LoRA's BA product can be explicitly merged back into W_0 before deployment, adding zero inference latency and allowing a single hosted base model to hot-swap between hundreds of specialized customer or domain adapters in milliseconds [23]. Together with quantized variants and broader Parameter-Efficient Fine-T uning (PEFT) methods, LoRA democratized customization, allowing small engineering teams to specialize frontier open-weight models on modest hardware."
+          "text": "Because only A and B receive gradient updates, trainable parameter counts and optimizer memory drop by orders of magnitude—often to well under 1% of the base model [23]. Crucially, unlike earlier adapter layers that inserted extra sequential operations, LoRA's BA product can be explicitly merged back into W_0 before deployment, adding zero inference latency and allowing a single hosted base model to hot-swap between hundreds of specialized customer or domain adapters in milliseconds [23]. Together with quantized variants and broader Parameter-Efficient Fine-Tuning (PEFT) methods, LoRA democratized customization, allowing small engineering teams to specialize frontier open-weight models on modest hardware."
         }
       ]
     },
@@ -382,11 +363,7 @@ export const article04: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "In January 2020, Jared Kaplan, Sam McCandlish, and colleagues at OpenAI demonstrated that cross-entropy language modeling loss scales cleanly as a power law with three variables: non-embedding parameter count (N), dataset size (D), and training compute ($C \\approx 6ND$), holding across more than seven"
-        },
-        {
-          "type": "paragraph",
-          "text": "orders of magnitude [24]. Surprisingly, within wide bounds, architectural tweaks such as aspect ratio or layer width had far smaller effects than raw scale. Kaplan's initial fit suggested that larger models were so much more sample-efficient that compute-optimal training meant scaling parameter counts much faster than dataset sizes, stopping well short offull convergence [24]. That prescription drove an era of gigantic, under-trained models such as 175B- to 530B-parameter dense Transformers."
+          "text": "In January 2020, Jared Kaplan, Sam McCandlish, and colleagues at OpenAI demonstrated that cross-entropy language modeling loss scales cleanly as a power law with three variables: non-embedding parameter count (N), dataset size (D), and training compute ($C \\approx 6ND$), holding across more than seven orders of magnitude [24]. Surprisingly, within wide bounds, architectural tweaks such as aspect ratio or layer width had far smaller effects than raw scale. Kaplan's initial fit suggested that larger models were so much more sample-efficient that compute-optimal training meant scaling parameter counts much faster than dataset sizes, stopping well short of full convergence [24]. That prescription drove an era of gigantic, under-trained models such as 175B- to 530B-parameter dense Transformers."
         },
         {
           "type": "paragraph",
@@ -398,7 +375,7 @@ export const article04: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "In August 2024, Charlie Snell, Jaehoon Lee, Kelvin Xu, and Aviral Kumar showed that adaptively allocating test-time compute based on prompt difficulty improves scaling efficiency by more than \\$4\\times over naive best-of -N sampling; in FLOPs-matched evaluations on problems where a smaller base model has non-trivial baseline competence, test-time compute allowed it to outperform a model $14\\times$ larger [26]. That theoretical insight rapidly entered mainstream production via reasoning-focused models trained with reinforcement learning on verifiable rewards (RLVR), such as OpenAI's o-series and DeepSeek-R1 (January 2025) [28]. By rewarding models purely for reaching correct, verifiable solutions in mathematics, programming, and logic, RLVR spontaneously incentivizes emergent behaviors like self-verification, decomposition, and iterative reflection—though researchers have also documented an \"overthinking\" failure mode, where models burn excessive tokens redundantly second-guessing trivial questions [28]."
+          "text": "In August 2024, Charlie Snell, Jaehoon Lee, Kelvin Xu, and Aviral Kumar showed that adaptively allocating test-time compute based on prompt difficulty improves scaling efficiency by more than \\$4\\times over naive best-of-N sampling; in FLOPs-matched evaluations on problems where a smaller base model has non-trivial baseline competence, test-time compute allowed it to outperform a model $14\\times$ larger [26]. That theoretical insight rapidly entered mainstream production via reasoning-focused models trained with reinforcement learning on verifiable rewards (RLVR), such as OpenAI's o-series and DeepSeek-R1 (January 2025) [28]. By rewarding models purely for reaching correct, verifiable solutions in mathematics, programming, and logic, RLVR spontaneously incentivizes emergent behaviors like self-verification, decomposition, and iterative reflection—though researchers have also documented an \"overthinking\" failure mode, where models burn excessive tokens redundantly second-guessing trivial questions [28]."
         }
       ]
     },
@@ -420,15 +397,11 @@ export const article04: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "For more than fifty years, predicting a protein's three-dimensional atomic structure directly from its one-dimensional amino acid sequence stood as one of biology's grandest unsolved challenges. In 2021, John Jumper and the DeepMind team published AlphaFold 2 in Nature, introducing an attention-based"
+          "text": "For more than fifty years, predicting a protein's three-dimensional atomic structure directly from its one-dimensional amino acid sequence stood as one of biology's grandest unsolved challenges. In 2021, John Jumper and the DeepMind team published AlphaFold 2 in Nature, introducing an attention-based architecture (Evoformer) coupled with an invariant point-attention structure module that integrates evolutionary multi-sequence alignments with geometric constraints [29]. Validated at the CASP14 competition, AlphaFold 2 achieved atomic-level accuracy competitive with experimental lab methods in a majority of cases, and subsequently predicted structures covering 98.5% of the human proteome— released openly through the European Bioinformatics Institute [29]."
         },
         {
           "type": "paragraph",
-          "text": "architecture (Evoformer) coupled with an invariant point-attention structure module that integrates evolutionary multi-sequence alignments with geometric constraints [29]. Validated at the CASP14 competition, AlphaFold 2 achieved atomic-level accuracy competitive with experimental lab methods in a majority of cases, and subsequently predicted structures covering 98.5% of the human proteome— released openly through the European Bioinformatics Institute [29]."
-        },
-        {
-          "type": "paragraph",
-          "text": "The field quickly progressed from predicting natural proteins to inventing entirely new ones and modeling full cellular machinery. In 2023, Joseph W atson, David Baker, and colleagues introduced RFdiffusion in Nature, adapting denoising diffusion models to three-dimensional protein backbones to generate functional binders, symmetric assemblies, and metal-binding proteins from simple molecular specifications, confirmed experimentally via cryo-electron microscopy [31]. In May 2024, AlphaFold 3 replaced specialized structural modules with a unified diffusion-based architecture capable of jointly predicting the three-dimensional structures of proteins alongside DNA, RNA, small-molecule drug ligands, ions, and modified residues—substantially outperforming specialized docking tools and antibody-antigen predictors [30]. In October 2024, the Royal Swedish Academy of Sciences awarded the Nobel Prize in Chemistry to David Baker for computational protein design and jointly to Demis Hassabis and John Jumper for protein structure prediction [32]."
+          "text": "The field quickly progressed from predicting natural proteins to inventing entirely new ones and modeling full cellular machinery. In 2023, Joseph Watson, David Baker, and colleagues introduced RFdiffusion in Nature, adapting denoising diffusion models to three-dimensional protein backbones to generate functional binders, symmetric assemblies, and metal-binding proteins from simple molecular specifications, confirmed experimentally via cryo-electron microscopy [31]. In May 2024, AlphaFold 3 replaced specialized structural modules with a unified diffusion-based architecture capable of jointly predicting the three-dimensional structures of proteins alongside DNA, RNA, small-molecule drug ligands, ions, and modified residues—substantially outperforming specialized docking tools and antibody-antigen predictors [30]. In October 2024, the Royal Swedish Academy of Sciences awarded the Nobel Prize in Chemistry to David Baker for computational protein design and jointly to Demis Hassabis and John Jumper for protein structure prediction [32]."
         }
       ]
     },
@@ -454,15 +427,11 @@ export const article04: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Industrial deployment has followed a parallel shift from brittle modular stacks toward unified, end-to-end deep architectures. Autonomous driving historically separated perception, object tracking, behavior prediction, and trajectory planning into distinct software modules connected by hand-engineered interfaces. Research systems such as W aymo's EMMA (End-to-End Multimodal Model for Autonomous Driving, October 2024) illustrate the newer paradigm: fine-tuning a multimodal foundation model to map raw camera sensor inputs directly to future driving trajectories and 3D perception outputs while articulating chain-of-thought decision rationales [35]."
+          "text": "Industrial deployment has followed a parallel shift from brittle modular stacks toward unified, end-to-end deep architectures. Autonomous driving historically separated perception, object tracking, behavior prediction, and trajectory planning into distinct software modules connected by hand-engineered interfaces. Research systems such as Waymo's EMMA (End-to-End Multimodal Model for Autonomous Driving, October 2024) illustrate the newer paradigm: fine-tuning a multimodal foundation model to map raw camera sensor inputs directly to future driving trajectories and 3D perception outputs while articulating chain-of-thought decision rationales [35]."
         },
         {
           "type": "paragraph",
-          "text": "In healthcare, adoption has concentrated first on high-signal administrative and diagnostic support rather than autonomous clinical decision-making. According to Stanford HAI's 2026 AI Index Report, automated"
-        },
-        {
-          "type": "paragraph",
-          "text": "clinical-note generation tools saw widespread hospital deployment in 2025, with physicians across multiple health systems reporting up to 83% less time spent writing notes [40]. Yet the same report highlights a sobering evidentiary gap: a review of more than 500 clinical AI studies found that nearly half relied on exam-style questions rather than real patient records, and only 5% used real clinical data— underscoring why benchmark scores cannot substitute for prospective clinical validation [40]."
+          "text": "In healthcare, adoption has concentrated first on high-signal administrative and diagnostic support rather than autonomous clinical decision-making. According to Stanford HAI's 2026 AI Index Report, automated clinical-note generation tools saw widespread hospital deployment in 2025, with physicians across multiple health systems reporting up to 83% less time spent writing notes [40]. Yet the same report highlights a sobering evidentiary gap: a review of more than 500 clinical AI studies found that nearly half relied on exam-style questions rather than real patient records, and only 5% used real clinical data— underscoring why benchmark scores cannot substitute for prospective clinical validation [40]."
         }
       ]
     },
@@ -510,15 +479,11 @@ export const article04: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Because deep representations are distributed across billions offloating-point weights, individual neurons rarely correspond to clean, human-readable concepts; instead, networks exhibit polysemanticity, packing"
+          "text": "Because deep representations are distributed across billions of floating-point weights, individual neurons rarely correspond to clean, human-readable concepts; instead, networks exhibit polysemanticity, packing far more concepts into a layer than there are neurons via geometric superposition. That opacity complicates auditing high-stakes deployments in medicine, finance, and critical infrastructure."
         },
         {
           "type": "paragraph",
-          "text": "far more concepts into a layer than there are neurons via geometric superposition. That opacity complicates auditing high-stakes deployments in medicine, finance, and critical infrastructure."
-        },
-        {
-          "type": "paragraph",
-          "text": "Over 2024 and 2025, however, the subfield of mechanistic interpretability moved from toy models to production-scale systems. In May 2024, Anthropic's interpretability team trained sparse autoencoders (SAEs) with up to 34 million features on the middle-layer residual stream of Claude 3 Sonnet, extracting millions of monosemantic features corresponding to concrete entities, programming errors, scientific uncertainty, and safety-relevant behaviors like deception or sycophancy—and demonstrating that clamping specific features causally steered model outputs [36]. In March 2025, the same group introduced Circuit T racing, using attribution graphs to trace multi-step computational pathways through a language model as it plans rhymes, performs multi-hop reasoning, or fabricates explanations [37]. While mechanistic interpretability is still far from providing complete formal safety proofs, it has shown that deep neural networks are not inscrutable magic—they contain discoverable, structured algorithms."
+          "text": "Over 2024 and 2025, however, the subfield of mechanistic interpretability moved from toy models to production-scale systems. In May 2024, Anthropic's interpretability team trained sparse autoencoders (SAEs) with up to 34 million features on the middle-layer residual stream of Claude 3 Sonnet, extracting millions of monosemantic features corresponding to concrete entities, programming errors, scientific uncertainty, and safety-relevant behaviors like deception or sycophancy—and demonstrating that clamping specific features causally steered model outputs [36]. In March 2025, the same group introduced Circuit Tracing, using attribution graphs to trace multi-step computational pathways through a language model as it plans rhymes, performs multi-hop reasoning, or fabricates explanations [37]. While mechanistic interpretability is still far from providing complete formal safety proofs, it has shown that deep neural networks are not inscrutable magic—they contain discoverable, structured algorithms."
         }
       ]
     },
@@ -543,47 +508,13 @@ export const article04: BlogPost = {
           "text": "Four major trajectories have solidified across 2025 and 2026:"
         },
         {
-          "type": "paragraph",
-          "text": "1. Inference-First Sparse and Hybrid Architectures: Frontier models have decisively shifted away"
-        },
-        {
           "type": "list",
-          "ordered": false,
+          "ordered": true,
           "items": [
-            "from monolithic dense Transformers toward sparse Mixture-of-Experts, compressed attention mechanisms (such as Multi-head Latent Attention), and sub-quadratic state space architectures like Mamba-3—driven by the reality that agentic workflows and long-horizon reasoning make inference throughput, rather than pre-training alone, the primary cost bottleneck [12] [27]."
-          ]
-        },
-        {
-          "type": "paragraph",
-          "text": "2. Reinforcement Learning with Verifiable Rewards (RLVR) and Test-Time Scaling: Post-training"
-        },
-        {
-          "type": "list",
-          "ordered": false,
-          "items": [
-            "has evolved from simple human-preference alignment into large-scale reinforcement learning over code execution, mathematical proofs, and multi-step tool environments, allowing models to trade inference latency for dramatically higher accuracy on hard reasoning problems [26] [28]."
-          ]
-        },
-        {
-          "type": "paragraph",
-          "text": "3. Native Multimodality and Scientific Discovery: Rather than bolting separate vision or audio"
-        },
-        {
-          "type": "list",
-          "ordered": false,
-          "items": [
-            "encoders onto text models, modern systems increasingly process text, images, audio, video, and structured scientific coordinates inside unified architectures, accelerating real scientific discovery in biology, materials science, and climate modeling [30] [40]."
-          ]
-        },
-        {
-          "type": "paragraph",
-          "text": "4. Rapid Diffusion and Narrowing Open-Weight Gaps: Generative AI reached 53% population"
-        },
-        {
-          "type": "list",
-          "ordered": false,
-          "items": [
-            "adoption within three years—faster than the personal computer or the internet—while open-weight models closed much of the benchmark gap with closed proprietary systems, intensifying both global accessibility and governance debates [39] [40]."
+            "Inference-First Sparse and Hybrid Architectures: Frontier models have decisively shifted away from monolithic dense Transformers toward sparse Mixture-of-Experts, compressed attention mechanisms (such as Multi-head Latent Attention), and sub-quadratic state space architectures like Mamba-3—driven by the reality that agentic workflows and long-horizon reasoning make inference throughput, rather than pre-training alone, the primary cost bottleneck [12] [27].",
+            "Reinforcement Learning with Verifiable Rewards (RLVR) and Test-Time Scaling: Post-training has evolved from simple human-preference alignment into large-scale reinforcement learning over code execution, mathematical proofs, and multi-step tool environments, allowing models to trade inference latency for dramatically higher accuracy on hard reasoning problems [26] [28].",
+            "Native Multimodality and Scientific Discovery: Rather than bolting separate vision or audio encoders onto text models, modern systems increasingly process text, images, audio, video, and structured scientific coordinates inside unified architectures, accelerating real scientific discovery in biology, materials science, and climate modeling [30] [40].",
+            "Rapid Diffusion and Narrowing Open-Weight Gaps: Generative AI reached 53% population adoption within three years—faster than the personal computer or the internet—while open-weight models closed much of the benchmark gap with closed proprietary systems, intensifying both global accessibility and governance debates [39] [40]."
           ]
         }
       ]
@@ -651,7 +582,7 @@ export const article04: BlogPost = {
   "sources": [
     {
       "id": 1,
-      "title": "p learning",
+      "title": "Deep learning",
       "venue": "Yann LeCun, Yoshua Bengio, & Geoffrey Hinton (Nature, Vol. 521, pp. 436–444). Published May 28, 2015",
       "url": "https://www.cs.toronto.edu/~hinton/absps/NatureDeepReview.pdf"
     },
@@ -663,13 +594,13 @@ export const article04: BlogPost = {
     },
     {
       "id": 3,
-      "title": "p Residual Learning for Image Recognition",
+      "title": "Deep Residual Learning for Image Recognition",
       "venue": "Kaiming He, Xiangyu Zhang, Shaoqing Ren, & Jian Sun (Microsoft Research / CVPR 2016). Published December 10, 2015",
       "url": "https://arxiv.org/abs/1512.03385"
     },
     {
       "id": 4,
-      "title": "ong Short-Term Memory",
+      "title": "Long Short-Term Memory",
       "venue": "Sepp Hochreiter & Jürgen Schmidhuber (Neural Computation, MIT Press, Vol. 9, Issue 8, pp. 1735–1780). Published November 15, 1997",
       "url": "https://direct.mit.edu/neco/article/9/8/1735/6109/Long-Short-Term-Memory"
     },
@@ -687,7 +618,7 @@ export const article04: BlogPost = {
     },
     {
       "id": 7,
-      "title": "noising Diffusion Probabilistic Models",
+      "title": "Denoising Diffusion Probabilistic Models",
       "venue": "Jonathan Ho, Ajay Jain, & Pieter Abbeel (UC Berkeley / NeurIPS 2020). Published June 19, 2020",
       "url": "https://arxiv.org/abs/2006.11239"
     },
@@ -729,7 +660,7 @@ export const article04: BlogPost = {
     },
     {
       "id": 14,
-      "title": "ayer Normalization",
+      "title": "Layer Normalization",
       "venue": "Jimmy Lei Ba, Jamie Ryan Kiros, & Geoffrey E. Hinton (University of Toronto). Published July 21, 2016",
       "url": "https://arxiv.org/abs/1607.06450"
     },
@@ -741,13 +672,13 @@ export const article04: BlogPost = {
     },
     {
       "id": 16,
-      "title": "oupled Weight Decay Regularization",
+      "title": "Decoupled Weight Decay Regularization",
       "venue": "Ilya Loshchilov & Frank Hutter (University of Freiburg / ICLR 2019). Published November 14, 2017",
       "url": "https://arxiv.org/abs/1711.05101"
     },
     {
       "id": 17,
-      "title": "opout: A Simple Way to Prevent Neural Networks from Overfitting",
+      "title": "Dropout: A Simple Way to Prevent Neural Networks from Overfitting",
       "venue": "Nitish Srivastava, Geoffrey Hinton, Alex Krizhevsky, Ilya Sutskever, & Ruslan Salakhutdinov (Journal of Machine Learning Research, Vol. 15, pp. 1929–1958). Published 2014",
       "url": "https://jmlr.org/papers/v15/srivastava14a.html"
     },
@@ -783,7 +714,7 @@ export const article04: BlogPost = {
     },
     {
       "id": 23,
-      "title": "oRA: Low-Rank Adaptation of Large Language Models",
+      "title": "LoRA: Low-Rank Adaptation of Large Language Models",
       "venue": "Edward J. Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean Wang, Lu Wang, & Weizhu Chen (Microsoft / ICLR 2022). Published June 17, 2021",
       "url": "https://arxiv.org/abs/2106.09685"
     },
@@ -807,39 +738,39 @@ export const article04: BlogPost = {
     },
     {
       "id": 27,
-      "title": "pSeek-V3 Technical Report",
+      "title": "DeepSeek-V3 Technical Report",
       "venue": "DeepSeek-AI. Published December 27, 2024 (revised February 18, 2025)",
       "url": "https://arxiv.org/abs/2412.19437"
     },
     {
       "id": 28,
-      "title": "pSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning",
+      "title": "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning",
       "venue": "DeepSeek-AI. Published January 22, 2025",
       "url": "https://arxiv.org/abs/2501.12948"
     },
     {
       "id": 29,
       "title": "Highly accurate protein structure prediction with AlphaFold",
-      "venue": "John Jumper, Richard Evans, Alexander Pritzel, et al. (DeepMind /Nature, Vol. 596, pp. 583–589). Published July 15, 2021. URL: https:// pubmed.ncbi.nlm.nih.gov/34265844/| Source type: Peer-reviewed journal article.",
+      "venue": "John Jumper, Richard Evans, Alexander Pritzel, et al. (DeepMind / Nature, Vol. 596, pp. 583–589). Published July 15, 2021. — Peer-reviewed journal article.",
       "url": "https://pubmed.ncbi.nlm.nih.gov/34265844/"
     },
     {
       "id": 30,
       "title": "Accurate structure prediction of biomolecular interactions with AlphaFold 3",
       "venue": "Josh Abramson, Jonas Adler, et al. (Google DeepMind & Isomorphic Labs /Nature, Vol. 630, pp. 493–500). Published May 8, 2024",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/38718835/|"
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38718835/"
     },
     {
       "id": 31,
-      "title": "novo design of protein structure and function with RFdiffusion",
+      "title": "De novo design of protein structure and function with RFdiffusion",
       "venue": "Joseph L. Watson, David Juergens, Nathaniel R. Bennett, et al. (University of Washington /Nature, Vol. 620, pp. 1089–1100). Published July 11, 2023",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/37433327/|"
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37433327/"
     },
     {
       "id": 32,
       "title": "Press release: The Nobel Prize in Chemistry 2024",
       "venue": "Royal Swedish Academy of Sciences (NobelPrize.org). Published October 9, 2024",
-      "url": "https://www.nobelprize.org/prizes/chemistry/2024/press-release/|"
+      "url": "https://www.nobelprize.org/prizes/chemistry/2024/press-release/"
     },
     {
       "id": 33,
@@ -850,8 +781,8 @@ export const article04: BlogPost = {
     {
       "id": 34,
       "title": "Probabilistic weather forecasting with machine learning",
-      "venue": "Ilan Price, Alvaro Sanchez-Gonzalez, Ferran Alet, et al. (Google DeepMind /Nature, Vol. 637, pp. 84–90). Published December 4, 2024 (issue January 2025)",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/39633054/|"
+      "venue": "Ilan Price, Alvaro Sanchez-Gonzalez, Ferran Alet, et al. (Google DeepMind / Nature, Vol. 637, pp. 84–90). Published December 4, 2024 (issue January 2025)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39633054/"
     },
     {
       "id": 35,
@@ -863,7 +794,7 @@ export const article04: BlogPost = {
       "id": 36,
       "title": "Scaling Monosemanticity: Extracting Interpretable Features from Claude 3 Sonnet",
       "venue": "Anthropic Interpretability Team (Transformer Circuits Thread). Published May 21, 2024",
-      "url": "https://transformer-circ"
+      "url": "https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html"
     },
     {
       "id": 37,
@@ -909,11 +840,89 @@ export const article04: BlogPost = {
     }
   ],
   "body": [
+    "From Hand-Crafted Features to Hierarchical Representation Learning",
     "Classical pattern recognition relied on a rigid two-stage pipeline. First, human specialists constructed a feature extractor tailored to a specific domain—for instance, edge histograms for photographs or spectral coefficients for audio—converting messy sensory inputs into compact numerical vectors. Second, a relatively shallow statistical model learned a decision boundary over those hand-built features. As Yann LeCun, Yoshua Bengio, and Geoffrey Hinton observed in their landmark 2015 Nature review, this approach demanded considerable domain expertise and careful engineering, yet still broke down whenever real-world inputs shifted in lighting, accent, phrasing, or background clutter [1].",
     "Deep learning replaces that manual bottleneck with representation learning. A deep model consists of multiple processing layers, each transforming the representation at one level into a slightly more abstract representation at the next [1]. Crucially, these layers are not programmed by hand; they are optimized jointly from data using general-purpose learning procedures. Depth matters because it enables compositional abstraction. In an image recognition network, early layers typically detect localized brightness transitions and oriented edges; intermediate layers assemble those edges into motifs such as textures, corners, or wheels; deeper layers combine motifs into entire objects and scene relationships. Each layer amplifies aspects of the input relevant for discrimination while suppressing irrelevant variations such as minor shifts in pose or illumination [1].",
     "A shallow network with a single hidden layer can theoretically approximate any continuous function, yet doing so for complex, high-dimensional signals often requires an exponentially large number of hidden units. Composing functions across depth achieves vastly greater expressive efficiency for data generated by hierarchical natural processes—language built from characters, words, clauses, and discourse; molecules built from atoms, functional groups, secondary folds, and quaternary complexes; scenes built from surfaces, objects, and spatial layouts.",
     "The empirical turning point arrived in 2012, when Alex Krizhevsky, Ilya Sutskever, and Geoffrey Hinton trained a deep convolutional neural network—later known as AlexNet—on graphics processing units for the ImageNet Large Scale Visual Recognition Challenge, a benchmark spanning more than 1.2 million labeled images across 1,000 categories [2]. AlexNet cut the top-5 error rate by more than ten percentage points over the best hand-engineered computer vision pipelines of the era [2]. Within three years, hand-crafted visual descriptors had largely vanished from competitive benchmarks, and the representation-learning paradigm had begun migrating across speech recognition, machine translation, and scientific computing.",
-    "Depth alone is not enough. A raw stack offully connected layers treats every input coordinate as equally related to every other coordinate, wasting parameters and struggling to generalize. Much of deep learning's progress has come from designing inductive biases—structural priors baked into network wiring —that match the geometry of a problem, and then discovering which priors scale cleanly as datasets and compute grow.",
-    "Convolutional Neural Networks (CNNs) encode two strong geometric assumptions about visual and spatial signals: locality and translation equivariance. Instead of connecting every pixel to every hidden unit, a convolutional layer slides small learnable filter banks across an image, reusing the same weights at every spatial position [1]. Weight sharing dramatically reduces parameter counts and guarantees that a detector learned in one corner of an image automatically recognizes the same pattern elsewhere."
+    "The Architectural Paradigms of Deep Learning",
+    "Depth alone is not enough. A raw stack of fully connected layers treats every input coordinate as equally related to every other coordinate, wasting parameters and struggling to generalize. Much of deep learning's progress has come from designing inductive biases—structural priors baked into network wiring —that match the geometry of a problem, and then discovering which priors scale cleanly as datasets and compute grow.",
+    "Convolutional Networks and Residual Connections",
+    "Convolutional Neural Networks (CNNs) encode two strong geometric assumptions about visual and spatial signals: locality and translation equivariance. Instead of connecting every pixel to every hidden unit, a convolutional layer slides small learnable filter banks across an image, reusing the same weights at every spatial position [1]. Weight sharing dramatically reduces parameter counts and guarantees that a detector learned in one corner of an image automatically recognizes the same pattern elsewhere.",
+    "For several years after 2012, vision researchers pushed CNNs deeper to capture richer hierarchies, only to hit a counterintuitive wall known as the degradation problem: beyond roughly twenty layers, deeper networks exhibited higher training error than shallower counterparts, not because of overfitting, but because optimization itself stalled [3]. In late 2015, Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun at Microsoft Research resolved this barrier with Deep Residual Networks (ResNets) [3]. Rather than forcing a stack of layers to learn an unreferenced mapping ℋ (x) directly, a residual block reformulates the task as learning a residual perturbation ℱ (x, {W_i}) added back to its own input through an identity skip connection:",
+    "If an additional layer is unnecessary, pushing its weights toward zero simply passes the identity signal straight through; more importantly, during optimization, gradients can flow unimpeded along the additive highway across dozens or hundreds of layers [3]. On ImageNet, He and colleagues scaled ResNets to 152 layers—eight times deeper than prior VGG networks yet with lower computational complexity— achieving a 3.57% top-5 test error and winning first place in the ILSVRC 2015 classification, detection, and localization challenges, alongside a 28% relative improvement on COCO object detection [3]. Residual connections proved so fundamental that virtually every modern deep architecture, including Transformers and state space models, relies on them as a structural backbone.",
+    "Recurrent Networks, LSTMs, and the Sequence Bottleneck",
+    "While images live on fixed two-dimensional grids, language, audio, and financial time series unfold sequentially over variable lengths. Recurrent Neural Networks (RNNs) process inputs one token or time step at a time, maintaining a hidden state vector updated recursively from the current input and the previous state [1]. Yet vanilla RNNs struggled to retain information across long intervals because repeatedly multiplying gradients through time caused signals to either vanish toward zero or explode exponentially.",
+    "Sepp Hochreiter and Jürgen Schmidhuber addressed this pathology in 1997 with Long Short-Term Memory (LSTM) networks, introducing an explicit memory cell regulated by learned multiplicative gates that control what information is written, preserved, or read out at each step [4]. LSTMs powered the first wave of neural machine translation and modern speech recognition during the mid-2010s. Still, recurrence carried a fatal hardware limitation: because computing state h_t strictly depends on h_t-1, training could not be parallelized across sequence positions on massively parallel GPUs, bottlenecking both context length and model scale [9].",
+    "Generative Latent Models: Autoencoders, VAEs, GANs, and Diffusion",
+    "Beyond classifying or predicting labels, deep learning also transformed generative modeling—learning the underlying probability distribution of complex data well enough to synthesize convincing new samples.",
+    "Autoencoders introduced the foundational encoder-decoder motif: compressing high-dimensional inputs into a lower-dimensional latent bottleneck and reconstructing them back. In 2013, Diederik P. Kingma and Max Welling elevated this framework into Variational Autoencoders (V AEs) by casting encoding and decoding as probabilistic variational inference [5]. Instead of mapping an input to a single deterministic point, a V AE encoder predicts the parameters of a continuous latent distribution and uses a differentiable reparameterization trick so stochastic sampling can be trained end to end via stochastic gradient methods [5]. VAEs produced smooth, structured latent spaces well suited for representation learning and compression, though early image samples often appeared slightly blurry.",
+    "In 2014, Ian Goodfellow and collaborators introduced Generative Adversarial Networks (GANs), framing generation as a two-player minimax game between a generator network that synthesizes fake data from random noise and a discriminator network trained to distinguish generated samples from real ones [6]. GANs dramatically sharpened visual synthesis, enabling photorealistic faces and image-to-image translation, yet their adversarial dynamics proved notoriously delicate to stabilize and vulnerable to mode collapse—where the generator learns to output only a narrow subset of the true data diversity [6].",
+    "Diffusion models broke through that stability-versus-fidelity trade-off. Building on non-equilibrium thermodynamics and score matching, Jonathan Ho, Ajay Jain, and Pieter Abbeel formalized Denoising Diffusion Probabilistic Models (DDPMs) in 2020 [7]. A diffusion model defines a fixed forward process that gradually corrupts training data with Gaussian noise over many steps until only pure noise remains, and trains a neural network to reverse that corruption step by step via a stable, stationary denoising objective [7]. Because running hundreds of denoising steps directly in high-resolution pixel space was computationally expensive, Robin Rombach and colleagues introduced Latent Diffusion Models in 2021–2022, shifting the diffusion process into the compressed latent space of a pretrained autoencoder and adding cross-attention layers for conditioning on text prompts or spatial layouts [8]. That architectural marriage underpins modern high-resolution image, video, audio, and even molecular generation systems.",
+    "Transformers, Mixture-of-Experts, and State Space Models",
+    "No architecture has reshaped modern AI more profoundly than the Transformer. Introduced by Ashish Vaswani and seven colleagues at Google in June 2017 in \"Attention Is All You Need,\" the Transformer dispensed with both recurrence and convolutions entirely, relying solely on self-attention mechanisms and position-wise feed-forward layers [9].",
+    "In scaled dot-product self-attention, every token in a sequence is projected into query (Q), key (K), and value (V) vectors of dimension d_k, allowing every position to directly attend to every other position in parallel:",
+    "Multi-head attention runs several such projections simultaneously across different representation subspaces, letting a single layer track syntactic dependencies, coreference, and semantic context at once [9]. On the WMT 2014 English-to-German translation benchmark, the original Transformer reached 28.4 BLEU—improving over prior ensembles by more than 2 BLEU—and achieved 41.8 BLEU on English-to-French after training for just 3.5 days on eight GPUs, a small fraction of previous training costs [9]. Because self-attention operates across all tokens simultaneously as dense matrix multiplications, it aligned almost seamlessly with modern GPU and TPU tensor cores, enabling an unprecedented explosion in model size and multimodal generality—from language models to Vision Transformers and audio encoders.",
+    "Still, dense Transformers carry two structural costs: activating every parameter for every token scales compute linearly with total parameter count, and computing pairwise attention scales quadratically ($O(L^2)$) with sequence length L. Two major architectural innovations emerged to confront those constraints.",
+    "First, sparse Mixture-of-Experts (MoE) architectures decouple a model's total knowledge capacity from its per-token computational cost. Instead of routing every token through the same massive feed-forward network, an MoE layer maintains a pool of specialized expert sub-networks and uses a learned router to activate only a small subset—often one or two, or a handful of fine-grained experts—per token [10]. William Fedus, Barret Zoph, and Noam Shazeer demonstrated with Switch Transformers that simplified top-1 routing could scale models past a trillion parameters while keeping per-token FLOPs constant [10]. By late 2024 and 2025, MoE had become a dominant blueprint for frontier open-weight and proprietary systems alike: DeepSeek-V3, for example, contains 671 billion total parameters while activating only 37 billion per token, pairing fine-grained experts with Multi-head Latent Attention (MLA) to compress key-value caches and an auxiliary-loss-free load-balancing scheme [27].",
+    "Second, State Space Models (SSMs) reimagined recurrence for modern hardware. In December 2023, Albert Gu and Tri Dao introduced Mamba, a selective state space architecture that makes its continuous-time state transition parameters input-dependent—enabling content-based filtering similar to attention while maintaining linear O(L) scaling in sequence length and constant memory during autoregressive decoding [11]. Continued refinement has narrowed the quality gap with attention on retrieval and state-tracking tasks: in March 2026, Lahoti and collaborators introduced Mamba-3, combining exponential-trapezoidal discretization, complex-valued state updates for richer state tracking, and a multi-input multi-output (MIMO) formulation that matches Mamba-2's perplexity using half the state size while improving downstream accuracy by 1.8 points at the 1.5B scale [12]. Increasingly, production systems blend both paradigms into hybrid architectures that interleave linear-time SSM layers with periodic attention layers to get long-context efficiency without sacrificing exact recall.",
+    "Engineering Depth: Training Deep Models at Scale",
+    "An architecture on a whiteboard rarely trains cleanly at billion- or trillion-parameter scale. Turning mathematical blueprints into functioning foundation models required an entire discipline of optimization, numerical engineering, and distributed systems.",
+    "Normalization, Regularization, and Optimization",
+    "As signals propagate through dozens of nonlinear layers, activation magnitudes can drift wildly, destabilizing gradients and forcing tiny learning rates. In 2015, Sergey Ioffe and Christian Szegedy introduced Batch Normalization, standardizing layer inputs across each training mini-batch; in their experiments on image classification, it reached equivalent accuracy in 14 times fewer training steps and pushed an ImageNet ensemble to 4.8% top-5 test error [13]. Because Batch Normalization depends on mini-batch statistics and behaves awkwardly with variable-length sequences, Jimmy Lei Ba, Jamie Ryan Kiros, and Geoffrey Hinton proposed Layer Normalization in 2016, computing mean and variance across all hidden units within a single training example—making training and inference identical and stabilizing sequence dynamics [14]. Modern large language models predominantly rely on RMSNorm, a streamlined variant that normalizes by root-mean-square magnitude without mean-centering, placed before each sub-layer (\"Pre-LN\") to keep residual paths smooth.",
+    "Regularization and adaptive optimization matured alongside normalization. Dropout, formalized by Nitish Srivastava and colleagues in 2014, randomly zeroes out hidden units during training to prevent neurons from co-adapting, effectively sampling from an exponential ensemble of thinned sub-networks [17]. While heavily used in medium-scale supervised models, frontier pre-training runs trained on trillions of tokens often disable dropout in favor of weight decay and single-epoch data diversity. For parameter updates, Diederik Kingma and Jimmy Ba's Adam optimizer (2014) combined momentum with per-parameter adaptive second-moment scaling, dramatically speeding convergence on noisy, high-dimensional landscapes [15]. In 2017, Ilya Loshchilov and Frank Hutter demonstrated that standard L_2 regularization interacts poorly with Adam's adaptive scaling and introduced AdamW—decoupling weight decay directly from the gradient update—which became the default workhorse of large-scale Transformer training [16]. More recently, in 2025–2026, matrix-aware optimizers such as Muon (which orthogonalize whole weight-matrix updates rather than treating parameters as independent scalars) have gained traction in frontier training runs, though integrating them with sharded distributed layouts remains an active systems engineering challenge [21].",
+    "Mixed Precision: From FP32 to BF16 and FP8",
+    "Historically, scientific computing defaulted to 32-bit single-precision floating-point arithmetic (FP32). Yet deep neural networks are remarkably tolerant of numerical quantization during matrix multiplications. In 2017, Paulius Micikevicius and colleagues showed that mixed precision training—performing forward and backward matrix multiplications in 16-bit half precision (FP16) while maintaining FP32 master weights and applying loss scaling to prevent gradient underflow—cuts memory consumption nearly in half and unlocks specialized tensor-core throughput without losing accuracy [18].",
+    "Because FP16's narrow exponent range still caused overflow spikes in very large language models, the industry largely converged on Brain Floating Point (BF16), which preserves FP32's dynamic range at the expense of mantissa precision. Over 2024–2026, hardware and algorithmic co-design pushed lower still into 8-bit floating point (FP8). DeepSeek-V3 validated fine-grained FP8 mixed-precision training at 671-billion-parameter scale across 14.8 trillion tokens, completing its official final training run (covering pre-training, context extension, and post-training, excluding prior R&D ablations and cluster capital expenditure) in 2.788 million H800 GPU hours with zero irrecoverable loss spikes or rollbacks [27].",
+    "Distributed Parallelism Across Thousands of Accelerators",
+    "Even in 16-bit or 8-bit precision, a frontier model's weights, gradients, and optimizer states exceed the high-bandwidth memory of any single GPU by orders of magnitude. Training at scale requires orchestrating multiple orthogonal dimensions of parallelism simultaneously:",
+    "Microsoft's ZeRO framework (2019–2020) showed that partitioning optimizer states, gradients, and parameters across data-parallel GPUs removes redundant memory footprints, enabling trillion-parameter training on 1,024 GPUs [20]. That design was standardized across the open-source ecosystem in PyT orch Fully Sharded Data Parallel (FSDP) [21]. Meanwhile, NVIDIA's Megatron-LM (2019) demonstrated how to slice individual Transformer self-attention and MLP matrices cleanly across GPUs within a high-speed node using tensor parallelism, combined with pipeline parallelism across nodes [19]. Modern clusters routinely run \"3D\" or \"5D\" hybrid parallelism—tensor parallelism inside a server node, expert and context parallelism across local fabrics, and sharded data or pipeline parallelism across racks.",
+    "Transfer Learning, Pre-Training, and Parameter-Efficient Adaptation",
+    "For much of deep learning's first decade, every new application meant assembling a large labeled dataset and training a network from scratch. That paradigm began to fracture in computer vision when practitioners realized that early layers trained on ImageNet could be reused for medical radiology or satellite imagery, and it shattered completely in natural language processing with the rise of self-supervised pre-training.",
+    "In October 2018, Jacob Devlin and colleagues at Google introduced BERT (Bidirectional Encoder Representations from Transformers), pre-training a deep Transformer on massive corpora of unlabeled text via masked language modeling before fine-tuning it with a single additional output layer on downstream benchmarks [22]. BERT immediately set new state-of-the-art marks across eleven NLP tasks, lifting the GLUE benchmark score by 7.7 absolute percentage points to 80.5% and SQuAD v1.1 question-answering F1 to 93.2 [22]. Soon after, autoregressive pre-training—simply predicting the next token across trillions of words, code repositories, and multimodal streams—proved that a single base \"foundation model\" absorbs broad world knowledge, reasoning primitives, and linguistic structure that transfer across thousands of tasks without architectural redesign.",
+    "Yet as base models grew into the tens and hundreds of billions of parameters, full fine-tuning—updating and storing a separate copy of every weight for every enterprise use case—became prohibitively expensive. In 2021, Edward Hu and collaborators at Microsoft introduced Low-Rank Adaptation (LoRA), an insight rooted in the observation that task-specific weight updates during adaptation have a low intrinsic dimensionality [23]. Rather than modifying a frozen pre-trained weight matrix $W_0 \\in \\mathbb{R}^{d \\times k}$, LoRA injects two much smaller trainable matrices $B \\in \\mathbb{R}^{d \\times r}$ and $A \\in \\mathbb{R}^{r \\times k}$ with rank $r \\ll \\min(d, k)$, representing the adapted weight as:",
+    "Because only A and B receive gradient updates, trainable parameter counts and optimizer memory drop by orders of magnitude—often to well under 1% of the base model [23]. Crucially, unlike earlier adapter layers that inserted extra sequential operations, LoRA's BA product can be explicitly merged back into W_0 before deployment, adding zero inference latency and allowing a single hosted base model to hot-swap between hundreds of specialized customer or domain adapters in milliseconds [23]. Together with quantized variants and broader Parameter-Efficient Fine-Tuning (PEFT) methods, LoRA democratized customization, allowing small engineering teams to specialize frontier open-weight models on modest hardware.",
+    "Neural Scaling Laws: From Pre-Training Compute to Test-Time Thinking",
+    "Perhaps the most consequential empirical discovery in deep learning is that model performance does not improve erratically with scale—it follows smooth, predictable power laws.",
+    "In January 2020, Jared Kaplan, Sam McCandlish, and colleagues at OpenAI demonstrated that cross-entropy language modeling loss scales cleanly as a power law with three variables: non-embedding parameter count (N), dataset size (D), and training compute ($C \\approx 6ND$), holding across more than seven orders of magnitude [24]. Surprisingly, within wide bounds, architectural tweaks such as aspect ratio or layer width had far smaller effects than raw scale. Kaplan's initial fit suggested that larger models were so much more sample-efficient that compute-optimal training meant scaling parameter counts much faster than dataset sizes, stopping well short of full convergence [24]. That prescription drove an era of gigantic, under-trained models such as 175B- to 530B-parameter dense Transformers.",
+    "Two years later, in March 2022, Jordan Hoffmann and collaborators at DeepMind revisited those curves by properly tuning learning-rate schedules for each training duration across over 400 models [25]. Their \"Chinchilla\" analysis overturned the earlier allocation rule: for a fixed pre-training compute budget, model parameters and training tokens should scale in roughly equal proportion—approximately 20 tokens per parameter for compute-optimal training [25]. A 70-billion-parameter model trained on 1.4 trillion tokens decisively outperformed models four times its size trained on fewer tokens while costing a fraction as much to serve. In practice, because inference costs accumulate over millions of downstream users, labs soon began deliberately over -training smaller models far past the Chinchilla optimum—feeding 10 trillion to 15 trillion+ tokens into compact architectures so they remain cheap and fast at deployment.",
+    "By 2024 and 2025, however, high-quality public web text began to look finite, prompting researchers to unlock a second, orthogonal axis of scaling: test-time compute (also called inference-time scaling). Instead of spending all computation upfront during pre-training and forcing a model to emit an answer in a single forward pass, a system can spend additional compute while answering —generating extended chains of thought, exploring candidate hypotheses, verifying intermediate steps, and backtracking from errors.",
+    "In August 2024, Charlie Snell, Jaehoon Lee, Kelvin Xu, and Aviral Kumar showed that adaptively allocating test-time compute based on prompt difficulty improves scaling efficiency by more than \\$4\\times over naive best-of-N sampling; in FLOPs-matched evaluations on problems where a smaller base model has non-trivial baseline competence, test-time compute allowed it to outperform a model $14\\times$ larger [26]. That theoretical insight rapidly entered mainstream production via reasoning-focused models trained with reinforcement learning on verifiable rewards (RLVR), such as OpenAI's o-series and DeepSeek-R1 (January 2025) [28]. By rewarding models purely for reaching correct, verifiable solutions in mathematics, programming, and logic, RLVR spontaneously incentivizes emergent behaviors like self-verification, decomposition, and iterative reflection—though researchers have also documented an \"overthinking\" failure mode, where models burn excessive tokens redundantly second-guessing trivial questions [28].",
+    "Scientific and Industrial Breakthroughs",
+    "While consumer chatbots captured public attention, deep learning's most durable scientific validation has occurred in domains governed by rigorous physical benchmarks, where predictions are tested against X-ray crystallography, meteorological sensors, and real-world road safety.",
+    "Structural Biology and De Novo Protein Design",
+    "For more than fifty years, predicting a protein's three-dimensional atomic structure directly from its one-dimensional amino acid sequence stood as one of biology's grandest unsolved challenges. In 2021, John Jumper and the DeepMind team published AlphaFold 2 in Nature, introducing an attention-based architecture (Evoformer) coupled with an invariant point-attention structure module that integrates evolutionary multi-sequence alignments with geometric constraints [29]. Validated at the CASP14 competition, AlphaFold 2 achieved atomic-level accuracy competitive with experimental lab methods in a majority of cases, and subsequently predicted structures covering 98.5% of the human proteome— released openly through the European Bioinformatics Institute [29].",
+    "The field quickly progressed from predicting natural proteins to inventing entirely new ones and modeling full cellular machinery. In 2023, Joseph Watson, David Baker, and colleagues introduced RFdiffusion in Nature, adapting denoising diffusion models to three-dimensional protein backbones to generate functional binders, symmetric assemblies, and metal-binding proteins from simple molecular specifications, confirmed experimentally via cryo-electron microscopy [31]. In May 2024, AlphaFold 3 replaced specialized structural modules with a unified diffusion-based architecture capable of jointly predicting the three-dimensional structures of proteins alongside DNA, RNA, small-molecule drug ligands, ions, and modified residues—substantially outperforming specialized docking tools and antibody-antigen predictors [30]. In October 2024, the Royal Swedish Academy of Sciences awarded the Nobel Prize in Chemistry to David Baker for computational protein design and jointly to Demis Hassabis and John Jumper for protein structure prediction [32].",
+    "Weather Forecasting and Earth-System Modeling",
+    "Traditional numerical weather prediction (NWP) integrates fluid-dynamics partial differential equations across supercomputers for hours to produce a single global forecast. In 2023, Remi Lam and collaborators at Google DeepMind published GraphCast in Science, a graph neural network trained directly on decades of historical reanalysis data [33]. GraphCast predicts hundreds of atmospheric variables over ten days globally at $0.25^\\circ$ spatial resolution in under one minute on a single accelerator, outperforming the world's leading operational deterministic system on 90% of 1,380 verification targets and improving forecasts of tropical cyclones, atmospheric rivers, and extreme temperatures [33].",
+    "Because atmospheric dynamics are inherently chaotic, operational meteorologists rely on probabilistic ensembles rather than single deterministic trajectories. In December 2024, Ilan Price and colleagues followed up in Nature with GenCast, a diffusion-based machine learning model that generates calibrated global weather ensembles, delivering a 6- to 12-hour lead-time advantage for tropical cyclone tracking over leading operational ensemble systems [34].",
+    "Autonomous Driving, Clinical Workflows, and Multimodal Systems",
+    "Industrial deployment has followed a parallel shift from brittle modular stacks toward unified, end-to-end deep architectures. Autonomous driving historically separated perception, object tracking, behavior prediction, and trajectory planning into distinct software modules connected by hand-engineered interfaces. Research systems such as Waymo's EMMA (End-to-End Multimodal Model for Autonomous Driving, October 2024) illustrate the newer paradigm: fine-tuning a multimodal foundation model to map raw camera sensor inputs directly to future driving trajectories and 3D perception outputs while articulating chain-of-thought decision rationales [35].",
+    "In healthcare, adoption has concentrated first on high-signal administrative and diagnostic support rather than autonomous clinical decision-making. According to Stanford HAI's 2026 AI Index Report, automated clinical-note generation tools saw widespread hospital deployment in 2025, with physicians across multiple health systems reporting up to 83% less time spent writing notes [40]. Yet the same report highlights a sobering evidentiary gap: a review of more than 500 clinical AI studies found that nearly half relied on exam-style questions rather than real patient records, and only 5% used real clinical data— underscoring why benchmark scores cannot substitute for prospective clinical validation [40].",
+    "Structural Limitations, Energy Costs, and the Interpretability Gap",
+    "Despite its breadth, deep learning carries structural weaknesses that engineering scale alone has not eliminated.",
+    "Energy, Infrastructure, and Economic Concentration",
+    "Training and serving frontier deep networks requires industrial-scale electricity, water-cooled data centers, and advanced semiconductor supply chains. According to the International Energy Agency's April 2026 report Key Questions on Energy and AI, global electricity consumption from data centers is projected to roughly double from 485 terawatt-hours (TWh) in 2025 to 950 TWh by 2030, reaching approximately 3% of global electricity demand [38]. Crucially, electricity demand from AI-focused data centers is growing far faster than general computing, projected to triple over that same five-year window even as grid interconnection queues and power-equipment bottlenecks constrain near-term buildouts [38].",
+    "At the same time, deep learning exhibits a sharp economic paradox: frontier training costs are concentrating among a handful of well-capitalized firms, while per-task inference costs are plummeting. Stanford HAI's 2026 AI Index Report notes that global corporate AI investment surged to \\$581.7 billion in 2025 (up 130% year-over-year), with industry producing over 90% of notable AI models—even as the most capable frontier systems became the least transparent about their training data, weights, and code [40]. Conversely, Stanford's 2025 AI Index documented that the inference cost for a system matching GPT-3.5-level capability fell more than 280-fold between November 2022 and October 2024, aided by 30% annual hardware cost declines, 40% annual hardware energy-efficiency gains, and rapid distillation into smaller models [39].",
+    "Distribution Shift, Hallucination, and Data Dependence",
+    "Deep networks remain fundamentally statistical interpolators. Unlike symbolic logic engines, they do not inherently separate memorized correlations from causal laws. When inputs drift outside the training distribution—an unusual road hazard, a rare genetic mutation, or an adversarial perturbation—deep models can fail silently with high confidence. In generative language models, next-token prediction optimizes plausibility rather than ground-truth verification, producing confident fabrications (\"hallucinations\") unless grounded by external retrieval, formal verifiers, or tool execution. Furthermore, models lack true continual learning: updating weights aggressively on new facts risks catastrophic forgetting of previously learned capabilities.",
+    "The Black Box and Mechanistic Interpretability",
+    "Because deep representations are distributed across billions of floating-point weights, individual neurons rarely correspond to clean, human-readable concepts; instead, networks exhibit polysemanticity, packing far more concepts into a layer than there are neurons via geometric superposition. That opacity complicates auditing high-stakes deployments in medicine, finance, and critical infrastructure.",
+    "Over 2024 and 2025, however, the subfield of mechanistic interpretability moved from toy models to production-scale systems. In May 2024, Anthropic's interpretability team trained sparse autoencoders (SAEs) with up to 34 million features on the middle-layer residual stream of Claude 3 Sonnet, extracting millions of monosemantic features corresponding to concrete entities, programming errors, scientific uncertainty, and safety-relevant behaviors like deception or sycophancy—and demonstrating that clamping specific features causally steered model outputs [36]. In March 2025, the same group introduced Circuit Tracing, using attribution graphs to trace multi-step computational pathways through a language model as it plans rhymes, performs multi-hop reasoning, or fabricates explanations [37]. While mechanistic interpretability is still far from providing complete formal safety proofs, it has shown that deep neural networks are not inscrutable magic—they contain discoverable, structured algorithms.",
+    "Current Developments (2025–2026) and Future Outlook",
+    "To evaluate deep learning responsibly in late 2026, it helps to draw a sharp line between technical shifts already verified in production and open research bets whose outcomes remain uncertain.",
+    "Established Developments in 2025–2026",
+    "Four major trajectories have solidified across 2025 and 2026:",
+    "• Inference-First Sparse and Hybrid Architectures: Frontier models have decisively shifted away from monolithic dense Transformers toward sparse Mixture-of-Experts, compressed attention mechanisms (such as Multi-head Latent Attention), and sub-quadratic state space architectures like Mamba-3—driven by the reality that agentic workflows and long-horizon reasoning make inference throughput, rather than pre-training alone, the primary cost bottleneck [12] [27].",
+    "• Reinforcement Learning with Verifiable Rewards (RLVR) and Test-Time Scaling: Post-training has evolved from simple human-preference alignment into large-scale reinforcement learning over code execution, mathematical proofs, and multi-step tool environments, allowing models to trade inference latency for dramatically higher accuracy on hard reasoning problems [26] [28].",
+    "• Native Multimodality and Scientific Discovery: Rather than bolting separate vision or audio encoders onto text models, modern systems increasingly process text, images, audio, video, and structured scientific coordinates inside unified architectures, accelerating real scientific discovery in biology, materials science, and climate modeling [30] [40].",
+    "• Rapid Diffusion and Narrowing Open-Weight Gaps: Generative AI reached 53% population adoption within three years—faster than the personal computer or the internet—while open-weight models closed much of the benchmark gap with closed proprietary systems, intensifying both global accessibility and governance debates [39] [40].",
+    "Future Outlook: Open Questions and Emerging Frontiers",
+    "Looking beyond late 2026, several active research fronts remain unproven at full industrial scale and should be viewed as hypotheses rather than guarantees:",
+    "• **World Models and Physical Grounding:** Whether deep networks trained primarily on video, robotics telemetry, and interactive simulations can acquire robust, sample-efficient intuitive physics—enabling general-purpose robotic manipulation in unstructured homes and factories—remains an open challenge.",
+    "• **Continual and Test-Time Learning:** Researchers are exploring architectures that update fast weights or persistent memory states safely during deployment without catastrophic forgetting, bridging the gap between static pre-trained weights and lifelong human learning.",
+    "• **Beyond Pure Scaling Toward Algorithmic Efficiency:** As power-grid constraints tighten and high-quality human text saturates, future capability gains may depend less on brute-force parameter inflation and more on synthetic self-play data, low-bit quantization (such as FP4 hardware pipelines), matrix-aware optimizers, and hybrid neuro-symbolic verification.",
+    "• **Verifiable Interpretability and Auditing:** Whether circuit-tracing and sparse-feature diagnostics can scale to audit frontier reasoning models reliably—detecting deceptive alignment or hidden failure modes before deployment—will shape both enterprise trust and regulatory standards.",
+    "Deep learning began as a contrarian bet that machines could learn better hierarchies of abstraction from raw data than human experts could write by hand. Fourteen years after AlexNet, that bet has reshaped computer science, structural biology, meteorology, and global computing infrastructure. Yet the discipline is no longer simply about stacking more layers or feeding larger clusters; it has matured into a complex systems science balancing architectural elegance, inference economics, physical energy limits, and the urgent task of understanding what our deepest models actually compute inside."
   ]
 };

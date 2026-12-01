@@ -12,19 +12,20 @@ type InlineToken =
   | { kind: 'text'; value: string }
   | { kind: 'math'; value: string }
   | { kind: 'code'; value: string }
+  | { kind: 'boldItalic'; value: string }
   | { kind: 'bold'; value: string }
   | { kind: 'italic'; value: string }
   | { kind: 'citation'; ids: number[] };
 
 /**
  * Tokenizes editorial prose containing inline LaTeX ($...$), inline code (`...`),
- * bold (**...**), italic (*...*), and citation groups ([1], [1, 2], [4][5]).
+ * bold-italic (***...***), bold (**...**), italic (*...*), and citation groups ([1], [1, 2], [4][5]).
  */
 function tokenizeInline(input: string): InlineToken[] {
   const tokens: InlineToken[] = [];
-  // Order matters: math ($...$), inline code (`...`), bold (**...**), citations ([1] or [1, 2]), italic (*...*)
+  // Order matters: math ($...$), inline code (`...`), bold-italic (***...***), bold (**...**), citations ([1] or [1, 2]), italic (*...*)
   const pattern =
-    /(?<!\\)\$([^$\n]+?)(?<!\\)\$|`([^`\n]+?)`|\*\*([^*\n]+?)\*\*|\[(\d+(?:\s*,\s*\d+)*)\]|\*([^*\n]+?)\*/g;
+    /(?<!\\)\$([^$\n]+?)(?<!\\)\$|`([^`\n]+?)`|\*\*\*([^*\n]+?)\*\*\*|\*\*([^*\n]+?)\*\*|\[(\d+(?:\s*,\s*\d+)*)\]|\*([^*\n]+?)\*/g;
 
   let lastIndex = 0;
   let match: RegExpExecArray | null;
@@ -39,15 +40,17 @@ function tokenizeInline(input: string): InlineToken[] {
     } else if (match[2] !== undefined) {
       tokens.push({ kind: 'code', value: match[2] });
     } else if (match[3] !== undefined) {
-      tokens.push({ kind: 'bold', value: match[3] });
+      tokens.push({ kind: 'boldItalic', value: match[3] });
     } else if (match[4] !== undefined) {
-      const ids = match[4]
+      tokens.push({ kind: 'bold', value: match[4] });
+    } else if (match[5] !== undefined) {
+      const ids = match[5]
         .split(',')
         .map((part) => Number(part.trim()))
         .filter((n) => Number.isFinite(n) && n > 0);
       tokens.push({ kind: 'citation', ids });
-    } else if (match[5] !== undefined) {
-      tokens.push({ kind: 'italic', value: match[5] });
+    } else if (match[6] !== undefined) {
+      tokens.push({ kind: 'italic', value: match[6] });
     }
 
     lastIndex = pattern.lastIndex;
@@ -111,6 +114,19 @@ export const BlogRichText: React.FC<BlogRichTextProps> = ({
             >
               {token.value}
             </code>
+          );
+        }
+
+        if (token.kind === 'boldItalic') {
+          return (
+            <strong
+              key={idx}
+              className="font-semibold text-neutral-950 dark:text-white"
+            >
+              <em className="italic">
+                <BlogRichText text={token.value} sources={sources} />
+              </em>
+            </strong>
           );
         }
 

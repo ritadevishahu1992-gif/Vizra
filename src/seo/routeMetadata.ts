@@ -3,6 +3,7 @@ import {
   getPublishedBlogPost,
   getPublishedBlogPosts,
 } from '../data/blogPosts';
+import type { BlogBlock } from '../data/blog/types';
 
 export const SITE_ORIGIN = 'https://vizra.vercel.app';
 export const SITE_NAME = 'VIZRA';
@@ -69,12 +70,15 @@ export const PRIVATE_OR_UTILITY_ROUTES = [
 export interface RoutePrehydrationSection {
   heading: string;
   body: string;
+  level?: 2 | 3;
   bullets?: string[];
   table?: {
     headers: string[];
     rows: string[][];
   };
   faqs?: { q: string; a: string }[];
+  blocks?: BlogBlock[];
+  sourceLinks?: { id: number; label: string; url: string }[];
 }
 
 export interface RoutePrehydrationContent {
@@ -1796,19 +1800,24 @@ export function resolveRouteSeoPayload(
         : `${SITE_ORIGIN}${publishedPost.featuredImage}`;
       const resolvedTitle = publishedPost.seoTitle || `${publishedPost.title} — Vizra Blog`;
 
-      const prehydrationSections: RoutePrehydrationSection[] = publishedPost.sections
-        .filter((sec) => sec.level === 2)
-        .slice(0, 10)
-        .map((sec) => {
-          const firstParagraph = sec.blocks.find((b) => b.type === 'paragraph');
-          return {
-            heading: sec.heading,
-            body:
-              firstParagraph && firstParagraph.type === 'paragraph'
-                ? firstParagraph.text
-                : publishedPost.excerpt,
-          };
+      const prehydrationSections: RoutePrehydrationSection[] = [];
+
+      if (publishedPost.keyTakeaways.length > 0) {
+        prehydrationSections.push({
+          heading: 'Key Takeaways',
+          body: '',
+          bullets: publishedPost.keyTakeaways,
         });
+      }
+
+      for (const sec of publishedPost.sections) {
+        prehydrationSections.push({
+          heading: sec.heading,
+          body: '',
+          level: sec.level,
+          blocks: sec.blocks,
+        });
+      }
 
       if (publishedPost.faqs.length > 0) {
         prehydrationSections.push({
@@ -1825,9 +1834,11 @@ export function resolveRouteSeoPayload(
         prehydrationSections.push({
           heading: 'Primary Sources',
           body: `${publishedPost.sources.length} verified primary references cited in this monograph:`,
-          bullets: publishedPost.sources
-            .slice(0, 15)
-            .map((s) => `[${s.id}] ${s.title}${s.venue ? ` — ${s.venue}` : ''} (${s.url})`),
+          sourceLinks: publishedPost.sources.map((s) => ({
+            id: s.id,
+            label: `[${s.id}] ${s.title}${s.venue ? ` — ${s.venue}` : ''}`,
+            url: s.url,
+          })),
         });
       }
 
@@ -2181,6 +2192,76 @@ function escapeHtmlText(str: string): string {
     .replace(/>/g, '&gt;');
 }
 
+function renderPrehydrationInlineHtml(input: string): string {
+  const pattern =
+    /(?<!\\)\$([^$\n]+?)(?<!\\)\$|`([^`\n]+?)`|\*\*\*([^*\n]+?)\*\*\*|\*\*([^*\n]+?)\*\*|\*([^*\n]+?)\*/g;
+  let out = '';
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = pattern.exec(input)) !== null) {
+    if (match.index > lastIndex) {
+      out += escapeHtmlText(input.slice(lastIndex, match.index).replace(/\\\$/g, '$'));
+    }
+    if (match[1] !== undefined) {
+      out += `<span style="font-family:monospace;color:#f5f5f5;">${escapeHtmlText(match[1])}</span>`;
+    } else if (match[2] !== undefined) {
+      out += `<code style="font-family:monospace;background:#1a1a1a;padding:1px 4px;border-radius:4px;">${escapeHtmlText(match[2])}</code>`;
+    } else if (match[3] !== undefined) {
+      out += `<strong><em>${renderPrehydrationInlineHtml(match[3])}</em></strong>`;
+    } else if (match[4] !== undefined) {
+      out += `<strong>${renderPrehydrationInlineHtml(match[4])}</strong>`;
+    } else if (match[5] !== undefined) {
+      out += `<em>${escapeHtmlText(match[5].replace(/\\\$/g, '$'))}</em>`;
+    }
+    lastIndex = pattern.lastIndex;
+  }
+
+  if (lastIndex < input.length) {
+    out += escapeHtmlText(input.slice(lastIndex).replace(/\\\$/g, '$'));
+  }
+  return out;
+}
+
+function renderPrehydrationBlogBlockHtml(block: BlogBlock): string {
+  switch (block.type) {
+    case 'paragraph':
+      return `<p style="font-size:0.95rem;line-height:1.65;color:#d4d4d4;margin:0.75rem 0 0;">${renderPrehydrationInlineHtml(block.text)}</p>`;
+    case 'math':
+      return `<figure style="margin:1rem 0;padding:0.9rem;border:1px solid #262626;border-radius:8px;background:#0a0a0a;"><pre style="margin:0;white-space:pre-wrap;font-family:monospace;color:#f5f5f5;font-size:0.9rem;">${escapeHtmlText(block.latex)}</pre>${block.caption ? `<figcaption style="margin-top:0.4rem;font-size:0.8rem;color:#a3a3a3;">${renderPrehydrationInlineHtml(block.caption)}</figcaption>` : ''}</figure>`;
+    case 'list': {
+      const tag = block.ordered ? 'ol' : 'ul';
+      const itemsHtml = block.items
+        .map((item) => `<li style="margin-bottom:0.45rem;">${renderPrehydrationInlineHtml(item)}</li>`)
+        .join('');
+      return `<${tag} style="margin:0.75rem 0 0;padding-left:1.35rem;color:#d4d4d4;line-height:1.7;">${itemsHtml}</${tag}>`;
+    }
+    case 'table': {
+      const capHtml = block.caption
+        ? `<caption style="caption-side:bottom;margin-top:0.5rem;font-size:0.8rem;color:#a3a3a3;text-align:left;">${renderPrehydrationInlineHtml(block.caption)}</caption>`
+        : '';
+      const headHtml = block.headers
+        .map((h) => `<th style="padding:10px 8px;color:#ffffff;">${renderPrehydrationInlineHtml(h)}</th>`)
+        .join('');
+      const rowsHtml = block.rows
+        .map(
+          (row) =>
+            `<tr style="border-bottom:1px solid #171717;">${row
+              .map((cell) => `<td style="padding:10px 8px;color:#d4d4d4;">${renderPrehydrationInlineHtml(cell)}</td>`)
+              .join('')}</tr>`
+        )
+        .join('');
+      return `<table style="width:100%;border-collapse:collapse;margin-top:1rem;font-size:13px;text-align:left;color:#e5e5e5;">${capHtml}<thead><tr style="border-bottom:1px solid #262626;">${headHtml}</tr></thead><tbody>${rowsHtml}</tbody></table>`;
+    }
+    case 'callout':
+      return `<aside style="margin:1rem 0;padding:1rem;border-left:3px solid #eb3b2d;background:#161616;"><p style="margin:0 0 0.35rem;font-weight:600;color:#ffffff;">${renderPrehydrationInlineHtml(block.title)}</p><p style="margin:0;font-size:0.92rem;line-height:1.6;color:#d4d4d4;">${renderPrehydrationInlineHtml(block.text)}</p></aside>`;
+    case 'code':
+      return `<figure style="margin:1rem 0;padding:0.9rem;border:1px solid #262626;border-radius:8px;background:#0a0a0a;"><pre style="margin:0;white-space:pre-wrap;font-family:monospace;color:#e5e5e5;font-size:0.85rem;"><code>${escapeHtmlText(block.code)}</code></pre>${block.caption ? `<figcaption style="margin-top:0.4rem;font-size:0.8rem;color:#a3a3a3;">${renderPrehydrationInlineHtml(block.caption)}</figcaption>` : ''}</figure>`;
+    case 'image':
+      return `<figure style="margin:1rem 0;"><img src="${escapeHtmlAttr(block.src)}" alt="${escapeHtmlAttr(block.alt)}" loading="lazy" style="max-width:100%;height:auto;border-radius:8px;" />${block.caption ? `<figcaption style="margin-top:0.4rem;font-size:0.8rem;color:#a3a3a3;">${renderPrehydrationInlineHtml(block.caption)}</figcaption>` : ''}</figure>`;
+  }
+}
+
 /**
  * Generates visible, Obsidian dark-themed semantic HTML for `<div id="root">`
  * with zero nested `<div>` elements so any crawler or HTML parser extracts
@@ -2225,11 +2306,35 @@ export function buildPrehydrationRootHtml(payload: RouteSeoPayload): string {
 
   const sectionsHtml = payload.prehydration.sections
     .map((sec) => {
+      const headingTag = sec.level === 3 ? 'h3' : 'h2';
+      const headingStyle =
+        sec.level === 3
+          ? 'font-size:1.1rem;color:#ffffff;margin:0 0 0.6rem;'
+          : 'font-size:1.25rem;color:#ffffff;margin:0 0 0.6rem;';
+      const bodyHtml = sec.body
+        ? `<p style="font-size:0.95rem;line-height:1.65;color:#a3a3a3;margin:0;">${renderPrehydrationInlineHtml(sec.body)}</p>`
+        : '';
+
+      const blocksHtml =
+        sec.blocks && sec.blocks.length > 0
+          ? sec.blocks.map((block) => renderPrehydrationBlogBlockHtml(block)).join('')
+          : '';
+
       const bulletsHtml =
         sec.bullets && sec.bullets.length > 0
           ? `<ul style="margin:0.75rem 0 0;padding-left:1.25rem;color:#d4d4d4;line-height:1.7;">${sec.bullets
-              .map((b) => `<li style="margin-bottom:0.4rem;">${escapeHtmlText(b)}</li>`)
+              .map((b) => `<li style="margin-bottom:0.4rem;">${renderPrehydrationInlineHtml(b)}</li>`)
               .join('')}</ul>`
+          : '';
+
+      const sourceLinksHtml =
+        sec.sourceLinks && sec.sourceLinks.length > 0
+          ? `<ol style="margin:0.75rem 0 0;padding-left:1.35rem;color:#d4d4d4;line-height:1.7;">${sec.sourceLinks
+              .map((s) => {
+                const safeHref = s.url.startsWith('https://') ? escapeHtmlAttr(s.url) : '#';
+                return `<li value="${s.id}" style="margin-bottom:0.45rem;">${escapeHtmlText(s.label)} — <a href="${safeHref}" rel="noopener noreferrer" style="color:#eb3b2d;text-decoration:underline;">${escapeHtmlText(s.url)}</a></li>`;
+              })
+              .join('')}</ol>`
           : '';
 
       const tableHtml = sec.table
@@ -2253,14 +2358,14 @@ export function buildPrehydrationRootHtml(payload: RouteSeoPayload): string {
           ? `<dl style="margin:1rem 0 0;">${sec.faqs
               .map(
                 (f) =>
-                  `<dt style="font-weight:600;color:#ffffff;margin-top:0.9rem;">${escapeHtmlText(f.q)}</dt><dd style="margin:0.35rem 0 0;color:#a3a3a3;line-height:1.6;">${escapeHtmlText(f.a)}</dd>`
+                  `<dt style="font-weight:600;color:#ffffff;margin-top:0.9rem;">${renderPrehydrationInlineHtml(f.q)}</dt><dd style="margin:0.35rem 0 0;color:#a3a3a3;line-height:1.6;">${renderPrehydrationInlineHtml(f.a)}</dd>`
               )
               .join('')}</dl>`
           : '';
 
       return `<section style="margin-top:2rem;padding:1.5rem;border:1px solid #1f1f1f;border-radius:12px;background:#111111;">
-          <h2 style="font-size:1.25rem;color:#ffffff;margin:0 0 0.6rem;">${escapeHtmlText(sec.heading)}</h2>
-          <p style="font-size:0.95rem;line-height:1.65;color:#a3a3a3;margin:0;">${escapeHtmlText(sec.body)}</p>${bulletsHtml}${tableHtml}${faqsHtml}
+          <${headingTag} style="${headingStyle}">${escapeHtmlText(sec.heading)}</${headingTag}>
+          ${bodyHtml}${blocksHtml}${bulletsHtml}${sourceLinksHtml}${tableHtml}${faqsHtml}
         </section>`;
     })
     .join('\n');

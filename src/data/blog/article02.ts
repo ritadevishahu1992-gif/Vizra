@@ -8,7 +8,7 @@ export const article02: BlogPost = {
   "description": "A rigorous, source-verified guide to artificial intelligence: official OECD, NIST, and EU AI Act definitions, AI vs. ML vs. Deep Learning, real deployments, risks, and 2026 governance.",
   "excerpt": "Artificial intelligence is no longer an abstract research term—it is regulated infrastructure embedded in healthcare, finance, software engineering, and public policy. This guide separates precise technical definitions from marketing hype.",
   "publishedAt": "2026-11-22",
-  "updatedAt": "2026-11-21",
+  "updatedAt": "2026-11-30",
   "category": "AI Foundations",
   "series": "Batch 1 · AI Foundations",
   "author": "VIZRA Editorial Research",
@@ -40,11 +40,7 @@ export const article02: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Few technical fields struggle as visibly with their own name as artificial intelligence. Computer scientists have long joked about the \"AI effect\": the moment a capability that once seemed quintessentially intelligent is solved reliably by software—whether optical character recognition, chess grandmastery, or turn-by-turn route optimization—observers stop calling it AI and reclassify it as ordinary software"
-        },
-        {
-          "type": "paragraph",
-          "text": "engineering. The boundary keeps retreating because human intuition defines intelligence as whatever machines cannot yet do well."
+          "text": "Few technical fields struggle as visibly with their own name as artificial intelligence. Computer scientists have long joked about the \"AI effect\": the moment a capability that once seemed quintessentially intelligent is solved reliably by software—whether optical character recognition, chess grandmastery, or turn-by-turn route optimization—observers stop calling it AI and reclassify it as ordinary software engineering. The boundary keeps retreating because human intuition defines intelligence as whatever machines cannot yet do well."
         },
         {
           "type": "paragraph",
@@ -62,36 +58,13 @@ export const article02: BlogPost = {
           "text": "In computer science education, the most durable conceptual anchor comes from Stuart Russell and Peter Norvig's canonical textbook Artificial Intelligence: A Modern Approach [3]. Rather than forcing a single philosophical definition, Russell and Norvig organize the field along two axes—thought versus behavior, and human fidelity versus ideal rationality—yielding four distinct traditions:"
         },
         {
-          "type": "paragraph",
-          "text": "1. Thinking humanly models internal cognitive processes, overlapping heavily with cognitive science"
-        },
-        {
           "type": "list",
-          "ordered": false,
+          "ordered": true,
           "items": [
-            "and neuroscience."
-          ]
-        },
-        {
-          "type": "paragraph",
-          "text": "2. Acting humanly focuses on externally indistinguishable human behavior, famously associated with"
-        },
-        {
-          "type": "list",
-          "ordered": false,
-          "items": [
-            "Alan Turing's imitation game."
-          ]
-        },
-        {
-          "type": "paragraph",
-          "text": "3. Thinking rationally codifies valid inference through formal logic and probability theory. 4. Acting rationally builds rational agents: systems that perceive their environment through sensors,"
-        },
-        {
-          "type": "list",
-          "ordered": false,
-          "items": [
-            "select actions expected to maximize a performance measure, and execute those actions through actuators [3]."
+            "Thinking humanly models internal cognitive processes, overlapping heavily with cognitive science and neuroscience.",
+            "Acting humanly focuses on externally indistinguishable human behavior, famously associated with Alan Turing's imitation game.",
+            "Thinking rationally codifies valid inference through formal logic and probability theory.",
+            "Acting rationally builds agents that perceive environments, maintain internal beliefs, select actions expected to maximize a performance measure, and execute those actions through actuators [3]."
           ]
         },
         {
@@ -111,15 +84,11 @@ export const article02: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "In November 2023, member countries of the Organisation for Economic Co-operation and Development (OECD) updated their landmark 2019 definition, publishing an explanatory memorandum in March 2024 [1]. The OECD defines an AI system as a machine-based system that, for explicit or implicit objectives, infers from the input it receives how to generate outputs—such as predictions, content, recommendations, or decisions—that can influence physical or virtual environments, noting that systems vary in autonomy and adaptiveness after deployment [4]. The word infers is the linchpin: it distinguishes AI from traditional"
+          "text": "In November 2023, member countries of the Organisation for Economic Co-operation and Development (OECD) updated their landmark 2019 definition, publishing an explanatory memorandum in March 2024 [1]. The OECD defines an AI system as a machine-based system that, for explicit or implicit objectives, infers from the input it receives how to generate outputs—such as predictions, content, recommendations, or decisions—that can influence physical or virtual environments, noting that systems vary in autonomy and adaptiveness after deployment [4]. The word infers is the linchpin: it distinguishes AI from traditional software that merely executes hand-coded deterministic rules without deriving models or relationships from inputs."
         },
         {
           "type": "paragraph",
-          "text": "software that merely executes hand-coded deterministic rules without deriving models or relationships from inputs."
-        },
-        {
-          "type": "paragraph",
-          "text": "The European Union carried that exact architecture into binding law. Article 3(1) of the EU AI Act (Regulation (EU) 2024/1689), adopted in June 2024, mirrors the OECD wording almost verbatim so that European rules remain aligned with international technical norms [5]. The Act also introduces a separate statutory category in Article 3(63) for general-purpose AI (GP AI) models —models trained at scale on broad datasets that can be integrated into many downstream applications—recognizing that a foundation model is a component rather than a finished, context-specific system [6]."
+          "text": "The European Union carried that exact architecture into binding law. Article 3(1) of the EU AI Act (Regulation (EU) 2024/1689), adopted in June 2024, mirrors the OECD wording almost verbatim so that European rules remain aligned with international technical norms [5]. The Act also introduces a separate statutory category in Article 3(63) for general-purpose AI (GPAI) models —models trained at scale on broad datasets that can be integrated into many downstream applications—recognizing that a foundation model is a component rather than a finished, context-specific system [6]."
         },
         {
           "type": "paragraph",
@@ -221,7 +190,7 @@ export const article02: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Symbolic AI (sometimes called Good Old-Fashioned AI, or GOF AI) encodes human knowledge explicitly as symbols, ontologies, and logical rules. If a medical decision-support system checks drug interactions against a curated knowledge graph using deterministic inference rules, it is operating symbolically. Symbolic systems are transparent, auditable, and strong at formal verification, yet brittle whenever real-world inputs are noisy, ambiguous, or outside the rules engineers anticipated."
+          "text": "Symbolic AI (sometimes called Good Old-Fashioned AI, or GOFAI) encodes human knowledge explicitly as symbols, ontologies, and logical rules. If a medical decision-support system checks drug interactions against a curated knowledge graph using deterministic inference rules, it is operating symbolically. Symbolic systems are transparent, auditable, and strong at formal verification, yet brittle whenever real-world inputs are noisy, ambiguous, or outside the rules engineers anticipated."
         },
         {
           "type": "paragraph",
@@ -292,15 +261,15 @@ export const article02: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "The cleanest relationship is the nested hierarchy linking Artificial Intelligence, Machine Learning, and Deep Learning. Artificial intelligence is the broadest umbrella, encompassing any technique that enables machines to infer decisions or intelligent behavior—including symbolic logic systems that do not learn from data at all. Machine learning (ML) is a major subfield of AI focused on algorithms that improve their performance on a task through statistical exposure to data rather than explicit rule programming (explored in depth in Machine Learning Explained: How Machines Learn from Data). Deep learning (DL) is, in turn, a specialized subset of machine learning that uses multi-layered artificial neural networks to automatically discover hierarchical representations from raw inputs such as pixels, audio waveforms, or text tokens (covered in Deep Learning: Understanding the T echnology Behind Modern AI and Neural Networks Explained). Every deep learning system is a machine learning system, and every machine learning system is an AI system, but the reverse does not hold."
+          "text": "The cleanest relationship is the nested hierarchy linking Artificial Intelligence, Machine Learning, and Deep Learning. Artificial intelligence is the broadest umbrella, encompassing any technique that enables machines to infer decisions or intelligent behavior—including symbolic logic systems that do not learn from data at all. Machine learning (ML) is a major subfield of AI focused on algorithms that improve their performance on a task through statistical exposure to data rather than explicit rule programming (explored in depth in Machine Learning Explained: How Machines Learn from Data). Deep learning (DL) is, in turn, a specialized subset of machine learning that uses multi-layered artificial neural networks to automatically discover hierarchical representations from raw inputs such as pixels, audio waveforms, or text tokens (covered in Deep Learning: Understanding the Technology Behind Modern AI and Neural Networks Explained). Every deep learning system is a machine learning system, and every machine learning system is an AI system, but the reverse does not hold."
         },
         {
           "type": "paragraph",
-          "text": "Data science does not sit neatly inside that Russian-doll hierarchy; it overlaps with it. Data science is an interdisciplinary practice dedicated to extracting actionable insight from data through statistics, experimental design, data engineering, visualization, and domain analysis. A data scientist might build a machine learning model on Tuesday and run a classical randomized A/B test or build an SQL revenue cohort dashboard on W ednesday—work that relies on statistical rigor rather than AI."
+          "text": "Data science does not sit neatly inside that Russian-doll hierarchy; it overlaps with it. Data science is an interdisciplinary practice dedicated to extracting actionable insight from data through statistics, experimental design, data engineering, visualization, and domain analysis. A data scientist might build a machine learning model on Tuesday and run a classical randomized A/B test or build an SQL revenue cohort dashboard on Wednesday—work that relies on statistical rigor rather than AI."
         },
         {
           "type": "paragraph",
-          "text": "Automation, finally, is the broadest operational concept of all, predating modern computing by centuries. Traditional automation executes fixed, deterministic sequences: a bottling line fills a vessel when an optical sensor trips, or a robotic process automation (RP A) script copies invoice numbers from a PDF template into an accounting ledger. Deterministic automation is reliable and fast when inputs stay uniform, yet it halts the moment an invoice layout shifts unexpectedly. AI-driven automation adds an inferential layer so the system can interpret unstructured variation, weigh probabilities, and adapt its action when conditions deviate from the script."
+          "text": "Automation, finally, is the broadest operational concept of all, predating modern computing by centuries. Traditional automation executes fixed, deterministic sequences: a bottling line fills a vessel when an optical sensor trips, or a robotic process automation (RPA) script copies invoice numbers from a PDF template into an accounting ledger. Deterministic automation is reliable and fast when inputs stay uniform, yet it halts the moment an invoice layout shifts unexpectedly. AI-driven automation adds an inferential layer so the system can interpret unstructured variation, weigh probabilities, and adapt its action when conditions deviate from the script."
         },
         {
           "type": "table",
@@ -478,36 +447,19 @@ export const article02: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Even rigorous benchmarks reveal a counterintuitive pattern that Stanford HAI's 2026 AI Index highlighted starkly: modern AI capability is deeply uneven [2]. Frontier models in 2026 meet or exceed human"
-        },
-        {
-          "type": "paragraph",
-          "text": "performance on PhD-level science questions, multimodal reasoning, and competition mathematics. Agent success rates on real-world command-line tasks in Terminal-Bench surged from 20% in 2025 to 77.3% in 2026, while cybersecurity problem-solving agents jumped from 15% in 2024 to 93% [2]. Yet those same systems still struggle with seemingly mundane tasks: reading analog clocks accurately, learning coherently from video, sustaining long-horizon multi-step financial analysis, or controlling physical robots in unstructured homes, where success on everyday chores like folding laundry or washing dishes sits at just 12% [2]."
+          "text": "Even rigorous benchmarks reveal a counterintuitive pattern that Stanford HAI's 2026 AI Index highlighted starkly: modern AI capability is deeply uneven [2]. Frontier models in 2026 meet or exceed human performance on PhD-level science questions, multimodal reasoning, and competition mathematics. Agent success rates on real-world command-line tasks in Terminal-Bench surged from 20% in 2025 to 77.3% in 2026, while cybersecurity problem-solving agents jumped from 15% in 2024 to 93% [2]. Yet those same systems still struggle with seemingly mundane tasks: reading analog clocks accurately, learning coherently from video, sustaining long-horizon multi-step financial analysis, or controlling physical robots in unstructured homes, where success on everyday chores like folding laundry or washing dishes sits at just 12% [2]."
         },
         {
           "type": "paragraph",
           "text": "Because capabilities are jagged, practitioners separate three distinct evaluation questions:"
         },
         {
-          "type": "paragraph",
-          "text": "1. Capability: Can the system solve the task under benchmark conditions? 2. Reliability: Does it perform consistently across out-of-distribution inputs, adversarial edge cases, and"
-        },
-        {
           "type": "list",
-          "ordered": false,
+          "ordered": true,
           "items": [
-            "noisy real-world environments without silent failures?"
-          ]
-        },
-        {
-          "type": "paragraph",
-          "text": "3. Alignment: Does the system pursue the user's and society's intended values—respecting safety"
-        },
-        {
-          "type": "list",
-          "ordered": false,
-          "items": [
-            "boundaries, honesty, and legal constraints—rather than exploiting loopholes in its reward signal?"
+            "Capability: Can the system solve the task under benchmark conditions?",
+            "Reliability: Does it perform consistently across out-of-distribution inputs, adversarial edge cases, and noisy real-world environments without silent failures?",
+            "Alignment: Does the system pursue the user's and society's intended values—respecting safety boundaries, honesty, and legal constraints—rather than exploiting loopholes in its reward signal?"
           ]
         },
         {
@@ -583,7 +535,7 @@ export const article02: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Autonomous mobility offers the clearest public test of physical AI at commercial scale. W aymo completed more than 14 million paid autonomous trips in 2025 [22] and scaled to roughly 500,000 paid robotaxi rides per week across U.S. metropolitan areas by 2026 [23]. Yet that success depends on high-definition mapping, redundant sensor suites (cameras, radar, LiDAR), and geofenced operational design domains. General-purpose physical dexterity outside structured environments remains far harder, as underscored by the 12% household-chore success rate documented in 2026 robotics evaluations [2]."
+          "text": "Autonomous mobility offers the clearest public test of physical AI at commercial scale. Waymo completed more than 14 million paid autonomous trips in 2025 [22] and scaled to roughly 500,000 paid robotaxi rides per week across U.S. metropolitan areas by 2026 [23]. Yet that success depends on high-definition mapping, redundant sensor suites (cameras, radar, LiDAR), and geofenced operational design domains. General-purpose physical dexterity outside structured environments remains far harder, as underscored by the 12% household-chore success rate documented in 2026 robotics evaluations [2]."
         }
       ]
     },
@@ -609,7 +561,7 @@ export const article02: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Labor markets are absorbing that adoption unevenly. Research by the International Monetary Fund (IMF) estimates that nearly 40% of global employment is exposed to AI, rising to roughly 60% in advanced economies where knowledge-intensive white-collar occupations make up a larger share of the workforce [27] [28]. Exposure does not automatically mean replacement: the IMF notes that roughly half of exposed roles stand to be complemented by AI tools, boosting worker productivity, while the other halfface task automation that can depress hiring and wages [27]."
+          "text": "Labor markets are absorbing that adoption unevenly. Research by the International Monetary Fund (IMF) estimates that nearly 40% of global employment is exposed to AI, rising to roughly 60% in advanced economies where knowledge-intensive white-collar occupations make up a larger share of the workforce [27] [28]. Exposure does not automatically mean replacement: the IMF notes that roughly half of exposed roles stand to be complemented by AI tools, boosting worker productivity, while the other half-face task automation that can depress hiring and wages [27]."
         },
         {
           "type": "paragraph",
@@ -617,11 +569,7 @@ export const article02: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Public sentiment reflects that dual reality. Global survey data in the 2026 AI Index shows optimism rising to 59% of respondents seeing more benefits than drawbacks, yet nervousness simultaneously edged up"
-        },
-        {
-          "type": "paragraph",
-          "text": "to 52% [2]. In the United States, only 33% of respondents expect AI to improve their own jobs, and just 31% express trust in government regulation of the technology [2]. In education, adoption has outrun institutional policy: four out offive U.S. high school and college students report using AI for schoolwork, yet only half of middle and high schools have formal policies and just 6% of teachers describe those policies as clear [2]."
+          "text": "Public sentiment reflects that dual reality. Global survey data in the 2026 AI Index shows optimism rising to 59% of respondents seeing more benefits than drawbacks, yet nervousness simultaneously edged up to 52% [2]. In the United States, only 33% of respondents expect AI to improve their own jobs, and just 31% express trust in government regulation of the technology [2]. In education, adoption has outrun institutional policy: four out of five U.S. high school and college students report using AI for schoolwork, yet only half of middle and high schools have formal policies and just 6% of teachers describe those policies as clear [2]."
         }
       ]
     },
@@ -662,7 +610,7 @@ export const article02: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Auditing such failure modes becomes harder as frontier development grows more secretive. According to the 2026 Stanford AI Index, average scores on the Foundation Model T ransparency Index —which tracks disclosure of training data, compute, risks, and usage policies—fell sharply from 58 to 40, with the most capable proprietary models routinely disclosing the least technical detail [2]."
+          "text": "Auditing such failure modes becomes harder as frontier development grows more secretive. According to the 2026 Stanford AI Index, average scores on the Foundation Model Transparency Index —which tracks disclosure of training data, compute, risks, and usage policies—fell sharply from 58 to 40, with the most capable proprietary models routinely disclosing the least technical detail [2]."
         }
       ]
     },
@@ -673,11 +621,7 @@ export const article02: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Digital intelligence rests on heavy physical infrastructure. In its April 2026 report Key Questions on Energy and AI, the International Energy Agency (IEA) reported that global data center electricity consumption"
-        },
-        {
-          "type": "paragraph",
-          "text": "jumped 17% in 2025 (following roughly 415 terawatt-hours, or 1.5% of global electricity, in 2024)—far outpacing the 3% growth in overall global electricity demand [21] [30]. Even though energy consumption per individual AI query is falling rapidly through hardware and algorithmic efficiency gains, surging adoption and compute-intensive agentic workloads are driving a classic rebound effect: the IEA projects global data center power demand will roughly double by 2030 to around 950 TWh (about 3% of global electricity), while electricity use by AI-focused data centers is poised to triple [21] [31]."
+          "text": "Digital intelligence rests on heavy physical infrastructure. In its April 2026 report Key Questions on Energy and AI, the International Energy Agency (IEA) reported that global data center electricity consumption jumped 17% in 2025 (following roughly 415 terawatt-hours, or 1.5% of global electricity, in 2024)—far outpacing the 3% growth in overall global electricity demand [21] [30]. Even though energy consumption per individual AI query is falling rapidly through hardware and algorithmic efficiency gains, surging adoption and compute-intensive agentic workloads are driving a classic rebound effect: the IEA projects global data center power demand will roughly double by 2030 to around 950 TWh (about 3% of global electricity), while electricity use by AI-focused data centers is poised to triple [21] [31]."
         },
         {
           "type": "paragraph",
@@ -702,8 +646,8 @@ export const article02: BlogPost = {
           "type": "list",
           "ordered": false,
           "items": [
-            "**2 February 2025:** Eight prohibited practices (including social scoring, harmful manipulation, untargeted facial-recognition scraping, and workplace emotion recognition) and AI literacy obligations took effect [6]. 2 August 2025: Governance structures and transparency, copyright, and systemic-risk rules for general-purpose AI (GP AI) models became applicable [6].",
-            "**27 July 2026:** The \"AI Omnibus\" simplification amendments entered into force, adding a ninth prohibition targeting non-consensual sexually explicit content and CSAM generators (effective December 2026), expanding SME reliefs, and clarifying alignment with product safety standards [6]. 2 August 2026: Transparency obligations (Article 50) for chatbots and AI-generated content— including deepfake labeling—and active enforcement powers for the European AI Of fice and national authorities commenced [6].",
+            "**2 February 2025:** Eight prohibited practices (including social scoring, harmful manipulation, untargeted facial-recognition scraping, and workplace emotion recognition) and AI literacy obligations took effect [6]. 2 August 2025: Governance structures and transparency, copyright, and systemic-risk rules for general-purpose AI (GPAI) models became applicable [6].",
+            "**27 July 2026:** The \"AI Omnibus\" simplification amendments entered into force, adding a ninth prohibition targeting non-consensual sexually explicit content and CSAM generators (effective December 2026), expanding SME reliefs, and clarifying alignment with product safety standards [6]. 2 August 2026: Transparency obligations (Article 50) for chatbots and AI-generated content— including deepfake labeling—and active enforcement powers for the European AI Office and national authorities commenced [6].",
             "**2 December 2027 and 2 August 2028:** Strict conformity, logging, and human-oversight obligations for high-risk AI systems in sensitive Annex III sectors (employment, credit, justice, migration) and Annex I regulated products take effect, respectively [6]."
           ]
         },
@@ -827,14 +771,8 @@ export const article02: BlogPost = {
           "ordered": false,
           "items": [
             "**Whether current scaling paradigms yield AGI:** Some researchers argue that combining multimodal pre-training, reinforcement learning, and test-time reasoning will steadily bridge remaining gaps in planning, causal world modeling, and physical dexterity. Others contend that autoregressive statistical models lack fundamental mechanisms for grounded causal reasoning and continual learning, meaning genuine AGI may require architectural breakthroughs not yet invented.",
-            "**Long-run labor equilibrium:** While early entry-level compression in software and customer support is already measurable [2], economists remain divided on whether AI will ultimately resemble past"
-          ]
-        },
-        {
-          "type": "list",
-          "ordered": false,
-          "items": [
-            "general-purpose technologies like electricity—creating more new categories of work than it displaces —or concentrate productivity gains more narrowly without deliberate institutional and educational redesign [28]. Loss-of-control scenarios: As the International AI Safety Report 2026 explicitly notes, expert opinion diverges widely on whether future autonomous systems could evade human oversight or resist shutdown [12]. Early precursors of specification gaming have been observed in laboratory evaluations, yet current systems are not capable of executing sustained, independent loss-of-control strategies— leaving this an active area of precautionary safety research rather than a settled forecast [12]."
+            "**Long-run labor equilibrium:** While early entry-level compression in software and customer support is already measurable [2], economists remain divided on whether AI will ultimately resemble past general-purpose technologies like electricity—creating more new categories of work than it displaces—or concentrate productivity gains more narrowly without deliberate institutional and educational redesign [28].",
+            "**Loss-of-control scenarios:** As the International AI Safety Report 2026 explicitly notes, expert opinion diverges widely on whether future autonomous systems could evade human oversight or resist shutdown [12]. Early precursors of specification gaming have been observed in laboratory evaluations, yet current systems are not capable of executing sustained, independent loss-of-control strategies—leaving this an active area of precautionary safety research rather than a settled forecast [12]."
           ]
         }
       ]
@@ -882,7 +820,7 @@ export const article02: BlogPost = {
     },
     {
       "question": "How is artificial intelligence regulated around the world?",
-      "answer": "Regulation varies by jurisdiction. The European Union enforces the world's first comprehensive horizontal AI law—the EU AI Act—which banned high-harm practices in February 2025, activated general-purpose AI model rules in August 2025, began transparency and AI Of fice enforcement in August 2026, and phases in high-risk system rules in December 2027 and August 2028 [6]. The United States relies primarily on sectoral regulators (such as the FDA for medical devices) paired with voluntary standards like the NIST AI Risk Management Framework [7] [18]."
+      "answer": "Regulation varies by jurisdiction. The European Union enforces the world's first comprehensive horizontal AI law—the EU AI Act—which banned high-harm practices in February 2025, activated general-purpose AI model rules in August 2025, began transparency and AI Office enforcement in August 2026, and phases in high-risk system rules in December 2027 and August 2028 [6]. The United States relies primarily on sectoral regulators (such as the FDA for medical devices) paired with voluntary standards like the NIST AI Risk Management Framework [7] [18]."
     },
     {
       "question": "Is AI replacing jobs or creating them?",
@@ -906,17 +844,17 @@ export const article02: BlogPost = {
       "id": 3,
       "title": "Artificial Intelligence: A Modern Approach (4th Edition). Stuart Russell and Peter Norvig, Pearson / UC Berkeley, 2020",
       "venue": "",
-      "url": "https://aima.cs.berkeley.edu/(Academic"
+      "url": "https://aima.cs.berkeley.edu/"
     },
     {
       "id": 4,
-      "title": "ommendation of the Council on Artificial Intelligence (OECD/LEGAL/0449). Organisation for Economic Co-operation and Development (OECD), adopted 2019, definition updated 8 November 2023",
+      "title": "Recommendation of the Council on Artificial Intelligence (OECD/LEGAL/0449)",
       "venue": "",
       "url": "https://legalinstruments.oecd.org/en/instruments/oecd-legal-0449"
     },
     {
       "id": 5,
-      "title": "gulation (EU) 2024/1689 of the European Parliament and of the Council laying down harmonised rules on artificial intelligence (Artificial Intelligence Act). European Union, Official Journal of the European Union, 13 June 2024",
+      "title": "Regulation (EU) 2024/1689 of the European Parliament and of the Council laying down harmonised rules on artificial intelligence (Artificial Intelligence Act)",
       "venue": "",
       "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng"
     },
@@ -934,7 +872,7 @@ export const article02: BlogPost = {
     },
     {
       "id": 8,
-      "title": "ommendation on the Ethics of Artificial Intelligence. United Nations Educational, Scientific and Cultural Organization (UNESCO), 23 November 2021",
+      "title": "Recommendation on the Ethics of Artificial Intelligence",
       "venue": "",
       "url": "https://www.unesco.org/en/legal-affairs/recommendation-ethics-artificial-intelligence"
     },
@@ -946,7 +884,7 @@ export const article02: BlogPost = {
     },
     {
       "id": 10,
-      "title": "vels of AGI for Operationalizing Progress on the Path to AGI. Meredith Ringel Morris, Jascha Sohl- Dickstein, Noah Fiedel, Tris Warkentin, Allan Dafoe, Aleksandra Faust, Clement Farabet, and Shane Legg (Google DeepMind), arXiv:2311.02462, November 2023 (updated 2024–2025)",
+      "title": "Levels of AGI for Operationalizing Progress on the Path to AGI",
       "venue": "",
       "url": "https://arxiv.org/abs/2311.02462"
     },
@@ -972,7 +910,7 @@ export const article02: BlogPost = {
       "id": 14,
       "title": "Introducing SWE-bench Verified. OpenAI, 13 August 2024",
       "venue": "",
-      "url": "https://openai.com/index/introducing-swe-benc"
+      "url": "https://openai.com/index/introducing-swe-bench-verified/"
     },
     {
       "id": 15,
@@ -988,13 +926,13 @@ export const article02: BlogPost = {
     },
     {
       "id": 17,
-      "title": "Humanity's Last Exam Benchmark. Artificial Analy",
+      "title": "Humanity's Last Exam Benchmark — Artificial Analysis",
       "venue": "",
       "url": "https://artificialanalysis.ai/evaluations/humanitys-last-exam"
     },
     {
       "id": 18,
-      "title": "of Artificial Intelligence-Enabled Medical Devices. U.S. Food and Drug Administration (FDA), content current as of 4 September 2026",
+      "title": "List of Artificial Intelligence-Enabled Medical Devices",
       "venue": "",
       "url": "https://www.fda.gov/medical-devices/artificial-intelligence-enabled-medical-devices/list-artificial-intelligence-enabled-medical-devices"
     },
@@ -1002,31 +940,31 @@ export const article02: BlogPost = {
       "id": 19,
       "title": "Press Release: The Nobel Prize in Chemistry 2024. The Royal Swedish Academy of Sciences, 9 October 2024",
       "venue": "",
-      "url": "https://www.nobelprize.org/prizes/chemistry/2024/press-release/(Official"
+      "url": "https://www.nobelprize.org/prizes/chemistry/2024/press-release/"
     },
     {
       "id": 20,
       "title": "Accurate Structure Prediction of Biomolecular Interactions with AlphaFold 3. Josh Abramson, Jonas Adler, Jack Dunger, Richard Evans, Tim Green, Alexander Pritzel, Olaf Ronneberger, Lindsay Willmore, Andrew J. Ballard, Joshua Bambrick et al. (Google DeepMind and Isomorphic Labs), Nature 630(8016):493–500, May/June 2024",
       "venue": "",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/38718835/(Peer-Reviewed"
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38718835/"
     },
     {
       "id": 21,
-      "title": "ata Centre Electricity Use Surged in 2025, Even with Tightening Bottlenecks Driving a Scramble for Solutions (Key Questions on Energy and AI). International Energy Agency (IEA), 16 April 2026",
+      "title": "Data Centre Electricity Use Surged in 2025, Even with Tightening Bottlenecks Driving a Scramble for Solutions (Key Questions on Energy and AI)",
       "venue": "",
       "url": "https://www.iea.org/news/data-centre-electricity-use-surged-in-2025-even-with-tightening-bottlenecks-driving-a-scramble-for-solutions"
     },
     {
       "id": 22,
-      "title": "livering More for Our Riders in a Year of Incredible Growth (2025 Year in Review). Waymo, 10 December 2025",
+      "title": "Delivering More for Our Riders in a Year of Incredible Growth (2025 Year in Review)",
       "venue": "",
-      "url": "https://waymo.com/blog/2025/12/2025-year-in-review/(Official"
+      "url": "https://waymo.com/blog/2025/12/2025-year-in-review/"
     },
     {
       "id": 23,
       "title": "Waymo Is Scaling Fast: Here's What the Fleet Data Shows. TechCrunch, 24 September 2026",
       "venue": "",
-      "url": "https://tech"
+      "url": "https://techcrunch.com/2026/09/24/waymo-is-scaling-fast-heres-what-the-fleet-data-shows/"
     },
     {
       "id": 24,
@@ -1036,7 +974,7 @@ export const article02: BlogPost = {
     },
     {
       "id": 25,
-      "title": "veloper Productivity With and Without GitHub Copilot. arXiv:2509.20353v2, 28 January 2026",
+      "title": "Developer Productivity With and Without GitHub Copilot",
       "venue": "",
       "url": "https://arxiv.org/html/2509.20353v2"
     },
@@ -1060,9 +998,9 @@ export const article02: BlogPost = {
     },
     {
       "id": 29,
-      "title": "ng Racial Bias in an Algorithm Used to Manage the Health of Populations. Ziad Obermeyer, Brian Powers, Christine Vogeli, and Sendhil Mullainathan, Science 366(6464):447–453, 25 October 2019",
+      "title": "Dissecting Racial Bias in an Algorithm Used to Manage the Health of Populations",
       "venue": "",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/31649194/(Peer-Reviewed"
+      "url": "https://pubmed.ncbi.nlm.nih.gov/31649194/"
     },
     {
       "id": 30,
@@ -1108,11 +1046,133 @@ export const article02: BlogPost = {
     }
   ],
   "body": [
-    "Few technical fields struggle as visibly with their own name as artificial intelligence. Computer scientists have long joked about the \"AI effect\": the moment a capability that once seemed quintessentially intelligent is solved reliably by software—whether optical character recognition, chess grandmastery, or turn-by-turn route optimization—observers stop calling it AI and reclassify it as ordinary software",
-    "engineering. The boundary keeps retreating because human intuition defines intelligence as whatever machines cannot yet do well.",
+    "Why Defining Artificial Intelligence Is Harder Than It Looks",
+    "Few technical fields struggle as visibly with their own name as artificial intelligence. Computer scientists have long joked about the \"AI effect\": the moment a capability that once seemed quintessentially intelligent is solved reliably by software—whether optical character recognition, chess grandmastery, or turn-by-turn route optimization—observers stop calling it AI and reclassify it as ordinary software engineering. The boundary keeps retreating because human intuition defines intelligence as whatever machines cannot yet do well.",
     "A second obstacle is that intelligence itself is not a single scalar quantity. Biological intelligence bundles perception, memory, motor control, social reasoning, and long-horizon planning into one organism. Engineered systems decouple those faculties. A model can win a gold-medal score on competition mathematics while failing to read an analog clock reliably or fold a shirt [2]. Defining AI strictly by human likeness therefore leads to endless confusion.",
+    "The Rational Agent Framework",
     "In computer science education, the most durable conceptual anchor comes from Stuart Russell and Peter Norvig's canonical textbook Artificial Intelligence: A Modern Approach [3]. Rather than forcing a single philosophical definition, Russell and Norvig organize the field along two axes—thought versus behavior, and human fidelity versus ideal rationality—yielding four distinct traditions:",
-    "1. Thinking humanly models internal cognitive processes, overlapping heavily with cognitive science",
-    "2. Acting humanly focuses on externally indistinguishable human behavior, famously associated with"
+    "• Thinking humanly models internal cognitive processes, overlapping heavily with cognitive science and neuroscience.",
+    "• Acting humanly focuses on externally indistinguishable human behavior, famously associated with Alan Turing's imitation game.",
+    "• Thinking rationally codifies valid inference through formal logic and probability theory.",
+    "• Acting rationally builds agents that perceive environments, maintain internal beliefs, select actions expected to maximize a performance measure, and execute those actions through actuators [3].",
+    "Russell and Norvig adopt the rational agent approach as the unifying framework of modern AI because it is both mathematically tractable and general enough to cover symbolic planners, reinforcement-learning controllers, and language models alike. Crucially, in the fourth edition of their text, they added a vital qualification under the heading of \"beneficial machines\": defining intelligence strictly as maximizing a fixed, pre-specified objective breaks down when human designers cannot specify every nuance of what they actually want [3]. A rational agent that optimizes a flawed proxy metric can behave with impeccable mathematical logic while producing harmful outcomes.",
+    "Global Institutional and Legal Definitions",
+    "As AI moved from academic laboratories into hospitals, banks, and public agencies, governments needed definitions sharp enough to write into law and technical standards without becoming obsolete every time a new model architecture appeared. Between 2021 and 2024, four major international frameworks converged on remarkably compatible language.",
+    "In November 2023, member countries of the Organisation for Economic Co-operation and Development (OECD) updated their landmark 2019 definition, publishing an explanatory memorandum in March 2024 [1]. The OECD defines an AI system as a machine-based system that, for explicit or implicit objectives, infers from the input it receives how to generate outputs—such as predictions, content, recommendations, or decisions—that can influence physical or virtual environments, noting that systems vary in autonomy and adaptiveness after deployment [4]. The word infers is the linchpin: it distinguishes AI from traditional software that merely executes hand-coded deterministic rules without deriving models or relationships from inputs.",
+    "The European Union carried that exact architecture into binding law. Article 3(1) of the EU AI Act (Regulation (EU) 2024/1689), adopted in June 2024, mirrors the OECD wording almost verbatim so that European rules remain aligned with international technical norms [5]. The Act also introduces a separate statutory category in Article 3(63) for general-purpose AI (GPAI) models —models trained at scale on broad datasets that can be integrated into many downstream applications—recognizing that a foundation model is a component rather than a finished, context-specific system [6].",
+    "In the United States, the National Institute of Standards and Technology (NIST) adopted a similarly technology-neutral stance in its AI Risk Management Framework (AI RMF 1.0), released in January 2023 [7]. Grounded in U.S. statutory language and aligned with the OECD framing, NIST treats AI as an engineered or machine-based system capable of generating outputs that influence real or virtual environments for human-defined objectives, emphasizing lifecycle risk management across socio-technical contexts rather than narrow algorithmic labels [7].",
+    "UNESCO took a deliberately broader philosophical approach in its November 2021 Recommendation on the Ethics of Artificial Intelligence, adopted by 193 Member States [8]. Recognizing that rigid technical boundaries age quickly, UNESCO framed AI as systems capable of processing data and information in ways that resemble intelligent behavior—typically involving reasoning, learning, perception, prediction, planning, or control—while anchoring every technical choice to human rights, dignity, and human oversight [9].",
+    "Taken together, these five definitions reveal a quiet consensus. Modern AI is defined not by whether a machine \"thinks\" in the human sense, nor by any single neural architecture, but by inference-driven output generation operating with some degree of autonomy in an environment.",
+    "A Taxonomy of Artificial Intelligence: Capability and Architecture",
+    "Talking about AI without a taxonomy is like talking about \"vehicles\" without distinguishing a bicycle from a cargo ship. Analysts generally classify AI systems along two independent dimensions: capability horizon (how broadly and deeply a system performs relative to humans) and architectural paradigm (how the system is built and operates).",
+    "Capability Horizons: ANI, AGI, and ASI",
+    "The most familiar classification divides AI into three tiers: Artificial Narrow Intelligence (ANI), Artificial General Intelligence (AGI), and Artificial Superintelligence (ASI).",
+    "Artificial Narrow Intelligence (ANI) refers to systems designed and trained to excel within bounded domains. A chess engine, a speech-to-text transcriber, a credit-fraud classifier, and a protein-folding model are all narrow systems. Even when an ANI system dramatically outperforms every human on Earth within its specialty, it cannot transfer that competence to unrelated domains without retraining or architectural redesign.",
+    "Artificial General Intelligence (AGI) denotes a hypothetical system capable of matching or exceeding skilled human performance across the full breadth of cognitive tasks—including novel reasoning, cross-domain transfer, autonomous learning, and adaptation to unfamiliar environments. Because the term has attracted intense marketing hype, researchers have worked to make it measurable. In a widely cited framework, Google DeepMind researchers Meredith Ringel Morris, Jascha Sohl-Dickstein, and colleagues proposed evaluating progress along a matrix separating breadth (narrow versus general) from depth of performance (emerging, competent, expert, virtuoso, and superhuman) [10]. Under that lens, contemporary frontier language models exhibit \"emerging\" generality across text, code, and visual tasks while remaining far short of consistent, expert-level general competence across physical, strategic, and real-world domains.",
+    "Artificial Superintelligence (ASI) describes a purely theoretical threshold at which an AI system vastly outperforms the best human minds across virtually every cognitive, scientific, creative, and strategic endeavor. No empirical evidence places ASI within near-term engineering reach; it remains a subject of theoretical safety research and long-horizon scenario planning rather than an existing product category.",
+    "Four Architectural Paradigms: Symbolic, Statistical, Generative, and Agentic",
+    "While capability tiers describe what a system can do, architectural paradigms describe how it works. Today's AI ecosystem spans four major paradigms that frequently coexist inside production software rather than simply replacing one another.",
+    "Symbolic AI (sometimes called Good Old-Fashioned AI, or GOFAI) encodes human knowledge explicitly as symbols, ontologies, and logical rules. If a medical decision-support system checks drug interactions against a curated knowledge graph using deterministic inference rules, it is operating symbolically. Symbolic systems are transparent, auditable, and strong at formal verification, yet brittle whenever real-world inputs are noisy, ambiguous, or outside the rules engineers anticipated.",
+    "Statistical and Discriminative AI shifted the field from hand-crafted rules to learning patterns directly from data. Rather than telling a machine how to recognize spam or predict equipment failure, engineers feed it labeled or unlabeled historical examples so it learns a statistical boundary or probability distribution. Discriminative models excel at classification, regression, anomaly detection, and ranking—tasks that still drive a vast share of industrial AI in finance, logistics, and healthcare.",
+    "Generative AI learns the underlying structure of complex data distributions—text, images, audio, video, code, or molecular structures—so that it can synthesize new, coherent outputs conditioned on a prompt. Powered primarily by transformer and diffusion architectures, generative systems unlocked flexible, natural-language interfaces and cross-domain synthesis, though they also introduced probabilistic failure modes such as confabulation (commonly called hallucination) [11].",
+    "Agentic AI wraps foundation models—often paired with symbolic tools, memory stores, and external APIs —inside an iterative perception-planning-action loop. Instead of returning a single response to a prompt, an AI agent breaks a high-level goal into sub-tasks, queries databases, runs code, observes errors, revises its plan, and executes actions across digital or physical environments. Agentic systems are the closest practical realization of Russell and Norvig's rational agent model, yet their autonomy also magnifies reliability and security risks whenever an unchecked intermediate error cascades through real-world tools [12].",
+    "Notice how real-world systems increasingly blend these layers. A modern enterprise workflow might use a statistical classifier to route incoming documents, a generative model to extract unstructured fields, a symbolic rule engine to enforce regulatory constraints, and an agentic orchestrator to trigger downstream approvals.",
+    "Untangling the Vocabulary: AI, Machine Learning, Deep Learning, Data Science, and Automation",
+    "Few mistakes derail technical discussions faster than treating AI, machine learning, deep learning, data science, and automation as interchangeable. Each occupies a distinct position in the conceptual landscape.",
+    "The cleanest relationship is the nested hierarchy linking Artificial Intelligence, Machine Learning, and Deep Learning. Artificial intelligence is the broadest umbrella, encompassing any technique that enables machines to infer decisions or intelligent behavior—including symbolic logic systems that do not learn from data at all. Machine learning (ML) is a major subfield of AI focused on algorithms that improve their performance on a task through statistical exposure to data rather than explicit rule programming (explored in depth in Machine Learning Explained: How Machines Learn from Data). Deep learning (DL) is, in turn, a specialized subset of machine learning that uses multi-layered artificial neural networks to automatically discover hierarchical representations from raw inputs such as pixels, audio waveforms, or text tokens (covered in Deep Learning: Understanding the Technology Behind Modern AI and Neural Networks Explained). Every deep learning system is a machine learning system, and every machine learning system is an AI system, but the reverse does not hold.",
+    "Data science does not sit neatly inside that Russian-doll hierarchy; it overlaps with it. Data science is an interdisciplinary practice dedicated to extracting actionable insight from data through statistics, experimental design, data engineering, visualization, and domain analysis. A data scientist might build a machine learning model on Tuesday and run a classical randomized A/B test or build an SQL revenue cohort dashboard on Wednesday—work that relies on statistical rigor rather than AI.",
+    "Automation, finally, is the broadest operational concept of all, predating modern computing by centuries. Traditional automation executes fixed, deterministic sequences: a bottling line fills a vessel when an optical sensor trips, or a robotic process automation (RPA) script copies invoice numbers from a PDF template into an accounting ledger. Deterministic automation is reliable and fast when inputs stay uniform, yet it halts the moment an invoice layout shifts unexpectedly. AI-driven automation adds an inferential layer so the system can interpret unstructured variation, weigh probabilities, and adapt its action when conditions deviate from the script.",
+    "Understanding these boundaries prevents organizations from misallocating budgets. Many business problems do not need a generative model or an autonomous agent; a deterministic script or a lightweight statistical regression often runs faster, costs a fraction of the energy, and fails far more predictably.",
+    "The Six Core Technical Building Blocks of an AI System",
+    "Beneath the surface diversity of medical imaging models, warehouse robots, and conversational assistants lies a shared functional anatomy. Whether an AI system operates in a purely digital environment or steers a physical machine, its architecture draws from six core technical building blocks.",
+    "1. Perception",
+    "An intelligent system cannot act usefully on an environment it cannot sense. Perception converts raw signals from the outside world—camera pixels, LiDAR point clouds, microphone waveforms, sensor telemetry, or unstructured text—into structured numerical features the rest of the system can process. Two entire subfields are devoted to machine perception: computer vision, which extracts objects, depth, and motion from images and video, and natural language processing (NLP), which parses human text and speech into machine-tractable representations. Multimodal foundation models increasingly fuse visual, auditory, and textual perception into unified input encoders.",
+    "2. Representation",
+    "Once raw inputs are perceived, the system must organize what it knows into an internal representation. In symbolic AI, representations take the form of explicit ontologies, logic predicates, or knowledge graphs where relationships (\"aspirin interacts_with warfarin\") are directly legible to humans. In modern deep learning, representations are distributed embeddings —high-dimensional numerical vectors in which semantically related concepts cluster near one another in mathematical space. Good representations make downstream reasoning vastly easier; poor representations force every later stage to fight noise.",
+    "3. Reasoning",
+    "Reasoning is the process of deriving new conclusions, checking consistency, or weighing evidence from existing representations and inputs. Classic AI emphasized deductive reasoning (applying formal logical rules to reach guaranteed conclusions). Modern AI relies heavily on probabilistic inference—updating beliefs under uncertainty using Bayesian methods or learned neural distributions—and, since late 2024, test-time compute techniques in which language models allocate extra computation to explore multi-step chains of reasoning, verify intermediate work, and backtrack before committing to a final answer.",
+    "4. Planning",
+    "Whereas reasoning answers \"what is true or likely?\", planning answers \"what sequence of actions will reach a goal?\". Planning requires projecting how actions alter the state of the world over multiple steps while respecting constraints such as time, cost, or safety rules. In robotics and logistics, planners search state spaces or simulate trajectories to avoid collisions and bottlenecks. In agentic software systems, planners decompose a user's objective into ordered tool calls, check intermediate outputs, and revise the sequence when an API fails or returns unexpected data.",
+    "5. Learning",
+    "Learning is the mechanism by which an AI system improves its internal parameters or policies from experience rather than relying exclusively on manual programmer updates. Depending on the problem, learning occurs through supervised training on labeled examples, unsupervised or self-supervised discovery of structure in vast unlabeled corpora, or reinforcement learning from trial-and-error feedback signals (examined in detail in Supervised, Unsupervised and Reinforcement Learning Explained). Importantly, most deployed commercial models do not continuously rewrite their own weights in live production; they are trained offline, audited, frozen for deployment, and updated on controlled release cycles to prevent unpredictable drift.",
+    "6. Actuation",
+    "Finally, an AI system must translate internal decisions into external effects through actuation. In physical AI—autonomous vehicles, surgical assistants, industrial manipulators—actuation means sending torque, steering, or braking commands to electromechanical hardware under strict millisecond latency budgets. In digital environments, actuation means rendering a clinical alert on a physician's screen, executing a database query, opening a pull request in a code repository, or routing a customer refund. It is at the actuation boundary that computational errors become real-world consequences, which is why human-in-the-loop approvals, permission sandboxes, and fallback interlocks are concentrated here.",
+    "How AI Systems Are Evaluated: Benchmarks, Reliability, and Alignment",
+    "Building an AI model is only half the engineering challenge; proving what it actually can and cannot do is often harder. Traditional software is tested against deterministic specifications—if a sorting function passes unit tests and edge-case proofs, it works. AI systems operate probabilistically across open-ended input spaces where exhaustive testing is impossible.",
+    "From Static Leaderboards to Holistic and Frontier Benchmarks",
+    "For years, researchers tracked progress using static public benchmarks—fixed datasets of labeled images or multiple-choice questions such as ImageNet or MMLU. Yet static benchmarks suffer from two chronic flaws: saturation, where frontier models quickly approach ceiling scores that no longer distinguish subtle capability differences, and data contamination, where benchmark questions leak into massive web-scale training corpora, turning tests of reasoning into tests of memorization.",
+    "To counter those blind spots, evaluation science has matured in two directions. First, multi-dimensional evaluation frameworks replaced single accuracy numbers with broader scorecards. Stanford's Center for Research on Foundation Models (CRFM) pioneered this approach with HELM (Holistic Evaluation of Language Models), measuring seven distinct metrics—accuracy, calibration, robustness, fairness, bias, toxicity, and efficiency—across standardized scenarios so that trade-offs hidden behind headline accuracy scores become visible [13].",
+    "Second, researchers introduced harder, harder-to-memorize frontier benchmarks tailored to real-world workflows and novel generalization:",
+    "• SWE-bench Verified evaluates whether AI systems can resolve real GitHub issues from production Python repositories and pass actual software test suites, rather than generating isolated code snippets [14] [15].",
+    "• ARC-AGI tests fluid skill acquisition and abstract pattern generalization on novel visual-logic puzzles specifically designed to resist brute-force memorization [16].",
+    "• Humanity's Last Exam aggregates 2,500 expert-vetted questions across mathematics, sciences, and humanities to probe the ceiling of graduate- and specialist-level academic reasoning [17].",
+    "The Jagged Frontier, Reliability, and Alignment",
+    "Even rigorous benchmarks reveal a counterintuitive pattern that Stanford HAI's 2026 AI Index highlighted starkly: modern AI capability is deeply uneven [2]. Frontier models in 2026 meet or exceed human performance on PhD-level science questions, multimodal reasoning, and competition mathematics. Agent success rates on real-world command-line tasks in Terminal-Bench surged from 20% in 2025 to 77.3% in 2026, while cybersecurity problem-solving agents jumped from 15% in 2024 to 93% [2]. Yet those same systems still struggle with seemingly mundane tasks: reading analog clocks accurately, learning coherently from video, sustaining long-horizon multi-step financial analysis, or controlling physical robots in unstructured homes, where success on everyday chores like folding laundry or washing dishes sits at just 12% [2].",
+    "Because capabilities are jagged, practitioners separate three distinct evaluation questions:",
+    "• Capability: Can the system solve the task under benchmark conditions?",
+    "• Reliability: Does it perform consistently across out-of-distribution inputs, adversarial edge cases, and noisy real-world environments without silent failures?",
+    "• Alignment: Does the system pursue the user's and society's intended values—respecting safety boundaries, honesty, and legal constraints—rather than exploiting loopholes in its reward signal?",
+    "A model can score brilliantly on capability while failing catastrophically on reliability or alignment. Bridging the gap between laboratory leaderboard scores and production trustworthiness remains the central engineering challenge of modern AI evaluation.",
+    "Real-World Applications Across Five Major Sectors",
+    "Strip away speculative demos, and AI's real footprint becomes visible in sectors where measurable throughput, diagnostic accuracy, or physical safety can be audited. Across five major domains, deployment has moved well beyond pilot slides—though the gap between proven utility and premature hype varies sharply by industry.",
+    "Healthcare and Clinical Medicine",
+    "Healthcare illustrates both the tangible progress and the evidentiary discipline required for high-stakes AI. As of September 2026, the U.S. Food and Drug Administration (FDA) maintained a public registry of 1,614 authorized AI-enabled medical devices, with decisions updated through late June 2026 [18]. The clear majority sit in radiology—assisting clinicians with CT coronary analysis, lung nodule triage, mammography screening, and MRI reconstruction—alongside growing authorizations in cardiology, neurology, and anesthesiology [18].",
+    "Away from imaging hardware, ambient clinical documentation tools saw rapid hospital adoption in 2025 and 2026. By transcribing and structuring patient-physician encounters into draft clinical notes, these systems helped physicians across multiple hospital networks report up to 83% less time spent on documentation and meaningful reductions in burnout [2]. Yet clinical leaders remain rightly cautious about autonomous diagnosis: a systematic review cited in the 2026 Stanford AI Index examining more than 500 clinical AI studies found that nearly half evaluated models on exam-style questions rather than real patient records, and only 5% used real clinical data [2]. Passing a medical licensing exam is not the same as safely managing a complex patient with comorbidities.",
+    "Scientific Discovery",
+    "In basic science, AI has moved from literature summarization into direct hypothesis generation and physical modeling. The defining landmark remains protein structure prediction: in October 2024, the Royal Swedish Academy of Sciences awarded half of the Nobel Prize in Chemistry to Google DeepMind's Demis Hassabis and John Jumper for AlphaFold 2, which solved the 50-year-old grand challenge of predicting three-dimensional protein structures from amino acid sequences (with the other half awarded to David Baker for computational protein design) [19]. Building on that foundation, Google DeepMind and Isomorphic Labs published AlphaFold 3 in Nature in May 2024, introducing a diffusion-based architecture capable of jointly predicting the structures and interactions of proteins, DNA, RNA, small-molecule drug ligands, and ions [20].",
+    "That scientific momentum has broadened rapidly. Between 2025 and 2026, AI-related publications across the natural, physical, and life sciences climbed 26% to 28% year over year [2]. Researchers demonstrated the first end-to-end AI weather forecasting pipeline that ingests raw, real-time meteorological observations and outputs temperature, wind, and humidity forecasts directly, while astronomers deployed foundation models to automate observations across networks of ten telescopes [2]. In materials science and drug discovery, however, AI predictions still require wet-lab synthesis and experimental verification; models accelerate the search funnel rather than bypassing physical reality.",
+    "Financial Services",
+    "Financial institutions were among the earliest industrial adopters of statistical machine learning, and their deployment remains grounded in strict latency and audit requirements. Payment processors and retail banks rely on real-time anomaly detection and graph-based classifiers to score millions of transactions per second for fraud while minimizing false declines that frustrate legitimate cardholders. In institutional finance, quantitative models assist with liquidity forecasting, portfolio risk stress-testing, and anti-money-laundering (AML) alert triage.",
+    "At the same time, finance reveals why interpretability matters. In consumer credit underwriting, mortgage approvals, and insurance pricing, regulators in the United States, the European Union, and major Asian markets require lenders to provide adverse-action explanations and prove that models do not discriminate against protected groups. Consequently, many banks continue to favor explainable gradient-boosted trees or constrained linear models for regulated credit decisions, reserving generative AI for internal research synthesis, regulatory document review, and customer-service drafting where human review stays in the loop.",
+    "Manufacturing, Robotics, and Physical Systems",
+    "On factory floors and public roads, AI meets the unforgiving physics of the real world. In discrete and process manufacturing, computer vision cameras inspect circuit boards, welds, and pharmaceutical packaging at line speeds no human inspector could sustain, while time-series sensors feed predictive maintenance models that detect bearing wear or thermal anomalies days before an unplanned shutdown. According to the International Energy Agency (IEA), proven AI applications in energy-intensive industrial sectors can cut firms' energy costs by 3 to 10 percentage points through process optimization and scheduling [21].",
+    "Autonomous mobility offers the clearest public test of physical AI at commercial scale. Waymo completed more than 14 million paid autonomous trips in 2025 [22] and scaled to roughly 500,000 paid robotaxi rides per week across U.S. metropolitan areas by 2026 [23]. Yet that success depends on high-definition mapping, redundant sensor suites (cameras, radar, LiDAR), and geofenced operational design domains. General-purpose physical dexterity outside structured environments remains far harder, as underscored by the 12% household-chore success rate documented in 2026 robotics evaluations [2].",
+    "Software Engineering",
+    "Software development has become the single most mature proving ground for generative and agentic AI. Early controlled experiments by Sida Peng, Eirini Kalliamvakou, Peter Cihon, and Mert Demirer on GitHub Copilot demonstrated that developers given an AI pair programmer completed a standardized HTTP server implementation substantially faster than a control group [24]. Subsequent observational studies in 2025 and 2026 painted a more nuanced picture of day-to-day enterprise engineering: AI coding assistants reliably accelerate boilerplate generation, test scaffolding, and unfamiliar codebase exploration without degrading structural code complexity metrics, yet engineers consistently flag subtle logic bugs and verification overhead as new bottlenecks [25]. The developer's job is shifting away from typing syntax toward specifying architecture, writing rigorous tests, and auditing machine-authored diffs.",
+    "Economic and Societal Implications",
+    "The macroeconomic footprint of artificial intelligence has transitioned from theoretical projection to observable capital flows and labor-market shifts. According to the 2026 Stanford HAI AI Index, global corporate investment in AI surged 130% in 2025 to reach \\$581.7 billion, including \\$344.7 billion in private investment (up 127.5% from 2024) [2] [26]. Organizational adoption climbed to 88% of surveyed enterprises in 2025, with 70% deploying generative AI in at least one business function [26]. On the consumer side, generative AI reached 53% population adoption within three years —faster than either the personal computer or the internet—with estimated annual consumer value in the United States alone reaching \\$172 billion by early 2026 [2].",
+    "Labor markets are absorbing that adoption unevenly. Research by the International Monetary Fund (IMF) estimates that nearly 40% of global employment is exposed to AI, rising to roughly 60% in advanced economies where knowledge-intensive white-collar occupations make up a larger share of the workforce [27] [28]. Exposure does not automatically mean replacement: the IMF notes that roughly half of exposed roles stand to be complemented by AI tools, boosting worker productivity, while the other half-face task automation that can depress hiring and wages [27].",
+    "Early empirical evidence in 2026 suggests that disruption is hitting the bottom rung of the career ladder first. Stanford HAI reports that employment among software developers aged 22 to 25 dropped nearly 20% since 2024, even as headcount among more experienced developers continued to grow—a pattern echoed in high-exposure fields such as customer support [2]. When AI absorbs the routine junior tasks that historically trained novices into senior practitioners, industries face a longer-term talent-pipeline dilemma alongside immediate productivity gains.",
+    "Public sentiment reflects that dual reality. Global survey data in the 2026 AI Index shows optimism rising to 59% of respondents seeing more benefits than drawbacks, yet nervousness simultaneously edged up to 52% [2]. In the United States, only 33% of respondents expect AI to improve their own jobs, and just 31% express trust in government regulation of the technology [2]. In education, adoption has outrun institutional policy: four out of five U.S. high school and college students report using AI for schoolwork, yet only half of middle and high schools have formal policies and just 6% of teachers describe those policies as clear [2].",
+    "Limitations, Risks, and Governance Challenges",
+    "A candid account of artificial intelligence must give equal weight to where systems fail, why those failures persist, and how societies are attempting to bound them.",
+    "Confabulation, Brittleness, and the Reliability Gap",
+    "Generative models do not consult an internal database of verified facts; they sample probable continuations conditioned on learned statistical regularities. As a result, they remain prone to confabulation —a term NIST adopted in its July 2024 Generative AI Profile (NIST AI 600-1) to describe AI generating plausible-sounding but false or fabricated content, colloquially termed \"hallucinations\" [11]. Retrieval-augmented generation (RAG), citation grounding, and verification steps reduce confabulation rates substantially, yet they do not eliminate them.",
+    "The International AI Safety Report 2026, chaired by Turing Award laureate Yoshua Bengio and authored by more than 100 independent experts nominated across 29 nations, the UN, the OECD, and the EU, underscores this stubborn limit: no combination of current technical methods eliminates unpredictable malfunctions—including fabricated information, flawed code, and misleading medical advice [12]. As organizations connect language models to autonomous agentic workflows, reliability errors stop being harmless typos in a chat window and risk becoming unauthorized financial transactions, corrupted databases, or security breaches [12].",
+    "Algorithmic Bias and Declining Transparency",
+    "AI systems inherit and amplify patterns embedded in historical data and human-chosen proxy objectives. A landmark 2019 Science study by Ziad Obermeyer, Brian Powers, Christine Vogeli, and Sendhil Mullainathan demonstrated how a commercial algorithm used across U.S. health systems to allocate extra care exhibited severe racial bias—not because it explicitly used race as an input, but because it used historical healthcare spending as a proxy for clinical need [29]. Because systemic barriers meant less money was historically spent on Black patients with the same level of illness, the algorithm systematically underestimated their medical severity [29].",
+    "Auditing such failure modes becomes harder as frontier development grows more secretive. According to the 2026 Stanford AI Index, average scores on the Foundation Model Transparency Index —which tracks disclosure of training data, compute, risks, and usage policies—fell sharply from 58 to 40, with the most capable proprietary models routinely disclosing the least technical detail [2].",
+    "Energy, Water, and Physical Infrastructure",
+    "Digital intelligence rests on heavy physical infrastructure. In its April 2026 report Key Questions on Energy and AI, the International Energy Agency (IEA) reported that global data center electricity consumption jumped 17% in 2025 (following roughly 415 terawatt-hours, or 1.5% of global electricity, in 2024)—far outpacing the 3% growth in overall global electricity demand [21] [30]. Even though energy consumption per individual AI query is falling rapidly through hardware and algorithmic efficiency gains, surging adoption and compute-intensive agentic workloads are driving a classic rebound effect: the IEA projects global data center power demand will roughly double by 2030 to around 950 TWh (about 3% of global electricity), while electricity use by AI-focused data centers is poised to triple [21] [31].",
+    "Local grid and environmental pressures are already concrete. Stanford HAI notes that AI data center power capacity reached 29.6 gigawatts, while single frontier training runs—such as Grok 4's estimated 72,816 metric tons of CO₂ equivalent—carry substantial carbon footprints alongside localized freshwater cooling demands [2]. Tightening bottlenecks in transformers, gas turbines, and grid interconnections have pushed hyperscalers to sign roughly 40% of all corporate renewable power purchase agreements in 2025 and expand conditional offtake agreements for small modular nuclear reactors (SMRs) from 25 GW at the end of 2024 to 45 GW by April 2026 [21].",
+    "Emerging Global Governance",
+    "By late 2026, AI governance has shifted decisively from non-binding ethics charters to active legal supervision, though regulatory philosophies diverge sharply by jurisdiction.",
+    "The European Union leads in comprehensive statutory regulation through the EU AI Act, which entered into force on 1 August 2024 and applies on a phased schedule [6]:",
+    "• **2 February 2025:** Eight prohibited practices (including social scoring, harmful manipulation, untargeted facial-recognition scraping, and workplace emotion recognition) and AI literacy obligations took effect [6]. 2 August 2025: Governance structures and transparency, copyright, and systemic-risk rules for general-purpose AI (GPAI) models became applicable [6].",
+    "• **27 July 2026:** The \"AI Omnibus\" simplification amendments entered into force, adding a ninth prohibition targeting non-consensual sexually explicit content and CSAM generators (effective December 2026), expanding SME reliefs, and clarifying alignment with product safety standards [6]. 2 August 2026: Transparency obligations (Article 50) for chatbots and AI-generated content— including deepfake labeling—and active enforcement powers for the European AI Office and national authorities commenced [6].",
+    "• **2 December 2027 and 2 August 2028:** Strict conformity, logging, and human-oversight obligations for high-risk AI systems in sensitive Annex III sectors (employment, credit, justice, migration) and Annex I regulated products take effect, respectively [6].",
+    "In contrast, the United States has relied primarily on sectoral enforcement (such as FDA medical device clearance and financial fair-lending statutes) paired with voluntary technical standards like NIST's AI RMF 1.0, its Generative AI Profile (NIST AI 600-1), and its April 2026 concept note for an AI RMF Profile on Trustworthy AI in Critical Infrastructure [7] [32]. Internationally, UNESCO's Recommendation and the OECD AI Principles continue to serve as diplomatic bridges across regions with very different industrial priorities.",
+    "The State of Artificial Intelligence in 2025–2026",
+    "Looking at the field from November 2026, four structural shifts define the current landscape compared to the initial generative AI wave of 2022–2024.",
+    "First, reasoning and tool use have displaced raw pre-training scale as the primary frontier. While pre-training compute still matters, the largest capability leaps in 2025 and 2026 came from post-training reinforcement learning and test-time compute—allowing models to spend extra milliseconds or minutes verifying code, checking proofs, and invoking external tools before answering.",
+    "Second, the geopolitical performance gap has narrowed dramatically. For years, U.S. laboratories held a commanding lead on frontier benchmarks. Following open-weight and reasoning releases from Chinese labs—most notably DeepSeek-R1 briefly matching the top U.S. model in February 2025—U.S. and Chinese models traded top leaderboard positions repeatedly, with the top U.S. model leading by just 2.7% as of March 2026 [2]. The U.S. still leads in total private investment (\\$285.9 billion versus China's \\$12.4 billion in 2025, excluding state guidance funds) and top-tier model count (59 notable models released in 2025 versus China's 35 and South Korea's 8), while China leads in research publication volume, citations, patent output, and industrial robot installations [2] [33].",
+    "Third, enterprise deployment is caught in an \"agentic gap.\" Although 88% of surveyed organizations now use AI in some capacity, production deployment of autonomous AI agents remained in the single digits across nearly every business function in 2025–2026 [26]. Companies have discovered that turning a compelling agent demo into a 99.9%-reliable enterprise process requires identity permissions, rollback mechanisms, deterministic guardrails, and observability that most IT stacks are only beginning to build.",
+    "Fourth, physical constraints have become strategic bottlenecks. Access to advanced semiconductor fabrication, high-bandwidth memory, grid-connected power, and transformer equipment now shapes the pace of AI deployment as much as algorithmic breakthroughs do [21].",
+    "Looking Ahead: Speculative Outlook vs. Established Trajectory",
+    "Separating well-grounded engineering trajectories from open scientific bets is essential for anyone making long-term technical, business, or policy decisions about AI.",
+    "Established Near-Term Trajectories (2027–2030)",
+    "Several developments follow directly from systems already in engineering pipelines and capital commitments already signed:",
+    "• **Hybrid neuro-symbolic and verified workflows:** Rather than relying on monolithic neural networks to do everything, production systems will increasingly pair foundation models with formal verifiers, deterministic code interpreters, and structured databases to suppress confabulation in regulated industries.",
+    "• **Domain-specialized small models at the edge:** Aggressive quantization, distillation, and hardware co-design will continue pushing capable language and vision models onto smartphones, laptops, vehicles, and factory controllers—reducing inference latency, energy per task, and cloud dependency.",
+    "• **Standardized third-party evaluation:** As the EU AI Act's high-risk deadlines approach in December 2027 and national safety institutes mature, independent pre-deployment auditing and continuous post-market monitoring will become routine compliance steps rather than voluntary press releases [6].",
+    "• **Energy-compute co-design:** Data center developers will increasingly pair AI clusters with onsite battery storage, flexible load-shedding contracts, and long-term clean firm power commitments to navigate grid bottlenecks [21].",
+    "Genuinely Uncertain and Speculative Horizons",
+    "Other widely debated questions remain scientifically unresolved, and reputable researchers hold sharply conflicting views:",
+    "• **Whether current scaling paradigms yield AGI:** Some researchers argue that combining multimodal pre-training, reinforcement learning, and test-time reasoning will steadily bridge remaining gaps in planning, causal world modeling, and physical dexterity. Others contend that autoregressive statistical models lack fundamental mechanisms for grounded causal reasoning and continual learning, meaning genuine AGI may require architectural breakthroughs not yet invented.",
+    "• **Long-run labor equilibrium:** While early entry-level compression in software and customer support is already measurable [2], economists remain divided on whether AI will ultimately resemble past general-purpose technologies like electricity—creating more new categories of work than it displaces—or concentrate productivity gains more narrowly without deliberate institutional and educational redesign [28].",
+    "• **Loss-of-control scenarios:** As the International AI Safety Report 2026 explicitly notes, expert opinion diverges widely on whether future autonomous systems could evade human oversight or resist shutdown [12]. Early precursors of specification gaming have been observed in laboratory evaluations, yet current systems are not capable of executing sustained, independent loss-of-control strategies—leaving this an active area of precautionary safety research rather than a settled forecast [12].",
+    "Conclusion",
+    "Artificial intelligence is best understood neither as an approaching silicon mind nor as an overhyped software fad, but as a broad, maturing engineering discipline built around inference under uncertainty. Across international legal texts, technical standards, and computer science theory, the defining thread is consistent: AI systems perceive structured or unstructured inputs, infer models and relationships, and generate predictions, content, recommendations, or actions that shape real and virtual environments.",
+    "What makes AI uniquely consequential in 2026 is not that it has achieved human-like general intelligence —it has not—but that narrow and unevenly general systems have crossed economic and scientific thresholds across medicine, chemistry, software, finance, and mobility. Every major challenge surrounding the technology today, from confabulation and proxy bias to grid strain and entry-level job displacement, stems from concrete human choices: what objectives we optimize, what data we curate, how rigorously we test reliability before granting autonomy, and how transparently we govern systems whose outputs affect millions of lives. Mastering those foundations is where informed AI literacy—and responsible engineering—begins."
   ]
 };
