@@ -84,7 +84,7 @@ export const article24: BlogPost = {
         },
         {
           type: 'paragraph',
-          text: 'The second track replaced convolutional U-Nets altogether. Building on William Peebles and Saining Xie\'s **Diffusion Transformers (DiT)** architecture—which proved that replacing U-Net backbones with vision transformers operating on latent patches yields smooth, predictable quality gains as compute scales [2]—OpenAI\'s February 2024 technical report on **Sora** showed that a transformer operating on compressed "spacetime patches" could train on videos and images of variable resolutions, durations, and aspect ratios up to a full minute of high-definition footage [5]. Between late 2024 and 2026, that DiT-plus-3D-VAE blueprint became the dominant paradigm across both proprietary labs and open-weight releases, including Meta\'s **Movie Gen** [7], Tsinghua and Zhipu\'s **CogVideoX** [6], Tencent\'s **HunyuanVideo** [8], Alibaba\'s **Wan** suite [9], Runway\'s **Gen-4** [12], and Google DeepMind\'s **Veo** family [11].',
+          text: 'The second track replaced convolutional U-Nets altogether. Building on William Peebles and Saining Xie\'s **Diffusion Transformers (DiT)** architecture—which proved that replacing U-Net backbones with vision transformers operating on latent patches yields smooth, predictable quality gains as compute scales [2]—OpenAI\'s February 2024 technical report on **Sora** showed that a transformer operating on compressed "spacetime patches" could train on videos and images of variable resolutions, durations, and aspect ratios up to a full minute of high-definition footage (launching commercially in December 2024, introducing audio-native **Sora 2** in September 2025, and later winding down its standalone app in April 2026 and API in September 2026) [5]. Between late 2024 and 2026, that DiT-plus-3D-VAE blueprint became the dominant paradigm across both proprietary labs and open-weight releases, including Meta\'s **Movie Gen** [7], Tsinghua and Zhipu\'s **CogVideoX** [6], Tencent\'s **HunyuanVideo** (and **HunyuanVideo 1.5** in November 2025) [8], Alibaba\'s **Wan 2.1** (and **Wan 2.2**) suite [9], Runway\'s **Gen-4** (and **Gen-4.5**) [12], and Google DeepMind\'s **Veo** family [11].',
         },
       ],
     },
@@ -163,7 +163,7 @@ export const article24: BlogPost = {
         },
         {
           type: 'paragraph',
-          text: 'This unified token abstraction is the key insight highlighted in OpenAI\'s Sora report [5]. Because a Transformer operates on sequences of arbitrary length, spacetime patches eliminate the rigid crop-and-resize preprocessing that plagued older convolutional video models. The same network can ingest widescreen $1920 \\times 1080$ cinema clips, vertical $1080 \\times 1920$ social videos, low-resolution prototypes, or single high-resolution still frames simply by arranging tokens on an appropriately sized 3D coordinate grid and tagging each token with **3D Rotary Positional Embeddings (3D RoPE)** encoding its $(t, h, w)$ position [5], [6]. Training on native aspect ratios empirically improves framing and composition, preventing subjects from being awkwardly clipped at frame edges [5].',
+          text: 'This unified token abstraction is the key insight highlighted in OpenAI\'s Sora report [5]. Because a Transformer operates on sequences of arbitrary length, spacetime patches eliminate the rigid crop-and-resize preprocessing that plagued older convolutional video models. The same network can ingest widescreen $1920 \\times 1080$ cinema clips, vertical $1080 \\times 1920$ social videos, low-resolution prototypes, or single high-resolution still frames simply by arranging tokens on an appropriately sized 3D coordinate grid—and, in architectures such as **CogVideoX**, tagging each token with **3D Rotary Positional Embeddings (3D RoPE)** encoding its $(t, h, w)$ position [6]. Training on native aspect ratios empirically improves framing and composition, preventing subjects from being awkwardly clipped at frame edges [5].',
         },
         {
           type: 'paragraph',
@@ -247,8 +247,8 @@ export const article24: BlogPost = {
           ordered: false,
           items: [
             '**Image-to-Video (I2V) and Keyframe Interpolation:** Users supply a starting frame—or both a first and last frame—concatenated directly into the noisy latent tensor along the channel or time axis. Because the model anchors its initial latent slice on exact artist-approved artwork or live-action plates, I2V dramatically reduces character drift and style variance [3], [5], [9].',
-            '**Reference-Guided World Consistency:** Rather than requiring expensive per-character LoRA fine-tuning, newer systems such as Runway Gen-4 accept one or more visual reference images of characters, props, and locations alongside text instructions, preserving identity and lighting across multiple camera angles and cuts in a single narrative sequence [12].',
-            '**Camera Control and Motion Brushes:** To give directors explicit spatial agency, pipelines inject camera extrinsic trajectories (pan, tilt, dolly, orbit, focal length) via Plücker ray embeddings or specialized adapter layers, while regional motion brushes mask specific latent areas so a user can animate drifting clouds or flowing water while locking foreground geometry in place [3], [12].',
+            '**Reference-Guided World Consistency:** Rather than requiring expensive per-character LoRA fine-tuning, newer systems such as Runway Gen-4 (and Gen-4.5) accept one or more visual reference images of characters, props, and locations alongside text instructions, preserving identity and lighting across multiple camera angles and cuts in a single narrative sequence [12].',
+            '**Camera Control and Motion Brushes:** To give directors explicit spatial agency, pipelines condition the transformer on camera motion parameters—as demonstrated by Stable Video Diffusion\'s camera-motion LoRA modules [3] and specialized camera-control frameworks that inject camera extrinsic trajectories (pan, tilt, dolly, orbit, focal length) via Plücker ray embeddings—while creative-suite regional motion brushes mask specific latent areas so a user can animate drifting clouds or flowing water while locking foreground geometry in place.',
             '**Instruction-Based Video Editing (V2V):** By inverting or partially noising an existing video clip and conditioning the denoiser on edit instructions, models such as Meta\'s Movie Gen and Runway\'s editing suite can swap wardrobe, relight a scene from midday to golden hour, or remove rigging equipment without rotoscoping every frame manually [7], [12].',
           ],
         },
@@ -325,10 +325,10 @@ export const article24: BlogPost = {
               'Eliminated keyframe-plus-interpolation artifacts via temporal down/upsampling.',
             ],
             [
-              'Sora [5]',
-              'OpenAI (Feb 2024 report)',
+              'Sora (and Sora 2) [5]',
+              'OpenAI (Feb 2024 report; Dec 2024 release; Sora 2 Sep 2025; standalone app/API retired 2026)',
               '3D Video Compression + Diffusion Transformer (DiT)',
-              'Proprietary; variable aspect ratios up to 1080p, 60 s',
+              'Proprietary; variable aspect ratios up to 1080p, 60 s (Sora 2 added synchronized audio)',
               'Pioneered spacetime patches for native aspect-ratio training and emergent 3D camera coherence.',
             ],
             [
@@ -342,26 +342,26 @@ export const article24: BlogPost = {
               'Movie Gen [7]',
               'Meta (Oct 2024)',
               'Temporal Autoencoder + 30B DiT + Flow Matching',
-              'Research (30B video, 73K tokens; 1080p, 16 s at 16 fps)',
+              'Research (30B video at 768 px + 7B spatial upsampler to 1080p, 73K tokens; 16 s at 16 fps)',
               'Unified cast of models for T2V, personalized character video, instruction editing, and 13B audio synthesis.',
             ],
             [
-              'HunyuanVideo [8]',
-              'Tencent (Dec 2024)',
+              'HunyuanVideo (and v1.5) [8]',
+              'Tencent (Dec 2024; v1.5 Nov 2025)',
               '3D Causal VAE + Dual/Single-Stream DiT + MLLM encoder',
-              'Open weights (13B+ parameters); HD cinematic video',
-              'Bridged open-vs-closed quality gap; replaced basic text encoders with a multimodal LLM.',
+              'Open weights (13B+ parameters; v1.5 8.3B); HD cinematic video',
+              'Bridged open-vs-closed quality gap; replaced basic text encoders with a multimodal LLM (v1.5 added SSTA sparse attention).',
             ],
             [
-              'Wan 2.1 [9]',
-              'Alibaba (Mar 2025)',
+              'Wan 2.1 (and Wan 2.2) [9]',
+              'Alibaba (Feb/Mar 2025; Wan 2.2 mid-2025)',
               'Causal 3D VAE + DiT (Flow Matching)',
-              'Open weights (1.3B and 14B); 480p–720p multi-task',
+              'Open weights (1.3B and 14B; Wan 2.2 MoE); 480p–720p+ multi-task',
               'Broad open-source versatility; 1.3B tier runs in 8.19 GB VRAM on consumer GPUs.',
             ],
             [
-              'Runway Gen-4 [12]',
-              'Runway (Mar 2025)',
+              'Runway Gen-4 (and Gen-4.5) [12]',
+              'Runway (Mar 2025; Gen-4.5 late 2025/2026)',
               'Proprietary media foundation model',
               'Commercial API & studio web suite',
               'Reference-driven character, object, and location consistency across multi-angle shots without fine-tuning.',
@@ -399,7 +399,7 @@ export const article24: BlogPost = {
         },
         {
           type: 'paragraph',
-          text: 'Major studios have formalized this shift. In September 2024, **Lionsgate** became the first major Hollywood studio to partner directly with an applied AI video company when it signed a deal with Runway to deploy generative models across pre-visualization, storyboarding, and production workflows [13]. By June 2026, Lionsgate expanded that alliance—taking an equity stake in Runway, appointing a Chief AI Officer, and launching a joint development program to co-create short-form episodic projects blending existing studio intellectual property with generative video tools [13]. Even when final theatrical frames are still shot on physical soundstages, AI pre-visualization allows directors to reject weak compositions before a single lighting truck is rented.',
+          text: 'Major studios have formalized this shift. In September 2024, **Lionsgate** became the first major Hollywood studio to partner directly with an applied AI video company when it signed a deal with Runway to deploy generative models across pre-visualization, storyboarding, and production workflows [13]. Following its appointment of a Chief AI Officer in February 2026, Lionsgate expanded that alliance in June 2026—taking an equity stake in Runway and launching a joint development program to co-create short-form episodic projects blending existing studio intellectual property with generative video tools [13]. Even when final theatrical frames are still shot on physical soundstages, AI pre-visualization allows directors to reject weak compositions before a single lighting truck is rented.',
         },
       ],
     },
@@ -438,7 +438,7 @@ export const article24: BlogPost = {
         },
         {
           type: 'paragraph',
-          text: 'In e-commerce and social marketing, smaller brands that could never afford a \\$250,000 commercial shoot can now produce polished 5-to-15-second product spots in hours. The bottleneck has shifted from production logistics to brand safety, legal clearance, and visual differentiation—when every competitor has access to the same generative templates, generic "AI-looking" commercials quickly suffer audience fatigue.',
+          text: 'In e-commerce and social marketing, smaller brands that could never afford a six-figure traditional commercial shoot can now produce polished 5-to-15-second product spots in hours. The bottleneck has shifted from production logistics to brand safety, legal clearance, and visual differentiation—when every competitor has access to the same generative templates, generic "AI-looking" commercials quickly suffer audience fatigue.',
         },
       ],
     },
@@ -460,7 +460,7 @@ export const article24: BlogPost = {
       blocks: [
         {
           type: 'paragraph',
-          text: 'Perhaps the most structurally disruptive application sits at the intersection of video generation and interactive gaming. Traditional 3D games rely on hand-authored meshes, shaders, and physics engines (like Unreal Engine or Unity) to render frames in real time. A new class of **interactive world models** treats gameplay itself as conditional, real-time video generation. Google DeepMind\'s **Genie** lineage illustrates the pace of this transition. Following Genie 2 (December 2024) and Genie 3 (August 2025), DeepMind announced **Genie 4** in October 2026: a natively multimodal, real-time interactive world model capable of generating explorable photorealistic environments with ambient sound and adaptive character dialogue steered by keyboard controls and natural-language prompts on the fly [14]. While neural world models are not yet a drop-in replacement for deterministic multiplayer game engines—where exact hitboxes, networking state, and repeatable mechanics remain essential—they are already emerging as rapid prototyping sandboxes for game designers and as infinitely variable synthetic training environments for robotics and autonomous vehicles [14].',
+          text: 'Perhaps the most structurally disruptive application sits at the intersection of video generation and interactive gaming. Traditional 3D games rely on hand-authored meshes, shaders, and physics engines (like Unreal Engine or Unity) to render frames in real time. A new class of **interactive world models** treats gameplay itself as conditional, real-time video generation. Google DeepMind\'s **Genie** lineage illustrates the pace of this transition. Following Genie 2 (December 2024) and Genie 3 (August 2025), DeepMind announced **Genie 4** in October 2026 (rolling out in Project Genie in November 2026): a natively multimodal, real-time interactive world model capable of generating explorable photorealistic environments with ambient sound and adaptive character dialogue steered by keyboard controls and natural-language prompts on the fly [14]. While neural world models are not yet a drop-in replacement for deterministic multiplayer game engines—where exact hitboxes, networking state, and repeatable mechanics remain essential—they are already emerging as rapid prototyping sandboxes for game designers and as infinitely variable synthetic training environments for robotics and autonomous vehicles [14].',
         },
       ],
     },
@@ -530,13 +530,13 @@ export const article24: BlogPost = {
         },
         {
           type: 'paragraph',
-          text: 'In November 2024 (updated April 2026), the U.S. National Institute of Standards and Technology published **NIST AI 100-4** (*Reducing Risks Posed by Synthetic Content*), outlining a defense-in-depth technical taxonomy for digital content transparency across three pillars: provenance data tracking, imperceptible watermarking, and post-hoc detection [16]. Because standalone post-hoc deepfake classifiers degrade rapidly against new generative architectures and heavy social-media compression, industry consensus has converged on combining cryptographic provenance with durable watermarks:',
+          text: 'In November 2024, the U.S. National Institute of Standards and Technology published **NIST AI 100-4** (*Reducing Risks Posed by Synthetic Content*), outlining a defense-in-depth technical taxonomy for digital content transparency organized around **provenance data tracking** (which encompasses both digital watermarking and cryptographic metadata recording) and **synthetic content detection** [16]. Because standalone post-hoc deepfake classifiers degrade rapidly against new generative architectures and heavy social-media compression, industry consensus has converged on combining cryptographic provenance with durable watermarks:',
         },
         {
           type: 'list',
           ordered: false,
           items: [
-            '**C2PA Content Credentials:** Maintained by the Coalition for Content Provenance and Authenticity (C2PA), Content Credentials attach a cryptographically signed manifest (using SHA2-256 hashes and X.509 certificates) directly to a media file, recording its origin, editing tools, and whether an AI system generated or altered it [18]. Because social platforms often strip file metadata during re-encoding, C2PA specifications (such as Version 2.4) define **durable Content Credentials** combining cryptographic "hard bindings" with watermark or fingerprint-based "soft bindings" that allow platforms to look up the original manifest even after metadata is stripped [18].',
+            '**C2PA Content Credentials:** Maintained by the Coalition for Content Provenance and Authenticity (C2PA), Content Credentials attach a cryptographically signed manifest (using SHA2-256 hashes and X.509 certificates) directly to a media file, recording its origin, editing tools, and whether an AI system generated or altered it [18]. Because social platforms often strip file metadata during re-encoding, C2PA specifications (reaching **Version 2.5** in October 2026, building on Version 2.4) define **durable Content Credentials** combining cryptographic "hard bindings" with watermark or fingerprint-based "soft bindings" that allow platforms to look up the original manifest even after metadata is stripped [18].',
             '**Pixel-Level Watermarking (SynthID):** Rather than relying on file headers, Google DeepMind\'s **SynthID for video** embeds imperceptible statistical watermarks directly into the pixels of every generated frame in models like Veo, designed to remain detectable even after cropping, re-encoding, or compression [17].',
           ],
         },
@@ -567,7 +567,7 @@ export const article24: BlogPost = {
           items: [
             '**Native Audio-Visual Unification:** Silent video generators are rapidly giving way to natively multimodal models—exemplified by Google DeepMind\'s Veo 3.1 and Genie 4—that synthesize synchronized dialogue, foley, music, and visual motion within unified pipelines [11], [14].',
             '**From Offline Clips to Real-Time Interactive World Models:** Systems such as Genie 4 demonstrate that generative video is crossing from offline rendering (waiting minutes for a fixed 10-second clip) into real-time, user-steerable simulation where environments react dynamically to keyboard inputs and mid-session text prompts [14].',
-            '**Open-Weight Commoditization and Efficiency:** Open-source releases like CogVideoX, HunyuanVideo, and Wan 2.1 have compressed the performance lag behind closed frontier labs while driving hardware requirements down to consumer-grade GPUs [6], [8], [9].',
+            '**Open-Weight Commoditization and Efficiency:** Open-source releases like CogVideoX, HunyuanVideo (and HunyuanVideo 1.5), and Wan 2.1 (and Wan 2.2) have compressed the performance lag behind closed frontier labs while driving hardware requirements down to consumer-grade GPUs [6], [8], [9].',
           ],
         },
       ],
@@ -779,7 +779,7 @@ export const article24: BlogPost = {
       title: 'Reducing Risks Posed by Synthetic Content: An Overview of Technical Approaches to Digital Content Transparency (NIST AI 100-4)',
       authors: 'Bilva Chandra, Jesse Dunietz, Kathleen Roberts, Yooyoung Lee, Peter Fontana, and George Awad',
       venue: 'National Institute of Standards and Technology (NIST)',
-      date: 'November 20, 2024 (updated April 8, 2026)',
+      date: 'November 20, 2024',
       url: 'https://www.nist.gov/publications/reducing-risks-posed-synthetic-content-overview-technical-approaches-digital-content',
     },
     {
@@ -792,11 +792,11 @@ export const article24: BlogPost = {
     },
     {
       id: 18,
-      title: 'C2PA and Content Credentials Explainer (Version 2.4)',
+      title: 'C2PA Content Credentials Technical Specification (Version 2.5)',
       authors: 'Coalition for Content Provenance and Authenticity (C2PA)',
-      venue: 'C2PA Technical Specification Explainer',
-      date: '2026',
-      url: 'https://spec.c2pa.org/specifications/specifications/2.4/explainer/Explainer.html',
+      venue: 'C2PA Technical Specification',
+      date: 'October 2026',
+      url: 'https://spec.c2pa.org/specifications/specifications/2.5/specs/C2PA_Specification.html',
     },
   ],
   relatedSlugs: [

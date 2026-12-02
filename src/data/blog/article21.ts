@@ -4,9 +4,9 @@ export const article21: BlogPost = {
   number: 21,
   slug: 'what-is-generative-ai-and-how-does-it-work',
   title: 'What Is Generative AI and How Does It Work?',
-  seoTitle: 'What Is Generative AI and How Does It Work? Architecture, Math & Uses — Vizra Blog',
+  seoTitle: 'What Is Generative AI & How Does It Work? — Vizra Blog',
   description:
-    'A technical yet accessible guide to generative AI: how VAEs, GANs, transformers, and diffusion models learn probability distributions, train at scale, and power real-world systems.',
+    'A technical guide to generative AI: how VAEs, GANs, transformers, and diffusion models learn probability distributions, train at scale, and power real systems.',
   excerpt:
     'Generative artificial intelligence marks a structural shift from classifying existing data to synthesizing new text, images, code, and molecular structures from learned probability distributions. This guide unpacks the history, mathematical foundations, training pipelines, real-world evidence, and open challenges behind modern generative models.',
   publishedAt: '2026-11-20',
@@ -36,7 +36,7 @@ export const article21: BlogPost = {
     'Whereas discriminative models learn decision boundaries $P(Y \\mid X)$ to classify existing inputs, generative models approximate $P(X)$ or $P(X \\mid Y)$ so they can sample novel, coherent data across millions of continuous or discrete dimensions.',
     'Modern generative AI rests on four mathematical pillars: Variational Autoencoders (ELBO optimization), GANs (minimax games), Autoregressive Transformers (causal self-attention), and Diffusion/Score-based models (iterative denoising via SDEs and ODEs).',
     'Transforming raw base models into reliable systems requires three stages: compute-optimal self-supervised pre-training, preference alignment via SFT, RLHF, or DPO, and calibrated decoding controls such as temperature and nucleus (top-p) sampling.',
-    'Peer-reviewed evaluations confirm substantial gains in software engineering (55.8% faster controlled coding, ~26% field productivity), customer operations (+14%), and structural biology (RFdiffusion and AlphaFold 3), alongside rising energy demand and transparency gaps.',
+    'Peer-reviewed evaluations confirm substantial gains in software engineering (55.8% faster controlled coding, ~26% field productivity), customer operations (+15% in the final peer-reviewed study, updated from +14% in the 2023 working paper), and structural biology (RFdiffusion and AlphaFold 3), alongside rising energy demand and transparency gaps.',
   ],
   sections: [
     {
@@ -519,7 +519,7 @@ export const article21: BlogPost = {
       blocks: [
         {
           type: 'paragraph',
-          text: 'In customer operations and enterprise support, one of the most cited workplace field studies—*Generative AI at Work* by Erik Brynjolfsson, Danielle Li, and Lindsey R. Raymond, published in *The Quarterly Journal of Economics*—tracked the staggered deployment of a generative AI conversational assistant across **5,172 customer-support agents** [16]. Access to real-time AI suggestions raised average agent productivity by **14%** (measured in customer issues resolved per hour), with the largest gains accruing to novice and lower-skilled workers [16]. The researchers attributed this skill-leveling effect to the model\'s ability to distill and disseminate tacit best practices from top-performing veterans.',
+          text: 'In customer operations and enterprise support, one of the most cited workplace field studies—*Generative AI at Work* by Erik Brynjolfsson, Danielle Li, and Lindsey R. Raymond, published in *The Quarterly Journal of Economics*—tracked the staggered deployment of a generative AI conversational assistant across **5,172 customer-support agents** (5,179 in the initial 2023 NBER working paper) [16]. Access to real-time AI suggestions raised average agent productivity by **15%** in the final 2025 peer-reviewed study (updated from **14%** in the 2023 working paper, measured in customer issues resolved per hour), with the largest gains accruing to novice and lower-skilled workers [16]. The researchers attributed this skill-leveling effect to the model\'s ability to distill and disseminate tacit best practices from top-performing veterans.',
         },
         {
           type: 'paragraph',
@@ -560,7 +560,7 @@ export const article21: BlogPost = {
         },
         {
           type: 'paragraph',
-          text: 'This trajectory reflects a striking efficiency paradox. Hardware and algorithmic improvements have cut the energy required per standard text query dramatically, yet rising usage and heavier modalities are pushing aggregate power draw upward. As the IEA notes, emerging workloads such as video generation, extended test-time reasoning, and multi-step agentic loops can consume **hundreds or thousands of times more energy per query** than simple text generation [17]. Individual frontier training runs carry heavy footprints as well: Stanford HAI\'s 2026 report estimates that training xAI\'s Grok 4 produced roughly **72,816 metric tons of $\\mathrm{CO}_2$ equivalent**—comparable to the annual emissions of 17,000 passenger cars—while total AI data center power capacity climbed to 29.6 gigawatts [18].',
+          text: 'This trajectory reflects a striking efficiency paradox. Hardware and algorithmic improvements have cut the energy required per standard text query dramatically, yet rising usage and heavier modalities are pushing aggregate power draw upward. As the IEA notes, emerging workloads such as video generation, extended test-time reasoning, and multi-step agentic loops can consume **hundreds or thousands of times more energy per query** than simple text generation [17]. Individual frontier training runs carry heavy footprints as well: Stanford HAI\'s 2026 report estimates that training xAI\'s Grok 4 produced roughly **72,816 tons of $\\mathrm{CO}_2$ equivalent**—comparable to the annual emissions of 17,000 passenger cars—while total AI data center power capacity climbed to 29.6 gigawatts [18].',
         },
       ],
     },
@@ -613,7 +613,7 @@ export const article21: BlogPost = {
             '**From Single-Pass Generation to Test-Time Reasoning and Agents:** Rather than relying solely on scaling pre-training compute, frontier labs now invest heavily in post-training reinforcement learning that lets models allocate extra inference-time compute to verify intermediate steps, run code, and call external tools. On Terminal-Bench—a benchmark of real-world software and command-line tasks—agent success rates jumped from **20% in 2025 to 77.3% in 2026**, while cybersecurity problem-solving agents climbed from **15% in 2024 to 93%** [18].',
             '**Narrowing Global Frontier Competition:** The performance gap between leading U.S. and Chinese foundation models has nearly closed, with U.S. and Chinese labs trading top leaderboard positions since early 2025—and Anthropic\'s top model leading by just 2.7% as of March 2026 [18]. Meanwhile, open-weight models continue to compress the cost of running capable generative systems on private infrastructure.',
             '**Architectural Convergence Across Modalities:** The boundary between autoregressive text models and continuous diffusion models is blurring. Unified multimodal systems increasingly tokenize images, audio, and text into shared Transformer streams or pair autoregressive planners with diffusion decoders for high-fidelity physical and visual output.',
-            '**Maturing Scientific Deployment:** Generative models have moved beyond literature summarization into end-to-end scientific pipelines, including AI-driven weather forecasting pipelines operating directly on raw meteorological observations and foundation models coordinating observations across multi-telescope astronomical arrays [18].',
+            '**Maturing Scientific Deployment:** Generative models have moved beyond literature summarization into end-to-end scientific pipelines, including AI-driven weather forecasting pipelines operating directly on raw meteorological observations and astronomy\'s first foundation model (AION-1), trained on over 200 million celestial objects across five major sky surveys [18].',
           ],
         },
       ],
@@ -696,7 +696,7 @@ export const article21: BlogPost = {
     {
       question: 'Where has generative AI shown the clearest measurable real-world impact so far?',
       answer:
-        'Controlled experiments and peer-reviewed studies document the strongest gains in structured, verifiable domains: 55.8% faster task completion in a controlled JavaScript coding study [11], 14% higher hourly issue resolution across 5,172 customer-support agents [16], up to 83% less physician documentation time with ambient clinical note tools [18], and breakthrough biomolecular structure prediction and de novo protein design via AlphaFold 3 [14] and RFdiffusion [13].',
+        'Controlled experiments and peer-reviewed studies document the strongest gains in structured, verifiable domains: 55.8% faster task completion in a controlled JavaScript coding study [11], 15% higher hourly issue resolution in the final peer-reviewed study across 5,172 customer-support agents (14% in the initial 2023 working paper) [16], up to 83% less physician documentation time with ambient clinical note tools [18], and breakthrough biomolecular structure prediction and de novo protein design via AlphaFold 3 [14] and RFdiffusion [13].',
     },
   ],
   sources: [
@@ -827,9 +827,9 @@ export const article21: BlogPost = {
       id: 16,
       title: 'Generative AI at Work',
       authors: 'Erik Brynjolfsson, Danielle Li, and Lindsey R. Raymond',
-      venue: 'The Quarterly Journal of Economics (Vol. 140, Issue 2, May 2025) / NBER Working Paper w31161',
-      date: 'April 2023 / May 2025',
-      url: 'https://www.nber.org/papers/w31161',
+      venue: 'The Quarterly Journal of Economics, Vol. 140, Issue 2, pp. 889–942 (NBER Working Paper w31161, April 2023)',
+      date: 'May 2025',
+      url: 'https://academic.oup.com/qje/article/140/2/889/7990658',
     },
     {
       id: 17,
@@ -841,11 +841,11 @@ export const article21: BlogPost = {
     },
     {
       id: 18,
-      title: 'Inside the AI Index: 12 Takeaways from the 2026 Report (The 2026 AI Index Report)',
+      title: 'Artificial Intelligence Index Report 2026 (and Inside the AI Index: 12 Takeaways from the 2026 Report)',
       authors: 'Stanford Institute for Human-Centered Artificial Intelligence (HAI)',
-      venue: 'Stanford HAI Annual Research Report',
+      venue: 'Stanford HAI Annual Research Report (Full Report PDF & Summary)',
       date: 'April 13, 2026',
-      url: 'https://hai.stanford.edu/news/inside-the-ai-index-12-takeaways-from-the-2026-report',
+      url: 'https://hai.stanford.edu/assets/files/ai_index_report_2026.pdf',
     },
   ],
   relatedSlugs: [
@@ -878,6 +878,6 @@ export const article21: BlogPost = {
     'Generative artificial intelligence marks a structural shift from discriminative classification P(Y | X) to density estimation and probabilistic sampling P(X) or P(X | Y) across text, code, images, audio, and 3D molecular coordinates.',
     'Four core mathematical frameworks underpin modern generative systems: Variational Autoencoders (VAEs) optimizing the Evidence Lower Bound, Generative Adversarial Networks (GANs) solving two-player minimax games, Autoregressive Transformers executing scaled dot-product self-attention, and Diffusion/Score-based models inverting Gaussian corruption via stochastic and ordinary differential equations.',
     'Turning pre-trained probability models into aligned production assistants requires compute-optimal pre-training, post-training alignment (Supervised Fine-Tuning, RLHF with PPO, or Direct Preference Optimization), and calibrated inference sampling controls including temperature scaling and nucleus (top-p) sampling.',
-    'Peer-reviewed empirical evidence documents substantial gains across structured software engineering (55.8% faster controlled coding, ~26% production productivity), customer operations (+14% hourly resolutions across 5,172 agents), ambient clinical documentation, and de novo biomolecular design (RFdiffusion and AlphaFold 3), balanced against surging data-center electricity demand (485 TWh in 2025 toward ~950 TWh by 2030), declining frontier model transparency, and NIST AI 600-1 operational risks.',
+    'Peer-reviewed empirical evidence documents substantial gains across structured software engineering (55.8% faster controlled coding, ~26% production productivity), customer operations (+15% hourly resolutions in the final peer-reviewed study across 5,172 agents, updated from +14% in the 2023 working paper), ambient clinical documentation, and de novo biomolecular design (RFdiffusion and AlphaFold 3), balanced against surging data-center electricity demand (485 TWh in 2025 toward ~950 TWh by 2030), declining frontier model transparency, and NIST AI 600-1 operational risks.',
   ],
 };

@@ -15,7 +15,7 @@ export const article27: BlogPost = {
   series: 'Batch 3 · Generative AI & LLMs',
   author: 'VIZRA Editorial Research',
   authorRole: 'AI Engineering & Technical Editorial Desk',
-  readTimeMinutes: 21,
+  readTimeMinutes: 23,
   primaryKeyword: 'prompt engineering',
   secondaryKeywords: [
     'in-context learning',
@@ -36,7 +36,7 @@ export const article27: BlogPost = {
     'Prompts act as probabilistic narrowing mechanisms that condition an LLM\'s next-token distribution, while in-context learning (ICL) functions as implicit Bayesian inference over latent concepts and implicit gradient descent inside Transformer attention.',
     'Because self-attention operates over a finite attention budget, structural delimiters, context placement, and OpenAI\'s Instruction Hierarchy (Developer > User > Untrusted Tool/Data) govern reliability and defense against injection.',
     'Systematic techniques span Zero/Few-Shot, Chain-of-Thought, Self-Consistency, ReAct tool loops, Tree of Thoughts search, and grammar-constrained Structured Outputs—though native reasoning models obsolete explicit "think step by step" cues.',
-    'Production teams treat prompts like versioned software backed by automated evaluation suites (evals), LLM-as-a-judge grading, programmatic compilers like DSPy, and defense-in-depth safeguards against OWASP LLM01:2025 prompt injection.',
+    'Production teams treat prompts like versioned software backed by automated evaluation suites (evals), LLM-as-a-judge grading, programmatic compilers like DSPy, and defense-in-depth safeguards against OWASP LLM01:2025 / LLM01:2026 prompt injection.',
   ],
   sections: [
     {
@@ -185,7 +185,7 @@ export const article27: BlogPost = {
         },
         {
           type: 'paragraph',
-          text: 'By training models on synthetically generated instruction-conflict scenarios, Wallace et al. improved defense against system prompt extraction by 63% and boosted zero-shot robustness against held-out jailbreak attacks by over 30% (and up to 34% across unseen generalization benchmarks), though with some regressions in "over-refusals" on benign queries [13]. Reflecting this paradigm, OpenAI replaced `system` messages with `developer` messages starting with its `o1-2024-12-17` reasoning model release to make the privilege chain explicit in API design [16].',
+          text: 'By training models on synthetically generated instruction-conflict scenarios, Wallace et al. improved defense against system prompt extraction by 63% and boosted zero-shot robustness against held-out jailbreak attacks by over 30% (and up to 34% across unseen generalization benchmarks), though with some regressions in "over-refusals" on benign queries [13]. Reflecting this paradigm, OpenAI replaced `system` messages with `developer` messages for its reasoning models starting with its `o1-2024-12-17` release to make the privilege chain explicit in API design [16].',
         },
         {
           type: 'image',
@@ -413,7 +413,7 @@ export const article27: BlogPost = {
         },
         {
           type: 'paragraph',
-          text: 'Every proposed prompt change runs against an automated **evaluation suite (evals)**—a curated dataset of real-world inputs covering both typical cases and adversarial edge cases. Graders score outputs along deterministic dimensions (JSON validity, latency, citation presence, regex constraints) and semantic dimensions (faithfulness, completeness, tone). For nuanced quality checks that code cannot easily grade, teams increasingly deploy **LLM-as-a-judge**, using a high-capability reasoning model to grade the outputs of a faster, cheaper production model. OpenAI\'s reasoning documentation highlights a **Braintrust** customer in healthcare that summarized patient questions with a fast model (`gpt-4o`) and evaluated summary quality with a reasoning model (`o1`), seeing the judge\'s F1 score jump from **0.12 to 0.74** on complex grading tasks [16].',
+          text: 'Every proposed prompt change runs against an automated **evaluation suite (evals)**—a curated dataset of real-world inputs covering both typical cases and adversarial edge cases. Graders score outputs along deterministic dimensions (JSON validity, latency, citation presence, regex constraints) and semantic dimensions (faithfulness, completeness, tone). For nuanced quality checks that code cannot easily grade, teams increasingly deploy **LLM-as-a-judge**, using a high-capability reasoning model to grade the outputs of a faster, cheaper production model. OpenAI\'s reasoning documentation illustrates this pattern with a healthcare workflow that summarizes patient questions using a fast model (`gpt-4o`) and evaluates summary quality with a reasoning model (`o1`)—and notes separately that a **Braintrust** customer saw its LLM judge\'s F1 score jump from **0.12 with GPT-4o to 0.74 with o1** on complex grading tasks [16].',
         },
       ],
     },
@@ -502,7 +502,7 @@ export const article27: BlogPost = {
       blocks: [
         {
           type: 'paragraph',
-          text: 'Because LLMs process developer instructions and untrusted data inside the same token stream, they lack the hardware-level separation between code and data that classical operating systems rely on. In the **OWASP Top 10 for Large Language Model Applications (2025 Edition)**, **Prompt Injection (LLM01:2025)** ranks as the #1 security risk [14].',
+          text: 'Because LLMs process developer instructions and untrusted data inside the same token stream, they lack the hardware-level separation between code and data that classical operating systems rely on. In the **OWASP Top 10 for Large Language Model Applications (2025 Edition)**, **Prompt Injection (LLM01:2025)** ranks as the #1 security risk—and remained #1 as **LLM01:2026** in the August 2026 Edition, which expanded the category to cover multimodal prompt injection across visual and audio inputs [14].',
         },
         {
           type: 'paragraph',
@@ -512,8 +512,8 @@ export const article27: BlogPost = {
           type: 'list',
           ordered: false,
           items: [
-            '**Direct Prompt Injection:** A user intentionally crafts input—or encodes it via Base64, multilingual switching, or adversarial suffixes—to override developer instructions, extract confidential system prompts, or bypass safety guardrails (a subset commonly known as *jailbreaking*).',
-            '**Indirect Prompt Injection:** Malicious instructions are hidden inside external data the model ingests—such as a webpage being summarized, a poisoned document in a RAG repository, a resume uploaded for automated screening, or even text embedded inside an image fed to a multimodal model (see [Understanding Multimodal Artificial Intelligence](/blog/understanding-multimodal-artificial-intelligence), Article 25) [14]. Real-world vulnerabilities, such as CVE-2024-5184 in an LLM-powered email assistant, have demonstrated how injected prompts can exfiltrate private data or hijack connected tools [14].',
+            '**Direct Prompt Injection:** A user intentionally crafts input—or encodes it via Base64, multilingual switching, or adversarial suffixes—to override developer instructions, extract confidential system prompts, or bypass safety guardrails (a subset commonly known as *jailbreaking*). A prominent real-world disclosure cited by OWASP is **CVE-2024-5184**, a direct prompt injection vulnerability in an LLM-powered email assistant (EmailGPT) that allowed attackers to leak sensitive default system prompts and hijack service logic [14].',
+            '**Indirect Prompt Injection:** Malicious instructions are hidden inside external data the model ingests—such as a webpage being summarized, a poisoned document in a RAG repository, a resume uploaded for automated screening, or even text embedded inside an image fed to a multimodal model (see [Understanding Multimodal Artificial Intelligence](/blog/understanding-multimodal-artificial-intelligence), Article 25) [14].',
           ],
         },
         {
@@ -639,7 +639,7 @@ export const article27: BlogPost = {
     {
       question: 'What is prompt injection, and can a better system prompt completely prevent it?',
       answer:
-        'Prompt injection (LLM01:2025 in the OWASP Top 10 for LLM Applications) occurs when untrusted user input or external data (such as a webpage or email) manipulates an LLM into overriding its intended instructions [14]. While strong system prompts and model-level instruction hierarchies reduce risk [13], no prompt alone is foolproof; secure applications combine content segregation, output validation, least-privilege tool access, and human approval for high-risk actions [14].',
+        'Prompt injection (LLM01:2025 and LLM01:2026 in the OWASP Top 10 for LLM Applications) occurs when untrusted user input or external data (such as a webpage or email) manipulates an LLM into overriding its intended instructions [14]. While strong system prompts and model-level instruction hierarchies reduce risk [13], no prompt alone is foolproof; secure applications combine content segregation, output validation, least-privilege tool access, and human approval for high-risk actions [14].',
     },
     {
       question: 'Is prompt engineering becoming obsolete because of automated tools and smarter models?',
@@ -722,16 +722,16 @@ export const article27: BlogPost = {
     },
     {
       id: 10,
-      title: 'The Prompt Report: A Systematic Survey of Prompting Techniques',
+      title: 'The Prompt Report: A Systematic Survey of Prompt Engineering Techniques',
       authors: 'Sander Schulhoff, Michael Ilie, Nishant Balepur, Konstantine Kahadze, Amanda Liu, Chenglei Si, Yinheng Li, Aayush Gupta, et al.',
-      date: 'June 2024',
+      date: 'June 2024 (revised February 2025, v6)',
       venue: 'Research Paper (arXiv)',
-      url: 'https://arxiv.org/html/2406.06608v1',
+      url: 'https://arxiv.org/abs/2406.06608',
     },
     {
       id: 11,
-      title: 'DSPy: Compiling Declarative Language Model Calls into Self-Improving Pipelines',
-      authors: 'Omar Khattab, Arnav Singhvi, Paridhi Maheshwari, Zhiyuan Zhang, Keshav Santhanam, et al. (Stanford NLP)',
+      title: 'DSPy: Compiling Declarative Language Model Calls into State-of-the-Art Pipelines (arXiv v1: Self-Improving Pipelines)',
+      authors: 'Omar Khattab, Arnav Singhvi, Paridhi Maheshwari, Zhiyuan Zhang, Keshav Santhanam, Sri Vardhamanan A, Saiful Haq, Ashutosh Sharma, Thomas T. Joshi, Hanna Moazam, Heather Miller, Matei Zaharia, and Christopher Potts (Stanford NLP)',
       date: 'October 2023',
       venue: 'Research Paper (arXiv / ICLR 2024)',
       url: 'https://arxiv.org/abs/2310.03714',
@@ -754,9 +754,9 @@ export const article27: BlogPost = {
     },
     {
       id: 14,
-      title: 'LLM01:2025 Prompt Injection',
+      title: 'LLM01:2025 & LLM01:2026 Prompt Injection — OWASP Top 10 for Large Language Model Applications',
       authors: 'OWASP GenAI Security Project',
-      date: 'November 2024 (2025 Edition)',
+      date: 'November 2024 (2025 Edition; updated August 2026 Edition)',
       venue: 'Security Standard / Documentation',
       url: 'https://genai.owasp.org/llmrisk/llm01-prompt-injection/',
     },

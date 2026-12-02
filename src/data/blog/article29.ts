@@ -15,7 +15,7 @@ export const article29: BlogPost = {
   series: 'Batch 3 · Generative AI & LLMs',
   author: 'VIZRA Editorial Research',
   authorRole: 'AI Engineering & Technical Editorial Desk',
-  readTimeMinutes: 22,
+  readTimeMinutes: 25,
   primaryKeyword: 'fine-tuning vs RAG',
   secondaryKeywords: [
     'retrieval-augmented generation',
@@ -478,7 +478,7 @@ export const article29: BlogPost = {
             '**Chunking Boundary Failures:** Fixed-size token windows routinely sever context—separating a financial table header from row 14, stripping pronouns from antecedents, or splitting a legal exception clause from the rule it modifies [12].',
             '**Retrieval Recall Ceilings:** A RAG generator cannot synthesize evidence it never received. Vocabulary mismatch, poor PDF table parsing, or overly tight similarity cutoffs cause unnecessary refusals or parametric guessing.',
             '**Index Staleness and Synchronization Drift:** Orphaned chunks from deleted documents, stale ACL permissions after role transfers, or silent ingestion failures can serve revoked or unauthorized information [15].',
-            '**Indirect Prompt Injection and Vector/Embedding Security Risks:** In the OWASP Top 10 for LLM Applications (2025), Prompt Injection (`LLM01:2025`) ranks as the top vulnerability—specifically indirect prompt injection where malicious instructions hidden in a retrieved document are executed by the LLM—alongside **Vector and Embedding Weaknesses (`LLM08:2025`)**, covering cross-tenant vector leakage, embedding inversion attacks, retrieval data poisoning, and unintended behavioral alteration [15].',
+            '**Indirect Prompt Injection and Vector/Embedding Security Risks:** In the OWASP Top 10 for LLM Applications (2025), Prompt Injection (`LLM01:2025`) ranks as the top vulnerability—specifically indirect prompt injection where malicious instructions hidden in a retrieved document are executed by the LLM—alongside **Vector and Embedding Weaknesses (`LLM08:2025`)**, which encompasses five core risk categories: unauthorized access & data leakage (cross-tenant vector leakage), cross-context information leaks & federation knowledge conflict, embedding inversion attacks (reconstructing source text from vectors), data poisoning, and unintended behavior alteration [15].',
           ],
         },
         {
@@ -501,7 +501,7 @@ export const article29: BlogPost = {
           ordered: true,
           items: [
             '**Contextual Retrieval:** In September 2024, Anthropic published Contextual Retrieval to tackle chunking loss [12]. Before embedding and BM25 indexing, an LLM reads the full document and prepends a concise chunk-specific situating sentence (e.g., naming the company, fiscal quarter, and baseline before a generic "3% revenue growth" line) [12]. Combining Contextual Embeddings with Contextual BM25 reduced failed retrievals by **49%**, and adding a reranker pushed failure reduction to **67%**, while prompt caching kept indexing costs practical at scale [12].',
-            '**Mainstream Reinforcement Fine-Tuning (RFT):** Fine-tuning has moved beyond static supervised imitation. Both OpenAI (supporting RFT on reasoning models such as `o4-mini` with programmable custom graders) [16] and AWS (launching RFT on Amazon Bedrock in December 2025 for Nova models and extending it to open-weight models in February 2026) [18] have commercialized outcome-driven reinforcement fine-tuning via managed APIs.',
+            '**Mainstream Reinforcement Fine-Tuning (RFT):** Fine-tuning has moved beyond static supervised imitation. Both OpenAI (which introduced RFT on reasoning models such as `o4-mini` with programmable custom graders before retiring `o4-mini` RFT fine-tunes on October 23, 2026 in favor of newer reasoning snapshots) [16] and AWS (launching RFT on Amazon Bedrock in December 2025 for Nova models and extending it to open-weight models in February 2026) [18] have commercialized outcome-driven reinforcement fine-tuning via managed APIs.',
             '**Convergence Toward Hybrid Agentic Search:** Enterprise platforms—including Google Cloud\'s Vertex AI RAG Engine and Amazon Bedrock Knowledge Bases—increasingly unify layout-aware parsing, hybrid BM25/vector search, reranking, and agentic tool orchestration with optional model fine-tuning [17], [18].',
           ],
         },
@@ -665,7 +665,7 @@ export const article29: BlogPost = {
       title: 'From Local to Global: A Graph RAG Approach to Query-Focused Summarization',
       authors: 'Darren Edge, Ha Trinh, Newman Cheng, et al. (Microsoft Research)',
       venue: 'Research Paper (arXiv)',
-      date: 'April 2024',
+      date: 'April 2024 (revised February 2025)',
       url: 'https://arxiv.org/abs/2404.16130',
     },
     {

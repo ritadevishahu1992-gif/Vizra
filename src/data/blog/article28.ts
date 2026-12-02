@@ -15,7 +15,7 @@ export const article28: BlogPost = {
   series: 'Batch 3 · Generative AI & LLMs',
   author: 'VIZRA Editorial Research',
   authorRole: 'AI Engineering & Technical Editorial Desk',
-  readTimeMinutes: 22,
+  readTimeMinutes: 24,
   primaryKeyword: 'AI tokens context windows and memory',
   secondaryKeywords: [
     'subword tokenization BPE',
@@ -93,13 +93,13 @@ export const article28: BlogPost = {
           ordered: false,
           items: [
             '**Byte Pair Encoding (BPE):** Originally a 1994 data compression algorithm, BPE was adapted for neural machine translation by Rico Sennrich, Barry Haddow, and Alexandra Birch in 2016 [4]. BPE starts with a base vocabulary of individual characters or raw UTF-8 bytes and iteratively merges the most frequently occurring adjacent pair of symbols in a training corpus until the vocabulary reaches a target size. Because byte-level BPE operates over the 256 possible byte values at its foundation, it can encode any Unicode string—including emojis, code syntax, and rare scripts—without ever emitting an unknown token.',
-            '**WordPiece:** Used in BERT and several Google models, WordPiece resembles BPE in building a vocabulary bottom-up, but instead of merging the most *frequent* pair, it merges the pair that maximizes the likelihood of the training data under a simple language model [1].',
+            '**WordPiece:** Introduced by Mike Schuster and Kaisuke Nakajima (2012) for Japanese and Korean voice search and scaled by Yonghui Wu et al. (2016) for Google\'s Neural Machine Translation system before being adopted by BERT [1], WordPiece resembles BPE in building a vocabulary bottom-up, but instead of merging the most *frequent* pair, it merges the pair that maximizes the likelihood of the training data under a simple unigram language model.',
             '**Unigram Language Model (SentencePiece):** Introduced by Taku Kudo in 2018 and popularized through the language-independent SentencePiece library, the Unigram approach works top-down [5]. It begins with a massive seed vocabulary of candidate substrings and iteratively prunes tokens whose removal causes the smallest drop in overall corpus likelihood. Unlike deterministic BPE merges, Unigram models assign probabilities to multiple valid segmentations of the same word, enabling *subword regularization* during training [5].',
           ],
         },
         {
           type: 'paragraph',
-          text: 'Over time, frontier model developers have steadily expanded tokenizer vocabularies to compress inputs more efficiently. OpenAI\'s open-source `tiktoken` library illustrates this shift directly: the `cl100k_base` encoding used by GPT-4 contains 100,256 tokens, whereas the newer `o200k_base` encoding introduced for GPT-4o nearly doubles that vocabulary to 199,998 tokens [6]. A larger vocabulary allows more common multi-character sequences, programming idioms, and non-English words to occupy a single token—reducing sequence length at the cost of a slightly larger embedding matrix at the input and output layers of the network.',
+          text: 'Over time, frontier model developers have steadily expanded tokenizer vocabularies to compress inputs more efficiently. OpenAI\'s open-source `tiktoken` library illustrates this shift directly: the `cl100k_base` encoding used by GPT-4 contains 100,256 regular BPE merge tokens (100,277 total vocabulary entries including special control tokens), whereas the newer `o200k_base` encoding introduced for GPT-4o nearly doubles that vocabulary to 199,998 regular BPE merge tokens (200,019 total vocabulary entries including special tokens) [6]. A larger vocabulary allows more common multi-character sequences, programming idioms, and non-English words to occupy a single token—reducing sequence length at the cost of a slightly larger embedding matrix at the input and output layers of the network.',
         },
         {
           type: 'paragraph',
@@ -263,7 +263,7 @@ export const article28: BlogPost = {
             '**FlashAttention:** Standard attention materializes the massive $n \\times n$ attention matrix in slow GPU high-bandwidth memory (HBM), repeatedly reading and writing intermediate values. In 2022, Tri Dao and colleagues introduced FlashAttention, an IO-aware exact attention algorithm that splits $Q$, $K$, and $V$ into small tiles, loads them into ultra-fast on-chip SRAM, computes softmax incrementally using online rescaling, and writes only the final output back to HBM [10]. FlashAttention reduces attention\'s memory footprint from quadratic $O(n^2)$ to linear $O(n)$ without approximating a single mathematical value—dramatically accelerating both training and long-context prefill [10].',
             '**Grouped-Query Attention (GQA):** Standard Multi-Head Attention gives every query head its own key and value head; Multi-Query Attention (MQA) forces all query heads to share a single KV head, which shrinks the KV cache dramatically but can degrade model quality. In 2023, Joshua Ainslie and colleagues at Google Research introduced GQA, which partitions query heads into groups that share a single KV head—and demonstrated that existing multi-head checkpoints can be "uptrained" to GQA using just 5% of original pretraining compute, achieving quality close to MHA at speeds comparable to MQA [11].',
             '**Multi-Head Latent Attention (MLA):** Pushing KV-cache compression even further, DeepSeek-AI introduced MLA in DeepSeek-V2 (May 2024) [12]. Instead of caching separate full-dimensional key and value tensors for each head, MLA projects keys and values jointly into a compact low-rank latent vector and caches only that compressed latent representation, reconstructing head-specific projections dynamically during inference via matrix absorption [12]. Compared to DeepSeek 67B, DeepSeek-V2 reduced the KV cache by **93.3%** and boosted maximum generation throughput to **5.76 times**, while supporting a 128K-token context window [12].',
-            '**Ring Attention:** When a single sequence grows so long—millions of tokens—that even compressed KV states exceed a single GPU\'s memory, Ring Attention (Hao Liu, Matei Zaharia, and Pieter Abbeel, 2023) distributes the sequence across a ring of devices [13]. Each GPU holds a local block of tokens and computes blockwise attention while asynchronously passing key-value blocks around the ring to its neighbor. By overlapping communication with computation, Ring Attention eliminates single-device memory limits, scaling context length linearly with the number of devices and enabling exact attention over sequences exceeding 100 million tokens in experimental settings [13].',
+            '**Ring Attention:** When a single sequence grows so long—millions of tokens—that even compressed KV states exceed a single GPU\'s memory, Ring Attention (Hao Liu, Matei Zaharia, and Pieter Abbeel, 2023) distributes the sequence across a ring of devices [13]. Each GPU holds a local block of tokens and computes blockwise attention while asynchronously passing key-value blocks around the ring to its neighbor. By overlapping communication with computation, Ring Attention eliminates single-device memory limits, scaling context length linearly with the number of devices and enabling exact attention across multi-million-token sequences—reaching up to 16.4 million tokens in end-to-end training experiments on large TPU clusters [13].',
           ],
         },
       ],
@@ -279,7 +279,7 @@ export const article28: BlogPost = {
         },
         {
           type: 'paragraph',
-          text: '**Prompt caching** (also called context caching) preserves the precomputed KV-cache states of static prompt prefixes in provider memory across consecutive requests. Anthropic\'s Claude Platform documentation details how prefix-based caching works in production: developers mark stable boundaries using `cache_control` breakpoints (or enable automatic caching), paying a modest initial write surcharge—**1.25x** the base input token price for a 5-minute time-to-live (TTL), or **2x** for a 1-hour TTL—in exchange for cache read rates as low as **0.1x** the base input price (a **90% discount**) and **more than a 2x reduction in latency** on repeated queries [14].',
+          text: '**Prompt caching** (also called context caching) preserves the precomputed KV-cache states of static prompt prefixes in provider memory across consecutive requests. Anthropic\'s Claude Platform documentation details how prefix-based caching works in production: developers mark stable boundaries using `cache_control` breakpoints (or enable automatic caching), paying a modest initial write surcharge—**1.25x** the base input token price for a 5-minute time-to-live (TTL), or **2x** for a 1-hour TTL—in exchange for standard cache read rates of **0.1x** the base input price (a **90% discount**, and as low as **0.05x** or **0.025x** on select newer models) and **more than a 2x reduction in latency** on repeated queries [14].',
         },
         {
           type: 'paragraph',
@@ -302,6 +302,7 @@ export const article28: BlogPost = {
           items: [
             '**Parametric Memory (Model Weights):** Knowledge absorbed during pretraining and post-training resides directly in the neural network\'s billions of floating-point parameters. Parametric memory requires zero prompt tokens to access and enables instantaneous pattern matching, but it is frozen at the model\'s training cutoff, opaque to direct editing, and prone to hallucination on obscure or rapidly changing facts.',
             '**Working Memory (Active Context Window):** The sequence of tokens currently inside the model\'s context window—held in GPU VRAM as active KV states—serves as the model\'s scratchpad and short-term working memory. It supports high-precision in-context reasoning and zero-shot adaptation, but evaporates when a session closes.',
+            '**Prefix / Prompt Cache (Server-Persisted KV States):** An intermediate caching tier that persists precomputed KV-cache tensors of static prefixes across API calls for minutes to hours, bridging ephemeral working memory and external storage by eliminating redundant prefill compute [14].',
             '**Episodic and Semantic External Memory (Vector Stores & Virtual Context):** To remember user preferences, project history, or millions of organizational records across weeks and months, developers pair LLMs with external databases—vector stores for semantic retrieval (explored further in [Fine-Tuning vs RAG: Different Ways to Adapt AI Models](/blog/fine-tuning-vs-rag-adapting-ai-models), Article 29), structured relational tables, and knowledge graphs.',
           ],
         },
@@ -451,7 +452,7 @@ export const article28: BlogPost = {
       blocks: [
         {
           type: 'paragraph',
-          text: 'Having a 128K- or 1M-token context window does not mean a model pays uniform attention to every token inside it. In July 2023, Nelson F. Liu and colleagues at Stanford University and UC Berkeley published *"Lost in the Middle: How Language Models Use Long Contexts,"* revealing a striking **U-shaped performance curve** across multi-document question answering and key-value retrieval [16]. Models performed best when the relevant evidence appeared at the very beginning (*primacy bias*) or the very end (*recency bias*) of the prompt, and suffered steep accuracy drops when the exact same information sat in the middle of a long context—even in models explicitly trained for long contexts [16].',
+          text: 'Having a 128K- or 1M-token context window does not mean a model pays uniform attention to every token inside it. In July 2023, Nelson F. Liu and colleagues at Stanford University, UC Berkeley, and Samaya AI published *"Lost in the Middle: How Language Models Use Long Contexts,"* revealing a striking **U-shaped performance curve** across multi-document question answering and key-value retrieval [16]. Models performed best when the relevant evidence appeared at the very beginning (*primacy bias*) or the very end (*recency bias*) of the prompt, and suffered steep accuracy drops when the exact same information sat in the middle of a long context—even in models explicitly trained for long contexts [16].',
         },
         {
           type: 'paragraph',
@@ -496,7 +497,7 @@ export const article28: BlogPost = {
       blocks: [
         {
           type: 'paragraph',
-          text: 'Even with FlashAttention, GQA, and MLA, processing hundreds of thousands of uncached tokens is neither free nor instantaneous. Prefilling 500,000 tokens can add tens of seconds to Time to First Token, breaking the responsiveness required for voice interfaces or real-time copilots. Furthermore, in high-concurrency enterprise deployments, holding large KV caches for thousands of simultaneous users quickly exhausts GPU HBM, forcing inference servers to offload caches to host CPU RAM or NVMe SSDs—reintroducing transfer latency.',
+          text: 'Even with FlashAttention, GQA, and MLA, processing hundreds of thousands of uncached tokens is neither free nor instantaneous. Depending on model parameter count and distributed GPU cluster topology, prefilling 500,000 uncached tokens can add several seconds to tens of seconds to Time to First Token, breaking the sub-second responsiveness required for voice interfaces or real-time copilots. Furthermore, in high-concurrency enterprise deployments, holding large KV caches for thousands of simultaneous users quickly exhausts GPU HBM, forcing inference servers to offload caches to host CPU RAM or NVMe SSDs—reintroducing transfer latency.',
         },
       ],
     },

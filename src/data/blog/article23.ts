@@ -15,7 +15,7 @@ export const article23: BlogPost = {
   series: 'Batch 3 · Generative AI & LLMs',
   author: 'VIZRA Editorial Research',
   authorRole: 'AI Engineering & Technical Editorial Desk',
-  readTimeMinutes: 20,
+  readTimeMinutes: 24,
   primaryKeyword: 'how AI image generation works',
   secondaryKeywords: [
     'diffusion models',
@@ -66,7 +66,7 @@ export const article23: BlogPost = {
         },
         {
           type: 'paragraph',
-          text: 'Second, OpenAI researchers Alec Radford and colleagues introduced **CLIP (Contrastive Language-Image Pre-training)** in February 2021 [7]. Trained on hundreds of millions of web image-text pairs using a contrastive objective, CLIP aligned visual and linguistic representations inside a shared embedding space. Early open-source experiments immediately paired CLIP with GANs and diffusion backbones to steer pixel synthesis toward arbitrary text descriptions. When Robin Rombach, Andreas Blattmann, Dominik Lorenz, Patrick Esser, and Björn Ommer moved diffusion out of raw pixel space and into the compressed latent space of a pretrained autoencoder in **Latent Diffusion Models (LDMs)**—the architecture behind Stable Diffusion—the computational barrier collapsed [8]. High-resolution text-to-image synthesis shifted from supercomputer clusters to consumer GPUs, igniting the rapid architectural evolution that now spans Diffusion Transformers, Rectified Flow models, and native autoregressive multimodal systems. (For broader context on how visual synthesis fits alongside text and audio models, see *What Is Generative AI and How Does It Work?*.)',
+          text: 'Second, OpenAI researchers Alec Radford and colleagues introduced **CLIP (Contrastive Language-Image Pre-training)** in January 2021 (releasing the technical paper in February 2021) [7]. Trained on hundreds of millions of web image-text pairs using a contrastive objective, CLIP aligned visual and linguistic representations inside a shared embedding space. Early open-source experiments immediately paired CLIP with GANs and diffusion backbones to steer pixel synthesis toward arbitrary text descriptions. When Robin Rombach, Andreas Blattmann, Dominik Lorenz, Patrick Esser, and Björn Ommer moved diffusion out of raw pixel space and into the compressed latent space of a pretrained autoencoder in **Latent Diffusion Models (LDMs)**—the architecture behind Stable Diffusion—the computational barrier collapsed [8]. High-resolution text-to-image synthesis shifted from supercomputer clusters to consumer GPUs, igniting the rapid architectural evolution that now spans Diffusion Transformers, Rectified Flow models, and native autoregressive multimodal systems. (For broader context on how visual synthesis fits alongside text and audio models, see *What Is Generative AI and How Does It Work?*.)',
         },
       ],
     },
@@ -200,7 +200,7 @@ export const article23: BlogPost = {
       blocks: [
         {
           type: 'paragraph',
-          text: 'Alongside the shift from U-Nets to transformers came a cleaner mathematical reformulation of the noise-to-data trajectory itself. Classic diffusion paths curve nonlinearly through high-dimensional space, forcing numerical solvers to take small steps to avoid discretization error. In October 2022, Yaron Lipman, Ricky T. Q. Chen, Heli Ben-Hamu, Maximilian Nickel, and Matt Le introduced **Flow Matching**, a simulation-free framework for training Continuous Normalizing Flows (CNFs) by regressing neural velocity fields onto conditional probability paths—including straight Optimal Transport displacement paths between noise and data [11]. Building on this lineage, Patrick Esser and colleagues scaled **Rectified Flow** transformers for high-resolution text-to-image synthesis in Stable Diffusion 3 [16]. Instead of curved variance-preserving noise schedules, Rectified Flow defines a direct linear interpolation between a clean latent $x_0$ and Gaussian noise $\\varepsilon$:',
+          text: 'Alongside the shift from U-Nets to transformers came a cleaner mathematical reformulation of the noise-to-data trajectory itself. Classic diffusion paths curve nonlinearly through high-dimensional space, forcing numerical solvers to take small steps to avoid discretization error. In September 2022, Xingchao Liu, Chengyue Gong, and Qiang Liu introduced **Rectified Flow** (*Flow Straight and Fast: Learning to Generate and Transfer Data with Rectified Flow*), and in October 2022, Yaron Lipman, Ricky T. Q. Chen, Heli Ben-Hamu, Maximilian Nickel, and Matt Le introduced **Flow Matching**, a simulation-free framework for training Continuous Normalizing Flows (CNFs) by regressing neural velocity fields onto conditional probability paths—including straight Optimal Transport displacement paths between noise and data [11]. Building on this lineage, Patrick Esser and colleagues scaled **Rectified Flow** transformers for high-resolution text-to-image synthesis in Stable Diffusion 3 [16]. Instead of curved variance-preserving noise schedules, Rectified Flow defines a direct linear interpolation between a clean latent $x_0$ and Gaussian noise $\\varepsilon$:',
         },
         {
           type: 'math',
@@ -266,7 +266,7 @@ export const article23: BlogPost = {
         },
         {
           type: 'paragraph',
-          text: 'In 2022, Jonathan Ho and Tim Salimans introduced **Classifier-Free Guidance (CFG)**, a simple trick that remains foundational across diffusion and flow-matching pipelines [10]. During training, the model randomly drops the text conditioning $c$ (replacing it with a null token $\\varnothing$) on a fixed percentage of training steps (typically 10–20%), forcing a single network to learn both conditional and unconditional distributions simultaneously. At inference time, the system evaluates the denoiser twice per step—once with the prompt $c$ and once with the null prompt $\\varnothing$—and extrapolates away from the unconditional prediction:',
+          text: 'First presented by Jonathan Ho and Tim Salimans at a NeurIPS 2021 workshop (and posted to arXiv in July 2022), **Classifier-Free Guidance (CFG)** is a simple trick that remains foundational across diffusion and flow-matching pipelines [10]. During training, the model randomly drops the text conditioning $c$ (replacing it with a null token $\\varnothing$) on a fixed percentage of training steps (typically 10–20%), forcing a single network to learn both conditional and unconditional distributions simultaneously. At inference time, the system evaluates the denoiser twice per step—once with the prompt $c$ and once with the null prompt $\\varnothing$—and extrapolates away from the unconditional prediction:',
         },
         {
           type: 'math',
@@ -294,7 +294,7 @@ export const article23: BlogPost = {
         },
         {
           type: 'paragraph',
-          text: 'For near-instant generation, researchers developed **Consistency Models** [21] and adversarial or trajectory-based distillation methods that collapse an entire multi-step ODE path into 1 to 4 forward passes. Commercial and open-weight distilled checkpoints—such as FLUX.1 [schnell]—leverage these techniques to render $1024 \\times 1024$ imagery in under a second on modern GPUs.',
+          text: 'For near-instant generation, researchers developed **Consistency Models** [21] and adversarial or trajectory-based distillation methods that collapse an entire multi-step ODE path into 1 to 4 forward passes. Commercial and open-weight distilled checkpoints—such as FLUX.1 [schnell]—leverage these techniques to render $1024 \\times 1024$ imagery in under a second on datacenter GPUs (and within a few seconds in 1 to 4 steps on consumer hardware).',
         },
       ],
     },
@@ -373,12 +373,12 @@ export const article23: BlogPost = {
               'StyleGAN, StyleGAN2/3',
             ],
             [
-              'Pixel / Latent Diffusion (U-Net) [4], [8], [9]',
-              'Iterative noise prediction via convolutional U-Net + cross-attention',
+              'Pixel / Latent Diffusion (U-Net & Proprietary Latent Diffusion) [4], [8], [9], [29]',
+              'Iterative noise prediction via convolutional U-Net or proprietary latent denoiser + cross-attention',
               '15–50 (with DDIM/DPM-Solver++)',
               'Stable training, rich ControlNet/LoRA ecosystem, strong visual fidelity',
-              'Curved sampling trajectories, weaker scaling than transformers',
-              'Stable Diffusion 1.5/XL, Imagen, DALL-E 2',
+              'Curved sampling trajectories, weaker scaling in classical U-Nets',
+              'Stable Diffusion 1.5/XL, Imagen, DALL-E 2, Imagen 3 (proprietary latent diffusion) [29]',
             ],
             [
               'Rectified Flow Transformer (DiT / MMDiT) [11], [13], [16]',
@@ -386,7 +386,7 @@ export const article23: BlogPost = {
               '4–28 (1–4 if distilled)',
               'Predictable scaling laws, superior typography, complex multi-object prompts',
               'High VRAM footprint for multi-billion-parameter backbones',
-              'Stable Diffusion 3, FLUX.1, Imagen 3',
+              'Stable Diffusion 3, FLUX.1',
             ],
             [
               'Native Autoregressive Multimodal [17]',
@@ -501,8 +501,8 @@ export const article23: BlogPost = {
           type: 'list',
           ordered: true,
           items: [
-            '**Spatial Composition and Counting:** Ask a generator for `"exactly seven copper mugs arranged on the left half of a wooden shelf beneath three green bottles,"` and even frontier models frequently miscount or swap attributes between adjacent objects ("attribute binding" leakage). As Google\'s Imagen 3 technical report highlights, numerical reasoning remains one of the few dimensions evaluated through direct human object-counting audits because automated alignment scores still miss subtle compositional errors [29].',
-            '**Typography and Dense Information Graphics:** Token-level text encoders historically saw whole subwords rather than individual characters, causing generators to render gibberish lettering on street signs and book covers [20]. While T5 encoders, 16-channel VAEs, MMDiT backbones [16], and native autoregressive models [17] have dramatically improved short headlines and posters, dense multi-column text, mathematical notation, and small-print labels still exhibit subtle kerning errors and character substitutions.',
+            '**Spatial Composition and Counting:** Ask a generator for `"exactly seven copper mugs arranged on the left half of a wooden shelf beneath three green bottles,"` and even frontier models frequently miscount or swap attributes between adjacent objects ("attribute binding" leakage). In Google DeepMind\'s Imagen 3 technical report, while human raters evaluate all five core quality dimensions, numerical reasoning is additionally audited through direct exact-count object evaluations on GeckoNum (where Imagen 3 reached 58.6% exact-count accuracy, ahead of DALL-E 3 and SD3) because overall side-by-side preference ratings and automated alignment metrics frequently miss exact counting errors [29].',
+            '**Typography and Dense Information Graphics:** Token-level text encoders historically saw whole subwords rather than individual characters, causing generators to render gibberish lettering on street signs and book covers [20]. As OpenAI\'s DALL-E 3 paper observed, even scaling to subword T5 text encoders left residual character-level spelling errors [20]; the subsequent leap in short headlines and posters came from pairing larger language encoders with 16-channel VAEs, MMDiT bidirectional attention [16], synthetic recaptioning [20], and native autoregressive models [17], though dense multi-column text, mathematical notation, and small-print labels still exhibit subtle kerning errors and character substitutions.',
             '**Anatomical and Physical Consistency:** Because diffusion models learn statistical correlations in 2D pixel or latent space rather than simulating 3D rigid-body physics or skeletal kinematics, complex occlusions—intertwined hands, crowded group scenes, reflections in curved mirrors, or cast shadows from multiple light sources—still trigger physically impossible geometry.',
             '**Societal Bias and Dataset Memorization:** Models trained on internet-scale image-text corpora inherit demographic stereotypes, occupational gender skews, and Western-centric aesthetic defaults. Furthermore, duplicated images in training corpora can occasionally be memorized and reproduced near-verbatim under specific prompts, creating both privacy and intellectual property hazards. (For a deeper examination of these systemic risks, see *The Limitations of Generative AI: Hallucinations, Bias and Reliability*.)',
           ],
@@ -520,7 +520,7 @@ export const article23: BlogPost = {
         },
         {
           type: 'paragraph',
-          text: 'On the training-data side, litigation continues to test territorial and doctrinal limits. In the United Kingdom, the English High Court issued a landmark 219-page judgment in *Getty Images (US) Inc. v. Stability AI Ltd.* on November 4, 2025 [31]. After Getty dropped its primary training-infringement claim due to lack of evidence that model training occurred in the UK, the court rejected Getty\'s secondary copyright infringement claim, holding that Stable Diffusion\'s neural network weights do not store or contain copies of the training photographs—while finding narrow, historic trademark infringement where early model versions reproduced distorted Getty watermarks (with permission to appeal granted in December 2025) [31]. In the United States, parallel disputes including *Andersen v. Stability AI* (N.D. Cal.) and Getty\'s U.S. proceedings continue to litigate whether ingesting copyrighted imagery during training constitutes fair use, leaving global licensing norms unsettled.',
+          text: 'On the training-data side, litigation continues to test territorial and doctrinal limits. In the United Kingdom, the English High Court issued a landmark 219-page judgment in *Getty Images (US) Inc. v. Stability AI Ltd.* on November 4, 2025 [31]. After Getty dropped its primary training-infringement claim due to lack of evidence that model training occurred in the UK, the court rejected Getty\'s secondary copyright infringement claim, holding that Stable Diffusion\'s neural network weights do not store or contain copies of the training photographs—while finding narrow, historic trademark infringement where early model versions reproduced distorted Getty watermarks; following permission to appeal granted in December 2025, the **UK Court of Appeal heard arguments on November 11–12, 2026, with judgment reserved** [31]. In the United States, parallel disputes including *Andersen v. Stability AI* (N.D. Cal.) and Getty\'s U.S. proceedings continue to litigate whether ingesting copyrighted imagery during training constitutes fair use, leaving global licensing norms unsettled.',
         },
       ],
     },

@@ -15,7 +15,7 @@ export const article30: BlogPost = {
   series: 'Batch 3 · Generative AI & LLMs',
   author: 'VIZRA Editorial Research',
   authorRole: 'AI Engineering & Technical Editorial Desk',
-  readTimeMinutes: 21,
+  readTimeMinutes: 24,
   primaryKeyword: 'limitations of generative AI',
   secondaryKeywords: [
     'AI hallucinations',
@@ -58,11 +58,11 @@ export const article30: BlogPost = {
         },
         {
           type: 'paragraph',
-          text: 'This limitation was visible long before consumer chatbots reached hundreds of millions of weekly users. In 2022, researchers Stephanie Lin, Jacob Hilton, and Owain Evans published **TruthfulQA**, a benchmark of 817 questions across 38 categories—including health, law, finance, and politics—designed specifically to test whether language models mimic widespread human misconceptions [4]. On that benchmark, the best model tested at the time answered truthfully on **58%** of questions compared with **94%** for human evaluators [4]. Crucially, the authors observed an inverse scaling pattern: larger models were generally *less* truthful on misconception-prone questions because greater capacity made them more faithful imitators of popular falsehoods embedded in web text [4].',
+          text: 'This limitation was visible long before consumer chatbots reached hundreds of millions of weekly users. In 2022, researchers Stephanie Lin, Jacob Hilton, and Owain Evans published **TruthfulQA**, a benchmark of 817 questions across 38 categories—including health, law, finance, and politics—designed specifically to test whether language models mimic widespread human misconceptions [4]. On that benchmark, the best model tested at the time answered truthfully on **58%** of questions compared with **94%** for the human baseline participant [4]. Crucially, the authors observed an inverse scaling pattern: larger models were generally *less* truthful on misconception-prone questions because greater capacity made them more faithful imitators of popular falsehoods embedded in web text [4].',
         },
         {
           type: 'paragraph',
-          text: 'More than two years later, even frontier models with vastly larger parameter counts and sophisticated post-training struggled with basic factual reliability on niche queries. In November 2024, OpenAI researchers published the **SimpleQA** benchmark paper covering **4,326** short, fact-seeking questions with single, indisputable answers, adversarially constructed to probe whether models know the boundaries of their own knowledge [5]. On SimpleQA, frontier models still failed on the majority of questions—scoring **38.2%** accuracy for GPT-4o, **42.7%** for o1-preview, and **28.9%** for Claude-3.5-Sonnet—while consistently overstating their own confidence relative to actual accuracy [5]. Notably, GPT-4o attempted 99% of questions and got **60.8%** wrong, whereas Claude-3.5-Sonnet abstained on **35%** of questions, illustrating how post-training design choices shape whether a model guesses or admits uncertainty [5].',
+          text: 'More than two years later, even frontier models with vastly larger parameter counts and sophisticated post-training struggled with basic factual reliability on niche queries. Released by OpenAI on October 30, 2024 (with the arXiv technical report posted in November 2024), the **SimpleQA** benchmark covers **4,326** short, fact-seeking questions with single, indisputable answers, adversarially constructed to probe whether models know the boundaries of their own knowledge [5]. On SimpleQA, then-frontier (late-2024) models still failed on the majority of questions—scoring **38.2%** accuracy for GPT-4o, **42.7%** for o1-preview, and **28.9%** for Claude-3.5-Sonnet—while consistently overstating their own confidence relative to actual accuracy [5]. Notably, GPT-4o attempted 99% of questions and got **60.8%** wrong, whereas Claude-3.5-Sonnet abstained on **35%** of questions, illustrating how post-training design choices shape whether a model guesses or admits uncertainty [5]. (Subsequent 2025–2026 frontier models and reasoning systems—evaluated on benchmarks including **SimpleQA Verified**, introduced in September 2025 to clean noisy reference labels—substantially improved raw factual recall, yet still exhibit measurable confabulation and overconfidence on ungrounded long-tail queries.)',
         },
         {
           type: 'paragraph',
@@ -216,7 +216,7 @@ export const article30: BlogPost = {
         },
         {
           type: 'paragraph',
-          text: 'Post-training alignment does not automatically erase these patterns and can introduce new ones. RLHF relies on finite pools of human annotators whose cultural norms, political perspectives, and rubric interpretations shape the reward model. When preference datasets lack cultural breadth or over-index on a single region\'s conventions, alignment can homogenize outputs—a risk NIST explicitly flags under **"harmful bias and homogenization"** in its Generative AI Profile [18].',
+          text: 'Post-training alignment does not automatically erase these patterns and can introduce new ones. RLHF relies on finite pools of human annotators whose cultural norms, political perspectives, and rubric interpretations shape the reward model. When preference datasets lack cultural breadth or over-index on a single region\'s conventions, alignment can homogenize outputs—a risk NIST explicitly flags under **"Harmful Bias or Homogenization"** in its Generative AI Profile [18].',
         },
       ],
     },
@@ -309,7 +309,7 @@ export const article30: BlogPost = {
       blocks: [
         {
           type: 'paragraph',
-          text: 'Abstract error rates become concrete when generative models enter regulated, high-stakes, or consumer-facing workflows. Over the past three years, courts, hospitals, and consumer tribunals have produced a sobering empirical record of what happens when probabilistic outputs go unchecked.',
+          text: 'Abstract error rates become concrete when generative models enter regulated, high-stakes, or consumer-facing workflows. Since 2023, courts, hospitals, and consumer tribunals have produced a sobering empirical record of what happens when probabilistic outputs go unchecked.',
         },
       ],
     },
@@ -406,9 +406,9 @@ export const article30: BlogPost = {
           type: 'list',
           ordered: false,
           items: [
-            '**NIST AI 600-1 (Generative AI Profile):** Published on July 26, 2024 as a companion to the NIST AI Risk Management Framework (AI RMF 1.0), NIST AI 600-1 identifies 12 risks unique to or exacerbated by generative AI—including confabulation, harmful bias and homogenization, human-AI configuration (such as automation bias and over-reliance), information integrity, data privacy, and value-chain integration—and maps more than 200 voluntary risk-management actions across the AI lifecycle [18].',
-            '**The European Union AI Act (Regulation (EU) 2024/1689):** Adopted in 2024 as the world\'s first comprehensive, legally binding AI statute, the EU AI Act establishes risk-tiered obligations—prohibiting unacceptable-risk practices, imposing strict data-governance, accuracy, robustness, and human-oversight mandates on high-risk AI systems, and introducing dedicated transparency, technical-documentation, and systemic-risk evaluation duties for providers of general-purpose AI (GPAI) models [17].',
-            '**OECD AI Principles:** Originally adopted in 2019 and updated in May 2024 to address general-purpose and generative AI, the OECD principles emphasize robustness, security, safety, transparency, explainability, and clear accountability across the AI value chain—reinforcing that human actors, not models, remain responsible for system outcomes.',
+            '**NIST AI 600-1 (Generative AI Profile):** Published on July 26, 2024 as a companion to the NIST AI Risk Management Framework (AI RMF 1.0), NIST AI 600-1 identifies 12 risks unique to or exacerbated by generative AI—including Confabulation, Harmful Bias or Homogenization, Human-AI Configuration (such as automation bias and over-reliance), Information Integrity, Data Privacy, and Value Chain and Component Integration—and maps more than 200 voluntary risk-management actions across the AI lifecycle [18].',
+            '**The European Union AI Act (Regulation (EU) 2024/1689):** Adopted in 2024 as the world\'s first comprehensive, legally binding AI statute, the EU AI Act establishes risk-tiered obligations—with prohibitions on unacceptable-risk practices and AI literacy duties taking effect on February 2, 2025, governance and transparency obligations for general-purpose AI (GPAI) models applying from August 2, 2025, general transparency rules entering application in August 2026, and the 2026 Digital Omnibus (Regulation (EU) 2026/1744) adding a ninth prohibited practice against non-consensual intimate deepfakes (effective December 2, 2026) while extending high-risk system compliance deadlines to December 2, 2027 and August 2, 2028 [17].',
+            '**OECD AI Principles:** Originally adopted in 2019 and updated in May 2024 to address general-purpose and generative AI, the OECD principles emphasize robustness, security, safety, transparency, explainability, and clear accountability across the AI value chain—reinforcing that human actors, not models, remain responsible for system outcomes [19].',
           ],
         },
         {
@@ -520,8 +520,8 @@ export const article30: BlogPost = {
       id: 1,
       title: 'Survey of Hallucination in Natural Language Generation',
       authors: 'Ziwei Ji, Nayeon Lee, Rita Frieske, Tiezheng Yu, Dan Su, Yan Xu, Etsuko Ishii, Yejin Bang, Delong Chen, Wenliang Dai, Ho Shu Chan, Andrea Madotto, and Pascale Fung',
-      venue: 'ACM Computing Surveys (Peer-reviewed Survey / Preprint)',
-      date: '2022–2023 (preprint v7 revised July 2024)',
+      venue: 'ACM Computing Surveys, Vol. 55, No. 12, Article 248 (March 2023; arXiv v7 revised July 2024)',
+      date: 'March 2023 (arXiv v7 revised July 2024)',
       url: 'https://arxiv.org/abs/2202.03629',
     },
     {
@@ -560,8 +560,8 @@ export const article30: BlogPost = {
       id: 6,
       title: 'Towards Understanding Sycophancy in Language Models',
       authors: 'Mrinank Sharma, Meg Tong, Tomasz Korbak, David Duvenaud, Amanda Askell, Samuel R. Bowman, et al.',
-      venue: 'Preprint (arXiv)',
-      date: 'October 2023 (revised May 2025)',
+      venue: 'Twelfth International Conference on Learning Representations (ICLR 2024 / arXiv)',
+      date: 'October 2023 (ICLR 2024; revised May 2025)',
       url: 'https://arxiv.org/abs/2310.13548',
     },
     {
@@ -615,10 +615,10 @@ export const article30: BlogPost = {
     },
     {
       id: 13,
-      title: 'AI on Trial: Legal Models Hallucinate in 1 out of 6 (or More) Benchmarking Queries',
+      title: 'Hallucination-Free? Assessing the Reliability of Leading AI Legal Research Tools (AI on Trial)',
       authors: 'Varun Magesh, Faiz Surani, Matthew Dahl, Mirac Suzgun, Christopher D. Manning, and Daniel E. Ho (Stanford HAI / RegLab)',
-      venue: 'Research Brief',
-      date: 'May 23, 2024 (updated May 30, 2024)',
+      venue: 'Journal of Empirical Legal Studies 22(2): 216–242 (2025) & Stanford HAI Research Brief',
+      date: 'May 23, 2024 (published in JELS 2025)',
       url: 'https://hai.stanford.edu/news/ai-trial-legal-models-hallucinate-1-out-6-or-more-benchmarking-queries',
     },
     {
@@ -661,6 +661,14 @@ export const article30: BlogPost = {
       venue: 'National Institute of Standards and Technology (NIST)',
       date: 'July 26, 2024',
       url: 'https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence',
+    },
+    {
+      id: 19,
+      title: 'OECD AI Principles (Recommendation of the Council on Artificial Intelligence)',
+      authors: 'Organisation for Economic Co-operation and Development (OECD)',
+      venue: 'Intergovernmental Policy Standard',
+      date: 'May 2019 (revised May 2024)',
+      url: 'https://oecd.ai/en/ai-principles',
     },
   ],
   relatedSlugs: [

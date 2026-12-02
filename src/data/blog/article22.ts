@@ -36,7 +36,7 @@ export const article22: BlogPost = {
     'Modern AI chatbots run on decoder-only Transformer backbones using causal scaled dot-product self-attention, Rotary Position Embedding (RoPE), Grouped-Query Attention (GQA), and SwiGLU feed-forward or sparse Mixture-of-Experts (MoE) layers.',
     'Building a frontier assistant spans three distinct phases: trillion-token self-supervised pre-training (often overtraining compact dense models past Chinchilla\'s 20-tokens-per-parameter rule), Supervised Fine-Tuning (SFT), and alignment via RLHF/PPO, DPO, or Constitutional RLAIF.',
     'Runtime chatbot inference splits into compute-bound parallel prefill (setting time to first token) and memory-bandwidth-bound token-by-token decode accelerated by a GPU Key-Value (KV) cache and controlled by temperature, top-k, and top-p sampling.',
-    'Beyond pre-training scale, RL-driven test-time compute allows smaller models paired with verifiers to rival 14x larger models under matched FLOPs, while field evidence shows +55.8% faster coding tasks, +14% support resolution, and superhuman scientific literature synthesis when grounded.',
+    'Beyond pre-training scale, RL-driven test-time compute allows smaller models paired with verifiers to rival 14x larger models under matched FLOPs, while field evidence shows +55.8% faster coding tasks, +15% support resolution in the final peer-reviewed study (+14% in the 2023 working paper), and superhuman scientific literature synthesis when grounded.',
   ],
   sections: [
     {
@@ -73,7 +73,7 @@ export const article22: BlogPost = {
         },
         {
           type: 'paragraph',
-          text: 'In June 2017, eight researchers at Google published *Attention Is All You Need*, introducing the **Transformer** [1]. The paper discarded recurrence and convolutions altogether, building an encoder-decoder network solely from stacked self-attention and feed-forward layers. Because every token in a training sequence could be processed simultaneously in parallel matrix operations, training speed accelerated dramatically. On the WMT 2014 English-to-German translation benchmark, the Transformer reached 28.4 BLEU—improving over prior state-of-the-art systems, including multi-model ensembles, by more than 2 BLEU—and set a new single-model record of 41.8 BLEU on English-to-French after training for just 3.5 days on eight GPUs [1].',
+          text: 'In June 2017, eight researchers working across Google Brain and Google Research published *Attention Is All You Need*, introducing the **Transformer** [1]. The paper discarded recurrence and convolutions altogether, building an encoder-decoder network solely from stacked self-attention and feed-forward layers. Because every token in a training sequence could be processed simultaneously in parallel matrix operations, training speed accelerated dramatically. On the WMT 2014 English-to-German translation benchmark, the Transformer reached 28.4 BLEU—improving over prior state-of-the-art systems, including multi-model ensembles, by more than 2 BLEU—and set a new single-model record of 41.8 BLEU on English-to-French after training for just 3.5 days on eight GPUs [1].',
         },
         {
           type: 'paragraph',
@@ -125,11 +125,11 @@ export const article22: BlogPost = {
       blocks: [
         {
           type: 'paragraph',
-          text: 'Before any neural computation occurs, raw text is broken into subword units called **tokens** and mapped to integer IDs (for a deeper look at tokenization algorithms and memory limits, see *Understanding Tokens, Context Windows and AI Memory*). Each token ID indexes a row in a learned embedding matrix, converting discrete symbols into continuous vectors of dimension $d_{\\text{model}}$ (commonly 4,096 to 16,384 in large models).',
+          text: 'Before any neural computation occurs, raw text is broken into subword units called **tokens** and mapped to integer IDs (for a deeper look at tokenization algorithms and memory limits, see *Understanding Tokens, Context Windows and AI Memory*). Each token ID indexes a row in a learned embedding matrix, converting discrete symbols into continuous vectors of dimension $d_{\\text{model}}$ (commonly 4,096 to 16,384 in dense frontier models such as Llama 3 [11]).',
         },
         {
           type: 'paragraph',
-          text: 'Those vectors then pass through $L$ identical stacked Transformer layers—often 32 to 128 layers deep. Each layer refines every token\'s vector representation by mixing information from preceding tokens (via self-attention) and transforming each token\'s representation independently (via a feed-forward network). Crucially, because a decoder-only model is trained to predict token $t + 1$ from tokens $1 \\dots t$, every layer enforces a **causal mask** that prevents token $t$ from attending to any future token $t + 1, t + 2, \\dots, n$.',
+          text: 'Those vectors then pass through $L$ identical stacked Transformer layers—often 32 to 128 layers deep [11]. Each layer refines every token\'s vector representation by mixing information from preceding tokens (via self-attention) and transforming each token\'s representation independently (via a feed-forward network). Crucially, because a decoder-only model is trained to predict token $t + 1$ from tokens $1$ to $t$, every layer enforces a **causal mask** that prevents token $t$ from attending to any future token $t + 1, t + 2, \\dots, n$.',
         },
       ],
     },
@@ -408,8 +408,8 @@ export const article22: BlogPost = {
             ],
             [
               'Sparse Mixture of Experts (MoE)',
-              'Causal self-attention + learned router activating top-K FFNs per token',
-              'Switch Transformers [8], Gemini 1.5 Pro [12]',
+              'Causal or encoder-decoder self-attention + learned router activating top-K FFNs per token',
+              'Switch Transformers (encoder-decoder MoE) [8], Gemini 1.5 Pro (decoder MoE) [12]',
               'High total capacity at low active compute per token; fast serving throughput',
               'High VRAM footprint (all experts must load); routing load-balancing complexity',
             ],
@@ -453,7 +453,7 @@ export const article22: BlogPost = {
       blocks: [
         {
           type: 'paragraph',
-          text: 'One of the largest real-world workplace studies of LLMs comes from economists Erik Brynjolfsson, Danielle Li, and Lindsey Raymond, who tracked the staggered rollout of a generative AI conversational assistant across **5,172 customer-support agents** at a Fortune 500 enterprise software firm [16]. Access to the AI assistant—which monitored live chats and suggested real-time responses trained on top-performing interactions—increased overall productivity (measured as issues resolved per hour) by **14% on average** [16].',
+          text: 'One of the largest real-world workplace studies of LLMs comes from economists Erik Brynjolfsson, Danielle Li, and Lindsey Raymond, who tracked the staggered rollout of a generative AI conversational assistant across **5,172 customer-support agents** (5,179 in the initial 2023 NBER working paper) at a Fortune 500 enterprise software firm [16]. Access to the AI assistant—which monitored live chats and suggested real-time responses trained on top-performing interactions—increased overall productivity (measured as issues resolved per hour) by **15% on average** in the final 2025 peer-reviewed *Quarterly Journal of Economics* study (updated from **14%** in the 2023 working paper) [16].',
         },
         {
           type: 'paragraph',
@@ -559,7 +559,7 @@ export const article22: BlogPost = {
         },
         {
           type: 'paragraph',
-          text: 'One month later, OpenAI released **o1**, a model trained via large-scale reinforcement learning to generate internal chains of thought—breaking down hard problems, recognizing mistakes, and trying alternative strategies before outputting a final answer [13]. On the 2024 American Invitational Mathematics Examination (AIME), GPT-4o solved just **12% (1.8/15)** of problems on average; o1 reached **74% (11.1/15)** with a single sample, **83% (12.5/15)** with 64-sample consensus, and **93% (13.9/15)** when re-ranking 1,000 samples [13]. On GPQA Diamond—a benchmark of graduate-level physics, chemistry, and biology questions—o1 became the first model to surpass recruited PhD human experts [13].',
+          text: 'One month later, in September 2024, OpenAI released **o1-preview** and **o1-mini** (followed by the full **o1** model in December 2024), trained via large-scale reinforcement learning to generate internal chains of thought—breaking down hard problems, recognizing mistakes, and trying alternative strategies before outputting a final answer [13]. On the 2024 American Invitational Mathematics Examination (AIME), GPT-4o solved just **12% (1.8/15)** of problems on average; o1 reached **74% (11.1/15)** with a single sample, **83% (12.5/15)** with 64-sample consensus, and **93% (13.9/15)** when re-ranking 1,000 samples [13]. On GPQA Diamond—a benchmark of graduate-level physics, chemistry, and biology questions—o1 became the first model to surpass recruited PhD human experts [13]. Across 2025 and 2026, this test-time reasoning paradigm became standard across frontier model families—including OpenAI\'s o3/o4-mini and GPT-5 series (as initial `o1-preview` and `o1-mini` checkpoints were retired), DeepSeek-R1, Anthropic\'s Claude 3.7 and Claude 4.x extended thinking modes, and Google\'s Gemini 2.5 Pro thinking architecture.',
         },
         {
           type: 'paragraph',
@@ -586,7 +586,7 @@ export const article22: BlogPost = {
           type: 'list',
           ordered: false,
           items: [
-            '**Adaptive Compute Routing:** Rather than forcing users to choose manually between a fast non-reasoning model and a slow reasoning model, future serving stacks will likely route queries dynamically—allocating milliseconds of compute to simple lookups and seconds or minutes of tree search to hard engineering or scientific proofs.',
+            '**Adaptive Compute Routing:** Rather than forcing users to choose manually between a fast non-reasoning model and a slow reasoning model, 2025–2026 production serving stacks increasingly use hybrid "thinking" toggles and dynamic query routers to allocate milliseconds of single-pass decoding to routine lookups and seconds or minutes of extended chain-of-thought verification to hard engineering or scientific proofs—while fine-grained token-level adaptive compute remains an active research frontier.',
             '**Post-Transformer and Hybrid Sequence Architectures:** Because standard self-attention scales quadratically with sequence length during prefill and requires growing KV caches during decoding, researchers are actively testing hybrid architectures that combine Transformer attention layers with linear-time state-space models (SSMs) or recurrent compression layers to make multi-million-token contexts dramatically cheaper.',
             '**Synthetic Data and Self-Play in Verifiable Domains:** As high-quality human web text approaches exhaustion, training gains in mathematics, coding, formal verification, and scientific simulation will increasingly rely on reinforcement learning against automated verifiers rather than passive human text corpora.',
             '**Persistent Episodic Memory and Continual Learning:** Current LLMs remain frozen between training runs, relying on prompt context or external retrieval databases for new facts. Building architectures that update long-term memory safely without catastrophic forgetting remains one of the field\'s grand open challenges.',
@@ -745,7 +745,7 @@ export const article22: BlogPost = {
       title: 'Gemini 1.5: Unlocking multimodal understanding across millions of tokens of context',
       authors: 'Gemini Team, Google',
       venue: 'Google DeepMind Technical Report (arXiv:2403.05530v5)',
-      date: 'March 2024',
+      date: 'March 2024 (v5 updated December 16, 2024)',
       url: 'https://arxiv.org/html/2403.05530v5',
     },
     {
@@ -776,9 +776,9 @@ export const article22: BlogPost = {
       id: 16,
       title: 'Generative AI at Work',
       authors: 'Erik Brynjolfsson, Danielle Li, and Lindsey R. Raymond',
-      venue: 'The Quarterly Journal of Economics (May 2025) / arXiv:2304.11771',
-      date: 'April 23, 2023 / May 2025',
-      url: 'https://arxiv.org/abs/2304.11771',
+      venue: 'The Quarterly Journal of Economics, Vol. 140, Issue 2, pp. 889–942 (NBER Working Paper w31161 / arXiv:2304.11771)',
+      date: 'May 2025 (Working Paper April 2023)',
+      url: 'https://academic.oup.com/qje/article/140/2/889/7990658',
     },
     {
       id: 17,
@@ -827,6 +827,6 @@ export const article22: BlogPost = {
     'Modern AI chatbots are powered by decoder-only Large Language Models that predict token distributions using stacked causal self-attention layers, Rotary Position Embeddings (RoPE), Grouped-Query Attention (GQA), SwiGLU feed-forward blocks, or sparse Mixture-of-Experts routing.',
     'Transforming raw base models into instruction-following assistants requires trillion-token self-supervised pre-training, Supervised Fine-Tuning (SFT), and alignment through RLHF/PPO, Direct Preference Optimization (DPO), or Constitutional RLAIF.',
     'Chatbot runtime inference separates into compute-bound parallel prefill and memory-bandwidth-bound autoregressive decoding backed by a GPU Key-Value (KV) cache, with sampling controlled via temperature, top-k, and top-p decoding.',
-    'Empirical benchmarks and RCTs document 55.8% faster software tasks, 14% higher average support productivity (and +34% for novices), superhuman scientific literature synthesis with PaperQA2 when paired with retrieval verification, and major reasoning gains on AIME and GPQA Diamond through RL-trained test-time compute.',
+    'Empirical benchmarks and RCTs document 55.8% faster software tasks, 15% higher average support productivity in the final peer-reviewed study (+14% in the 2023 working paper, and +34% for novices), superhuman scientific literature synthesis with PaperQA2 when paired with retrieval verification, and major reasoning gains on AIME and GPQA Diamond through RL-trained test-time compute.',
   ],
 };

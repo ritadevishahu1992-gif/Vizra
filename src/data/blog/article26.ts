@@ -15,7 +15,7 @@ export const article26: BlogPost = {
   series: 'Batch 3 · Generative AI & LLMs',
   author: 'VIZRA Editorial Research',
   authorRole: 'AI Engineering & Technical Editorial Desk',
-  readTimeMinutes: 22,
+  readTimeMinutes: 25,
   primaryKeyword: 'AI voice generation',
   secondaryKeywords: [
     'neural text-to-speech',
@@ -80,7 +80,7 @@ export const article26: BlogPost = {
         },
         {
           type: 'paragraph',
-          text: 'Two years later, Google\'s **Tacotron 2** (released as a preprint in December 2017 and presented at ICASSP 2018) established the canonical two-stage neural TTS blueprint [2]. Tacotron 2 paired a recurrent sequence-to-sequence acoustic model—which mapped character embeddings directly to Mel-scale spectrograms—with a modified WaveNet vocoder that inverted those spectrograms into time-domain waveforms [2]. The system achieved an MOS of **4.53**, nearly indistinguishable from the **4.58** score of professionally recorded human speech [2].',
+          text: 'Fifteen months later, Google\'s **Tacotron 2** (released as a preprint in December 2017 and presented at ICASSP 2018) established the canonical two-stage neural TTS blueprint [2]. Tacotron 2 paired a recurrent sequence-to-sequence acoustic model—which mapped character embeddings directly to Mel-scale spectrograms—with a modified WaveNet vocoder that inverted those spectrograms into time-domain waveforms [2]. The system achieved an MOS of **4.53**, nearly indistinguishable from the **4.58** score of professionally recorded human speech [2].',
         },
         {
           type: 'paragraph',
@@ -184,7 +184,7 @@ export const article26: BlogPost = {
         },
         {
           type: 'paragraph',
-          text: 'By training the generator against adversarial, feature-matching, and Mel-reconstruction losses simultaneously, HiFi-GAN achieves high perceptual fidelity while generating 22.05 kHz audio **167.9 times faster than real time** on a single V100 GPU, with a compact variant running **13.4 times faster than real time** on a CPU [4]. Variations of this adversarial upsampling paradigm—including BigVGAN and Vocos—remain standard waveform backends across commercial TTS platforms today.',
+          text: 'By training the generator against adversarial, feature-matching, and Mel-reconstruction losses simultaneously, HiFi-GAN achieves high perceptual fidelity while generating 22.05 kHz audio **167.9 times faster than real time** on a single V100 GPU, with a compact variant running **13.4 times faster than real time** on a CPU [4]. Subsequent neural vocoders built on or reformulated this adversarial paradigm—such as BigVGAN, which scaled periodic activation functions, and Vocos, which replaced transposed-convolution upsampling altogether with isotropic ConvNeXt blocks that predict Fourier coefficients for rapid inverse STFT (iSTFT) reconstruction.',
         },
       ],
     },
@@ -227,7 +227,7 @@ export const article26: BlogPost = {
         },
         {
           type: 'paragraph',
-          text: 'This hierarchical structure has a remarkable acoustic property: the earliest codebook captures coarse phonetic content, rhythm, and basic speaker identity, while deeper codebooks refine fine harmonic texture, room reverberation, and high-frequency breathiness. SoundStream compresses audio cleanly across **3 to 18 kbps** [6], while EnCodec supports 24 kHz mono speech and 48 kHz stereo music from **1.5 to 24 kbps**—producing 75 frames per second (600 tokens per second across 8 codebooks) at 24 kHz [7].',
+          text: 'This hierarchical structure has a remarkable acoustic property: the earliest codebook captures coarse phonetic content, rhythm, and basic speaker identity, while deeper codebooks refine fine harmonic texture, room reverberation, and high-frequency breathiness. SoundStream compresses audio cleanly across **3 to 18 kbps** [6], while EnCodec supports 24 kHz mono speech and 48 kHz stereo music from **1.5 to 24 kbps**—producing 75 frames per second (600 tokens per second across 8 codebooks in its 6 kbps configuration) at 24 kHz [7].',
         },
         {
           type: 'paragraph',
@@ -266,7 +266,7 @@ export const article26: BlogPost = {
         },
         {
           type: 'paragraph',
-          text: 'Because straight trajectories require far fewer ordinary differential equation (ODE) solver steps than curved diffusion paths, flow-matching models achieve dramatic speedups. Voicebox, trained on over 50,000 hours of unfiltered multilingual speech, outperformed VALL-E on English zero-shot synthesis in both intelligibility (**1.9% vs. 5.9% word error rate**) and speaker similarity (**0.681 vs. 0.580**) while running up to **20 times faster** [10]. Furthermore, because non-autoregressive infilling models can attend to both past and future acoustic context simultaneously, a single model can perform zero-shot TTS, transient noise removal, and mid-sentence word editing without retraining [10].',
+          text: 'Because straight trajectories require far fewer ordinary differential equation (ODE) solver steps than curved diffusion paths, flow-matching models achieve dramatic speedups. Voicebox—trained on 60,000 hours of English audiobooks for its English model and over 50,000 hours of unfiltered multilingual speech across six European languages—outperformed VALL-E on English zero-shot synthesis in both intelligibility (**1.9% vs. 5.9% word error rate**) and speaker similarity (**0.681 vs. 0.580**) while running up to **20 times faster** [10]. Furthermore, because non-autoregressive infilling models can attend to both past and future acoustic context simultaneously, a single model can perform zero-shot TTS, transient noise removal, and mid-sentence word editing without retraining [10].',
         },
       ],
     },
@@ -348,7 +348,7 @@ export const article26: BlogPost = {
         },
         {
           type: 'paragraph',
-          text: 'Commercial systems quickly refined this paradigm. In March 2024, OpenAI previewed **Voice Engine**, which generates expressive, natural-sounding speech matching an original speaker from a **15-second audio sample**—even translating that speaker\'s voice into other languages while retaining their native accent [13]. Meanwhile, platforms such as ElevenLabs offer both instant zero-shot cloning from short clips and higher-fidelity "Professional Voice Cloning" trained on longer recordings for studio narration and accessibility [15].',
+          text: 'Commercial systems quickly refined this paradigm. In March 2024, OpenAI previewed **Voice Engine**, which generates expressive, natural-sounding speech matching an original speaker from a **15-second audio sample**—even translating that speaker\'s voice into other languages while retaining their native accent [13]. Meanwhile, platforms such as ElevenLabs offer both instant zero-shot cloning from short clips and higher-fidelity "Professional Voice Cloning" trained on longer recordings for studio narration and accessibility.',
         },
       ],
     },
@@ -396,7 +396,7 @@ export const article26: BlogPost = {
         {
           type: 'image',
           src: '/images/blog/diagrams/article26/03-voice-agent-latency-budget.svg',
-          alt: 'Millisecond timeline comparison contrasting a traditional cascaded voice agent pipeline (1,200 to 3,000+ ms total latency) against a native full-duplex speech-to-speech architecture like Moshi (160 ms theoretical and ~200 ms practical latency).',
+          alt: 'Millisecond timeline comparison contrasting a traditional cascaded voice agent pipeline (800 to 3,000+ ms total latency) against a native full-duplex speech-to-speech architecture like Moshi (160 ms theoretical and ~200 ms practical latency).',
           caption: 'End-to-end turn latency budget: sequential VAD + ASR + LLM + TTS stages accumulate multi-second delays, whereas native dual-stream codec Transformers respond near the ~200 ms human reflex threshold [12].',
         },
       ],
@@ -516,7 +516,7 @@ export const article26: BlogPost = {
         },
         {
           type: 'paragraph',
-          text: 'Modern on-device and few-shot neural synthesis has transformed this timeline. In May 2023, Apple introduced **Personal Voice** alongside Live Speech, allowing users at risk of speech loss to record just **15 minutes** of randomized text prompts on an iPhone, iPad, or Mac to generate a private, on-device synthesized voice that speaks typed phrases during phone calls, FaceTime sessions, and in-person conversations [14].',
+          text: 'Modern on-device and few-shot neural synthesis has transformed this timeline. In May 2023, Apple introduced **Personal Voice** alongside Live Speech across iOS 17 and iPadOS 17 (and subsequently macOS Sonoma), allowing users at risk of speech loss to record **15 minutes** of randomized text prompts on an iPhone, iPad, or Mac to generate a private, on-device synthesized voice that speaks typed phrases during phone calls, FaceTime sessions, and in-person conversations [14]; in May 2025 (with iOS 26 and macOS Tahoe), Apple upgraded Personal Voice with an on-device model that creates a natural voice from just **10 short phrases in under a minute**.',
         },
         {
           type: 'paragraph',
@@ -550,7 +550,7 @@ export const article26: BlogPost = {
         },
         {
           type: 'paragraph',
-          text: 'In February 2025, **Spotify** officially opened its audiobook catalog to digital voice-narrated titles produced with **ElevenLabs** through Findaway Voices, enabling authors and publishers to convert manuscripts into multi-voice, emotionally inflected audiobooks across dozens of languages [15]. While flagship literary fiction and celebrity memoirs still rely heavily on human voice actors for nuanced dramatic interpretation, AI narration has rapidly expanded audio accessibility for technical nonfiction, indie publishing, and niche-language catalogs.',
+          text: 'In February 2025, **Spotify** officially opened its audiobook catalog to digital voice-narrated titles produced with **ElevenLabs** through Findaway Voices—before transitioning independent audiobook uploads directly into **Spotify for Authors** (with third-party distribution spinning out as **Voices by INaudio**) in August 2025—enabling authors and publishers to convert manuscripts into multi-voice, emotionally inflected audiobooks across dozens of languages [15]. While flagship literary fiction and celebrity memoirs still rely heavily on human voice actors for nuanced dramatic interpretation, AI narration has rapidly expanded audio accessibility for technical nonfiction, indie publishing, and niche-language catalogs.',
         },
       ],
     },
@@ -656,7 +656,7 @@ export const article26: BlogPost = {
         },
         {
           type: 'paragraph',
-          text: 'The field has therefore shifted toward **proactive audio watermarking**: embedding an imperceptible cryptographic signal directly into the waveform at generation time. In January 2024, Meta FAIR researchers introduced **AudioSeal** (ICML 2024), the first proactive watermarking system designed for **localized detection** of AI-generated speech [17]. Trained jointly with a localization loss and a perceptual loss inspired by human auditory masking, AudioSeal\'s single-pass detector can pinpoint spliced AI speech segments down to the individual sample level (1/16,000th of a second) while running up to two orders of magnitude faster than prior watermarking detectors [17]. Similarly, Google DeepMind\'s **SynthID** embeds imperceptible digital watermarks directly into AI-generated audio, images, video, and text so platforms can verify synthetic provenance even after common edits such as MP3 compression or noise addition [19].',
+          text: 'The field has therefore shifted toward **proactive audio watermarking**: embedding an imperceptible digital watermark (learned steganographic perturbations)—distinct from cryptographic metadata signatures like C2PA—directly into the waveform at generation time. In January 2024, Meta FAIR researchers introduced **AudioSeal** (ICML 2024), the first proactive watermarking system designed for **localized detection** of AI-generated speech [17]. Trained jointly with a localization loss and a perceptual loss inspired by human auditory masking, AudioSeal\'s single-pass detector can pinpoint spliced AI speech segments down to the individual sample level (1/16,000th of a second) while running up to two orders of magnitude faster than prior watermarking detectors [17]. Similarly, Google DeepMind\'s **SynthID** embeds imperceptible digital watermarks directly into AI-generated audio, images, video, and text so platforms can verify synthetic provenance even after common edits such as MP3 compression or noise addition [19].',
         },
         {
           type: 'paragraph',
@@ -744,7 +744,7 @@ export const article26: BlogPost = {
     {
       question: 'How much audio does zero-shot voice cloning actually need?',
       answer:
-        'Research models such as Microsoft\'s VALL-E and Meta\'s Voicebox demonstrated zero-shot voice cloning from as little as 3 seconds of reference audio [9], [10], while OpenAI\'s Voice Engine preview uses a 15-second sample [13]. Longer, studio-clean recordings (such as 15 minutes for Apple\'s on-device Personal Voice or multi-hour studio captures for commercial narration) still yield higher consistency across varied emotional deliveries [14].',
+        'Research models such as Microsoft\'s VALL-E and Meta\'s Voicebox demonstrated zero-shot voice cloning from as little as 3 seconds of reference audio [9], [10], while OpenAI\'s Voice Engine preview uses a 15-second sample [13]. Apple\'s on-device Personal Voice initially required 15 minutes of prompts in 2023 [14] before upgrading in May 2025 (iOS 26 / macOS Tahoe) to require just 10 short phrases in under a minute, while multi-hour studio captures still yield the highest consistency for commercial narration.',
     },
     {
       question: 'What is the difference between a cascaded voice agent and a native speech-to-speech model?',
@@ -772,7 +772,7 @@ export const article26: BlogPost = {
       id: 1,
       title: 'WaveNet: A Generative Model for Raw Audio',
       authors: 'Aäron van den Oord, Sander Dieleman, Heiga Zen, Karen Simonyan, Oriol Vinyals, Alex Graves, Nal Kalchbrenner, Andrew Senior, and Koray Kavukcuoglu (DeepMind)',
-      date: 'September 19, 2016',
+      date: 'September 12, 2016 (v2 revised September 19, 2016)',
       venue: 'Research Paper (arXiv)',
       url: 'https://arxiv.org/html/1609.03499v2',
     },
