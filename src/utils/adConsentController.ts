@@ -4,7 +4,7 @@
  * Enforces strict consent-gating, route-gating, deduplication, withdrawal cleanup,
  * Google Consent Mode v2 signaling, and child-safety ad suppression for:
  *  - Monetag (active ad partner tags: zones 12381117, 12381122, 317777)
- *  - Google AdSense (pending approval / ca-pub-2808034055890408)
+ *  - Google AdSense (ca-pub-2808034055890408 — placed on every page except the chat interface)
  */
 
 export interface AdConsentSnapshot {
@@ -38,7 +38,7 @@ export const MONETAG_TAG_CONFIGS: readonly MonetagTagConfig[] = [
 
 /**
  * Private workspaces, authentication routes, forms, and legal pages where
- * third-party advertising scripts must never inject or clutter UX.
+ * third-party Monetag advertising scripts must never inject or clutter UX.
  */
 const AD_EXCLUDED_PATH_PREFIXES = [
   '/ai',
@@ -95,6 +95,16 @@ export function normalizeRoutePath(pathname: string): string {
   return clean === '' ? '/' : clean.toLowerCase();
 }
 
+export function isChatInterfaceRoute(pathname: string): boolean {
+  const normalized = normalizeRoutePath(pathname);
+  return (
+    normalized === '/ai' ||
+    normalized.startsWith('/ai/') ||
+    normalized === '/live' ||
+    normalized.startsWith('/live/')
+  );
+}
+
 export function isAdEligibleRoute(pathname: string): boolean {
   const normalized = normalizeRoutePath(pathname);
   for (const prefix of AD_EXCLUDED_PATH_PREFIXES) {
@@ -134,8 +144,7 @@ function ensureGtagShim(): void {
 
 /**
  * Updates Google Consent Mode v2 signals and AdSense non-personalized / pause flags.
- * Strictly forces denied ad personalization and pauses requests for minors, authenticated workspaces,
- * unconsented sessions, or ineligible routes.
+ * Strictly forces denied ad personalization for minors, unconsented sessions, or chat interface routes.
  */
 export function applyGoogleConsentModeUpdate(
   consent: AdConsentSnapshot | null,
@@ -145,12 +154,10 @@ export function applyGoogleConsentModeUpdate(
   ensureGtagShim();
 
   const isMinor = Boolean(options.isMinorOrYouth);
-  const isAuthenticated = Boolean(options.isAuthenticated);
-  const routeEligible = isAdEligibleRoute(options.pathname);
+  const isChatRoute = isChatInterfaceRoute(options.pathname);
   const advertisingGranted =
     !isMinor &&
-    !isAuthenticated &&
-    routeEligible &&
+    !isChatRoute &&
     Boolean(consent?.advertising ?? consent?.marketing);
   const analyticsGranted = !isMinor && Boolean(consent?.analytics);
   const functionalGranted = Boolean(consent?.functional);
@@ -168,7 +175,7 @@ export function applyGoogleConsentModeUpdate(
 
     const adsbygoogle = (window.adsbygoogle = window.adsbygoogle || []);
     adsbygoogle.requestNonPersonalizedAds = advertisingGranted ? 0 : 1;
-    adsbygoogle.pauseAdRequests = advertisingGranted ? 0 : 1;
+    adsbygoogle.pauseAdRequests = isMinor || isChatRoute ? 1 : 0;
   } catch {
     // Non-fatal if browser extensions block globals
   }
@@ -178,7 +185,7 @@ export const ADSENSE_CLIENT_ID = 'ca-pub-2808034055890408';
 const ADSENSE_SCRIPT_SRC = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT_ID}`;
 
 /**
- * Loads Google AdSense strictly once when consent, route, non-minor, and public session checks pass.
+ * Loads Google AdSense strictly once on every page of the site except the chat interface.
  */
 export function ensureAdSenseScriptLoaded(): boolean {
   if (typeof document === 'undefined') return false;
@@ -206,8 +213,7 @@ export function ensureAdSenseScriptLoaded(): boolean {
 }
 
 /**
- * Removes AdSense script tags when consent is withdrawn/denied, user navigates to private/legal routes,
- * user is authenticated, or minor/youth restrictions apply.
+ * Removes AdSense script tags when navigating to the chat interface (/ai or /live).
  */
 export function removeAdSenseScripts(): number {
   if (typeof document === 'undefined') return 0;
@@ -297,8 +303,8 @@ export interface AdSyncResult {
 /**
  * Master reconciliation entry point invoked on route change, consent change,
  * and authentication / age-assurance state updates.
- * Strictly suppresses third-party ad networks on authenticated sessions, minor accounts,
- * unconsented sessions, and private/legal/contact routes.
+ * Keeps Google AdSense placed on every page except the chat interface (/ai and /live),
+ * while gating Monetag scripts by consent and route eligibility.
  */
 export function syncAdvertisingAndConsentRuntime(params: {
   pathname: string;
@@ -308,6 +314,7 @@ export function syncAdvertisingAndConsentRuntime(params: {
 }): AdSyncResult {
   const isMinorOrYouth = Boolean(params.isMinorOrYouth);
   const isAuthenticated = Boolean(params.isAuthenticated);
+  const isChatRoute = isChatInterfaceRoute(params.pathname);
   const routeEligible = isAdEligibleRoute(params.pathname);
   const advertisingConsentGranted = Boolean(
     params.consent?.advertising ?? params.consent?.marketing
@@ -319,9 +326,15 @@ export function syncAdvertisingAndConsentRuntime(params: {
     isAuthenticated,
   });
 
+  let adSenseActive = false;
+  if (!isChatRoute && !isMinorOrYouth) {
+    adSenseActive = ensureAdSenseScriptLoaded();
+  } else {
+    removeAdSenseScripts();
+  }
+
   if (routeEligible && !isMinorOrYouth && !isAuthenticated && advertisingConsentGranted) {
     const activeMonetagZones = ensureMonetagScriptsLoaded();
-    const adSenseActive = ensureAdSenseScriptLoaded();
     return {
       routeEligible,
       isMinorOrYouth,
@@ -334,14 +347,13 @@ export function syncAdvertisingAndConsentRuntime(params: {
   }
 
   removeMonetagScripts();
-  removeAdSenseScripts();
   return {
     routeEligible,
     isMinorOrYouth,
     isAuthenticated,
     advertisingConsentGranted,
     monetagActive: false,
-    adSenseActive: false,
+    adSenseActive,
     activeMonetagZones: [],
   };
 }

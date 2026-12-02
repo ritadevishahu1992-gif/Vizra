@@ -2144,35 +2144,40 @@ export function applySeoToDocument(payload: RouteSeoPayload): void {
     existingJsonLd.forEach((el) => el.remove());
   }
 
-  // AdSense and Monetag executable scripts are strictly consent-gated in adConsentController.ts.
-  // Keep only the non-executing AdSense account meta verification tag on eligible public pages.
+  // Place Google AdSense account meta tag and script on every page of the site except the /ai chat interface.
   if (typeof document.head?.querySelectorAll === 'function') {
-    const adExcludedRoutes = new Set([
-      '/contact',
-      '/privacy-policy',
-      '/terms-and-conditions',
-      '/cookie-policy',
-      '/advertising-disclosure',
-      '/ai-disclaimer',
-      '/acceptable-use-policy',
-      '/data-deletion',
-    ]);
-    const allowAdMeta =
-      payload.isIndexable &&
-      Boolean(payload.canonicalPath) &&
-      !adExcludedRoutes.has(payload.canonicalPath!);
+    const reqPath = (payload.requestedPath || payload.canonicalPath || '/').toLowerCase();
+    const isChatInterface = reqPath === '/ai' || reqPath.startsWith('/ai/') || reqPath === '/live' || reqPath.startsWith('/live/');
+    const allowAdSense = !isChatInterface;
+
     const existingMeta = Array.from(
       document.head.querySelectorAll('meta[name="google-adsense-account"]')
     );
-    if (allowAdMeta) {
+    const existingScripts = Array.from(
+      document.head.querySelectorAll(
+        'script[src*="pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"]'
+      )
+    );
+
+    if (allowAdSense) {
       if (existingMeta.length === 0) {
         const meta = document.createElement('meta');
         meta.setAttribute('name', 'google-adsense-account');
         meta.setAttribute('content', 'ca-pub-2808034055890408');
         document.head.appendChild(meta);
       }
+      if (existingScripts.length === 0) {
+        const script = document.createElement('script');
+        script.async = true;
+        script.src =
+          'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2808034055890408';
+        script.setAttribute('crossorigin', 'anonymous');
+        script.setAttribute('data-vizra-adsense', 'ca-pub-2808034055890408');
+        document.head.appendChild(script);
+      }
     } else {
       existingMeta.forEach((el) => el.remove());
+      existingScripts.forEach((el) => el.remove());
     }
   }
 }
@@ -2476,26 +2481,20 @@ export function injectSeoIntoHtml(
     html = html.replace(fallbackPattern, headBlock);
   }
 
-  // Conditionally include non-executing Google AdSense account verification meta tag ONLY on ad-eligible public content HTML routes
-  // Executable adsbygoogle.js scripts are strictly loaded at runtime by adConsentController after explicit consent.
-  const adExcludedLegalOrFormPaths = new Set([
-    '/contact',
-    '/privacy-policy',
-    '/terms-and-conditions',
-    '/cookie-policy',
-    '/advertising-disclosure',
-    '/ai-disclaimer',
-    '/acceptable-use-policy',
-    '/data-deletion',
-  ]);
-  const allowAdSenseHead =
-    payload.isIndexable &&
-    Boolean(payload.canonicalPath) &&
-    !adExcludedLegalOrFormPaths.has(payload.canonicalPath!);
+  // Include Google AdSense code on every page of the site (including all blog articles 1–30) except the /ai chat interface.
+  const reqPath = (payload.requestedPath || payload.canonicalPath || '/').toLowerCase();
+  const isChatInterface =
+    reqPath === '/ai' ||
+    reqPath.startsWith('/ai/') ||
+    reqPath === '/live' ||
+    reqPath.startsWith('/live/');
+  const allowAdSenseHead = !isChatInterface;
 
   const adSenseTag = allowAdSenseHead
     ? `<!-- VIZRA_ADSENSE_HEAD_START -->
     <meta name="google-adsense-account" content="ca-pub-2808034055890408" />
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2808034055890408"
+     crossorigin="anonymous"></script>
     <!-- VIZRA_ADSENSE_HEAD_END -->`
     : '<!-- VIZRA_ADSENSE_HEAD_START --><!-- VIZRA_ADSENSE_HEAD_END -->';
 
@@ -2504,10 +2503,12 @@ export function injectSeoIntoHtml(
   if (adSenseMarkerPattern.test(html)) {
     html = html.replace(adSenseMarkerPattern, adSenseTag);
   }
-  html = html.replace(
-    /<script[^>]+pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js[^>]*>\s*<\/script>/gi,
-    ''
-  );
+  if (!allowAdSenseHead) {
+    html = html.replace(
+      /<script[^>]+pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js[^>]*>\s*<\/script>/gi,
+      ''
+    );
+  }
 
   const prerenderHtml = buildPrehydrationRootHtml(payload);
   const prerenderMarkerPattern =
