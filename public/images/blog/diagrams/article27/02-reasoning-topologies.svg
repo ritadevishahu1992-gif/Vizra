@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Prompt &amp; Test-Time Reasoning Topologies">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1a2030" stroke-width="0.8" opacity="0.55"/>
+    </pattern>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0e15"/>
+      <stop offset="100%" stop-color="#07090e"/>
+    </linearGradient>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/></marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#EB3B2D"/></marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/></marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/></marker>
+    <marker id="arrViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#A78BFA"/></marker>
+    <marker id="arrMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/></marker>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bgGrad)"/>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1200" height="3" fill="#EB3B2D"/>
+  <text x="48" y="38" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="600" letter-spacing="2" fill="#EB3B2D">FIG 27.2  ·  VIZRA TECHNICAL EDITORIAL</text>
+  <text x="48" y="66" font-family="Inter,system-ui,sans-serif" font-size="22" font-weight="700" fill="#f1f5f9">Prompt &amp; Test-Time Reasoning Topologies</text>
+  <text x="48" y="88" font-family="Inter,system-ui,sans-serif" font-size="14" fill="#94a3b8">Comparing single-pass generation against sequential Chain-of-Thought, Self-Consistency &amp; Tree of Thoughts</text>
+  <line x1="48" y1="104" x2="1152" y2="104" stroke="#242c3e" stroke-width="1"/>
+  <rect x="48" y="138" width="256" height="462" rx="12" fill="#111520" stroke="#94a3b8" stroke-width="1.5"/>
+<rect x="48" y="138" width="256" height="40" rx="12" fill="#94a3b8" fill-opacity="0.16"/>
+<text x="64" y="163" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#94a3b8">TOPOLOGY 01</text>
+<text x="64" y="202" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="700" fill="#f1f5f9">Standard Input → Output</text>
+<line x1="64" y1="216" x2="288" y2="216" stroke="#242c3e" stroke-width="1"/>
+<circle cx="70" cy="238" r="3" fill="#94a3b8"/>
+<text x="82" y="242" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Input -&gt; Single Forward Pass</text>
+<circle cx="70" cy="268" r="3" fill="#94a3b8"/>
+<text x="82" y="272" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Direct final answer emission</text>
+<circle cx="70" cy="298" r="3" fill="#94a3b8"/>
+<text x="82" y="302" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Lowest latency &amp; token cost</text>
+<circle cx="70" cy="328" r="3" fill="#94a3b8"/>
+<text x="82" y="332" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Best for simple recall, style</text>
+<circle cx="70" cy="358" r="3" fill="#94a3b8"/>
+<text x="82" y="362" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">&amp; deterministic extraction</text>
+
+<rect x="330" y="138" width="256" height="462" rx="12" fill="#111520" stroke="#38BDF8" stroke-width="1.5"/>
+<rect x="330" y="138" width="256" height="40" rx="12" fill="#38BDF8" fill-opacity="0.16"/>
+<text x="346" y="163" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#38BDF8">TOPOLOGY 02</text>
+<text x="346" y="202" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="700" fill="#f1f5f9">Chain-of-Thought (CoT)</text>
+<line x1="346" y1="216" x2="570" y2="216" stroke="#242c3e" stroke-width="1"/>
+<circle cx="352" cy="238" r="3" fill="#38BDF8"/>
+<text x="364" y="242" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Input -&gt; Step 1 -&gt; Step 2 -&gt; Y</text>
+<circle cx="352" cy="268" r="3" fill="#38BDF8"/>
+<text x="364" y="272" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Allocates tokens to scratchpad</text>
+<circle cx="352" cy="298" r="3" fill="#38BDF8"/>
+<text x="364" y="302" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Exposes intermediate state</text>
+<circle cx="352" cy="328" r="3" fill="#38BDF8"/>
+<text x="364" y="332" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Reduces multi-step arithmetic</text>
+<circle cx="352" cy="358" r="3" fill="#38BDF8"/>
+<text x="364" y="362" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">&amp; symbolic logic failures</text>
+
+<rect x="612" y="138" width="256" height="462" rx="12" fill="#111520" stroke="#A78BFA" stroke-width="1.5"/>
+<rect x="612" y="138" width="256" height="40" rx="12" fill="#A78BFA" fill-opacity="0.16"/>
+<text x="628" y="163" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#A78BFA">TOPOLOGY 03</text>
+<text x="628" y="202" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="700" fill="#f1f5f9">Self-Consistency</text>
+<line x1="628" y1="216" x2="852" y2="216" stroke="#242c3e" stroke-width="1"/>
+<circle cx="634" cy="238" r="3" fill="#A78BFA"/>
+<text x="646" y="242" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Samples K independent paths</text>
+<circle cx="634" cy="268" r="3" fill="#A78BFA"/>
+<text x="646" y="272" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Diverse reasoning trajectories</text>
+<circle cx="634" cy="298" r="3" fill="#A78BFA"/>
+<text x="646" y="302" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Aggregates via majority vote</text>
+<circle cx="634" cy="328" r="3" fill="#A78BFA"/>
+<text x="646" y="332" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Smooths single-path stochastic</text>
+<circle cx="634" cy="358" r="3" fill="#A78BFA"/>
+<text x="646" y="362" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">slip-ups on math &amp; coding</text>
+
+<rect x="894" y="138" width="258" height="462" rx="12" fill="#111520" stroke="#34D399" stroke-width="1.5"/>
+<rect x="894" y="138" width="258" height="40" rx="12" fill="#34D399" fill-opacity="0.16"/>
+<text x="910" y="163" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#34D399">TOPOLOGY 04</text>
+<text x="910" y="202" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="700" fill="#f1f5f9">Tree of Thoughts (ToT)</text>
+<line x1="910" y1="216" x2="1136" y2="216" stroke="#242c3e" stroke-width="1"/>
+<circle cx="916" cy="238" r="3" fill="#34D399"/>
+<text x="928" y="242" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Branches candidate sub-plans</text>
+<circle cx="916" cy="268" r="3" fill="#34D399"/>
+<text x="928" y="272" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Scores intermediate tree states</text>
+<circle cx="916" cy="298" r="3" fill="#34D399"/>
+<text x="928" y="302" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Prunes dead-ends &amp; backtracks</text>
+<circle cx="916" cy="328" r="3" fill="#34D399"/>
+<text x="928" y="332" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Excels at search, planning,</text>
+<circle cx="916" cy="358" r="3" fill="#34D399"/>
+<text x="928" y="362" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">&amp; constraint-heavy synthesis</text>
+
+  <line x1="48" y1="636" x2="1152" y2="636" stroke="#242c3e" stroke-width="1"/>
+  <text x="48" y="657" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">Fig. 27.2 — Reasoning topologies trading extra test-time tokens for accuracy on complex tasks</text>
+  <text x="1152" y="657" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">vizra.vercel.app/blog</text>
+</svg>

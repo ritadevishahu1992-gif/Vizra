@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Quadratic Self-Attention Scaling in 4D Video Tensors">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1a2030" stroke-width="0.8" opacity="0.55"/>
+    </pattern>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0e15"/>
+      <stop offset="100%" stop-color="#07090e"/>
+    </linearGradient>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/></marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#EB3B2D"/></marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/></marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/></marker>
+    <marker id="arrViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#A78BFA"/></marker>
+    <marker id="arrMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/></marker>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bgGrad)"/>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1200" height="3" fill="#EB3B2D"/>
+  <text x="48" y="38" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="600" letter-spacing="2" fill="#EB3B2D">FIG 24.2  ·  VIZRA TECHNICAL EDITORIAL</text>
+  <text x="48" y="66" font-family="Inter,system-ui,sans-serif" font-size="22" font-weight="700" fill="#f1f5f9">Quadratic Self-Attention Scaling in 4D Video Tensors</text>
+  <text x="48" y="88" font-family="Inter,system-ui,sans-serif" font-size="14" fill="#94a3b8">Comparing uncompressed pixel dimensionality against compressed spacetime latent token budgets</text>
+  <line x1="48" y1="104" x2="1152" y2="104" stroke="#242c3e" stroke-width="1"/>
+  
+      <rect x="48" y="135" width="1104" height="465" rx="12" fill="#111520" stroke="#242c3e"/>
+      <text x="76" y="172" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700" fill="#EB3B2D">RAW RGB SUBPIXELS VS. 3D LATENT TOKENS (LOG-PROPORTIONAL BAR SCALE)</text>
+      
+            <text x="76" y="205" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="700" fill="#f1f5f9">5s @ 480p (120 frames)</text>
+            <rect x="76" y="217" width="520" height="22" rx="4" fill="#EB3B2D" fill-opacity="0.78"/>
+            <text x="604" y="233" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" fill="#fca5a5">~122.9M RGB values</text>
+            <rect x="76" y="245" width="64" height="22" rx="4" fill="#34D399" fill-opacity="0.88"/>
+            <text x="148" y="261" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" fill="#6ee7b7">~28.8K tokens (4×8×8 + p2)</text>
+          
+
+            <text x="76" y="299" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="700" fill="#f1f5f9">10s @ 720p (240 frames)</text>
+            <rect x="76" y="311" width="720" height="22" rx="4" fill="#EB3B2D" fill-opacity="0.78"/>
+            <text x="804" y="327" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" fill="#fca5a5">~663.5M RGB values</text>
+            <rect x="76" y="339" width="132" height="22" rx="4" fill="#34D399" fill-opacity="0.88"/>
+            <text x="216" y="355" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" fill="#6ee7b7">~129.6K tokens</text>
+          
+
+            <text x="76" y="393" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="700" fill="#f1f5f9">16s @ 1080p (384 frames)</text>
+            <rect x="76" y="405" width="860" height="22" rx="4" fill="#EB3B2D" fill-opacity="0.78"/>
+            <text x="944" y="421" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" fill="#fca5a5">~2.39B RGB values</text>
+            <rect x="76" y="433" width="230" height="22" rx="4" fill="#34D399" fill-opacity="0.88"/>
+            <text x="314" y="449" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" fill="#6ee7b7">~466.5K tokens</text>
+          
+
+            <text x="76" y="487" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="700" fill="#f1f5f9">60s @ 1080p (1,440 frames)</text>
+            <rect x="76" y="499" width="960" height="22" rx="4" fill="#EB3B2D" fill-opacity="0.78"/>
+            <text x="1044" y="515" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" fill="#fca5a5">~8.96B RGB values</text>
+            <rect x="76" y="527" width="340" height="22" rx="4" fill="#34D399" fill-opacity="0.88"/>
+            <text x="424" y="543" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" fill="#6ee7b7">~1.75M tokens</text>
+          
+      <text x="76" y="582" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" fill="#94a3b8">Since full self-attention costs O(N²) memory and FLOPs, even 10× fewer tokens cuts attention compute by ~100×.</text>
+    
+  <line x1="48" y1="636" x2="1152" y2="636" stroke="#242c3e" stroke-width="1"/>
+  <text x="48" y="657" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">Fig. 24.2 — Why 3D latent compression is mandatory for coherent multi-second video generation</text>
+  <text x="1152" y="657" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">vizra.vercel.app/blog</text>
+</svg>

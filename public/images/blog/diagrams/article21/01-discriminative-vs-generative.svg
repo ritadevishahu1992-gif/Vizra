@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Discriminative vs. Generative Probability Modeling">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1a2030" stroke-width="0.8" opacity="0.55"/>
+    </pattern>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0e15"/>
+      <stop offset="100%" stop-color="#07090e"/>
+    </linearGradient>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/></marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#EB3B2D"/></marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/></marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/></marker>
+    <marker id="arrViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#A78BFA"/></marker>
+    <marker id="arrMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/></marker>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bgGrad)"/>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1200" height="3" fill="#EB3B2D"/>
+  <text x="48" y="38" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="600" letter-spacing="2" fill="#EB3B2D">FIG 21.1  ·  VIZRA TECHNICAL EDITORIAL</text>
+  <text x="48" y="66" font-family="Inter,system-ui,sans-serif" font-size="22" font-weight="700" fill="#f1f5f9">Discriminative vs. Generative Probability Modeling</text>
+  <text x="48" y="88" font-family="Inter,system-ui,sans-serif" font-size="14" fill="#94a3b8">Learning conditional class boundaries P(Y | X) versus full data density distributions P(X, Y)</text>
+  <line x1="48" y1="104" x2="1152" y2="104" stroke="#242c3e" stroke-width="1"/>
+  
+      <rect x="48" y="130" width="532" height="475" rx="12" fill="#111520" stroke="#38BDF8" stroke-width="1.5"/>
+      <rect x="48" y="130" width="532" height="42" rx="12" fill="#38BDF8" fill-opacity="0.15"/>
+      <text x="68" y="156" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="700" fill="#38BDF8">DISCRIMINATIVE PARADIGM  ·  P(Y | X)</text>
+      <text x="68" y="200" font-family="Inter,system-ui,sans-serif" font-size="17" font-weight="700" fill="#f1f5f9">Separates Known Categories via Boundary</text>
+      <text x="68" y="222" font-family="Inter,system-ui,sans-serif" font-size="13" fill="#94a3b8">Discards P(X) density; cannot synthesize coherent new instances</text>
+      <rect x="78" y="246" width="472" height="260" rx="10" fill="#0b0e15" stroke="#242c3e"/>
+      <line x1="120" y1="470" x2="510" y2="270" stroke="#EB3B2D" stroke-width="3" stroke-dasharray="7,5"/>
+      <text x="372" y="330" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="700" fill="#EB3B2D" transform="rotate(-27 372 330)">Decision Boundary</text>
+      <circle cx="170" cy="310" r="6" fill="#38BDF8"/><circle cx="210" cy="295" r="6" fill="#38BDF8"/><circle cx="245" cy="340" r="6" fill="#38BDF8"/><circle cx="165" cy="365" r="6" fill="#38BDF8"/><circle cx="275" cy="285" r="6" fill="#38BDF8"/><circle cx="215" cy="360" r="6" fill="#38BDF8"/>
+      <circle cx="380" cy="420" r="6" fill="#F59E0B"/><circle cx="425" cy="390" r="6" fill="#F59E0B"/><circle cx="465" cy="440" r="6" fill="#F59E0B"/><circle cx="350" cy="455" r="6" fill="#F59E0B"/><circle cx="410" cy="465" r="6" fill="#F59E0B"/><circle cx="470" cy="370" r="6" fill="#F59E0B"/>
+      <rect x="78" y="522" width="472" height="62" rx="8" fill="#161b28" stroke="#242c3e"/>
+      <text x="96" y="547" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" fill="#38BDF8">Objective: arg max P(Y | X; θ)</text>
+      <text x="96" y="569" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#94a3b8">Optimal for spam filtering, fraud scoring &amp; image classification</text>
+
+      <rect x="620" y="130" width="532" height="475" rx="12" fill="#111520" stroke="#A78BFA" stroke-width="1.5"/>
+      <rect x="620" y="130" width="532" height="42" rx="12" fill="#A78BFA" fill-opacity="0.15"/>
+      <text x="640" y="156" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="700" fill="#A78BFA">GENERATIVE PARADIGM  ·  P(X) or P(X | Y)</text>
+      <text x="640" y="200" font-family="Inter,system-ui,sans-serif" font-size="17" font-weight="700" fill="#f1f5f9">Models Full Data Manifold for New Sampling</text>
+      <text x="640" y="222" font-family="Inter,system-ui,sans-serif" font-size="13" fill="#94a3b8">Learns structural geometry to draw x_new ~ p_θ(x | y)</text>
+      <rect x="650" y="246" width="472" height="260" rx="10" fill="#0b0e15" stroke="#242c3e"/>
+      <ellipse cx="775" cy="340" rx="95" ry="62" fill="#38BDF8" fill-opacity="0.08" stroke="#38BDF8" stroke-width="1.2"/>
+      <ellipse cx="775" cy="340" rx="60" ry="38" fill="#38BDF8" fill-opacity="0.12" stroke="#38BDF8" stroke-width="1.2"/>
+      <ellipse cx="775" cy="340" rx="28" ry="18" fill="#38BDF8" fill-opacity="0.18" stroke="#38BDF8" stroke-width="1.2"/>
+      <ellipse cx="990" cy="420" rx="92" ry="58" fill="#F59E0B" fill-opacity="0.08" stroke="#F59E0B" stroke-width="1.2"/>
+      <ellipse cx="990" cy="420" rx="56" ry="35" fill="#F59E0B" fill-opacity="0.12" stroke="#F59E0B" stroke-width="1.2"/>
+      <ellipse cx="990" cy="420" rx="25" ry="16" fill="#F59E0B" fill-opacity="0.18" stroke="#F59E0B" stroke-width="1.2"/>
+      <circle cx="752" cy="332" r="5" fill="#34D399" stroke="#f1f5f9" stroke-width="1.5"/>
+      <circle cx="965" cy="410" r="5" fill="#34D399" stroke="#f1f5f9" stroke-width="1.5"/>
+      <text x="764" y="325" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#34D399">Sample x_new</text>
+      <text x="976" y="404" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#34D399">Sample x_new</text>
+      <rect x="650" y="522" width="472" height="62" rx="8" fill="#161b28" stroke="#242c3e"/>
+      <text x="668" y="547" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" fill="#A78BFA">Objective: min KL(p_data || p_θ)</text>
+      <text x="668" y="569" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#94a3b8">Enables text synthesis, code generation, audio &amp; diffusion images</text>
+    
+  <line x1="48" y1="636" x2="1152" y2="636" stroke="#242c3e" stroke-width="1"/>
+  <text x="48" y="657" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">Fig. 21.1 — Conditional decision boundaries vs. learned probability density contours</text>
+  <text x="1152" y="657" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">vizra.vercel.app/blog</text>
+</svg>

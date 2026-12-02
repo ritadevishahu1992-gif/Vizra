@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Full Fine-Tuning vs. LoRA Low-Rank Weight Decomposition">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1a2030" stroke-width="0.8" opacity="0.55"/>
+    </pattern>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0e15"/>
+      <stop offset="100%" stop-color="#07090e"/>
+    </linearGradient>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/></marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#EB3B2D"/></marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/></marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/></marker>
+    <marker id="arrViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#A78BFA"/></marker>
+    <marker id="arrMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/></marker>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bgGrad)"/>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1200" height="3" fill="#EB3B2D"/>
+  <text x="48" y="38" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="600" letter-spacing="2" fill="#EB3B2D">FIG 29.1  ·  VIZRA TECHNICAL EDITORIAL</text>
+  <text x="48" y="66" font-family="Inter,system-ui,sans-serif" font-size="22" font-weight="700" fill="#f1f5f9">Full Fine-Tuning vs. LoRA Low-Rank Weight Decomposition</text>
+  <text x="48" y="88" font-family="Inter,system-ui,sans-serif" font-size="14" fill="#94a3b8">Freezing billions of base parameters while training compact rank-r update matrices A and B</text>
+  <line x1="48" y1="104" x2="1152" y2="104" stroke="#242c3e" stroke-width="1"/>
+  
+      <rect x="48" y="135" width="520" height="465" rx="12" fill="#111520" stroke="#EB3B2D" stroke-width="1.5"/>
+      <text x="72" y="166" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="700" fill="#EB3B2D">FULL PARAMETER FINE-TUNING  ·  100% WEIGHTS MUTABLE</text>
+      <rect x="118" y="200" width="380" height="210" rx="9" fill="#131826" stroke="#EB3B2D" stroke-width="1.4"/>
+<text x="308" y="301" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="13" font-weight="700" fill="#f1f5f9">Full Weight Matrix W (d × k)</text>
+<text x="308" y="319" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#94a3b8">All weights + FP32 AdamW optimizer states in VRAM</text>
+
+      <text x="308" y="458" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="700" fill="#f1f5f9">High Memory &amp; Catastrophic Forgetting Risk</text>
+      <text x="308" y="486" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="13" fill="#94a3b8">70B model demands ~1 TB+ VRAM across cluster</text>
+      <text x="308" y="512" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="13" fill="#94a3b8">Separate full model checkpoint stored per task</text>
+
+      <rect x="600" y="135" width="552" height="465" rx="12" fill="#111520" stroke="#34D399" stroke-width="1.5"/>
+      <text x="624" y="166" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="700" fill="#34D399">LoRA / QLoRA ADAPTERS  ·  FROZEN BASE + LOW-RANK ΔW</text>
+      <rect x="640" y="200" width="220" height="210" rx="9" fill="#131826" stroke="#38BDF8" stroke-width="1.4"/>
+<text x="750" y="301" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="13" font-weight="700" fill="#f1f5f9">Frozen Base W0 (d × k)</text>
+<text x="750" y="319" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#94a3b8">Optional 4-bit NF4 (QLoRA)</text>
+
+      <text x="876" y="310" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="22" font-weight="700" fill="#34D399">+</text>
+      <rect x="905" y="200" width="215" height="92" rx="9" fill="#131826" stroke="#F59E0B" stroke-width="1.4"/>
+<text x="1012.5" y="242" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="13" font-weight="700" fill="#f1f5f9">Matrix B (d × r)</text>
+<text x="1012.5" y="260" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#94a3b8">Initialized to 0</text>
+
+      <text x="1012" y="312" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" fill="#F59E0B">rank r ≪ d, k (e.g. 16)</text>
+      <rect x="905" y="326" width="215" height="84" rx="9" fill="#131826" stroke="#F59E0B" stroke-width="1.4"/>
+<text x="1012.5" y="364" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="13" font-weight="700" fill="#f1f5f9">Matrix A (r × k)</text>
+<text x="1012.5" y="382" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#94a3b8">Gaussian N(0, σ²)</text>
+
+      <text x="876" y="458" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="700" fill="#f1f5f9">0.1% – 1% Trainable Parameters · Zero Merge Overhead</text>
+      <text x="876" y="486" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="13" fill="#94a3b8">W_eff = W0 + (α/r) · B · A merges cleanly before serving</text>
+      <text x="876" y="512" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="13" fill="#94a3b8">Swap megabyte task adapters dynamically on shared base GPU</text>
+    
+  <line x1="48" y1="636" x2="1152" y2="636" stroke="#242c3e" stroke-width="1"/>
+  <text x="48" y="657" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">Fig. 29.1 — Parameter-efficient adaptation via ΔW = B·A merged at zero inference latency</text>
+  <text x="1152" y="657" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">vizra.vercel.app/blog</text>
+</svg>

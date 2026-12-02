@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Anatomy of Cross-Modal Failure Modes">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1a2030" stroke-width="0.8" opacity="0.55"/>
+    </pattern>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0e15"/>
+      <stop offset="100%" stop-color="#07090e"/>
+    </linearGradient>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/></marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#EB3B2D"/></marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/></marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/></marker>
+    <marker id="arrViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#A78BFA"/></marker>
+    <marker id="arrMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/></marker>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bgGrad)"/>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1200" height="3" fill="#EB3B2D"/>
+  <text x="48" y="38" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="600" letter-spacing="2" fill="#EB3B2D">FIG 25.3  ·  VIZRA TECHNICAL EDITORIAL</text>
+  <text x="48" y="66" font-family="Inter,system-ui,sans-serif" font-size="22" font-weight="700" fill="#f1f5f9">Anatomy of Cross-Modal Failure Modes</text>
+  <text x="48" y="88" font-family="Inter,system-ui,sans-serif" font-size="14" fill="#94a3b8">Three recurring failure patterns where visual evidence conflicts with language priors or adversarial attacks</text>
+  <line x1="48" y1="104" x2="1152" y2="104" stroke="#242c3e" stroke-width="1"/>
+  <rect x="48" y="138" width="348" height="462" rx="12" fill="#111520" stroke="#F59E0B" stroke-width="1.5"/>
+<rect x="48" y="138" width="348" height="40" rx="12" fill="#F59E0B" fill-opacity="0.16"/>
+<text x="64" y="163" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#F59E0B">FAILURE 01  ·  PRIOR DOMINANCE</text>
+<text x="64" y="202" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="700" fill="#f1f5f9">Language Prior Overrides Pixels</text>
+<line x1="64" y1="216" x2="380" y2="216" stroke="#242c3e" stroke-width="1"/>
+<circle cx="70" cy="238" r="3" fill="#F59E0B"/>
+<text x="82" y="242" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Strong text statistics overpower subtle edits</text>
+<circle cx="70" cy="268" r="3" fill="#F59E0B"/>
+<text x="82" y="272" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Example: Modified logo or altered anatomy</text>
+<circle cx="70" cy="298" r="3" fill="#F59E0B"/>
+<text x="82" y="302" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Model answers from memory rather than pixels</text>
+<circle cx="70" cy="328" r="3" fill="#F59E0B"/>
+<text x="82" y="332" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Mitigation: Native early-fusion resolution</text>
+<circle cx="70" cy="358" r="3" fill="#F59E0B"/>
+<text x="82" y="362" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">&amp; zoomed crop visual grounding tools</text>
+
+<rect x="426" y="138" width="348" height="462" rx="12" fill="#111520" stroke="#EB3B2D" stroke-width="1.5"/>
+<rect x="426" y="138" width="348" height="40" rx="12" fill="#EB3B2D" fill-opacity="0.16"/>
+<text x="442" y="163" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#EB3B2D">FAILURE 02  ·  CO-OCCURRENCE</text>
+<text x="442" y="202" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="700" fill="#f1f5f9">Object Hallucination (POPE)</text>
+<line x1="442" y1="216" x2="758" y2="216" stroke="#242c3e" stroke-width="1"/>
+<circle cx="448" cy="238" r="3" fill="#EB3B2D"/>
+<text x="460" y="242" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Predicts absent objects correlated in training</text>
+<circle cx="448" cy="268" r="3" fill="#EB3B2D"/>
+<text x="460" y="272" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Sees a desk &amp; fabricates a mouse or keyboard</text>
+<circle cx="448" cy="298" r="3" fill="#EB3B2D"/>
+<text x="460" y="302" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Drops sharply under yes/no existence checks</text>
+<circle cx="448" cy="328" r="3" fill="#EB3B2D"/>
+<text x="460" y="332" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Mitigation: Balanced negative-pair training</text>
+<circle cx="448" cy="358" r="3" fill="#EB3B2D"/>
+<text x="460" y="362" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">&amp; RLHF penalizing ungrounded assertions</text>
+
+<rect x="804" y="138" width="348" height="462" rx="12" fill="#111520" stroke="#A78BFA" stroke-width="1.5"/>
+<rect x="804" y="138" width="348" height="40" rx="12" fill="#A78BFA" fill-opacity="0.16"/>
+<text x="820" y="163" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#A78BFA">FAILURE 03  ·  ADVERSARIAL</text>
+<text x="820" y="202" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="700" fill="#f1f5f9">Cross-Modal Visual Injection</text>
+<line x1="820" y1="216" x2="1136" y2="216" stroke="#242c3e" stroke-width="1"/>
+<circle cx="826" cy="238" r="3" fill="#A78BFA"/>
+<text x="838" y="242" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Low-contrast or tiny embedded image text</text>
+<circle cx="826" cy="268" r="3" fill="#A78BFA"/>
+<text x="838" y="272" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Pixels bypass text-only safety filters</text>
+<circle cx="826" cy="298" r="3" fill="#A78BFA"/>
+<text x="838" y="302" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Steers multimodal agents into unintended actions</text>
+<circle cx="826" cy="328" r="3" fill="#A78BFA"/>
+<text x="838" y="332" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Mitigation: Instruction hierarchy boundaries</text>
+<circle cx="826" cy="358" r="3" fill="#A78BFA"/>
+<text x="838" y="362" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">&amp; multimodal safety classifiers pre-tool-call</text>
+
+  <line x1="48" y1="636" x2="1152" y2="636" stroke="#242c3e" stroke-width="1"/>
+  <text x="48" y="657" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">Fig. 25.3 — Diagnostic taxonomy of multimodal failure modes and mitigations</text>
+  <text x="1152" y="657" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">vizra.vercel.app/blog</text>
+</svg>

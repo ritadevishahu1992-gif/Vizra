@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Media Production Integration &amp; Content Provenance Stack">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1a2030" stroke-width="0.8" opacity="0.55"/>
+    </pattern>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0e15"/>
+      <stop offset="100%" stop-color="#07090e"/>
+    </linearGradient>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/></marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#EB3B2D"/></marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/></marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/></marker>
+    <marker id="arrViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#A78BFA"/></marker>
+    <marker id="arrMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/></marker>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bgGrad)"/>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1200" height="3" fill="#EB3B2D"/>
+  <text x="48" y="38" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="600" letter-spacing="2" fill="#EB3B2D">FIG 24.3  ·  VIZRA TECHNICAL EDITORIAL</text>
+  <text x="48" y="66" font-family="Inter,system-ui,sans-serif" font-size="22" font-weight="700" fill="#f1f5f9">Media Production Integration &amp; Content Provenance Stack</text>
+  <text x="48" y="88" font-family="Inter,system-ui,sans-serif" font-size="14" fill="#94a3b8">Human-directed commercial video workflows paired with verifiable cryptographic watermarking</text>
+  <line x1="48" y1="104" x2="1152" y2="104" stroke="#242c3e" stroke-width="1"/>
+  
+      <rect x="48" y="138" width="350" height="320" rx="12" fill="#111520" stroke="#38BDF8" stroke-width="1.5"/>
+<rect x="48" y="138" width="350" height="40" rx="12" fill="#38BDF8" fill-opacity="0.16"/>
+<text x="64" y="163" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#38BDF8">PRE-PRODUCTION</text>
+<text x="64" y="202" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="700" fill="#f1f5f9">Concept &amp; Animatics</text>
+<line x1="64" y1="216" x2="382" y2="216" stroke="#242c3e" stroke-width="1"/>
+<circle cx="70" cy="238" r="3" fill="#38BDF8"/>
+<text x="82" y="242" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Style exploration &amp; camera blocking</text>
+<circle cx="70" cy="268" r="3" fill="#38BDF8"/>
+<text x="82" y="272" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Rapid multi-shot animatic drafts</text>
+<circle cx="70" cy="298" r="3" fill="#38BDF8"/>
+<text x="82" y="302" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Storyboard pacing validation</text>
+
+      <line x1="402" y1="298" x2="424" y2="298" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrCyan)"/>
+      <rect x="426" y="138" width="350" height="320" rx="12" fill="#111520" stroke="#A78BFA" stroke-width="1.5"/>
+<rect x="426" y="138" width="350" height="40" rx="12" fill="#A78BFA" fill-opacity="0.16"/>
+<text x="442" y="163" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#A78BFA">VFX &amp; POST-PRODUCTION</text>
+<text x="442" y="202" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="700" fill="#f1f5f9">Plate Extensions &amp; Prep</text>
+<line x1="442" y1="216" x2="760" y2="216" stroke="#242c3e" stroke-width="1"/>
+<circle cx="448" cy="238" r="3" fill="#A78BFA"/>
+<text x="460" y="242" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Clean-plate &amp; object removal</text>
+<circle cx="448" cy="268" r="3" fill="#A78BFA"/>
+<text x="460" y="272" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Set extension &amp; weather shifts</text>
+<circle cx="448" cy="298" r="3" fill="#A78BFA"/>
+<text x="460" y="302" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Motion-controlled style transfer</text>
+
+      <line x1="780" y1="298" x2="802" y2="298" stroke="#A78BFA" stroke-width="2" marker-end="url(#arrViolet)"/>
+      <rect x="804" y="138" width="348" height="320" rx="12" fill="#111520" stroke="#F59E0B" stroke-width="1.5"/>
+<rect x="804" y="138" width="348" height="40" rx="12" fill="#F59E0B" fill-opacity="0.16"/>
+<text x="820" y="163" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#F59E0B">COMMERCIAL DELIVERY</text>
+<text x="820" y="202" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="700" fill="#f1f5f9">Localized Campaign Cuts</text>
+<line x1="820" y1="216" x2="1136" y2="216" stroke="#242c3e" stroke-width="1"/>
+<circle cx="826" cy="238" r="3" fill="#F59E0B"/>
+<text x="838" y="242" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Multi-aspect ratio framing cuts</text>
+<circle cx="826" cy="268" r="3" fill="#F59E0B"/>
+<text x="838" y="272" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Lip-synced localization &amp; dubs</text>
+<circle cx="826" cy="298" r="3" fill="#F59E0B"/>
+<text x="838" y="302" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Human color &amp; legal sign-off</text>
+
+      <rect x="48" y="485" width="1104" height="118" rx="12" fill="#161b28" stroke="#34D399" stroke-width="1.5"/>
+      <text x="72" y="516" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700" fill="#34D399">DUAL-LAYER PROVENANCE &amp; VERIFICATION LAYER</text>
+      <text x="72" y="548" font-family="Inter,system-ui,sans-serif" font-size="13.5" fill="#f1f5f9">Layer 1 (Hard Cryptography): C2PA v2.5 Content Credentials signed manifests binding capture, model ID, edit history &amp; publisher keys.</text>
+      <text x="72" y="576" font-family="Inter,system-ui,sans-serif" font-size="13.5" fill="#cbd5e1">Layer 2 (Imperceptible Payload): Frame-level spectral &amp; temporal watermarks (e.g., SynthID) robust to re-encoding and cropping.</text>
+    
+  <line x1="48" y1="636" x2="1152" y2="636" stroke="#242c3e" stroke-width="1"/>
+  <text x="48" y="657" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">Fig. 24.3 — Generative video workflow integration paired with SynthID &amp; C2PA provenance</text>
+  <text x="1152" y="657" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">vizra.vercel.app/blog</text>
+</svg>

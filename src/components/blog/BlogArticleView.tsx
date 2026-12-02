@@ -12,11 +12,12 @@ import {
   Copy,
   Check,
 } from 'lucide-react';
-import type { BlogBlock, BlogPost } from '../../data/blog/types';
+import type { BlogBlock, BlogPost, BlogSource } from '../../data/blog/types';
 import { BlogRichText } from './BlogRichText';
 import { BlogMathBlock } from './BlogMathBlock';
 import { BlogTableOfContents, type TocEntry } from './BlogTableOfContents';
 import { BlogArticleAgent } from './BlogArticleAgent';
+import { SourcePreviewModal } from './SourcePreviewModal';
 import { useCopyToClipboard } from '../../utils/clipboard';
 import { toSafeExternalHref } from '../../utils/safeUrl';
 import { trackConversionEvent } from '../../services/conversionTracking';
@@ -48,13 +49,31 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [heroImgFailed, setHeroImgFailed] = useState(false);
   const [copiedCodeKey, setCopiedCodeKey] = useState<string | null>(null);
+  const [previewSource, setPreviewSource] = useState<BlogSource | null>(null);
+  const [previewTriggerEl, setPreviewTriggerEl] = useState<HTMLElement | null>(null);
+  const isBatch3Article = post.number >= 21 && post.number <= 30;
   const { copy: copySnippet } = useCopyToClipboard({
     defaultLabel: 'Code snippet copied to clipboard.',
   });
 
+  const handleOpenSourcePreview = React.useCallback(
+    (source: BlogSource, triggerElement: HTMLElement | null) => {
+      if (!isBatch3Article) return;
+      setPreviewTriggerEl(triggerElement);
+      setPreviewSource(source);
+    },
+    [isBatch3Article]
+  );
+
+  const handleCloseSourcePreview = React.useCallback(() => {
+    setPreviewSource(null);
+  }, []);
+
   useEffect(() => {
     setHeroImgFailed(false);
     setOpenFaqIndex(0);
+    setPreviewSource(null);
+    setPreviewTriggerEl(null);
     setActiveSection(
       post.sections[0] ? { id: post.sections[0].id, heading: post.sections[0].heading } : null
     );
@@ -141,7 +160,12 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
             key={blockIdx}
             className="text-[16px] sm:text-[17px] leading-[1.82] text-neutral-700 dark:text-neutral-300"
           >
-            <BlogRichText text={block.text} sources={post.sources} />
+            <BlogRichText
+              text={block.text}
+              sources={post.sources}
+              enableSourceModal={isBatch3Article}
+              onOpenSource={handleOpenSourcePreview}
+            />
           </p>
         );
 
@@ -165,7 +189,12 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
           >
             {block.items.map((item, i) => (
               <li key={i} className="pl-1">
-                <BlogRichText text={item} sources={post.sources} />
+                <BlogRichText
+                  text={item}
+                  sources={post.sources}
+                  enableSourceModal={isBatch3Article}
+                  onOpenSource={handleOpenSourcePreview}
+                />
               </li>
             ))}
           </ListTag>
@@ -205,7 +234,12 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                               : 'text-neutral-700 dark:text-neutral-300'
                           }`}
                         >
-                          <BlogRichText text={cell} sources={post.sources} />
+                          <BlogRichText
+                            text={cell}
+                            sources={post.sources}
+                            enableSourceModal={isBatch3Article}
+                            onOpenSource={handleOpenSourcePreview}
+                          />
                         </td>
                       ))}
                     </tr>
@@ -237,7 +271,12 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
               <span>{block.title}</span>
             </div>
             <p className="text-[14.5px] sm:text-[15px] leading-relaxed text-neutral-700 dark:text-neutral-300">
-              <BlogRichText text={block.text} sources={post.sources} />
+              <BlogRichText
+                text={block.text}
+                sources={post.sources}
+                enableSourceModal={isBatch3Article}
+                onOpenSource={handleOpenSourcePreview}
+              />
             </p>
           </aside>
         );
@@ -436,7 +475,12 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                 <ul className="space-y-2.5 text-[15px] leading-relaxed text-neutral-800 dark:text-neutral-200 list-disc pl-5 marker:text-[#EB3B2D]">
                   {post.keyTakeaways.map((point, idx) => (
                     <li key={idx}>
-                      <BlogRichText text={point} sources={post.sources} />
+                      <BlogRichText
+                        text={point}
+                        sources={post.sources}
+                        enableSourceModal={isBatch3Article}
+                        onOpenSource={handleOpenSourcePreview}
+                      />
                     </li>
                   ))}
                 </ul>
@@ -514,6 +558,8 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                             <BlogRichText
                               text={faq.answer}
                               sources={post.sources}
+                              enableSourceModal={isBatch3Article}
+                              onOpenSource={handleOpenSourcePreview}
                             />
                           </p>
                         )}
@@ -788,6 +834,16 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
         currentSection={activeSection}
         allPosts={allPosts}
       />
+
+      {/* Reusable Source Preview Modal (exclusively active for Batch 3 Articles 21–30) */}
+      {isBatch3Article && (
+        <SourcePreviewModal
+          source={previewSource}
+          isOpen={Boolean(previewSource)}
+          onClose={handleCloseSourcePreview}
+          returnFocusTo={previewTriggerEl}
+        />
+      )}
     </div>
   );
 };

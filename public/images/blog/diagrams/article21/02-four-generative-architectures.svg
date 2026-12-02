@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Four Core Generative Model Architectures">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1a2030" stroke-width="0.8" opacity="0.55"/>
+    </pattern>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0e15"/>
+      <stop offset="100%" stop-color="#07090e"/>
+    </linearGradient>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/></marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#EB3B2D"/></marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/></marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/></marker>
+    <marker id="arrViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#A78BFA"/></marker>
+    <marker id="arrMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/></marker>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bgGrad)"/>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1200" height="3" fill="#EB3B2D"/>
+  <text x="48" y="38" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="600" letter-spacing="2" fill="#EB3B2D">FIG 21.2  ·  VIZRA TECHNICAL EDITORIAL</text>
+  <text x="48" y="66" font-family="Inter,system-ui,sans-serif" font-size="22" font-weight="700" fill="#f1f5f9">Four Core Generative Model Architectures</text>
+  <text x="48" y="88" font-family="Inter,system-ui,sans-serif" font-size="14" fill="#94a3b8">Structural comparison of latent compression, adversarial games, autoregressive decoding &amp; iterative denoising</text>
+  <line x1="48" y1="104" x2="1152" y2="104" stroke="#242c3e" stroke-width="1"/>
+  <rect x="48" y="132" width="260" height="470" rx="12" fill="#111520" stroke="#38BDF8" stroke-width="1.5"/>
+<rect x="48" y="132" width="260" height="40" rx="12" fill="#38BDF8" fill-opacity="0.16"/>
+<text x="64" y="157" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#38BDF8">FAMILY 01 · 2013</text>
+<text x="64" y="196" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="700" fill="#f1f5f9">Variational Autoencoder</text>
+<line x1="64" y1="210" x2="292" y2="210" stroke="#242c3e" stroke-width="1"/>
+<circle cx="70" cy="232" r="3" fill="#38BDF8"/>
+<text x="82" y="236" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Encoder q_φ(z | x) -&gt; (μ, σ)</text>
+<circle cx="70" cy="262" r="3" fill="#38BDF8"/>
+<text x="82" y="266" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Reparameterization z = μ + σ⊙ε</text>
+<circle cx="70" cy="292" r="3" fill="#38BDF8"/>
+<text x="82" y="296" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Gaussian prior N(0, I)</text>
+<circle cx="70" cy="322" r="3" fill="#38BDF8"/>
+<text x="82" y="326" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Decoder p_θ(x | z)</text>
+<circle cx="70" cy="352" r="3" fill="#38BDF8"/>
+<text x="82" y="356" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Maximizes tractable ELBO</text>
+<circle cx="70" cy="382" r="3" fill="#38BDF8"/>
+<text x="82" y="386" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Fast sampling; blurry raw pixels</text>
+<circle cx="70" cy="412" r="3" fill="#38BDF8"/>
+<text x="82" y="416" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Modern role: Latent VAE stage</text>
+
+<rect x="332" y="132" width="260" height="470" rx="12" fill="#111520" stroke="#F59E0B" stroke-width="1.5"/>
+<rect x="332" y="132" width="260" height="40" rx="12" fill="#F59E0B" fill-opacity="0.16"/>
+<text x="348" y="157" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#F59E0B">FAMILY 02 · 2014</text>
+<text x="348" y="196" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="700" fill="#f1f5f9">Adversarial Net (GAN)</text>
+<line x1="348" y1="210" x2="576" y2="210" stroke="#242c3e" stroke-width="1"/>
+<circle cx="354" cy="232" r="3" fill="#F59E0B"/>
+<text x="366" y="236" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Generator G(z) crafts samples</text>
+<circle cx="354" cy="262" r="3" fill="#F59E0B"/>
+<text x="366" y="266" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Discriminator D(x) scores real/fake</text>
+<circle cx="354" cy="292" r="3" fill="#F59E0B"/>
+<text x="366" y="296" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Zero-sum minimax objective</text>
+<circle cx="354" cy="322" r="3" fill="#F59E0B"/>
+<text x="366" y="326" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Implicit likelihood distribution</text>
+<circle cx="354" cy="352" r="3" fill="#F59E0B"/>
+<text x="366" y="356" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Single-pass crisp synthesis</text>
+<circle cx="354" cy="382" r="3" fill="#F59E0B"/>
+<text x="366" y="386" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Risk: Mode collapse &amp; drift</text>
+<circle cx="354" cy="412" r="3" fill="#F59E0B"/>
+<text x="366" y="416" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Modern role: Perceptual losses</text>
+
+<rect x="616" y="132" width="260" height="470" rx="12" fill="#111520" stroke="#EB3B2D" stroke-width="1.5"/>
+<rect x="616" y="132" width="260" height="40" rx="12" fill="#EB3B2D" fill-opacity="0.16"/>
+<text x="632" y="157" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#EB3B2D">FAMILY 03 · 2017+</text>
+<text x="632" y="196" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="700" fill="#f1f5f9">Autoregressive LLM</text>
+<line x1="632" y1="210" x2="860" y2="210" stroke="#242c3e" stroke-width="1"/>
+<circle cx="638" cy="232" r="3" fill="#EB3B2D"/>
+<text x="650" y="236" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Exact chain-rule factorization</text>
+<circle cx="638" cy="262" r="3" fill="#EB3B2D"/>
+<text x="650" y="266" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">P(x) = Π P_θ(x_t | x_&lt;t)</text>
+<circle cx="638" cy="292" r="3" fill="#EB3B2D"/>
+<text x="650" y="296" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Causal masked self-attention</text>
+<circle cx="638" cy="322" r="3" fill="#EB3B2D"/>
+<text x="650" y="326" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Parallel next-token training</text>
+<circle cx="638" cy="352" r="3" fill="#EB3B2D"/>
+<text x="650" y="356" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Sequential KV-cached decoding</text>
+<circle cx="638" cy="382" r="3" fill="#EB3B2D"/>
+<text x="650" y="386" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Drives text, code &amp; reasoning</text>
+<circle cx="638" cy="412" r="3" fill="#EB3B2D"/>
+<text x="650" y="416" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Extends via RLHF &amp; RLVR</text>
+
+<rect x="900" y="132" width="252" height="470" rx="12" fill="#111520" stroke="#34D399" stroke-width="1.5"/>
+<rect x="900" y="132" width="252" height="40" rx="12" fill="#34D399" fill-opacity="0.16"/>
+<text x="916" y="157" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#34D399">FAMILY 04 · 2020+</text>
+<text x="916" y="196" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="700" fill="#f1f5f9">Diffusion &amp; Flow</text>
+<line x1="916" y1="210" x2="1136" y2="210" stroke="#242c3e" stroke-width="1"/>
+<circle cx="922" cy="232" r="3" fill="#34D399"/>
+<text x="934" y="236" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Forward Gaussian corruption</text>
+<circle cx="922" cy="262" r="3" fill="#34D399"/>
+<text x="934" y="266" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Reverse score / noise prediction</text>
+<circle cx="922" cy="292" r="3" fill="#34D399"/>
+<text x="934" y="296" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">ODE &amp; Flow Matching paths</text>
+<circle cx="922" cy="322" r="3" fill="#34D399"/>
+<text x="934" y="326" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Classifier-free guidance (CFG)</text>
+<circle cx="922" cy="352" r="3" fill="#34D399"/>
+<text x="934" y="356" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">High-fidelity image &amp; video</text>
+<circle cx="922" cy="382" r="3" fill="#34D399"/>
+<text x="934" y="386" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Iterative multi-step denoising</text>
+<circle cx="922" cy="412" r="3" fill="#34D399"/>
+<text x="934" y="416" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Paired with latent VAE + DiT</text>
+
+  <line x1="48" y1="636" x2="1152" y2="636" stroke="#242c3e" stroke-width="1"/>
+  <text x="48" y="657" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">Fig. 21.2 — Core mechanisms, training objectives &amp; tradeoffs across generative families</text>
+  <text x="1152" y="657" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">vizra.vercel.app/blog</text>
+</svg>

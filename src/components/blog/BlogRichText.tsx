@@ -6,6 +6,8 @@ interface BlogRichTextProps {
   text: string;
   sources?: BlogSource[];
   className?: string;
+  enableSourceModal?: boolean;
+  onOpenSource?: (source: BlogSource, triggerElement: HTMLElement | null) => void;
 }
 
 type InlineToken =
@@ -67,6 +69,8 @@ export const BlogRichText: React.FC<BlogRichTextProps> = ({
   text,
   sources,
   className,
+  enableSourceModal = false,
+  onOpenSource,
 }) => {
   const sourceMap = React.useMemo(() => {
     const map = new Map<number, BlogSource>();
@@ -124,7 +128,12 @@ export const BlogRichText: React.FC<BlogRichTextProps> = ({
               className="font-semibold text-neutral-950 dark:text-white"
             >
               <em className="italic">
-                <BlogRichText text={token.value} sources={sources} />
+                <BlogRichText
+                  text={token.value}
+                  sources={sources}
+                  enableSourceModal={enableSourceModal}
+                  onOpenSource={onOpenSource}
+                />
               </em>
             </strong>
           );
@@ -136,7 +145,12 @@ export const BlogRichText: React.FC<BlogRichTextProps> = ({
               key={idx}
               className="font-semibold text-neutral-950 dark:text-white"
             >
-              <BlogRichText text={token.value} sources={sources} />
+              <BlogRichText
+                text={token.value}
+                sources={sources}
+                enableSourceModal={enableSourceModal}
+                onOpenSource={onOpenSource}
+              />
             </strong>
           );
         }
@@ -155,6 +169,27 @@ export const BlogRichText: React.FC<BlogRichTextProps> = ({
             {token.ids.map((id, i) => {
               const source = sourceMap.get(id);
               const label = source ? `[${id}] ${source.title}` : `Source ${id}`;
+              if (enableSourceModal && onOpenSource && source) {
+                return (
+                  <React.Fragment key={id}>
+                    {i > 0 && <span className="text-neutral-500">,</span>}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        onOpenSource(source, e.currentTarget);
+                      }}
+                      title={`Preview source ${label}`}
+                      aria-label={`Preview source ${label}`}
+                      aria-haspopup="dialog"
+                      className="text-[#EB3B2D] hover:text-neutral-950 dark:hover:text-white transition-colors px-[1px] underline-offset-2 hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#EB3B2D] rounded-sm"
+                    >
+                      [{id}]
+                    </button>
+                  </React.Fragment>
+                );
+              }
               return (
                 <React.Fragment key={id}>
                   {i > 0 && <span className="text-neutral-500">,</span>}

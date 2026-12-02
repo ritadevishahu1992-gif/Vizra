@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="U-Net vs. Diffusion Transformer (DiT / MMDiT) Backbones">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1a2030" stroke-width="0.8" opacity="0.55"/>
+    </pattern>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0e15"/>
+      <stop offset="100%" stop-color="#07090e"/>
+    </linearGradient>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/></marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#EB3B2D"/></marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/></marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/></marker>
+    <marker id="arrViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#A78BFA"/></marker>
+    <marker id="arrMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/></marker>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bgGrad)"/>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1200" height="3" fill="#EB3B2D"/>
+  <text x="48" y="38" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="600" letter-spacing="2" fill="#EB3B2D">FIG 23.2  ·  VIZRA TECHNICAL EDITORIAL</text>
+  <text x="48" y="66" font-family="Inter,system-ui,sans-serif" font-size="22" font-weight="700" fill="#f1f5f9">U-Net vs. Diffusion Transformer (DiT / MMDiT) Backbones</text>
+  <text x="48" y="88" font-family="Inter,system-ui,sans-serif" font-size="14" fill="#94a3b8">Transition from hierarchical convolutional skip connections to patchified joint-attention transformers</text>
+  <line x1="48" y1="104" x2="1152" y2="104" stroke="#242c3e" stroke-width="1"/>
+  
+      <rect x="48" y="135" width="535" height="465" rx="12" fill="#111520" stroke="#38BDF8" stroke-width="1.5"/>
+<rect x="48" y="135" width="535" height="40" rx="12" fill="#38BDF8" fill-opacity="0.16"/>
+<text x="64" y="160" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#38BDF8">LEGACY ARCHITECTURE  ·  LDM / SDXL</text>
+<text x="64" y="199" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="700" fill="#f1f5f9">Convolutional U-Net with Skip Connections</text>
+<line x1="64" y1="213" x2="567" y2="213" stroke="#242c3e" stroke-width="1"/>
+<circle cx="70" cy="235" r="3" fill="#38BDF8"/>
+<text x="82" y="239" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Downsamples spatial latent map via ResNet blocks</text>
+<circle cx="70" cy="265" r="3" fill="#38BDF8"/>
+<text x="82" y="269" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Bottleneck processes coarse global layout</text>
+<circle cx="70" cy="295" r="3" fill="#38BDF8"/>
+<text x="82" y="299" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Long skip connections restore high-res details</text>
+<circle cx="70" cy="325" r="3" fill="#38BDF8"/>
+<text x="82" y="329" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Text conditioning injected via asymmetric Cross-Attention</text>
+<circle cx="70" cy="355" r="3" fill="#38BDF8"/>
+<text x="82" y="359" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Fixed spatial biases struggle with dense multi-word text</text>
+<circle cx="70" cy="385" r="3" fill="#38BDF8"/>
+<text x="82" y="389" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Harder to scale smoothly with parameter &amp; FLOP budgets</text>
+
+      <rect x="617" y="135" width="535" height="465" rx="12" fill="#111520" stroke="#EB3B2D" stroke-width="1.5"/>
+<rect x="617" y="135" width="535" height="40" rx="12" fill="#EB3B2D" fill-opacity="0.16"/>
+<text x="633" y="160" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#EB3B2D">MODERN BACKBONE  ·  DiT / MMDiT / FLUX</text>
+<text x="633" y="199" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="700" fill="#f1f5f9">Diffusion Transformer &amp; Multimodal Attention</text>
+<line x1="633" y1="213" x2="1136" y2="213" stroke="#242c3e" stroke-width="1"/>
+<circle cx="639" cy="235" r="3" fill="#EB3B2D"/>
+<text x="651" y="239" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Splits 2D latent into uniform patchified token stream</text>
+<circle cx="639" cy="265" r="3" fill="#EB3B2D"/>
+<text x="651" y="269" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Injects timestep t via Adaptive LayerNorm (adaLN-Zero)</text>
+<circle cx="639" cy="295" r="3" fill="#EB3B2D"/>
+<text x="651" y="299" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">MMDiT routes text &amp; image tokens in symmetric stream</text>
+<circle cx="639" cy="325" r="3" fill="#EB3B2D"/>
+<text x="651" y="329" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Bidirectional self-attention aligns text and pixel geometry</text>
+<circle cx="639" cy="355" r="3" fill="#EB3B2D"/>
+<text x="651" y="359" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Paired with Rectified Flow straight-line ODE trajectories</text>
+<circle cx="639" cy="385" r="3" fill="#EB3B2D"/>
+<text x="651" y="389" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Predictable scaling laws &amp; crisp typography rendering</text>
+
+    
+  <line x1="48" y1="636" x2="1152" y2="636" stroke="#242c3e" stroke-width="1"/>
+  <text x="48" y="657" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">Fig. 23.2 — Architectural shift from U-Net (SD 1.5/XL) to DiT / MMDiT (SD3 / FLUX)</text>
+  <text x="1152" y="657" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">vizra.vercel.app/blog</text>
+</svg>

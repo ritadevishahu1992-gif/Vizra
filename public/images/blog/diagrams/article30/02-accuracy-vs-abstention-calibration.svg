@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Benchmark Accuracy vs. Honest Abstention Trade-Off">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1a2030" stroke-width="0.8" opacity="0.55"/>
+    </pattern>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0e15"/>
+      <stop offset="100%" stop-color="#07090e"/>
+    </linearGradient>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/></marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#EB3B2D"/></marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/></marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/></marker>
+    <marker id="arrViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#A78BFA"/></marker>
+    <marker id="arrMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/></marker>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bgGrad)"/>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1200" height="3" fill="#EB3B2D"/>
+  <text x="48" y="38" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="600" letter-spacing="2" fill="#EB3B2D">FIG 30.2  ·  VIZRA TECHNICAL EDITORIAL</text>
+  <text x="48" y="66" font-family="Inter,system-ui,sans-serif" font-size="22" font-weight="700" fill="#f1f5f9">Benchmark Accuracy vs. Honest Abstention Trade-Off</text>
+  <text x="48" y="88" font-family="Inter,system-ui,sans-serif" font-size="14" fill="#94a3b8">Why standard binary evaluation rewards guessing over saying &quot;I do not know&quot; on uncertain facts</text>
+  <line x1="48" y1="104" x2="1152" y2="104" stroke="#242c3e" stroke-width="1"/>
+  
+      <rect x="48" y="138" width="1104" height="462" rx="12" fill="#111520" stroke="#242c3e"/>
+      <text x="76" y="176" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700" fill="#F59E0B">RESPONSE OUTCOME BREAKDOWN ON FACTUAL UNCERTAINTY (ILLUSTRATIVE CALIBRATION REGIMES)</text>
+      <text x="76" y="232" font-family="Inter,system-ui,sans-serif" font-size="15" font-weight="700" fill="#f1f5f9">Standard Binary-Graded Model (Penalizes "Don't Know")</text>
+      <rect x="76" y="250" width="410" height="42" fill="#34D399" fill-opacity="0.82"/>
+      <text x="281" y="276" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700" fill="#07090e">Correct ~40%</text>
+      <rect x="488" y="250" width="540" height="42" fill="#EB3B2D" fill-opacity="0.82"/>
+      <text x="758" y="276" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700" fill="#ffffff">Confident Hallucinated Guesses ~55%</text>
+      <rect x="1030" y="250" width="54" height="42" fill="#64748b"/>
+      <text x="1057" y="276" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#ffffff">5%</text>
+
+      <text x="76" y="346" font-family="Inter,system-ui,sans-serif" font-size="15" font-weight="700" fill="#f1f5f9">Abstention-Calibrated Model (Rewards Honesty Under Uncertainty)</text>
+      <rect x="76" y="364" width="410" height="42" fill="#34D399" fill-opacity="0.82"/>
+      <text x="281" y="390" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700" fill="#07090e">Correct ~40%</text>
+      <rect x="488" y="364" width="120" height="42" fill="#EB3B2D" fill-opacity="0.82"/>
+      <text x="548" y="390" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="700" fill="#ffffff">~12% Err</text>
+      <rect x="610" y="364" width="474" height="42" fill="#38BDF8" fill-opacity="0.78"/>
+      <text x="847" y="390" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700" fill="#07090e">Explicitly Abstained ("Not Attempted") ~48%</text>
+
+      <rect x="76" y="446" width="1008" height="118" rx="10" fill="#161b28" stroke="#242c3e"/>
+      <text x="98" y="480" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="700" fill="#38BDF8">CALIBRATION INSIGHTS (SIMPLEQA &amp; STANFORD REGLAB)</text>
+      <text x="98" y="510" font-family="Inter,system-ui,sans-serif" font-size="13.5" fill="#cbd5e1">• Binary test benchmarks inadvertently train models to bluff rather than abstain; ternary grading separates raw recall from calibration.</text>
+      <text x="98" y="538" font-family="Inter,system-ui,sans-serif" font-size="13.5" fill="#cbd5e1">• Even domain-tuned legal RAG systems still showed 17%–34% hallucinated or misgrounded citation rates in Stanford RegLab audits.</text>
+    
+  <line x1="48" y1="636" x2="1152" y2="636" stroke="#242c3e" stroke-width="1"/>
+  <text x="48" y="657" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">Fig. 30.2 — Factuality calibration across correct answers, confident errors &amp; honest abstentions</text>
+  <text x="1152" y="657" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">vizra.vercel.app/blog</text>
+</svg>

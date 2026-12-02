@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Three-Stage Chatbot &amp; LLM Training Pipeline">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1a2030" stroke-width="0.8" opacity="0.55"/>
+    </pattern>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0e15"/>
+      <stop offset="100%" stop-color="#07090e"/>
+    </linearGradient>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/></marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#EB3B2D"/></marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/></marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/></marker>
+    <marker id="arrViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#A78BFA"/></marker>
+    <marker id="arrMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/></marker>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bgGrad)"/>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1200" height="3" fill="#EB3B2D"/>
+  <text x="48" y="38" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="600" letter-spacing="2" fill="#EB3B2D">FIG 22.2  ·  VIZRA TECHNICAL EDITORIAL</text>
+  <text x="48" y="66" font-family="Inter,system-ui,sans-serif" font-size="22" font-weight="700" fill="#f1f5f9">Three-Stage Chatbot &amp; LLM Training Pipeline</text>
+  <text x="48" y="88" font-family="Inter,system-ui,sans-serif" font-size="14" fill="#94a3b8">Compute allocation and behavioral shift from raw next-token predictor to aligned reasoning assistant</text>
+  <line x1="48" y1="104" x2="1152" y2="104" stroke="#242c3e" stroke-width="1"/>
+  
+      <rect x="48" y="145" width="344" height="370" rx="12" fill="#111520" stroke="#38BDF8" stroke-width="1.5"/>
+<rect x="48" y="145" width="344" height="40" rx="12" fill="#38BDF8" fill-opacity="0.16"/>
+<text x="64" y="170" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#38BDF8">STAGE 01  ·  ~95–98% COMPUTE</text>
+<text x="64" y="209" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="700" fill="#f1f5f9">Self-Supervised Pre-Training</text>
+<line x1="64" y1="223" x2="376" y2="223" stroke="#242c3e" stroke-width="1"/>
+<circle cx="70" cy="245" r="3" fill="#38BDF8"/>
+<text x="82" y="249" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">10T–15T+ filtered web &amp; code tokens</text>
+<circle cx="70" cy="275" r="3" fill="#38BDF8"/>
+<text x="82" y="279" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Next-token cross-entropy objective</text>
+<circle cx="70" cy="305" r="3" fill="#38BDF8"/>
+<text x="82" y="309" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Learns facts, syntax &amp; world models</text>
+<circle cx="70" cy="335" r="3" fill="#38BDF8"/>
+<text x="82" y="339" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Output: Unaligned Base Predictor</text>
+
+      <line x1="396" y1="330" x2="424" y2="330" stroke="#38BDF8" stroke-width="2.5" marker-end="url(#arrCyan)"/>
+      <rect x="428" y="145" width="344" height="370" rx="12" fill="#111520" stroke="#A78BFA" stroke-width="1.5"/>
+<rect x="428" y="145" width="344" height="40" rx="12" fill="#A78BFA" fill-opacity="0.16"/>
+<text x="444" y="170" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#A78BFA">STAGE 02  ·  ~1–2% COMPUTE</text>
+<text x="444" y="209" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="700" fill="#f1f5f9">Supervised Fine-Tuning (SFT)</text>
+<line x1="444" y1="223" x2="756" y2="223" stroke="#242c3e" stroke-width="1"/>
+<circle cx="450" cy="245" r="3" fill="#A78BFA"/>
+<text x="462" y="249" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">10K–1M curated instruction pairs</text>
+<circle cx="450" cy="275" r="3" fill="#A78BFA"/>
+<text x="462" y="279" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Teaches conversational turns &amp; tools</text>
+<circle cx="450" cy="305" r="3" fill="#A78BFA"/>
+<text x="462" y="309" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Establishes formatting &amp; role fidelity</text>
+<circle cx="450" cy="335" r="3" fill="#A78BFA"/>
+<text x="462" y="339" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Output: Instruction-Following Model</text>
+
+      <line x1="776" y1="330" x2="804" y2="330" stroke="#A78BFA" stroke-width="2.5" marker-end="url(#arrViolet)"/>
+      <rect x="808" y="145" width="344" height="370" rx="12" fill="#111520" stroke="#EB3B2D" stroke-width="1.5"/>
+<rect x="808" y="145" width="344" height="40" rx="12" fill="#EB3B2D" fill-opacity="0.16"/>
+<text x="824" y="170" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#EB3B2D">STAGE 03  ·  ~1–3%+ COMPUTE</text>
+<text x="824" y="209" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="700" fill="#f1f5f9">Preference &amp; Reasoning RL</text>
+<line x1="824" y1="223" x2="1136" y2="223" stroke="#242c3e" stroke-width="1"/>
+<circle cx="830" cy="245" r="3" fill="#EB3B2D"/>
+<text x="842" y="249" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">RLHF (PPO) &amp; DPO preference pairs</text>
+<circle cx="830" cy="275" r="3" fill="#EB3B2D"/>
+<text x="842" y="279" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">RLVR against math/code verifiers</text>
+<circle cx="830" cy="305" r="3" fill="#EB3B2D"/>
+<text x="842" y="309" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Shapes refusal safety &amp; calibration</text>
+<circle cx="830" cy="335" r="3" fill="#EB3B2D"/>
+<text x="842" y="339" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Output: Production Chat / Reasoning</text>
+
+      <rect x="48" y="542" width="1104" height="62" rx="10" fill="#161b28" stroke="#242c3e"/>
+      <text x="72" y="578" font-family="Inter,system-ui,sans-serif" font-size="13.5" fill="#cbd5e1">Notice the asymmetry: Pre-training installs knowledge breadth; post-training uses under 5% of base FLOPs yet unlocks interactive usefulness.</text>
+    
+  <line x1="48" y1="636" x2="1152" y2="636" stroke="#242c3e" stroke-width="1"/>
+  <text x="48" y="657" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">Fig. 22.2 — Pre-training, Supervised Fine-Tuning (SFT) &amp; Reinforcement Learning alignment</text>
+  <text x="1152" y="657" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">vizra.vercel.app/blog</text>
+</svg>

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Message Role Trust Planes &amp; Instruction Hierarchy Stack">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1a2030" stroke-width="0.8" opacity="0.55"/>
+    </pattern>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0e15"/>
+      <stop offset="100%" stop-color="#07090e"/>
+    </linearGradient>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/></marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#EB3B2D"/></marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/></marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/></marker>
+    <marker id="arrViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#A78BFA"/></marker>
+    <marker id="arrMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/></marker>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bgGrad)"/>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1200" height="3" fill="#EB3B2D"/>
+  <text x="48" y="38" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="600" letter-spacing="2" fill="#EB3B2D">FIG 27.1  ·  VIZRA TECHNICAL EDITORIAL</text>
+  <text x="48" y="66" font-family="Inter,system-ui,sans-serif" font-size="22" font-weight="700" fill="#f1f5f9">Message Role Trust Planes &amp; Instruction Hierarchy Stack</text>
+  <text x="48" y="88" font-family="Inter,system-ui,sans-serif" font-size="14" fill="#94a3b8">Isolating trusted system policies from untrusted web pages, tool outputs, and user injections</text>
+  <line x1="48" y1="104" x2="1152" y2="104" stroke="#242c3e" stroke-width="1"/>
+  
+      <rect x="80" y="140" width="680" height="90" rx="9" fill="#131826" stroke="#34D399" stroke-width="1.4"/>
+<text x="420" y="181" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="13" font-weight="700" fill="#f1f5f9">TIER 1 · SYSTEM / DEVELOPER INSTRUCTIONS (TRUSTED CONTROL PLANE)</text>
+<text x="420" y="199" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#94a3b8">Highest priority: behavioral rules, safety constraints &amp; output schemas</text>
+
+      <line x1="420" y1="234" x2="420" y2="260" stroke="#34D399" stroke-width="2" marker-end="url(#arrGreen)"/>
+      <rect x="80" y="265" width="680" height="90" rx="9" fill="#131826" stroke="#38BDF8" stroke-width="1.4"/>
+<text x="420" y="306" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="13" font-weight="700" fill="#f1f5f9">TIER 2 · AUTHENTICATED USER PROMPT (APPLICATION INPUT)</text>
+<text x="420" y="324" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#94a3b8">Task intent constrained within system developer guardrails</text>
+
+      <line x1="420" y1="359" x2="420" y2="385" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrCyan)"/>
+      <rect x="80" y="390" width="680" height="82" rx="9" fill="#131826" stroke="#A78BFA" stroke-width="1.4"/>
+<text x="420" y="427" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="13" font-weight="700" fill="#f1f5f9">TIER 3 · CONVERSATION HISTORY</text>
+<text x="420" y="445" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#94a3b8">Prior turns audited against privilege escalation</text>
+
+      <line x1="420" y1="476" x2="420" y2="502" stroke="#A78BFA" stroke-width="2" marker-end="url(#arrViolet)"/>
+      <rect x="80" y="507" width="680" height="90" rx="9" fill="#131826" stroke="#EB3B2D" stroke-width="1.4"/>
+<text x="420" y="548" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="13" font-weight="700" fill="#f1f5f9">TIER 4 · RETRIEVED DOCS / WEB / TOOL OUTPUTS (UNTRUSTED DATA PLANE)</text>
+<text x="420" y="566" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#94a3b8">OWASP LLM01 Risk: Indirect prompt injections inside fetched text</text>
+
+
+      <rect x="800" y="140" width="352" height="457" rx="12" fill="#161b28" stroke="#EB3B2D" stroke-width="1.5"/>
+      <text x="824" y="178" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="700" fill="#EB3B2D">DEFENSE BOUNDARIES</text>
+      <text x="824" y="216" font-family="Inter,system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#f1f5f9">Direct Injection Attack</text>
+      <text x="824" y="238" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#94a3b8">User attempts "ignore prior rules"</text>
+      <text x="824" y="258" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">-> Blocked by Tier 1 priority training.</text>
+      <text x="824" y="314" font-family="Inter,system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#f1f5f9">Indirect Injection (LLM01)</text>
+      <text x="824" y="336" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#94a3b8">Malicious directive hidden in email/PDF</text>
+      <text x="824" y="356" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">-> Delimit untrusted data &amp; gate tools.</text>
+      <text x="824" y="414" font-family="Inter,system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#f1f5f9">Deterministic Validation</text>
+      <text x="824" y="436" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#94a3b8">Structured JSON / CFG schema decoding</text>
+      <text x="824" y="456" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">-> Enforce types outside the prompt.</text>
+    
+  <line x1="48" y1="636" x2="1152" y2="636" stroke="#242c3e" stroke-width="1"/>
+  <text x="48" y="657" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">Fig. 27.1 — Privilege separation across System, User, Assistant &amp; Untrusted Data planes</text>
+  <text x="1152" y="657" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">vizra.vercel.app/blog</text>
+</svg>

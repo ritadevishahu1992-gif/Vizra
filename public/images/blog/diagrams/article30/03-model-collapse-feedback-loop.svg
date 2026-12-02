@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="The Model Collapse Feedback Loop">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1a2030" stroke-width="0.8" opacity="0.55"/>
+    </pattern>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0e15"/>
+      <stop offset="100%" stop-color="#07090e"/>
+    </linearGradient>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/></marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#EB3B2D"/></marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/></marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/></marker>
+    <marker id="arrViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#A78BFA"/></marker>
+    <marker id="arrMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/></marker>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bgGrad)"/>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1200" height="3" fill="#EB3B2D"/>
+  <text x="48" y="38" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="600" letter-spacing="2" fill="#EB3B2D">FIG 30.3  ·  VIZRA TECHNICAL EDITORIAL</text>
+  <text x="48" y="66" font-family="Inter,system-ui,sans-serif" font-size="22" font-weight="700" fill="#f1f5f9">The Model Collapse Feedback Loop</text>
+  <text x="48" y="88" font-family="Inter,system-ui,sans-serif" font-size="14" fill="#94a3b8">Tail erosion and variance shrinkage when generative models train recursively on synthetic outputs</text>
+  <line x1="48" y1="104" x2="1152" y2="104" stroke="#242c3e" stroke-width="1"/>
+  
+      <rect x="48" y="135" width="700" height="465" rx="12" fill="#111520" stroke="#38BDF8" stroke-width="1.5"/>
+      <text x="72" y="168" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="700" fill="#38BDF8">PROBABILITY DENSITY ACROSS SYNTHETIC TRAINING GENERATIONS</text>
+      <line x1="90" y1="530" x2="705" y2="530" stroke="#334155" stroke-width="1.5"/>
+      <path d="M 105 528 Q 220 510 290 385 Q 395 210 500 385 Q 570 510 690 528" fill="#38BDF8" fill-opacity="0.10" stroke="#38BDF8" stroke-width="3"/>
+      <path d="M 185 528 Q 275 510 325 360 Q 395 230 465 360 Q 515 510 605 528" fill="none" stroke="#F59E0B" stroke-width="2.5" stroke-dasharray="6,4"/>
+      <path d="M 275 528 Q 335 505 365 320 Q 395 190 425 320 Q 455 505 515 528" fill="none" stroke="#EB3B2D" stroke-width="3"/>
+      <text x="160" y="458" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" fill="#38BDF8">Gen 0: Real Human Data (Rich Tails)</text>
+      <text x="480" y="340" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" fill="#F59E0B">Gen 3: Tail Loss</text>
+      <text x="438" y="232" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" fill="#EB3B2D">Gen 9: Collapsed Narrow Mode</text>
+      <text x="395" y="566" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#94a3b8">Rare dialects, minority facts &amp; edge cases disappear first under recursive sampling</text>
+
+      <rect x="772" y="135" width="380" height="465" rx="12" fill="#111520" stroke="#34D399" stroke-width="1.5"/>
+<rect x="772" y="135" width="380" height="40" rx="12" fill="#34D399" fill-opacity="0.16"/>
+<text x="788" y="160" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#34D399">MITIGATION STRATEGIES</text>
+<text x="788" y="199" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="700" fill="#f1f5f9">Preventing Synthetic Degradation</text>
+<line x1="788" y1="213" x2="1136" y2="213" stroke="#242c3e" stroke-width="1"/>
+<circle cx="794" cy="235" r="3" fill="#34D399"/>
+<text x="806" y="239" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Anchor every run with fresh human corpora</text>
+<circle cx="794" cy="265" r="3" fill="#34D399"/>
+<text x="806" y="269" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Filter synthetic data via external verifiers</text>
+<circle cx="794" cy="295" r="3" fill="#34D399"/>
+<text x="806" y="299" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Unit tests, math provers &amp; retrieval checks</text>
+<circle cx="794" cy="325" r="3" fill="#34D399"/>
+<text x="806" y="329" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Preserve raw pre-generative archives</text>
+<circle cx="794" cy="355" r="3" fill="#34D399"/>
+<text x="806" y="359" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Track tail diversity &amp; out-of-distribution</text>
+<circle cx="794" cy="385" r="3" fill="#34D399"/>
+<text x="806" y="389" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Recall alongside average perplexity</text>
+
+    
+  <line x1="48" y1="636" x2="1152" y2="636" stroke="#242c3e" stroke-width="1"/>
+  <text x="48" y="657" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">Fig. 30.3 — Iterative synthetic data recycling eroding distribution tails (Shumailov et al., Nature 2024)</text>
+  <text x="1152" y="657" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">vizra.vercel.app/blog</text>
+</svg>

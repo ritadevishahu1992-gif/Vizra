@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Conversational Latency Budget: Cascaded vs. Native Voice">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1a2030" stroke-width="0.8" opacity="0.55"/>
+    </pattern>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0e15"/>
+      <stop offset="100%" stop-color="#07090e"/>
+    </linearGradient>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/></marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#EB3B2D"/></marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/></marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/></marker>
+    <marker id="arrViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#A78BFA"/></marker>
+    <marker id="arrMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/></marker>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bgGrad)"/>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1200" height="3" fill="#EB3B2D"/>
+  <text x="48" y="38" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="600" letter-spacing="2" fill="#EB3B2D">FIG 26.3  ·  VIZRA TECHNICAL EDITORIAL</text>
+  <text x="48" y="66" font-family="Inter,system-ui,sans-serif" font-size="22" font-weight="700" fill="#f1f5f9">Conversational Latency Budget: Cascaded vs. Native Voice</text>
+  <text x="48" y="88" font-family="Inter,system-ui,sans-serif" font-size="14" fill="#94a3b8">Comparing multi-hop ASR + LLM + TTS turn latency against native full-duplex speech models</text>
+  <line x1="48" y1="104" x2="1152" y2="104" stroke="#242c3e" stroke-width="1"/>
+  
+      <rect x="48" y="138" width="1104" height="462" rx="12" fill="#111520" stroke="#242c3e"/>
+      <text x="76" y="176" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="700" fill="#f1f5f9">1. Traditional Cascaded Pipeline (Total: ~1,200 – 2,400 ms)</text>
+      <rect x="76" y="198" width="190" height="48" rx="6" fill="#38BDF8" fill-opacity="0.28" stroke="#38BDF8"/>
+      <text x="171" y="227" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" fill="#f1f5f9">VAD End-of-Turn (400ms)</text>
+      <rect x="272" y="198" width="190" height="48" rx="6" fill="#A78BFA" fill-opacity="0.28" stroke="#A78BFA"/>
+      <text x="367" y="227" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" fill="#f1f5f9">ASR Transcript (300ms)</text>
+      <rect x="468" y="198" width="260" height="48" rx="6" fill="#F59E0B" fill-opacity="0.28" stroke="#F59E0B"/>
+      <text x="598" y="227" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" fill="#f1f5f9">LLM TTFT + Tokenize (500ms)</text>
+      <rect x="734" y="198" width="220" height="48" rx="6" fill="#EB3B2D" fill-opacity="0.28" stroke="#EB3B2D"/>
+      <text x="844" y="227" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" fill="#f1f5f9">TTS First Audio (350ms)</text>
+
+      <line x1="76" y1="285" x2="1124" y2="285" stroke="#242c3e" stroke-dasharray="6,4"/>
+      <text x="76" y="325" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="700" fill="#f1f5f9">2. Native Full-Duplex Speech-to-Speech (Total: ~200 – 320 ms)</text>
+      <rect x="76" y="346" width="165" height="48" rx="6" fill="#34D399" fill-opacity="0.30" stroke="#34D399"/>
+      <text x="158" y="375" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" fill="#f1f5f9">Acoustic Stream (~200ms)</text>
+      <text x="260" y="375" font-family="Inter,system-ui,sans-serif" font-size="13.5" fill="#6ee7b7">Matches typical human conversational gap (~200–300 ms) with live interruption handling</text>
+
+      <rect x="76" y="438" width="1048" height="125" rx="10" fill="#161b28" stroke="#242c3e"/>
+      <text x="98" y="472" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="700" fill="#EB3B2D">SECURITY &amp; GOVERNANCE REALITIES IN VOICE CLONING</text>
+      <text x="98" y="504" font-family="Inter,system-ui,sans-serif" font-size="13.5" fill="#cbd5e1">• FCC Ruling 24-17 classifies AI-cloned voice calls under TCPA restrictions; NIST AI 100-4 and AudioSeal watermark synthetic waveforms.</text>
+      <text x="98" y="534" font-family="Inter,system-ui,sans-serif" font-size="13.5" fill="#cbd5e1">• Cascaded agents still dominate tool-heavy business logic, while native speech models excel at prosody, laughter &amp; natural turn-taking.</text>
+    
+  <line x1="48" y1="636" x2="1152" y2="636" stroke="#242c3e" stroke-width="1"/>
+  <text x="48" y="657" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">Fig. 26.3 — Millisecond turn-taking budget across cascaded vs. native voice pipelines</text>
+  <text x="1152" y="657" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">vizra.vercel.app/blog</text>
+</svg>
