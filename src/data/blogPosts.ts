@@ -19,6 +19,16 @@ import { article17 } from './blog/article17';
 import { article18 } from './blog/article18';
 import { article19 } from './blog/article19';
 import { article20 } from './blog/article20';
+import { article21 } from './blog/article21';
+import { article22 } from './blog/article22';
+import { article23 } from './blog/article23';
+import { article24 } from './blog/article24';
+import { article25 } from './blog/article25';
+import { article26 } from './blog/article26';
+import { article27 } from './blog/article27';
+import { article28 } from './blog/article28';
+import { article29 } from './blog/article29';
+import { article30 } from './blog/article30';
 
 export type {
   BlogPost,
@@ -33,6 +43,7 @@ export type {
  * Published VIZRA Blog editorial monographs:
  * - Batch 1: AI Foundations (Articles 01–10)
  * - Batch 2: Machine Learning and Advanced AI (Articles 11–20)
+ * - Batch 3: Generative AI & LLMs (Articles 21–30)
  */
 export const BLOG_POSTS: BlogPost[] = [
   article01,
@@ -55,6 +66,16 @@ export const BLOG_POSTS: BlogPost[] = [
   article18,
   article19,
   article20,
+  article21,
+  article22,
+  article23,
+  article24,
+  article25,
+  article26,
+  article27,
+  article28,
+  article29,
+  article30,
 ];
 
 export function isBlogPostPublished(post: BlogPost): boolean {

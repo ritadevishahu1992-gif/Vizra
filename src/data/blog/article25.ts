@@ -644,7 +644,7 @@ export const article25: BlogPost = {
   ],
   sources: [
     {
-      number: 1,
+      id: 1,
       title: 'Multimodal Machine Learning: A Survey and Taxonomy',
       authors: 'Tadas Baltrušaitis, Chaitanya Ahuja, and Louis-Philippe Morency',
       date: '2017 (IEEE TPAMI 2019)',
@@ -652,7 +652,7 @@ export const article25: BlogPost = {
       url: 'https://arxiv.org/abs/1705.09406',
     },
     {
-      number: 2,
+      id: 2,
       title: 'An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale',
       authors: 'Alexey Dosovitskiy, Lucas Beyer, Alexander Kolesnikov, Dirk Weissenborn, et al.',
       date: 'October 2020 (ICLR 2021)',
@@ -660,7 +660,7 @@ export const article25: BlogPost = {
       url: 'https://arxiv.org/abs/2010.11929',
     },
     {
-      number: 3,
+      id: 3,
       title: 'Learning Transferable Visual Models From Natural Language Supervision',
       authors: 'Alec Radford, Jong Wook Kim, Chris Hallacy, Aditya Ramesh, et al. (OpenAI)',
       date: 'February 2021 (ICML 2021)',
@@ -668,7 +668,7 @@ export const article25: BlogPost = {
       url: 'https://arxiv.org/abs/2103.00020',
     },
     {
-      number: 4,
+      id: 4,
       title: 'High Fidelity Neural Audio Compression',
       authors: 'Alexandre Défossez, Jade Copet, Gabriel Synnaeve, and Yossi Adi (Meta AI)',
       date: 'October 2022',
@@ -676,7 +676,7 @@ export const article25: BlogPost = {
       url: 'https://arxiv.org/abs/2210.13438',
     },
     {
-      number: 5,
+      id: 5,
       title: 'Flamingo: a Visual Language Model for Few-Shot Learning',
       authors: 'Jean-Baptiste Alayrac, Jeff Donahue, Pauline Luc, Antoine Miech, et al. (DeepMind)',
       date: 'April 2022 (NeurIPS 2022)',
@@ -684,7 +684,7 @@ export const article25: BlogPost = {
       url: 'https://arxiv.org/abs/2204.14198',
     },
     {
-      number: 6,
+      id: 6,
       title: 'BLIP-2: Bootstrapping Language-Image Pre-training with Frozen Image Encoders and Large Language Models',
       authors: 'Junnan Li, Dongxu Li, Silvio Savarese, and Steven Hoi (Salesforce Research)',
       date: 'January 2023 (ICML 2023)',
@@ -692,7 +692,7 @@ export const article25: BlogPost = {
       url: 'https://arxiv.org/abs/2301.12597',
     },
     {
-      number: 7,
+      id: 7,
       title: 'Visual Instruction Tuning',
       authors: 'Haotian Liu, Chunyuan Li, Qingyang Wu, and Yong Jae Lee',
       date: 'April 2023 (NeurIPS 2023)',
@@ -700,7 +700,7 @@ export const article25: BlogPost = {
       url: 'https://arxiv.org/abs/2304.08485',
     },
     {
-      number: 8,
+      id: 8,
       title: 'Gemini: A Family of Highly Capable Multimodal Models',
       authors: 'Gemini Team, Google DeepMind',
       date: 'December 2023',
@@ -708,7 +708,7 @@ export const article25: BlogPost = {
       url: 'https://arxiv.org/abs/2312.11805',
     },
     {
-      number: 9,
+      id: 9,
       title: 'Chameleon: Mixed-Modal Early-Fusion Foundation Models',
       authors: 'Chameleon Team, Meta FAIR',
       date: 'May 2024',
@@ -716,7 +716,7 @@ export const article25: BlogPost = {
       url: 'https://arxiv.org/abs/2405.09818',
     },
     {
-      number: 10,
+      id: 10,
       title: 'GPT-4V(ision) System Card',
       authors: 'OpenAI',
       date: 'September 2023',
@@ -724,7 +724,7 @@ export const article25: BlogPost = {
       url: 'https://openai.com/index/gpt-4v-system-card/',
     },
     {
-      number: 11,
+      id: 11,
       title: 'GPT-4o System Card',
       authors: 'OpenAI',
       date: 'October 2024 (initial release August 2024)',
@@ -732,7 +732,7 @@ export const article25: BlogPost = {
       url: 'https://arxiv.org/abs/2410.21276',
     },
     {
-      number: 12,
+      id: 12,
       title: 'Towards Generalist Biomedical AI',
       authors: 'Tao Tu, Shekoofeh Azizi, Danny Driess, Mike Schaekermann, et al. (Google Research & Google DeepMind)',
       date: 'July 2023 (NEJM AI 2024)',
@@ -740,7 +740,7 @@ export const article25: BlogPost = {
       url: 'https://arxiv.org/abs/2307.14334',
     },
     {
-      number: 13,
+      id: 13,
       title: 'PaLM-E: An Embodied Multimodal Language Model',
       authors: 'Danny Driess, Fei Xia, Mehdi S. M. Sajjadi, Corey Lynch, et al. (Google Research & TU Berlin)',
       date: 'March 2023 (ICML 2023)',
@@ -748,7 +748,7 @@ export const article25: BlogPost = {
       url: 'https://arxiv.org/abs/2303.03378',
     },
     {
-      number: 14,
+      id: 14,
       title: 'RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control',
       authors: 'Anthony Brohan, Noah Brown, Justice Carbajal, Yevgen Chebotar, et al. (Google DeepMind)',
       date: 'July 2023 (CoRL 2023)',
@@ -756,7 +756,7 @@ export const article25: BlogPost = {
       url: 'https://arxiv.org/abs/2307.15818',
     },
     {
-      number: 15,
+      id: 15,
       title: 'Balanced Multimodal Learning via On-the-fly Gradient Modulation',
       authors: 'Xiaokang Peng, Yake Wei, Andong Deng, Dong Wang, and Di Hu',
       date: 'March 2022 (CVPR 2022)',
@@ -764,7 +764,7 @@ export const article25: BlogPost = {
       url: 'https://arxiv.org/abs/2203.15332',
     },
     {
-      number: 16,
+      id: 16,
       title: 'Evaluating Object Hallucination in Large Vision-Language Models',
       authors: 'Yifan Li, Yifan Du, Kun Zhou, Jinpeng Wang, Wayne Xin Zhao, and Ji-Rong Wen',
       date: 'May 2023 (EMNLP 2023)',
@@ -772,7 +772,7 @@ export const article25: BlogPost = {
       url: 'https://arxiv.org/abs/2305.10355',
     },
     {
-      number: 17,
+      id: 17,
       title: '(Ab)using Images and Sounds for Indirect Instruction Injection in Multi-Modal LLMs',
       authors: 'Eugene Bagdasaryan, Tsung-Yin Hsieh, Ben Nassi, and Vitaly Shmatikov',
       date: 'July 2023',
@@ -780,7 +780,7 @@ export const article25: BlogPost = {
       url: 'https://arxiv.org/abs/2307.10490',
     },
     {
-      number: 18,
+      id: 18,
       title: 'MMMU: A Massive Multi-discipline Multimodal Understanding and Reasoning Benchmark for Expert AGI',
       authors: 'Xiang Yue, Yuansheng Ni, Kai Zhang, Tianyu Zheng, et al.',
       date: 'November 2023 (CVPR 2024)',
@@ -795,5 +795,31 @@ export const article25: BlogPost = {
     'how-ai-voice-and-speech-generation-work',
     'understanding-tokens-context-windows-ai-memory',
     'limitations-of-generative-ai-hallucinations-bias-reliability',
+  ],
+  internalLinks: [
+    {
+      label: 'VIZRA Creative Studio (Multimodal Workflows)',
+      href: '/studio',
+      description:
+        'Explore VIZRA\'s multimodal studio combining text reasoning, visual synthesis, audio composition, and code.',
+    },
+    {
+      label: 'Omnia 1.0 Multimodal Workspace',
+      href: '/ai-creative-studio',
+      description:
+        'See how Omnia 1.0 processes documents, images, code, and grounded search inside unified creative workflows.',
+    },
+    {
+      label: 'VIZRA AI Engineering Journal',
+      href: '/blog',
+      description:
+        'Read all thirty audited technical monographs on AI foundations, machine learning, and generative systems.',
+    },
+  ],
+  body: [
+    'Multimodal artificial intelligence unifies text, vision, audio, video, and structured sensor inputs so models reason across modalities rather than relying on isolated text-only pipelines.',
+    'Modern architectures span contrastive alignment (CLIP), late-fusion visual instruction adapters (Flamingo, BLIP-2, LLaVA), and native early-fusion token models (Gemini, GPT-4o, Chameleon) operating over shared Transformer backbones.',
+    'Native multimodal systems unlock low-latency voice-vision interaction (GPT-4o achieving 232 ms minimum / 320 ms average audio response latency) and clinical generalist benchmarks such as Med-PaLM M (40.50% Macro-F1 across 14 tasks).',
+    'Key limitations include cross-modal hallucination, quadratic vision-token compute scaling, modality bias, and alignment gaps evaluated on expert suites like MMMU.',
   ],
 };

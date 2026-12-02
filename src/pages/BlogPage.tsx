@@ -123,13 +123,15 @@ export const BlogPage: React.FC = () => {
   const featuredGridPosts = !isFiltering ? filteredPosts.slice(1, 5) : [];
   const archivePosts = !isFiltering ? filteredPosts.slice(5, 10) : filteredPosts;
   const batch2FeaturedPosts = !isFiltering ? filteredPosts.slice(10, 14) : [];
-  const batch2ArchivePosts = !isFiltering ? filteredPosts.slice(14) : [];
+  const batch2ArchivePosts = !isFiltering ? filteredPosts.slice(14, 20) : [];
+  const batch3FeaturedPosts = !isFiltering ? filteredPosts.slice(20, 24) : [];
+  const batch3ArchivePosts = !isFiltering ? filteredPosts.slice(24, 30) : [];
 
   // Primary Blog Landing View (/blog)
   return (
     <PageLayout
-      title="AI Foundations, Machine Learning & Technical Editorial — Vizra Blog"
-      description="In-depth, fact-checked technical monographs on artificial intelligence, machine learning, neural networks, gradient descent, foundation models, transformers, edge AI, and intelligent computing from VIZRA."
+      title="AI Foundations, Machine Learning & Generative AI — Vizra Blog"
+      description="Thirty independently audited, fact-checked technical monographs on artificial intelligence, machine learning, transformers, LLMs, diffusion models, multimodal AI, RAG, fine-tuning, and AI reliability from VIZRA."
       canonicalPath="/blog"
     >
       {/* Editorial Masthead */}
@@ -137,13 +139,13 @@ export const BlogPage: React.FC = () => {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
           <div className="max-w-3xl space-y-4">
             <div className="typo-eyebrow">
-              VIZRA Editorial · Batch 1 &amp; Batch 2 · AI Foundations &amp; Advanced ML
+              VIZRA Editorial · Batch 1 – Batch 3 · AI Foundations, Advanced ML &amp; Generative AI
             </div>
             <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.4rem] font-semibold tracking-[-0.03em] leading-[1.06] text-neutral-950 dark:text-white [text-wrap:balance]">
               Technical Monographs on Modern Artificial Intelligence
             </h1>
             <p className="text-base sm:text-lg leading-relaxed text-neutral-600 dark:text-neutral-300 max-w-[64ch]">
-              Twenty independently audited, source-verified essays examining how modern AI works—from symbolic logic, neural networks, and data engineering to training pipelines, backpropagation, transformers, foundation models, edge deployment, and future intelligent computing.
+              Thirty independently audited, source-verified essays examining how modern AI works—from symbolic logic, neural networks, and training pipelines to transformers, foundation models, LLMs, diffusion image and video generation, multimodal systems, RAG, fine-tuning, and AI reliability.
             </p>
             <div className="pt-1 text-xs font-mono uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400 tabular-nums">
               {publishedPosts.length} Published Monographs · Fact-Checked Primary Citations · KaTeX Mathematics
@@ -477,6 +479,123 @@ export const BlogPage: React.FC = () => {
 
                 <div className="divide-y divide-neutral-200 dark:divide-white/[0.08] border-b border-neutral-200 dark:border-white/[0.08]">
                   {batch2ArchivePosts.map((post) => (
+                    <Link
+                      key={post.slug}
+                      to={`/blog/${post.slug}`}
+                      className="group py-6 grid grid-cols-1 md:grid-cols-12 gap-5 items-center hover:bg-neutral-100/50 dark:hover:bg-white/[0.015] -mx-3 px-3 rounded-xl transition-colors"
+                    >
+                      <div className="md:col-span-3 aspect-video w-full overflow-hidden rounded-xl border border-neutral-200 dark:border-white/[0.08] bg-[#0c0c0c]">
+                        <img
+                          src={post.featuredImage}
+                          alt={post.featuredImageAlt}
+                          width={1280}
+                          height={720}
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                        />
+                      </div>
+                      <div className="md:col-span-7 space-y-2">
+                        <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#EB3B2D] tabular-nums">
+                          Article {String(post.number).padStart(2, '0')} ·{' '}
+                          {post.category} · {formatShortDate(post.publishedAt)}
+                        </div>
+                        <h3 className="font-display text-lg sm:text-xl font-semibold leading-snug text-neutral-950 dark:text-white group-hover:text-[#EB3B2D] transition-colors">
+                          {post.title}
+                        </h3>
+                        <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+                          {post.excerpt}
+                        </p>
+                      </div>
+                      <div className="md:col-span-2 flex md:flex-col md:items-end justify-between gap-2 text-xs font-mono text-neutral-500 tabular-nums">
+                        <span>{post.readTimeMinutes} min read</span>
+                        <span>{post.sources.length} sources</span>
+                        <span className="inline-flex items-center gap-1 text-neutral-900 dark:text-white group-hover:text-[#EB3B2D] transition-colors">
+                          <span>Read</span>
+                          <ArrowRight size={13} />
+                        </span>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Batch 3 · Tier 2: Generative AI, LLMs, Image & Video Synthesis (Articles 21–24) */}
+            {batch3FeaturedPosts.length > 0 && (
+              <div className="space-y-6 pt-4">
+                <div className="flex items-baseline justify-between border-b border-neutral-200 dark:border-white/[0.08] pb-3">
+                  <div className="space-y-1">
+                    <div className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#EB3B2D]">
+                      Batch 3 · Generative AI &amp; LLMs
+                    </div>
+                    <h2 className="font-display text-lg sm:text-xl font-semibold text-neutral-950 dark:text-white">
+                      Generative AI, LLMs, Image &amp; Video Synthesis
+                    </h2>
+                  </div>
+                  <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-500 tabular-nums">
+                    Articles 21 – 24
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {batch3FeaturedPosts.map((post) => (
+                    <Link
+                      key={post.slug}
+                      to={`/blog/${post.slug}`}
+                      className="group rounded-2xl border border-neutral-200 dark:border-white/[0.08] bg-white dark:bg-[#111111] hover:border-[#EB3B2D]/60 transition-colors overflow-hidden flex flex-col"
+                    >
+                      <div className="aspect-video w-full overflow-hidden bg-[#0c0c0c]">
+                        <img
+                          src={post.featuredImage}
+                          alt={post.featuredImageAlt}
+                          width={1280}
+                          height={720}
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                        />
+                      </div>
+                      <div className="p-6 space-y-3 flex-1 flex flex-col justify-between">
+                        <div className="space-y-2.5">
+                          <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#EB3B2D] tabular-nums">
+                            Article {String(post.number).padStart(2, '0')} ·{' '}
+                            {post.readTimeMinutes} min read · {post.sources.length} sources
+                          </div>
+                          <h3 className="font-display text-xl font-semibold leading-snug text-neutral-950 dark:text-white group-hover:text-[#EB3B2D] transition-colors [text-wrap:balance]">
+                            {post.title}
+                          </h3>
+                          <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+                            {post.excerpt}
+                          </p>
+                        </div>
+                        <div className="pt-4 mt-2 border-t border-neutral-200/80 dark:border-white/[0.06] flex items-center justify-between text-xs font-mono text-neutral-500">
+                          <span>{formatShortDate(post.publishedAt)}</span>
+                          <span className="inline-flex items-center gap-1 text-neutral-900 dark:text-neutral-200 group-hover:text-[#EB3B2D] transition-colors">
+                            <span>Read</span>
+                            <ArrowRight size={13} />
+                          </span>
+                        </div>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Batch 3 · Tier 3: Multimodal AI, Speech, Prompting, Context, RAG & Reliability (Articles 25–30) */}
+            {batch3ArchivePosts.length > 0 && (
+              <div className="space-y-6">
+                <div className="flex items-baseline justify-between border-b border-neutral-200 dark:border-white/[0.08] pb-3">
+                  <h2 className="font-display text-lg sm:text-xl font-semibold text-neutral-950 dark:text-white">
+                    Multimodal AI, Speech, Prompting, Context, RAG &amp; Reliability
+                  </h2>
+                  <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-500 tabular-nums">
+                    Articles 25 – 30
+                  </span>
+                </div>
+
+                <div className="divide-y divide-neutral-200 dark:divide-white/[0.08] border-b border-neutral-200 dark:border-white/[0.08]">
+                  {batch3ArchivePosts.map((post) => (
                     <Link
                       key={post.slug}
                       to={`/blog/${post.slug}`}

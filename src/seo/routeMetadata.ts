@@ -727,9 +727,9 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
   },
   '/blog': {
     canonicalPath: '/blog',
-    title: 'AI Foundations, Machine Learning & Technical Editorial — Vizra Blog',
+    title: 'AI Foundations, Machine Learning & Generative AI — Vizra Blog',
     description:
-      'In-depth, fact-checked technical monographs on artificial intelligence, machine learning, neural networks, gradient descent, foundation models, transformers, edge AI, and intelligent computing from VIZRA.',
+      'Thirty independently audited, fact-checked technical monographs on artificial intelligence, machine learning, transformers, LLMs, diffusion models, multimodal AI, RAG, fine-tuning, and AI reliability from VIZRA.',
     isIndexable: true,
     robots: 'index, follow',
     ogType: 'website',
@@ -739,10 +739,10 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
       {
         '@context': 'https://schema.org',
         '@type': 'Blog',
-        name: 'VIZRA Blog — AI Foundations & Advanced Machine Learning',
+        name: 'VIZRA Blog — AI Foundations, Machine Learning & Generative AI',
         url: `${SITE_ORIGIN}/blog`,
         description:
-          'Twenty independently audited, source-verified long-form technical monographs covering AI foundations (Articles 01–10) and machine learning & advanced AI architectures (Articles 11–20).',
+          'Thirty independently audited, source-verified long-form technical monographs covering AI foundations (Articles 01–10), machine learning & advanced AI architectures (Articles 11–20), and generative AI & large language models (Articles 21–30).',
         publisher: {
           '@id': `${SITE_ORIGIN}/#organization`,
         },
@@ -757,12 +757,12 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
       },
     ],
     prehydration: {
-      eyebrow: 'VIZRA EDITORIAL · BATCH 1 & BATCH 2 · AI FOUNDATIONS & ADVANCED ML',
+      eyebrow: 'VIZRA EDITORIAL · BATCH 1 – BATCH 3 · AI FOUNDATIONS, ADVANCED ML & GENERATIVE AI',
       h1: 'Technical Monographs on Modern Artificial Intelligence',
-      lead: 'Twenty independently audited, source-verified long-form guides examining artificial intelligence—from symbolic rules, neural networks, and data engineering to training pipelines, backpropagation, transformers, foundation models, edge AI, and future intelligent computing.',
+      lead: 'Thirty independently audited, source-verified long-form guides examining artificial intelligence—from symbolic rules, neural networks, and training pipelines to transformers, foundation models, LLMs, diffusion image and video generation, multimodal systems, RAG, fine-tuning, and AI reliability.',
       sections: [
         {
-          heading: 'Published Articles — Batch 1 (AI Foundations, Articles 01–10) & Batch 2 (Machine Learning & Advanced AI, Articles 11–20)',
+          heading: 'Published Articles — Batch 1 (AI Foundations, Articles 01–10), Batch 2 (Machine Learning & Advanced AI, Articles 11–20) & Batch 3 (Generative AI & LLMs, Articles 21–30)',
           body: 'Each monograph includes KaTeX-rendered mathematical formulations, bespoke technical diagrams, structured comparison tables, FAQs, and primary verified HTTPS references:',
           bullets: BLOG_POSTS.map(
             (post) =>

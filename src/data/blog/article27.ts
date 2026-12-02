@@ -649,7 +649,7 @@ export const article27: BlogPost = {
   ],
   sources: [
     {
-      number: 1,
+      id: 1,
       title: 'Language Models are Few-Shot Learners',
       authors: 'Tom B. Brown, Benjamin Mann, Nick Ryder, Melanie Subbiah, Jared Kaplan, Prafulla Dhariwal, et al. (OpenAI)',
       date: 'May 2020 (revised July 2020)',
@@ -657,7 +657,7 @@ export const article27: BlogPost = {
       url: 'https://arxiv.org/abs/2005.14165',
     },
     {
-      number: 2,
+      id: 2,
       title: 'Training language models to follow instructions with human feedback',
       authors: 'Long Ouyang, Jeff Wu, Xu Jiang, Diogo Almeida, Carroll L. Wainwright, et al. (OpenAI)',
       date: 'March 2022',
@@ -665,7 +665,7 @@ export const article27: BlogPost = {
       url: 'https://arxiv.org/abs/2203.02155',
     },
     {
-      number: 3,
+      id: 3,
       title: 'An Explanation of In-context Learning as Implicit Bayesian Inference',
       authors: 'Sang Michael Xie, Aditi Raghunathan, Percy Liang, and Tengyu Ma',
       date: 'November 2021',
@@ -673,7 +673,7 @@ export const article27: BlogPost = {
       url: 'https://arxiv.org/abs/2111.02080',
     },
     {
-      number: 4,
+      id: 4,
       title: 'Transformers Learn In-Context by Gradient Descent',
       authors: 'Johannes von Oswald, Eyvind Niklasson, Ettore Randazzo, João Sacramento, Alexander Mordvintsev, Andrey Zhmoginov, and Max Vladymyrov',
       date: 'December 2022 (revised May 2023)',
@@ -681,7 +681,7 @@ export const article27: BlogPost = {
       url: 'https://arxiv.org/abs/2212.07677',
     },
     {
-      number: 5,
+      id: 5,
       title: 'Chain-of-Thought Prompting Elicits Reasoning in Large Language Models',
       authors: 'Jason Wei, Xuezhi Wang, Dale Schuurmans, Maarten Bosma, Brian Ichter, Fei Xia, Ed Chi, Quoc Le, and Denny Zhou (Google Research)',
       date: 'January 2022 (revised January 2023)',
@@ -689,7 +689,7 @@ export const article27: BlogPost = {
       url: 'https://arxiv.org/abs/2201.11903',
     },
     {
-      number: 6,
+      id: 6,
       title: 'Large Language Models are Zero-Shot Reasoners',
       authors: 'Takeshi Kojima, Shixiang Shane Gu, Machel Reid, Yutaka Matsuo, and Yusuke Iwasawa',
       date: 'May 2022 (revised January 2023)',
@@ -697,7 +697,7 @@ export const article27: BlogPost = {
       url: 'https://arxiv.org/abs/2205.11916',
     },
     {
-      number: 7,
+      id: 7,
       title: 'Self-Consistency Improves Chain of Thought Reasoning in Language Models',
       authors: 'Xuezhi Wang, Jason Wei, Dale Schuurmans, Quoc Le, Ed Chi, Sharan Narang, Aakanksha Chowdhery, and Denny Zhou (Google Research)',
       date: 'March 2022 (revised March 2023)',
@@ -705,7 +705,7 @@ export const article27: BlogPost = {
       url: 'https://arxiv.org/abs/2203.11171',
     },
     {
-      number: 8,
+      id: 8,
       title: 'ReAct: Synergizing Reasoning and Acting in Language Models',
       authors: 'Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan, and Yuan Cao',
       date: 'October 2022 (revised March 2023)',
@@ -713,7 +713,7 @@ export const article27: BlogPost = {
       url: 'https://arxiv.org/abs/2210.03629',
     },
     {
-      number: 9,
+      id: 9,
       title: 'Tree of Thoughts: Deliberate Problem Solving with Large Language Models',
       authors: 'Shunyu Yao, Dian Yu, Jeffrey Zhao, Izhak Shafran, Thomas L. Griffiths, Yuan Cao, and Karthik Narasimhan',
       date: 'May 2023 (revised December 2023)',
@@ -721,7 +721,7 @@ export const article27: BlogPost = {
       url: 'https://arxiv.org/abs/2305.10601',
     },
     {
-      number: 10,
+      id: 10,
       title: 'The Prompt Report: A Systematic Survey of Prompting Techniques',
       authors: 'Sander Schulhoff, Michael Ilie, Nishant Balepur, Konstantine Kahadze, Amanda Liu, Chenglei Si, Yinheng Li, Aayush Gupta, et al.',
       date: 'June 2024',
@@ -729,7 +729,7 @@ export const article27: BlogPost = {
       url: 'https://arxiv.org/html/2406.06608v1',
     },
     {
-      number: 11,
+      id: 11,
       title: 'DSPy: Compiling Declarative Language Model Calls into Self-Improving Pipelines',
       authors: 'Omar Khattab, Arnav Singhvi, Paridhi Maheshwari, Zhiyuan Zhang, Keshav Santhanam, et al. (Stanford NLP)',
       date: 'October 2023',
@@ -737,7 +737,7 @@ export const article27: BlogPost = {
       url: 'https://arxiv.org/abs/2310.03714',
     },
     {
-      number: 12,
+      id: 12,
       title: 'Quantifying Language Models\' Sensitivity to Spurious Features in Prompt Design',
       authors: 'Melanie Sclar, Yejin Choi, Yulia Tsvetkov, and Alane Suhr',
       date: 'October 2023 (revised July 2024)',
@@ -745,7 +745,7 @@ export const article27: BlogPost = {
       url: 'https://arxiv.org/abs/2310.11324',
     },
     {
-      number: 13,
+      id: 13,
       title: 'The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions',
       authors: 'Eric Wallace, Kai Xiao, Reimar Leike, Lilian Weng, Johannes Heidecke, and Alex Beutel (OpenAI)',
       date: 'April 2024',
@@ -753,7 +753,7 @@ export const article27: BlogPost = {
       url: 'https://arxiv.org/abs/2404.13208',
     },
     {
-      number: 14,
+      id: 14,
       title: 'LLM01:2025 Prompt Injection',
       authors: 'OWASP GenAI Security Project',
       date: 'November 2024 (2025 Edition)',
@@ -761,7 +761,7 @@ export const article27: BlogPost = {
       url: 'https://genai.owasp.org/llmrisk/llm01-prompt-injection/',
     },
     {
-      number: 15,
+      id: 15,
       title: 'Structured model outputs',
       authors: 'OpenAI API Documentation',
       date: 'August 2024',
@@ -769,7 +769,7 @@ export const article27: BlogPost = {
       url: 'https://developers.openai.com/api/docs/guides/structured-outputs',
     },
     {
-      number: 16,
+      id: 16,
       title: 'Reasoning best practices',
       authors: 'OpenAI API Documentation',
       date: 'December 2024',
@@ -777,7 +777,7 @@ export const article27: BlogPost = {
       url: 'https://developers.openai.com/api/docs/guides/reasoning-best-practices',
     },
     {
-      number: 17,
+      id: 17,
       title: 'Effective context engineering for AI agents',
       authors: 'Anthropic Engineering',
       date: 'September 2025',
@@ -785,7 +785,7 @@ export const article27: BlogPost = {
       url: 'https://www.anthropic.com/research/effective-context-engineering-for-ai-agents',
     },
     {
-      number: 18,
+      id: 18,
       title: 'Prompt design strategies',
       authors: 'Google AI Studio (Gemini API Documentation)',
       date: '2025',
@@ -799,5 +799,31 @@ export const article27: BlogPost = {
     'understanding-tokens-context-windows-ai-memory',
     'fine-tuning-vs-rag-adapting-ai-models',
     'limitations-of-generative-ai-hallucinations-bias-reliability',
+  ],
+  internalLinks: [
+    {
+      label: 'Free AI Prompt Optimizer',
+      href: '/free-ai-prompt-optimizer',
+      description:
+        'Structure and audit prompts across 7 creative and technical disciplines using VIZRA\'s 6-point rubric.',
+    },
+    {
+      label: 'Omnia 1.0 Prompting Documentation',
+      href: '/docs',
+      description:
+        'Read VIZRA\'s structured prompting specifications, context guidelines, and 10-stage workflow guides.',
+    },
+    {
+      label: 'VIZRA AI Engineering Journal',
+      href: '/blog',
+      description:
+        'Explore all thirty audited monographs on LLMs, context windows, RAG, and AI reliability.',
+    },
+  ],
+  body: [
+    'Prompt engineering is the systematic craft of conditioning probabilistic large language models via clear role boundaries, structured instructions, few-shot demonstrations, and explicit output schemas.',
+    'Foundational research spanning in-context learning (GPT-3), Chain-of-Thought prompting, Self-Consistency, ReAct tool-use loops, and Tree of Thoughts explains how inference-time structure unlocks multi-step reasoning without updating model weights.',
+    'Production engineering increasingly pairs strict JSON structured outputs, programmatic prompt optimization (DSPy), and regression eval suites with context engineering to keep multi-turn agent memory clean and bounded.',
+    'Security resilience against direct and indirect prompt injection requires strict instruction-data separation, least-privilege tool schemas, and continuous adversarial testing.',
   ],
 };

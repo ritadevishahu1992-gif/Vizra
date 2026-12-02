@@ -630,7 +630,7 @@ export const article28: BlogPost = {
   ],
   sources: [
     {
-      number: 1,
+      id: 1,
       title: 'BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding',
       authors: 'Jacob Devlin, Ming-Wei Chang, Kenton Lee, and Kristina Toutanova',
       date: 'October 2018 (revised May 2019)',
@@ -638,7 +638,7 @@ export const article28: BlogPost = {
       url: 'https://arxiv.org/abs/1810.04805',
     },
     {
-      number: 2,
+      id: 2,
       title: 'Language Models are Few-Shot Learners',
       authors: 'Tom B. Brown, Benjamin Mann, Nick Ryder, Melanie Subbiah, et al. (OpenAI)',
       date: 'May 2020 (revised July 2020)',
@@ -646,7 +646,7 @@ export const article28: BlogPost = {
       url: 'https://arxiv.org/abs/2005.14165',
     },
     {
-      number: 3,
+      id: 3,
       title: 'Gemini 1.5: Unlocking multimodal understanding across millions of tokens of context',
       authors: 'Gemini Team, Google',
       date: 'March 2024 (revised December 2024)',
@@ -654,7 +654,7 @@ export const article28: BlogPost = {
       url: 'https://arxiv.org/abs/2403.05530',
     },
     {
-      number: 4,
+      id: 4,
       title: 'Neural Machine Translation of Rare Words with Subword Units',
       authors: 'Rico Sennrich, Barry Haddow, and Alexandra Birch',
       date: 'August 2015 (ACL 2016)',
@@ -662,7 +662,7 @@ export const article28: BlogPost = {
       url: 'https://arxiv.org/abs/1508.07909',
     },
     {
-      number: 5,
+      id: 5,
       title: 'Subword Regularization: Improving Neural Network Translation Models with Multiple Subword Candidates',
       authors: 'Taku Kudo',
       date: 'April 2018',
@@ -670,7 +670,7 @@ export const article28: BlogPost = {
       url: 'https://arxiv.org/abs/1804.10959',
     },
     {
-      number: 6,
+      id: 6,
       title: 'tiktoken: Fast BPE tokeniser for use with OpenAI\'s models',
       authors: 'OpenAI',
       date: '2024',
@@ -678,7 +678,7 @@ export const article28: BlogPost = {
       url: 'https://github.com/openai/tiktoken',
     },
     {
-      number: 7,
+      id: 7,
       title: 'Language Model Tokenizers Introduce Unfairness Between Languages',
       authors: 'Aleksandar Petrov, Emanuele La Malfa, Philip H.S. Torr, and Adel Bibi',
       date: 'May 2023',
@@ -686,7 +686,7 @@ export const article28: BlogPost = {
       url: 'https://arxiv.org/abs/2305.15425',
     },
     {
-      number: 8,
+      id: 8,
       title: 'RoFormer: Enhanced Transformer with Rotary Position Embedding',
       authors: 'Jianlin Su, Yu Lu, Shengfeng Pan, Ahmed Murtadha, Bo Wen, and Yunfeng Liu',
       date: 'April 2021 (revised November 2023)',
@@ -694,7 +694,7 @@ export const article28: BlogPost = {
       url: 'https://arxiv.org/abs/2104.09864',
     },
     {
-      number: 9,
+      id: 9,
       title: 'YaRN: Efficient Context Window Extension of Large Language Models',
       authors: 'Bowen Peng, Jeffrey Quesnelle, Honglu Fan, and Enrico Shippole',
       date: 'August 2023 (ICLR 2024)',
@@ -702,7 +702,7 @@ export const article28: BlogPost = {
       url: 'https://arxiv.org/abs/2309.00071',
     },
     {
-      number: 10,
+      id: 10,
       title: 'FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness',
       authors: 'Tri Dao, Daniel Y. Fu, Stefano Ermon, Atri Rudra, and Christopher Ré',
       date: 'May 2022 (NeurIPS 2022)',
@@ -710,7 +710,7 @@ export const article28: BlogPost = {
       url: 'https://arxiv.org/abs/2205.14135',
     },
     {
-      number: 11,
+      id: 11,
       title: 'GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints',
       authors: 'Joshua Ainslie, James Lee-Thorp, Michiel de Jong, et al.',
       date: 'May 2023 (EMNLP 2023)',
@@ -718,7 +718,7 @@ export const article28: BlogPost = {
       url: 'https://arxiv.org/abs/2305.13245',
     },
     {
-      number: 12,
+      id: 12,
       title: 'DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model',
       authors: 'DeepSeek-AI',
       date: 'May 2024 (revised June 2024)',
@@ -726,7 +726,7 @@ export const article28: BlogPost = {
       url: 'https://arxiv.org/abs/2405.04434',
     },
     {
-      number: 13,
+      id: 13,
       title: 'Ring Attention with Blockwise Transformers for Near-Infinite Context',
       authors: 'Hao Liu, Matei Zaharia, and Pieter Abbeel',
       date: 'October 2023 (revised November 2023)',
@@ -734,7 +734,7 @@ export const article28: BlogPost = {
       url: 'https://arxiv.org/abs/2310.01889',
     },
     {
-      number: 14,
+      id: 14,
       title: 'Prompt Caching — Claude Platform Documentation',
       authors: 'Anthropic',
       date: '2025',
@@ -742,7 +742,7 @@ export const article28: BlogPost = {
       url: 'https://platform.claude.com/docs/en/build-with-claude/prompt-caching',
     },
     {
-      number: 15,
+      id: 15,
       title: 'MemGPT: Towards LLMs as Operating Systems',
       authors: 'Charles Packer, Sarah Wooders, Kevin Lin, Vivian Fang, Shishir G. Patil, Ion Stoica, and Joseph E. Gonzalez',
       date: 'October 2023 (revised February 2024)',
@@ -750,7 +750,7 @@ export const article28: BlogPost = {
       url: 'https://arxiv.org/abs/2310.08560',
     },
     {
-      number: 16,
+      id: 16,
       title: 'Lost in the Middle: How Language Models Use Long Contexts',
       authors: 'Nelson F. Liu, Kevin Lin, John Hewitt, Ashwin Paranjape, Michele Bevilacqua, Fabio Petroni, and Percy Liang',
       date: 'July 2023 (TACL 2024)',
@@ -758,7 +758,7 @@ export const article28: BlogPost = {
       url: 'https://arxiv.org/abs/2307.03172',
     },
     {
-      number: 17,
+      id: 17,
       title: 'RULER: What\'s the Real Context Size of Your Long-Context Language Models?',
       authors: 'Cheng-Ping Hsieh, Simeng Sun, Samuel Kriman, Shantanu Acharya, Dima Rekesh, Fei Jia, Yang Zhang, and Boris Ginsburg',
       date: 'April 2024',
@@ -766,7 +766,7 @@ export const article28: BlogPost = {
       url: 'https://arxiv.org/abs/2404.06654',
     },
     {
-      number: 18,
+      id: 18,
       title: 'Mamba: Linear-Time Sequence Modeling with Selective State Spaces',
       authors: 'Albert Gu and Tri Dao',
       date: 'December 2023 (revised May 2024)',
@@ -780,5 +780,31 @@ export const article28: BlogPost = {
     'prompt-engineering-communicating-effectively-with-ai',
     'fine-tuning-vs-rag-adapting-ai-models',
     'limitations-of-generative-ai-hallucinations-bias-reliability',
+  ],
+  internalLinks: [
+    {
+      label: 'AI Workspace for Creators (10-Stage Memory)',
+      href: '/ai-workspace-for-creators',
+      description:
+        'See how VIZRA structures persistent 10-stage project context and local 25 MB document indexing.',
+    },
+    {
+      label: 'Free AI Prompt Optimizer',
+      href: '/free-ai-prompt-optimizer',
+      description:
+        'Tighten prompt structure and reduce wasted context tokens before running complex studio workflows.',
+    },
+    {
+      label: 'VIZRA AI Engineering Journal',
+      href: '/blog',
+      description:
+        'Browse all thirty audited technical monographs on AI foundations, transformers, and generative systems.',
+    },
+  ],
+  body: [
+    'Every interaction with a large language model is governed by three coupled constraints: subword tokenization (BPE, WordPiece, Unigram/SentencePiece), active context window geometry, and persistent external memory architectures.',
+    'Scaling context from BERT\'s 512 tokens to million-token windows required overcoming quadratic prefill attention and linear KV-cache memory growth via RoPE/YaRN extrapolation, FlashAttention, Grouped-Query Attention (GQA), DeepSeek Multi-Head Latent Attention (MLA), and Ring Attention.',
+    'Effective reasoning span lags advertised maximum context: Lost in the Middle attention degradation and NVIDIA\'s RULER benchmark show why disciplined context hygiene and prompt caching (cutting repeated input costs by up to 90%) are vital.',
+    'Because LLMs are stateless across API calls, production AI agents rely on operating-system-inspired tiered memory (MemGPT) separating parametric weights, ephemeral working context, and ACL-governed external episodic and semantic stores.',
   ],
 };

@@ -769,7 +769,7 @@ export const article26: BlogPost = {
   ],
   sources: [
     {
-      number: 1,
+      id: 1,
       title: 'WaveNet: A Generative Model for Raw Audio',
       authors: 'Aäron van den Oord, Sander Dieleman, Heiga Zen, Karen Simonyan, Oriol Vinyals, Alex Graves, Nal Kalchbrenner, Andrew Senior, and Koray Kavukcuoglu (DeepMind)',
       date: 'September 19, 2016',
@@ -777,7 +777,7 @@ export const article26: BlogPost = {
       url: 'https://arxiv.org/html/1609.03499v2',
     },
     {
-      number: 2,
+      id: 2,
       title: 'Natural TTS Synthesis by Conditioning WaveNet on Mel Spectrogram Predictions (Tacotron 2)',
       authors: 'Jonathan Shen, Ruoming Pang, Ron J. Weiss, Mike Schuster, Navdeep Jaitly, et al. (Google)',
       date: 'December 16, 2017 (revised February 16, 2018)',
@@ -785,7 +785,7 @@ export const article26: BlogPost = {
       url: 'https://arxiv.org/abs/1712.05884',
     },
     {
-      number: 3,
+      id: 3,
       title: 'FastSpeech 2: Fast and High-Quality End-to-End Text to Speech',
       authors: 'Yi Ren, Chenxu Hu, Xu Tan, Tao Qin, Sheng Zhao, Zhou Zhao, and Tie-Yan Liu (Zhejiang University & Microsoft Research Asia)',
       date: 'June 8, 2020 (ICLR 2021)',
@@ -793,7 +793,7 @@ export const article26: BlogPost = {
       url: 'https://arxiv.org/abs/2006.04558',
     },
     {
-      number: 4,
+      id: 4,
       title: 'HiFi-GAN: Generative Adversarial Networks for Efficient and High Fidelity Speech Synthesis',
       authors: 'Jungil Kong, Jaehyeon Kim, and Jaekyoung Bae (Kakao Enterprise)',
       date: 'October 12, 2020 (NeurIPS 2020)',
@@ -801,7 +801,7 @@ export const article26: BlogPost = {
       url: 'https://arxiv.org/abs/2010.05646',
     },
     {
-      number: 5,
+      id: 5,
       title: 'Conditional Variational Autoencoder with Adversarial Learning for End-to-End Text-to-Speech (VITS)',
       authors: 'Jaehyeon Kim, Jungil Kong, and Juhee Son (Kakao Enterprise)',
       date: 'June 11, 2021 (ICML 2021)',
@@ -809,7 +809,7 @@ export const article26: BlogPost = {
       url: 'https://arxiv.org/abs/2106.06103',
     },
     {
-      number: 6,
+      id: 6,
       title: 'SoundStream: An End-to-End Neural Audio Codec',
       authors: 'Neil Zeghidour, Alejandro Luebs, Ahmed Omran, Jan Skoglund, and Marco Tagliasacchi (Google Research)',
       date: 'July 7, 2021',
@@ -817,7 +817,7 @@ export const article26: BlogPost = {
       url: 'https://arxiv.org/abs/2107.03312',
     },
     {
-      number: 7,
+      id: 7,
       title: 'High Fidelity Neural Audio Compression (EnCodec)',
       authors: 'Alexandre Défossez, Jade Copet, Gabriel Synnaeve, and Yossi Adi (Meta AI, FAIR Team)',
       date: 'October 24, 2022',
@@ -825,7 +825,7 @@ export const article26: BlogPost = {
       url: 'https://arxiv.org/abs/2210.13438',
     },
     {
-      number: 8,
+      id: 8,
       title: 'AudioLM: a Language Modeling Approach to Audio Generation',
       authors: 'Zalán Borsos, Raphaël Marinier, Damien Vincent, Eugene Kharitonov, Olivier Pietquin, Matt Sharifi, et al. (Google Research)',
       date: 'September 7, 2022 (revised July 26, 2023)',
@@ -833,7 +833,7 @@ export const article26: BlogPost = {
       url: 'https://arxiv.org/abs/2209.03143',
     },
     {
-      number: 9,
+      id: 9,
       title: 'Neural Codec Language Models are Zero-Shot Text to Speech Synthesizers (VALL-E)',
       authors: 'Chengyi Wang, Sanyuan Chen, Yu Wu, Ziqiang Zhang, Long Zhou, Shujie Liu, et al. (Microsoft)',
       date: 'January 5, 2023',
@@ -841,7 +841,7 @@ export const article26: BlogPost = {
       url: 'https://arxiv.org/abs/2301.02111',
     },
     {
-      number: 10,
+      id: 10,
       title: 'Voicebox: Text-Guided Multilingual Universal Speech Generation at Scale',
       authors: 'Matthew Le, Apoorv Vyas, Bowen Shi, Brian Karrer, Leda Sari, Rashel Moritz, et al. (Meta AI)',
       date: 'June 23, 2023 (NeurIPS 2023)',
@@ -849,7 +849,7 @@ export const article26: BlogPost = {
       url: 'https://arxiv.org/abs/2306.15687',
     },
     {
-      number: 11,
+      id: 11,
       title: 'NaturalSpeech 3: Zero-Shot Speech Synthesis with Factorized Codec and Diffusion Models',
       authors: 'Zeqian Ju, Yuancheng Wang, Kai Shen, Xu Tan, Detai Xin, Dongchao Yang, et al. (Microsoft & collaborators)',
       date: 'March 5, 2024 (ICML 2024)',
@@ -857,7 +857,7 @@ export const article26: BlogPost = {
       url: 'https://arxiv.org/abs/2403.03100',
     },
     {
-      number: 12,
+      id: 12,
       title: 'Moshi: a speech-text foundation model for real-time dialogue',
       authors: 'Alexandre Défossez, Laurent Mazaré, Manu Orsini, Amélie Royer, Patrick Pérez, Hervé Jégou, Edouard Grave, and Neil Zeghidour (Kyutai)',
       date: 'September 17, 2024 (revised October 2, 2024)',
@@ -865,7 +865,7 @@ export const article26: BlogPost = {
       url: 'https://arxiv.org/abs/2410.00037',
     },
     {
-      number: 13,
+      id: 13,
       title: 'Navigating the challenges and opportunities of synthetic voices (Voice Engine)',
       authors: 'OpenAI',
       date: 'March 29, 2024',
@@ -873,7 +873,7 @@ export const article26: BlogPost = {
       url: 'https://openai.com/index/navigating-the-challenges-and-opportunities-of-synthetic-voices/',
     },
     {
-      number: 14,
+      id: 14,
       title: 'Apple previews Live Speech, Personal Voice, and more new accessibility features',
       authors: 'Apple Newsroom',
       date: 'May 16, 2023',
@@ -881,7 +881,7 @@ export const article26: BlogPost = {
       url: 'https://www.apple.com/newsroom/2023/05/apple-previews-live-speech-personal-voice-and-more-new-accessibility-features/',
     },
     {
-      number: 15,
+      id: 15,
       title: 'Spotify Opens Up Support for ElevenLabs Audiobook Content',
       authors: 'Spotify Newsroom',
       date: 'February 20, 2025',
@@ -889,7 +889,7 @@ export const article26: BlogPost = {
       url: 'https://newsroom.spotify.com/2025-02-20/spotify-opens-up-support-for-elevenlabs-audiobook-content/',
     },
     {
-      number: 16,
+      id: 16,
       title: 'NVIDIA ACE for Games',
       authors: 'NVIDIA Developer',
       date: '2024',
@@ -897,7 +897,7 @@ export const article26: BlogPost = {
       url: 'https://developer.nvidia.com/ace-for-games',
     },
     {
-      number: 17,
+      id: 17,
       title: 'Proactive Detection of Voice Cloning with Localized Watermarking (AudioSeal)',
       authors: 'Robin San Roman, Pierre Fernandez, Alexandre Défossez, Teddy Furon, Tuan Tran, and Hady Elsahar (Meta FAIR)',
       date: 'January 30, 2024 (ICML 2024)',
@@ -905,7 +905,7 @@ export const article26: BlogPost = {
       url: 'https://arxiv.org/abs/2401.17264',
     },
     {
-      number: 18,
+      id: 18,
       title: 'FCC Makes AI-Generated Voices in Robocalls Illegal (Declaratory Ruling FCC 24-17)',
       authors: 'Federal Communications Commission',
       date: 'February 8, 2024',
@@ -913,7 +913,7 @@ export const article26: BlogPost = {
       url: 'https://www.fcc.gov/document/fcc-makes-ai-generated-voices-robocalls-illegal',
     },
     {
-      number: 19,
+      id: 19,
       title: 'SynthID: Identifying AI-Generated Content with Imperceptible Watermarks',
       authors: 'Google DeepMind',
       date: '2024',
@@ -921,7 +921,7 @@ export const article26: BlogPost = {
       url: 'https://deepmind.google/models/synthid/',
     },
     {
-      number: 20,
+      id: 20,
       title: 'NIST AI 100-4: Reducing Risks Posed by Synthetic Content',
       authors: 'National Institute of Standards and Technology (NIST)',
       date: 'November 2024',
@@ -935,5 +935,31 @@ export const article26: BlogPost = {
     'understanding-multimodal-artificial-intelligence',
     'understanding-tokens-context-windows-ai-memory',
     'limitations-of-generative-ai-hallucinations-bias-reliability',
+  ],
+  internalLinks: [
+    {
+      label: 'VIZRA AI Tools & Audio Creation',
+      href: '/tools',
+      description:
+        'Explore VIZRA\'s studio tools including instrumental WAV audio composition and Live Voice capabilities.',
+    },
+    {
+      label: 'Terms & Synthetic Media Disclosures',
+      href: '/terms-and-conditions',
+      description:
+        'Review VIZRA\'s age-assurance boundaries for Live Voice, audio synthesis, and synthetic provenance.',
+    },
+    {
+      label: 'VIZRA AI Engineering Journal',
+      href: '/blog',
+      description:
+        'Browse all thirty audited monographs across AI foundations, transformers, multimodal AI, and reliability.',
+    },
+  ],
+  body: [
+    'Modern AI voice and speech generation has evolved from concatenative unit selection and parametric vocoders into neural acoustic pipelines (Tacotron 2, FastSpeech 2, VITS), neural audio codecs (EnCodec, SoundStream), and flow-matching zero-shot synthesizers.',
+    'Codec language models such as VALL-E and streaming flow-matching systems can clone timbre, cadence, and prosody from just seconds of reference audio while cutting time-to-first-audio for interactive voice agents.',
+    'Enterprise deployments span real-time accessibility narration, multilingual dubbing, and conversational telephony, yet raise acute risks of voice impersonation and fraud—prompting the FCC\'s February 2024 declaratory ruling (FCC 24-17) outlawing AI-cloned robocalls under the TCPA.',
+    'Defense-in-depth audio authenticity combines localized neural watermarking (Meta AudioSeal, DeepMind SynthID), cryptographic provenance, and NIST AI 100-4 governance standards.',
   ],
 };
