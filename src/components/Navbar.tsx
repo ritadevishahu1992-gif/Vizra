@@ -19,6 +19,8 @@ import {
   Search,
   Wand2,
   Scale,
+  Users,
+  ShieldCheck,
 } from 'lucide-react';
 import { UserMenu } from './auth/UserMenu';
 import { NotificationCenterTrigger } from './ui/Toast';
@@ -60,7 +62,59 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<OpenDropdown>(null);
+  const [pinnedDropdown, setPinnedDropdown] = useState<OpenDropdown>(null);
   const navRef = useRef<HTMLDivElement | null>(null);
+  const hoverCloseTimerRef = useRef<number | null>(null);
+  const lastHoverOpenTimeRef = useRef<number>(0);
+
+  const clearHoverTimer = () => {
+    if (hoverCloseTimerRef.current !== null) {
+      window.clearTimeout(hoverCloseTimerRef.current);
+      hoverCloseTimerRef.current = null;
+    }
+  };
+
+  const handleDropdownHoverEnter = (menu: Exclude<OpenDropdown, null>) => {
+    clearHoverTimer();
+    if (openDropdown !== menu) {
+      lastHoverOpenTimeRef.current = Date.now();
+    }
+    setOpenDropdown(menu);
+  };
+
+  const handleDropdownHoverLeave = (menu: Exclude<OpenDropdown, null>) => {
+    clearHoverTimer();
+    hoverCloseTimerRef.current = window.setTimeout(() => {
+      setOpenDropdown((prev) => {
+        if (prev !== menu) return prev;
+        if (pinnedDropdown === menu) return prev;
+        return null;
+      });
+    }, 140);
+  };
+
+  const handleDropdownClick = (menu: Exclude<OpenDropdown, null>) => {
+    clearHoverTimer();
+    const openedJustNowViaHover =
+      openDropdown === menu &&
+      pinnedDropdown !== menu &&
+      Date.now() - lastHoverOpenTimeRef.current < 450;
+
+    if (openedJustNowViaHover) {
+      // User hovered then immediately clicked: pin open instead of snapping closed
+      setPinnedDropdown(menu);
+      setOpenDropdown(menu);
+      return;
+    }
+
+    if (openDropdown === menu) {
+      setOpenDropdown(null);
+      setPinnedDropdown(null);
+    } else {
+      setOpenDropdown(menu);
+      setPinnedDropdown(menu);
+    }
+  };
 
   const handleLaunch = () => {
     if (onLaunchOmnia) {
@@ -82,23 +136,27 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
   useEffect(() => {
     setMobileMenuOpen(false);
     setOpenDropdown(null);
+    setPinnedDropdown(null);
   }, [location.pathname, location.search]);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (navRef.current && !navRef.current.contains(e.target as Node)) {
         setOpenDropdown(null);
+        setPinnedDropdown(null);
       }
     };
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setOpenDropdown(null);
+        setPinnedDropdown(null);
         setMobileMenuOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
     window.addEventListener('keydown', handleKeyDown);
     return () => {
+      clearHoverTimer();
       document.removeEventListener('mousedown', handleClickOutside);
       window.removeEventListener('keydown', handleKeyDown);
     };
@@ -157,8 +215,20 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
       icon: Info,
     },
     {
+      label: 'Authors & Editors',
+      desc: 'Human editorial leads Aditya and Anish, contributions, and review roles.',
+      href: '/authors',
+      icon: Users,
+    },
+    {
+      label: 'Editorial Policy',
+      desc: 'Authorship rules, fact-checking standards, AI disclosure, and corrections.',
+      href: '/editorial-policy',
+      icon: ShieldCheck,
+    },
+    {
       label: 'Contact & Access',
-      desc: 'Enterprise onboarding, custom studio inquiries, and support.',
+      desc: 'Studio inquiries, editorial corrections, support, and onboarding.',
       href: '/contact',
       icon: Mail,
     },
@@ -210,14 +280,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
             {/* Platform Dropdown */}
             <div
               className="relative"
-              onMouseEnter={() => setOpenDropdown('platform')}
-              onMouseLeave={() => setOpenDropdown((prev) => (prev === 'platform' ? null : prev))}
+              onMouseEnter={() => handleDropdownHoverEnter('platform')}
+              onMouseLeave={() => handleDropdownHoverLeave('platform')}
             >
               <motion.button
                 type="button"
-                onClick={() =>
-                  setOpenDropdown((prev) => (prev === 'platform' ? null : 'platform'))
-                }
+                onClick={() => handleDropdownClick('platform')}
                 aria-expanded={openDropdown === 'platform'}
                 aria-haspopup="menu"
                 {...NAV_LINK_MOTION}
@@ -326,17 +394,15 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
               );
             })}
 
-            {/* Company Dropdown: About & Contact */}
+            {/* Company Dropdown: About, Authors, Editorial Policy & Contact */}
             <div
               className="relative"
-              onMouseEnter={() => setOpenDropdown('company')}
-              onMouseLeave={() => setOpenDropdown((prev) => (prev === 'company' ? null : prev))}
+              onMouseEnter={() => handleDropdownHoverEnter('company')}
+              onMouseLeave={() => handleDropdownHoverLeave('company')}
             >
               <motion.button
                 type="button"
-                onClick={() =>
-                  setOpenDropdown((prev) => (prev === 'company' ? null : 'company'))
-                }
+                onClick={() => handleDropdownClick('company')}
                 aria-expanded={openDropdown === 'company'}
                 aria-haspopup="menu"
                 {...NAV_LINK_MOTION}

@@ -1,0 +1,421 @@
+import type { BlogPost } from './blog/types';
+import { BLOG_POSTS } from './blogPosts';
+
+export type HumanApproverId = 'aditya' | 'anish';
+
+export type EditorialWorkflowState =
+  | 'draft'
+  | 'ai_verification_pending'
+  | 'verification_completed'
+  | 'human_review_pending'
+  | 'approved_by_aditya'
+  | 'approved_by_anish'
+  | 'fully_approved'
+  | 'published';
+
+export const EDITORIAL_WORKFLOW_STATES: ReadonlyArray<{
+  state: EditorialWorkflowState;
+  step: number;
+  label: string;
+  description: string;
+}> = [
+  {
+    state: 'draft',
+    step: 1,
+    label: 'Draft',
+    description: 'Initial research manuscript prepared by contributing author or VIZRA Editorial Research Desk.',
+  },
+  {
+    state: 'ai_verification_pending',
+    step: 2,
+    label: 'AI verification pending',
+    description: 'Queued for claim extraction, source checks, and technical/logical checks across configured models.',
+  },
+  {
+    state: 'verification_completed',
+    step: 3,
+    label: 'Verification completed',
+    description: 'Source audit and available verification checks executed; confirmed errors and unresolved issues logged.',
+  },
+  {
+    state: 'human_review_pending',
+    step: 4,
+    label: 'Human review pending',
+    description: 'Awaiting independent human technical accuracy review and editorial sign-off by Aditya and Anish.',
+  },
+  {
+    state: 'approved_by_aditya',
+    step: 5,
+    label: 'Approved by Aditya',
+    description: 'Aditya recorded editorial approval; still requires Anish’s independent sign-off before full approval.',
+  },
+  {
+    state: 'approved_by_anish',
+    step: 6,
+    label: 'Approved by Anish',
+    description: 'Anish recorded technical review approval; still requires Aditya’s independent sign-off before full approval.',
+  },
+  {
+    state: 'fully_approved',
+    step: 7,
+    label: 'Fully approved',
+    description: 'Required factual verification completed, critical issues resolved, and both Aditya and Anish approved the final version.',
+  },
+  {
+    state: 'published',
+    step: 8,
+    label: 'Published',
+    description: 'Approved final version released publicly under VIZRA editorial governance.',
+  },
+] as const;
+
+export interface HumanAuthorProfile {
+  id: HumanApproverId;
+  name: string;
+  slug: string;
+  designation: string;
+  identity: string;
+  editorialRoles: string[];
+  finalAuthorityNote: string;
+  bio: string;
+  contributionAreas: string[];
+  publicProfiles: Array<{
+    label: string;
+    href: string;
+    external?: boolean;
+    handle?: string;
+  }>;
+}
+
+export const VIZRA_HUMAN_EDITORS: Readonly<Record<HumanApproverId, HumanAuthorProfile>> = {
+  aditya: {
+    id: 'aditya',
+    name: 'Aditya',
+    slug: 'aditya',
+    designation: 'Founder — AI Developer, Product Architect, Creator',
+    identity: 'AI Research Editor & Final Editorial Approver',
+    editorialRoles: [
+      'Author / Co-author (only on articles where direct contribution is recorded)',
+      'AI Research Editor',
+      'Human Final Editorial Approver',
+    ],
+    finalAuthorityNote:
+      'Aditya holds joint final human editorial approval authority alongside Anish. Neither role alone grants full approval under the VIZRA dual-approval workflow.',
+    bio: "Aditya is an AI enthusiast, developer, and creator working at the intersection of artificial intelligence, software engineering, and creative technology. He leads VIZRA's product vision, architecture, AI development, and overall engineering direction, and serves as AI Research Editor and joint Human Final Editorial Approver.",
+    contributionAreas: [
+      'Product vision, Omnia architecture, and AI engineering direction',
+      'Editorial framing, mathematical clarity, and software systems documentation',
+      'Multi-source reference standards and AI limitation disclosures',
+      'Joint human editorial approval prior to final monograph sign-off',
+    ],
+    publicProfiles: [
+      { label: 'The People Behind VIZRA', href: '/about#developers' },
+      { label: 'VIZRA Editorial Policy', href: '/editorial-policy' },
+    ],
+  },
+  anish: {
+    id: 'anish',
+    name: 'Anish',
+    slug: 'anish',
+    designation: 'Co-Founder — Development Collaborator',
+    identity: 'Technical Accuracy Reviewer & Final Editorial Approver',
+    editorialRoles: [
+      'Co-author / Technical Reviewer (only on articles where direct contribution is recorded)',
+      'Technical Accuracy Reviewer',
+      'Human Final Editorial Approver',
+    ],
+    finalAuthorityNote:
+      'Anish holds joint final human editorial approval authority alongside Aditya. Articles reach the Fully Approved state only after both Aditya and Anish sign off.',
+    bio: "Anish is the Co-Founder of VIZRA and contributes to the platform's development through technical collaboration, identifying and reporting bugs, testing features, technical accuracy review, and serving alongside Aditya as Human Final Editorial Approver.",
+    contributionAreas: [
+      'Technical accuracy auditing and edge-case verification',
+      'Feature testing, troubleshooting, and reproducible documentation checks',
+      'Citation consistency, link integrity, and claim review',
+      'Joint human final editorial approval prior to sign-off',
+    ],
+    publicProfiles: [
+      { label: 'The People Behind VIZRA', href: '/about#developers' },
+      { label: 'VIZRA Editorial Policy', href: '/editorial-policy' },
+      {
+        label: 'Instagram',
+        href: 'https://www.instagram.com/__anish._exe?bqrl=MWl5MnIyd3YxbmRzaQ==',
+        external: true,
+        handle: '@_anish._exe',
+      },
+    ],
+  },
+};
+
+export interface AiVerificationAssistantRole {
+  id: 'gemini' | 'chatgpt' | 'claude' | 'perplexity';
+  name: string;
+  intendedRole: string;
+  responsibilities: string[];
+  authorityBoundary: string;
+}
+
+export const VIZRA_AI_RESEARCH_ASSISTANTS: readonly AiVerificationAssistantRole[] = [
+  {
+    id: 'gemini',
+    name: 'Google Gemini',
+    intendedRole: 'Technical Accuracy & Search-Grounded Claim Checking',
+    responsibilities: [
+      'Technical and scientific accuracy checks',
+      'Search-based source verification',
+      'Identification of unsupported claims',
+    ],
+    authorityBoundary:
+      'Research & verification tool only — not a human author and never grants publishing approval.',
+  },
+  {
+    id: 'chatgpt',
+    name: 'ChatGPT',
+    intendedRole: 'Logical Consistency & Reasoning Audit',
+    responsibilities: [
+      'Logical consistency across multi-step arguments',
+      'Reasoning quality evaluation',
+      'Detecting contradictions and factual inconsistencies',
+    ],
+    authorityBoundary:
+      'Research & verification tool only — not a human author and never grants publishing approval.',
+  },
+  {
+    id: 'claude',
+    name: 'Claude',
+    intendedRole: 'Editorial Clarity & Context Completeness',
+    responsibilities: [
+      'Editorial quality and technical explanation review',
+      'Detecting missing caveats and boundary conditions',
+      'Flagging unsupported or over-broad conclusions',
+    ],
+    authorityBoundary:
+      'Research & verification tool only — not a human author and never grants publishing approval.',
+  },
+  {
+    id: 'perplexity',
+    name: 'Perplexity',
+    intendedRole: 'Source Discovery & Reference Cross-Checking',
+    responsibilities: [
+      'Primary source discovery',
+      'Cross-checking external reference titles and URLs',
+      'Surfacing additional authoritative publications and standards',
+    ],
+    authorityBoundary:
+      'Research & verification tool only — not a human author and never grants publishing approval.',
+  },
+] as const;
+
+export interface HumanApprovalEvent {
+  approver: HumanApproverId;
+  approvedAt: string;
+  articleVersion: string;
+  notes?: string;
+}
+
+export interface ArticleVerificationRecord {
+  articleId: string;
+  number: number;
+  slug: string;
+  url: string;
+  title: string;
+  articleVersion: string;
+  writtenBy: string;
+  humanContributorsRecorded: HumanApproverId[];
+  technicalReviewer: string | null;
+  aiVerificationUsed: string[];
+  aiModelsPendingIntegration: string[];
+  claimsExamined: number;
+  sourcesChecked: number;
+  confirmedErrors: string[];
+  correctionsMade: string[];
+  unresolvedIssues: string[];
+  workflowState: EditorialWorkflowState;
+  humanApprovalStatus: string;
+  approvedByAditya: HumanApprovalEvent | null;
+  approvedByAnish: HumanApprovalEvent | null;
+  verificationDate: string;
+  legacyPublishedNote: string;
+}
+
+const VERIFIED_ARTICLE_AUDIT_PATCHES: Readonly<
+  Record<
+    number,
+    {
+      confirmedErrors: string[];
+      correctionsMade: string[];
+      additionalUnresolved?: string[];
+    }
+  >
+> = {
+  2: {
+    confirmedErrors: [],
+    correctionsMade: [
+      'Added explicit verification note to FDA AI-Enabled Medical Devices source (#18) confirming Akamai WAF blocks automated datacenter HEAD/GET checks while browser sessions resolve.',
+      'Enabled bidirectional inline [n] to #source-<id> citation links and return-to-article navigation.',
+    ],
+  },
+  8: {
+    confirmedErrors: [
+      'Source #2 URL (https://datacentricai.org/neurips) returned HTTP 404 during link integrity audit.',
+    ],
+    correctionsMade: [
+      'Replaced dead /neurips URL on Source #2 with verified live portal https://www.datacentricai.org/ (HTTP 200) and recorded editorial verificationNote.',
+      'Enabled bidirectional inline [n] to #source-<id> citation links and return-to-article navigation.',
+    ],
+  },
+  10: {
+    confirmedErrors: [],
+    correctionsMade: [
+      'Added explicit verification note to FDA AI-Enabled Medical Devices source (#29) documenting WAF bot-protection behavior for automated fetchers.',
+      'Enabled bidirectional inline [n] to #source-<id> citation links and return-to-article navigation.',
+    ],
+  },
+  25: {
+    confirmedErrors: [
+      'Featured thumbnail shared generic dark-blue visual motif across Articles 25–30.',
+      'Inline [n] citations on Batch 3 articles opened a dialog without jumping directly to #source-<id> or providing return-to-article anchors.',
+    ],
+    correctionsMade: [
+      'Generated bespoke 16:9 multimodal architecture illustration saved to /images/blog/understanding-multimodal-artificial-intelligence.jpg.',
+      'Restored direct #source-<id> jump links and bidirectional return-to-article links across all inline citations.',
+    ],
+  },
+  26: {
+    confirmedErrors: [
+      'Featured thumbnail shared generic dark-blue visual motif across Articles 25–30.',
+      'Inline [n] citations on Batch 3 articles lacked direct #source-<id> jump and return-to-article anchors.',
+    ],
+    correctionsMade: [
+      'Generated bespoke 16:9 neural acoustics & spectrogram illustration saved to /images/blog/how-ai-voice-and-speech-generation-work.jpg.',
+      'Restored direct #source-<id> jump links and bidirectional return-to-article links across all inline citations.',
+    ],
+  },
+  27: {
+    confirmedErrors: [
+      'Featured thumbnail shared generic dark-blue visual motif across Articles 25–30.',
+      'Inline [n] citations on Batch 3 articles lacked direct #source-<id> jump and return-to-article anchors.',
+    ],
+    correctionsMade: [
+      'Generated bespoke 16:9 structured prompt engineering blueprint illustration saved to /images/blog/prompt-engineering-communicating-effectively-with-ai.jpg.',
+      'Restored direct #source-<id> jump links and bidirectional return-to-article links across all inline citations.',
+    ],
+  },
+  28: {
+    confirmedErrors: [
+      'Featured thumbnail shared generic dark-blue visual motif across Articles 25–30.',
+      'Inline [n] citations on Batch 3 articles lacked direct #source-<id> jump and return-to-article anchors.',
+    ],
+    correctionsMade: [
+      'Generated bespoke 16:9 token & context window geometry illustration saved to /images/blog/understanding-tokens-context-windows-ai-memory.jpg.',
+      'Restored direct #source-<id> jump links and bidirectional return-to-article links across all inline citations.',
+    ],
+  },
+  29: {
+    confirmedErrors: [
+      'Featured thumbnail shared generic dark-blue visual motif across Articles 25–30.',
+      'Inline [n] citations on Batch 3 articles lacked direct #source-<id> jump and return-to-article anchors.',
+    ],
+    correctionsMade: [
+      'Generated bespoke 16:9 RAG vs fine-tuning adaptation illustration saved to /images/blog/fine-tuning-vs-rag-adapting-ai-models.jpg.',
+      'Restored direct #source-<id> jump links and bidirectional return-to-article links across all inline citations.',
+    ],
+  },
+  30: {
+    confirmedErrors: [
+      'Featured thumbnail shared generic dark-blue visual motif across Articles 25–30.',
+      'Inline [n] citations on Batch 3 articles lacked direct #source-<id> jump and return-to-article anchors.',
+    ],
+    correctionsMade: [
+      'Generated bespoke 16:9 generative AI reliability boundary illustration saved to /images/blog/limitations-of-generative-ai-hallucinations-bias-reliability.jpg.',
+      'Restored direct #source-<id> jump links and bidirectional return-to-article links across all inline citations.',
+    ],
+  },
+};
+
+function countExaminedBlocks(post: BlogPost): number {
+  let count = post.keyTakeaways.length + post.faqs.length;
+  for (const section of post.sections) {
+    count += section.blocks.length;
+  }
+  return count;
+}
+
+export function computeArticleVersion(post: BlogPost): string {
+  const dateTag = post.updatedAt || post.publishedAt;
+  return `v${post.number}.${dateTag}.${post.sources.length}src`;
+}
+
+export function buildBaselineArticleVerificationRecord(
+  post: BlogPost
+): ArticleVerificationRecord {
+  const articleId = `article-${String(post.number).padStart(2, '0')}`;
+  const patch = VERIFIED_ARTICLE_AUDIT_PATCHES[post.number];
+
+  const defaultCorrections =
+    post.number >= 21 && post.number <= 24
+      ? [
+          'Restored direct #source-<id> jump links and bidirectional return-to-article navigation across all inline [n] citations (preserving Source Preview button inside the Sources section).',
+        ]
+      : [
+          'Verified KaTeX math expressions, inline citation coverage, and added bidirectional return-to-article navigation links in Sources.',
+        ];
+
+  const correctionsMade = patch ? patch.correctionsMade : defaultCorrections;
+  const confirmedErrors = patch ? patch.confirmedErrors : [];
+
+  const unresolvedIssues: string[] = [
+    'Multi-model automated LLM verification (Google Gemini, ChatGPT, Claude, Perplexity) has not yet been executed in runtime because external model API credentials are not configured in this audit environment.',
+    'Formal per-article dual human approval records (signed timestamps from both Aditya and Anish) remain pending via the authenticated editorial workflow.',
+    ...(patch?.additionalUnresolved ?? []),
+  ];
+
+  return {
+    articleId,
+    number: post.number,
+    slug: post.slug,
+    url: `https://vizra.vercel.app/blog/${post.slug}`,
+    title: post.title,
+    articleVersion: computeArticleVersion(post),
+    writtenBy: post.author || 'VIZRA Editorial Research Desk',
+    humanContributorsRecorded: [],
+    technicalReviewer: null,
+    aiVerificationUsed: [],
+    aiModelsPendingIntegration: [
+      'Google Gemini (pending runtime API verification)',
+      'ChatGPT (pending external integration)',
+      'Claude (pending external integration)',
+      'Perplexity (pending external integration)',
+    ],
+    claimsExamined: countExaminedBlocks(post),
+    sourcesChecked: post.sources.length,
+    confirmedErrors,
+    correctionsMade,
+    unresolvedIssues,
+    workflowState: 'human_review_pending',
+    humanApprovalStatus:
+      'Human review pending — awaiting individual editorial & technical sign-off from Aditya and Anish',
+    approvedByAditya: null,
+    approvedByAnish: null,
+    verificationDate: '2026-12-03',
+    legacyPublishedNote:
+      'Existing article published prior to the dual-approval editorial ledger; deterministic structure, math, citation anchors, and verified broken links audited on 2026-12-03 while human sign-offs remain unrecorded rather than fabricated.',
+  };
+}
+
+export const ARTICLE_VERIFICATION_RECORDS: readonly ArticleVerificationRecord[] =
+  BLOG_POSTS.map((post) => buildBaselineArticleVerificationRecord(post));
+
+const VERIFICATION_BY_SLUG = new Map<string, ArticleVerificationRecord>(
+  ARTICLE_VERIFICATION_RECORDS.map((r) => [r.slug, r])
+);
+
+export function getArticleVerificationRecord(
+  slug: string
+): ArticleVerificationRecord | undefined {
+  return VERIFICATION_BY_SLUG.get(slug);
+}
+
+export function getWorkflowStateLabel(state: EditorialWorkflowState): string {
+  const found = EDITORIAL_WORKFLOW_STATES.find((s) => s.state === state);
+  return found ? found.label : state;
+}

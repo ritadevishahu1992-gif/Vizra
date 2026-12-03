@@ -46,7 +46,11 @@ export interface SitemapBundle {
  */
 const VERIFIED_STATIC_PAGE_LASTMOD: Readonly<Record<string, string>> = {
   '/about': '2026-11-27', // Updated with The People Behind VIZRA founder profiles
-  '/terms-and-conditions': '2026-11-29', // Policy v2026-11-29 compliance upgrade
+  '/editorial-policy': '2026-12-03', // Editorial governance, multi-model verification & dual approval policy
+  '/authors': '2026-12-03', // Editorial team directory
+  '/authors/aditya': '2026-12-03', // Founder & AI Research Editor profile
+  '/authors/anish': '2026-12-03', // Co-Founder & Technical Accuracy Reviewer profile
+  '/terms-and-conditions': '2026-12-03', // Policy compliance upgrade
   '/privacy-policy': '2026-11-29', // Policy v2026-11-29 compliance upgrade
   '/cookie-policy': '2026-11-29', // Policy v2026-11-29 compliance upgrade
   '/advertising-disclosure': '2026-11-29', // Monetag + pending AdSense disclosure

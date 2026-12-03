@@ -99,6 +99,7 @@ import { getAgentMailHealthSnapshot } from './src/server/email/agentMailService'
 import { setupVizraEngageRoutes } from './src/server/engage/engageRoutes';
 import { setupConsentRoutes } from './src/server/consent/consentService';
 import { setupOperatorComplianceRoutes } from './src/server/compliance/operatorConfig';
+import { registerEditorialRoutes } from './src/server/editorial/editorialRoutes';
 import {
   rewriteQueryWithHistory,
   planSourceRetrieval,
@@ -7183,6 +7184,10 @@ Core Responsibilities:
     }
     return true;
   }
+
+  registerEditorialRoutes(app, {
+    getAiClient: () => ai,
+  });
 
   if (options?.attachFrontendMiddleware === false) {
     return { app, port };

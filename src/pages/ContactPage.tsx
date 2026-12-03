@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'motion/react';
 import {
   Mail,
@@ -13,9 +13,15 @@ import {
 import { PageLayout } from '../components/PageLayout';
 import { EarlyAccessForm } from '../components/EarlyAccessForm';
 
-type InquiryType = 'studio' | 'support' | 'partnership' | 'press';
+type InquiryType =
+  | 'studio'
+  | 'support'
+  | 'editorial-correction'
+  | 'partnership'
+  | 'press';
 
 export const ContactPage: React.FC = () => {
+  const location = useLocation();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [organization, setOrganization] = useState('');
@@ -24,6 +30,24 @@ export const ContactPage: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const topicParam = (params.get('topic') || '').trim().toLowerCase();
+    const articleParam = (params.get('article') || '').trim();
+    if (
+      topicParam === 'studio' ||
+      topicParam === 'support' ||
+      topicParam === 'editorial-correction' ||
+      topicParam === 'partnership' ||
+      topicParam === 'press'
+    ) {
+      setInquiryType(topicParam);
+    }
+    if (articleParam && !message) {
+      setMessage(`Article slug: /blog/${articleParam}\nCorrection details: `);
+    }
+  }, [location.search]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -130,10 +154,14 @@ export const ContactPage: React.FC = () => {
                   <label className="block text-xs font-medium text-neutral-300 mb-2">
                     Inquiry Category
                   </label>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     {[
                       { id: 'studio' as const, label: 'Studio & Team' },
                       { id: 'support' as const, label: 'Technical Support' },
+                      {
+                        id: 'editorial-correction' as const,
+                        label: 'Editorial Correction',
+                      },
                       { id: 'partnership' as const, label: 'Partnership' },
                       { id: 'press' as const, label: 'Press & Media' },
                     ].map((item) => (
@@ -254,7 +282,7 @@ export const ContactPage: React.FC = () => {
                 <h3 className="typo-card-title">Response Targets & Channels</h3>
               </div>
               <p className="text-xs text-neutral-400 leading-relaxed">
-                Every inquiry is triaged by our engineering and studio operations team.
+                All studio, technical, privacy erasure, and editorial correction inquiries are processed securely via this validated inquiry desk (`/api/contact`) to protect against automated scraping rather than publishing unverified static email aliases or placeholder office addresses.
               </p>
               <div className="grid grid-cols-2 gap-3 pt-1 tabular-nums">
                 <div className="p-3.5 rounded-xl bg-[#090909] border border-white/[0.06]">

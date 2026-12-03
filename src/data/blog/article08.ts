@@ -584,7 +584,8 @@ export const article08: BlogPost = {
       "id": 2,
       "title": "NeurIPS Data-Centric AI Workshop",
       "venue": "Andrew Ng, Lora Aroyo, Greg Diamos, Cody Coleman, Vijay Janapa Reddi, and Joaquin Vanschoren (NeurIPS) — December 14, 2021",
-      "url": "https://datacentricai.org/neurips"
+      "url": "https://www.datacentricai.org/",
+      "verificationNote": "Legacy /neurips subpath returned HTTP 404; updated to canonical Data-Centric AI portal homepage (HTTP 200)."
     },
     {
       "id": 3,

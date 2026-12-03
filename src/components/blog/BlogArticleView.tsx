@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
+  CornerUpLeft,
   ExternalLink,
   BookOpen,
   ChevronDown,
@@ -11,9 +12,14 @@ import {
   AlertCircle,
   Copy,
   Check,
+  ShieldCheck,
+  Info,
 } from 'lucide-react';
 import type { BlogBlock, BlogPost, BlogSource } from '../../data/blog/types';
-import { BlogRichText } from './BlogRichText';
+import {
+  BlogRichText,
+  buildFirstCitationAnchorMap,
+} from './BlogRichText';
 import { BlogMathBlock } from './BlogMathBlock';
 import { BlogTableOfContents, type TocEntry } from './BlogTableOfContents';
 import { BlogArticleAgent } from './BlogArticleAgent';
@@ -21,6 +27,11 @@ import { SourcePreviewModal } from './SourcePreviewModal';
 import { useCopyToClipboard } from '../../utils/clipboard';
 import { toSafeExternalHref } from '../../utils/safeUrl';
 import { trackConversionEvent } from '../../services/conversionTracking';
+import {
+  buildBaselineArticleVerificationRecord,
+  getWorkflowStateLabel,
+  type ArticleVerificationRecord,
+} from '../../data/editorialGovernance';
 
 interface BlogArticleViewProps {
   post: BlogPost;
@@ -43,26 +54,100 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
   allPosts,
 }) => {
   const [readProgress, setReadProgress] = useState(0);
-  const [activeSection, setActiveSection] = useState<{ id: string; heading: string } | null>(
-    post.sections[0] ? { id: post.sections[0].id, heading: post.sections[0].heading } : null
+  const [activeSection, setActiveSection] = useState<{
+    id: string;
+    heading: string;
+  } | null>(
+    post.sections[0]
+      ? { id: post.sections[0].id, heading: post.sections[0].heading }
+      : null
   );
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [heroImgFailed, setHeroImgFailed] = useState(false);
   const [copiedCodeKey, setCopiedCodeKey] = useState<string | null>(null);
   const [previewSource, setPreviewSource] = useState<BlogSource | null>(null);
-  const [previewTriggerEl, setPreviewTriggerEl] = useState<HTMLElement | null>(null);
-  const isBatch3Article = post.number >= 21 && post.number <= 30;
+  const [previewTriggerEl, setPreviewTriggerEl] = useState<HTMLElement | null>(
+    null
+  );
+  const [lastCitedBySource, setLastCitedBySource] = useState<
+    Record<number, string>
+  >({});
+  const [highlightedSourceId, setHighlightedSourceId] = useState<number | null>(
+    null
+  );
+  const [showVerificationDetails, setShowVerificationDetails] = useState(false);
+
+  const baselineRecord = React.useMemo(
+    () => buildBaselineArticleVerificationRecord(post),
+    [post]
+  );
+  const [editorialRecord, setEditorialRecord] =
+    useState<ArticleVerificationRecord>(baselineRecord);
+
+  const firstCitationMap = React.useMemo(
+    () => buildFirstCitationAnchorMap(post),
+    [post]
+  );
+
   const { copy: copySnippet } = useCopyToClipboard({
     defaultLabel: 'Code snippet copied to clipboard.',
   });
 
+  useEffect(() => {
+    setEditorialRecord(baselineRecord);
+    let active = true;
+    fetch(`/api/editorial/articles/${encodeURIComponent(post.slug)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data?.record) {
+          setEditorialRecord(data.record);
+        }
+      })
+      .catch(() => {
+        // Keep deterministic baseline record when offline or static preview
+      });
+    return () => {
+      active = false;
+    };
+  }, [post.slug, baselineRecord]);
+
+  const handleCitationClick = React.useCallback(
+    (sourceId: number, anchorId: string) => {
+      setLastCitedBySource((prev) => ({
+        ...prev,
+        [sourceId]: anchorId,
+      }));
+      setHighlightedSourceId(sourceId);
+      window.setTimeout(() => {
+        setHighlightedSourceId((curr) => (curr === sourceId ? null : curr));
+      }, 2200);
+    },
+    []
+  );
+
+  const handleReturnToCitation = React.useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>, targetId: string) => {
+      const targetEl = document.getElementById(targetId);
+      if (targetEl) {
+        e.preventDefault();
+        const top = targetEl.getBoundingClientRect().top + window.scrollY - 120;
+        window.scrollTo({ top, behavior: 'smooth' });
+        window.history.replaceState(null, '', `#${targetId}`);
+        targetEl.classList.add('ring-2', 'ring-[#EB3B2D]', 'bg-[#EB3B2D]/15');
+        window.setTimeout(() => {
+          targetEl.classList.remove('ring-2', 'ring-[#EB3B2D]', 'bg-[#EB3B2D]/15');
+        }, 1800);
+      }
+    },
+    []
+  );
+
   const handleOpenSourcePreview = React.useCallback(
     (source: BlogSource, triggerElement: HTMLElement | null) => {
-      if (!isBatch3Article) return;
       setPreviewTriggerEl(triggerElement);
       setPreviewSource(source);
     },
-    [isBatch3Article]
+    []
   );
 
   const handleCloseSourcePreview = React.useCallback(() => {
@@ -74,8 +159,12 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
     setOpenFaqIndex(0);
     setPreviewSource(null);
     setPreviewTriggerEl(null);
+    setLastCitedBySource({});
+    setHighlightedSourceId(null);
     setActiveSection(
-      post.sections[0] ? { id: post.sections[0].id, heading: post.sections[0].heading } : null
+      post.sections[0]
+        ? { id: post.sections[0].id, heading: post.sections[0].heading }
+        : null
     );
   }, [post.slug, post.sections]);
 
@@ -90,9 +179,10 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
         setReadProgress(ratio);
       }
 
-      // Determine the current section closest above the upper reading line (160px from top)
       let current: { id: string; heading: string } | null =
-        post.sections[0] ? { id: post.sections[0].id, heading: post.sections[0].heading } : null;
+        post.sections[0]
+          ? { id: post.sections[0].id, heading: post.sections[0].heading }
+          : null;
 
       for (const sec of post.sections) {
         const el = document.getElementById(sec.id);
@@ -152,7 +242,13 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
       .filter((p): p is BlogPost => Boolean(p && p.slug !== post.slug));
   }, [allPosts, post.relatedSlugs, post.slug]);
 
-  const renderBlock = (block: BlogBlock, blockIdx: number) => {
+  const renderBlock = (
+    block: BlogBlock,
+    secIdx: number,
+    blockIdx: number
+  ) => {
+    const basePrefix = `cite-a${post.number}-s${secIdx}-b${blockIdx}`;
+
     switch (block.type) {
       case 'paragraph':
         return (
@@ -163,8 +259,8 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
             <BlogRichText
               text={block.text}
               sources={post.sources}
-              enableSourceModal={isBatch3Article}
-              onOpenSource={handleOpenSourcePreview}
+              citationIdPrefix={basePrefix}
+              onCitationClick={handleCitationClick}
             />
           </p>
         );
@@ -192,8 +288,8 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                 <BlogRichText
                   text={item}
                   sources={post.sources}
-                  enableSourceModal={isBatch3Article}
-                  onOpenSource={handleOpenSourcePreview}
+                  citationIdPrefix={`${basePrefix}-li${i}`}
+                  onCitationClick={handleCitationClick}
                 />
               </li>
             ))}
@@ -237,8 +333,8 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                           <BlogRichText
                             text={cell}
                             sources={post.sources}
-                            enableSourceModal={isBatch3Article}
-                            onOpenSource={handleOpenSourcePreview}
+                            citationIdPrefix={`${basePrefix}-r${rIdx}-c${cIdx}`}
+                            onCitationClick={handleCitationClick}
                           />
                         </td>
                       ))}
@@ -274,8 +370,8 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
               <BlogRichText
                 text={block.text}
                 sources={post.sources}
-                enableSourceModal={isBatch3Article}
-                onOpenSource={handleOpenSourcePreview}
+                citationIdPrefix={basePrefix}
+                onCitationClick={handleCitationClick}
               />
             </p>
           </aside>
@@ -298,7 +394,10 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                 <button
                   type="button"
                   onClick={async () => {
-                    const ok = await copySnippet(block.code, `${block.language || 'Code'} snippet copied to clipboard.`);
+                    const ok = await copySnippet(
+                      block.code,
+                      `${block.language || 'Code'} snippet copied to clipboard.`
+                    );
                     if (ok) {
                       setCopiedCodeKey(codeKey);
                       window.setTimeout(
@@ -385,8 +484,18 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
             <ArrowLeft size={14} className="text-[#EB3B2D]" />
             <span>All Blog Articles</span>
           </Link>
-          <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400 tabular-nums">
-            {post.series} · Article {String(post.number).padStart(2, '0')} of {allPosts.length}
+          <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400 tabular-nums">
+            <Link
+              to="/editorial-policy"
+              className="hover:text-[#EB3B2D] transition-colors"
+            >
+              Editorial Policy
+            </Link>
+            <span aria-hidden="true">·</span>
+            <span>
+              {post.series} · Article {String(post.number).padStart(2, '0')} of{' '}
+              {allPosts.length}
+            </span>
           </div>
         </nav>
 
@@ -405,14 +514,125 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
             {post.excerpt}
           </p>
 
-          <div className="pt-2 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-mono text-neutral-500 dark:text-neutral-400">
-            <span>
-              By <strong className="font-medium text-neutral-800 dark:text-neutral-200">{post.author}</strong> — {post.authorRole}
-            </span>
-            {post.updatedAt && (
-              <span>Updated {formatEditorialDate(post.updatedAt)}</span>
+          {/* Truthful Editorial Byline & Governance Summary */}
+          <div className="mt-4 rounded-xl border border-neutral-200 dark:border-white/[0.08] bg-neutral-50/80 dark:bg-[#111111] p-4 sm:p-5 space-y-3 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-neutral-600 dark:text-neutral-300">
+              <div>
+                <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-500">
+                  Written / Prepared By
+                </div>
+                <div className="font-medium text-neutral-900 dark:text-white mt-0.5">
+                  <Link
+                    to="/authors"
+                    className="hover:text-[#EB3B2D] transition-colors"
+                  >
+                    {editorialRecord.writtenBy}
+                  </Link>
+                </div>
+              </div>
+              <div>
+                <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-500">
+                  Technical Review
+                </div>
+                <div className="font-medium text-neutral-900 dark:text-white mt-0.5">
+                  {editorialRecord.technicalReviewer || (
+                    <Link
+                      to="/authors/anish"
+                      className="text-neutral-600 dark:text-neutral-300 hover:text-[#EB3B2D] transition-colors"
+                    >
+                      Pending human assignment
+                    </Link>
+                  )}
+                </div>
+              </div>
+              <div>
+                <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-500">
+                  Last Updated
+                </div>
+                <div className="font-medium text-neutral-900 dark:text-white mt-0.5">
+                  {formatEditorialDate(post.updatedAt || post.publishedAt)}
+                </div>
+              </div>
+              <div>
+                <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-500">
+                  Human Editorial Oversight
+                </div>
+                <div className="font-medium text-neutral-900 dark:text-white mt-0.5">
+                  <Link
+                    to="/authors/aditya"
+                    className="hover:text-[#EB3B2D] underline-offset-2 hover:underline"
+                  >
+                    Aditya
+                  </Link>{' '}
+                  &amp;{' '}
+                  <Link
+                    to="/authors/anish"
+                    className="hover:text-[#EB3B2D] underline-offset-2 hover:underline"
+                  >
+                    Anish
+                  </Link>{' '}
+                  <span className="text-amber-600 dark:text-amber-400 font-mono text-[11px]">
+                    ({getWorkflowStateLabel(editorialRecord.workflowState)})
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-2.5 border-t border-neutral-200 dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono text-neutral-500 dark:text-neutral-400">
+              <span>
+                AI-assisted checks:{' '}
+                {editorialRecord.aiVerificationUsed.length > 0
+                  ? editorialRecord.aiVerificationUsed.join(', ')
+                  : 'Deterministic citation/math audit applied; multi-model API checks unconfigured'}
+                {' · '}
+                {post.sources.length} primary sources
+              </span>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setShowVerificationDetails((prev) => !prev)}
+                  className="text-[#EB3B2D] hover:underline cursor-pointer inline-flex items-center gap-1"
+                >
+                  <ShieldCheck size={12} />
+                  <span>
+                    {showVerificationDetails
+                      ? 'Hide Verification Log'
+                      : 'View Verification Log'}
+                  </span>
+                </button>
+                <Link
+                  to={`/contact?topic=editorial-correction&article=${encodeURIComponent(post.slug)}`}
+                  className="hover:text-neutral-900 dark:hover:text-white transition-colors"
+                >
+                  Report Correction →
+                </Link>
+              </div>
+            </div>
+
+            {showVerificationDetails && (
+              <div className="pt-3 border-t border-neutral-200 dark:border-white/[0.06] space-y-2 text-xs text-neutral-600 dark:text-neutral-300">
+                <div className="font-mono text-[11px] text-neutral-500">
+                  ID: {editorialRecord.articleId.toUpperCase()} · Version:{' '}
+                  {editorialRecord.articleVersion} · Audit date:{' '}
+                  {editorialRecord.verificationDate} · Examined blocks:{' '}
+                  {editorialRecord.claimsExamined}
+                </div>
+                {editorialRecord.correctionsMade.length > 0 && (
+                  <div>
+                    <strong className="text-neutral-900 dark:text-white">
+                      Recorded Corrections:
+                    </strong>{' '}
+                    {editorialRecord.correctionsMade.join(' ')}
+                  </div>
+                )}
+                <div>
+                  <strong className="text-neutral-900 dark:text-white">
+                    Open Governance / Approval Notes:
+                  </strong>{' '}
+                  {editorialRecord.unresolvedIssues.join(' ')}
+                </div>
+              </div>
             )}
-            <span>{post.sources.length} verified references</span>
           </div>
         </header>
 
@@ -478,8 +698,8 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                       <BlogRichText
                         text={point}
                         sources={post.sources}
-                        enableSourceModal={isBatch3Article}
-                        onOpenSource={handleOpenSourcePreview}
+                        citationIdPrefix={`cite-a${post.number}-kt${idx}`}
+                        onCitationClick={handleCitationClick}
                       />
                     </li>
                   ))}
@@ -489,7 +709,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
 
             {/* Structured Article Sections */}
             <div className="space-y-12">
-              {post.sections.map((section) => (
+              {post.sections.map((section, sIdx) => (
                 <section
                   key={section.id}
                   id={section.id}
@@ -507,7 +727,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
 
                   <div className="space-y-5">
                     {section.blocks.map((block, bIdx) =>
-                      renderBlock(block, bIdx)
+                      renderBlock(block, sIdx, bIdx)
                     )}
                   </div>
                 </section>
@@ -558,8 +778,8 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                             <BlogRichText
                               text={faq.answer}
                               sources={post.sources}
-                              enableSourceModal={isBatch3Article}
-                              onOpenSource={handleOpenSourcePreview}
+                              citationIdPrefix={`cite-a${post.number}-faq${idx}`}
+                              onCitationClick={handleCitationClick}
                             />
                           </p>
                         )}
@@ -570,61 +790,106 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
               </section>
             )}
 
-            {/* Dedicated Sources Section */}
+            {/* Dedicated Sources Section with Bidirectional Return-to-Article Links */}
             {post.sources.length > 0 && (
               <section
                 id="sources"
                 className="mt-16 pt-10 border-t border-neutral-200 dark:border-white/[0.1] scroll-mt-28 space-y-6"
               >
-                <div className="space-y-2">
-                  <div className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#EB3B2D]">
-                    Primary References &amp; Citations
+                <div className="flex flex-wrap items-end justify-between gap-4">
+                  <div className="space-y-2">
+                    <div className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#EB3B2D]">
+                      Primary References &amp; Citations
+                    </div>
+                    <h2 className="font-display text-2xl sm:text-[1.75rem] font-semibold tracking-[-0.02em] text-neutral-950 dark:text-white">
+                      Sources
+                    </h2>
                   </div>
-                  <h2 className="font-display text-2xl sm:text-[1.75rem] font-semibold tracking-[-0.02em] text-neutral-950 dark:text-white">
-                    Sources
-                  </h2>
+                  <Link
+                    to="/editorial-policy"
+                    className="text-xs font-mono text-neutral-500 hover:text-[#EB3B2D] transition-colors"
+                  >
+                    Source Verification Standard →
+                  </Link>
                 </div>
 
                 <ol className="space-y-4">
-                  {post.sources.map((source) => (
-                    <li
-                      key={source.id}
-                      id={`source-${source.id}`}
-                      className="scroll-mt-28 grid grid-cols-[2.25rem_minmax(0,1fr)] gap-2 text-[13.5px] leading-relaxed text-neutral-600 dark:text-neutral-400"
-                    >
-                      <span className="font-mono text-xs text-[#EB3B2D] pt-0.5 tabular-nums">
-                        [{source.id}]
-                      </span>
-                      <div className="space-y-1 min-w-0">
-                        <div className="text-neutral-900 dark:text-neutral-200">
-                          {source.authors ? `${source.authors}. ` : ''}
-                          <span className="font-medium">{source.title}</span>
-                          {source.venue ? ` — ${source.venue}` : ''}
-                          {source.date ? ` (${source.date})` : ''}.
-                        </div>
-                        {toSafeExternalHref(source.url) ? (
-                          <a
-                            href={toSafeExternalHref(source.url)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 font-mono text-[12px] text-neutral-500 hover:text-[#EB3B2D] transition-colors break-all"
-                          >
-                            <span>{source.url}</span>
-                            <ExternalLink size={11} className="shrink-0" />
-                          </a>
-                        ) : (
-                          <span className="font-mono text-[12px] text-neutral-500 break-all">
-                            {source.url}
-                          </span>
-                        )}
-                        {source.verificationNote && (
-                          <div className="text-[12px] font-mono text-amber-600 dark:text-amber-400/90">
-                            Editorial note: {source.verificationNote}
+                  {post.sources.map((source) => {
+                    const returnAnchorId =
+                      lastCitedBySource[source.id] ||
+                      firstCitationMap.get(source.id);
+                    const isHighlighted = highlightedSourceId === source.id;
+                    return (
+                      <li
+                        key={source.id}
+                        id={`source-${source.id}`}
+                        className={`scroll-mt-28 grid grid-cols-[2.25rem_minmax(0,1fr)] gap-2 text-[13.5px] leading-relaxed text-neutral-600 dark:text-neutral-400 rounded-lg p-2 -mx-2 transition-colors ${
+                          isHighlighted
+                            ? 'bg-[#EB3B2D]/10 ring-1 ring-[#EB3B2D]/50'
+                            : ''
+                        }`}
+                      >
+                        <span className="font-mono text-xs text-[#EB3B2D] pt-0.5 tabular-nums">
+                          [{source.id}]
+                        </span>
+                        <div className="space-y-1 min-w-0">
+                          <div className="text-neutral-900 dark:text-neutral-200">
+                            {source.authors ? `${source.authors}. ` : ''}
+                            <span className="font-medium">{source.title}</span>
+                            {source.venue ? ` — ${source.venue}` : ''}
+                            {source.date ? ` (${source.date})` : ''}.
                           </div>
-                        )}
-                      </div>
-                    </li>
-                  ))}
+                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                            {toSafeExternalHref(source.url) ? (
+                              <a
+                                href={toSafeExternalHref(source.url)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 font-mono text-[12px] text-neutral-500 hover:text-[#EB3B2D] transition-colors break-all"
+                              >
+                                <span>{source.url}</span>
+                                <ExternalLink size={11} className="shrink-0" />
+                              </a>
+                            ) : (
+                              <span className="font-mono text-[12px] text-neutral-500 break-all">
+                                {source.url}
+                              </span>
+                            )}
+
+                            {returnAnchorId && (
+                              <a
+                                href={`#${returnAnchorId}`}
+                                onClick={(e) =>
+                                  handleReturnToCitation(e, returnAnchorId)
+                                }
+                                aria-label={`Return to citation [${source.id}] in article`}
+                                className="inline-flex items-center gap-1 font-mono text-[11px] text-[#EB3B2D] hover:underline shrink-0"
+                              >
+                                <CornerUpLeft size={11} />
+                                <span>Return to article</span>
+                              </a>
+                            )}
+
+                            <button
+                              type="button"
+                              onClick={(e) =>
+                                handleOpenSourcePreview(source, e.currentTarget)
+                              }
+                              className="inline-flex items-center gap-1 font-mono text-[11px] text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition-colors cursor-pointer shrink-0"
+                            >
+                              <Info size={11} />
+                              <span>Source details</span>
+                            </button>
+                          </div>
+                          {source.verificationNote && (
+                            <div className="text-[12px] font-mono text-amber-600 dark:text-amber-400/90">
+                              Editorial note: {source.verificationNote}
+                            </div>
+                          )}
+                        </div>
+                      </li>
+                    );
+                  })}
                 </ol>
               </section>
             )}
@@ -775,7 +1040,9 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                 >
                   <div className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-500">
                     <ArrowLeft size={12} />
-                    <span>Previous · Article {String(prevPost.number).padStart(2, '0')}</span>
+                    <span>
+                      Previous · Article {String(prevPost.number).padStart(2, '0')}
+                    </span>
                   </div>
                   <div className="font-display text-sm sm:text-base font-semibold text-neutral-950 dark:text-white group-hover:text-[#EB3B2D] transition-colors leading-snug">
                     {prevPost.title}
@@ -802,7 +1069,9 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                   className="p-5 rounded-xl border border-neutral-200 dark:border-white/[0.08] bg-white dark:bg-[#111111] hover:border-[#EB3B2D]/50 transition-colors group space-y-1.5 sm:text-right"
                 >
                   <div className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-500 sm:justify-end w-full">
-                    <span>Next · Article {String(nextPost.number).padStart(2, '0')}</span>
+                    <span>
+                      Next · Article {String(nextPost.number).padStart(2, '0')}
+                    </span>
                     <ArrowRight size={12} />
                   </div>
                   <div className="font-display text-sm sm:text-base font-semibold text-neutral-950 dark:text-white group-hover:text-[#EB3B2D] transition-colors leading-snug">
@@ -835,15 +1104,13 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
         allPosts={allPosts}
       />
 
-      {/* Reusable Source Preview Modal (exclusively active for Batch 3 Articles 21–30) */}
-      {isBatch3Article && (
-        <SourcePreviewModal
-          source={previewSource}
-          isOpen={Boolean(previewSource)}
-          onClose={handleCloseSourcePreview}
-          returnFocusTo={previewTriggerEl}
-        />
-      )}
+      {/* Reusable Source Preview Modal (invoked from Sources list details button) */}
+      <SourcePreviewModal
+        source={previewSource}
+        isOpen={Boolean(previewSource)}
+        onClose={handleCloseSourcePreview}
+        returnFocusTo={previewTriggerEl}
+      />
     </div>
   );
 };

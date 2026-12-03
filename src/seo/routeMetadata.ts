@@ -4,6 +4,7 @@ import {
   getPublishedBlogPosts,
 } from '../data/blogPosts';
 import type { BlogBlock } from '../data/blog/types';
+import { isAdEligibleRoute } from '../utils/adConsentController';
 
 export const SITE_ORIGIN = 'https://vizra.vercel.app';
 export const SITE_NAME = 'VIZRA';
@@ -36,6 +37,10 @@ export const PUBLIC_INDEXABLE_ROUTES: readonly string[] = [
   '/explore',
   '/pricing',
   '/about',
+  '/editorial-policy',
+  '/authors',
+  '/authors/aditya',
+  '/authors/anish',
   '/contact',
   '/docs',
   '/ai-creative-studio',
@@ -628,6 +633,151 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
       ],
     },
   },
+  '/editorial-policy': {
+    canonicalPath: '/editorial-policy',
+    title: 'Editorial Policy, Fact Verification & Human Governance — VIZRA',
+    description:
+      'VIZRA Editorial Policy detailing research methodology, primary source selection, AI-assisted verification roles, error corrections, and dual human editorial approval by Aditya and Anish.',
+    isIndexable: true,
+    robots: 'index, follow',
+    ogType: 'website',
+    breadcrumbLabel: 'Editorial Policy',
+    jsonLd: [
+      buildBreadcrumbSchema('Editorial Policy', '/editorial-policy'),
+      buildWebPageSchema(
+        'Editorial Policy, Fact Verification & Human Governance — VIZRA',
+        'VIZRA Editorial Policy detailing research methodology, primary source selection, AI-assisted verification roles, error corrections, and dual human editorial approval by Aditya and Anish.',
+        '/editorial-policy'
+      ),
+    ],
+    prehydration: {
+      eyebrow: 'VIZRA EDITORIAL GOVERNANCE · FACT VERIFICATION & HUMAN OVERSIGHT',
+      h1: 'Editorial Policy & Fact-Verification Governance',
+      lead: 'Every technical monograph published by VIZRA follows strict source verification, truthful attribution, AI-assisted research disclosure, and mandatory final editorial approval by Aditya and Anish.',
+      sections: [
+        {
+          heading: 'Editorial Mission & Authorship Accountability',
+          body: 'Authorship is attributed solely where direct contribution occurred. Baseline monographs are credited to VIZRA Editorial Research Desk, while Aditya and Anish serve as named human editors, reviewers, and joint final editorial approvers.',
+        },
+        {
+          heading: 'AI Research Assistance vs. Human Authority',
+          body: 'Google Gemini, ChatGPT, Claude, and Perplexity serve strictly as research and verification assistants. AI agreement does not establish factual truth, and AI systems never independently publish or approve content.',
+        },
+        {
+          heading: 'Corrections & 8-Stage Approval Workflow',
+          body: 'Articles progress from Draft and Verification Completed through Human Review Pending, individual sign-offs by Aditya and Anish, Fully Approved, and Published. Readers can report corrections at /contact?topic=editorial-correction.',
+        },
+      ],
+    },
+  },
+  '/authors': {
+    canonicalPath: '/authors',
+    title: 'Authors, Editors & Technical Reviewers — VIZRA',
+    description:
+      'Meet Aditya and Anish—VIZRA human editorial leadership, reviewers, and final publishing authorities—alongside VIZRA editorial research and AI verification disclosures.',
+    isIndexable: true,
+    robots: 'index, follow',
+    ogType: 'website',
+    breadcrumbLabel: 'Authors & Editors',
+    jsonLd: [
+      buildBreadcrumbSchema('Authors & Editors', '/authors'),
+      buildWebPageSchema(
+        'Authors, Editors & Technical Reviewers — VIZRA',
+        'Meet Aditya and Anish—VIZRA human editorial leadership, reviewers, and final publishing authorities—alongside VIZRA editorial research and AI verification disclosures.',
+        '/authors'
+      ),
+    ],
+    prehydration: {
+      eyebrow: 'EDITORIAL ACCOUNTABILITY · HUMAN GOVERNANCE',
+      h1: 'Authors, Editors & Technical Reviewers',
+      lead: 'Transparent profiles of VIZRA’s human editorial leadership (Aditya and Anish), institutional desk attribution, and strict separation between human editors and AI research tools.',
+      sections: [
+        {
+          heading: 'Human Editorial Leadership',
+          body: 'Aditya (Founder — AI Research Editor & Human Final Editorial Approver) and Anish (Co-Founder — Technical Accuracy Reviewer & Human Final Editorial Approver) jointly govern VIZRA editorial quality and final article approval.',
+          bullets: [
+            'Aditya (/authors/aditya): Leads product vision, AI architecture, AI research editing, and joint final editorial approval.',
+            'Anish (/authors/anish): Contributes technical collaboration, feature testing, technical accuracy review, and joint final editorial approval.',
+          ],
+        },
+      ],
+    },
+  },
+  '/authors/aditya': {
+    canonicalPath: '/authors/aditya',
+    title: 'Aditya — AI Research Editor & Final Editorial Approver — VIZRA',
+    description:
+      'Editorial profile for Aditya, Founder of VIZRA, covering product architecture, AI research editing, and joint final human editorial approval responsibilities.',
+    isIndexable: true,
+    robots: 'index, follow',
+    ogType: 'website',
+    breadcrumbLabel: 'Aditya',
+    jsonLd: [
+      buildBreadcrumbSchema('Aditya', '/authors/aditya'),
+      {
+        '@context': 'https://schema.org',
+        '@type': 'ProfilePage',
+        url: `${SITE_ORIGIN}/authors/aditya`,
+        mainEntity: {
+          '@type': 'Person',
+          name: 'Aditya',
+          jobTitle: 'Founder — AI Research Editor & Human Final Editorial Approver',
+          worksFor: { '@id': `${SITE_ORIGIN}/#organization` },
+          description:
+            "Aditya is an AI enthusiast, developer, and creator working at the intersection of artificial intelligence, software engineering, and creative technology. He leads VIZRA's product vision, architecture, AI development, and editorial direction.",
+        },
+      },
+    ],
+    prehydration: {
+      eyebrow: 'FOUNDER · AI RESEARCH EDITOR & FINAL EDITORIAL APPROVER',
+      h1: 'Aditya',
+      lead: "Aditya leads VIZRA's product vision, AI architecture, engineering direction, AI research editing, and joint final human editorial approval alongside Anish.",
+      sections: [
+        {
+          heading: 'Official Editorial Responsibilities',
+          body: 'Author/Co-author where direct contribution is recorded, AI Research Editor, and Human Final Editorial Approver.',
+        },
+      ],
+    },
+  },
+  '/authors/anish': {
+    canonicalPath: '/authors/anish',
+    title: 'Anish — Technical Accuracy Reviewer & Final Editorial Approver — VIZRA',
+    description:
+      'Editorial profile for Anish, Co-Founder of VIZRA, covering technical accuracy review, QA collaboration, and joint final human editorial approval responsibilities.',
+    isIndexable: true,
+    robots: 'index, follow',
+    ogType: 'website',
+    breadcrumbLabel: 'Anish',
+    jsonLd: [
+      buildBreadcrumbSchema('Anish', '/authors/anish'),
+      {
+        '@context': 'https://schema.org',
+        '@type': 'ProfilePage',
+        url: `${SITE_ORIGIN}/authors/anish`,
+        mainEntity: {
+          '@type': 'Person',
+          name: 'Anish',
+          jobTitle: 'Co-Founder — Technical Accuracy Reviewer & Human Final Editorial Approver',
+          worksFor: { '@id': `${SITE_ORIGIN}/#organization` },
+          sameAs: ['https://www.instagram.com/__anish._exe?bqrl=MWl5MnIyd3YxbmRzaQ=='],
+          description:
+            "Anish is the Co-Founder of VIZRA and contributes to the platform through technical collaboration, bug discovery, feature testing, technical accuracy review, and joint final human editorial approval.",
+        },
+      },
+    ],
+    prehydration: {
+      eyebrow: 'CO-FOUNDER · TECHNICAL ACCURACY REVIEWER & FINAL APPROVER',
+      h1: 'Anish',
+      lead: 'Anish contributes technical collaboration, bug discovery, feature testing, technical accuracy review, and joint final human editorial approval alongside Aditya.',
+      sections: [
+        {
+          heading: 'Official Editorial Responsibilities',
+          body: 'Co-author/Technical Reviewer where direct contribution is recorded, Technical Accuracy Reviewer, and Human Final Editorial Approver.',
+        },
+      ],
+    },
+  },
   '/contact': {
     canonicalPath: '/contact',
     title: 'Contact & Studio Inquiries — Vizra AI Creative Studio',
@@ -792,7 +942,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     prehydration: {
       eyebrow: 'PLATFORM AGREEMENT & RULES OF USE · POLICY V2026-11-29',
       h1: 'Terms & Conditions',
-      lead: 'Effective Date: November 11, 2026 · Updated: November 29, 2026. Official Terms and Conditions governing access to VIZRA AI Creative Studio, Omnia 1.0, active Monetag advertising, and pending Google AdSense integration.',
+      lead: 'Effective Date: November 11, 2026 · Updated: December 3, 2026. Official Terms and Conditions governing access to VIZRA AI Creative Studio, Omnia 1.0, consent-gated advertising governance (Monetag temporarily paused during AdSense review), and Google AdSense review integration.',
       sections: [
         {
           heading: '1. VIZRA Age Assurance & Parental Consent Framework',
@@ -809,7 +959,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
         },
         {
           heading: '3. Acceptable Use, API Limits, AI Provenance & Third-Party Advertising',
-          body: 'Requests must respect the 50,000-character prompt limit (25,000 for Youth), 15MB payload cap, and safety prohibitions against CSAM/CSAE, self-harm, CBRN, and non-consensual synthetic media. Exported visuals and audio include machine-readable AI provenance aligned with EU AI Act Article 50(2). Creator Free ($0/month) is active today while upcoming paid tiers remain early-access inquiries with no live billing active. Eligible public pages integrate Monetag (active, consent-gated) and Google AdSense (ca-pub-2808034055890408, pending approval) with zero targeted advertising for Youth accounts.',
+          body: 'Requests must respect the 50,000-character prompt limit (25,000 for Youth), 15MB payload cap, and safety prohibitions against CSAM/CSAE, self-harm, CBRN, and non-consensual synthetic media. Exported visuals and audio include machine-readable AI provenance aligned with EU AI Act Article 50(2). Creator Free ($0/month) is active today while upcoming paid tiers remain early-access inquiries with no live billing active. Monetag ad scripts are temporarily paused during Google AdSense (`ca-pub-2808034055890408`) review, with zero targeted advertising for Youth accounts.',
         },
       ],
     },
@@ -840,7 +990,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     canonicalPath: '/privacy-policy',
     title: 'Privacy Policy & Data Protection — VIZRA AI Creative Studio',
     description:
-      'VIZRA Privacy Policy detailing account authentication, AI processing, Firebase storage, Monetag active advertising, pending Google AdSense, India DPDP Act, GDPR, CCPA/CPRA rights, and data deletion.',
+      'VIZRA Privacy Policy detailing account authentication, AI processing, Firebase storage, advertising consent (Monetag paused during AdSense review), India DPDP Act, GDPR, CCPA/CPRA rights, and data deletion.',
     isIndexable: true,
     robots: 'index, follow',
     ogType: 'website',
@@ -849,14 +999,14 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
       buildBreadcrumbSchema('Privacy Policy', '/privacy-policy'),
       buildWebPageSchema(
         'Privacy Policy & Data Protection — VIZRA AI Creative Studio',
-        'VIZRA Privacy Policy detailing account authentication, AI processing, Firebase storage, Monetag active advertising, pending Google AdSense, India DPDP Act, GDPR, CCPA/CPRA rights, and data deletion.',
+        'VIZRA Privacy Policy detailing account authentication, AI processing, Firebase storage, advertising consent (Monetag paused during AdSense review), India DPDP Act, GDPR, CCPA/CPRA rights, and data deletion.',
         '/privacy-policy'
       ),
     ],
     prehydration: {
-      eyebrow: 'DATA PROTECTION & PRIVACY NOTICE · POLICY V2026-11-29',
+      eyebrow: 'DATA PROTECTION & PRIVACY NOTICE · POLICY V2026-12-03',
       h1: 'Privacy Policy',
-      lead: 'Effective Date: November 11, 2026 · Updated: November 29, 2026. How VIZRA AI Creative Studio collects, processes, protects, and deletes personal data across Firebase, Omnia 1.0, active Monetag advertising, and pending Google AdSense.',
+      lead: 'Effective Date: November 11, 2026 · Updated: December 3, 2026. How VIZRA AI Creative Studio collects, processes, protects, and deletes personal data across Firebase, Omnia 1.0, Google AdSense (pending review), and Monetag (temporarily paused).',
       sections: [
         {
           heading: '1. Data Collected & Legal Bases',
@@ -869,12 +1019,12 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
           ],
         },
         {
-          heading: '2. Advertising Technologies: Monetag (Active) & Google AdSense (Pending Approval)',
-          body: 'Eligible public content pages support consent-gated Monetag advertising tags (currently active) and include Google AdSense verification tags (`ca-pub-2808034055890408`, currently pending approval and subject to activation) with Google Consent Mode v2 initialized to denied by default. Private AI workspaces (`/ai`, `/workspace`, `/history`, `/settings`), legal pages, forms, and Omnia Youth minor accounts are strictly excluded from advertising scripts.',
+          heading: '2. Advertising Technologies: Google AdSense (Pending Review) & Monetag (Temporarily Paused)',
+          body: 'Eligible public content pages include Google AdSense verification tags (`ca-pub-2808034055890408`, pending review) initialized with Google Consent Mode v2 denied by default. Monetag ad formats (zones 12381117, 12381122, 317777 and service worker) are temporarily paused during AdSense review with original configuration retained. Private AI workspaces (`/ai`, `/workspace`, `/history`, `/settings`), legal pages, `/contact`, and Omnia Youth minor accounts are strictly excluded from all advertising scripts.',
         },
         {
           heading: '3. Subprocessors & Self-Service Erasure Rights',
-          body: 'Active and optional subprocessors include Google Cloud & Firebase (Auth/Firestore), Google Gemini API & Lyria, Vercel Inc. (hosting & cookieless Web Analytics), Monetag (active ad partner), Google AdSense (pending approval), AgentMail (and optional Resend), EMBL-EBI AlphaFold DB & NCBI PubChem/PubMed (Science Hub), optional Sentry/Upstash Redis, and optional non-PII Google Sheets audit export. Users can export JSON threads or permanently erase server, Firestore, and Firebase account records via `DELETE /api/account/data` on /settings (detailed at /data-deletion).',
+          body: 'Active and optional subprocessors include Google Cloud & Firebase (Auth/Firestore), Google Gemini API & Lyria, Vercel Inc. (hosting & cookieless Web Analytics), Google AdSense (pending approval), Monetag (retained config, currently paused), AgentMail (and optional Resend), EMBL-EBI AlphaFold DB & NCBI PubChem/PubMed (Science Hub), optional Sentry/Upstash Redis, and optional non-PII Google Sheets audit export. Users can export JSON threads or permanently erase server, Firestore, and Firebase account records via `DELETE /api/account/data` on /settings (detailed at /data-deletion).',
         },
       ],
     },
@@ -883,7 +1033,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     canonicalPath: '/cookie-policy',
     title: 'Cookie & Storage Policy — VIZRA AI Creative Studio',
     description:
-      'Cookie and browser storage policy explaining strictly necessary, functional, analytics, and advertising technologies (Monetag active, Google AdSense pending approval) and consent controls.',
+      'Cookie and browser storage policy explaining strictly necessary, functional, analytics, and advertising technologies (Google AdSense pending approval; Monetag temporarily paused) and consent controls.',
     isIndexable: true,
     robots: 'index, follow',
     ogType: 'website',
@@ -892,18 +1042,18 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
       buildBreadcrumbSchema('Cookie Policy', '/cookie-policy'),
       buildWebPageSchema(
         'Cookie & Storage Policy — VIZRA AI Creative Studio',
-        'Cookie and browser storage policy explaining strictly necessary, functional, analytics, and advertising technologies (Monetag active, Google AdSense pending approval) and consent controls.',
+        'Cookie and browser storage policy explaining strictly necessary, functional, analytics, and advertising technologies (Google AdSense pending approval; Monetag temporarily paused) and consent controls.',
         '/cookie-policy'
       ),
     ],
     prehydration: {
-      eyebrow: 'CONSENT & BROWSER STORAGE GOVERNANCE · POLICY V2026-11-29',
+      eyebrow: 'CONSENT & BROWSER STORAGE GOVERNANCE · POLICY V2026-12-03',
       h1: 'Cookie & Storage Policy',
-      lead: 'Effective Date: November 11, 2026 · Updated: November 29, 2026. Transparent disclosure of browser localStorage, IndexedDB, HttpOnly capability cookies, cookieless Vercel Web Analytics, active Monetag advertising tags, pending Google AdSense, and consent withdrawal controls.',
+      lead: 'Effective Date: November 11, 2026 · Updated: December 3, 2026. Transparent disclosure of browser localStorage, IndexedDB, HttpOnly capability cookies, cookieless Vercel Web Analytics, pending Google AdSense, paused Monetag configuration, and consent withdrawal controls.',
       sections: [
         {
           heading: '1. Consent Categories, Cookieless Analytics & Advertising Gating',
-          body: 'VIZRA non-essential categories (Functional, Analytics, and Advertising) default to OFF until explicit opt-in via our Consent Management banner or modal (Schema v2.0). `@vercel/analytics` operates cookieless without cross-site identifiers. Monetag ad tags are injected only on eligible public content routes after explicit Advertising consent, and Google AdSense (`ca-pub-2808034055890408`, pending approval) initializes with Google Consent Mode v2 denied defaults.',
+          body: 'VIZRA non-essential categories (Functional, Analytics, and Advertising) default to OFF until explicit opt-in via our Consent Management banner or modal (Schema v2.0). Dismissing the banner via the close control does not enable optional categories. `@vercel/analytics` operates cookieless without cross-site identifiers. Google AdSense (`ca-pub-2808034055890408`, pending approval) initializes with Google Consent Mode v2 denied defaults, and Monetag tags are currently paused during AdSense review.',
         },
         {
           heading: '2. Browser Storage & Technology Inventory',
@@ -918,7 +1068,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
               ['@vercel/analytics', 'Cookieless Web', 'Cookieless Beacon', 'Aggregate pageview metrics without cookies'],
               ['vizra_theme_mode_v1', 'Functional', 'localStorage', 'Remembers Dark/Light/System UI theme across reloads'],
               ['omnia_conversations_v1', 'Functional', 'localStorage', 'Local Omnia chat threads for /history and /ai'],
-              ['Monetag (zones 12381117, 12381122, 317777 & /sw.js)', 'Advertising (Active, Consent-Gated)', 'Third-Party Script / Cookies / SW', 'Active ad delivery on eligible public pages after Advertising consent'],
+              ['Monetag (zones 12381117, 12381122, 317777 & /sw.js)', 'Advertising (Temporarily Paused)', 'Third-Party Script / SW (Disabled)', 'Original configuration preserved while all active Monetag ad formats are paused during AdSense review'],
               ['Google AdSense (ca-pub-2808034055890408)', 'Advertising (Pending Approval)', 'Third-Party Cookies (If Activated)', 'Pending approval; Consent Mode v2 defaults to denied and non-personalized ads'],
             ],
           },
@@ -930,7 +1080,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     canonicalPath: '/advertising-disclosure',
     title: 'Advertising & Third-Party Disclosure — VIZRA AI Creative Studio',
     description:
-      'Transparent disclosure of third-party advertising on VIZRA, covering active Monetag integration, pending Google AdSense application, ad consent controls, and ad-free protected surfaces.',
+      'Transparent disclosure of advertising on VIZRA, covering Google AdSense application status, temporary pause of Monetag ad formats during review, ad consent controls, and ad-free protected surfaces.',
     isIndexable: true,
     robots: 'index, follow',
     ogType: 'website',
@@ -939,22 +1089,22 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
       buildBreadcrumbSchema('Advertising Disclosure', '/advertising-disclosure'),
       buildWebPageSchema(
         'Advertising & Third-Party Disclosure — VIZRA AI Creative Studio',
-        'Transparent disclosure of third-party advertising on VIZRA, covering active Monetag integration, pending Google AdSense application, ad consent controls, and ad-free protected surfaces.',
+        'Transparent disclosure of advertising on VIZRA, covering Google AdSense application status, temporary pause of Monetag ad formats during review, ad consent controls, and ad-free protected surfaces.',
         '/advertising-disclosure'
       ),
     ],
     prehydration: {
-      eyebrow: 'MONETIZATION & AD PARTNER TRANSPARENCY · POLICY V2026-11-29',
+      eyebrow: 'MONETIZATION & AD PARTNER TRANSPARENCY · POLICY V2026-12-03',
       h1: 'Advertising & Third-Party Disclosure',
-      lead: 'Effective Date: November 11, 2026 · Updated: November 29, 2026. How VIZRA uses Monetag (active) and Google AdSense (pending approval) on eligible public pages while keeping AI workspaces, legal pages, and minor accounts ad-free.',
+      lead: 'Effective Date: November 11, 2026 · Updated: December 3, 2026. How VIZRA governs Google AdSense (pending approval) and Monetag (temporarily paused during review) on eligible public pages while keeping AI workspaces, legal pages, contact forms, and minor accounts ad-free.',
       sections: [
         {
-          heading: '1. Active Partner (Monetag) & Pending Partner (Google AdSense)',
-          body: 'VIZRA integrates Monetag (active, consent-gated behind the Advertising preference category) and has applied for Google AdSense (ca-pub-2808034055890408, currently pending approval and subject to activation). Google Consent Mode v2 defaults to denied until explicit consent is granted.',
+          heading: '1. Google AdSense (Pending Approval) & Monetag (Temporarily Paused)',
+          body: 'VIZRA has applied for Google AdSense (ca-pub-2808034055890408, currently pending approval and subject to activation). Active Monetag advertising tags (zones 12381117, 12381122, 317777) and service worker execution are temporarily paused during AdSense review while preserving the underlying configuration. Google Consent Mode v2 defaults to denied until explicit consent is granted.',
         },
         {
           heading: '2. Protected Ad-Free Surfaces & Third-Party Disclaimer',
-          body: 'Private AI workspaces (/ai, /workspace, /history, /settings), legal pages, forms, and Omnia Youth minor accounts never load third-party ad tags. VIZRA does not endorse third-party advertised products or external websites.',
+          body: 'Private AI workspaces (/ai, /workspace, /history, /settings), legal pages, /contact, and Omnia Youth minor accounts never load third-party ad tags. VIZRA does not endorse third-party advertised products or external websites.',
         },
       ],
     },
@@ -1885,7 +2035,9 @@ export function resolveRouteSeoPayload(
           author: {
             '@type': 'Organization',
             name: publishedPost.author,
+            url: `${SITE_ORIGIN}/authors`,
           },
+          publishingPrinciples: `${SITE_ORIGIN}/editorial-policy`,
           publisher: {
             '@type': 'Organization',
             '@id': `${SITE_ORIGIN}/#organization`,
@@ -2144,11 +2296,14 @@ export function applySeoToDocument(payload: RouteSeoPayload): void {
     existingJsonLd.forEach((el) => el.remove());
   }
 
-  // Place Google AdSense account meta tag and script on every page of the site except the /ai chat interface.
+  // Place Google AdSense account meta tag and verification script only on ad-eligible public 200 pages
+  // (excludes /ai, /live, /workspace, /history, /settings, legal pages, /contact, and 404 routes to stay compliant with PRIVATE_ISOLATED_CSP).
   if (typeof document.head?.querySelectorAll === 'function') {
     const reqPath = (payload.requestedPath || payload.canonicalPath || '/').toLowerCase();
-    const isChatInterface = reqPath === '/ai' || reqPath.startsWith('/ai/') || reqPath === '/live' || reqPath.startsWith('/live/');
-    const allowAdSense = !isChatInterface;
+    const allowAdSense =
+      payload.httpStatus === 200 &&
+      payload.isIndexable &&
+      isAdEligibleRoute(reqPath);
 
     const existingMeta = Array.from(
       document.head.querySelectorAll('meta[name="google-adsense-account"]')
@@ -2169,8 +2324,10 @@ export function applySeoToDocument(payload: RouteSeoPayload): void {
       if (existingScripts.length === 0) {
         const script = document.createElement('script');
         script.async = true;
-        script.src =
-          'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2808034055890408';
+        script.setAttribute(
+          'src',
+          'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2808034055890408'
+        );
         script.setAttribute('crossorigin', 'anonymous');
         script.setAttribute('data-vizra-adsense', 'ca-pub-2808034055890408');
         document.head.appendChild(script);
@@ -2391,6 +2548,8 @@ export function buildPrehydrationRootHtml(payload: RouteSeoPayload): string {
       <footer style="background:#050505;border-top:1px solid #1a1a1a;padding:24px;color:#737373;font-size:12px;">
         <nav aria-label="Footer navigation" style="max-width:68rem;margin:0 auto;display:flex;flex-wrap:wrap;gap:16px;">
           <span>VIZRA — AI Creative Studio &amp; Omnia 1.0</span>
+          <a href="/editorial-policy" style="color:#a3a3a3;text-decoration:none;">Editorial Policy</a>
+          <a href="/authors" style="color:#a3a3a3;text-decoration:none;">Authors &amp; Editors</a>
           <a href="/privacy-policy" style="color:#a3a3a3;text-decoration:none;">Privacy Policy</a>
           <a href="/terms-and-conditions" style="color:#a3a3a3;text-decoration:none;">Terms &amp; Conditions</a>
           <a href="/cookie-policy" style="color:#a3a3a3;text-decoration:none;">Cookie Policy</a>
@@ -2481,14 +2640,13 @@ export function injectSeoIntoHtml(
     html = html.replace(fallbackPattern, headBlock);
   }
 
-  // Include Google AdSense code on every page of the site (including all blog articles 1–30) except the /ai chat interface.
+  // Include Google AdSense verification code strictly on ad-eligible indexable public 200 routes
+  // (excludes /ai, /live, /workspace, /history, /settings, legal pages, /contact, and 404s matching CSP isolation).
   const reqPath = (payload.requestedPath || payload.canonicalPath || '/').toLowerCase();
-  const isChatInterface =
-    reqPath === '/ai' ||
-    reqPath.startsWith('/ai/') ||
-    reqPath === '/live' ||
-    reqPath.startsWith('/live/');
-  const allowAdSenseHead = !isChatInterface;
+  const allowAdSenseHead =
+    payload.httpStatus === 200 &&
+    payload.isIndexable &&
+    isAdEligibleRoute(reqPath);
 
   const adSenseTag = allowAdSenseHead
     ? `<!-- VIZRA_ADSENSE_HEAD_START -->

@@ -161,6 +161,22 @@ async function runTests() {
       locs.push(...childLocs);
     }
   }
+  const hasPrivateLeak = locs.some((u) => {
+    try {
+      const p = new URL(u).pathname;
+      return (
+        p === '/ai' ||
+        p.startsWith('/ai/') ||
+        p === '/workspace' ||
+        p.startsWith('/workspace/') ||
+        p === '/history' ||
+        p.startsWith('/history/') ||
+        u.includes('localhost')
+      );
+    } catch {
+      return true;
+    }
+  });
   record(
     'Sitemap.xml',
     `Returns valid XML sitemap index & child sitemaps with strictly ${PUBLIC_INDEXABLE_ROUTES.length} canonical public URLs`,
@@ -168,7 +184,7 @@ async function runTests() {
       String(sitemapRes.headers['content-type']).includes('application/xml') &&
       allChildrenOk &&
       locs.length === PUBLIC_INDEXABLE_ROUTES.length &&
-      !locs.some((u) => u.includes('/ai') || u.includes('/workspace') || u.includes('localhost')),
+      !hasPrivateLeak,
     `HTTP ${sitemapRes.status} | Count=${locs.length}`
   );
 
@@ -198,9 +214,11 @@ async function runTests() {
     '/contact': ['Under 4 Hours', 'Under 24 Hours', '/api/contact'],
     '/docs': ['Sections A–H', '50,000', '10 MB', '169.254.169.254', 'UNAVAILABLE'],
     '/blog': ['Technical Monographs', 'Article 01:', 'Article 20:'],
-    '/terms-and-conditions': ['STRICT_18_PLUS', 'USCO', '17 U.S.C.', '50(2)'],
+    '/terms-and-conditions': ['Omnia Adult', 'Omnia Youth', 'USCO', '17 U.S.C.', '50(2)'],
     '/privacy-policy': ['DELETE /api/account/data', 'Google Cloud', 'DPDP'],
     '/cookie-policy': ['vizra_cookie_consent_v1', '@vercel/analytics', 'Cookieless'],
+    '/editorial-policy': ['Aditya', 'Anish', 'AI Research Assistance'],
+    '/authors': ['Aditya', 'Anish', 'Technical Accuracy Reviewer'],
   };
 
   for (const route of PUBLIC_INDEXABLE_ROUTES) {

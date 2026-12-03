@@ -48,6 +48,8 @@ const FOOTER_SECTIONS: { title: string; links: FooterLinkItem[] }[] = [
     links: [
       { label: 'Documentation', to: '/docs' },
       { label: 'Blog & Updates', to: '/blog' },
+      { label: 'Editorial Policy', to: '/editorial-policy' },
+      { label: 'Authors & Editors', to: '/authors' },
       { label: 'Security & Governance', to: '/docs?section=security' },
       { label: 'About VIZRA', to: '/about' },
       { label: 'The People Behind VIZRA', to: '/about#developers' },
@@ -200,6 +202,14 @@ export const Footer: React.FC = () => {
             <span aria-hidden="true">·</span>
             <Link to="/ai-disclaimer" className="hover:text-neutral-300 transition-colors">
               AI Disclaimer
+            </Link>
+            <span aria-hidden="true">·</span>
+            <Link to="/editorial-policy" className="hover:text-neutral-300 transition-colors">
+              Editorial Policy
+            </Link>
+            <span aria-hidden="true">·</span>
+            <Link to="/authors" className="hover:text-neutral-300 transition-colors">
+              Authors
             </Link>
             <span aria-hidden="true">·</span>
             <Link to="/data-deletion" className="hover:text-neutral-300 transition-colors">

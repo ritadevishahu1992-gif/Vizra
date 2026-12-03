@@ -147,8 +147,24 @@ export const BlogPage: React.FC = () => {
             <p className="text-base sm:text-lg leading-relaxed text-neutral-600 dark:text-neutral-300 max-w-[64ch]">
               Thirty independently audited, source-verified essays examining how modern AI works—from symbolic logic, neural networks, and training pipelines to transformers, foundation models, LLMs, diffusion image and video generation, multimodal systems, RAG, fine-tuning, and AI reliability.
             </p>
-            <div className="pt-1 text-xs font-mono uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400 tabular-nums">
-              {publishedPosts.length} Published Monographs · Fact-Checked Primary Citations · KaTeX Mathematics
+            <div className="pt-1 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-mono uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400 tabular-nums">
+              <span>
+                {publishedPosts.length} Published Monographs · Primary Citations · KaTeX Mathematics
+              </span>
+              <span aria-hidden="true">·</span>
+              <Link
+                to="/editorial-policy"
+                className="text-[#EB3B2D] hover:underline"
+              >
+                Editorial Policy
+              </Link>
+              <span aria-hidden="true">·</span>
+              <Link
+                to="/authors"
+                className="text-neutral-700 dark:text-neutral-200 hover:text-[#EB3B2D] transition-colors"
+              >
+                Editors &amp; Reviewers
+              </Link>
             </div>
           </div>
 
@@ -651,6 +667,18 @@ export const BlogPage: React.FC = () => {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
+            <Link
+              to="/editorial-policy"
+              className="px-4 py-2 rounded-xl bg-neutral-100 dark:bg-[#171717] border border-neutral-200 dark:border-white/[0.1] hover:border-[#EB3B2D]/60 text-xs font-medium text-neutral-800 dark:text-neutral-200 transition-colors inline-flex items-center gap-2"
+            >
+              <span>Editorial Policy</span>
+            </Link>
+            <Link
+              to="/authors"
+              className="px-4 py-2 rounded-xl bg-neutral-100 dark:bg-[#171717] border border-neutral-200 dark:border-white/[0.1] hover:border-[#EB3B2D]/60 text-xs font-medium text-neutral-800 dark:text-neutral-200 transition-colors inline-flex items-center gap-2"
+            >
+              <span>Authors &amp; Reviewers</span>
+            </Link>
             <Link
               to="/docs"
               className="px-4 py-2 rounded-xl bg-neutral-100 dark:bg-[#171717] border border-neutral-200 dark:border-white/[0.1] hover:border-[#EB3B2D]/60 text-xs font-medium text-neutral-800 dark:text-neutral-200 transition-colors inline-flex items-center gap-2"

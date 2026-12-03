@@ -140,8 +140,8 @@ async function run() {
       );
     }
 
-    // Public eligible routes keep non-executing AdSense account meta verification + Consent Mode v2 default denied
-    // and load zero executable adsbygoogle.js / Monetag script tags before user consent
+    // Public eligible routes keep AdSense account meta + Consent Mode v2 default denied verification head
+    // (with pauseAdRequests = 1 and requestNonPersonalizedAds = 1) and zero Monetag script tags
     const homeHtml = fs.readFileSync(path.join(ROOT, 'dist', 'index.html'), 'utf8');
     assert.ok(
       homeHtml.includes('ca-pub-2808034055890408') &&
@@ -149,21 +149,20 @@ async function run() {
       'dist/index.html must keep AdSense account meta verification tag for site review'
     );
     assert.ok(
-      !homeHtml.includes('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'),
-      'dist/index.html must not execute AdSense scripts prior to explicit advertising consent'
+      homeHtml.includes('pauseAdRequests = 1') && homeHtml.includes("ad_storage: 'denied'"),
+      'dist/index.html must keep Consent Mode v2 denied defaults & pauseAdRequests=1'
     );
-    assert.ok(
-      homeHtml.includes("ad_storage: 'denied'"),
-      'dist/index.html must keep Consent Mode v2 denied defaults'
-    );
+    assert.ok(!homeHtml.includes('al5sm.com') && !homeHtml.includes('nap5k.com') && !homeHtml.includes('quge5.com'),
+      'dist/index.html must not embed active Monetag tags');
   });
 
   // 4. Service Worker, ads.txt, robots.txt, Sitemaps, vercel.json Verification
-  await check('Monetag sw.js, AdSense ads.txt, robots.txt, sitemaps/pages.xml, and vercel.json are properly configured', () => {
+  await check('Monetag sw.js paused cleanly, AdSense ads.txt, robots.txt, sitemaps/pages.xml, and vercel.json are properly configured', () => {
     const swRoot = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
     const swPublic = fs.readFileSync(path.join(ROOT, 'public', 'sw.js'), 'utf8');
-    assert.ok(swRoot.includes('12381006'), 'Root sw.js must preserve Monetag zoneId 12381006');
-    assert.ok(swPublic.includes('12381006'), 'public/sw.js must preserve Monetag zoneId 12381006');
+    assert.ok(swRoot.includes('12381006'), 'Root sw.js must preserve Monetag zoneId 12381006 in config/comments');
+    assert.ok(swPublic.includes('12381006'), 'public/sw.js must preserve Monetag zoneId 12381006 in config/comments');
+    assert.ok(!/^\s*importScripts\(/m.test(swPublic), 'public/sw.js must have active importScripts paused during AdSense review');
 
     const adsTxt = fs.readFileSync(path.join(ROOT, 'public', 'ads.txt'), 'utf8');
     assert.ok(adsTxt.includes('pub-2808034055890408'), 'public/ads.txt must contain AdSense publisher entry');
@@ -180,6 +179,8 @@ async function run() {
       'ai-disclaimer',
       'acceptable-use-policy',
       'data-deletion',
+      'editorial-policy',
+      'authors',
     ]) {
       assert.ok(robots.includes(`Allow: /${slug}`), `robots.txt missing Allow: /${slug}`);
       assert.ok(pagesSitemap.includes(`https://vizra.vercel.app/${slug}</loc>`), `sitemaps/pages.xml missing /${slug}`);
@@ -187,13 +188,15 @@ async function run() {
     }
   });
 
-  // 5. Ad Consent Controller Unit Logic (Route Gating & Child-Safety Suppression)
-  await check('adConsentController enforces route eligibility and child-safety suppression', () => {
+  // 5. Ad Consent Controller Unit Logic (Route Gating, Monetag Pause & Child-Safety Suppression)
+  await check('adConsentController enforces route eligibility, Monetag AdSense review pause, and child-safety suppression', () => {
     assert.equal(isAdEligibleRoute('/'), true);
     assert.equal(isAdEligibleRoute('/blog'), true);
     assert.equal(isAdEligibleRoute('/blog/how-to-prompt'), true);
     assert.equal(isAdEligibleRoute('/features'), true);
     assert.equal(isAdEligibleRoute('/free-ai-prompt-optimizer'), true);
+    assert.equal(isAdEligibleRoute('/editorial-policy'), true);
+    assert.equal(isAdEligibleRoute('/authors'), true);
 
     assert.equal(isAdEligibleRoute('/ai'), false);
     assert.equal(isAdEligibleRoute('/workspace'), false);
@@ -232,6 +235,13 @@ async function run() {
     });
     assert.equal(resDenied.monetagActive, false);
     assert.equal(resDenied.advertisingConsentGranted, false);
+
+    const resGrantedPaused = syncAdvertisingAndConsentRuntime({
+      pathname: '/',
+      consent: grantedState,
+      isMinorOrYouth: false,
+    });
+    assert.equal(resGrantedPaused.monetagActive, false, 'Monetag must stay paused during AdSense review even when consent is granted');
 
     const resMinor = syncAdvertisingAndConsentRuntime({
       pathname: '/',

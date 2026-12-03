@@ -1,13 +1,13 @@
 import React from 'react';
 import { renderLatexToHtml } from '../../lib/katex';
-import type { BlogSource } from '../../data/blog/types';
+import type { BlogBlock, BlogPost, BlogSource } from '../../data/blog/types';
 
 interface BlogRichTextProps {
   text: string;
   sources?: BlogSource[];
   className?: string;
-  enableSourceModal?: boolean;
-  onOpenSource?: (source: BlogSource, triggerElement: HTMLElement | null) => void;
+  citationIdPrefix?: string;
+  onCitationClick?: (sourceId: number, anchorId: string) => void;
 }
 
 type InlineToken =
@@ -21,11 +21,10 @@ type InlineToken =
 
 /**
  * Tokenizes editorial prose containing inline LaTeX ($...$), inline code (`...`),
- * bold-italic (***...***), bold (**...**), italic (*...*), and citation groups ([1], [1, 2], [4][5]).
+ * bold-italic (***...***), bold (**...**), citations ([1], [1, 2]), and italic (*...*).
  */
-function tokenizeInline(input: string): InlineToken[] {
+export function tokenizeInline(input: string): InlineToken[] {
   const tokens: InlineToken[] = [];
-  // Order matters: math ($...$), inline code (`...`), bold-italic (***...***), bold (**...**), citations ([1] or [1, 2]), italic (*...*)
   const pattern =
     /(?<!\\)\$([^$\n]+?)(?<!\\)\$|`([^`\n]+?)`|\*\*\*([^*\n]+?)\*\*\*|\*\*([^*\n]+?)\*\*|\[(\d+(?:\s*,\s*\d+)*)\]|\*([^*\n]+?)\*/g;
 
@@ -65,12 +64,107 @@ function tokenizeInline(input: string): InlineToken[] {
   return tokens;
 }
 
+function collectCitationIdsFromText(
+  text: string,
+  prefix: string,
+  counts: Map<number, number>,
+  firstMap: Map<number, string>
+) {
+  const tokens = tokenizeInline(text);
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i];
+    if (token.kind === 'boldItalic' || token.kind === 'bold') {
+      collectCitationIdsFromText(token.value, `${prefix}-n${i}`, counts, firstMap);
+      continue;
+    }
+    if (token.kind !== 'citation') continue;
+    for (const id of token.ids) {
+      const occ = counts.get(id) ?? 0;
+      counts.set(id, occ + 1);
+      const anchorId = `${prefix}-c${id}-${occ}`;
+      if (!firstMap.has(id)) {
+        firstMap.set(id, anchorId);
+      }
+    }
+  }
+}
+
+function scanBlockForFirstCitations(
+  block: BlogBlock,
+  prefix: string,
+  counts: Map<number, number>,
+  firstMap: Map<number, string>
+) {
+  switch (block.type) {
+    case 'paragraph':
+      collectCitationIdsFromText(block.text, prefix, counts, firstMap);
+      break;
+    case 'callout':
+      collectCitationIdsFromText(block.text, prefix, counts, firstMap);
+      break;
+    case 'list':
+      block.items.forEach((item, idx) =>
+        collectCitationIdsFromText(item, `${prefix}-li${idx}`, counts, firstMap)
+      );
+      break;
+    case 'table':
+      block.rows.forEach((row, rIdx) =>
+        row.forEach((cell, cIdx) =>
+          collectCitationIdsFromText(
+            cell,
+            `${prefix}-r${rIdx}-c${cIdx}`,
+            counts,
+            firstMap
+          )
+        )
+      );
+      break;
+    default:
+      break;
+  }
+}
+
+/**
+ * Computes the deterministic first inline DOM anchor ID for each source ID in an article,
+ * enabling bidirectional "Return to article" links from #sources across all 30 monographs.
+ */
+export function buildFirstCitationAnchorMap(post: BlogPost): Map<number, string> {
+  const firstMap = new Map<number, string>();
+  const counts = new Map<number, number>();
+
+  post.keyTakeaways.forEach((point, idx) => {
+    collectCitationIdsFromText(point, `cite-a${post.number}-kt${idx}`, counts, firstMap);
+  });
+
+  post.sections.forEach((section, sIdx) => {
+    section.blocks.forEach((block, bIdx) => {
+      scanBlockForFirstCitations(
+        block,
+        `cite-a${post.number}-s${sIdx}-b${bIdx}`,
+        counts,
+        firstMap
+      );
+    });
+  });
+
+  post.faqs.forEach((faq, fIdx) => {
+    collectCitationIdsFromText(
+      faq.answer,
+      `cite-a${post.number}-faq${fIdx}`,
+      counts,
+      firstMap
+    );
+  });
+
+  return firstMap;
+}
+
 export const BlogRichText: React.FC<BlogRichTextProps> = ({
   text,
   sources,
   className,
-  enableSourceModal = false,
-  onOpenSource,
+  citationIdPrefix = 'cite',
+  onCitationClick,
 }) => {
   const sourceMap = React.useMemo(() => {
     const map = new Map<number, BlogSource>();
@@ -83,6 +177,9 @@ export const BlogRichText: React.FC<BlogRichTextProps> = ({
   }, [sources]);
 
   const tokens = React.useMemo(() => tokenizeInline(text), [text]);
+
+  // Deterministic per-citation-occurrence anchor IDs inside this text block
+  const localCiteCounts = new Map<number, number>();
 
   return (
     <span className={className}>
@@ -131,8 +228,8 @@ export const BlogRichText: React.FC<BlogRichTextProps> = ({
                 <BlogRichText
                   text={token.value}
                   sources={sources}
-                  enableSourceModal={enableSourceModal}
-                  onOpenSource={onOpenSource}
+                  citationIdPrefix={`${citationIdPrefix}-n${idx}`}
+                  onCitationClick={onCitationClick}
                 />
               </em>
             </strong>
@@ -148,8 +245,8 @@ export const BlogRichText: React.FC<BlogRichTextProps> = ({
               <BlogRichText
                 text={token.value}
                 sources={sources}
-                enableSourceModal={enableSourceModal}
-                onOpenSource={onOpenSource}
+                citationIdPrefix={`${citationIdPrefix}-n${idx}`}
+                onCitationClick={onCitationClick}
               />
             </strong>
           );
@@ -163,41 +260,41 @@ export const BlogRichText: React.FC<BlogRichTextProps> = ({
           );
         }
 
-        // Citation group
+        // Direct bidirectional citation links across ALL 30 monographs
         return (
           <sup key={idx} className="ml-0.5 font-mono text-[0.72em] leading-none">
             {token.ids.map((id, i) => {
               const source = sourceMap.get(id);
               const label = source ? `[${id}] ${source.title}` : `Source ${id}`;
-              if (enableSourceModal && onOpenSource && source) {
-                return (
-                  <React.Fragment key={id}>
-                    {i > 0 && <span className="text-neutral-500">,</span>}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        onOpenSource(source, e.currentTarget);
-                      }}
-                      title={`Preview source ${label}`}
-                      aria-label={`Preview source ${label}`}
-                      aria-haspopup="dialog"
-                      className="text-[#EB3B2D] hover:text-neutral-950 dark:hover:text-white transition-colors px-[1px] underline-offset-2 hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#EB3B2D] rounded-sm"
-                    >
-                      [{id}]
-                    </button>
-                  </React.Fragment>
-                );
-              }
+              const occ = localCiteCounts.get(id) ?? 0;
+              localCiteCounts.set(id, occ + 1);
+              const citeAnchorId = `${citationIdPrefix}-c${id}-${occ}`;
+              const targetHref = source ? `#source-${id}` : '#sources';
+
               return (
-                <React.Fragment key={id}>
+                <React.Fragment key={`${id}-${occ}`}>
                   {i > 0 && <span className="text-neutral-500">,</span>}
                   <a
-                    href={`#source-${id}`}
+                    id={citeAnchorId}
+                    href={targetHref}
+                    onClick={(e) => {
+                      onCitationClick?.(id, citeAnchorId);
+                      if (typeof document !== 'undefined') {
+                        const targetEl = document.getElementById(
+                          source ? `source-${id}` : 'sources'
+                        );
+                        if (targetEl) {
+                          e.preventDefault();
+                          const top =
+                            targetEl.getBoundingClientRect().top + window.scrollY - 108;
+                          window.scrollTo({ top, behavior: 'smooth' });
+                          window.history.replaceState(null, '', targetHref);
+                        }
+                      }
+                    }}
                     title={label}
                     aria-label={`Jump to citation ${label}`}
-                    className="text-[#EB3B2D] hover:text-neutral-950 dark:hover:text-white transition-colors px-[1px] underline-offset-2 hover:underline"
+                    className="scroll-mt-28 text-[#EB3B2D] hover:text-neutral-950 dark:hover:text-white transition-colors px-[1px] underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#EB3B2D] rounded-sm"
                   >
                     [{id}]
                   </a>

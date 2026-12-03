@@ -144,8 +144,12 @@
       "destination": "/api/$1"
     },
     {
-      "source": "/(features|tools|studio|explore|pricing|docs|blog|about|contact|terms-and-conditions|privacy-policy|cookie-policy|advertising-disclosure|ai-disclaimer|acceptable-use-policy|data-deletion|ai-creative-studio|ai-workspace-for-creators|ai-tools-for-motion-designers|ai-assistant-for-creative-work|alternatives|vizra-vs-canva|vizra-vs-runway|vizra-vs-krea-ai|free-ai-prompt-optimizer|ai|workspace|history|settings|seo-diagnostics)",
+      "source": "/(features|tools|studio|explore|pricing|docs|blog|about|editorial-policy|authors|contact|terms-and-conditions|privacy-policy|cookie-policy|advertising-disclosure|ai-disclaimer|acceptable-use-policy|data-deletion|ai-creative-studio|ai-workspace-for-creators|ai-tools-for-motion-designers|ai-assistant-for-creative-work|alternatives|vizra-vs-canva|vizra-vs-runway|vizra-vs-krea-ai|free-ai-prompt-optimizer|ai|workspace|history|settings|seo-diagnostics)",
       "destination": "/$1/index.html"
+    },
+    {
+      "source": "/authors/(aditya|anish)",
+      "destination": "/authors/$1/index.html"
     },
     {
       "source": "/blog/([a-z0-9-]+)",

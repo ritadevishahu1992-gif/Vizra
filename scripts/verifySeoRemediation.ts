@@ -88,6 +88,7 @@ function runClientNavigationSimulation(): { passed: boolean; details: string } {
     tagName: string;
     id: string;
     type: string;
+    src: string;
     textContent: string;
     attrs: Record<string, string>;
     setAttribute(k: string, v: string): void;
@@ -102,6 +103,12 @@ function runClientNavigationSimulation(): { passed: boolean; details: string } {
       tagName: tag.toUpperCase(),
       id: '',
       type: '',
+      get src() {
+        return this.attrs.src ?? '';
+      },
+      set src(v: string) {
+        this.attrs.src = v;
+      },
       textContent: '',
       attrs: {},
       setAttribute(k: string, v: string) {
@@ -132,6 +139,13 @@ function runClientNavigationSimulation(): { passed: boolean; details: string } {
           const [, attr, val] = metaMatch;
           return headChildren.filter(
             (el) => el.tagName === 'META' && el.getAttribute(attr) === val
+          );
+        }
+        const scriptSrcMatch = selector.match(/^script\[src\*="([^"]+)"\]$/);
+        if (scriptSrcMatch) {
+          const [, substr] = scriptSrcMatch;
+          return headChildren.filter(
+            (el) => el.tagName === 'SCRIPT' && (el.getAttribute('src') || '').includes(substr)
           );
         }
         if (selector === 'link[rel="canonical"]') {
@@ -237,16 +251,16 @@ function runClientNavigationSimulation(): { passed: boolean; details: string } {
       .querySelectorAll('meta')
       .filter((el) => el.getAttribute('name') === 'google-adsense-account');
 
-    if (adSenseScriptEls.length !== 0 || adSenseMetaEls.length !== 1) {
+    if (adSenseScriptEls.length !== 1 || adSenseMetaEls.length !== 1) {
       return {
         passed: false,
-        details: `Expected 0 unconsented AdSense scripts and 1 google-adsense-account meta tag, found scripts=${adSenseScriptEls.length}, meta=${adSenseMetaEls.length}`,
+        details: `Expected 1 route-gated AdSense verification script and 1 google-adsense-account meta tag on /studio, found scripts=${adSenseScriptEls.length}, meta=${adSenseMetaEls.length}`,
       };
     }
 
     return {
       passed: true,
-      details: `Verified 8 sequential client-side & popstate route transitions (/ -> /features -> /pricing -> /docs -> /workspace -> /explore -> /non-existent-404 -> /studio) with 0 duplicates and consent-gated AdSense isolation`,
+      details: `Verified 8 sequential client-side & popstate route transitions (/ -> /features -> /pricing -> /docs -> /workspace -> /explore -> /non-existent-404 -> /studio) with 0 duplicates and route-gated AdSense isolation`,
     };
   } finally {
     (globalThis as any).document = prevDoc;
@@ -446,7 +460,7 @@ async function runVerification() {
       '/acceptable-use-policy',
       '/data-deletion',
     ]);
-    const expectAdMeta = !adExcludedRoutes.has(route);
+    const expectAdHead = !adExcludedRoutes.has(route) ? 1 : 0;
     const adSenseScriptMatches = countTag(html, /adsbygoogle\.js/gi);
     const adSenseMetaMatches = countTag(html, /google-adsense-account/gi);
 
@@ -457,14 +471,14 @@ async function runVerification() {
       singleTagCountsOk &&
       ogValuesOk &&
       twitterValuesOk &&
-      adSenseScriptMatches === 0 &&
-      adSenseMetaMatches === (expectAdMeta ? 1 : 0);
+      adSenseScriptMatches === expectAdHead &&
+      adSenseMetaMatches === expectAdHead;
 
     record(
       'Public Social SEO & AdSense Route',
-      `GET ${route} (OG + Twitter Card + Canonical + Consent-Gated AdSense)`,
+      `GET ${route} (OG + Twitter Card + Canonical + Route-Gated AdSense)`,
       ok,
-      `HTTP ${res.status} | og:type=${ogType} | og:url=${ogUrl} | twitter:card=${twCard} | AdSenseMeta=${adSenseMetaMatches}/${expectAdMeta ? 1 : 0} | UnconsentedScripts=${adSenseScriptMatches} | No duplicate tags=${singleTagCountsOk}`
+      `HTTP ${res.status} | og:type=${ogType} | og:url=${ogUrl} | twitter:card=${twCard} | AdSenseMeta=${adSenseMetaMatches}/${expectAdHead} | AdSenseScripts=${adSenseScriptMatches}/${expectAdHead} | No duplicate tags=${singleTagCountsOk}`
     );
   }
 
@@ -639,15 +653,15 @@ async function runVerification() {
       }
       const distHtml = fs.readFileSync(targetHtmlPath, 'utf-8');
       const expected = resolveRouteSeoPayload(route);
-      const expectedAdMetaCount = distAdExcluded.has(route) ? 0 : 1;
+      const expectedAdHeadCount = distAdExcluded.has(route) ? 0 : 1;
       if (
         !distHtml.includes(`href="${expected.canonicalUrl}"`) ||
         extractMetaContent(distHtml, 'property', 'og:url') !== expected.canonicalUrl ||
         extractMetaContent(distHtml, 'property', 'og:image') !==
           expected.ogImage ||
         extractMetaContent(distHtml, 'name', 'twitter:card') !== 'summary_large_image' ||
-        countTag(distHtml, /google-adsense-account/gi) !== expectedAdMetaCount ||
-        countTag(distHtml, /adsbygoogle\.js/gi) !== 0
+        countTag(distHtml, /google-adsense-account/gi) !== expectedAdHeadCount ||
+        countTag(distHtml, /adsbygoogle\.js/gi) !== expectedAdHeadCount
       ) {
         distPublicValid = false;
         break;

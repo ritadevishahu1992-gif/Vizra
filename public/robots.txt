@@ -2,19 +2,21 @@
 # Canonical Host: https://vizra.vercel.app
 #
 # Policy Design:
-#   1. All genuine public marketing, product, documentation, showcase, pricing,
-#      and legal routes plus /llms.txt, /llms-full.txt, /sitemap.xml, and
-#      /og-image.png are explicitly OPEN to search engines and AI search/retrieval
-#      bots (Googlebot, Bingbot, OAI-SearchBot, ChatGPT-User, PerplexityBot,
-#      Claude-SearchBot, Applebot).
+#   1. All genuine public marketing, product, documentation, editorial, author,
+#      showcase, pricing, and legal routes plus /llms.txt, /llms-full.txt,
+#      /sitemap.xml, and /og-image.png are explicitly OPEN to search engines and
+#      AI search/retrieval bots (Googlebot, Bingbot, OAI-SearchBot,
+#      ChatGPT-User, PerplexityBot, Claude-SearchBot, Applebot).
 #   2. AI foundation/training crawlers (GPTBot, Google-Extended, ClaudeBot) are
 #      likewise permitted across VIZRA's public documentation and product pages
 #      so assistants can accurately ground product answers on verified facts.
 #   3. Private user-specific workspaces, authentication flows, admin consoles,
-#      and API/WebSocket endpoints (/api/, /live, /ai, /history, /settings,
-#      /workspace, /seo-diagnostics, /dashboard, /crawler-audit) are strictly
-#      DISALLOWED across every user agent and additionally enforce
-#      `noindex, nofollow` and authentication checks server-side.
+#      and API/WebSocket endpoints (/api/, /live$, /ai$, /history$, /settings$,
+#      /workspace$, /seo-diagnostics$, /dashboard$, /crawler-audit$) use exact
+#      end-anchored `$` and subpath `/` patterns so they NEVER block public
+#      `/ai-*` pages (/ai-creative-studio, /ai-workspace-for-creators,
+#      /ai-tools-for-motion-designers, /ai-assistant-for-creative-work,
+#      /ai-disclaimer) under RFC 9309 prefix matching.
 
 # Search Engines & Default Crawlers
 User-agent: *
@@ -28,6 +30,9 @@ Allow: /about
 Allow: /contact
 Allow: /docs
 Allow: /blog
+Allow: /editorial-policy
+Allow: /authors
+Allow: /authors/
 Allow: /ai-creative-studio
 Allow: /ai-workspace-for-creators
 Allow: /ai-tools-for-motion-designers
@@ -51,142 +56,354 @@ Allow: /sitemap.xml
 Allow: /sitemaps/
 Allow: /og-image.png
 Disallow: /api/
-Disallow: /live
-Disallow: /ai
-Disallow: /history
-Disallow: /settings
-Disallow: /workspace
-Disallow: /seo-diagnostics
-Disallow: /dashboard
-Disallow: /crawler-audit
+Disallow: /live$
+Disallow: /live/
+Disallow: /ai$
+Disallow: /ai/
+Disallow: /history$
+Disallow: /history/
+Disallow: /settings$
+Disallow: /settings/
+Disallow: /parental-consent$
+Disallow: /parental-consent/
+Disallow: /auth$
+Disallow: /auth/
+Disallow: /workspace$
+Disallow: /workspace/
+Disallow: /seo-diagnostics$
+Disallow: /seo-diagnostics/
+Disallow: /dashboard$
+Disallow: /dashboard/
+Disallow: /crawler-audit$
+Disallow: /crawler-audit/
 
 # Google Search Indexer
 User-agent: Googlebot
 Allow: /
+Allow: /ai-creative-studio
+Allow: /ai-workspace-for-creators
+Allow: /ai-tools-for-motion-designers
+Allow: /ai-assistant-for-creative-work
+Allow: /ai-disclaimer
+Allow: /editorial-policy
+Allow: /authors
+Allow: /authors/
 Disallow: /api/
-Disallow: /live
-Disallow: /ai
-Disallow: /history
-Disallow: /settings
-Disallow: /workspace
-Disallow: /seo-diagnostics
-Disallow: /dashboard
-Disallow: /crawler-audit
+Disallow: /live$
+Disallow: /live/
+Disallow: /ai$
+Disallow: /ai/
+Disallow: /history$
+Disallow: /history/
+Disallow: /settings$
+Disallow: /settings/
+Disallow: /parental-consent$
+Disallow: /parental-consent/
+Disallow: /auth$
+Disallow: /auth/
+Disallow: /workspace$
+Disallow: /workspace/
+Disallow: /seo-diagnostics$
+Disallow: /seo-diagnostics/
+Disallow: /dashboard$
+Disallow: /dashboard/
+Disallow: /crawler-audit$
+Disallow: /crawler-audit/
 
 # Google Gemini / AI Training & Grounding Control
 User-agent: Google-Extended
 Allow: /
+Allow: /ai-creative-studio
+Allow: /ai-workspace-for-creators
+Allow: /ai-tools-for-motion-designers
+Allow: /ai-assistant-for-creative-work
+Allow: /ai-disclaimer
+Allow: /editorial-policy
+Allow: /authors
+Allow: /authors/
 Disallow: /api/
-Disallow: /live
-Disallow: /ai
-Disallow: /history
-Disallow: /settings
-Disallow: /workspace
-Disallow: /seo-diagnostics
-Disallow: /dashboard
-Disallow: /crawler-audit
+Disallow: /live$
+Disallow: /live/
+Disallow: /ai$
+Disallow: /ai/
+Disallow: /history$
+Disallow: /history/
+Disallow: /settings$
+Disallow: /settings/
+Disallow: /parental-consent$
+Disallow: /parental-consent/
+Disallow: /auth$
+Disallow: /auth/
+Disallow: /workspace$
+Disallow: /workspace/
+Disallow: /seo-diagnostics$
+Disallow: /seo-diagnostics/
+Disallow: /dashboard$
+Disallow: /dashboard/
+Disallow: /crawler-audit$
+Disallow: /crawler-audit/
 
 # Microsoft Bing Search & Copilot Indexer
 User-agent: Bingbot
 Allow: /
+Allow: /ai-creative-studio
+Allow: /ai-workspace-for-creators
+Allow: /ai-tools-for-motion-designers
+Allow: /ai-assistant-for-creative-work
+Allow: /ai-disclaimer
+Allow: /editorial-policy
+Allow: /authors
+Allow: /authors/
 Disallow: /api/
-Disallow: /live
-Disallow: /ai
-Disallow: /history
-Disallow: /settings
-Disallow: /workspace
-Disallow: /seo-diagnostics
-Disallow: /dashboard
-Disallow: /crawler-audit
+Disallow: /live$
+Disallow: /live/
+Disallow: /ai$
+Disallow: /ai/
+Disallow: /history$
+Disallow: /history/
+Disallow: /settings$
+Disallow: /settings/
+Disallow: /parental-consent$
+Disallow: /parental-consent/
+Disallow: /auth$
+Disallow: /auth/
+Disallow: /workspace$
+Disallow: /workspace/
+Disallow: /seo-diagnostics$
+Disallow: /seo-diagnostics/
+Disallow: /dashboard$
+Disallow: /dashboard/
+Disallow: /crawler-audit$
+Disallow: /crawler-audit/
 
 # OpenAI Search & Live User Retrieval (ChatGPT Search / Browse)
 User-agent: OAI-SearchBot
 Allow: /
+Allow: /ai-creative-studio
+Allow: /ai-workspace-for-creators
+Allow: /ai-tools-for-motion-designers
+Allow: /ai-assistant-for-creative-work
+Allow: /ai-disclaimer
+Allow: /editorial-policy
+Allow: /authors
+Allow: /authors/
 Disallow: /api/
-Disallow: /live
-Disallow: /ai
-Disallow: /history
-Disallow: /settings
-Disallow: /workspace
-Disallow: /seo-diagnostics
-Disallow: /dashboard
-Disallow: /crawler-audit
+Disallow: /live$
+Disallow: /live/
+Disallow: /ai$
+Disallow: /ai/
+Disallow: /history$
+Disallow: /history/
+Disallow: /settings$
+Disallow: /settings/
+Disallow: /parental-consent$
+Disallow: /parental-consent/
+Disallow: /auth$
+Disallow: /auth/
+Disallow: /workspace$
+Disallow: /workspace/
+Disallow: /seo-diagnostics$
+Disallow: /seo-diagnostics/
+Disallow: /dashboard$
+Disallow: /dashboard/
+Disallow: /crawler-audit$
+Disallow: /crawler-audit/
 
 User-agent: ChatGPT-User
 Allow: /
+Allow: /ai-creative-studio
+Allow: /ai-workspace-for-creators
+Allow: /ai-tools-for-motion-designers
+Allow: /ai-assistant-for-creative-work
+Allow: /ai-disclaimer
+Allow: /editorial-policy
+Allow: /authors
+Allow: /authors/
 Disallow: /api/
-Disallow: /live
-Disallow: /ai
-Disallow: /history
-Disallow: /settings
-Disallow: /workspace
-Disallow: /seo-diagnostics
-Disallow: /dashboard
-Disallow: /crawler-audit
+Disallow: /live$
+Disallow: /live/
+Disallow: /ai$
+Disallow: /ai/
+Disallow: /history$
+Disallow: /history/
+Disallow: /settings$
+Disallow: /settings/
+Disallow: /parental-consent$
+Disallow: /parental-consent/
+Disallow: /auth$
+Disallow: /auth/
+Disallow: /workspace$
+Disallow: /workspace/
+Disallow: /seo-diagnostics$
+Disallow: /seo-diagnostics/
+Disallow: /dashboard$
+Disallow: /dashboard/
+Disallow: /crawler-audit$
+Disallow: /crawler-audit/
 
 # OpenAI Model Training Crawler (public docs only; workspaces strictly blocked)
 User-agent: GPTBot
 Allow: /
+Allow: /ai-creative-studio
+Allow: /ai-workspace-for-creators
+Allow: /ai-tools-for-motion-designers
+Allow: /ai-assistant-for-creative-work
+Allow: /ai-disclaimer
+Allow: /editorial-policy
+Allow: /authors
+Allow: /authors/
 Disallow: /api/
-Disallow: /live
-Disallow: /ai
-Disallow: /history
-Disallow: /settings
-Disallow: /workspace
-Disallow: /seo-diagnostics
-Disallow: /dashboard
-Disallow: /crawler-audit
+Disallow: /live$
+Disallow: /live/
+Disallow: /ai$
+Disallow: /ai/
+Disallow: /history$
+Disallow: /history/
+Disallow: /settings$
+Disallow: /settings/
+Disallow: /parental-consent$
+Disallow: /parental-consent/
+Disallow: /auth$
+Disallow: /auth/
+Disallow: /workspace$
+Disallow: /workspace/
+Disallow: /seo-diagnostics$
+Disallow: /seo-diagnostics/
+Disallow: /dashboard$
+Disallow: /dashboard/
+Disallow: /crawler-audit$
+Disallow: /crawler-audit/
 
 # Perplexity Search & Answer Grounding Crawler
 User-agent: PerplexityBot
 Allow: /
+Allow: /ai-creative-studio
+Allow: /ai-workspace-for-creators
+Allow: /ai-tools-for-motion-designers
+Allow: /ai-assistant-for-creative-work
+Allow: /ai-disclaimer
+Allow: /editorial-policy
+Allow: /authors
+Allow: /authors/
 Disallow: /api/
-Disallow: /live
-Disallow: /ai
-Disallow: /history
-Disallow: /settings
-Disallow: /workspace
-Disallow: /seo-diagnostics
-Disallow: /dashboard
-Disallow: /crawler-audit
+Disallow: /live$
+Disallow: /live/
+Disallow: /ai$
+Disallow: /ai/
+Disallow: /history$
+Disallow: /history/
+Disallow: /settings$
+Disallow: /settings/
+Disallow: /parental-consent$
+Disallow: /parental-consent/
+Disallow: /auth$
+Disallow: /auth/
+Disallow: /workspace$
+Disallow: /workspace/
+Disallow: /seo-diagnostics$
+Disallow: /seo-diagnostics/
+Disallow: /dashboard$
+Disallow: /dashboard/
+Disallow: /crawler-audit$
+Disallow: /crawler-audit/
 
 # Anthropic Search & Claude Crawlers
 User-agent: Claude-SearchBot
 Allow: /
+Allow: /ai-creative-studio
+Allow: /ai-workspace-for-creators
+Allow: /ai-tools-for-motion-designers
+Allow: /ai-assistant-for-creative-work
+Allow: /ai-disclaimer
+Allow: /editorial-policy
+Allow: /authors
+Allow: /authors/
 Disallow: /api/
-Disallow: /live
-Disallow: /ai
-Disallow: /history
-Disallow: /settings
-Disallow: /workspace
-Disallow: /seo-diagnostics
-Disallow: /dashboard
-Disallow: /crawler-audit
+Disallow: /live$
+Disallow: /live/
+Disallow: /ai$
+Disallow: /ai/
+Disallow: /history$
+Disallow: /history/
+Disallow: /settings$
+Disallow: /settings/
+Disallow: /parental-consent$
+Disallow: /parental-consent/
+Disallow: /auth$
+Disallow: /auth/
+Disallow: /workspace$
+Disallow: /workspace/
+Disallow: /seo-diagnostics$
+Disallow: /seo-diagnostics/
+Disallow: /dashboard$
+Disallow: /dashboard/
+Disallow: /crawler-audit$
+Disallow: /crawler-audit/
 
 User-agent: ClaudeBot
 Allow: /
+Allow: /ai-creative-studio
+Allow: /ai-workspace-for-creators
+Allow: /ai-tools-for-motion-designers
+Allow: /ai-assistant-for-creative-work
+Allow: /ai-disclaimer
+Allow: /editorial-policy
+Allow: /authors
+Allow: /authors/
 Disallow: /api/
-Disallow: /live
-Disallow: /ai
-Disallow: /history
-Disallow: /settings
-Disallow: /workspace
-Disallow: /seo-diagnostics
-Disallow: /dashboard
-Disallow: /crawler-audit
+Disallow: /live$
+Disallow: /live/
+Disallow: /ai$
+Disallow: /ai/
+Disallow: /history$
+Disallow: /history/
+Disallow: /settings$
+Disallow: /settings/
+Disallow: /parental-consent$
+Disallow: /parental-consent/
+Disallow: /auth$
+Disallow: /auth/
+Disallow: /workspace$
+Disallow: /workspace/
+Disallow: /seo-diagnostics$
+Disallow: /seo-diagnostics/
+Disallow: /dashboard$
+Disallow: /dashboard/
+Disallow: /crawler-audit$
+Disallow: /crawler-audit/
 
 # Apple Siri & Spotlight Crawler
 User-agent: Applebot
 Allow: /
+Allow: /ai-creative-studio
+Allow: /ai-workspace-for-creators
+Allow: /ai-tools-for-motion-designers
+Allow: /ai-assistant-for-creative-work
+Allow: /ai-disclaimer
+Allow: /editorial-policy
+Allow: /authors
+Allow: /authors/
 Disallow: /api/
-Disallow: /live
-Disallow: /ai
-Disallow: /history
-Disallow: /settings
-Disallow: /workspace
-Disallow: /seo-diagnostics
-Disallow: /dashboard
-Disallow: /crawler-audit
+Disallow: /live$
+Disallow: /live/
+Disallow: /ai$
+Disallow: /ai/
+Disallow: /history$
+Disallow: /history/
+Disallow: /settings$
+Disallow: /settings/
+Disallow: /parental-consent$
+Disallow: /parental-consent/
+Disallow: /auth$
+Disallow: /auth/
+Disallow: /workspace$
+Disallow: /workspace/
+Disallow: /seo-diagnostics$
+Disallow: /seo-diagnostics/
+Disallow: /dashboard$
+Disallow: /dashboard/
+Disallow: /crawler-audit$
+Disallow: /crawler-audit/
 
 # Canonical XML Sitemap & LLMs Discovery
 Sitemap: https://vizra.vercel.app/sitemap.xml

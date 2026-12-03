@@ -260,22 +260,25 @@ const batch3Html = renderToStaticMarkup(
   React.createElement(BlogRichText, {
     text: 'Verified claim with **bold citation [1]** and inline [2].',
     sources: batch3[0].sources,
-    enableSourceModal: true,
-    onOpenSource: () => {},
+    citationIdPrefix: 'cite-a21-s0-b0',
   })
 );
-if (!batch3Html.includes('<button type="button"') || !batch3Html.includes('aria-haspopup="dialog"')) {
-  fail('Batch 3 BlogRichText failed to render modal trigger <button> for inline citations');
+if (
+  !batch3Html.includes('href="#source-1"') ||
+  !batch3Html.includes('href="#source-2"') ||
+  !batch3Html.includes('id="cite-a21-s0-b0')
+) {
+  fail('Batch 3 BlogRichText failed to render direct #source-n anchor links with inline cite IDs');
 }
-if (batch3Html.includes('href="#source-')) {
-  fail('Batch 3 BlogRichText unexpectedly rendered #source- anchor jump');
+if (batch3Html.includes('aria-haspopup="dialog"')) {
+  fail('Batch 3 BlogRichText unexpectedly rendered modal dialog trigger on inline citation');
 }
 
 const batch12Html = renderToStaticMarkup(
   React.createElement(BlogRichText, {
     text: 'Legacy Batch 1-2 citation [1] preserved.',
     sources: BLOG_POSTS[0].sources,
-    enableSourceModal: false,
+    citationIdPrefix: 'cite-a1-s0-b0',
   })
 );
 if (!batch12Html.includes('href="#source-1"') || batch12Html.includes('aria-haspopup="dialog"')) {

@@ -92,6 +92,16 @@ const AuthActionPage = lazy(() =>
     default: m.AuthActionPage,
   }))
 );
+const EditorialPolicyPage = lazy(() =>
+  import('./pages/EditorialPolicyPage').then((m) => ({
+    default: m.EditorialPolicyPage,
+  }))
+);
+const AuthorsPage = lazy(() =>
+  import('./pages/AuthorsPage').then((m) => ({
+    default: m.AuthorsPage,
+  }))
+);
 
 const RouteMetadataSync: React.FC = () => {
   const location = useLocation();
@@ -217,6 +227,9 @@ export default function App() {
                 <Route path="/explore" element={<ExplorePage />} />
                 <Route path="/pricing" element={<PricingPage />} />
                 <Route path="/about" element={<AboutPage />} />
+                <Route path="/editorial-policy" element={<EditorialPolicyPage />} />
+                <Route path="/authors" element={<AuthorsPage />} />
+                <Route path="/authors/:authorId" element={<AuthorsPage />} />
                 <Route path="/contact" element={<ContactPage />} />
                 <Route path="/docs" element={<DocsPage />} />
                 <Route path="/blog" element={<BlogPage />} />

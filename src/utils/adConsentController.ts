@@ -20,6 +20,8 @@ export interface MonetagTagConfig {
   cfAsyncFalse?: boolean;
 }
 
+export const MONETAG_ADSENSE_REVIEW_PAUSED = true;
+
 export const MONETAG_TAG_CONFIGS: readonly MonetagTagConfig[] = [
   {
     zoneId: '12381117',
@@ -77,6 +79,10 @@ const AD_ELIGIBLE_EXACT_PATHS = new Set<string>([
   '/explore',
   '/pricing',
   '/about',
+  '/editorial-policy',
+  '/authors',
+  '/authors/aditya',
+  '/authors/anish',
   '/docs',
   '/blog',
   '/ai-creative-studio',
@@ -155,9 +161,11 @@ export function applyGoogleConsentModeUpdate(
 
   const isMinor = Boolean(options.isMinorOrYouth);
   const isChatRoute = isChatInterfaceRoute(options.pathname);
+  const isEligible = isAdEligibleRoute(options.pathname);
   const advertisingGranted =
     !isMinor &&
     !isChatRoute &&
+    isEligible &&
     Boolean(consent?.advertising ?? consent?.marketing);
   const analyticsGranted = !isMinor && Boolean(consent?.analytics);
   const functionalGranted = Boolean(consent?.functional);
@@ -175,7 +183,7 @@ export function applyGoogleConsentModeUpdate(
 
     const adsbygoogle = (window.adsbygoogle = window.adsbygoogle || []);
     adsbygoogle.requestNonPersonalizedAds = advertisingGranted ? 0 : 1;
-    adsbygoogle.pauseAdRequests = isMinor || isChatRoute ? 1 : 0;
+    adsbygoogle.pauseAdRequests = isMinor || isChatRoute || !isEligible ? 1 : 0;
   } catch {
     // Non-fatal if browser extensions block globals
   }
@@ -236,6 +244,7 @@ export function removeAdSenseScripts(): number {
  * Injects Monetag scripts strictly once per zone when consent, route, and age checks pass.
  */
 export function ensureMonetagScriptsLoaded(): string[] {
+  if (MONETAG_ADSENSE_REVIEW_PAUSED) return [];
   if (typeof document === 'undefined') return [];
   const loadedZones: string[] = [];
 
@@ -327,13 +336,19 @@ export function syncAdvertisingAndConsentRuntime(params: {
   });
 
   let adSenseActive = false;
-  if (!isChatRoute && !isMinorOrYouth) {
+  if (routeEligible && !isChatRoute && !isMinorOrYouth) {
     adSenseActive = ensureAdSenseScriptLoaded();
   } else {
     removeAdSenseScripts();
   }
 
-  if (routeEligible && !isMinorOrYouth && !isAuthenticated && advertisingConsentGranted) {
+  if (
+    !MONETAG_ADSENSE_REVIEW_PAUSED &&
+    routeEligible &&
+    !isMinorOrYouth &&
+    !isAuthenticated &&
+    advertisingConsentGranted
+  ) {
     const activeMonetagZones = ensureMonetagScriptsLoaded();
     return {
       routeEligible,

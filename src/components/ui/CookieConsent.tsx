@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { Shield, Sliders, Check, RotateCcw } from 'lucide-react';
+import { Shield, Sliders, Check, RotateCcw, X } from 'lucide-react';
 import { Dialog } from './Dialog';
 import {
   supabase,
@@ -366,9 +366,12 @@ export function commitCookieConsentDecision(params: {
   return record;
 }
 
+const BANNER_DISMISSED_SESSION_KEY = 'vizra_cookie_banner_dismissed_v1';
+
 export const CookieConsent: React.FC<{
   onConsentChange?: (prefs: CookiePreferences) => void;
 }> = ({ onConsentChange }) => {
+  const location = useLocation();
   const [isBannerVisible, setIsBannerVisible] = useState(false);
   const [isCustomizeOpen, setIsCustomizeOpen] = useState(false);
   const [modalSource, setModalSource] = useState<ConsentSourceType>('Cookie Banner');
@@ -399,7 +402,14 @@ export const CookieConsent: React.FC<{
       const googleCmpActive =
         typeof document !== 'undefined' &&
         Boolean(document.querySelector('.fc-consent-root'));
-      if (!googleCmpActive) {
+      let dismissedThisSession = false;
+      try {
+        dismissedThisSession =
+          sessionStorage.getItem(BANNER_DISMISSED_SESSION_KEY) === '1';
+      } catch {
+        dismissedThisSession = false;
+      }
+      if (!googleCmpActive && !dismissedThisSession) {
         setIsBannerVisible(true);
       }
     }
@@ -524,6 +534,18 @@ export const CookieConsent: React.FC<{
     onConsentChange?.(record);
   };
 
+  const handleDismissWithoutConsent = () => {
+    try {
+      sessionStorage.setItem(BANNER_DISMISSED_SESSION_KEY, '1');
+    } catch {
+      // Non-fatal; dismissal does not grant consent
+    }
+    setIsBannerVisible(false);
+  };
+
+  const isBlogArticleRoute =
+    location.pathname.startsWith('/blog/') && location.pathname.length > '/blog/'.length;
+
   return (
     <>
       <AnimatePresence>
@@ -531,68 +553,79 @@ export const CookieConsent: React.FC<{
           <motion.aside
             role="region"
             aria-label="Cookie and privacy consent banner"
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 20 }}
+            exit={{ opacity: 0, y: 16 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed bottom-20 md:bottom-6 left-4 right-4 md:right-auto md:max-w-lg z-[85] rounded-2xl bg-[#111111]/95 backdrop-blur-xl border border-white/[0.12] p-5 shadow-2xl text-white select-none"
+            className={`fixed ${
+              isBlogArticleRoute ? 'bottom-18 sm:bottom-20' : 'bottom-3 sm:bottom-5'
+            } left-3 right-3 sm:left-auto sm:right-5 sm:w-[400px] max-w-[calc(100vw-1.5rem)] z-[85] rounded-2xl bg-[#111111]/95 backdrop-blur-xl border border-white/[0.12] p-4 shadow-2xl text-white select-none`}
           >
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-[#DC2626]/15 border border-[#DC2626]/30 flex items-center justify-center text-[#EB3B2D] shrink-0">
-                  <Shield size={16} />
+            <div className="flex items-start justify-between gap-2.5">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="w-7 h-7 rounded-lg bg-[#DC2626]/15 border border-[#DC2626]/30 flex items-center justify-center text-[#EB3B2D] shrink-0">
+                  <Shield size={14} />
                 </div>
-                <div>
-                  <h2 className="text-xs sm:text-sm font-semibold text-white tracking-tight">
-                    Privacy, Cookies &amp; Advertising Preferences
+                <div className="min-w-0">
+                  <h2 className="text-xs font-semibold text-white tracking-tight truncate">
+                    Privacy &amp; Cookie Preferences
                   </h2>
-                  <span className="text-[10px] font-mono text-neutral-400">
-                    Policy v{CURRENT_POLICY_VERSION} · Optional categories off by default
+                  <span className="text-[10px] font-mono text-neutral-400 block truncate">
+                    Policy v{CURRENT_POLICY_VERSION} · Optional categories off
                   </span>
                 </div>
               </div>
+              <button
+                type="button"
+                onClick={handleDismissWithoutConsent}
+                aria-label="Dismiss cookie notice without consenting"
+                title="Dismiss without granting optional consent"
+                className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer shrink-0"
+              >
+                <X size={14} />
+              </button>
             </div>
 
-            <p className="text-xs text-neutral-300 mt-3 leading-relaxed">
-              VIZRA uses strictly necessary browser storage for authentication, security, and saving your consent choices. With your permission, we also enable Functional preferences, optional Analytics diagnostics, and Advertising technologies on eligible public pages (including active Monetag ad tags and Google AdSense, currently pending approval). Private AI workspaces and minor accounts are excluded from targeted advertising. Review our{' '}
+            <p className="text-[11px] text-neutral-300 mt-2.5 leading-snug">
+              Strictly necessary storage keeps authentication and consent choices working. Optional Functional, Analytics, and Advertising settings (Google AdSense pending review; Monetag temporarily paused) remain off unless you accept.{' '}
               <Link
                 to="/privacy-policy"
                 className="text-white underline underline-offset-4 hover:text-[#EB3B2D] transition-colors"
               >
-                Privacy Policy
+                Privacy
               </Link>
               ,{' '}
               <Link
                 to="/cookie-policy"
                 className="text-white underline underline-offset-4 hover:text-[#EB3B2D] transition-colors"
               >
-                Cookie Policy
+                Cookies
               </Link>
-              , and{' '}
+              , &amp;{' '}
               <Link
                 to="/advertising-disclosure"
                 className="text-white underline underline-offset-4 hover:text-[#EB3B2D] transition-colors"
               >
-                Advertising Disclosure
+                Ads
               </Link>
               .
             </p>
 
-            <div className="mt-4 flex flex-wrap items-center gap-2">
+            <div className="mt-3 flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => handleDecision('ACCEPT_ALL', 'Cookie Banner')}
-                className="flex-1 py-2.5 px-3.5 rounded-xl bg-white text-black font-semibold text-xs hover:bg-neutral-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
+                className="flex-1 py-2 px-3 rounded-xl bg-white text-black font-semibold text-[11px] hover:bg-neutral-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap"
               >
-                <Check size={13} />
+                <Check size={12} />
                 <span>Accept All</span>
               </button>
               <button
                 type="button"
                 onClick={() => handleDecision('REJECT_NON_ESSENTIAL', 'Cookie Banner')}
-                className="flex-1 py-2.5 px-3.5 rounded-xl bg-[#171717] hover:bg-neutral-800 border border-white/[0.1] text-neutral-200 hover:text-white font-medium text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer whitespace-nowrap"
+                className="flex-1 py-2 px-3 rounded-xl bg-[#171717] hover:bg-neutral-800 border border-white/[0.1] text-neutral-200 hover:text-white font-medium text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer whitespace-nowrap"
               >
-                Reject Non-Essential
+                Reject Optional
               </button>
               <button
                 type="button"
@@ -600,11 +633,11 @@ export const CookieConsent: React.FC<{
                   setModalSource('Cookie Banner');
                   setIsCustomizeOpen(true);
                 }}
-                className="py-2.5 px-3.5 rounded-xl bg-[#090909] hover:bg-[#171717] border border-white/[0.1] text-neutral-300 hover:text-white text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
+                className="py-2 px-2.5 rounded-xl bg-[#090909] hover:bg-[#171717] border border-white/[0.1] text-neutral-300 hover:text-white text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer flex items-center gap-1 whitespace-nowrap"
                 aria-label="Manage privacy and cookie preferences"
               >
-                <Sliders size={12} className="text-[#EB3B2D]" />
-                <span>Manage Preferences</span>
+                <Sliders size={11} className="text-[#EB3B2D]" />
+                <span>Manage</span>
               </button>
             </div>
           </motion.aside>
@@ -730,7 +763,7 @@ export const CookieConsent: React.FC<{
                 4. Advertising
               </div>
               <p className="text-[11px] text-neutral-400 mt-1 leading-relaxed">
-                Controls consent-gated third-party advertising scripts on eligible public informational pages, including Monetag (currently active ad partner) and Google AdSense (ca-pub-2808034055890408, currently pending approval and subject to activation), Google Consent Mode v2 ad signals, and VIZRA Engage frequency caps. Advertising scripts are never enabled on private AI workspaces (/ai, /workspace, /settings, /history), legal pages, or Omnia Youth accounts. You may also adjust Google ad settings at{' '}
+                Controls consent-gated third-party advertising scripts on eligible public informational pages, including Google AdSense (ca-pub-2808034055890408, currently pending approval and subject to activation), Monetag (currently paused during Google AdSense review, configuration retained), Google Consent Mode v2 ad signals, and VIZRA Engage frequency caps. Advertising scripts are never enabled on private AI workspaces (/ai, /workspace, /settings, /history), legal pages, or Omnia Youth accounts. You may also adjust Google ad settings at{' '}
                 <a
                   href="https://adssettings.google.com/"
                   target="_blank"

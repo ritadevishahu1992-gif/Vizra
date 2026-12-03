@@ -933,8 +933,9 @@ export const article02: BlogPost = {
     {
       "id": 18,
       "title": "List of Artificial Intelligence-Enabled Medical Devices",
-      "venue": "",
-      "url": "https://www.fda.gov/medical-devices/artificial-intelligence-enabled-medical-devices/list-artificial-intelligence-enabled-medical-devices"
+      "venue": "U.S. Food and Drug Administration (FDA CDRH)",
+      "url": "https://www.fda.gov/medical-devices/artificial-intelligence-enabled-medical-devices/list-artificial-intelligence-enabled-medical-devices",
+      "verificationNote": "Official FDA CDRH URL verified via search index; automated datacenter requests are blocked by fda.gov Akamai WAF and require a standard browser session."
     },
     {
       "id": 19,
