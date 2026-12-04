@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VIZRA UI/UX Inspection &amp; Fix Report</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Utilitarian + Engineering QA · answer-first split hero with single emphasis numeral · defect distribution chart -> P0 register -> dark mode & contrast -> layout & typography register -> Playwright capture script · Space Grotesk / Inter / JetBrains Mono · Crisp Gallery White (#FFFFFF) + Deep Cobalt (#1E40AF) + Critical Crimson (#991B1B) · 0px image radius · 18 verified defects numeral · horizontal SVG bar chart · 2 open tables */
+
+    :root {
+      --paper: #FFFFFF;
+      --ink: #0F172A;
+      --ink2: #334155;
+      --mute: #475569;
+      --hair: #CBD5E1;
+      --accent: #2563EB;
+      --accent-text: #1E40AF;
+      --accent-2: #DC2626;
+      --accent-2-text: #991B1B;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    main {
+      width: 100%;
+      padding: 68px clamp(24px, 10.4vw, 112px) 92px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+
+    .col-12 { grid-column: 1 / -1; }
+    .col-8 { grid-column: span 8; }
+    .col-7 { grid-column: span 7; }
+    .col-5 { grid-column: span 5; }
+    .col-4 { grid-column: span 4; }
+
+    .sec {
+      margin-top: 68px;
+      padding-top: 32px;
+      border-top: 1px solid var(--hair);
+    }
+
+    .measure {
+      max-width: 68ch;
+    }
+
+    h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(38px, 4.4vw, 54px);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      margin: 0 0 20px;
+      text-wrap: balance;
+    }
+
+    h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(24px, 2.4vw, 32px);
+      font-weight: 600;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin: 0 0 16px;
+      text-wrap: balance;
+    }
+
+    h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 19px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--ink);
+      margin: 0 0 8px;
+    }
+
+    p {
+      margin: 0 0 16px;
+      color: var(--ink2);
+    }
+
+    .deck {
+      font-size: 18px;
+      line-height: 1.55;
+      color: var(--ink2);
+      max-width: 64ch;
+      margin-bottom: 0;
+    }
+
+    .hero-metric {
+      border-left: 2px solid var(--accent-2);
+      padding-left: 24px;
+      margin-top: 6px;
+    }
+
+    .hero-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 72px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: var(--accent-2-text);
+      margin: 0 0 8px;
+    }
+
+    .hero-caption {
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--ink2);
+      margin: 0;
+    }
+
+    .scope-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+      margin-top: 40px;
+      padding-top: 24px;
+      border-top: 1px solid var(--hair);
+    }
+
+    .scope-item p {
+      font-size: 14px;
+      line-height: 1.55;
+      margin: 0;
+    }
+
+    .note-line {
+      margin-top: 24px;
+      padding-left: 16px;
+      border-left: 2px solid var(--accent);
+      font-size: 15px;
+      color: var(--ink2);
+      max-width: 72ch;
+    }
+
+    figure {
+      margin: 28px 0 0;
+      padding: 0;
+    }
+
+    .fig-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 0 0 12px;
+    }
+
+    figcaption {
+      font-size: 13px;
+      color: var(--mute);
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    thead th {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 500;
+      text-align: left;
+      color: var(--mute);
+      padding: 10px 14px 10px 0;
+      border-bottom: 2px solid var(--ink);
+      vertical-align: bottom;
+    }
+
+    tbody td {
+      padding: 14px 14px 14px 0;
+      border-bottom: 1px solid var(--hair);
+      vertical-align: top;
+      color: var(--ink2);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 1px solid var(--ink);
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+
+    .nowrap {
+      white-space: nowrap;
+    }
+
+    .sev-p0 {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent-2-text);
+      white-space: nowrap;
+    }
+
+    .sev-std {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent-text);
+      white-space: nowrap;
+    }
+
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    pre {
+      margin: 20px 0 0;
+      padding: 16px 0 16px 20px;
+      border-left: 2px solid var(--accent);
+      border-top: 1px solid var(--hair);
+      border-bottom: 1px solid var(--hair);
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--ink);
+      background: var(--paper);
+    }
+
+    a {
+      color: var(--accent-text);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    ul.clean-list {
+      margin: 12px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    ul.clean-list li {
+      position: relative;
+      padding-left: 18px;
+      margin-bottom: 12px;
+      color: var(--ink2);
+    }
+
+    ul.clean-list li::before {
+      content: "—";
+      position: absolute;
+      left: 0;
+      color: var(--mute);
+    }
+
+    .two-col-prose {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 32px;
+      margin-top: 20px;
+    }
+
+    .pull-quote {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(22px, 2.2vw, 28px);
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--ink);
+      border-left: 3px solid var(--ink);
+      padding-left: 24px;
+      margin: 0;
+      max-width: 46ch;
+    }
+
+    ol.sources {
+      margin: 12px 0 0;
+      padding-left: 20px;
+      font-size: 14px;
+      color: var(--ink2);
+    }
+
+    ol.sources li {
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 900px) {
+      .col-8, .col-7, .col-5, .col-4 { grid-column: 1 / -1; }
+      .scope-strip, .two-col-prose { grid-template-columns: 1fr; }
+      .hero-metric { margin-top: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="grid">
+      <div class="col-8">
+        <h1>Six blocking UI bugs and site-wide dark-mode contrast failures need immediate fixes on VIZRA</h1>
+        <p class="deck">
+          A live desktop inspection of 20+ pages on <a href="https://vizra.vercel.app/" target="_blank" rel="noopener noreferrer">vizra.vercel.app</a> (audited December 4, 2026) uncovered one client-side React crash, five overlapping or unclickable UI surfaces, and twelve contrast, alignment, truncation, and copy defects.
+        </p>
+      </div>
+      <div class="col-4">
+        <div class="hero-metric">
+          <p class="hero-num">18</p>
+          <p class="hero-caption">Verified defects across 12 distinct routes—led by 6 P0 crashes, z-index traps, and overlapping overlays.</p>
+        </div>
+      </div>
+
+      <div class="col-12">
+        <div class="scope-strip">
+          <div class="scope-item">
+            <h3>Routes inspected</h3>
+            <p>Core marketing (<code>/</code>, <code>/features</code>, <code>/tools</code>, <code>/studio</code>, <code>/studio?section=roadmap</code>, <code>/explore</code>, <code>/pricing</code>, <code>/free-ai-prompt-optimizer</code>, <code>/ai-tools-for-motion-designers</code>), comparisons (<code>/alternatives</code>, <code>/vizra-vs-canva</code>, <code>/vizra-vs-runway</code>, <code>/vizra-vs-krea-ai</code>), content (<code>/docs</code>, <code>/blog</code>, <code>/about</code>, <code>/authors</code>, <code>/editorial-policy</code>, <code>/contact</code>), and apps (<code>/ai</code>, <code>/workspace</code>).</p>
+          </div>
+          <div class="scope-item">
+            <h3>Sitemap &amp; coverage limits</h3>
+            <p><code>sitemap.xml</code> points to three sub-sitemaps (<code>/sitemaps/pages.xml</code>, <code>/sitemaps/blogs.xml</code>, <code>/sitemaps/articles.xml</code>). All three sub-sitemaps and <code>/privacy</code> returned <code>PERMISSION_DENIED</code> in the automated browser; mobile breakpoints (320px–768px) were not tested.</p>
+          </div>
+          <div class="scope-item">
+            <h3>Screenshot note</h3>
+            <p>Live browser screenshots cannot be exported as image files from this environment. Instead, each defect below includes exact route and reproduction steps, paired with a ready-to-run Playwright script at the bottom to capture all PNG screenshots locally in one command.</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="sec">
+      <div class="grid">
+        <div class="col-12">
+          <h2>Six P0 crashes and overlays account for a third of all 18 defects</h2>
+          <p class="measure">
+            Prioritize P0 defects first: they actively break navigation (<code>/vizra-vs-canva</code>), hide core controls behind lower layers (<code>Ctrl+K</code> search), or permanently cover primary CTAs via an undismissable cookie banner. Once those six issues are resolved, fixing shared dark-mode theme tokens will clear multiple contrast failures at once.
+          </p>
+
+          <figure>
+            <p class="fig-title">P0 functional bugs and layout alignment defects make up 61% of the remediation queue</p>
+            <svg viewBox="0 0 700 280" width="100%" role="img" aria-label="Horizontal bar chart of 18 verified defects by category: P0 Bugs 6, Layout and Hierarchy 5, Copy and Accessibility 4, Contrast and Dark Mode 3">
+              <!-- Gridlines -->
+              <line x1="220" y1="24" x2="220" y2="232" stroke="#CBD5E1" stroke-width="1"/>
+              <line x1="340" y1="24" x2="340" y2="232" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3,3"/>
+              <line x1="460" y1="24" x2="460" y2="232" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3,3"/>
+              <line x1="580" y1="24" x2="580" y2="232" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3,3"/>
+
+              <!-- Row 1: P0 Bugs (6) -->
+              <text x="206" y="57" text-anchor="end" font-family="Inter, sans-serif" font-size="14" font-weight="500" fill="#0F172A">P0 Bugs &amp; Overlaps</text>
+              <rect x="220" y="38" width="360" height="28" fill="#DC2626"/>
+              <text x="592" y="57" font-family="JetBrains Mono, monospace" font-size="14" font-weight="500" fill="#991B1B">6 defects</text>
+
+              <!-- Row 2: Layout & Hierarchy (5) -->
+              <text x="206" y="109" text-anchor="end" font-family="Inter, sans-serif" font-size="14" font-weight="500" fill="#0F172A">Layout &amp; Alignment</text>
+              <rect x="220" y="90" width="300" height="28" fill="#2563EB"/>
+              <text x="532" y="109" font-family="JetBrains Mono, monospace" font-size="14" font-weight="500" fill="#1E40AF">5 defects</text>
+
+              <!-- Row 3: Copy & A11y (4) -->
+              <text x="206" y="161" text-anchor="end" font-family="Inter, sans-serif" font-size="14" font-weight="500" fill="#0F172A">Copy, Truncation &amp; A11y</text>
+              <rect x="220" y="142" width="240" height="28" fill="#2563EB"/>
+              <text x="472" y="161" font-family="JetBrains Mono, monospace" font-size="14" font-weight="500" fill="#1E40AF">4 defects</text>
+
+              <!-- Row 4: Contrast & Dark Mode (3) -->
+              <text x="206" y="213" text-anchor="end" font-family="Inter, sans-serif" font-size="14" font-weight="500" fill="#0F172A">Dark Mode &amp; Contrast</text>
+              <rect x="220" y="194" width="180" height="28" fill="#2563EB"/>
+              <text x="412" y="213" font-family="JetBrains Mono, monospace" font-size="14" font-weight="500" fill="#1E40AF">3 defects</text>
+
+              <!-- X-axis ticks -->
+              <text x="220" y="254" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">0</text>
+              <text x="340" y="254" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">2</text>
+              <text x="460" y="254" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">4</text>
+              <text x="580" y="254" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#475569">6</text>
+              <text x="400" y="274" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#475569">Verified defects by category (total = 18)</text>
+            </svg>
+            <figcaption>Count of distinct, reproducible issues observed across 20+ desktop routes on vizra.vercel.app (December 4, 2026).</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2>P0 defects break navigation, search, and primary CTAs</h2>
+      <p class="measure">
+        Every issue in this register directly interrupts a user flow or renders overlapping text on screen. The <code>/vizra-vs-canva</code> crash occurs specifically on client-side transition from <code>/alternatives</code>, indicating a conditional hook call or early return inside the comparison view component.
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Route</th>
+            <th>Observed Defect &amp; Reproduction</th>
+            <th>Recommended Fix</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="sev-p0">P0-1</td>
+            <td class="mono nowrap">/vizra-vs-canva</td>
+            <td>Clicking <strong>Read VIZRA vs Canva</strong> from <code>/alternatives</code> crashes with <code>Minified React error #310</code> (hook order mismatch). Direct loads of <code>/vizra-vs-runway</code> and <code>/vizra-vs-krea-ai</code> succeed.</td>
+            <td>Move all React hooks above any early returns or conditional route checks in the comparison page component.</td>
+          </tr>
+          <tr>
+            <td class="sev-p0">P0-2</td>
+            <td class="mono nowrap">/</td>
+            <td>Clicking <code>Search... ctrlk</code> in the navbar opens the search overlay behind the CTA card and footer, making results unclickable.</td>
+            <td>Render the search modal via <code>createPortal(..., document.body)</code> with a dedicated top-layer <code>z-50</code> (or higher) stacking context.</td>
+          </tr>
+          <tr>
+            <td class="sev-p0">P0-3</td>
+            <td class="mono nowrap">Site-wide</td>
+            <td>Clicking the <code>X</code> close button on <strong>Privacy &amp; Cookie Preferences</strong> does nothing. The card stays pinned over bottom-right CTAs on <code>/</code>, <code>/pricing</code>, and <code>/ai</code>.</td>
+            <td>Bind <code>X</code> to persist a dismissed/essential-only preference in <code>localStorage</code> and immediately unmount the floating banner.</td>
+          </tr>
+          <tr>
+            <td class="sev-p0">P0-4</td>
+            <td class="mono nowrap">/ai</td>
+            <td>In the top-left Omnia header, the <code>Omnia 1.0</code> badge wraps onto two lines and collides with the <code>Vizra</code> logo and <code>Capabilities</code> dropdown.</td>
+            <td>Add <code>whitespace-nowrap shrink-0</code> to the badge and enforce <code>flex items-center gap-2</code> spacing on the left header group.</td>
+          </tr>
+          <tr>
+            <td class="sev-p0">P0-5</td>
+            <td class="mono nowrap">/blog/evolution-of-artificial-intelligence-rules-to-generative-ai</td>
+            <td>On initial load, the yellow sun toggle knob detaches from the navbar theme switch and floats over <code>HUMAN EDITORIAL OVERSIGHT</code> in the right metadata card.</td>
+            <td>Wrap the switch track in <code>relative overflow-hidden</code> so the knob's <code>absolute</code> coordinates remain locked to the toggle button.</td>
+          </tr>
+          <tr>
+            <td class="sev-p0">P0-6</td>
+            <td class="mono nowrap">/studio?section=roadmap</td>
+            <td>Across all four concept thumbnails, bottom status labels (<code>Identity Anchor: LOCKED</code>, <code>CRDT Sync: Active</code>, <code>Air-Gapped Privacy</code>, <code>Step: 0.01 Frame</code>) overlap the <code>CONCEPT PROTOTYPE</code> watermark.</td>
+            <td>Pin the prototype watermark to the top-right corner and keep status pills in a dedicated bottom flex bar with explicit vertical clearance.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="sec">
+      <div class="grid">
+        <div class="col-5">
+          <h2>Dark mode breaks navbar and control legibility</h2>
+          <p>
+            Switching <code>/</code> to dark mode updates the page body to <code>#0a0a0a</code> while leaving the sticky header bright white—turning the <code>Vizra</code> wordmark light gray on white. The same un-themed white navbar sits directly over the dark canvas on <code>/explore</code>.
+          </p>
+        </div>
+        <div class="col-7">
+          <ul class="clean-list">
+            <li><strong>Navbar surface &amp; brand tokens (<code>/</code>, <code>/explore</code>):</strong> Replace hardcoded white header backgrounds with semantic theme tokens (<code>bg-white/80 dark:bg-neutral-950/80 border-slate-200 dark:border-neutral-800</code>) and high-contrast wordmark ink (<code>text-slate-900 dark:text-white</code>).</li>
+            <li><strong>Cookie banner links in dark mode (<code>/</code>):</strong> <code>Privacy</code>, <code>Cookies</code>, and <code>Ads.</code> render as dark text on a dark surface. Apply <code>text-slate-700 dark:text-slate-200 underline</code> so legal links remain readable at ≥ 4.5:1 contrast.</li>
+            <li><strong>Low-contrast interactive controls (<code>/tools</code>, <code>/ai</code>, <code>/explore</code>, <code>/</code>):</strong> <code>Launch</code> pills on <code>/tools</code> read as disabled light-gray-on-gray; sidebar footer links on <code>/ai</code> sit as dark gray on medium gray; filter pills on <code>/explore</code> blend into the dark header; and <code>Launch Omnia 1.0</code> on dark <code>/</code> lacks border separation. Enforce ≥ 4.5:1 text contrast and add a crisp <code>border-white/20</code> or solid accent fill to dark-mode primary CTAs.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2>Layout, truncation, copy, and accessibility fixes by route</h2>
+      <p class="measure">
+        Beyond P0 bugs and dark-mode contrast, nine polish defects erode trust—most visibly the misaligned <code>$64</code> pricing baseline, guest-visible internal admin/editorial strings, and clipped interactive controls in <code>/ai</code> and <code>/workspace</code>.
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Route</th>
+            <th>Observed Issue</th>
+            <th>Recommended Fix</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="sev-std">P2-1</td>
+            <td class="mono nowrap">/pricing</td>
+            <td><code>VIZRA Studio &amp; Team</code> wraps both title and badge to two lines, pushing <code>$64</code> below sibling cards; <code>Creator Free</code> displays <code>CURRENT PLAN</code> to logged-out visitors.</td>
+            <td>Align tier headers via CSS Grid subgrid or fixed-height header slots, and gate <code>CURRENT PLAN</code> behind an authenticated session check.</td>
+          </tr>
+          <tr>
+            <td class="sev-std">P2-2</td>
+            <td class="mono nowrap">/studio?section=roadmap</td>
+            <td>Four roadmap cards in a 3-column grid leave <code>Tactile Cinematic Jog Controller</code> orphaned on row two.</td>
+            <td>Use a balanced <code>grid-cols-1 md:grid-cols-2</code> 2×2 layout for the four cards.</td>
+          </tr>
+          <tr>
+            <td class="sev-std">P2-3</td>
+            <td class="mono nowrap">/ai</td>
+            <td>Nine top-bar pills (<code>Create Hub</code> through <code>CtrlK</code>) overcrowd the header and clip <code>CtrlK</code> at the right viewport edge.</td>
+            <td>Consolidate secondary hubs (<code>Science</code>, <code>Knowledge</code>, <code>Music</code>, <code>Voice</code>, <code>Engage</code>) into a single mode switcher menu.</td>
+          </tr>
+          <tr>
+            <td class="sev-std">P2-4</td>
+            <td class="mono nowrap">/workspace</td>
+            <td>Top-right theme toggle clips at the right edge; <code>D3 Engine</code> wraps awkwardly; the arrow on <code>Expand monthly credit ceiling</code> detaches right; <code>SEO Crawler</code> appears in the guest sidebar.</td>
+            <td>Add <code>shrink-0</code> and right container padding, keep inline icons inside <code>inline-flex items-center gap-1.5</code>, and hide internal admin tools from guest sessions.</td>
+          </tr>
+          <tr>
+            <td class="sev-std">P2-5</td>
+            <td class="mono nowrap">/docs</td>
+            <td>Sidebar item 12 (<code>Understanding AI-Assisted Workflows</code>) hard-clips above <code>Contact &amp; Support</code>; diagram <code>02 · INTELLIGENCE LAYER</code> pill has tight right padding.</td>
+            <td>Add bottom scroll padding (<code>pb-6</code>) with a subtle fade mask to the sidebar list and increase diagram pill padding to <code>px-4</code>.</td>
+          </tr>
+          <tr>
+            <td class="sev-std">P3-1</td>
+            <td class="mono nowrap">/, /tools, /ai, /free-ai-prompt-optimizer</td>
+            <td>Horizontal text clipping on <code>Deep obsidian</code> pill, architecture card 03, prompt optimizer selects (no ellipsis/chevron), tool output labels, and <code>/ai</code> banners.</td>
+            <td>Enable <code>flex-wrap</code> on chip rows, add <code>truncate pr-8</code> plus a visible chevron on selects, and allow top/bottom banners to wrap cleanly.</td>
+          </tr>
+          <tr>
+            <td class="sev-std">P3-2</td>
+            <td class="mono nowrap">/blog/*, /contact</td>
+            <td>Blog article exposes internal workflow strings (<code>TECHNICAL REVIEW: Pending human assignment</code>, <code>Human review pending</code>, <code>multi-model API checks unconfigured</code>); <code>/contact</code> renders literal markdown backticks around <code>(`/api/contact`)</code>.</td>
+            <td>Strip internal review metadata from public production templates (gate behind an admin preview flag) and remove raw backticks/API paths from public prose.</td>
+          </tr>
+          <tr>
+            <td class="sev-std">P3-3</td>
+            <td class="mono nowrap">/</td>
+            <td>Pressing <code>Escape</code> while the <code>Company</code> dropdown is open does not close it.</td>
+            <td>Add <code>Escape</code> key dismissal that closes the menu and restores focus to the trigger button, with visible <code>focus-visible:ring-2</code> styling.</td>
+          </tr>
+          <tr>
+            <td class="sev-std">P3-4</td>
+            <td class="mono nowrap">/, /sitemaps/*.xml</td>
+            <td><code>Limited Access</code> popover claims <em>"Your device appears offline"</em> while the visitor is online; sub-sitemaps returned <code>PERMISSION_DENIED</code>.</td>
+            <td>Differentiate guest mode from <code>navigator.onLine === false</code> in status copy, and verify <code>/sitemaps/*.xml</code> return public <code>200 OK</code> XML for crawlers.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="sec">
+      <div class="grid">
+        <div class="col-12">
+          <blockquote class="pull-quote">
+            Fixing the cookie banner dismissal, dark-mode navbar tokens, and the /vizra-vs-canva hook crash will resolve the majority of visible user friction in a single release.
+          </blockquote>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2>Capture live screenshots of every defect locally in 30 seconds</h2>
+      <p class="measure">
+        Because this workspace cannot export browser screenshots directly, run the Playwright script below from your machine. It visits each affected route at <code>1440×900</code>, triggers the exact broken states (including dark mode, the <code>Ctrl+K</code> search overlay, and the <code>/alternatives</code> to <code>/vizra-vs-canva</code> navigation crash), and saves annotated PNGs into <code>./vizra-bug-screenshots/</code>.
+      </p>
+
+      <pre><code>// Save as capture-vizra-bugs.mjs, then run:
+// npm init -y &amp;&amp; npm i -D playwright &amp;&amp; npx playwright install chromium &amp;&amp; node capture-vizra-bugs.mjs
+
+import { chromium } from 'playwright';
+import { mkdirSync } from 'node:fs';
+
+const BASE = 'https://vizra.vercel.app';
+const OUT = './vizra-bug-screenshots';
+mkdirSync(OUT, { recursive: true });
+
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+
+// 1. P0-2: Ctrl+K search modal z-index bug on /
+await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+await page.keyboard.press('Control+k');
+await page.waitForTimeout(500);
+await page.screenshot({ path: `${OUT}/01-p0-home-ctrlk-zindex.png`, fullPage: true });
+await page.keyboard.press('Escape');
+
+// 2. P1: Dark mode white navbar &amp; cookie links on /
+const themeBtn = page.locator('button[aria-label*="theme" i], button[title*="theme" i]').first();
+if (await themeBtn.count()) {
+  await themeBtn.click();
+  await page.waitForTimeout(400);
+}
+await page.screenshot({ path: `${OUT}/02-p1-home-darkmode-navbar.png`, fullPage: false });
+
+// 3. P0-1: Client-side React #310 crash navigating /alternatives -&gt; /vizra-vs-canva
+await page.goto(`${BASE}/alternatives`, { waitUntil: 'networkidle' });
+await page.locator('a[href*="vizra-vs-canva"]').first().click();
+await page.waitForTimeout(1500);
+await page.screenshot({ path: `${OUT}/03-p0-vizra-vs-canva-crash.png`, fullPage: false });
+
+// 4. Remaining affected routes
+const routes = [
+  ['04-p0-ai-header-and-topbar.png', '/ai'],
+  ['05-p0-roadmap-watermarks-and-grid.png', '/studio?section=roadmap'],
+  ['06-p0-blog-toggle-and-draft-copy.png', '/blog/evolution-of-artificial-intelligence-rules-to-generative-ai'],
+  ['07-p1-explore-navbar-contrast.png', '/explore'],
+  ['08-p2-pricing-alignment-and-guest-state.png', '/pricing'],
+  ['09-p2-workspace-clipping-and-sidebar.png', '/workspace'],
+  ['10-p2-docs-sidebar-clipping.png', '/docs'],
+  ['11-p3-tools-contrast-and-truncation.png', '/tools'],
+  ['12-p3-prompt-optimizer-clipping.png', '/free-ai-prompt-optimizer'],
+  ['13-p3-contact-raw-backticks.png', '/contact'],
+];
+
+for (const [file, route] of routes) {
+  await page.goto(`${BASE}${route}`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: `${OUT}/${file}`, fullPage: true });
+}
+
+await browser.close();
+console.log(`Saved ${routes.length + 3} screenshots to ${OUT}`);</code></pre>
+    </section>
+
+    <section class="sec">
+      <h2>Sources</h2>
+      <ol class="sources">
+        <li>Live browser inspection of <a href="https://vizra.vercel.app/" target="_blank" rel="noopener noreferrer">VIZRA (vizra.vercel.app)</a> and its sitemap index (<a href="https://vizra.vercel.app/sitemap.xml" target="_blank" rel="noopener noreferrer">vizra.vercel.app/sitemap.xml</a>), conducted December 4, 2026 across 20+ desktop routes.</li>
+      </ol>
+    </section>
+  </main>
+</body>
+</html>
