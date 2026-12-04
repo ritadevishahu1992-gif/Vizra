@@ -282,7 +282,7 @@ export const ContactPage: React.FC = () => {
                 <h3 className="typo-card-title">Response Targets & Channels</h3>
               </div>
               <p className="text-xs text-neutral-400 leading-relaxed">
-                All studio, technical, privacy erasure, and editorial correction inquiries are processed securely via this validated inquiry desk (`/api/contact`) to protect against automated scraping rather than publishing unverified static email aliases or placeholder office addresses.
+                All studio, technical, privacy erasure, and editorial correction inquiries are processed securely via this validated inquiry desk to protect against automated scraping rather than publishing unverified static email aliases or placeholder office addresses.
               </p>
               <div className="grid grid-cols-2 gap-3 pt-1 tabular-nums">
                 <div className="p-3.5 rounded-xl bg-[#090909] border border-white/[0.06]">

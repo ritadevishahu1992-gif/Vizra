@@ -182,16 +182,24 @@ export const DocsDiagramFigure: React.FC<DiagramProps> = ({ diagramId }) => {
 
             {/* Column 2: OMNIA Core */}
             <rect
-              x="274"
+              x="270"
               y="44"
-              width="256"
+              width="264"
               height="212"
               rx="10"
               className="fill-neutral-900 dark:fill-[#171212] stroke-[#EB3B2D]/70"
               strokeWidth="1.5"
             />
+            <rect
+              x="286"
+              y="56"
+              width="172"
+              height="20"
+              rx="5"
+              className="fill-[#EB3B2D]/15 stroke-[#EB3B2D]/35"
+            />
             <text
-              x="294"
+              x="298"
               y="70"
               className="fill-[#EB3B2D] font-mono text-[10px] font-semibold"
             >
@@ -199,7 +207,7 @@ export const DocsDiagramFigure: React.FC<DiagramProps> = ({ diagramId }) => {
             </text>
             <text
               x="294"
-              y="96"
+              y="98"
               className="fill-white font-sans text-[16px] font-bold"
             >
               OMNIA 1.0 Workspace

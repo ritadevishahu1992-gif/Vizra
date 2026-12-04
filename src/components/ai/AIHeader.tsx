@@ -19,6 +19,8 @@ import {
   Check,
   ArrowUpRight,
   X,
+  ChevronDown,
+  Layers,
 } from 'lucide-react';
 import { VizraLogo } from '../VizraLogo';
 import { ModelSelector } from './ModelSelector';
@@ -82,8 +84,30 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
   conversationTitle,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [studioHubsOpen, setStudioHubsOpen] = useState(false);
   const mobileMenuRef = useRef<HTMLDivElement | null>(null);
   const mobileTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const studioHubsRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!studioHubsOpen) return;
+    const handleOutside = (event: MouseEvent) => {
+      if (studioHubsRef.current && !studioHubsRef.current.contains(event.target as Node)) {
+        setStudioHubsOpen(false);
+      }
+    };
+    const handleEsc = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setStudioHubsOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    window.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [studioHubsOpen]);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -447,7 +471,7 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
       {/* ===================================================================== */}
       <div className="hidden md:flex items-center justify-between gap-3 w-full min-w-0">
         {/* Left: Circular Sidebar Toggle, Vizra Brand & Plans Link */}
-        <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center gap-2 min-w-0 shrink-0">
           <button
             type="button"
             onClick={onToggleSidebar}
@@ -483,14 +507,14 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
 
           <div className="h-4 w-px bg-[#23232A] shrink-0" />
 
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="text-xs font-medium text-zinc-300 tracking-tight truncate max-w-[160px] lg:max-w-[200px]">
+          <div className="flex items-center gap-2 min-w-0 shrink-0">
+            <span className="text-xs font-medium text-zinc-300 tracking-tight truncate whitespace-nowrap max-w-[140px] lg:max-w-[180px]">
               {isTemporaryChat
                 ? 'Temporary Chat'
                 : conversationTitle || 'Omnia 1.0'}
             </span>
             {isTemporaryChat && temporaryRemainingLabel && (
-              <span className="inline-flex items-center gap-1 text-[11px] font-mono tabular-nums text-rose-300 shrink-0">
+              <span className="inline-flex items-center gap-1 text-[11px] font-mono tabular-nums text-rose-300 shrink-0 whitespace-nowrap">
                 <Clock size={11} className="text-[#DC143C]" />
                 <span>{temporaryRemainingLabel}</span>
               </span>
@@ -508,8 +532,8 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
           </Link>
         </div>
 
-        {/* Center: Model Selector & Studio Capabilities */}
-        <div className="hidden xl:flex items-center gap-2">
+        {/* Center: Model Selector, Capabilities, Create Hub & Consolidated Studio Hubs Switcher */}
+        <div className="hidden xl:flex items-center gap-2 shrink-0">
           <ModelSelector currentModel={currentModel} onSelectModel={onSelectModel} />
           <CapabilitiesMenu />
 
@@ -525,100 +549,160 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
                 className="flex items-center gap-1.5 h-8 px-2.5 rounded-full bg-[#141418] hover:bg-[#1B1B21] border border-[#23232A] hover:border-[#DC143C]/40 text-xs font-medium text-zinc-200 hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 aria-label="Open Create Hub"
               >
-                <Sparkles size={13} className="text-[#DC143C]" />
-                <span>Create Hub</span>
+                <Sparkles size={13} className="text-[#DC143C] shrink-0" />
+                <span className="whitespace-nowrap">Create Hub</span>
               </button>
             </Tooltip>
           )}
 
-          {onOpenScienceHub && (
-            <Tooltip
-              label="Omnia Science Suite"
-              text="Explore 3D protein structures (AlphaFold), chemical molecules (PubChem), and peer-reviewed PubMed research."
-              position="bottom"
-            >
+          {/* Consolidated Studio Hubs Mode Switcher (Science, Knowledge, Music, Voice, Engage) */}
+          {(onOpenScienceHub ||
+            onOpenKnowledgeBase ||
+            onOpenMusicStudio ||
+            onOpenLiveVoice ||
+            onOpenEngageAdmin) && (
+            <div className="relative shrink-0" ref={studioHubsRef}>
               <button
                 type="button"
-                onClick={onOpenScienceHub}
-                className="flex items-center gap-1.5 h-8 px-2.5 rounded-full bg-[#141418] hover:bg-[#1B1B21] border border-[#23232A] hover:border-[#DC143C]/40 text-xs font-medium text-zinc-200 hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                aria-label="Open Omnia Science Suite"
+                onClick={() => setStudioHubsOpen((prev) => !prev)}
+                aria-expanded={studioHubsOpen}
+                aria-haspopup="menu"
+                aria-label="Open Studio Hubs switcher"
+                className="flex items-center gap-1.5 h-8 px-3 rounded-full bg-[#141418] hover:bg-[#1B1B21] border border-[#23232A] hover:border-[#DC143C]/40 text-xs font-medium text-zinc-200 hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DC143C]"
               >
-                <Atom size={13} className="text-[#DC143C]" />
-                <span>Science</span>
+                <Layers size={13} className="text-[#DC143C] shrink-0" />
+                <span className="whitespace-nowrap">Studio Hubs</span>
+                <ChevronDown
+                  size={12}
+                  className={`text-zinc-400 shrink-0 transition-transform duration-150 ${
+                    studioHubsOpen ? 'rotate-180 text-[#DC143C]' : ''
+                  }`}
+                />
               </button>
-            </Tooltip>
-          )}
 
-          {onOpenKnowledgeBase && (
-            <Tooltip
-              label="Knowledge Base"
-              text="Browse and manage verified documents, project specs, and citations used to ground Omnia's answers."
-              position="bottom"
-            >
-              <button
-                type="button"
-                onClick={onOpenKnowledgeBase}
-                className="flex items-center gap-1.5 h-8 px-2.5 rounded-full bg-[#141418] hover:bg-[#1B1B21] border border-[#23232A] hover:border-[#DC143C]/40 text-xs font-medium text-zinc-200 hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                aria-label="Open Knowledge Base"
-              >
-                <Database size={13} className="text-[#DC143C]" />
-                <span>Knowledge</span>
-              </button>
-            </Tooltip>
-          )}
+              {studioHubsOpen && (
+                <div
+                  role="menu"
+                  aria-label="Specialized Studio Hubs"
+                  className="absolute left-0 top-full mt-2 w-72 rounded-xl bg-[#111114] border border-[#23232A] shadow-2xl p-1.5 z-50 space-y-0.5"
+                >
+                  <div className="px-2.5 py-1.5 text-[10px] font-mono uppercase tracking-wider text-zinc-400 border-b border-white/[0.06] mb-1 flex items-center justify-between">
+                    <span>Omnia Studio Hubs</span>
+                    <span className="text-[#EB3B2D]">5 Engines</span>
+                  </div>
 
-          {onOpenMusicStudio && (
-            <Tooltip
-              label="AI Music Studio"
-              text="Compose custom instrumental soundtracks, ambient loops, and audio cues from text prompts using Lyria 3."
-              position="bottom"
-            >
-              <button
-                type="button"
-                onClick={onOpenMusicStudio}
-                className="flex items-center gap-1.5 h-8 px-2.5 rounded-full bg-[#141418] hover:bg-[#1B1B21] border border-[#23232A] hover:border-[#DC143C]/40 text-xs font-medium text-zinc-200 hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                aria-label="Open AI Music Studio"
-              >
-                <Music size={13} className="text-[#DC143C]" />
-                <span>Music</span>
-              </button>
-            </Tooltip>
-          )}
+                  {onOpenScienceHub && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setStudioHubsOpen(false);
+                        onOpenScienceHub();
+                      }}
+                      className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-white/[0.06] flex items-start gap-2.5 transition-colors cursor-pointer"
+                    >
+                      <Atom size={14} className="text-[#DC143C] shrink-0 mt-0.5" />
+                      <div className="min-w-0">
+                        <span className="text-xs font-semibold text-white block">
+                          Science Hub
+                        </span>
+                        <span className="text-[11px] text-zinc-400 block leading-snug">
+                          AlphaFold 3D structures, PubChem &amp; PubMed research
+                        </span>
+                      </div>
+                    </button>
+                  )}
 
-          {onOpenLiveVoice && (
-            <Tooltip
-              label="Live Voice Studio"
-              text="Start a real-time, hands-free voice conversation with Omnia for live brainstorming and creative direction."
-              position="bottom"
-            >
-              <button
-                type="button"
-                onClick={onOpenLiveVoice}
-                className="flex items-center gap-1.5 h-8 px-2.5 rounded-full bg-[#141418] hover:bg-[#1B1B21] border border-[#23232A] hover:border-[#DC143C]/40 text-xs font-medium text-zinc-200 hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                aria-label="Start Live Voice Conversation"
-              >
-                <Radio size={13} className="text-[#DC143C]" />
-                <span>Voice</span>
-              </button>
-            </Tooltip>
-          )}
+                  {onOpenKnowledgeBase && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setStudioHubsOpen(false);
+                        onOpenKnowledgeBase();
+                      }}
+                      className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-white/[0.06] flex items-start gap-2.5 transition-colors cursor-pointer"
+                    >
+                      <Database size={14} className="text-[#DC143C] shrink-0 mt-0.5" />
+                      <div className="min-w-0">
+                        <span className="text-xs font-semibold text-white block">
+                          Knowledge Base
+                        </span>
+                        <span className="text-[11px] text-zinc-400 block leading-snug">
+                          Verified documents, project specs &amp; grounded citations
+                        </span>
+                      </div>
+                    </button>
+                  )}
 
-          {onOpenEngageAdmin && (
-            <Tooltip
-              label="Vizra Engage Studio"
-              text="Manage interactive learning cards, creative tips, and visual experiences displayed while responses generate."
-              position="bottom"
-            >
-              <button
-                type="button"
-                onClick={onOpenEngageAdmin}
-                className="flex items-center gap-1.5 h-8 px-2.5 rounded-full bg-[#141418] hover:bg-[#1B1B21] border border-[#23232A] hover:border-[#DC143C]/40 text-xs font-medium text-zinc-200 hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                aria-label="Open Vizra Engage Studio"
-              >
-                <BarChart3 size={13} className="text-[#DC143C]" />
-                <span>Engage</span>
-              </button>
-            </Tooltip>
+                  {onOpenMusicStudio && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setStudioHubsOpen(false);
+                        onOpenMusicStudio();
+                      }}
+                      className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-white/[0.06] flex items-start gap-2.5 transition-colors cursor-pointer"
+                    >
+                      <Music size={14} className="text-[#DC143C] shrink-0 mt-0.5" />
+                      <div className="min-w-0">
+                        <span className="text-xs font-semibold text-white block">
+                          AI Music Studio
+                        </span>
+                        <span className="text-[11px] text-zinc-400 block leading-snug">
+                          Instrumental soundtracks &amp; Lyria 3 audio synthesis
+                        </span>
+                      </div>
+                    </button>
+                  )}
+
+                  {onOpenLiveVoice && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setStudioHubsOpen(false);
+                        onOpenLiveVoice();
+                      }}
+                      className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-white/[0.06] flex items-start gap-2.5 transition-colors cursor-pointer"
+                    >
+                      <Radio size={14} className="text-[#DC143C] shrink-0 mt-0.5" />
+                      <div className="min-w-0">
+                        <span className="text-xs font-semibold text-white block">
+                          Live Voice Studio
+                        </span>
+                        <span className="text-[11px] text-zinc-400 block leading-snug">
+                          Real-time voice conversation &amp; creative direction
+                        </span>
+                      </div>
+                    </button>
+                  )}
+
+                  {onOpenEngageAdmin && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setStudioHubsOpen(false);
+                        onOpenEngageAdmin();
+                      }}
+                      className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-white/[0.06] flex items-start gap-2.5 transition-colors cursor-pointer"
+                    >
+                      <BarChart3 size={14} className="text-[#DC143C] shrink-0 mt-0.5" />
+                      <div className="min-w-0">
+                        <span className="text-xs font-semibold text-white block">
+                          Vizra Engage Studio
+                        </span>
+                        <span className="text-[11px] text-zinc-400 block leading-snug">
+                          Interactive learning cards &amp; creative tips
+                        </span>
+                      </div>
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
           )}
         </div>
 

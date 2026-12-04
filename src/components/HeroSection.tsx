@@ -64,6 +64,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     <section
       id="hero"
       ref={sectionRef}
+      data-keep-dark="true"
       className="relative min-h-screen w-full overflow-hidden bg-[#050505] pt-24 sm:pt-28 md:pt-32 flex flex-col items-center justify-start selection:bg-[#eb3b2d] selection:text-white"
     >
       {/* Dynamic Looping Abstract Background (supports drop-in video replacement) */}

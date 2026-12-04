@@ -302,14 +302,14 @@ export const UsageAnalyticsDashboard: React.FC = () => {
       {/* Top Header & Interactive Controls */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-white/[0.06]">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-[#DC2626]/15 border border-[#DC2626]/30 text-[#EB3B2D]">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="p-1.5 rounded-lg bg-[#DC2626]/15 border border-[#DC2626]/30 text-[#EB3B2D] shrink-0">
               <Activity size={14} />
             </span>
             <h2 className="text-base sm:text-lg font-semibold tracking-tight text-white">
               Usage Analytics & Historical Credit Consumption
             </h2>
-            <span className="px-2 py-0.5 rounded bg-[#171717] border border-white/[0.08] text-[10px] font-mono text-neutral-400">
+            <span className="px-2 py-0.5 rounded bg-[#171717] border border-white/[0.08] text-[10px] font-mono text-neutral-300 whitespace-nowrap shrink-0">
               D3 Engine
             </span>
           </div>
@@ -470,11 +470,11 @@ export const UsageAnalyticsDashboard: React.FC = () => {
           </div>
           <button
             type="button"
-            onClick={() => navigate('/#pricing')}
-            className="text-[11px] font-mono text-[#EB3B2D] hover:text-white flex items-center gap-1 transition-colors cursor-pointer pt-1"
+            onClick={() => navigate('/pricing')}
+            className="text-[11px] font-mono text-[#EB3B2D] hover:text-white inline-flex items-center gap-1.5 self-start whitespace-nowrap transition-colors cursor-pointer pt-1"
           >
             <span>Expand monthly credit ceiling</span>
-            <ArrowUpRight size={11} />
+            <ArrowUpRight size={11} className="shrink-0" />
           </button>
         </div>
       </div>

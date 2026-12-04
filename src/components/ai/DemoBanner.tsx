@@ -14,11 +14,11 @@ export const DemoBanner: React.FC<DemoBannerProps> = ({ onOpenSettings }) => {
   if (user || dismissed) return null;
 
   return (
-    <div className="bg-neutral-950 border-b border-neutral-900 px-4 py-1.5 flex items-center justify-between text-[11px] select-none text-neutral-400">
-      <div className="flex items-center gap-2 max-w-2xl">
-        <span className="w-1.5 h-1.5 rounded-full bg-[#eb3b2d]" />
+    <div className="bg-neutral-950 border-b border-neutral-900 px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] select-none text-neutral-400">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
+        <span className="w-1.5 h-1.5 rounded-full bg-[#eb3b2d] shrink-0" />
         <span className="font-semibold text-neutral-200">Omnia 1.0 Demo Preview:</span>
-        <span className="truncate">
+        <span>
           Workspace preview mode. Sign in with a verified VIZRA account for live AI models and 60 free monthly credits.
         </span>
       </div>

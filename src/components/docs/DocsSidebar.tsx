@@ -273,7 +273,7 @@ export const DocsSidebar: React.FC<DocsSidebarProps> = ({
       {/* Scrollable Vertical 8-Section Navigation Menu */}
       <div
         ref={scrollContainerRef}
-        className="flex-1 overflow-y-auto divide-y divide-neutral-200 dark:divide-white/[0.06]"
+        className="flex-1 overflow-y-auto pb-6 divide-y divide-neutral-200 dark:divide-white/[0.06]"
       >
         {totalMatchingArticles === 0 ? (
           <div className="p-6 text-center space-y-2">

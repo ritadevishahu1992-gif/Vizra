@@ -26,6 +26,7 @@ import { LiquidGlassToggle } from './LiquidGlassToggle';
 import { SystemStatusIndicator } from './SystemStatusIndicator';
 import { StudioPresenceIndicator } from '../studio/StudioPresenceOverlay';
 import { useCommandPalette } from '../../context/CommandPaletteContext';
+import { useAuth } from '../../context/AuthContext';
 import { modKey } from '../../hooks/useKeyboardShortcuts';
 
 export type DashboardSectionId =
@@ -77,6 +78,7 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
   children,
 }) => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { openPalette } = useCommandPalette();
   const handleOpenPalette = onOpenCommandPalette ?? openPalette;
   const [isPinnedExpanded, setIsPinnedExpanded] = useState(true);
@@ -84,6 +86,10 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 
   const isExpanded = isPinnedExpanded || isHovered;
+  const hasAdminAccess =
+    Boolean(user) ||
+    (typeof window !== 'undefined' &&
+      Boolean(sessionStorage.getItem('vizra_admin_key')));
 
   const navItems: DashboardNavItem[] = [
     { id: 'overview', label: 'Workspace', icon: LayoutDashboard },
@@ -92,7 +98,16 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
     { id: 'assets', label: 'Assets & Upload', icon: FolderOpen },
     { id: 'analytics', label: 'Telemetry Charts', icon: BarChart3 },
     { id: 'team', label: 'Team & Governance', icon: Users },
-    { id: 'seo-audit', label: 'SEO Crawler 🔒', icon: ShieldCheck, href: '/seo-diagnostics' },
+    ...(hasAdminAccess
+      ? [
+          {
+            id: 'seo-audit' as const,
+            label: 'SEO Crawler 🔒',
+            icon: ShieldCheck,
+            href: '/seo-diagnostics',
+          },
+        ]
+      : []),
     { id: 'settings', label: 'Settings', icon: Settings },
   ];
 
@@ -282,12 +297,12 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col h-screen overflow-hidden">
         {/* Top Workspace Header */}
-        <header className="h-16 px-4 sm:px-8 border-b border-white/[0.08] bg-[#090909]/90 backdrop-blur-md flex items-center justify-between gap-4 shrink-0 z-20 select-none">
-          <div className="flex items-center gap-3 min-w-0">
+        <header className="h-16 px-4 sm:px-6 lg:px-8 border-b border-white/[0.08] bg-[#090909]/90 backdrop-blur-md flex items-center justify-between gap-3 shrink-0 z-20 select-none">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
             <button
               type="button"
               onClick={() => setMobileDrawerOpen(true)}
-              className="md:hidden p-2 rounded-xl bg-[#111111] border border-white/[0.08] text-neutral-300 hover:text-white"
+              className="md:hidden p-2 rounded-xl bg-[#111111] border border-white/[0.08] text-neutral-300 hover:text-white shrink-0"
               aria-label="Open navigation drawer"
             >
               <Menu size={18} />
@@ -297,16 +312,16 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
                 {title}
               </h1>
               {subtitle && (
-                <p className="text-[11px] text-neutral-400 truncate hidden sm:block">
+                <p className="text-[11px] text-neutral-400 truncate hidden lg:block">
                   {subtitle}
                 </p>
               )}
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0 pr-1">
             <StudioPresenceIndicator variant="header" />
-            <SystemStatusIndicator shape="rounded" labelClassName="hidden lg:inline" />
+            <SystemStatusIndicator shape="rounded" labelClassName="hidden xl:inline" />
             <CreditUsageIndicator
               variant="header"
               usedOverride={creditUsed}
@@ -316,20 +331,26 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
             <button
               type="button"
               onClick={handleOpenPalette}
-              className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#111111] hover:bg-[#171717] border border-white/[0.08] text-xs text-neutral-400 hover:text-white transition-colors cursor-pointer"
+              className="hidden lg:flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-[#111111] hover:bg-[#171717] border border-white/[0.08] text-xs text-neutral-400 hover:text-white transition-colors cursor-pointer shrink-0"
               title={`Open Global Search Command Palette (${modKey}K)`}
               aria-label={`Open Global Search Command Palette (${modKey}K)`}
             >
-              <Command size={12} className="text-[#EB3B2D]" />
+              <Command size={12} className="text-[#EB3B2D] shrink-0" />
               <span>Search</span>
               <kbd className="px-1.5 py-0.5 text-[10px] font-mono bg-[#090909] border border-white/[0.08] rounded text-neutral-400">
                 {modKey}K
               </kbd>
             </button>
             {headerActions}
-            <LiquidGlassToggle size="sm" className="hidden sm:inline-flex" />
-            <NotificationCenterTrigger />
-            <UserMenu />
+            <div className="shrink-0">
+              <LiquidGlassToggle size="sm" />
+            </div>
+            <div className="shrink-0">
+              <NotificationCenterTrigger />
+            </div>
+            <div className="shrink-0">
+              <UserMenu />
+            </div>
           </div>
         </header>
 

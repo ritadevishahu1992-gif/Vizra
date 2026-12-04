@@ -426,23 +426,23 @@ export const AISidebar: React.FC<AISidebarProps> = ({
           </button>
         )}
 
-        <div className="pt-1.5 border-t border-neutral-900 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10px] text-neutral-500">
-          <Link to="/privacy-policy" className="hover:text-neutral-200 transition-colors">
+        <div className="pt-1.5 border-t border-neutral-900 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10px] text-neutral-300">
+          <Link to="/privacy-policy" className="text-neutral-300 hover:text-white transition-colors">
             Privacy
           </Link>
-          <Link to="/terms-and-conditions" className="hover:text-neutral-200 transition-colors">
+          <Link to="/terms-and-conditions" className="text-neutral-300 hover:text-white transition-colors">
             Terms
           </Link>
-          <Link to="/ai-disclaimer" className="hover:text-neutral-200 transition-colors">
+          <Link to="/ai-disclaimer" className="text-neutral-300 hover:text-white transition-colors">
             AI Disclaimer
           </Link>
-          <Link to="/data-deletion" className="hover:text-neutral-200 transition-colors">
+          <Link to="/data-deletion" className="text-neutral-300 hover:text-white transition-colors">
             Delete Data
           </Link>
           <button
             type="button"
             onClick={() => openCookiePreferencesModal('Omnia Workspace')}
-            className="hover:text-white text-neutral-400 underline underline-offset-2 transition-colors cursor-pointer"
+            className="text-neutral-200 hover:text-white font-medium underline underline-offset-2 transition-colors cursor-pointer"
           >
             Cookie Settings
           </button>

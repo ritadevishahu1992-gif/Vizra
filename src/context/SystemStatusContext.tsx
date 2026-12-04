@@ -114,7 +114,7 @@ export const SystemStatusProvider: React.FC<{ children: React.ReactNode }> = ({
           ...DEFAULT_DETAILS,
           apiReachable: false,
           aiServiceReady: false,
-          reason: 'Your device appears offline. Backend services are unreachable.',
+          reason: 'Network connection unavailable. Static studio tools remain accessible.',
         });
         setIsChecking(false);
       }
@@ -267,7 +267,7 @@ export const SystemStatusProvider: React.FC<{ children: React.ReactNode }> = ({
           ...DEFAULT_DETAILS,
           apiReachable: false,
           aiServiceReady: false,
-          reason: 'Unable to reach backend services. Retrying automatically.',
+          reason: 'Guest preview mode active. Sign in for live cloud AI synthesis.',
         });
       }
     } finally {
@@ -310,7 +310,7 @@ export const SystemStatusProvider: React.FC<{ children: React.ReactNode }> = ({
         ...DEFAULT_DETAILS,
         apiReachable: false,
         aiServiceReady: false,
-        reason: 'Your device appears offline. Backend services are unreachable.',
+        reason: 'Network connection unavailable. Static studio tools remain accessible.',
       });
     };
 

@@ -197,8 +197,8 @@ export const ToolsPage: React.FC = () => {
                 onClick={() => setActiveFilter(tab.id)}
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                   activeFilter === tab.id
-                    ? 'bg-white text-black font-semibold'
-                    : 'text-neutral-400 hover:text-white'
+                    ? 'bg-white text-black font-semibold shadow-sm'
+                    : 'text-neutral-200 hover:text-white hover:bg-white/[0.08]'
                 }`}
               >
                 {tab.label}
@@ -254,14 +254,14 @@ export const ToolsPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-white/[0.06] flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-mono text-neutral-500 truncate">
+                <div className="pt-4 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] font-mono text-neutral-300 leading-snug break-words">
                     {tool.outputFormat}
                   </span>
                   <button
                     type="button"
                     onClick={() => handleLaunchTool(tool)}
-                    className="px-3.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-[#DC2626] text-white text-xs font-display font-semibold transition-colors inline-flex items-center gap-1 cursor-pointer shrink-0"
+                    className="px-3.5 py-1.5 rounded-lg bg-[#DC2626] hover:bg-[#B91C1C] text-white border border-white/15 text-xs font-display font-semibold shadow-sm transition-colors inline-flex items-center gap-1 cursor-pointer shrink-0"
                   >
                     <span>{tool.status === 'available' ? 'Launch' : 'Preview'}</span>
                     <ArrowUpRight size={13} />

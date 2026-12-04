@@ -41,14 +41,14 @@ export const LiquidGlassToggle: React.FC<LiquidGlassToggleProps> = ({
           toggleTheme();
         }
       }}
-      className={`relative inline-flex items-center rounded-full p-0.5 cursor-pointer transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] select-none shrink-0 ${dimensions.width} ${dimensions.height} ${
+      className={`relative overflow-hidden inline-flex items-center rounded-full p-0.5 cursor-pointer transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] select-none shrink-0 ${dimensions.width} ${dimensions.height} ${
         isDark
           ? 'bg-[#141418] hover:bg-[#1B1B21] border border-white/[0.12] hover:border-white/[0.2]'
           : 'bg-neutral-200 hover:bg-neutral-300/80 border border-neutral-300'
       } ${className}`}
     >
       <motion.div
-        layout
+        initial={false}
         transition={{
           type: 'spring',
           stiffness: 480,

@@ -752,7 +752,7 @@ export const OmniaPreview: React.FC<OmniaPreviewProps> = ({
                       <div
                         role="group"
                         aria-label="Shader preset adjustments"
-                        className="flex items-center gap-1.5 pt-1.5 border-t border-white/[0.06] overflow-x-auto no-scrollbar"
+                        className="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-white/[0.06]"
                       >
                         {CONVERSATION_PRESETS.map((preset, idx) => {
                           const isCurrent = idx === activeConversationIndex;

@@ -233,7 +233,7 @@ export const PricingSection: React.FC<{ onLaunchOmnia?: () => void }> = ({
         {/* 3-Column Pricing Cards Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {PRICING_TIERS.map((tier) => {
-            const isCurrent = activePlan === tier.id;
+            const isCurrent = Boolean(user) && activePlan === tier.id;
             const price =
               billing === 'yearly' ? tier.yearlyPrice : tier.monthlyPrice;
 
@@ -249,20 +249,20 @@ export const PricingSection: React.FC<{ onLaunchOmnia?: () => void }> = ({
                 }`}
               >
                 <div>
-                  {/* Card Top Row */}
-                  <div className="flex items-center justify-between gap-2 mb-4">
-                    <h3 className="text-lg font-semibold text-white tracking-tight">
+                  {/* Card Top Row — Consistent Height so $0 / $19 / $64 Baselines Align */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 min-h-[36px] mb-4">
+                    <h3 className="text-lg font-semibold text-white tracking-tight whitespace-nowrap">
                       {tier.name}
                     </h3>
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1.5 shrink-0">
                       {isCurrent && (
-                        <span className="px-2.5 py-0.5 rounded-md bg-emerald-950/60 border border-emerald-800/60 text-[10px] font-mono uppercase tracking-wider text-emerald-400">
+                        <span className="px-2.5 py-0.5 rounded-md bg-emerald-950/60 border border-emerald-800/60 text-[10px] font-mono uppercase tracking-wider text-emerald-400 whitespace-nowrap shrink-0">
                           Current Plan
                         </span>
                       )}
                       {tier.badge && (
                         <span
-                          className={`px-2.5 py-0.5 rounded-md text-[10px] font-mono uppercase tracking-wider ${
+                          className={`px-2.5 py-0.5 rounded-md text-[10px] font-mono uppercase tracking-wider whitespace-nowrap shrink-0 ${
                             tier.popular
                               ? 'bg-[#DC2626] text-white font-semibold'
                               : 'bg-[#171717] border border-white/[0.1] text-neutral-300'

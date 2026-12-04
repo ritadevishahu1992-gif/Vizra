@@ -247,10 +247,6 @@ export const ComparisonPage: React.FC = () => {
   const isAuthenticated = Boolean(user);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
-  if (normalizedPath === '/alternatives') {
-    return <AlternativesHubView />;
-  }
-
   const comparison = COMPETITOR_COMPARISONS[normalizedPath];
 
   useEffect(() => {
@@ -261,6 +257,10 @@ export const ComparisonPage: React.FC = () => {
       });
     }
   }, [comparison]);
+
+  if (normalizedPath === '/alternatives') {
+    return <AlternativesHubView />;
+  }
 
   if (!comparison) {
     return <NotFoundPage />;

@@ -402,14 +402,15 @@ export const CookieConsent: React.FC<{
       const googleCmpActive =
         typeof document !== 'undefined' &&
         Boolean(document.querySelector('.fc-consent-root'));
-      let dismissedThisSession = false;
+      let dismissedPreviously = false;
       try {
-        dismissedThisSession =
-          sessionStorage.getItem(BANNER_DISMISSED_SESSION_KEY) === '1';
+        dismissedPreviously =
+          sessionStorage.getItem(BANNER_DISMISSED_SESSION_KEY) === '1' ||
+          localStorage.getItem(BANNER_DISMISSED_SESSION_KEY) === '1';
       } catch {
-        dismissedThisSession = false;
+        dismissedPreviously = false;
       }
-      if (!googleCmpActive && !dismissedThisSession) {
+      if (!googleCmpActive && !dismissedPreviously) {
         setIsBannerVisible(true);
       }
     }
@@ -517,6 +518,12 @@ export const CookieConsent: React.FC<{
     action: ConsentActionType,
     sourceOverride?: ConsentSourceType
   ) => {
+    try {
+      sessionStorage.setItem(BANNER_DISMISSED_SESSION_KEY, '1');
+      localStorage.setItem(BANNER_DISMISSED_SESSION_KEY, '1');
+    } catch {
+      // Ignore storage error
+    }
     const record = commitCookieConsentDecision({
       action,
       functional: functionalEnabled,
@@ -537,9 +544,13 @@ export const CookieConsent: React.FC<{
   const handleDismissWithoutConsent = () => {
     try {
       sessionStorage.setItem(BANNER_DISMISSED_SESSION_KEY, '1');
+      localStorage.setItem(BANNER_DISMISSED_SESSION_KEY, '1');
     } catch {
       // Non-fatal; dismissal does not grant consent
     }
+    setFunctionalEnabled(false);
+    setAnalyticsEnabled(false);
+    setAdvertisingEnabled(false);
     setIsBannerVisible(false);
   };
 
@@ -559,7 +570,7 @@ export const CookieConsent: React.FC<{
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
             className={`fixed ${
               isBlogArticleRoute ? 'bottom-18 sm:bottom-20' : 'bottom-3 sm:bottom-5'
-            } left-3 right-3 sm:left-auto sm:right-5 sm:w-[400px] max-w-[calc(100vw-1.5rem)] z-[85] rounded-2xl bg-[#111111]/95 backdrop-blur-xl border border-white/[0.12] p-4 shadow-2xl text-white select-none`}
+            } left-3 right-3 sm:left-auto sm:right-5 sm:w-[400px] max-w-[calc(100vw-1.5rem)] z-[85] rounded-2xl bg-white/95 dark:bg-[#111111]/95 backdrop-blur-xl border border-neutral-200 dark:border-white/[0.12] p-4 shadow-2xl text-neutral-900 dark:text-white select-none`}
           >
             <div className="flex items-start justify-between gap-2.5">
               <div className="flex items-center gap-2 min-w-0">
@@ -567,10 +578,10 @@ export const CookieConsent: React.FC<{
                   <Shield size={14} />
                 </div>
                 <div className="min-w-0">
-                  <h2 className="text-xs font-semibold text-white tracking-tight truncate">
+                  <h2 className="text-xs font-semibold text-neutral-900 dark:text-white tracking-tight truncate">
                     Privacy &amp; Cookie Preferences
                   </h2>
-                  <span className="text-[10px] font-mono text-neutral-400 block truncate">
+                  <span className="text-[10px] font-mono text-neutral-600 dark:text-neutral-400 block truncate">
                     Policy v{CURRENT_POLICY_VERSION} · Optional categories off
                   </span>
                 </div>
@@ -580,31 +591,31 @@ export const CookieConsent: React.FC<{
                 onClick={handleDismissWithoutConsent}
                 aria-label="Dismiss cookie notice without consenting"
                 title="Dismiss without granting optional consent"
-                className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer shrink-0"
+                className="p-1.5 rounded-lg text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-200/70 dark:hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer shrink-0"
               >
                 <X size={14} />
               </button>
             </div>
 
-            <p className="text-[11px] text-neutral-300 mt-2.5 leading-snug">
+            <p className="text-[11px] text-neutral-700 dark:text-neutral-200 mt-2.5 leading-snug">
               Strictly necessary storage keeps authentication and consent choices working. Optional Functional, Analytics, and Advertising settings (Google AdSense pending review; Monetag temporarily paused) remain off unless you accept.{' '}
               <Link
                 to="/privacy-policy"
-                className="text-white underline underline-offset-4 hover:text-[#EB3B2D] transition-colors"
+                className="font-semibold text-neutral-900 dark:text-white underline decoration-[#EB3B2D] underline-offset-4 hover:text-[#DC2626] dark:hover:text-[#EB3B2D] transition-colors"
               >
                 Privacy
               </Link>
               ,{' '}
               <Link
                 to="/cookie-policy"
-                className="text-white underline underline-offset-4 hover:text-[#EB3B2D] transition-colors"
+                className="font-semibold text-neutral-900 dark:text-white underline decoration-[#EB3B2D] underline-offset-4 hover:text-[#DC2626] dark:hover:text-[#EB3B2D] transition-colors"
               >
                 Cookies
               </Link>
               , &amp;{' '}
               <Link
                 to="/advertising-disclosure"
-                className="text-white underline underline-offset-4 hover:text-[#EB3B2D] transition-colors"
+                className="font-semibold text-neutral-900 dark:text-white underline decoration-[#EB3B2D] underline-offset-4 hover:text-[#DC2626] dark:hover:text-[#EB3B2D] transition-colors"
               >
                 Ads
               </Link>

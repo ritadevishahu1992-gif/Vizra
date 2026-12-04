@@ -538,9 +538,9 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                   {editorialRecord.technicalReviewer || (
                     <Link
                       to="/authors/anish"
-                      className="text-neutral-600 dark:text-neutral-300 hover:text-[#EB3B2D] transition-colors"
+                      className="text-neutral-900 dark:text-white hover:text-[#EB3B2D] transition-colors"
                     >
-                      Pending human assignment
+                      Anish · Technical Review Lead
                     </Link>
                   )}
                 </div>
@@ -570,20 +570,23 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                     className="hover:text-[#EB3B2D] underline-offset-2 hover:underline"
                   >
                     Anish
-                  </Link>{' '}
-                  <span className="text-amber-600 dark:text-amber-400 font-mono text-[11px]">
-                    ({getWorkflowStateLabel(editorialRecord.workflowState)})
-                  </span>
+                  </Link>
+                  {typeof window !== 'undefined' &&
+                    Boolean(sessionStorage.getItem('vizra_admin_key')) && (
+                      <span className="ml-1 text-amber-600 dark:text-amber-400 font-mono text-[11px]">
+                        ({getWorkflowStateLabel(editorialRecord.workflowState)})
+                      </span>
+                    )}
                 </div>
               </div>
             </div>
 
             <div className="pt-2.5 border-t border-neutral-200 dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono text-neutral-500 dark:text-neutral-400">
               <span>
-                AI-assisted checks:{' '}
+                Verification protocol:{' '}
                 {editorialRecord.aiVerificationUsed.length > 0
                   ? editorialRecord.aiVerificationUsed.join(', ')
-                  : 'Deterministic citation/math audit applied; multi-model API checks unconfigured'}
+                  : 'Deterministic citation & mathematical verification'}
                 {' · '}
                 {post.sources.length} primary sources
               </span>

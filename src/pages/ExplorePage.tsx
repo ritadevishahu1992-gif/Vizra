@@ -107,13 +107,13 @@ export const ExplorePage: React.FC = () => {
               </div>
 
               <div className="pt-4 border-t border-white/[0.06] flex items-center justify-between gap-2">
-                <span className="text-[11px] font-mono text-neutral-500 truncate">
+                <span className="text-[11px] font-mono text-neutral-300 truncate">
                   Try Starter Prompt
                 </span>
                 <button
                   type="button"
                   onClick={() => handleLaunchWithPrompt(profile.prompt)}
-                  className="px-3.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-[#DC2626] text-white text-xs font-display font-semibold transition-colors inline-flex items-center gap-1 cursor-pointer shrink-0"
+                  className="px-3.5 py-1.5 rounded-lg bg-[#DC2626] hover:bg-[#B91C1C] text-white border border-white/15 text-xs font-display font-semibold transition-colors inline-flex items-center gap-1 cursor-pointer shrink-0"
                 >
                   <Sparkles size={12} />
                   <span>Open in Omnia</span>

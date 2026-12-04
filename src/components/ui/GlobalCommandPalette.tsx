@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import {
@@ -317,11 +318,33 @@ export const GlobalCommandPalette: React.FC = () => {
     }
   };
 
-  return (
+  useEffect(() => {
+    if (!isOpen || typeof document === 'undefined') return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleGlobalEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        closePalette();
+      }
+    };
+
+    window.addEventListener('keydown', handleGlobalEscape, true);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleGlobalEscape, true);
+    };
+  }, [isOpen, closePalette]);
+
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
     <AnimatePresence>
       {isOpen && (
         <div
-          className="fixed inset-0 z-[70] flex items-start justify-center pt-14 sm:pt-24 px-4 select-none"
+          className="fixed inset-0 z-[120] isolate flex items-start justify-center pt-14 sm:pt-24 px-4 select-none"
           role="dialog"
           aria-modal="true"
           aria-label="Global Search Command Palette"
@@ -520,6 +543,7 @@ export const GlobalCommandPalette: React.FC = () => {
           </motion.div>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 };

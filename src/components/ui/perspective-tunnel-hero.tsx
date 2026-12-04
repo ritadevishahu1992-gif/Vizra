@@ -475,7 +475,7 @@ export const PerspectiveTunnelHero: React.FC<PerspectiveTunnelHeroProps> = ({
               <div
                 role="group"
                 aria-label="Tunnel depth navigation"
-                className="hidden sm:flex items-center gap-1 p-1 rounded-lg bg-[#121212]/90 backdrop-blur-md border border-white/10"
+                className="hidden sm:flex items-center gap-1 p-1 rounded-lg bg-[#16161b]/95 backdrop-blur-md border border-white/20 shadow-sm"
               >
                 {depthPresets.map((preset) => {
                   const isActive = Math.abs(effectiveProgress - preset.value) < 0.2;
@@ -486,8 +486,8 @@ export const PerspectiveTunnelHero: React.FC<PerspectiveTunnelHeroProps> = ({
                       onClick={() => setManualOverride(preset.value)}
                       className={`px-2.5 py-1 rounded-md text-[11px] font-mono transition-colors cursor-pointer ${
                         isActive
-                          ? 'bg-[#DC2626] text-white font-medium'
-                          : 'text-neutral-400 hover:text-white hover:bg-white/5'
+                          ? 'bg-[#DC2626] text-white font-semibold shadow-sm'
+                          : 'text-neutral-200 hover:text-white hover:bg-white/10'
                       }`}
                     >
                       {preset.label}
@@ -500,7 +500,7 @@ export const PerspectiveTunnelHero: React.FC<PerspectiveTunnelHeroProps> = ({
             <button
               type="button"
               onClick={() => setViewMode((prev) => (prev === 'tunnel' ? 'grid' : 'tunnel'))}
-              className="px-3 py-1.5 rounded-lg bg-[#121212]/90 backdrop-blur-md border border-white/10 hover:border-white/25 text-xs font-mono text-neutral-300 hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="px-3 py-1.5 rounded-lg bg-[#16161b]/95 backdrop-blur-md border border-white/20 hover:border-white/35 text-xs font-mono text-white flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm"
               title="Toggle between 3D Perspective Tunnel and Grid Matrix view"
             >
               <Layers size={13} className="text-[#EB3B2D]" />

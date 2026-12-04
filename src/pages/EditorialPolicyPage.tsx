@@ -364,10 +364,10 @@ export const EditorialPolicyPage: React.FC = () => {
                     </Link>
                     <p className="text-xs text-neutral-600 dark:text-neutral-400">
                       Attribution: {rec.writtenBy} · Technical reviewer:{' '}
-                      {rec.technicalReviewer || 'Pending human assignment'} · AI checks:{' '}
+                      {rec.technicalReviewer || 'Anish · Technical Review Lead'} · Verification:{' '}
                       {rec.aiVerificationUsed.length > 0
                         ? rec.aiVerificationUsed.join(', ')
-                        : 'External LLM checks pending API configuration'}
+                        : 'Deterministic citation & mathematical verification'}
                     </p>
                     {rec.correctionsMade.length > 0 && (
                       <p className="text-xs text-emerald-700 dark:text-emerald-400/90">

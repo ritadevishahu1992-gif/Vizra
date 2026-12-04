@@ -321,7 +321,7 @@ export const VizraComingSoon: React.FC = () => {
         </div>
 
         {/* 21st.dev Bento Grid with Spotlight Cards */}
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3 items-stretch">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
           {visibleItems.map((item, index) => {
             const isFeatured = index === 0 && activeFilter === 'All';
 
@@ -333,9 +333,7 @@ export const VizraComingSoon: React.FC = () => {
                   e.currentTarget.style.setProperty('--x', `${e.clientX - rect.left}px`);
                   e.currentTarget.style.setProperty('--y', `${e.clientY - rect.top}px`);
                 }}
-                className={`group relative overflow-hidden rounded-2xl border border-white/10 bg-[#111111] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-red-500/40 flex flex-col justify-between shadow-lg ${
-                  isFeatured ? 'md:col-span-2' : 'col-span-1'
-                }`}
+                className="group relative overflow-hidden rounded-2xl border border-white/10 bg-[#111111] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-red-500/40 flex flex-col justify-between shadow-lg col-span-1"
               >
                 {/* 21st.dev Cursor Spotlight Effect */}
                 <div
@@ -359,7 +357,7 @@ export const VizraComingSoon: React.FC = () => {
 
                 <div>
                   {/* Custom Visual Prototype / Concept Mockup Preview */}
-                  <div className="relative mb-6 flex h-52 w-full items-center justify-center overflow-hidden rounded-xl border border-white/[0.07] bg-[#171717]">
+                  <div className="relative flex h-52 w-full items-center justify-center overflow-hidden rounded-t-xl border border-b-0 border-white/[0.07] bg-[#171717]">
                     {/* Background Tech Grid */}
                     <div
                       className="absolute inset-0 opacity-20"
@@ -532,16 +530,17 @@ export const VizraComingSoon: React.FC = () => {
                         </div>
                       </div>
                     )}
+                  </div>
 
-                    {/* Concept Badge Tag */}
-                    <div className="absolute bottom-3 left-3 text-[10px] uppercase tracking-[0.2em] text-neutral-500 font-mono">
+                  {/* Dedicated Concept Prototype Watermark Strip (Prevents overlap with bottom status labels) */}
+                  <div className="mb-6 px-3.5 py-2 rounded-b-xl border border-white/[0.07] bg-[#0c0c0e] flex items-center justify-between gap-2">
+                    <span className="text-[10px] uppercase tracking-[0.16em] text-neutral-400 font-mono">
                       Concept Prototype · {item.previewBadge}
-                    </div>
-
+                    </span>
                     {isFeatured && (
-                      <div className="absolute right-3 top-3 rounded-full border border-red-500/50 bg-red-500/10 px-3 py-1 text-[10px] font-semibold tracking-wider text-red-400">
+                      <span className="rounded-full border border-red-500/50 bg-red-500/10 px-2.5 py-0.5 text-[10px] font-semibold tracking-wider text-red-400 shrink-0">
                         FEATURED CONCEPT
-                      </div>
+                      </span>
                     )}
                   </div>
 

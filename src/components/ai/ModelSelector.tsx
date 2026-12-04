@@ -51,16 +51,17 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
   const activeModel = modelOptions.find((m) => m.id === currentModel) || modelOptions[0];
 
   return (
-    <div className="relative" ref={dropdownRef}>
+    <div className="relative shrink-0" ref={dropdownRef}>
       <button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-neutral-900/80 hover:bg-neutral-800 border border-neutral-800 text-sm font-medium text-white transition-colors cursor-pointer select-none focus:outline-none focus:ring-1 focus:ring-neutral-700"
+        className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-neutral-900/80 hover:bg-neutral-800 border border-neutral-800 text-sm font-medium text-white transition-colors cursor-pointer select-none focus:outline-none focus:ring-1 focus:ring-neutral-700 whitespace-nowrap shrink-0"
         aria-haspopup="listbox"
         aria-expanded={isOpen}
       >
-        <span className="w-1.5 h-1.5 rounded-full bg-[#eb3b2d]" />
-        <span>{activeModel.name}</span>
-        <ChevronDown size={14} className={`text-neutral-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+        <span className="w-1.5 h-1.5 rounded-full bg-[#eb3b2d] shrink-0" />
+        <span className="whitespace-nowrap">{activeModel.name}</span>
+        <ChevronDown size={14} className={`text-neutral-400 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
       {isOpen && (

@@ -356,13 +356,29 @@ export const PromptOptimizerPage: React.FC = () => {
                 >
                   Target Deliverable Format
                 </label>
-                <input
-                  id="prompt-format"
-                  type="text"
-                  value={targetFormat}
-                  onChange={(e) => setTargetFormat(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#090909] border border-white/[0.1] focus:border-[#EB3B2D] focus:outline-none text-xs sm:text-sm text-white placeholder-neutral-500"
-                />
+                <div className="relative">
+                  <input
+                    id="prompt-format"
+                    type="text"
+                    list="prompt-format-options"
+                    value={targetFormat}
+                    title={targetFormat}
+                    onChange={(e) => setTargetFormat(e.target.value)}
+                    className="w-full pl-3.5 pr-8 py-2.5 rounded-xl bg-[#090909] border border-white/[0.1] focus:border-[#EB3B2D] focus:outline-none text-xs sm:text-sm text-white placeholder-neutral-500 truncate"
+                  />
+                  <span
+                    className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-neutral-400 text-xs"
+                    aria-hidden="true"
+                  >
+                    ▾
+                  </span>
+                  <datalist id="prompt-format-options">
+                    <option value="Structured production specification with deliverables" />
+                    <option value="Step-by-step technical implementation blueprint" />
+                    <option value="JSON schema with typed parameters & constraints" />
+                    <option value="Shot-by-shot camera, lighting, and motion sheet" />
+                  </datalist>
+                </div>
               </div>
 
               <div>
@@ -372,13 +388,29 @@ export const PromptOptimizerPage: React.FC = () => {
                 >
                   Tone &amp; Craft Style
                 </label>
-                <input
-                  id="prompt-tone"
-                  type="text"
-                  value={tone}
-                  onChange={(e) => setTone(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#090909] border border-white/[0.1] focus:border-[#EB3B2D] focus:outline-none text-xs sm:text-sm text-white placeholder-neutral-500"
-                />
+                <div className="relative">
+                  <input
+                    id="prompt-tone"
+                    type="text"
+                    list="prompt-tone-options"
+                    value={tone}
+                    title={tone}
+                    onChange={(e) => setTone(e.target.value)}
+                    className="w-full pl-3.5 pr-8 py-2.5 rounded-xl bg-[#090909] border border-white/[0.1] focus:border-[#EB3B2D] focus:outline-none text-xs sm:text-sm text-white placeholder-neutral-500 truncate"
+                  />
+                  <span
+                    className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-neutral-400 text-xs"
+                    aria-hidden="true"
+                  >
+                    ▾
+                  </span>
+                  <datalist id="prompt-tone-options">
+                    <option value="Precise, executive-grade, technically rigorous" />
+                    <option value="Direct, authoritative, zero-fluff" />
+                    <option value="Cinematic director, evocative, high-contrast" />
+                    <option value="Analytical, first-principles, pedagogical" />
+                  </datalist>
+                </div>
               </div>
             </div>
 

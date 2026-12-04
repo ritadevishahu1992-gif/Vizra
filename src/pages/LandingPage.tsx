@@ -201,8 +201,8 @@ export const LandingPage: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="mt-8 pt-4 border-t border-white/[0.06] flex items-center justify-between gap-4">
-                  <span className="text-[11px] font-mono text-neutral-500 truncate">
+                <div className="mt-8 pt-4 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-3">
+                  <span className="text-[11px] font-mono text-neutral-300 leading-snug break-words">
                     {card.metrics}
                   </span>
                   <span className="text-xs font-display font-semibold text-white group-hover:text-[#EB3B2D] group-focus-visible:text-[#EB3B2D] inline-flex items-center gap-1.5 shrink-0 transition-colors">
@@ -266,9 +266,9 @@ export const LandingPage: React.FC = () => {
               type="button"
               onClick={handleNavigateToAI}
               onKeyDown={(e) => handleButtonKeyDown(e, handleNavigateToAI)}
-              className="px-7 py-3.5 rounded-xl bg-white text-black font-display font-semibold text-sm hover:bg-neutral-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111111] transition-colors inline-flex items-center gap-2 cursor-pointer"
+              className="px-7 py-3.5 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white border border-white/20 shadow-[0_0_25px_rgba(220,38,38,0.3)] font-display font-semibold text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111111] transition-colors inline-flex items-center gap-2 cursor-pointer"
             >
-              <Sparkles size={15} className="text-[#DC2626]" />
+              <Sparkles size={15} className="text-white" />
               <span>Launch Omnia 1.0</span>
               <ArrowUpRight size={15} />
             </button>
