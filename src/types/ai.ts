@@ -102,6 +102,57 @@ export interface GeneratedImagePayload {
   modelName?: string;
 }
 
+export type AIProviderId = 'gemini' | 'groq' | 'openrouter';
+
+export type ReasoningEffortLevel = 'low' | 'medium' | 'high';
+
+export interface DiscoveredAIModel {
+  id: string;
+  apiModelId: string;
+  name: string;
+  shortName: string;
+  provider: AIProviderId;
+  providerLabel: 'Google Gemini' | 'Groq' | 'OpenRouter';
+  description: string;
+  badge?: string;
+  isFree: boolean;
+  isDefaultForProvider?: boolean;
+  contextLength?: number;
+  supportsStreaming: boolean;
+  supportsVision: boolean;
+  supportsWebSearch: boolean;
+  providerConfigured: boolean;
+}
+
+export interface ProviderDiscoverySection {
+  provider: AIProviderId;
+  label: string;
+  configured: boolean;
+  defaultModelId: string;
+  models: DiscoveredAIModel[];
+  lastFetchedAt: string;
+  cached: boolean;
+  error?: string;
+}
+
+export interface MultiProviderCatalogResponse {
+  providers: ProviderDiscoverySection[];
+  allModels: DiscoveredAIModel[];
+  defaultModelId: string;
+  defaultOpenRouterModelId: string;
+  cachedAt: string;
+}
+
+export interface FailoverAttemptRecord {
+  provider: AIProviderId;
+  providerLabel: string;
+  modelId: string;
+  modelName: string;
+  status?: number;
+  reason: string;
+  durationMs: number;
+}
+
 export interface Message {
   id: string;
   role: 'user' | 'assistant';
@@ -126,6 +177,14 @@ export interface Message {
   knowledge_state?: KnowledgeState;
   conflicts?: ConflictRecord[];
   generatedImage?: GeneratedImagePayload;
+  provider?: AIProviderId;
+  providerLabel?: string;
+  modelId?: string;
+  modelName?: string;
+  attributionLabel?: string;
+  failoverUsed?: boolean;
+  failoverHistory?: FailoverAttemptRecord[];
+  reasoningEffort?: ReasoningEffortLevel;
   errorCategory?: string;
   retryAfterSec?: number;
   statusHint?: string;
@@ -225,7 +284,14 @@ export interface Conversation {
   projectId?: string;
 }
 
-export type OmniaModel = 'omnia-1.0' | 'omnia-creative' | 'omnia-fast';
+export type OmniaModel =
+  | 'omnia-1.0'
+  | 'omnia-creative'
+  | 'omnia-fast'
+  | 'gemini-4-hydrogen'
+  | 'gemini-3.1-flash-lite'
+  | 'openrouter/free'
+  | (string & {});
 
 export interface ModelOption {
   id: OmniaModel;

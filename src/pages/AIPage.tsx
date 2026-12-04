@@ -52,6 +52,8 @@ import {
   Message,
   Conversation,
   OmniaModel,
+  AIProviderId,
+  ReasoningEffortLevel,
   Attachment,
   AIMode,
   Project,
@@ -60,6 +62,11 @@ import {
   ProjectWorkflowStage,
   TemporaryChatSession,
 } from '../types/ai';
+import {
+  loadPersistedModelSelection,
+  savePersistedModelSelection,
+  inferProviderFromModelId,
+} from '../services/modelCatalogService';
 
 export const AIPage: React.FC = () => {
   const { user, isVerificationPending } = useAuth();
@@ -77,8 +84,33 @@ export const AIPage: React.FC = () => {
   const [tempInstructions, setTempInstructions] = useState<string>('');
   const [tempRemainingLabel, setTempRemainingLabel] = useState<string>('');
 
-  const [currentModel, setCurrentModel] = useState<OmniaModel>('omnia-1.0');
+  const [initialSelection] = useState(() => loadPersistedModelSelection());
+  const [currentModel, setCurrentModel] = useState<OmniaModel>(initialSelection.modelId);
+  const [currentProvider, setCurrentProvider] = useState<AIProviderId>(initialSelection.provider);
+  const [reasoningEffort, setReasoningEffort] = useState<ReasoningEffortLevel>(
+    initialSelection.reasoningEffort
+  );
   const [currentMode, setCurrentMode] = useState<AIMode>('quick');
+
+  const handleSelectModel = (model: OmniaModel, explicitProvider?: AIProviderId) => {
+    const resolvedProvider = explicitProvider || inferProviderFromModelId(model);
+    setCurrentModel(model);
+    setCurrentProvider(resolvedProvider);
+    savePersistedModelSelection({
+      modelId: model,
+      provider: resolvedProvider,
+      reasoningEffort,
+    });
+  };
+
+  const handleSelectReasoningEffort = (effort: ReasoningEffortLevel) => {
+    setReasoningEffort(effort);
+    savePersistedModelSelection({
+      modelId: currentModel,
+      provider: currentProvider,
+      reasoningEffort: effort,
+    });
+  };
   const [isSidebarOpenDesktop, setIsSidebarOpenDesktop] = useState(true);
   const [isSidebarOpenMobile, setIsSidebarOpenMobile] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -850,6 +882,8 @@ export const AIPage: React.FC = () => {
         conversationHistory: currentMessages,
         attachments,
         model: currentModel,
+        provider: currentProvider,
+        reasoningEffort,
         mode: currentMode,
         activeProject: inTempMode ? null : activeProject,
         temporarySession: inTempMode,
@@ -930,6 +964,14 @@ export const AIPage: React.FC = () => {
                 knowledge_state: result.knowledge_state,
                 conflicts: result.conflicts,
                 generatedImage: result.generatedImage,
+                provider: result.provider,
+                providerLabel: result.providerLabel,
+                modelId: result.modelId,
+                modelName: result.modelName,
+                attributionLabel: result.attributionLabel,
+                failoverUsed: result.failoverUsed,
+                failoverHistory: result.failoverHistory,
+                reasoningEffort: result.reasoningEffort || reasoningEffort,
               }
             : m
         )
@@ -1101,7 +1143,8 @@ export const AIPage: React.FC = () => {
       {/* Top Header */}
       <AIHeader
         currentModel={currentModel}
-        onSelectModel={setCurrentModel}
+        currentProvider={currentProvider}
+        onSelectModel={handleSelectModel}
         onNewChat={handleNewChat}
         onToggleSidebar={handleToggleSidebar}
         onOpenSettings={() => openSettingsTab('general')}
@@ -1293,6 +1336,11 @@ export const AIPage: React.FC = () => {
                   onStopStreaming={handleStopStreaming}
                   currentMode={currentMode}
                   onSelectMode={setCurrentMode}
+                  currentModel={currentModel}
+                  currentProvider={currentProvider}
+                  onSelectModel={handleSelectModel}
+                  reasoningEffort={reasoningEffort}
+                  onSelectReasoningEffort={handleSelectReasoningEffort}
                   initialPrompt={initialComposerPrompt}
                   onClearInitialPrompt={() => setInitialComposerPrompt(undefined)}
                   onOpenCreationTools={() => setIsCreationToolsOpen(true)}
@@ -1412,7 +1460,7 @@ export const AIPage: React.FC = () => {
         currentMode={currentMode}
         onSelectMode={setCurrentMode}
         currentModel={currentModel}
-        onSelectModel={setCurrentModel}
+        onSelectModel={(m) => handleSelectModel(m)}
       />
 
       {/* Global Keyboard Shortcuts Help Modal (⌘/ or ?) */}

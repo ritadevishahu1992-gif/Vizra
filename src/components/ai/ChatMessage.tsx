@@ -79,11 +79,18 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
 }) => {
   const isUser = message.role === 'user';
   const [showThoughts, setShowThoughts] = useState(false);
+  const [showModelDetails, setShowModelDetails] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editText, setEditText] = useState(message.content);
   const { copied: quickCopied, copy: quickCopy } = useCopyToClipboard({
     defaultLabel: 'AI output copied to clipboard.',
   });
+
+  const resolvedAttributionLabel =
+    message.attributionLabel ||
+    (message.providerLabel && message.modelName
+      ? `Response generated using ${message.providerLabel} · ${message.modelName}`
+      : undefined);
 
   const hasVisibleTokens = Boolean(message.content && message.content.trim().length > 0);
   const isActivelyThinking = !isUser && message.status === 'streaming' && !hasVisibleTokens;
@@ -193,11 +200,24 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
           /* Omnia Assistant Editorial Layout */
           <div className="space-y-3">
             {/* Model & Status Lockup */}
-            <div className="flex items-center gap-2 mb-1">
+            <div className="flex items-center gap-2 mb-1 flex-wrap">
               <VizraLogo size={18} />
               <span className="text-xs font-semibold text-white tracking-tight">
-                Omnia 1.0
+                {message.modelName || 'Omnia 1.0'}
               </span>
+              {message.providerLabel && (
+                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-neutral-900 border border-neutral-800 text-neutral-300">
+                  {message.providerLabel}
+                </span>
+              )}
+              {message.failoverUsed && (
+                <span
+                  className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-amber-950/50 border border-amber-800/50 text-amber-300"
+                  title="Automatic model failover was used to complete this request"
+                >
+                  Auto-Failover
+                </span>
+              )}
               {message.mode && message.mode !== 'quick' && (
                 <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-neutral-900 border border-neutral-800 text-neutral-400 uppercase">
                   {message.mode}
@@ -505,6 +525,63 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                     <span>{sug.label}</span>
                   </button>
                 ))}
+              </div>
+            )}
+
+            {/* Provider & Model Attribution Notice ("Response generated using [Provider] · [Model Name]") */}
+            {message.status === 'done' && resolvedAttributionLabel && (
+              <div className="pt-1">
+                <div className="inline-flex flex-wrap items-center gap-2 px-2.5 py-1 rounded-lg bg-neutral-950/90 border border-neutral-800/80 text-[11px] font-mono text-neutral-400">
+                  <ShieldCheck size={12} className="text-emerald-400 shrink-0" />
+                  <span data-testid="message-model-attribution">{resolvedAttributionLabel}</span>
+                  {message.reasoningEffort && (
+                    <>
+                      <span className="text-neutral-700">·</span>
+                      <span className="text-neutral-500 uppercase">
+                        Effort: {message.reasoningEffort}
+                      </span>
+                    </>
+                  )}
+                  {(message.modelId || (message.failoverHistory && message.failoverHistory.length > 1)) && (
+                    <button
+                      type="button"
+                      onClick={() => setShowModelDetails((prev) => !prev)}
+                      className="ml-1 text-[10px] text-neutral-300 hover:text-white underline decoration-neutral-700 cursor-pointer"
+                    >
+                      {showModelDetails ? 'Hide details' : 'Model info'}
+                    </button>
+                  )}
+                </div>
+
+                {showModelDetails && (
+                  <div className="mt-1.5 p-2.5 rounded-xl bg-neutral-950 border border-neutral-800/90 text-[11px] font-mono text-neutral-400 space-y-1">
+                    <div>
+                      <span className="text-neutral-500">Provider:</span>{' '}
+                      <span className="text-neutral-200">{message.providerLabel || 'Google Gemini'}</span>
+                    </div>
+                    <div>
+                      <span className="text-neutral-500">Model ID:</span>{' '}
+                      <span className="text-neutral-200">{message.modelId || 'omnia-1.0'}</span>
+                    </div>
+                    {message.failoverUsed && message.failoverHistory && message.failoverHistory.length > 0 && (
+                      <div className="pt-1 border-t border-neutral-900 space-y-1">
+                        <div className="text-amber-300 font-semibold">
+                          Automatic Failover Log ({message.failoverHistory.length} attempts):
+                        </div>
+                        {message.failoverHistory.map((att, idx) => (
+                          <div key={`${att.modelId}:${idx}`} className="text-[10px] text-neutral-400">
+                            #{idx + 1} [{att.provider}] {att.modelName} ({att.modelId}) —{' '}
+                            {att.reason ? (
+                              <span className="text-amber-400">Failed ({att.reason})</span>
+                            ) : (
+                              <span className="text-emerald-400">Succeeded ({att.durationMs}ms)</span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             )}
 

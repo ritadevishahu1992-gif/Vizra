@@ -136,6 +136,18 @@ export function getGeminiApiKey(): string | null {
   return key;
 }
 
+export function getGroqApiKey(): string | null {
+  const key = getCleanEnv('GROQ_API_KEY', ['your_groq_api_key', 'my_groq_api_key']);
+  if (!key || key.length <= 5) return null;
+  return key;
+}
+
+export function getOpenRouterApiKey(): string | null {
+  const key = getCleanEnv('OPENROUTER_API_KEY', ['your_openrouter_api_key', 'my_openrouter_api_key']);
+  if (!key || key.length <= 5) return null;
+  return key;
+}
+
 export function getFirebaseProjectId(): {
   projectId: string;
   source: 'firebase-applet-config.json' | 'FIREBASE_PROJECT_ID' | 'VITE_FIREBASE_PROJECT_ID' | 'default';

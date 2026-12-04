@@ -10,6 +10,9 @@ import {
   AIActionTrigger,
   SourceValidationGateReport,
   GeneratedImagePayload,
+  AIProviderId,
+  ReasoningEffortLevel,
+  FailoverAttemptRecord,
 } from '../types/ai';
 import { CitationItem, GroundingEvaluation } from '../types/rag';
 import { KnowledgeState, ConflictRecord } from '../types/omniaGovernance';
@@ -61,6 +64,8 @@ export interface SendMessageOptions {
   conversationHistory: Message[];
   attachments?: Attachment[];
   model?: string;
+  provider?: AIProviderId;
+  reasoningEffort?: ReasoningEffortLevel;
   mode?: AIMode;
   activeProject?: Project | null;
   ragScope?: 'auto' | 'all' | 'project' | 'off';
@@ -94,6 +99,14 @@ export interface SendMessageResult {
   knowledge_state?: KnowledgeState;
   conflicts?: ConflictRecord[];
   generatedImage?: GeneratedImagePayload;
+  provider?: AIProviderId;
+  providerLabel?: string;
+  modelId?: string;
+  modelName?: string;
+  attributionLabel?: string;
+  failoverUsed?: boolean;
+  failoverHistory?: FailoverAttemptRecord[];
+  reasoningEffort?: ReasoningEffortLevel;
   isError?: boolean;
   errorCategory?: string;
   retryable?: boolean;
@@ -108,6 +121,13 @@ interface ServerChatCallOutcome {
   partialSources?: any[];
   streamedDirectly?: boolean;
   requestId?: string;
+  provider?: AIProviderId;
+  providerLabel?: string;
+  model?: string;
+  modelName?: string;
+  attributionLabel?: string;
+  failoverUsed?: boolean;
+  failoverHistory?: FailoverAttemptRecord[];
   error?: {
     message: string;
     category: string;
@@ -177,6 +197,15 @@ async function tryRecoverChatRequestStatus(
           sources: Array.isArray(statusData.result.sources) ? statusData.result.sources : undefined,
           webSearchQueries: Array.isArray(statusData.result.webSearchQueries)
             ? statusData.result.webSearchQueries
+            : undefined,
+          provider: statusData.result.provider,
+          providerLabel: statusData.result.providerLabel,
+          model: statusData.result.model,
+          modelName: statusData.result.modelName,
+          attributionLabel: statusData.result.attributionLabel,
+          failoverUsed: Boolean(statusData.result.failoverUsed),
+          failoverHistory: Array.isArray(statusData.result.failoverHistory)
+            ? statusData.result.failoverHistory
             : undefined,
           requestId,
         };
@@ -276,6 +305,12 @@ async function parseSseChatResponse(
     if (eventName === 'status') {
       if (parsed?.status === 'queued' && parsed?.queuePosition > 0) {
         options.onStatusChange?.(`Queued (#${parsed.queuePosition}) — your request is preserved…`);
+      } else if (parsed?.status === 'failover') {
+        const failoverMessage =
+          typeof parsed.message === 'string' && parsed.message.trim()
+            ? parsed.message.trim()
+            : `Model unavailable. Switching to ${parsed.toModelName || parsed.toModel || 'backup model'}...`;
+        options.onStatusChange?.(failoverMessage);
       } else if (parsed?.status === 'retrying') {
         options.onStatusChange?.(`High demand — retrying automatically (attempt ${parsed.attempt || 1})…`);
       } else if (parsed?.status === 'fallback') {
@@ -325,6 +360,15 @@ async function parseSseChatResponse(
       sources: Array.isArray(donePayload.sources) ? donePayload.sources : undefined,
       webSearchQueries: Array.isArray(donePayload.webSearchQueries)
         ? donePayload.webSearchQueries
+        : undefined,
+      provider: donePayload.provider,
+      providerLabel: donePayload.providerLabel,
+      model: donePayload.model,
+      modelName: donePayload.modelName,
+      attributionLabel: donePayload.attributionLabel,
+      failoverUsed: Boolean(donePayload.failoverUsed),
+      failoverHistory: Array.isArray(donePayload.failoverHistory)
+        ? donePayload.failoverHistory
         : undefined,
       streamedDirectly: streamedAnyDelta,
       requestId,
@@ -449,6 +493,13 @@ async function postChatToServer(
         text: data.text.trim(),
         sources: Array.isArray(data.sources) ? data.sources : undefined,
         webSearchQueries: Array.isArray(data.webSearchQueries) ? data.webSearchQueries : undefined,
+        provider: data.provider,
+        providerLabel: data.providerLabel,
+        model: data.model,
+        modelName: data.modelName,
+        attributionLabel: data.attributionLabel,
+        failoverUsed: Boolean(data.failoverUsed),
+        failoverHistory: Array.isArray(data.failoverHistory) ? data.failoverHistory : undefined,
         requestId,
       };
     }
@@ -1267,6 +1318,26 @@ export async function sendMessage(options: SendMessageOptions): Promise<SendMess
     retryable: boolean;
     retryAfterSec?: number;
   } | undefined = undefined;
+  let activeProviderResult: {
+    provider?: AIProviderId;
+    providerLabel?: string;
+    modelId?: string;
+    modelName?: string;
+    attributionLabel?: string;
+    failoverUsed?: boolean;
+    failoverHistory?: FailoverAttemptRecord[];
+  } = {};
+  const recordProviderAttribution = (outcome: ServerChatCallOutcome) => {
+    activeProviderResult = {
+      provider: outcome.provider,
+      providerLabel: outcome.providerLabel,
+      modelId: outcome.model,
+      modelName: outcome.modelName,
+      attributionLabel: outcome.attributionLabel,
+      failoverUsed: outcome.failoverUsed,
+      failoverHistory: outcome.failoverHistory,
+    };
+  };
   const compactHistory = buildCompactHistoryPayload(conversationHistory);
 
   // 2. Perform RAG Hybrid Retrieval & Versioned Knowledge DB Query for all substantive queries
@@ -1578,8 +1649,12 @@ export async function sendMessage(options: SendMessageOptions): Promise<SendMess
       Boolean(options.activeProject?.id) ||
       mentionsArticleOrDocument;
 
+    const explicitlySelectedExternalProvider =
+      isAuthenticatedUser &&
+      (options.provider === 'groq' || options.provider === 'openrouter');
+
     const directAns =
-      !needWebResearch && !hasRetrievedOrAttachedContext
+      !needWebResearch && !hasRetrievedOrAttachedContext && !explicitlySelectedExternalProvider
         ? getDirectAnswer(rawPrompt, lang)
         : null;
     if (directAns) {
@@ -1602,6 +1677,9 @@ export async function sendMessage(options: SendMessageOptions): Promise<SendMess
           ragContext: ragContextForServer,
           needWebResearch,
           mode: options.mode,
+          model: options.model,
+          provider: options.provider,
+          reasoningEffort: options.reasoningEffort,
           attachments,
           temporarySession: Boolean(options.temporarySession),
           sessionInstructions: options.temporarySession ? options.sessionInstructions : undefined,
@@ -1611,6 +1689,7 @@ export async function sendMessage(options: SendMessageOptions): Promise<SendMess
 
       if (serverOutcome.ok && serverOutcome.text) {
         responseText = serverOutcome.text;
+        recordProviderAttribution(serverOutcome);
         if (serverOutcome.streamedDirectly) streamedDirectly = true;
 
         // Process retrieved grounding sources through strict Source Validation Gate
@@ -1676,6 +1755,9 @@ export async function sendMessage(options: SendMessageOptions): Promise<SendMess
         conversationHistory: compactHistory,
         ragContext: ragContextForServer,
         mode: 'code',
+        model: options.model,
+        provider: options.provider,
+        reasoningEffort: options.reasoningEffort,
         temporarySession: Boolean(options.temporarySession),
         sessionInstructions: options.temporarySession ? options.sessionInstructions : undefined,
       },
@@ -1684,6 +1766,7 @@ export async function sendMessage(options: SendMessageOptions): Promise<SendMess
 
     if (codeOutcome.ok && codeOutcome.text) {
       responseText = codeOutcome.text;
+      recordProviderAttribution(codeOutcome);
       if (codeOutcome.streamedDirectly) streamedDirectly = true;
     } else {
       serverErrorResult = codeOutcome.error || {
@@ -1720,6 +1803,9 @@ export async function sendMessage(options: SendMessageOptions): Promise<SendMess
           conversationHistory: compactHistory,
           ragContext: ragContextForServer,
           mode: 'create',
+          model: options.model,
+          provider: options.provider,
+          reasoningEffort: options.reasoningEffort,
           temporarySession: Boolean(options.temporarySession),
           sessionInstructions: options.temporarySession ? options.sessionInstructions : undefined,
         },
@@ -1727,6 +1813,7 @@ export async function sendMessage(options: SendMessageOptions): Promise<SendMess
       );
       if (createOutcome.ok && createOutcome.text) {
         responseText = createOutcome.text;
+        recordProviderAttribution(createOutcome);
         if (createOutcome.streamedDirectly) streamedDirectly = true;
         serverFetched = true;
       } else {
@@ -1815,6 +1902,9 @@ export async function sendMessage(options: SendMessageOptions): Promise<SendMess
           conversationHistory: compactHistory,
           ragContext: ragContextForServer,
           mode: 'think',
+          model: options.model,
+          provider: options.provider,
+          reasoningEffort: options.reasoningEffort,
           temporarySession: Boolean(options.temporarySession),
           sessionInstructions: options.temporarySession ? options.sessionInstructions : undefined,
         },
@@ -1822,6 +1912,7 @@ export async function sendMessage(options: SendMessageOptions): Promise<SendMess
       );
       if (mathOutcome.ok && mathOutcome.text) {
         responseText = mathOutcome.text;
+        recordProviderAttribution(mathOutcome);
         if (mathOutcome.streamedDirectly) streamedDirectly = true;
       } else {
         serverErrorResult = mathOutcome.error || {
@@ -1867,6 +1958,9 @@ export async function sendMessage(options: SendMessageOptions): Promise<SendMess
         ragContext: ragContextForServer,
         attachments,
         mode: 'analyze',
+        model: options.model,
+        provider: options.provider,
+        reasoningEffort: options.reasoningEffort,
         temporarySession: Boolean(options.temporarySession),
         sessionInstructions: options.temporarySession ? options.sessionInstructions : undefined,
       },
@@ -1875,6 +1969,7 @@ export async function sendMessage(options: SendMessageOptions): Promise<SendMess
 
     if (analyzeOutcome.ok && analyzeOutcome.text) {
       responseText = analyzeOutcome.text;
+      recordProviderAttribution(analyzeOutcome);
       if (analyzeOutcome.streamedDirectly) streamedDirectly = true;
       if (analyzeOutcome.sources && analyzeOutcome.sources.length > 0) {
         const gateResult = runSourceValidationGate(analyzeOutcome.sources, rawPrompt);
@@ -2029,5 +2124,19 @@ export async function sendMessage(options: SendMessageOptions): Promise<SendMess
     reasoning_trace_id: traceId,
     knowledge_state: knowledgeState,
     conflicts: activeConflicts,
+    provider: activeProviderResult.provider || options.provider || 'gemini',
+    providerLabel:
+      activeProviderResult.providerLabel ||
+      (options.provider === 'groq'
+        ? 'Groq'
+        : options.provider === 'openrouter'
+        ? 'OpenRouter'
+        : 'Google Gemini'),
+    modelId: activeProviderResult.modelId || options.model || 'omnia-1.0',
+    modelName: activeProviderResult.modelName || options.model || 'Omnia 1.0',
+    attributionLabel: activeProviderResult.attributionLabel,
+    failoverUsed: activeProviderResult.failoverUsed,
+    failoverHistory: activeProviderResult.failoverHistory,
+    reasoningEffort: options.reasoningEffort,
   };
 }

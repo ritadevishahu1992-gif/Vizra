@@ -25,7 +25,7 @@ import {
 import { VizraLogo } from '../VizraLogo';
 import { ModelSelector } from './ModelSelector';
 import { CapabilitiesMenu } from './CapabilitiesMenu';
-import { OmniaModel } from '../../types/ai';
+import { OmniaModel, AIProviderId } from '../../types/ai';
 import { UserMenu } from '../auth/UserMenu';
 import { modKey } from '../../hooks/useKeyboardShortcuts';
 import { Tooltip } from '../ui/Tooltip';
@@ -36,7 +36,8 @@ import { StudioPresenceIndicator } from '../studio/StudioPresenceOverlay';
 
 interface AIHeaderProps {
   currentModel: OmniaModel;
-  onSelectModel: (model: OmniaModel) => void;
+  currentProvider?: AIProviderId;
+  onSelectModel: (model: OmniaModel, provider?: AIProviderId) => void;
   onNewChat: () => void;
   onToggleSidebar: () => void;
   onOpenSettings: () => void;
@@ -56,14 +57,21 @@ interface AIHeaderProps {
   conversationTitle?: string;
 }
 
-const MOBILE_MODEL_OPTIONS: Array<{ id: OmniaModel; name: string; tag: string }> = [
-  { id: 'omnia-1.0', name: 'Omnia 1.0', tag: 'Flagship' },
-  { id: 'omnia-creative', name: 'Omnia Creative', tag: 'Generative' },
-  { id: 'omnia-fast', name: 'Omnia Fast', tag: 'Low Latency' },
+const MOBILE_MODEL_OPTIONS: Array<{
+  id: OmniaModel;
+  provider: AIProviderId;
+  name: string;
+  tag: string;
+}> = [
+  { id: 'omnia-1.0', provider: 'gemini', name: 'Omnia 1.0 (Gemini)', tag: 'Flagship' },
+  { id: 'omnia-fast', provider: 'gemini', name: 'Omnia Fast (Gemini)', tag: 'Low Latency' },
+  { id: 'llama-3.3-70b-versatile', provider: 'groq', name: 'Llama 3.3 70B (Groq)', tag: 'Groq LPU' },
+  { id: 'openrouter/free', provider: 'openrouter', name: 'Auto Router (OpenRouter)', tag: 'FREE' },
 ];
 
 export const AIHeader: React.FC<AIHeaderProps> = ({
   currentModel,
+  currentProvider,
   onSelectModel,
   onNewChat,
   onToggleSidebar,
@@ -281,7 +289,7 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
                           role="menuitemradio"
                           aria-checked={isActive}
                           onClick={() => {
-                            onSelectModel(option.id);
+                            onSelectModel(option.id, option.provider);
                             setMobileMenuOpen(false);
                           }}
                           className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-left text-xs transition-colors cursor-pointer touch-manipulation ${
@@ -534,7 +542,11 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
 
         {/* Center: Model Selector, Capabilities, Create Hub & Consolidated Studio Hubs Switcher */}
         <div className="hidden xl:flex items-center gap-2 shrink-0">
-          <ModelSelector currentModel={currentModel} onSelectModel={onSelectModel} />
+          <ModelSelector
+            currentModel={currentModel}
+            currentProvider={currentProvider}
+            onSelectModel={onSelectModel}
+          />
           <CapabilitiesMenu />
 
           {onOpenCreateHub && (
@@ -716,7 +728,11 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
 
           {/* Model Selector on Medium Screens */}
           <div className="block xl:hidden">
-            <ModelSelector currentModel={currentModel} onSelectModel={onSelectModel} />
+            <ModelSelector
+              currentModel={currentModel}
+              currentProvider={currentProvider}
+              onSelectModel={onSelectModel}
+            />
           </div>
 
           {onToggleWideCanvas && (

@@ -172,10 +172,19 @@ import {
   getAppUrl,
   isRealEnvValue,
   getGeminiApiKey,
+  getGroqApiKey,
+  getOpenRouterApiKey,
   getConfiguredAdminKey,
   getAdminAllowlistEmails,
   getSystemConfigurationSnapshot,
 } from './src/server/config/envConfig';
+import {
+  getMultiProviderModelCatalog,
+  executeMultiProviderChatWithFailover,
+  type AIProviderId,
+  type ReasoningEffortLevel,
+  type FailoverAttemptRecord,
+} from './src/server/ai/multiProviderRouter';
 import {
   classifyUpstreamError,
   HIGH_TRAFFIC_USER_MESSAGE,
@@ -1068,6 +1077,31 @@ export async function createExpressApp(options?: {
     });
   });
 
+  // Live Multi-Provider Model Discovery Endpoint (Google Gemini, Groq, OpenRouter — Free Models)
+  app.get('/api/models', generalApiRateLimiter.getMiddleware(), async (req, res) => {
+    try {
+      const forceRefresh = req.query.refresh === 'true' || req.query.refresh === '1';
+      const catalog = await getMultiProviderModelCatalog({
+        forceRefresh,
+        geminiClientOverride: ai,
+      });
+      res.setHeader(
+        'Cache-Control',
+        forceRefresh ? 'no-store' : 'public, max-age=120, stale-while-revalidate=300'
+      );
+      res.json(catalog);
+    } catch (err: any) {
+      sendSafeErrorResponse(res, {
+        status: 503,
+        code: 'MODEL_CATALOG_UNAVAILABLE',
+        category: 'API_UNAVAILABLE',
+        message: 'Unable to retrieve live model catalog right now.',
+        requestId: (req as any).id || 'models_catalog',
+        retryable: true,
+      });
+    }
+  });
+
   // System instruction for Omnia enforcing core Vizra identity, architecture, and behavior
   const systemInstruction = `You are OMNIA, the intelligent AI operating layer and assistant created by VIZRA.
 Product: Omnia by Vizra.
@@ -1667,10 +1701,35 @@ Revise only where necessary. Do not expose this checklist or describe internal r
         ragContext,
         needWebResearch = false,
         mode = 'quick',
+        model: requestedModelRaw,
+        provider: requestedProviderRaw,
+        reasoningEffort: requestedEffortRaw,
         attachments = [],
         temporarySession = false,
         sessionInstructions = '',
       } = req.body || {};
+
+      const requestedModelId =
+        typeof requestedModelRaw === 'string' && requestedModelRaw.trim()
+          ? requestedModelRaw.trim().slice(0, 128)
+          : undefined;
+      const requestedProvider: AIProviderId | undefined =
+        requestedProviderRaw === 'gemini' ||
+        requestedProviderRaw === 'groq' ||
+        requestedProviderRaw === 'openrouter'
+          ? requestedProviderRaw
+          : requestedModelId &&
+            (requestedModelId === 'openrouter/free' ||
+              requestedModelId.includes('/') ||
+              requestedModelId.endsWith(':free'))
+          ? 'openrouter'
+          : requestedModelId && /^(llama-|deepseek-|qwen|gemma2-|mixtral-)/i.test(requestedModelId)
+          ? 'groq'
+          : undefined;
+      const requestedReasoningEffort: ReasoningEffortLevel =
+        requestedEffortRaw === 'low' || requestedEffortRaw === 'high'
+          ? requestedEffortRaw
+          : 'medium';
 
       const isTempSession = Boolean(temporarySession);
       if (isTempSession) {
@@ -1803,7 +1862,7 @@ Revise only where necessary. Do not expose this checklist or describe internal r
         return;
       }
 
-      if (!ai) {
+      if (!ai && !getGroqApiKey() && !getOpenRouterApiKey()) {
         sendSafeErrorResponse(res, {
           status: 503,
           code: 'SERVER_GEMINI_NOT_CONFIGURED',
@@ -2284,7 +2343,7 @@ Revise only where necessary. Do not expose this checklist or describe internal r
 
           // Retrieve Approved Omnia Platform/Learning Knowledge (bounded & isolated; skipped in Temporary Chat)
           let approvedKnowledge = '';
-          if (!isTempSession) {
+          if (!isTempSession && ai) {
             retrievalProviders.push('approved_learning');
             const learningExec = await runBoundedRetrieval(
               () => getApprovedKnowledgeContext(rewrittenQuery, ai!),
@@ -2443,23 +2502,45 @@ Revise only where necessary. Do not expose this checklist or describe internal r
             parts: userParts,
           });
 
-          const deepThink = mode === 'think';
+          const deepThink = mode === 'think' || requestedReasoningEffort === 'high';
 
           let response: any;
           let isFallback = false;
           let webSearchFailedFallback = false;
           let totalRetriesUsed = 0;
           let lastProviderStatus: number | undefined = undefined;
+          let activeProviderId: AIProviderId = requestedProvider || 'gemini';
+          let activeProviderLabel: 'Google Gemini' | 'Groq' | 'OpenRouter' =
+            activeProviderId === 'groq'
+              ? 'Groq'
+              : activeProviderId === 'openrouter'
+              ? 'OpenRouter'
+              : 'Google Gemini';
+          let activeModelDisplayName =
+            requestedModelId === 'omnia-fast' || requestedModelId === 'gemini-3.1-flash-lite'
+              ? 'Omnia Fast'
+              : requestedModelId === 'omnia-creative'
+              ? 'Omnia Creative'
+              : 'Omnia 1.0';
+          let activeAttributionLabel = `Response generated using ${activeProviderLabel} · ${activeModelDisplayName}`;
+          let multiProviderFailoverUsed = false;
+          let multiProviderFailoverHistory: FailoverAttemptRecord[] = [];
           const startTime = Date.now();
 
           // Health-aware compatible Gemini fallback chain (respects operator OMNIA_FALLBACK_MODELS allowlist)
           const basePreferred =
-            deepThink || mode === 'research'
+            requestedModelId === 'omnia-fast' || requestedModelId === 'gemini-3.1-flash-lite'
+              ? ['gemini-3.1-flash-lite', 'gemini-4-hydrogen']
+              : requestedModelId === 'omnia-1.0' ||
+                requestedModelId === 'omnia-creative' ||
+                requestedModelId === 'gemini-4-hydrogen'
+              ? ['gemini-4-hydrogen', 'gemini-3.1-flash-lite']
+              : deepThink || mode === 'research'
               ? ['gemini-4-hydrogen', 'gemini-3.1-flash-lite']
               : ['gemini-3.1-flash-lite', 'gemini-4-hydrogen'];
           const preferredModels = resolveFallbackModelChain(basePreferred);
           const modelsToTry = geminiModelHealthTracker.orderCandidates(preferredModels);
-          let usedModel = modelsToTry[0];
+          let usedModel = requestedModelId || modelsToTry[0];
           let lastError: any = null;
 
           // 48s generation budget fits cleanly within Vercel maxDuration: 60s
@@ -2475,7 +2556,80 @@ Revise only where necessary. Do not expose this checklist or describe internal r
             writeSseFrame(res, 'delta', { requestId, text: redactSensitiveOutput(deltaText) });
           };
 
-          for (let idx = 0; idx < modelsToTry.length; idx++) {
+          const shouldUseMultiProviderRouterFirst =
+            requestedProvider === 'groq' ||
+            requestedProvider === 'openrouter' ||
+            !ai;
+
+          if (shouldUseMultiProviderRouterFirst) {
+            const mpOutcome = await executeMultiProviderChatWithFailover({
+              prompt: finalUserText,
+              systemInstruction: systemInstructionWithBoundary,
+              conversationHistory: historyCheck.turns,
+              userParts,
+              attachments,
+              requestedModel: requestedModelId,
+              requestedProvider,
+              reasoningEffort: requestedReasoningEffort,
+              enableWebSearch,
+              deepThink,
+              minorSafeMode: chatAgeGate.context.requiresMinorSafeDirectives,
+              stream: sseOpen,
+              timeoutBudgetMs: getRemainingChatBudget(),
+              geminiClient: ai,
+              buildGeminiConfig: (mId, cfgOpts) => buildConfigForModel(mId, cfgOpts),
+              onStreamDelta: emitStreamDelta,
+              onFailoverSwitch: (switchInfo) => {
+                totalRetriesUsed += 1;
+                isFallback = true;
+                multiProviderFailoverUsed = true;
+                retrievalErrors.push(
+                  `failover_${switchInfo.fromProvider}:${switchInfo.fromModelId}->${switchInfo.toProvider}:${switchInfo.toModelId}`
+                );
+                if (sseOpen && !streamedAnyDeltaToClient) {
+                  writeSseFrame(res, 'status', {
+                    requestId,
+                    status: 'failover',
+                    fromProvider: switchInfo.fromProvider,
+                    fromModel: switchInfo.fromModelId,
+                    fromModelName: switchInfo.fromModelName,
+                    toProvider: switchInfo.toProvider,
+                    toModel: switchInfo.toModelId,
+                    toModelName: switchInfo.toModelName,
+                    message: switchInfo.message,
+                  });
+                }
+              },
+            });
+
+            multiProviderFailoverHistory = mpOutcome.failoverHistory;
+            multiProviderFailoverUsed = mpOutcome.failoverUsed;
+            usedModel = mpOutcome.model;
+            activeProviderId = mpOutcome.provider;
+            activeProviderLabel = mpOutcome.providerLabel;
+            activeModelDisplayName = mpOutcome.modelName;
+            activeAttributionLabel = mpOutcome.attributionLabel;
+
+            if (mpOutcome.ok) {
+              response = mpOutcome.rawGeminiResponse || {
+                text: mpOutcome.text,
+                candidates: [
+                  {
+                    finishReason: 'STOP',
+                    content: { role: 'model', parts: [{ text: mpOutcome.text }] },
+                  },
+                ],
+              };
+            } else {
+              lastError = Object.assign(new Error(mpOutcome.error?.message || 'Multi-provider generation failed'), {
+                status: mpOutcome.error?.status || 503,
+                code: mpOutcome.error?.code,
+              });
+              lastProviderStatus = mpOutcome.error?.status || 503;
+            }
+          }
+
+          for (let idx = 0; !shouldUseMultiProviderRouterFirst && idx < modelsToTry.length; idx++) {
             const remaining = getRemainingChatBudget();
             if (remaining < 4000) break;
             const m = modelsToTry[idx];
@@ -2576,7 +2730,7 @@ Revise only where necessary. Do not expose this checklist or describe internal r
           }
 
           // If googleSearch tool failed across candidates, retry transparently WITHOUT web search
-          if (!response && enableWebSearch && !streamedAnyDeltaToClient) {
+          if (!shouldUseMultiProviderRouterFirst && !response && enableWebSearch && !streamedAnyDeltaToClient) {
             const lastClass = isRetryableProviderError(lastError);
             if (lastClass.retryable || lastClass.status === 429 || lastClass.status === 503 || lastClass.status === 504) {
               webSearchFailedFallback = true;
@@ -2645,6 +2799,74 @@ Revise only where necessary. Do not expose this checklist or describe internal r
                   retrievalErrors.push(`fallback_${m}: ${fbStatus || 'transient error'}`);
                   if (streamedAnyDeltaToClient) break;
                 }
+              }
+            }
+          }
+
+          // Cross-provider failover: if primary Gemini models failed with a retryable error and Groq or OpenRouter is configured, fail over automatically
+          if (
+            !shouldUseMultiProviderRouterFirst &&
+            !response &&
+            !streamedAnyDeltaToClient &&
+            (getGroqApiKey() || getOpenRouterApiKey())
+          ) {
+            const lastClass = isRetryableProviderError(lastError);
+            if (lastClass.retryable || lastClass.status === 429 || (lastClass.status && lastClass.status >= 500)) {
+              const crossProviderTarget: AIProviderId = getGroqApiKey() ? 'groq' : 'openrouter';
+              const crossProviderModel =
+                crossProviderTarget === 'groq' ? 'llama-3.3-70b-versatile' : 'openrouter/free';
+              const crossProviderName =
+                crossProviderTarget === 'groq' ? 'Llama 3.3 70B' : 'OpenRouter Free';
+
+              if (sseOpen) {
+                writeSseFrame(res, 'status', {
+                  requestId,
+                  status: 'failover',
+                  fromProvider: 'gemini',
+                  fromModel: usedModel,
+                  toProvider: crossProviderTarget,
+                  toModel: crossProviderModel,
+                  toModelName: crossProviderName,
+                  message: `Model unavailable. Switching to ${crossProviderName}...`,
+                });
+              }
+
+              const crossOutcome = await executeMultiProviderChatWithFailover({
+                prompt: finalUserText,
+                systemInstruction: systemInstructionWithBoundary,
+                conversationHistory: historyCheck.turns,
+                userParts,
+                attachments,
+                requestedModel: crossProviderModel,
+                requestedProvider: crossProviderTarget,
+                reasoningEffort: requestedReasoningEffort,
+                enableWebSearch: false,
+                deepThink,
+                minorSafeMode: chatAgeGate.context.requiresMinorSafeDirectives,
+                stream: sseOpen,
+                timeoutBudgetMs: Math.max(6000, getRemainingChatBudget()),
+                geminiClient: null,
+                onStreamDelta: emitStreamDelta,
+              });
+
+              if (crossOutcome.ok) {
+                isFallback = true;
+                multiProviderFailoverUsed = true;
+                multiProviderFailoverHistory = crossOutcome.failoverHistory;
+                usedModel = crossOutcome.model;
+                activeProviderId = crossOutcome.provider;
+                activeProviderLabel = crossOutcome.providerLabel;
+                activeModelDisplayName = crossOutcome.modelName;
+                activeAttributionLabel = crossOutcome.attributionLabel;
+                response = {
+                  text: crossOutcome.text,
+                  candidates: [
+                    {
+                      finishReason: 'STOP',
+                      content: { role: 'model', parts: [{ text: crossOutcome.text }] },
+                    },
+                  ],
+                };
               }
             }
           }
@@ -2917,8 +3139,28 @@ Revise only where necessary. Do not expose this checklist or describe internal r
             retrievalCoalesced,
           });
 
+          if (!shouldUseMultiProviderRouterFirst && activeProviderId === 'gemini') {
+            activeModelDisplayName =
+              usedModel === 'gemini-3.1-flash-lite'
+                ? 'Omnia Fast (Gemini 3.1 Flash Lite)'
+                : requestedModelId === 'omnia-creative'
+                ? 'Omnia Creative (Gemini 4 Hydrogen)'
+                : 'Omnia 1.0 (Gemini 4 Hydrogen)';
+            activeAttributionLabel = `Response generated using ${activeProviderLabel} · ${activeModelDisplayName}`;
+            if (isFallback) {
+              multiProviderFailoverUsed = true;
+            }
+          }
+
           const resultPayload = {
             text,
+            provider: activeProviderId,
+            providerLabel: activeProviderLabel,
+            model: usedModel,
+            modelName: activeModelDisplayName,
+            attributionLabel: activeAttributionLabel,
+            failoverUsed: multiProviderFailoverUsed,
+            failoverHistory: multiProviderFailoverHistory,
             sources: mergedSources,
             webSearchQueries,
             groundingMetadata: grounding,
@@ -2927,10 +3169,11 @@ Revise only where necessary. Do not expose this checklist or describe internal r
               requestId,
               queueWaitMs: queueTicket?.queueWaitMs || 0,
               retriesUsed: totalRetriesUsed,
-              fallbackActivated: isFallback,
+              fallbackActivated: isFallback || multiProviderFailoverUsed,
               model: usedModel,
+              provider: activeProviderId,
               cacheHit: false,
-              recovered: totalRetriesUsed > 0 || isFallback,
+              recovered: totalRetriesUsed > 0 || isFallback || multiProviderFailoverUsed,
               streamed: streamedAnyDeltaToClient,
             },
             sourceValidationGate: {
