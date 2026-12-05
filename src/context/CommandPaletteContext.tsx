@@ -36,6 +36,7 @@ export const CommandPaletteProvider: React.FC<{ children: React.ReactNode }> = (
   // while supporting Cmd+Shift+P / Ctrl+Shift+P everywhere including /ai)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (typeof e.key !== 'string') return;
       const key = e.key.toLowerCase();
       const mod = e.metaKey || e.ctrlKey;
 

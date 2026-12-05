@@ -158,6 +158,7 @@ export const StudioQuickActionsMenu: React.FC<StudioQuickActionsMenuProps> = ({
   // Keyboard shortcuts: Alt+Q to toggle, Escape to step back or close
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (typeof event.key !== 'string') return;
       if (event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === 'q') {
         event.preventDefault();
         setIsOpen((prev) => !prev);

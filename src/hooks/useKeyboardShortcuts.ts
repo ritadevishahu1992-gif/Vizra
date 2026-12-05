@@ -200,6 +200,7 @@ export function useKeyboardShortcuts({
           target.tagName === 'SELECT' ||
           target.isContentEditable);
 
+      if (typeof event.key !== 'string') return;
       const key = event.key.toLowerCase();
 
       // 1. ESCAPE: Always handled, regardless of input focus (closes modals or blurs)

@@ -278,8 +278,10 @@ export async function createExpressApp(options?: {
       return;
     }
     const lowerPath = decodedPath.toLowerCase();
+    const isViteDevDep =
+      !isProductionEnv() && lowerPath.startsWith('/node_modules/.vite/');
     const isSensitiveSegment =
-      /(^|\/)\.(?!well-known(\/|$))/.test(lowerPath) ||
+      (!isViteDevDep && /(^|\/)\.(?!well-known(\/|$))/.test(lowerPath)) ||
       lowerPath.startsWith('/data/') ||
       lowerPath === '/data' ||
       lowerPath === '/server.ts' ||
