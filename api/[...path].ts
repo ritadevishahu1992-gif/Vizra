@@ -1,10 +1,7 @@
-import { getVercelApp } from '../server';
+import handler from './index';
 
 /**
- * Vercel Serverless Function catch-all bridge for /api/* and scheduled /api/cron/omnia-sync.
- * Note: Persistent /live WebSocket streaming requires a stateful Node runtime rather than stateless HTTP serverless.
+ * Legacy catch-all bridge delegating to /api/index.ts so both Vercel routing
+ * conventions share the exact same resilient Express serverless adapter.
  */
-export default async function handler(req: any, res: any) {
-  const app = await getVercelApp();
-  return app(req, res);
-}
+export default handler;

@@ -9,14 +9,22 @@
 
 export type ApiErrorCategory =
   | 'API_UNAVAILABLE'
+  | 'BACKEND_ROUTING_ERROR'
+  | 'BACKEND_NOT_CONFIGURED'
   | 'REQUEST_TIMEOUT'
   | 'RATE_LIMIT_EXCEEDED'
   | 'AUTH_FAILURE'
+  | 'PROVIDER_AUTH_FAILURE'
+  | 'PAYMENT_REQUIRED'
   | 'INSUFFICIENT_PERMISSIONS'
   | 'INVALID_REQUEST'
+  | 'MODEL_NOT_FOUND'
   | 'MODEL_UNAVAILABLE'
   | 'PROVIDER_QUOTA'
   | 'PROVIDER_OVERLOAD'
+  | 'PROVIDER_5XX'
+  | 'MALFORMED_RESPONSE'
+  | 'STREAM_INTERRUPTED'
   | 'CAPACITY_QUEUE_FULL'
   | 'CAPACITY_QUEUE_TIMEOUT'
   | 'DUPLICATE_IN_FLIGHT'
@@ -35,7 +43,7 @@ export interface NormalizedApiError {
 }
 
 export const HIGH_TRAFFIC_MESSAGE =
-  'Omnia is temporarily handling high traffic. Your message is preserved — please click Retry in a few seconds.';
+  'AI provider is temporarily experiencing high demand. Your message is preserved — please click Retry in a few seconds.';
 
 const CLIENT_ID_STORAGE_KEY = 'vizra_session_client_id_v1';
 let memoryClientId: string | null = null;
@@ -154,26 +162,84 @@ export function classifyApiError(
     };
   }
 
+  if (code === 'BACKEND_ROUTING_ERROR' || status === 405) {
+    return {
+      category: 'BACKEND_ROUTING_ERROR',
+      code: code || 'BACKEND_ROUTING_ERROR',
+      status: status || 405,
+      userMessage:
+        serverMessage && serverMessage.length < 280
+          ? serverMessage
+          : 'VIZRA API endpoint did not handle this request (HTTP 405 / HTML fallback). Verify the backend deployment routing.',
+      retryable: false,
+    };
+  }
+
+  if (code === 'SERVER_AI_PROVIDERS_NOT_CONFIGURED' || code.includes('NOT_CONFIGURED')) {
+    return {
+      category: 'BACKEND_NOT_CONFIGURED',
+      code: code || 'BACKEND_NOT_CONFIGURED',
+      status: status || 503,
+      userMessage:
+        serverMessage && serverMessage.length < 280
+          ? serverMessage
+          : 'No AI provider API keys are configured on the server. Configure GEMINI_API_KEY, GROQ_API_KEY, or OPENROUTER_API_KEY.',
+      retryable: false,
+    };
+  }
+
+  if (code === 'MALFORMED_PROVIDER_RESPONSE' || code === 'MALFORMED_RESPONSE') {
+    return {
+      category: 'MALFORMED_RESPONSE',
+      code,
+      status: status || 502,
+      userMessage:
+        serverMessage && serverMessage.length < 240
+          ? serverMessage
+          : 'The AI service returned a malformed response. Your message is preserved — please click Retry.',
+      retryable: true,
+      retryAfterSec: retryAfterSec ?? 2,
+    };
+  }
+
+  if (code === 'STREAM_INTERRUPTED') {
+    return {
+      category: 'STREAM_INTERRUPTED',
+      code,
+      status: status || 503,
+      userMessage:
+        serverMessage && serverMessage.length < 240
+          ? serverMessage
+          : 'The live response stream was interrupted. Your message is preserved — click Retry to try again.',
+      retryable: true,
+      retryAfterSec: retryAfterSec ?? 2,
+    };
+  }
+
   if (status === 408 || status === 504 || code.includes('TIMEOUT')) {
     return {
       category: 'REQUEST_TIMEOUT',
       code: code || 'REQUEST_TIMEOUT',
       status: status || 504,
-      userMessage: 'The AI provider took too long to respond. Your message is preserved — please click Retry.',
+      userMessage:
+        serverMessage && serverMessage.length < 240
+          ? serverMessage
+          : 'Request timed out while waiting for the AI provider. Your message is preserved — please click Retry.',
       retryable: true,
       retryAfterSec: retryAfterSec ?? 3,
     };
   }
 
-  if (status === 402 || code === 'CREDIT_LIMIT_EXCEEDED') {
+  if (status === 402 || code === 'CREDIT_LIMIT_EXCEEDED' || code.includes('PAYMENT_REQUIRED')) {
+    const isProviderPayment = code.includes('PAYMENT_REQUIRED') || /provider|openrouter|groq|gemini/i.test(rawMsg);
     return {
-      category: 'PROVIDER_QUOTA',
-      code: code || 'CREDIT_LIMIT_EXCEEDED',
+      category: isProviderPayment ? 'PAYMENT_REQUIRED' : 'PROVIDER_QUOTA',
+      code: code || 'PAYMENT_REQUIRED',
       status: 402,
       userMessage:
-        serverMessage && serverMessage.length < 220
+        serverMessage && serverMessage.length < 240
           ? serverMessage
-          : 'Monthly AI credit limit reached. Upgrade your plan in Pricing to continue.',
+          : 'Credits exhausted or payment required (HTTP 402). Switch to a free model or check your billing plan.',
       retryable: false,
     };
   }
@@ -182,7 +248,7 @@ export function classifyApiError(
     status === 429 ||
     code.includes('RATE_LIMIT') ||
     code.includes('QUOTA') ||
-    /resource_exhausted|quota|too many requests|high traffic/i.test(rawMsg)
+    /resource_exhausted|quota|too many requests/i.test(rawMsg)
   ) {
     const isQuota = code.includes('QUOTA') || /resource_exhausted|quota/i.test(rawMsg);
     return {
@@ -190,11 +256,31 @@ export function classifyApiError(
       code: code || (isQuota ? 'PROVIDER_QUOTA' : 'RATE_LIMIT_EXCEEDED'),
       status: status || 429,
       userMessage:
-        serverMessage && serverMessage.length < 220
+        serverMessage && serverMessage.length < 240
           ? serverMessage
-          : HIGH_TRAFFIC_MESSAGE,
+          : 'Rate limit reached (HTTP 429). Your message is preserved — please wait a few seconds and click Retry, or switch models.',
       retryable: true,
       retryAfterSec: retryAfterSec ?? 5,
+    };
+  }
+
+  // Distinguish upstream provider API key failure (401) from user session expiry (401)
+  if (
+    code.includes('PROVIDER_AUTH') ||
+    code.startsWith('GEMINI_HTTP_401') ||
+    code.startsWith('GROQ_HTTP_401') ||
+    code.startsWith('OPENROUTER_HTTP_401') ||
+    (status === 401 && /api key|provider|openrouter|groq|gemini/i.test(rawMsg))
+  ) {
+    return {
+      category: 'PROVIDER_AUTH_FAILURE',
+      code: code || 'PROVIDER_AUTH_FAILURE',
+      status: 401,
+      userMessage:
+        serverMessage && serverMessage.length < 240
+          ? serverMessage
+          : 'AI provider API authentication failed (HTTP 401). Verify the configured server API key or switch to another provider.',
+      retryable: false,
     };
   }
 
@@ -203,7 +289,10 @@ export function classifyApiError(
       category: 'AUTH_FAILURE',
       code: code || 'AUTH_FAILURE',
       status: 401,
-      userMessage: 'Your session needs to be refreshed. Please sign in again to continue.',
+      userMessage:
+        serverMessage && serverMessage.length < 220
+          ? serverMessage
+          : 'Your session needs to be refreshed. Please sign in again to continue.',
       retryable: false,
     };
   }
@@ -214,10 +303,24 @@ export function classifyApiError(
       code: code || 'INSUFFICIENT_PERMISSIONS',
       status: 403,
       userMessage:
-        serverMessage && serverMessage.length < 220
+        serverMessage && serverMessage.length < 240
           ? serverMessage
-          : 'You do not have permission to perform this action.',
+          : 'Access denied (HTTP 403). You do not have permission to perform this action.',
       retryable: false,
+    };
+  }
+
+  if (status === 404 || code === 'MODEL_NOT_FOUND') {
+    return {
+      category: 'MODEL_NOT_FOUND',
+      code: code || 'MODEL_NOT_FOUND',
+      status: 404,
+      userMessage:
+        serverMessage && serverMessage.length < 240
+          ? serverMessage
+          : 'Selected AI model or API route was not found (HTTP 404). Please select another model.',
+      retryable: true,
+      retryAfterSec: retryAfterSec ?? 2,
     };
   }
 
@@ -226,7 +329,8 @@ export function classifyApiError(
     status === 413 ||
     status === 422 ||
     code.includes('INVALID_') ||
-    code.includes('PROMPT_POLICY')
+    code.includes('PROMPT_POLICY') ||
+    code.includes('SAFETY')
   ) {
     const isFile =
       status === 413 || code.includes('ATTACHMENT') || code.includes('FILE');
@@ -239,28 +343,36 @@ export function classifyApiError(
           ? serverMessage
           : isFile
           ? 'The uploaded file could not be processed. Ensure it is under 10 MB and a supported format.'
-          : 'The request could not be processed. Please review your input and try again.',
+          : 'The request could not be processed (HTTP 400). Please review your input and try again.',
       retryable: false,
     };
   }
 
-  if (
-    status === 503 ||
-    code.includes('MODEL_UNAVAILABLE') ||
-    code.includes('GEMINI_NOT_CONFIGURED') ||
-    code.includes('HIGH_TRAFFIC') ||
-    code.includes('OVERLOAD')
-  ) {
+  if (status === 503 || code.includes('MODEL_UNAVAILABLE') || code.includes('OVERLOAD')) {
     return {
       category: code.includes('OVERLOAD') ? 'PROVIDER_OVERLOAD' : 'MODEL_UNAVAILABLE',
       code: code || 'SERVICE_UNAVAILABLE',
       status: 503,
       userMessage:
-        serverMessage && serverMessage.length < 220
+        serverMessage && serverMessage.length < 240
           ? serverMessage
-          : HIGH_TRAFFIC_MESSAGE,
+          : 'AI provider is temporarily unavailable (HTTP 503). Your message is preserved — please click Retry or select another model.',
       retryable: true,
       retryAfterSec: retryAfterSec ?? 4,
+    };
+  }
+
+  if (status === 500 || status === 502) {
+    return {
+      category: 'PROVIDER_5XX',
+      code: code || `HTTP_${status}`,
+      status,
+      userMessage:
+        serverMessage && serverMessage.length < 240
+          ? serverMessage
+          : `Server or upstream AI provider error (HTTP ${status}). Your message is preserved — please click Retry.`,
+      retryable: true,
+      retryAfterSec: retryAfterSec ?? 3,
     };
   }
 
@@ -280,9 +392,9 @@ export function classifyApiError(
     code: code || 'UPSTREAM_ERROR',
     status: status || 500,
     userMessage:
-      serverMessage && serverMessage.length < 220
+      serverMessage && serverMessage.length < 240
         ? serverMessage
-        : HIGH_TRAFFIC_MESSAGE,
+        : 'Unable to complete the AI request due to a server error. Your message is preserved — please click Retry.',
     retryable: true,
     retryAfterSec: retryAfterSec ?? 3,
   };
@@ -439,7 +551,11 @@ export async function fetchWithRetry(
         }
       }
 
-      if (!isTransientStatus || attempt === maxRetries) {
+      // Never auto-retry if backend already exhausted server-side retries & multi-provider failover
+      const backendFailoverExhausted =
+        response.headers.get('X-Vizra-Failover-Exhausted') === 'true';
+
+      if (!isTransientStatus || backendFailoverExhausted || attempt === maxRetries) {
         return response;
       }
 

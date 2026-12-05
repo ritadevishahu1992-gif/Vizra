@@ -268,8 +268,8 @@ async function parseSseChatResponse(
       ok: false,
       requestId,
       error: {
-        message: HIGH_TRAFFIC_MESSAGE,
-        category: 'NETWORK_INTERRUPTION',
+        message: 'The live response stream could not be opened. Your message is preserved — please click Retry.',
+        category: 'STREAM_INTERRUPTED',
         retryable: true,
         retryAfterSec: 2,
       },
@@ -384,6 +384,19 @@ async function parseSseChatResponse(
     };
   }
 
+  if (!errorPayload) {
+    return {
+      ok: false,
+      requestId,
+      error: {
+        message: 'The live response stream closed unexpectedly before finishing. Your message is preserved — click Retry.',
+        category: 'STREAM_INTERRUPTED',
+        retryable: true,
+        retryAfterSec: 2,
+      },
+    };
+  }
+
   const classified = classifyApiError(
     errorPayload?.status || 503,
     errorPayload?.code,
@@ -397,8 +410,8 @@ async function parseSseChatResponse(
     requestId,
     partialSources: Array.isArray(errorPayload?.partialSources) ? errorPayload.partialSources : undefined,
     error: {
-      message: classified.userMessage || HIGH_TRAFFIC_MESSAGE,
-      category: classified.category,
+      message: errorPayload?.message || classified.userMessage,
+      category: errorPayload?.category || classified.category,
       retryable: errorPayload?.retryable ?? classified.retryable,
       retryAfterSec: errorPayload?.retryAfterSec ?? classified.retryAfterSec,
     },
@@ -455,13 +468,15 @@ async function postChatToServer(
       },
       {
         timeoutMs: 52000,
-        maxRetries: 3,
+        // Cap client retries at 1 (with same X-Idempotency-Key) because the backend already handles
+        // exponential backoff and cross-provider failover; prevents duplicate retries & charges.
+        maxRetries: 1,
         baseDelayMs: 700,
-        maxDelayMs: 5500,
+        maxDelayMs: 4000,
         signal: options.signal,
         onRetry: ({ attempt, status }) => {
           if (status === 429 || status === 503) {
-            options.onStatusChange?.(`High demand — retrying automatically (attempt ${attempt + 1})…`);
+            options.onStatusChange?.(`Provider busy — retrying automatically (attempt ${attempt + 1})…`);
           } else {
             options.onStatusChange?.(`Reconnecting to Omnia (attempt ${attempt + 1})…`);
           }
@@ -470,6 +485,25 @@ async function postChatToServer(
     );
 
     const contentType = (res.headers.get('content-type') || '').toLowerCase();
+
+    // Detect Vercel / static-host API routing failure immediately (HTML fallback or HTTP 405 on POST /api/chat)
+    if (res.status === 405 || contentType.includes('text/html')) {
+      const routingError = classifyApiError(
+        res.status === 200 ? 405 : res.status,
+        'BACKEND_ROUTING_ERROR',
+        `VIZRA API endpoint (/api/chat) returned ${res.status === 405 ? 'HTTP 405 Method Not Allowed' : 'an HTML page'} instead of JSON. This indicates a deployment API routing misconfiguration rather than AI traffic overload.`
+      );
+      return {
+        ok: false,
+        requestId,
+        error: {
+          message: routingError.userMessage,
+          category: routingError.category,
+          retryable: false,
+        },
+      };
+    }
+
     if (res.ok && contentType.includes('text/event-stream')) {
       const sseOutcome = await parseSseChatResponse(res, requestId, options);
       if (sseOutcome.ok) return sseOutcome;
@@ -486,6 +520,24 @@ async function postChatToServer(
     }
 
     const data = await res.json().catch(() => null);
+
+    if (res.ok && data === null) {
+      const malformedErr = classifyApiError(
+        502,
+        'MALFORMED_RESPONSE',
+        'VIZRA API returned a non-JSON or malformed response body. Your message is preserved — please click Retry.'
+      );
+      return {
+        ok: false,
+        requestId,
+        error: {
+          message: malformedErr.userMessage,
+          category: malformedErr.category,
+          retryable: true,
+          retryAfterSec: 2,
+        },
+      };
+    }
 
     if (res.ok && data?.text && typeof data.text === 'string' && data.text.trim()) {
       return {
@@ -536,10 +588,10 @@ async function postChatToServer(
       requestId,
       partialSources: Array.isArray(data?.partialSources) ? data.partialSources : undefined,
       error: {
-        message: classified.userMessage || HIGH_TRAFFIC_MESSAGE,
-        category: classified.category,
-        retryable: classified.retryable,
-        retryAfterSec: classified.retryAfterSec,
+        message: data?.error?.message || classified.userMessage,
+        category: data?.error?.category || classified.category,
+        retryable: typeof data?.error?.retryable === 'boolean' ? data.error.retryable : classified.retryable,
+        retryAfterSec: classified.retryable ? classified.retryAfterSec : undefined,
       },
     };
   } catch (err: any) {

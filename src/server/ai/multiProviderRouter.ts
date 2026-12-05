@@ -1,6 +1,7 @@
 import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import { getGeminiApiKey, getGroqApiKey, getOpenRouterApiKey, getAppUrl } from '../config/envConfig';
 import { redactSensitiveOutput } from '../security';
+import { classifyUpstreamError, extractUpstreamStatusCode } from '../errorHandler';
 
 export type AIProviderId = 'gemini' | 'groq' | 'openrouter';
 
@@ -72,6 +73,12 @@ export interface MultiProviderChatRequest {
   minorSafeMode?: boolean;
   stream?: boolean;
   timeoutBudgetMs?: number;
+  requestId?: string;
+  /**
+   * When true, if the primary provider fails with a provider-level credential or billing error (401/402),
+   * allow failing over to a DIFFERENT configured provider while never retrying the broken provider.
+   */
+  allowCrossProviderAuthFailover?: boolean;
   geminiClient?: GoogleGenAI | null;
   buildGeminiConfig?: (
     modelId: string,
@@ -138,6 +145,7 @@ export class ProviderExecutionError extends Error {
   retryable: boolean;
   isSafetyRefusal: boolean;
   retryAfterSec?: number;
+  providerLevelFailure: boolean;
 
   constructor(opts: {
     message: string;
@@ -147,6 +155,7 @@ export class ProviderExecutionError extends Error {
     retryable: boolean;
     isSafetyRefusal?: boolean;
     retryAfterSec?: number;
+    providerLevelFailure?: boolean;
   }) {
     super(opts.message);
     this.name = 'ProviderExecutionError';
@@ -156,7 +165,331 @@ export class ProviderExecutionError extends Error {
     this.retryable = opts.retryable;
     this.isSafetyRefusal = Boolean(opts.isSafetyRefusal);
     this.retryAfterSec = opts.retryAfterSec;
+    this.providerLevelFailure = Boolean(opts.providerLevelFailure);
   }
+}
+
+export interface ProviderHealthEntry {
+  provider: AIProviderId;
+  status: 'healthy' | 'degraded' | 'auth_error' | 'billing_error' | 'unconfigured';
+  successCount: number;
+  failureCount: number;
+  consecutiveFailures: number;
+  lastHttpStatus?: number;
+  lastFailureCategory?: string;
+  lastSuccessAt?: string;
+  lastFailureAt?: string;
+  cooldownUntil?: string;
+}
+
+interface InternalProviderHealth {
+  successCount: number;
+  failureCount: number;
+  consecutiveFailures: number;
+  lastHttpStatus?: number;
+  lastFailureCategory?: string;
+  lastSuccessAt?: number;
+  lastFailureAt?: number;
+  cooldownUntil: number;
+}
+
+const providerHealthMap: Record<AIProviderId, InternalProviderHealth> = {
+  gemini: { successCount: 0, failureCount: 0, consecutiveFailures: 0, cooldownUntil: 0 },
+  groq: { successCount: 0, failureCount: 0, consecutiveFailures: 0, cooldownUntil: 0 },
+  openrouter: { successCount: 0, failureCount: 0, consecutiveFailures: 0, cooldownUntil: 0 },
+};
+
+export function recordProviderOutcome(
+  provider: AIProviderId,
+  outcome: { ok: true } | { ok: false; status?: number; category?: string }
+): void {
+  const entry = providerHealthMap[provider];
+  if (!entry) return;
+  const now = Date.now();
+  if (outcome.ok) {
+    entry.successCount += 1;
+    entry.consecutiveFailures = 0;
+    entry.lastSuccessAt = now;
+    entry.cooldownUntil = 0;
+    return;
+  }
+  entry.failureCount += 1;
+  entry.consecutiveFailures += 1;
+  entry.lastFailureAt = now;
+  entry.lastHttpStatus = outcome.status;
+  entry.lastFailureCategory = outcome.category;
+  if (outcome.status === 401 || outcome.status === 402) {
+    entry.cooldownUntil = now + 60_000;
+  } else if (entry.consecutiveFailures >= 3) {
+    entry.cooldownUntil = now + 20_000;
+  }
+}
+
+export function resetProviderHealthTracker(): void {
+  for (const key of ['gemini', 'groq', 'openrouter'] as AIProviderId[]) {
+    providerHealthMap[key] = {
+      successCount: 0,
+      failureCount: 0,
+      consecutiveFailures: 0,
+      cooldownUntil: 0,
+    };
+  }
+}
+
+export function getProviderHealthSnapshot(overrides?: {
+  geminiConfigured?: boolean;
+}): Record<AIProviderId, ProviderHealthEntry> {
+  const now = Date.now();
+  const configuredMap: Record<AIProviderId, boolean> = {
+    gemini: overrides?.geminiConfigured ?? Boolean(getGeminiApiKey()),
+    groq: Boolean(getGroqApiKey()),
+    openrouter: Boolean(getOpenRouterApiKey()),
+  };
+
+  const buildEntry = (provider: AIProviderId): ProviderHealthEntry => {
+    const raw = providerHealthMap[provider];
+    const configured = configuredMap[provider];
+    let status: ProviderHealthEntry['status'] = 'healthy';
+    if (!configured) {
+      status = 'unconfigured';
+    } else if (raw.consecutiveFailures > 0 && raw.lastHttpStatus === 401) {
+      status = 'auth_error';
+    } else if (raw.consecutiveFailures > 0 && raw.lastHttpStatus === 402) {
+      status = 'billing_error';
+    } else if (raw.cooldownUntil > now || raw.consecutiveFailures >= 3) {
+      status = 'degraded';
+    }
+    return {
+      provider,
+      status,
+      successCount: raw.successCount,
+      failureCount: raw.failureCount,
+      consecutiveFailures: raw.consecutiveFailures,
+      lastHttpStatus: raw.lastHttpStatus,
+      lastFailureCategory: raw.lastFailureCategory,
+      lastSuccessAt: raw.lastSuccessAt ? new Date(raw.lastSuccessAt).toISOString() : undefined,
+      lastFailureAt: raw.lastFailureAt ? new Date(raw.lastFailureAt).toISOString() : undefined,
+      cooldownUntil: raw.cooldownUntil > now ? new Date(raw.cooldownUntil).toISOString() : undefined,
+    };
+  };
+
+  return {
+    gemini: buildEntry('gemini'),
+    groq: buildEntry('groq'),
+    openrouter: buildEntry('openrouter'),
+  };
+}
+
+/**
+ * Structured, zero-secret AI request telemetry record.
+ * Never includes API keys, Authorization headers, private user prompts, or PII.
+ */
+export interface AiRequestTelemetryRecord {
+  requestId: string;
+  selectedModel: string;
+  provider: AIProviderId | 'none';
+  requestStartedAt: string;
+  responseTimeMs: number;
+  httpStatus: number;
+  failureCategory: string;
+  retryAttempts: number;
+  fallbackModel: string | null;
+  fallbackProvider: AIProviderId | null;
+  finalOutcome: 'success' | 'fallback_success' | 'failed';
+}
+
+const MAX_RECENT_AI_TELEMETRY = 100;
+const recentAiTelemetryEvents: AiRequestTelemetryRecord[] = [];
+
+export function logAiRequestTelemetry(record: AiRequestTelemetryRecord): void {
+  const safeRecord: AiRequestTelemetryRecord = {
+    requestId: String(record.requestId || 'unknown').slice(0, 64),
+    selectedModel: String(record.selectedModel || 'unknown').slice(0, 120),
+    provider: record.provider,
+    requestStartedAt: record.requestStartedAt,
+    responseTimeMs: Math.max(0, Math.round(record.responseTimeMs)),
+    httpStatus: Number.isFinite(record.httpStatus) ? record.httpStatus : 0,
+    failureCategory: String(record.failureCategory || 'NONE').slice(0, 64),
+    retryAttempts: Math.max(0, Math.round(record.retryAttempts)),
+    fallbackModel: record.fallbackModel ? String(record.fallbackModel).slice(0, 120) : null,
+    fallbackProvider: record.fallbackProvider || null,
+    finalOutcome: record.finalOutcome,
+  };
+
+  recentAiTelemetryEvents.push(safeRecord);
+  if (recentAiTelemetryEvents.length > MAX_RECENT_AI_TELEMETRY) {
+    recentAiTelemetryEvents.shift();
+  }
+
+  const logLine = JSON.stringify({
+    level: safeRecord.finalOutcome === 'failed' ? 'error' : 'info',
+    event: 'vizra_ai_request',
+    ...safeRecord,
+  });
+
+  if (safeRecord.finalOutcome === 'failed') {
+    console.error(logLine);
+  } else {
+    console.info(logLine);
+  }
+}
+
+export function getRecentAiDiagnosticEvents(limit = 20): AiRequestTelemetryRecord[] {
+  const safeLimit = Math.max(1, Math.min(100, limit));
+  return recentAiTelemetryEvents.slice(-safeLimit).reverse();
+}
+
+export interface ProviderDiagnosticProbeResult {
+  provider: AIProviderId;
+  configured: boolean;
+  reachable: boolean;
+  httpStatus: number | null;
+  latencyMs: number;
+  failureOrigin: 'none' | 'provider_auth' | 'provider_billing' | 'provider_rate_limit' | 'provider_outage' | 'network_timeout' | 'not_configured';
+  detail: string;
+}
+
+/**
+ * Probes configured upstream AI providers with lightweight metadata/auth requests (never sends prompts
+ * and never exposes keys) so operators can immediately isolate Vercel vs OpenRouter vs Groq vs Gemini vs VIZRA backend failures.
+ */
+export async function runProviderDiagnosticsProbe(): Promise<ProviderDiagnosticProbeResult[]> {
+  const results: ProviderDiagnosticProbeResult[] = [];
+
+  const probeEndpoint = async (
+    provider: AIProviderId,
+    configured: boolean,
+    url: string,
+    headers: Record<string, string>
+  ): Promise<ProviderDiagnosticProbeResult> => {
+    if (!configured) {
+      return {
+        provider,
+        configured: false,
+        reachable: false,
+        httpStatus: null,
+        latencyMs: 0,
+        failureOrigin: 'not_configured',
+        detail: `${provider.toUpperCase()} API key is not set in server environment variables.`,
+      };
+    }
+
+    const started = Date.now();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 6000);
+    try {
+      const res = await fetch(url, { method: 'GET', headers, signal: controller.signal });
+      clearTimeout(timer);
+      const latencyMs = Date.now() - started;
+
+      if (res.ok) {
+        return {
+          provider,
+          configured: true,
+          reachable: true,
+          httpStatus: res.status,
+          latencyMs,
+          failureOrigin: 'none',
+          detail: `${provider} upstream API responded HTTP ${res.status} in ${latencyMs}ms.`,
+        };
+      }
+
+      const failureOrigin =
+        res.status === 401 || res.status === 403
+          ? 'provider_auth'
+          : res.status === 402
+          ? 'provider_billing'
+          : res.status === 429
+          ? 'provider_rate_limit'
+          : 'provider_outage';
+
+      return {
+        provider,
+        configured: true,
+        reachable: false,
+        httpStatus: res.status,
+        latencyMs,
+        failureOrigin,
+        detail: `${provider} upstream API returned HTTP ${res.status} (${failureOrigin}).`,
+      };
+    } catch (err: any) {
+      clearTimeout(timer);
+      return {
+        provider,
+        configured: true,
+        reachable: false,
+        httpStatus: null,
+        latencyMs: Date.now() - started,
+        failureOrigin: 'network_timeout',
+        detail: `${provider} upstream unreachable (${err?.name === 'AbortError' ? 'timeout' : 'network error'}).`,
+      };
+    }
+  };
+
+  const geminiKey = getGeminiApiKey();
+  const groqKey = getGroqApiKey();
+  const openRouterKey = getOpenRouterApiKey();
+
+  const [geminiProbe, groqProbe, openRouterProbe] = await Promise.all([
+    probeEndpoint(
+      'gemini',
+      Boolean(geminiKey),
+      'https://generativelanguage.googleapis.com/v1beta/models?pageSize=1',
+      geminiKey ? { 'x-goog-api-key': geminiKey, Accept: 'application/json' } : {}
+    ),
+    probeEndpoint(
+      'groq',
+      Boolean(groqKey),
+      `${GROQ_BASE_URL}/models`,
+      groqKey ? { Authorization: `Bearer ${groqKey}`, Accept: 'application/json' } : {}
+    ),
+    probeEndpoint(
+      'openrouter',
+      Boolean(openRouterKey),
+      `${OPENROUTER_BASE_URL}/auth/key`,
+      openRouterKey
+        ? {
+            Authorization: `Bearer ${openRouterKey}`,
+            Accept: 'application/json',
+            'HTTP-Referer': getAppUrl(),
+            'X-Title': 'VIZRA Omnia 1.0',
+          }
+        : {}
+    ),
+  ]);
+
+  results.push(geminiProbe, groqProbe, openRouterProbe);
+  return results;
+}
+
+function parseRetryAfterHeaderSec(headerVal: string | null | undefined): number | undefined {
+  if (!headerVal || !headerVal.trim()) return undefined;
+  const trimmed = headerVal.trim();
+  const asNum = Number(trimmed);
+  if (Number.isFinite(asNum) && asNum > 0) {
+    return Math.min(60, Math.max(1, Math.ceil(asNum)));
+  }
+  const asDate = Date.parse(trimmed);
+  if (Number.isFinite(asDate)) {
+    const diffSec = Math.ceil((asDate - Date.now()) / 1000);
+    if (diffSec > 0) return Math.min(60, diffSec);
+  }
+  return undefined;
+}
+
+function computeBackoffWithJitterMs(
+  attemptIndex: number,
+  retryAfterSec: number | undefined,
+  remainingBudgetMs: number
+): number {
+  const baseMs = Math.min(2000, 250 * Math.pow(2, attemptIndex));
+  // Randomized jitter between 60% and 115% of base delay to prevent thundering-herd retry storms
+  const jittered = Math.round(baseMs * (0.6 + Math.random() * 0.55));
+  const retryAfterMs =
+    typeof retryAfterSec === 'number' && retryAfterSec > 0 ? Math.min(4000, retryAfterSec * 1000) : 0;
+  const target = Math.max(jittered, retryAfterMs);
+  const maxSafeWait = Math.max(150, Math.min(3500, Math.floor(remainingBudgetMs * 0.25)));
+  return Math.min(target, maxSafeWait);
 }
 
 const GROQ_BASE_URL = 'https://api.groq.com/openai/v1';
@@ -944,6 +1277,8 @@ export function shouldTriggerModelFailover(err: any): {
   status: number;
   category: string;
   reason: string;
+  providerLevelFailure?: boolean;
+  retryAfterSec?: number;
 } {
   if (err instanceof ProviderExecutionError) {
     if (err.isSafetyRefusal) {
@@ -958,15 +1293,33 @@ export function shouldTriggerModelFailover(err: any): {
       return {
         shouldFailover: false,
         status: err.status,
-        category: err.category || 'NON_RETRYABLE_CLIENT_ERROR',
+        category:
+          err.category ||
+          (err.status === 401
+            ? 'PROVIDER_AUTH_FAILURE'
+            : err.status === 403
+            ? 'INSUFFICIENT_PERMISSIONS'
+            : 'INVALID_REQUEST'),
         reason: err.message,
+        providerLevelFailure: err.providerLevelFailure || err.status === 401,
+      };
+    }
+    if (err.status === 402) {
+      return {
+        shouldFailover: true,
+        status: 402,
+        category: 'PAYMENT_REQUIRED',
+        reason: err.message,
+        providerLevelFailure: true,
       };
     }
     return {
       shouldFailover: err.retryable,
       status: err.status || 503,
-      category: err.category || 'PROVIDER_UNAVAILABLE',
+      category: err.category || 'MODEL_UNAVAILABLE',
       reason: err.message,
+      providerLevelFailure: err.providerLevelFailure,
+      retryAfterSec: err.retryAfterSec,
     };
   }
 
@@ -987,12 +1340,7 @@ export function shouldTriggerModelFailover(err: any): {
     };
   }
 
-  const rawStatus =
-    typeof err?.status === 'number'
-      ? err.status
-      : typeof err?.statusCode === 'number'
-      ? err.statusCode
-      : 0;
+  const rawStatus = extractUpstreamStatusCode(err);
 
   if (rawStatus === 400 || rawStatus === 401 || rawStatus === 403) {
     return {
@@ -1000,11 +1348,22 @@ export function shouldTriggerModelFailover(err: any): {
       status: rawStatus,
       category:
         rawStatus === 401
-          ? 'AUTH_FAILURE'
+          ? 'PROVIDER_AUTH_FAILURE'
           : rawStatus === 403
-          ? 'PERMISSION_DENIED'
+          ? 'INSUFFICIENT_PERMISSIONS'
           : 'INVALID_REQUEST',
       reason: msg || `HTTP ${rawStatus}`,
+      providerLevelFailure: rawStatus === 401,
+    };
+  }
+
+  if (rawStatus === 402) {
+    return {
+      shouldFailover: true,
+      status: 402,
+      category: 'PAYMENT_REQUIRED',
+      reason: msg || 'Provider credits exhausted (HTTP 402)',
+      providerLevelFailure: true,
     };
   }
 
@@ -1021,20 +1380,43 @@ export function shouldTriggerModelFailover(err: any): {
     lower.includes('overloaded') ||
     lower.includes('unavailable') ||
     lower.includes('econnreset') ||
-    lower.includes('fetch failed')
+    lower.includes('fetch failed') ||
+    lower.includes('malformed') ||
+    lower.includes('stream')
   ) {
+    const inferredStatus =
+      rawStatus ||
+      (err?.name === 'AbortError' || lower.includes('timeout') || lower.includes('timed out')
+        ? 504
+        : lower.includes('rate') || lower.includes('resource_exhausted')
+        ? 429
+        : 503);
+    const inferredCategory =
+      inferredStatus === 429
+        ? 'RATE_LIMIT_EXCEEDED'
+        : inferredStatus === 404
+        ? 'MODEL_NOT_FOUND'
+        : inferredStatus === 408 || inferredStatus === 504
+        ? 'REQUEST_TIMEOUT'
+        : inferredStatus === 500 || inferredStatus === 502
+        ? 'PROVIDER_5XX'
+        : lower.includes('econnreset') || lower.includes('fetch failed')
+        ? 'NETWORK_ERROR'
+        : 'MODEL_UNAVAILABLE';
+
     return {
       shouldFailover: true,
-      status: rawStatus || (lower.includes('rate') ? 429 : 503),
-      category: rawStatus === 429 ? 'RATE_LIMIT' : 'PROVIDER_UNAVAILABLE',
+      status: inferredStatus,
+      category: inferredCategory,
       reason: msg || 'Temporary provider failure',
+      retryAfterSec: typeof err?.retryAfterSec === 'number' ? err.retryAfterSec : undefined,
     };
   }
 
   return {
     shouldFailover: true,
     status: rawStatus || 503,
-    category: 'PROVIDER_UNAVAILABLE',
+    category: 'MODEL_UNAVAILABLE',
     reason: msg || 'Upstream model unavailable',
   };
 }
@@ -1118,8 +1500,9 @@ async function executeOpenAICompatibleProvider(
       message: `${providerName} API key (${isGroq ? 'GROQ_API_KEY' : 'OPENROUTER_API_KEY'}) is not configured on the server.`,
       status: 503,
       code: `${candidate.provider.toUpperCase()}_NOT_CONFIGURED`,
-      category: 'PROVIDER_UNAVAILABLE',
+      category: 'BACKEND_NOT_CONFIGURED',
       retryable: true,
+      providerLevelFailure: true,
     });
   }
 
@@ -1155,50 +1538,89 @@ async function executeOpenAICompatibleProvider(
       signal: controller.signal,
     });
 
+    const retryAfterSec = parseRetryAfterHeaderSec(res.headers.get('retry-after'));
+
     if (!res.ok) {
       clearTimeout(timer);
-      const errBody = await res.json().catch(() => null);
+      const rawBodyText = await res.text().catch(() => '');
+      let errBody: any = null;
+      try {
+        errBody = rawBodyText ? JSON.parse(rawBodyText) : null;
+      } catch {
+        errBody = null;
+      }
+
       const rawErrMessage =
         errBody?.error?.message ||
         errBody?.message ||
-        `${providerName} returned HTTP ${res.status} for model ${candidate.apiModelId}`;
+        (rawBodyText && !rawBodyText.trim().startsWith('<')
+          ? rawBodyText.slice(0, 220)
+          : `${providerName} returned HTTP ${res.status} for model ${candidate.apiModelId}`);
 
       const safeErrMessage = redactSensitiveOutput(String(rawErrMessage)).slice(0, 260);
       const isSafety =
         /content_policy|safety|moderation|flagged/i.test(safeErrMessage) && res.status === 400;
 
-      // Note: On OpenRouter/Groq, HTTP 404 or 429 or 5xx means model/provider unavailable -> retryable failover
-      // HTTP 401/403 or 400 invalid payload -> non-retryable unless model not found
       const isModelNotFoundIn400 =
-        res.status === 400 && /not a valid model|model.*not found|no endpoints found|unavailable/i.test(safeErrMessage);
+        res.status === 400 &&
+        /not a valid model|model.*not found|no endpoints found|unavailable/i.test(safeErrMessage);
+
+      const effectiveStatus = isModelNotFoundIn400 ? 404 : res.status;
+      const providerLevelFailure =
+        effectiveStatus === 401 ||
+        effectiveStatus === 402 ||
+        (effectiveStatus === 403 && /invalid.*key|account|billing/i.test(safeErrMessage));
 
       const retryable =
-        isModelNotFoundIn400 ||
-        res.status === 404 ||
-        res.status === 408 ||
-        res.status === 429 ||
-        res.status >= 500;
+        effectiveStatus === 402 ||
+        effectiveStatus === 404 ||
+        effectiveStatus === 408 ||
+        effectiveStatus === 429 ||
+        effectiveStatus >= 500;
+
+      const category =
+        effectiveStatus === 429
+          ? 'RATE_LIMIT_EXCEEDED'
+          : effectiveStatus === 401
+          ? 'PROVIDER_AUTH_FAILURE'
+          : effectiveStatus === 402
+          ? 'PAYMENT_REQUIRED'
+          : effectiveStatus === 403
+          ? 'INSUFFICIENT_PERMISSIONS'
+          : effectiveStatus === 404
+          ? 'MODEL_NOT_FOUND'
+          : effectiveStatus === 408 || effectiveStatus === 504
+          ? 'REQUEST_TIMEOUT'
+          : effectiveStatus === 500 || effectiveStatus === 502
+          ? 'PROVIDER_5XX'
+          : effectiveStatus === 503
+          ? 'MODEL_UNAVAILABLE'
+          : 'INVALID_REQUEST';
 
       throw new ProviderExecutionError({
         message: safeErrMessage,
-        status: isModelNotFoundIn400 ? 404 : res.status,
-        code: `${candidate.provider.toUpperCase()}_HTTP_${res.status}`,
-        category:
-          res.status === 429
-            ? 'RATE_LIMIT'
-            : res.status === 401
-            ? 'AUTH_FAILURE'
-            : res.status === 403
-            ? 'PERMISSION_DENIED'
-            : retryable
-            ? 'MODEL_UNAVAILABLE'
-            : 'INVALID_REQUEST',
+        status: effectiveStatus,
+        code: `${candidate.provider.toUpperCase()}_HTTP_${effectiveStatus}`,
+        category,
         retryable,
         isSafetyRefusal: isSafety,
+        retryAfterSec,
+        providerLevelFailure,
       });
     }
 
     const contentType = (res.headers.get('content-type') || '').toLowerCase();
+    if (contentType.includes('text/html')) {
+      clearTimeout(timer);
+      throw new ProviderExecutionError({
+        message: `${providerName} returned an unexpected HTML error page instead of JSON.`,
+        status: 502,
+        code: 'MALFORMED_PROVIDER_RESPONSE',
+        category: 'MALFORMED_RESPONSE',
+        retryable: true,
+      });
+    }
+
     if (useStream && contentType.includes('text/event-stream') && res.body) {
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
@@ -1221,12 +1643,21 @@ async function executeOpenAICompatibleProvider(
             try {
               const parsed = JSON.parse(dataStr);
               if (parsed?.error) {
+                const streamStatus = Number(parsed.error.code) || 503;
                 throw new ProviderExecutionError({
                   message: redactSensitiveOutput(String(parsed.error.message || 'Stream error')),
-                  status: Number(parsed.error.code) || 503,
-                  code: 'STREAM_PROVIDER_ERROR',
-                  category: 'PROVIDER_UNAVAILABLE',
-                  retryable: true,
+                  status: streamStatus,
+                  code: `STREAM_${candidate.provider.toUpperCase()}_${streamStatus}`,
+                  category:
+                    streamStatus === 429
+                      ? 'RATE_LIMIT_EXCEEDED'
+                      : streamStatus === 402
+                      ? 'PAYMENT_REQUIRED'
+                      : streamStatus === 401
+                      ? 'PROVIDER_AUTH_FAILURE'
+                      : 'MODEL_UNAVAILABLE',
+                  retryable: streamStatus !== 400 && streamStatus !== 401 && streamStatus !== 403,
+                  providerLevelFailure: streamStatus === 401 || streamStatus === 402,
                 });
               }
               const delta = parsed?.choices?.[0]?.delta?.content;
@@ -1239,6 +1670,19 @@ async function executeOpenAICompatibleProvider(
             }
           }
         }
+      } catch (streamErr: any) {
+        if (streamErr instanceof ProviderExecutionError) throw streamErr;
+        if (fullText.trim().length > 0) {
+          // Preserve partial streamed output rather than discarding it or double-generating
+          return { text: fullText.trim() };
+        }
+        throw new ProviderExecutionError({
+          message: `The response stream from ${providerName} was interrupted before completion.`,
+          status: 503,
+          code: 'STREAM_INTERRUPTED',
+          category: 'STREAM_INTERRUPTED',
+          retryable: true,
+        });
       } finally {
         clearTimeout(timer);
         reader.releaseLock();
@@ -1258,7 +1702,31 @@ async function executeOpenAICompatibleProvider(
     }
 
     clearTimeout(timer);
-    const data = (await res.json()) as any;
+    let data: any = null;
+    try {
+      data = await res.json();
+    } catch {
+      throw new ProviderExecutionError({
+        message: `${providerName} returned malformed JSON for model ${candidate.name}.`,
+        status: 502,
+        code: 'MALFORMED_PROVIDER_RESPONSE',
+        category: 'MALFORMED_RESPONSE',
+        retryable: true,
+      });
+    }
+
+    if (data?.error) {
+      const bodyStatus = Number(data.error.code) || 503;
+      throw new ProviderExecutionError({
+        message: redactSensitiveOutput(String(data.error.message || `${providerName} error`)),
+        status: bodyStatus,
+        code: `${candidate.provider.toUpperCase()}_BODY_${bodyStatus}`,
+        category: bodyStatus === 429 ? 'RATE_LIMIT_EXCEEDED' : 'MODEL_UNAVAILABLE',
+        retryable: bodyStatus !== 400 && bodyStatus !== 401 && bodyStatus !== 403,
+        providerLevelFailure: bodyStatus === 401 || bodyStatus === 402,
+      });
+    }
+
     const text = data?.choices?.[0]?.message?.content;
     if (typeof text !== 'string' || !text.trim()) {
       throw new ProviderExecutionError({
@@ -1284,10 +1752,10 @@ async function executeOpenAICompatibleProvider(
     throw new ProviderExecutionError({
       message: isTimeout
         ? `${providerName} request timed out after ${Math.round(timeoutMs / 1000)}s.`
-        : `Temporary ${providerName} network error.`,
+        : `Connection problem while contacting ${providerName}.`,
       status: isTimeout ? 504 : 503,
       code: isTimeout ? 'PROVIDER_TIMEOUT' : 'PROVIDER_NETWORK_ERROR',
-      category: isTimeout ? 'TIMEOUT' : 'PROVIDER_UNAVAILABLE',
+      category: isTimeout ? 'REQUEST_TIMEOUT' : 'NETWORK_ERROR',
       retryable: true,
     });
   }
@@ -1424,19 +1892,43 @@ async function executeGeminiProvider(
   } catch (err: any) {
     if (timer) clearTimeout(timer);
     if (err instanceof ProviderExecutionError) throw err;
-    const status = typeof err?.status === 'number' ? err.status : 503;
-    const isNonRetryable = status === 400 || status === 401 || status === 403;
+
+    const extractedStatus = extractUpstreamStatusCode(err);
+    const status = extractedStatus || 503;
+    const safeMsg = redactSensitiveOutput(String(err?.message || 'Gemini generation error')).slice(0, 240);
+    const isAuthError = status === 401 || /API_KEY_INVALID|invalid api key/i.test(safeMsg);
+    const effectiveStatus = isAuthError ? 401 : status;
+    const isSafety = /SAFETY|blocked by safety|content_policy/i.test(safeMsg);
+    const isNonRetryable = effectiveStatus === 400 || effectiveStatus === 401 || effectiveStatus === 403 || isSafety;
+
+    const category = isSafety
+      ? 'SAFETY_REFUSAL'
+      : effectiveStatus === 401
+      ? 'PROVIDER_AUTH_FAILURE'
+      : effectiveStatus === 402
+      ? 'PAYMENT_REQUIRED'
+      : effectiveStatus === 403
+      ? 'INSUFFICIENT_PERMISSIONS'
+      : effectiveStatus === 404
+      ? 'MODEL_NOT_FOUND'
+      : effectiveStatus === 429
+      ? 'RATE_LIMIT_EXCEEDED'
+      : effectiveStatus === 408 || effectiveStatus === 504
+      ? 'REQUEST_TIMEOUT'
+      : effectiveStatus === 500 || effectiveStatus === 502
+      ? 'PROVIDER_5XX'
+      : effectiveStatus === 400
+      ? 'INVALID_REQUEST'
+      : 'MODEL_UNAVAILABLE';
+
     throw new ProviderExecutionError({
-      message: redactSensitiveOutput(String(err?.message || 'Gemini generation error')).slice(0, 240),
-      status,
-      code: `GEMINI_HTTP_${status}`,
-      category:
-        status === 429
-          ? 'RATE_LIMIT'
-          : isNonRetryable
-          ? 'INVALID_REQUEST'
-          : 'PROVIDER_UNAVAILABLE',
+      message: safeMsg,
+      status: effectiveStatus,
+      code: `GEMINI_HTTP_${effectiveStatus}`,
+      category,
       retryable: !isNonRetryable,
+      isSafetyRefusal: isSafety,
+      providerLevelFailure: effectiveStatus === 401 || effectiveStatus === 402,
     });
   }
 }
@@ -1445,10 +1937,12 @@ async function executeGeminiProvider(
  * Centralized Multi-Provider Router with Automatic Model Failover & Intelligent Retry.
  *
  * - Routes requests to the selected provider & model (Google Gemini, Groq, OpenRouter).
+ * - Isolates per-provider health so one broken provider never breaks healthy providers.
  * - Automatically fails over up to 3 alternative models across providers when a retryable failure occurs.
- * - Never retries on 400, 401, 403, or safety refusals.
+ * - Skips remaining candidates on a provider that returned a provider-level credential/billing error (401/402).
+ * - Uses exponential backoff with randomized jitter and respects upstream Retry-After headers.
  * - Never switches providers if partial streaming deltas have already been sent to the client.
- * - Preserves the user's selected model permanently while reporting which model answered.
+ * - Emits structured zero-secret server telemetry for every outcome.
  */
 export async function executeMultiProviderChatWithFailover(
   req: MultiProviderChatRequest
@@ -1470,11 +1964,16 @@ export async function executeMultiProviderChatWithFailover(
     Boolean(req.testAdapterOverride)
   );
   const failoverHistory: FailoverAttemptRecord[] = [];
+  const failedProviders = new Set<AIProviderId>();
   const totalBudgetMs = req.timeoutBudgetMs || 45_000;
   const startedAt = Date.now();
+  const requestStartedAt = new Date(startedAt).toISOString();
+  const requestId = req.requestId || `mp_${startedAt.toString(36)}`;
 
   let streamedAnyDelta = false;
   let lastError: any = null;
+  let lastFailedCandidate: DiscoveredAIModel = primaryCandidate;
+  let attemptsExecuted = 0;
 
   const wrappedOnStreamDelta = (delta: string) => {
     if (!delta) return;
@@ -1484,13 +1983,28 @@ export async function executeMultiProviderChatWithFailover(
 
   for (let idx = 0; idx < candidateChain.length; idx++) {
     const candidate = candidateChain[idx];
-    const remainingBudgetMs = Math.max(4000, totalBudgetMs - (Date.now() - startedAt));
+
+    // Provider isolation: if this provider already failed with a provider-level auth/billing/config error, skip its other models
+    if (failedProviders.has(candidate.provider)) {
+      continue;
+    }
+
+    const remainingBudgetMs = totalBudgetMs - (Date.now() - startedAt);
+    if (attemptsExecuted > 0 && remainingBudgetMs < 3500) {
+      break;
+    }
+
+    const effectiveRemaining = Math.max(4000, remainingBudgetMs);
+    const hasMoreEligible = candidateChain
+      .slice(idx + 1)
+      .some((c) => !failedProviders.has(c.provider));
     const perAttemptTimeoutMs = Math.min(
-      idx < candidateChain.length - 1 ? 14_000 : 18_000,
-      remainingBudgetMs
+      hasMoreEligible ? 14_000 : 18_000,
+      effectiveRemaining
     );
 
     const attemptStart = Date.now();
+    attemptsExecuted += 1;
 
     try {
       let responseText = '';
@@ -1520,8 +2034,24 @@ export async function executeMultiProviderChatWithFailover(
         responseText = oaOut.text;
       }
 
-      const failoverUsed = idx > 0;
+      recordProviderOutcome(candidate.provider, { ok: true });
+
+      const failoverUsed = attemptsExecuted > 1 || candidate.id !== primaryCandidate.id;
       const attributionLabel = `Response generated using ${candidate.providerLabel} · ${candidate.shortName || candidate.name}`;
+
+      logAiRequestTelemetry({
+        requestId,
+        selectedModel: primaryCandidate.id,
+        provider: primaryCandidate.provider,
+        requestStartedAt,
+        responseTimeMs: Date.now() - startedAt,
+        httpStatus: 200,
+        failureCategory: 'NONE',
+        retryAttempts: Math.max(0, attemptsExecuted - 1),
+        fallbackModel: failoverUsed ? candidate.id : null,
+        fallbackProvider: failoverUsed ? candidate.provider : null,
+        finalOutcome: failoverUsed ? 'fallback_success' : 'success',
+      });
 
       return {
         ok: true,
@@ -1534,7 +2064,7 @@ export async function executeMultiProviderChatWithFailover(
         requestedModel: primaryCandidate.id,
         requestedProvider: primaryCandidate.provider,
         failoverUsed,
-        attemptsCount: idx + 1,
+        attemptsCount: attemptsExecuted,
         failoverHistory,
         attributionLabel,
         rawGeminiResponse,
@@ -1542,7 +2072,19 @@ export async function executeMultiProviderChatWithFailover(
       };
     } catch (err: any) {
       lastError = err;
+      lastFailedCandidate = candidate;
       const decision = shouldTriggerModelFailover(err);
+
+      recordProviderOutcome(candidate.provider, {
+        ok: false,
+        status: decision.status,
+        category: decision.category,
+      });
+
+      if (decision.providerLevelFailure) {
+        failedProviders.add(candidate.provider);
+      }
+
       failoverHistory.push({
         provider: candidate.provider,
         providerLabel: candidate.providerLabel,
@@ -1553,14 +2095,23 @@ export async function executeMultiProviderChatWithFailover(
         durationMs: Date.now() - attemptStart,
       });
 
+      // Find the next eligible candidate (skipping any provider marked with provider-level auth/billing/config failure)
+      const nextCandidate = candidateChain.slice(idx + 1).find((c) => !failedProviders.has(c.provider));
+
+      // Allow cross-provider failover on 401/403 ONLY when explicitly enabled AND a different healthy provider exists
+      const canCrossProviderRecover =
+        Boolean(req.allowCrossProviderAuthFailover) &&
+        decision.providerLevelFailure &&
+        decision.status !== 400 &&
+        decision.category !== 'SAFETY_REFUSAL' &&
+        Boolean(nextCandidate && nextCandidate.provider !== candidate.provider);
+
       // Safeguard: Never retry or switch models if partial tokens were already streamed,
-      // or if the error is non-retryable (400, 401, 403, safety refusal).
-      const nextCandidate = candidateChain[idx + 1];
-      if (streamedAnyDelta || !decision.shouldFailover || !nextCandidate) {
+      // or if the error is non-retryable without cross-provider recovery, or no candidate remains.
+      if (streamedAnyDelta || (!decision.shouldFailover && !canCrossProviderRecover) || !nextCandidate) {
         break;
       }
 
-      // Emit real-time failover notice before exponential backoff
       const switchMessage = `Model unavailable. Switching to ${nextCandidate.shortName || nextCandidate.name}...`;
       req.onFailoverSwitch?.({
         fromProvider: candidate.provider,
@@ -1570,26 +2121,49 @@ export async function executeMultiProviderChatWithFailover(
         toModelId: nextCandidate.id,
         toModelName: nextCandidate.shortName || nextCandidate.name,
         message: switchMessage,
-        attemptIndex: idx + 1,
+        attemptIndex: attemptsExecuted,
       });
 
-      // Exponential backoff (250ms, 500ms, 1000ms) for temporary failures
-      const backoffMs = Math.min(1200, 250 * Math.pow(2, idx));
+      const budgetLeft = Math.max(1000, totalBudgetMs - (Date.now() - startedAt));
+      const backoffMs = computeBackoffWithJitterMs(attemptsExecuted - 1, decision.retryAfterSec, budgetLeft);
       await new Promise((resolve) => setTimeout(resolve, backoffMs));
     }
   }
 
   const finalDecision = shouldTriggerModelFailover(lastError);
+  const classified = classifyUpstreamError(lastError, {
+    provider: lastFailedCandidate.provider,
+    providerLabel: lastFailedCandidate.providerLabel,
+    modelName: lastFailedCandidate.shortName || lastFailedCandidate.name,
+  });
+
   const isOpenRouterFreeUnavailable =
-    primaryCandidate.id === 'openrouter/free' && finalDecision.shouldFailover;
+    primaryCandidate.id === 'openrouter/free' &&
+    finalDecision.shouldFailover &&
+    classified.status !== 401 &&
+    classified.status !== 402;
 
   const userFriendlyMessage = isOpenRouterFreeUnavailable
     ? 'The default OpenRouter free router (openrouter/free) is temporarily unavailable. Please select another free model from the model selector or configure a backup provider.'
-    : finalDecision.status === 401 || finalDecision.status === 403
-    ? `Authentication failed for ${primaryCandidate.providerLabel}. Verify that your server API key is valid.`
-    : finalDecision.category === 'SAFETY_REFUSAL'
-    ? 'This request could not be completed due to content safety policy restrictions.'
-    : `Selected model (${primaryCandidate.shortName || primaryCandidate.name}) and backup providers are temporarily unavailable. Please try again or choose another model.`;
+    : classified.message;
+
+  logAiRequestTelemetry({
+    requestId,
+    selectedModel: primaryCandidate.id,
+    provider: primaryCandidate.provider,
+    requestStartedAt,
+    responseTimeMs: Date.now() - startedAt,
+    httpStatus: classified.status,
+    failureCategory: classified.category,
+    retryAttempts: Math.max(0, attemptsExecuted - 1),
+    fallbackModel:
+      lastFailedCandidate.id !== primaryCandidate.id ? lastFailedCandidate.id : null,
+    fallbackProvider:
+      lastFailedCandidate.provider !== primaryCandidate.provider
+        ? lastFailedCandidate.provider
+        : null,
+    finalOutcome: 'failed',
+  });
 
   return {
     ok: false,
@@ -1607,15 +2181,15 @@ export async function executeMultiProviderChatWithFailover(
     attributionLabel: '',
     streamedAnyDelta,
     error: {
-      status: finalDecision.status || 503,
+      status: classified.status || finalDecision.status || 503,
       code:
         lastError instanceof ProviderExecutionError
           ? lastError.code
-          : 'MULTI_PROVIDER_GENERATION_FAILED',
-      category: finalDecision.category || 'API_UNAVAILABLE',
+          : classified.code || 'MULTI_PROVIDER_GENERATION_FAILED',
+      category: classified.category || finalDecision.category || 'API_UNAVAILABLE',
       message: userFriendlyMessage,
-      retryable: finalDecision.shouldFailover,
-      retryAfterSec: finalDecision.status === 429 ? 5 : 3,
+      retryable: classified.retryable,
+      retryAfterSec: classified.retryAfterSec ?? finalDecision.retryAfterSec,
     },
   };
 }

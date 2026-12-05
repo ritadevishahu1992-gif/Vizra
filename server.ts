@@ -3,7 +3,6 @@ import express from 'express';
 import fs from 'fs';
 import http from 'http';
 import { WebSocketServer, WebSocket } from 'ws';
-import { createServer as createViteServer } from 'vite';
 import {
   GoogleGenAI,
   Modality,
@@ -181,6 +180,11 @@ import {
 import {
   getMultiProviderModelCatalog,
   executeMultiProviderChatWithFailover,
+  getProviderHealthSnapshot,
+  getRecentAiDiagnosticEvents,
+  logAiRequestTelemetry,
+  recordProviderOutcome,
+  runProviderDiagnosticsProbe,
   type AIProviderId,
   type ReasoningEffortLevel,
   type FailoverAttemptRecord,
@@ -296,6 +300,10 @@ export async function createExpressApp(options?: {
   app.use(observabilityMiddleware);
 
   // Express-rate-limit protection for public-facing API routes & auth brute-force defense
+  app.use('/api', (_req, res, next) => {
+    res.setHeader('X-Vizra-Backend', 'express-api');
+    next();
+  });
   app.use('/api', publicApiRateLimiter);
   app.use(
     [
@@ -1863,13 +1871,28 @@ Revise only where necessary. Do not expose this checklist or describe internal r
       }
 
       if (!ai && !getGroqApiKey() && !getOpenRouterApiKey()) {
+        logAiRequestTelemetry({
+          requestId,
+          selectedModel: typeof req.body?.model === 'string' && req.body.model.trim() ? req.body.model.trim() : 'omnia-1.0',
+          provider: 'none',
+          requestStartedAt: new Date().toISOString(),
+          responseTimeMs: 0,
+          httpStatus: 503,
+          failureCategory: 'BACKEND_NOT_CONFIGURED',
+          retryAttempts: 0,
+          fallbackModel: null,
+          fallbackProvider: null,
+          finalOutcome: 'failed',
+        });
+        res.setHeader('X-Vizra-Failover-Exhausted', 'true');
         sendSafeErrorResponse(res, {
           status: 503,
-          code: 'SERVER_GEMINI_NOT_CONFIGURED',
-          category: 'MODEL_UNAVAILABLE',
-          message: HIGH_TRAFFIC_USER_MESSAGE,
+          code: 'SERVER_AI_PROVIDERS_NOT_CONFIGURED',
+          category: 'BACKEND_NOT_CONFIGURED',
+          message:
+            'No AI provider API keys are configured on the server. Set GEMINI_API_KEY, GROQ_API_KEY, or OPENROUTER_API_KEY in server/Vercel environment variables.',
           requestId,
-          retryable: true,
+          retryable: false,
           extra: { fallback: true },
         });
         return;
@@ -1956,11 +1979,12 @@ Revise only where necessary. Do not expose this checklist or describe internal r
           status: 503,
           code: 'UPSTREAM_GENERATION_UNAVAILABLE',
           category: 'API_UNAVAILABLE',
-          message: 'Omnia is temporarily unavailable due to upstream provider capacity. Your message is preserved — please click Retry.',
+          message: 'Upstream AI provider could not complete this request. Your message is preserved — please click Retry.',
           retryable: true,
           retryAfterSec: 3,
         };
 
+        res.setHeader('X-Vizra-Failover-Exhausted', 'true');
         if (errInfo.retryable && errInfo.retryAfterSec) {
           res.setHeader('Retry-After', String(errInfo.retryAfterSec));
         }
@@ -2563,6 +2587,8 @@ Revise only where necessary. Do not expose this checklist or describe internal r
 
           if (shouldUseMultiProviderRouterFirst) {
             const mpOutcome = await executeMultiProviderChatWithFailover({
+              requestId,
+              allowCrossProviderAuthFailover: true,
               prompt: finalUserText,
               systemInstruction: systemInstructionWithBoundary,
               conversationHistory: historyCheck.turns,
@@ -2699,6 +2725,7 @@ Revise only where necessary. Do not expose this checklist or describe internal r
               ) {
                 usedModel = m;
                 geminiModelHealthTracker.recordSuccess(m);
+                recordProviderOutcome('gemini', { ok: true });
                 if (idx > 0 || m !== preferredModels[0]) isFallback = true;
                 break;
               }
@@ -2708,6 +2735,7 @@ Revise only where necessary. Do not expose this checklist or describe internal r
               const errClass = isRetryableProviderError(err);
               lastProviderStatus = errStatus;
               geminiModelHealthTracker.recordFailure(m, errStatus);
+              recordProviderOutcome('gemini', { ok: false, status: errStatus, category: errClass.category });
               retrievalErrors.push(`model_${m}${enableWebSearch ? '_web' : ''}: ${errClass.category}(${errStatus || 'err'})`);
 
               // Never retry or fall back across models for invalid user requests or auth errors,
@@ -2803,15 +2831,24 @@ Revise only where necessary. Do not expose this checklist or describe internal r
             }
           }
 
-          // Cross-provider failover: if primary Gemini models failed with a retryable error and Groq or OpenRouter is configured, fail over automatically
+          // Cross-provider failover: if primary Gemini models failed (including provider auth/billing/quota/5xx/timeout/404,
+          // but NEVER invalid user 400 or safety refusals) and Groq or OpenRouter is configured, fail over automatically
           if (
             !shouldUseMultiProviderRouterFirst &&
             !response &&
             !streamedAnyDeltaToClient &&
             (getGroqApiKey() || getOpenRouterApiKey())
           ) {
-            const lastClass = isRetryableProviderError(lastError);
-            if (lastClass.retryable || lastClass.status === 429 || (lastClass.status && lastClass.status >= 500)) {
+            const geminiFailure = classifyUpstreamError(lastError, {
+              provider: 'gemini',
+              providerLabel: 'Google Gemini',
+              modelName: activeModelDisplayName,
+            });
+            const isUserInputOrSafetyError =
+              geminiFailure.category === 'INVALID_REQUEST' ||
+              geminiFailure.category === 'SAFETY_REFUSAL';
+
+            if (!isUserInputOrSafetyError) {
               const crossProviderTarget: AIProviderId = getGroqApiKey() ? 'groq' : 'openrouter';
               const crossProviderModel =
                 crossProviderTarget === 'groq' ? 'llama-3.3-70b-versatile' : 'openrouter/free';
@@ -2832,6 +2869,8 @@ Revise only where necessary. Do not expose this checklist or describe internal r
               }
 
               const crossOutcome = await executeMultiProviderChatWithFailover({
+                requestId,
+                allowCrossProviderAuthFailover: true,
                 prompt: finalUserText,
                 systemInstruction: systemInstructionWithBoundary,
                 conversationHistory: historyCheck.turns,
@@ -2849,10 +2888,20 @@ Revise only where necessary. Do not expose this checklist or describe internal r
                 onStreamDelta: emitStreamDelta,
               });
 
+              const geminiHistoryEntry: FailoverAttemptRecord = {
+                provider: 'gemini',
+                providerLabel: 'Google Gemini',
+                modelId: usedModel,
+                modelName: activeModelDisplayName,
+                status: geminiFailure.status,
+                reason: geminiFailure.message,
+                durationMs: Math.max(1, Date.now() - startTime),
+              };
+
               if (crossOutcome.ok) {
                 isFallback = true;
                 multiProviderFailoverUsed = true;
-                multiProviderFailoverHistory = crossOutcome.failoverHistory;
+                multiProviderFailoverHistory = [geminiHistoryEntry, ...crossOutcome.failoverHistory];
                 usedModel = crossOutcome.model;
                 activeProviderId = crossOutcome.provider;
                 activeProviderLabel = crossOutcome.providerLabel;
@@ -2867,6 +2916,8 @@ Revise only where necessary. Do not expose this checklist or describe internal r
                     },
                   ],
                 };
+              } else {
+                multiProviderFailoverHistory = [geminiHistoryEntry, ...crossOutcome.failoverHistory];
               }
             }
           }
@@ -2874,9 +2925,31 @@ Revise only where necessary. Do not expose this checklist or describe internal r
           syncModelHealthSnapshot(geminiModelHealthTracker.getDetailedStatus());
 
           if (!response) {
-            const classifiedErr = classifyUpstreamError(lastError);
+            const classifiedErr = classifyUpstreamError(lastError, {
+              provider: activeProviderId,
+              providerLabel: activeProviderLabel,
+              modelName: activeModelDisplayName,
+            });
             const latencyMs = Date.now() - startTime;
-            const retryAfterSec = classifiedErr.status === 429 ? 5 : 3;
+            const retryAfterSec = classifiedErr.retryable
+              ? classifiedErr.retryAfterSec ?? (classifiedErr.status === 429 ? 5 : 3)
+              : undefined;
+
+            if (!shouldUseMultiProviderRouterFirst) {
+              logAiRequestTelemetry({
+                requestId,
+                selectedModel: requestedModelId || usedModel,
+                provider: activeProviderId,
+                requestStartedAt: new Date(startTime).toISOString(),
+                responseTimeMs: latencyMs,
+                httpStatus: classifiedErr.status,
+                failureCategory: classifiedErr.category,
+                retryAttempts: totalRetriesUsed,
+                fallbackModel: isFallback && usedModel !== requestedModelId ? usedModel : null,
+                fallbackProvider: multiProviderFailoverUsed ? activeProviderId : null,
+                finalOutcome: 'failed',
+              });
+            }
 
             recordModelCall({
               model: usedModel,
@@ -2946,11 +3019,7 @@ Revise only where necessary. Do not expose this checklist or describe internal r
               status: classifiedErr.status || 503,
               code: classifiedErr.code || 'UPSTREAM_GENERATION_UNAVAILABLE',
               category: classifiedErr.category,
-              message:
-                classifiedErr.status === 429
-                  ? 'Omnia is experiencing temporary provider overload. Your message has been preserved — click Retry in a few seconds.'
-                  : classifiedErr.message ||
-                    'Omnia is temporarily unavailable due to upstream provider capacity. Your message is preserved — please click Retry.',
+              message: classifiedErr.message,
               retryable: classifiedErr.retryable,
               retryAfterSec,
               partialSources: vizraBlogResult.sources.length > 0 ? vizraBlogResult.sources : undefined,
@@ -3150,6 +3219,22 @@ Revise only where necessary. Do not expose this checklist or describe internal r
             if (isFallback) {
               multiProviderFailoverUsed = true;
             }
+          }
+
+          if (!shouldUseMultiProviderRouterFirst && !multiProviderFailoverUsed) {
+            logAiRequestTelemetry({
+              requestId,
+              selectedModel: requestedModelId || usedModel,
+              provider: activeProviderId,
+              requestStartedAt: new Date(startTime).toISOString(),
+              responseTimeMs: Date.now() - startTime,
+              httpStatus: 200,
+              failureCategory: 'NONE',
+              retryAttempts: totalRetriesUsed,
+              fallbackModel: isFallback ? usedModel : null,
+              fallbackProvider: isFallback ? activeProviderId : null,
+              finalOutcome: isFallback ? 'fallback_success' : 'success',
+            });
           }
 
           const resultPayload = {
@@ -5179,8 +5264,13 @@ Core Responsibilities:
       queueSnap.maxConcurrent > 0 &&
       queueSnap.activeCount >= Math.max(1, Math.ceil(queueSnap.maxConcurrent * 0.8));
 
+    const hasGroq = Boolean(getGroqApiKey());
+    const hasOpenRouter = Boolean(getOpenRouterApiKey());
+    const hasAnyAiProvider = Boolean(ai || hasGroq || hasOpenRouter);
+    const providerHealth = getProviderHealthSnapshot({ geminiConfigured: !!ai });
+
     let serviceState: 'normal' | 'heavy_traffic' | 'limited_access' = 'normal';
-    if (!ai || allModelsDegraded || queueSaturated) {
+    if (!hasAnyAiProvider || (allModelsDegraded && !hasGroq && !hasOpenRouter) || queueSaturated) {
       serviceState = 'limited_access';
     } else if (
       queueSnap.queuedCount > 0 ||
@@ -5196,7 +5286,11 @@ Core Responsibilities:
       serviceState,
       service: 'Vizra AI Creative Studio',
       engine: 'Omnia 1.0',
+      runtime: process.env.VERCEL ? 'vercel-serverless' : 'node-server',
       hasGemini: !!ai,
+      hasGroq,
+      hasOpenRouter,
+      providers: providerHealth,
       coreReadyWithMinimalConfig: configSnapshot.coreReadyWithMinimalConfig,
       reliability: {
         activeAiRequests: queueSnap.activeCount,
@@ -5215,6 +5309,60 @@ Core Responsibilities:
       },
       agentMail: getAgentMailHealthSnapshot(),
       uptimeSeconds: Math.floor(process.uptime()),
+      timestamp: new Date().toISOString(),
+    });
+  });
+
+  // Production AI diagnostics endpoint (zero-secret: exposes routing verification, per-provider isolated health,
+  // and recent metadata-only request telemetry so operators can immediately isolate Vercel vs provider vs backend issues)
+  app.get('/api/diagnostics/ai', generalApiRateLimiter.getMiddleware(), (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    const providerHealth = getProviderHealthSnapshot({ geminiConfigured: !!ai });
+    const configuredProviders = {
+      gemini: Boolean(ai),
+      groq: Boolean(getGroqApiKey()),
+      openrouter: Boolean(getOpenRouterApiKey()),
+    };
+    const anyConfigured = configuredProviders.gemini || configuredProviders.groq || configuredProviders.openrouter;
+    const recentRequests = getRecentAiDiagnosticEvents(20);
+
+    let failureOriginDiagnosis = 'healthy';
+    if (!anyConfigured) {
+      failureOriginDiagnosis = 'vizra_backend: no AI provider API keys configured in environment variables';
+    } else {
+      const degradedList = Object.values(providerHealth)
+        .filter((p) => p.status !== 'healthy' && p.status !== 'unconfigured')
+        .map((p) => `${p.provider}:${p.status}(${p.lastHttpStatus || p.lastFailureCategory || 'err'})`);
+      if (degradedList.length > 0) {
+        failureOriginDiagnosis = `upstream_provider_issue: ${degradedList.join(', ')}`;
+      }
+    }
+
+    res.json({
+      status: 'ok',
+      routingVerified: true,
+      backendOrigin: 'express-api',
+      runtime: process.env.VERCEL ? 'vercel-serverless' : 'node-server',
+      configuredProviders,
+      providerHealth,
+      failureOriginDiagnosis,
+      recentRequests,
+      timestamp: new Date().toISOString(),
+    });
+  });
+
+  // Admin-authenticated live upstream provider probe to isolate Vercel vs Gemini vs Groq vs OpenRouter failures
+  app.get('/api/diagnostics/ai/probe', adminRateLimiter.getMiddleware(), adminAuthMiddleware, async (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    const probes = await runProviderDiagnosticsProbe();
+    const reachableProviders = probes.filter((p) => p.reachable).map((p) => p.provider);
+    res.json({
+      status: 'ok',
+      routingVerified: true,
+      backendOrigin: 'express-api',
+      runtime: process.env.VERCEL ? 'vercel-serverless' : 'node-server',
+      reachableProviders,
+      probes,
       timestamp: new Date().toISOString(),
     });
   });
@@ -7443,7 +7591,9 @@ Core Responsibilities:
   });
 
   // In development, mount Vite's middleware with route-aware initial HTML metadata injection
+  // Dynamic import keeps vite (a devDependency) out of Vercel production serverless cold-starts
   if (!isProductionEnv()) {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: {
         middlewareMode: true,
