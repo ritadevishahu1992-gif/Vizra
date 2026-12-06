@@ -1,13 +1,10 @@
-import { getVercelApp } from '../server';
+import { getVercelApp } from './_server.mjs';
 
 /**
  * Canonical Vercel Serverless Function entry point for all /api/* routes.
  *
- * Ensures:
- * 1. Original /api/* URL paths and query strings are preserved across Vercel rewrites.
- * 2. Every error returns structured JSON (never raw HTML or a silent 500 page)
- *    with an explicit X-Vizra-Origin header to distinguish Vercel runtime issues
- *    from upstream AI provider errors.
+ * Imports the pre-bundled native ESM server module (./_server.mjs) so Node ESM
+ * never fails with ERR_MODULE_NOT_FOUND on extensionless local TypeScript imports.
  */
 export default async function handler(req: any, res: any) {
   res.setHeader('X-Vizra-Origin', 'vercel-serverless');
@@ -48,7 +45,7 @@ export default async function handler(req: any, res: any) {
             category: 'API_UNAVAILABLE',
             origin: 'vercel_serverless',
             message:
-              'Backend serverless function failed to initialize. Check Vercel function logs and environment configuration.',
+              "Omnia couldn't complete your request. The backend API service failed to initialize — please retry shortly.",
             retryable: true,
           },
         })

@@ -109,14 +109,14 @@ export const VoiceLiveModal: React.FC<VoiceLiveModalProps> = ({ isOpen, onClose 
       // 3. Connect WebSocket to /live with single-use authorized ticket
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
       const wsUrl = `${protocol}//${window.location.host}/live?ticket=${encodeURIComponent(ticketData.ticket)}`;
-      setStatusText('Connecting to gemini-3.8-live...');
+      setStatusText('Connecting to Omnia Live Voice...');
 
       const ws = new WebSocket(wsUrl);
       wsRef.current = ws;
 
       ws.onopen = () => {
         setIsConnected(true);
-        setStatusText('Live Voice Session Connected (gemini-3.8-live)');
+        setStatusText('Omnia Live Voice Connected');
 
         // Pipe microphone audio into WebSocket
         if (inputAudioCtxRef.current && streamRef.current) {
@@ -161,7 +161,7 @@ export const VoiceLiveModal: React.FC<VoiceLiveModalProps> = ({ isOpen, onClose 
 
       ws.onerror = (err) => {
         console.warn('WebSocket live error:', err);
-        setErrorMessage('Could not establish real-time socket with gemini-3.8-live.');
+        setErrorMessage("Omnia couldn't establish a real-time voice connection. Please try again.");
         setStatusText('Live connection unavailable');
       };
 
@@ -296,7 +296,7 @@ export const VoiceLiveModal: React.FC<VoiceLiveModalProps> = ({ isOpen, onClose 
           Omnia Live Voice
         </h2>
         <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-neutral-900 border border-neutral-800 text-neutral-300 mb-6">
-          Model: gemini-3.8-live (Authenticated Session)
+          Omnia Live Audio · Authenticated Session
         </span>
 
         {/* Kinetic Orb Animation */}
@@ -343,7 +343,7 @@ export const VoiceLiveModal: React.FC<VoiceLiveModalProps> = ({ isOpen, onClose 
               ? isSpeaking
                 ? 'Omnia is speaking...'
                 : 'Listening to your voice in real time... Speak naturally.'
-              : 'Authorizing authenticated WebSocket session to Gemini Live API.'}
+              : 'Authorizing authenticated real-time Omnia Live Voice session.'}
           </p>
         </div>
 

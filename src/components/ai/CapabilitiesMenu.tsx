@@ -4,8 +4,8 @@ import { CapabilityItem } from '../../types/ai';
 
 const capabilities: CapabilityItem[] = [
   { name: 'Science & Discovery', description: 'AlphaFold 3D structures, PubChem & PubMed', status: 'available' },
-  { name: 'AI Music & Audio', description: 'Soundtracks, jingles & background audio (Lyria 3)', status: 'available' },
-  { name: 'Live Voice Conversations', description: 'Real-time two-way dialogue (gemini-3.8-live)', status: 'available' },
+  { name: 'AI Music & Audio', description: 'Soundtracks, jingles & background audio (Omnia Audio)', status: 'available' },
+  { name: 'Live Voice Conversations', description: 'Real-time two-way dialogue (Omnia Live Voice)', status: 'available' },
   { name: 'Reasoning', description: 'Advanced problem decomposition & logic', status: 'available' },
   { name: 'Creative Generation', description: 'Motion concepts, storyboards & direction', status: 'available' },
   { name: 'Coding', description: 'GLSL shaders, TypeScript & animation curves', status: 'available' },

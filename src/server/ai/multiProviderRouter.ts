@@ -554,8 +554,8 @@ export function filterAndValidateOpenRouterFreeModels(
     // Exclude explicitly disabled or unavailable records
     if (rec.disabled === true || rec.unavailable === true || rec.deprecated === true) continue;
 
-    // Exclude audio/music-only synthesis models that do not perform standard chat completions
-    if (/\blyria\b/i.test(rawId)) continue;
+    // Exclude audio/music/TTS/embedding/moderation models that do not perform standard chat completions
+    if (/(lyria|whisper|tts|orpheus|embed|moderation|safeguard|prompt-guard|llama-guard|rerank)/i.test(rawId)) continue;
     const outputModalities = Array.isArray(rec.architecture?.output_modalities)
       ? rec.architecture.output_modalities
       : null;
@@ -656,6 +656,16 @@ function formatGroqModelName(modelId: string): { name: string; shortName: string
   if (lower === 'llama-3.1-8b-instant') {
     return { name: 'Llama 3.1 8B Instant', shortName: 'Llama 3.1 8B', badge: 'Instant' };
   }
+  if (lower === 'openai/gpt-oss-120b') {
+    return { name: 'GPT-OSS 120B', shortName: 'GPT-OSS 120B', badge: 'Flagship' };
+  }
+  if (lower === 'openai/gpt-oss-20b') {
+    return { name: 'GPT-OSS 20B', shortName: 'GPT-OSS 20B', badge: 'Fast' };
+  }
+  if (lower === 'qwen/qwen3.8-27b' || lower.startsWith('qwen/qwen3')) {
+    const versionPart = modelId.split('/')[1]?.replace(/^qwen/i, 'Qwen ').replace(/-/g, ' ').toUpperCase() || 'Qwen 3';
+    return { name: versionPart.replace(/^QWEN\s*/i, 'Qwen '), shortName: versionPart.replace(/^QWEN\s*/i, 'Qwen ').slice(0, 22), badge: 'Reasoning' };
+  }
   if (lower === 'deepseek-r1-distill-llama-70b') {
     return { name: 'DeepSeek R1 Distill Llama 70B', shortName: 'DeepSeek R1 70B', badge: 'Reasoning' };
   }
@@ -674,15 +684,44 @@ function formatGroqModelName(modelId: string): { name: string; shortName: string
   if (lower.includes('llama-4-maverick')) {
     return { name: 'Llama 4 Maverick 17B', shortName: 'Llama 4 Maverick', badge: 'Multimodal' };
   }
-  const readable = modelId
+  if (lower.includes('kimi-k2')) {
+    return { name: 'Kimi K2 Instruct', shortName: 'Kimi K2', badge: 'Frontier' };
+  }
+  const stripped = modelId.includes('/') ? modelId.split('/').slice(1).join(' ') : modelId;
+  const readable = stripped
     .split(/[-_/]+/)
-    .map((part) => (part.length <= 3 && /\d/.test(part) ? part.toUpperCase() : part.charAt(0).toUpperCase() + part.slice(1)))
+    .map((part) => (part.length <= 4 && /\d/.test(part) ? part.toUpperCase() : part.charAt(0).toUpperCase() + part.slice(1)))
     .join(' ');
   return { name: readable, shortName: readable.slice(0, 22), badge: 'LPU Fast' };
 }
 
+const GROQ_PREFERRED_RANK: Record<string, number> = {
+  'llama-3.3-70b-versatile': 1,
+  'openai/gpt-oss-120b': 2,
+  'qwen/qwen3.8-27b': 3,
+  'openai/gpt-oss-20b': 4,
+  'llama-3.1-8b-instant': 5,
+  'deepseek-r1-distill-llama-70b': 6,
+  'qwen/qwq-32b': 7,
+  'qwen-qwq-32b': 8,
+};
+
 /**
- * Filters raw Groq /openai/v1/models records to exclude non-chat models (Whisper, TTS, Guard, Embeddings).
+ * Checks whether a slash-prefixed model ID belongs to Groq's hosted catalog
+ * (e.g. openai/gpt-oss-120b, qwen/qwen3.8-27b, meta-llama/* without :free).
+ */
+export function isLikelyGroqModelId(modelId: string): boolean {
+  const lower = modelId.trim().toLowerCase();
+  if (!lower || lower.endsWith(':free') || lower === 'openrouter/free') return false;
+  return (
+    /^(llama-|deepseek-|qwen-|gemma2-|mixtral-)/i.test(lower) ||
+    /^(openai\/gpt-oss-|qwen\/qwen|qwen\/qwq|meta-llama\/|moonshotai\/)/i.test(lower)
+  );
+}
+
+/**
+ * Filters raw Groq /openai/v1/models records to exclude non-chat models
+ * (Whisper, Orpheus TTS, PlayAI TTS, Safeguard / Prompt-Guard classifiers, Embeddings).
  */
 export function filterAndValidateGroqModels(
   rawModels: unknown[],
@@ -699,8 +738,14 @@ export function filterAndValidateGroqModels(
     if (!rawId || /[\s<>]/.test(rawId)) continue;
     if (rec.active === false) continue;
 
-    // Exclude audio transcription, TTS, safety guard classifiers, and embedding models
-    if (/\b(whisper|tts|playai|guard|embed|allam)\b/i.test(rawId)) continue;
+    // Exclude audio transcription, TTS (Orpheus, PlayAI), safety guard/safeguard classifiers, and embedding models
+    if (
+      /(whisper|tts|playai|orpheus|canopylabs|safeguard|prompt-guard|llama-guard|guard|embed|allam|speech|audio|transcrib|rerank|moderation)/i.test(
+        rawId
+      )
+    ) {
+      continue;
+    }
 
     const key = rawId.toLowerCase();
     if (seen.has(key)) continue;
@@ -723,7 +768,7 @@ export function filterAndValidateGroqModels(
       description: `Ultra-low-latency Groq LPU inference (${Math.round(contextLength / 1024)}K context).`,
       badge: formatted.badge,
       isFree: false,
-      isDefaultForProvider: rawId === 'llama-3.3-70b-versatile',
+      isDefaultForProvider: false,
       contextLength,
       supportsStreaming: true,
       supportsVision,
@@ -733,14 +778,13 @@ export function filterAndValidateGroqModels(
   }
 
   valid.sort((a, b) => {
-    if (a.id === 'llama-3.3-70b-versatile') return -1;
-    if (b.id === 'llama-3.3-70b-versatile') return 1;
-    if (a.id === 'llama-3.1-8b-instant') return -1;
-    if (b.id === 'llama-3.1-8b-instant') return 1;
+    const rankA = GROQ_PREFERRED_RANK[a.id.toLowerCase()] ?? 99;
+    const rankB = GROQ_PREFERRED_RANK[b.id.toLowerCase()] ?? 99;
+    if (rankA !== rankB) return rankA - rankB;
     return a.name.localeCompare(b.name);
   });
 
-  if (valid.length > 0 && !valid.some((m) => m.isDefaultForProvider)) {
+  if (valid.length > 0) {
     valid[0].isDefaultForProvider = true;
   }
 
@@ -760,11 +804,11 @@ export function getGeminiModelsCatalog(geminiConfigured: boolean): DiscoveredAIM
     {
       id: 'omnia-1.0',
       apiModelId: 'gemini-4-hydrogen',
-      name: 'Omnia 1.0 · Gemini 4 Hydrogen',
+      name: 'Omnia 1.0',
       shortName: 'Omnia 1.0',
       provider: 'gemini',
       providerLabel: 'Google Gemini',
-      description: 'Flagship multimodal reasoning, search grounding, and creative synthesis.',
+      description: 'Flagship Omnia multimodal reasoning, search grounding, and creative synthesis.',
       badge: 'Flagship',
       isFree: false,
       isDefaultForProvider: true,
@@ -1138,8 +1182,28 @@ export function resolveRequestedModel(
     );
     if (exactMatch) return exactMatch;
 
-    // 3. If it looks like an OpenRouter free model ID (e.g. contains "/" or ":free")
-    if (requestedProvider === 'openrouter' || cleanId.includes('/') || cleanId.endsWith(':free')) {
+    // 3. Explicit Groq provider OR known Groq model family (checked BEFORE generic "/" OpenRouter heuristic)
+    if (requestedProvider === 'groq' || (!requestedProvider && isLikelyGroqModelId(cleanId))) {
+      const formatted = formatGroqModelName(cleanId);
+      return {
+        id: cleanId,
+        apiModelId: cleanId,
+        name: formatted.name,
+        shortName: formatted.shortName,
+        provider: 'groq',
+        providerLabel: 'Groq',
+        description: 'Groq LPU chat completion model.',
+        badge: formatted.badge,
+        isFree: false,
+        supportsStreaming: true,
+        supportsVision: /\b(vision|scout|maverick)\b/i.test(cleanId),
+        supportsWebSearch: false,
+        providerConfigured: Boolean(getGroqApiKey()),
+      };
+    }
+
+    // 4. OpenRouter free model ID (explicit provider, "openrouter/free", ":free", or remaining slash IDs)
+    if (requestedProvider === 'openrouter' || cleanId === 'openrouter/free' || cleanId.endsWith(':free') || cleanId.includes('/')) {
       return {
         id: cleanId,
         apiModelId: cleanId,
@@ -1154,26 +1218,6 @@ export function resolveRequestedModel(
         supportsVision: false,
         supportsWebSearch: false,
         providerConfigured: Boolean(getOpenRouterApiKey()),
-      };
-    }
-
-    // 4. If explicitly requested for Groq
-    if (requestedProvider === 'groq') {
-      const formatted = formatGroqModelName(cleanId);
-      return {
-        id: cleanId,
-        apiModelId: cleanId,
-        name: formatted.name,
-        shortName: formatted.shortName,
-        provider: 'groq',
-        providerLabel: 'Groq',
-        description: 'Groq LPU chat completion model.',
-        badge: formatted.badge,
-        isFree: false,
-        supportsStreaming: true,
-        supportsVision: false,
-        supportsWebSearch: false,
-        providerConfigured: Boolean(getGroqApiKey()),
       };
     }
   }
@@ -1525,6 +1569,30 @@ async function executeOpenAICompatibleProvider(
     messages,
     stream: useStream,
     temperature: req.reasoningEffort === 'low' ? 0.3 : 0.6,
+    max_tokens: 2048,
+  };
+
+  // Helper to extract string text from OpenAI-compatible string OR content-parts arrays
+  const extractContentChunk = (rawContent: any): string => {
+    if (typeof rawContent === 'string') return rawContent;
+    if (Array.isArray(rawContent)) {
+      return rawContent
+        .map((part) => (typeof part === 'string' ? part : typeof part?.text === 'string' ? part.text : ''))
+        .join('');
+    }
+    return '';
+  };
+
+  // Strip raw <think>...</think> wrappers when the model also emits a clean answer
+  const sanitizeReasoningWrapper = (text: string): string => {
+    const trimmed = text.trim();
+    if (!trimmed) return '';
+    if (/<think>[\s\S]*?<\/think>/i.test(trimmed)) {
+      const withoutThink = trimmed.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+      if (withoutThink) return withoutThink;
+      return trimmed.replace(/<\/?think>/gi, '').trim();
+    }
+    return trimmed;
   };
 
   const controller = new AbortController();
@@ -1563,7 +1631,7 @@ async function executeOpenAICompatibleProvider(
 
       const isModelNotFoundIn400 =
         res.status === 400 &&
-        /not a valid model|model.*not found|no endpoints found|unavailable/i.test(safeErrMessage);
+        /not a valid model|model.*not found|no endpoints found|unavailable|decommissioned/i.test(safeErrMessage);
 
       const effectiveStatus = isModelNotFoundIn400 ? 404 : res.status;
       const providerLevelFailure =
@@ -1626,6 +1694,7 @@ async function executeOpenAICompatibleProvider(
       const decoder = new TextDecoder();
       let buffer = '';
       let fullText = '';
+      let reasoningBuffer = '';
 
       try {
         while (true) {
@@ -1660,10 +1729,18 @@ async function executeOpenAICompatibleProvider(
                   providerLevelFailure: streamStatus === 401 || streamStatus === 402,
                 });
               }
-              const delta = parsed?.choices?.[0]?.delta?.content;
-              if (typeof delta === 'string' && delta.length > 0) {
+              const deltaObj = parsed?.choices?.[0]?.delta;
+              const delta = extractContentChunk(deltaObj?.content);
+              if (delta.length > 0) {
                 fullText += delta;
                 req.onStreamDelta?.(delta);
+              } else {
+                const reasoningDelta = extractContentChunk(
+                  deltaObj?.reasoning_content ?? deltaObj?.reasoning
+                );
+                if (reasoningDelta.length > 0) {
+                  reasoningBuffer += reasoningDelta;
+                }
               }
             } catch (parseErr) {
               if (parseErr instanceof ProviderExecutionError) throw parseErr;
@@ -1673,8 +1750,7 @@ async function executeOpenAICompatibleProvider(
       } catch (streamErr: any) {
         if (streamErr instanceof ProviderExecutionError) throw streamErr;
         if (fullText.trim().length > 0) {
-          // Preserve partial streamed output rather than discarding it or double-generating
-          return { text: fullText.trim() };
+          return { text: sanitizeReasoningWrapper(fullText) };
         }
         throw new ProviderExecutionError({
           message: `The response stream from ${providerName} was interrupted before completion.`,
@@ -1688,17 +1764,25 @@ async function executeOpenAICompatibleProvider(
         reader.releaseLock();
       }
 
-      if (!fullText.trim()) {
-        throw new ProviderExecutionError({
-          message: `${providerName} model ${candidate.name} returned an empty stream response.`,
-          status: 503,
-          code: 'EMPTY_PROVIDER_RESPONSE',
-          category: 'MODEL_UNAVAILABLE',
-          retryable: true,
-        });
+      const finalStreamText = sanitizeReasoningWrapper(fullText);
+      if (finalStreamText) {
+        return { text: finalStreamText };
       }
 
-      return { text: fullText.trim() };
+      // If a reasoning model produced reasoning text without closing into content, surface it cleanly
+      const fallbackReasoning = sanitizeReasoningWrapper(reasoningBuffer);
+      if (fallbackReasoning) {
+        req.onStreamDelta?.(fallbackReasoning);
+        return { text: fallbackReasoning };
+      }
+
+      throw new ProviderExecutionError({
+        message: `${providerName} model ${candidate.name} returned an empty stream response.`,
+        status: 503,
+        code: 'EMPTY_PROVIDER_RESPONSE',
+        category: 'MODEL_UNAVAILABLE',
+        retryable: true,
+      });
     }
 
     clearTimeout(timer);
@@ -1727,8 +1811,13 @@ async function executeOpenAICompatibleProvider(
       });
     }
 
-    const text = data?.choices?.[0]?.message?.content;
-    if (typeof text !== 'string' || !text.trim()) {
+    const msgObj = data?.choices?.[0]?.message;
+    const rawText = extractContentChunk(msgObj?.content);
+    const cleanedText =
+      sanitizeReasoningWrapper(rawText) ||
+      sanitizeReasoningWrapper(extractContentChunk(msgObj?.reasoning_content ?? msgObj?.reasoning));
+
+    if (!cleanedText) {
       throw new ProviderExecutionError({
         message: `${providerName} model ${candidate.name} returned an empty completion.`,
         status: 503,
@@ -1739,10 +1828,10 @@ async function executeOpenAICompatibleProvider(
     }
 
     if (useStream && req.onStreamDelta) {
-      req.onStreamDelta(text.trim());
+      req.onStreamDelta(cleanedText);
     }
 
-    return { text: text.trim() };
+    return { text: cleanedText };
   } catch (err: any) {
     clearTimeout(timer);
     if (err instanceof ProviderExecutionError) {
@@ -2144,7 +2233,7 @@ export async function executeMultiProviderChatWithFailover(
     classified.status !== 402;
 
   const userFriendlyMessage = isOpenRouterFreeUnavailable
-    ? 'The default OpenRouter free router (openrouter/free) is temporarily unavailable. Please select another free model from the model selector or configure a backup provider.'
+    ? "Omnia couldn't complete your request. The OpenRouter free router (openrouter/free) is temporarily unavailable — select another model or retry shortly."
     : classified.message;
 
   logAiRequestTelemetry({

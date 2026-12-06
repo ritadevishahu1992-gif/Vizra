@@ -984,7 +984,7 @@ export const OmniaLearningPanel: React.FC = () => {
                 {/* Structured Context Injected into Omnia */}
                 <div className="space-y-1 text-xs font-mono">
                   <span className="text-neutral-400 text-[11px] font-bold">
-                    Assembled Structured Prompt Context for Gemini:
+                    Assembled Structured Prompt Context for Omnia:
                   </span>
                   <pre className="p-3 rounded-xl bg-neutral-950 border border-neutral-800 text-neutral-300 text-[10px] font-mono whitespace-pre-wrap max-h-60 overflow-y-auto">
                     {reasoningResult.contextString || 'Standard reasoning prompt.'}

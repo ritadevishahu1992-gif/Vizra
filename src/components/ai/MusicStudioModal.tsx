@@ -171,7 +171,7 @@ export const MusicStudioModal: React.FC<MusicStudioModalProps> = ({
                   AI Music Studio
                 </h2>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-neutral-900 text-neutral-300 border border-neutral-800">
-                  Lyria 3
+                  Omnia Audio
                 </span>
               </div>
               <p className="text-xs text-neutral-400 mt-0.5">
@@ -198,7 +198,7 @@ export const MusicStudioModal: React.FC<MusicStudioModalProps> = ({
             <div>
               <label className="text-xs font-semibold text-neutral-300 block mb-1.5 flex items-center justify-between">
                 <span>Model Architecture</span>
-                <span className="text-[10px] font-mono text-[#eb3b2d]">Google Lyria Engine</span>
+                <span className="text-[10px] font-mono text-[#eb3b2d]">Omnia Audio Engine</span>
               </label>
               <div className="grid grid-cols-2 gap-2">
                 <button
@@ -214,7 +214,7 @@ export const MusicStudioModal: React.FC<MusicStudioModalProps> = ({
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs font-semibold text-white">Lyria 3 Clip</span>
+                    <span className="text-xs font-semibold text-white">Omnia Audio Clip</span>
                     <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-black/60 text-[#eb3b2d]">
                       Up to 30s
                     </span>
@@ -237,7 +237,7 @@ export const MusicStudioModal: React.FC<MusicStudioModalProps> = ({
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs font-semibold text-white">Lyria 3 Pro</span>
+                    <span className="text-xs font-semibold text-white">Omnia Audio Pro</span>
                     <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-black/60 text-emerald-400">
                       Full Track
                     </span>
@@ -293,7 +293,7 @@ export const MusicStudioModal: React.FC<MusicStudioModalProps> = ({
                       {selectedImage?.name}
                     </div>
                     <div className="text-[10px] text-neutral-400 mt-0.5">
-                      Visual palette & atmosphere attached to Lyria generation prompt
+                      Visual palette & atmosphere attached to Omnia Audio prompt
                     </div>
                   </div>
                   <button
@@ -371,7 +371,9 @@ export const MusicStudioModal: React.FC<MusicStudioModalProps> = ({
               {isGenerating ? (
                 <>
                   <RefreshCw size={15} className="animate-spin text-[#eb3b2d]" />
-                  <span>Synthesizing audio with {model}...</span>
+                  <span>
+                    Synthesizing audio with {model === 'lyria-3-pro-preview' ? 'Omnia Audio Pro' : 'Omnia Audio Clip'}...
+                  </span>
                 </>
               ) : (
                 <>
@@ -521,7 +523,7 @@ export const MusicStudioModal: React.FC<MusicStudioModalProps> = ({
 
         {/* Footer info */}
         <div className="pt-3 border-t border-neutral-900 flex items-center justify-between text-[11px] text-neutral-500 shrink-0 font-sans">
-          <span>Powered by Google Lyria Models (lyria-3-clip-preview & lyria-3-pro-preview)</span>
+          <span>VIZRA Omnia Audio Synthesis</span>
           <span className="font-mono text-neutral-400">Vizra Studio Audio Layer</span>
         </div>
       </div>

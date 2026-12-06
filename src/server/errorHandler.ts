@@ -30,7 +30,7 @@ export type ServerErrorCategory =
   | 'UNKNOWN';
 
 export const HIGH_TRAFFIC_USER_MESSAGE =
-  'AI provider is temporarily experiencing high demand. Your message is preserved — please click Retry in a few seconds.';
+  "Omnia couldn't complete your request. The selected model is experiencing temporary high demand — please click Retry or switch models.";
 
 export interface ClassifiedServerError {
   status: number;
@@ -68,7 +68,7 @@ export function extractUpstreamStatusCode(err: any): number {
 
 /**
  * Accurately classifies upstream AI provider, network, and backend errors into
- * distinct user-facing payloads without masking real root causes as generic "high traffic"
+ * distinct Omnia-branded user-facing payloads without masking real root causes
  * and without leaking API keys, stack traces, or internal paths.
  */
 export function classifyUpstreamError(
@@ -82,7 +82,10 @@ export function classifyUpstreamError(
   const status = extractUpstreamStatusCode(err);
   const raw = String(err?.message || '');
   const codeRaw = typeof err?.code === 'string' ? err.code.toUpperCase() : '';
-  const providerLabel = context?.providerLabel || 'the AI provider';
+  const providerLabel =
+    context?.provider === 'gemini'
+      ? 'Omnia primary engine'
+      : context?.providerLabel || 'the selected AI provider';
   const modelSuffix = context?.modelName ? ` (${context.modelName})` : '';
   const failureSource = context?.provider || 'unknown';
   const retryAfterSec =
@@ -99,7 +102,7 @@ export function classifyUpstreamError(
       status: 503,
       category: 'BACKEND_NOT_CONFIGURED',
       code: codeRaw || 'PROVIDER_NOT_CONFIGURED',
-      message: `${providerLabel} API key is not configured on the server. Add the required server environment variable or choose another configured provider.`,
+      message: `Omnia couldn't complete your request. Server credentials for ${providerLabel} are not configured — choose another model or contact support.`,
       retryable: false,
       failureSource: 'vizra_backend',
     };
@@ -115,7 +118,7 @@ export function classifyUpstreamError(
       status: 400,
       category: 'SAFETY_REFUSAL',
       code: 'SAFETY_REFUSAL',
-      message: 'This request could not be completed due to content safety policy restrictions.',
+      message: "Omnia couldn't complete your request due to content safety policy restrictions.",
       retryable: false,
       failureSource,
     };
@@ -131,7 +134,7 @@ export function classifyUpstreamError(
       status: 401,
       category: 'PROVIDER_AUTH_FAILURE',
       code: codeRaw || 'PROVIDER_AUTH_FAILURE',
-      message: `API authentication failed for ${providerLabel}. Verify that the server API key is valid and active.`,
+      message: `Omnia couldn't complete your request. Upstream authentication failed for ${providerLabel} (HTTP 401) — verify server credentials or switch models.`,
       retryable: false,
       failureSource,
     };
@@ -147,7 +150,7 @@ export function classifyUpstreamError(
       status: 402,
       category: 'PAYMENT_REQUIRED',
       code: codeRaw || 'PROVIDER_PAYMENT_REQUIRED',
-      message: `${providerLabel} credits exhausted or payment required (HTTP 402). Switch to a free model or check provider billing.`,
+      message: `Omnia couldn't complete your request. Credits exhausted or payment required for ${providerLabel} (HTTP 402) — switch to another model.`,
       retryable: false,
       failureSource,
     };
@@ -159,7 +162,7 @@ export function classifyUpstreamError(
       status: 403,
       category: 'INSUFFICIENT_PERMISSIONS',
       code: codeRaw || 'PROVIDER_PERMISSION_DENIED',
-      message: `Access denied by ${providerLabel}${modelSuffix} (HTTP 403). Your server key may lack permission for this model or region.`,
+      message: `Omnia couldn't complete your request. Access was denied for ${providerLabel}${modelSuffix} (HTTP 403) — try another model.`,
       retryable: false,
       failureSource,
     };
@@ -169,13 +172,13 @@ export function classifyUpstreamError(
   if (
     status === 404 ||
     codeRaw.includes('NOT_FOUND') ||
-    /model.*not found|no endpoints found|not a valid model/i.test(raw)
+    /model.*not found|no endpoints found|not a valid model|decommissioned/i.test(raw)
   ) {
     return {
       status: 404,
       category: 'MODEL_NOT_FOUND',
       code: codeRaw || 'MODEL_NOT_FOUND',
-      message: `Selected model${modelSuffix} was not found or is currently unavailable on ${providerLabel} (HTTP 404). Try another model.`,
+      message: `Omnia couldn't complete your request. Selected model${modelSuffix} is currently unavailable (HTTP 404) — please choose another model.`,
       retryable: true,
       retryAfterSec: 2,
       failureSource,
@@ -190,8 +193,8 @@ export function classifyUpstreamError(
       category: isQuota ? 'PROVIDER_QUOTA' : 'RATE_LIMIT_EXCEEDED',
       code: codeRaw || (isQuota ? 'PROVIDER_QUOTA_EXCEEDED' : 'RATE_LIMIT_EXCEEDED'),
       message: isQuota
-        ? `${providerLabel}${modelSuffix} quota limit reached (HTTP 429). Your message is preserved — retry shortly or switch models.`
-        : `Rate limit reached for ${providerLabel}${modelSuffix} (HTTP 429). Your message is preserved — please wait a few seconds or switch models.`,
+        ? `Omnia couldn't complete your request. Usage quota reached for ${providerLabel}${modelSuffix} (HTTP 429) — retry shortly or switch models.`
+        : `Omnia couldn't complete your request. Rate limit reached for ${providerLabel}${modelSuffix} (HTTP 429) — wait a few seconds or switch models.`,
       retryable: true,
       retryAfterSec: retryAfterSec ?? 5,
       failureSource,
@@ -204,7 +207,7 @@ export function classifyUpstreamError(
       status: status === 408 ? 408 : 504,
       category: 'REQUEST_TIMEOUT',
       code: codeRaw || 'REQUEST_TIMEOUT',
-      message: `Request timed out while waiting for ${providerLabel}${modelSuffix} (HTTP ${status === 408 ? 408 : 504}). Your message is preserved — click Retry.`,
+      message: `Omnia couldn't complete your request. Upstream response timed out for ${providerLabel}${modelSuffix} (HTTP ${status === 408 ? 408 : 504}) — click Retry.`,
       retryable: true,
       retryAfterSec: retryAfterSec ?? 3,
       failureSource,
@@ -217,7 +220,7 @@ export function classifyUpstreamError(
       status: 502,
       category: 'MALFORMED_RESPONSE',
       code: 'MALFORMED_PROVIDER_RESPONSE',
-      message: `${providerLabel} returned an unexpected or malformed response. Your message is preserved — please click Retry.`,
+      message: `Omnia couldn't complete your request. Received an unexpected response from ${providerLabel} — click Retry.`,
       retryable: true,
       retryAfterSec: 2,
       failureSource,
@@ -229,7 +232,7 @@ export function classifyUpstreamError(
       status: 503,
       category: 'STREAM_INTERRUPTED',
       code: 'STREAM_INTERRUPTED',
-      message: `The response stream from ${providerLabel} was interrupted. Your message is preserved — click Retry to continue.`,
+      message: `Omnia couldn't complete your request. The response stream was interrupted — click Retry to continue.`,
       retryable: true,
       retryAfterSec: 2,
       failureSource,
@@ -242,7 +245,7 @@ export function classifyUpstreamError(
       status: 503,
       category: 'NETWORK_ERROR',
       code: codeRaw || 'UPSTREAM_NETWORK_ERROR',
-      message: `Connection problem while contacting ${providerLabel}. Your message is preserved — please click Retry.`,
+      message: `Omnia couldn't complete your request. Network connection problem while contacting ${providerLabel} — click Retry.`,
       retryable: true,
       retryAfterSec: 2,
       failureSource: 'network',
@@ -255,7 +258,7 @@ export function classifyUpstreamError(
       status: 503,
       category: 'MODEL_UNAVAILABLE',
       code: codeRaw || 'PROVIDER_UNAVAILABLE',
-      message: `${providerLabel}${modelSuffix} is temporarily unavailable (HTTP 503). Your message is preserved — please retry or choose another model.`,
+      message: `Omnia couldn't complete your request. ${providerLabel}${modelSuffix} is temporarily unavailable (HTTP 503) — retry or choose another model.`,
       retryable: true,
       retryAfterSec: retryAfterSec ?? 4,
       failureSource,
@@ -268,7 +271,7 @@ export function classifyUpstreamError(
       status,
       category: 'PROVIDER_5XX',
       code: codeRaw || `PROVIDER_HTTP_${status}`,
-      message: `${providerLabel}${modelSuffix} encountered an upstream server error (HTTP ${status}). Your message is preserved — click Retry.`,
+      message: `Omnia couldn't complete your request. Upstream server error from ${providerLabel}${modelSuffix} (HTTP ${status}) — click Retry.`,
       retryable: true,
       retryAfterSec: retryAfterSec ?? 3,
       failureSource,
@@ -283,7 +286,7 @@ export function classifyUpstreamError(
       code: codeRaw || 'INVALID_REQUEST',
       message: sanitizeServerError(
         err,
-        `The request was rejected by ${providerLabel} (HTTP ${status}). Check your prompt or model compatibility.`
+        `Omnia couldn't complete your request (HTTP ${status}). Check your prompt or selected model compatibility.`
       ),
       retryable: false,
       failureSource,
@@ -296,7 +299,7 @@ export function classifyUpstreamError(
     code: codeRaw || 'UPSTREAM_PROCESSING_ERROR',
     message: sanitizeServerError(
       err,
-      `${providerLabel} could not complete the request. Your message is preserved — please click Retry.`
+      "Omnia couldn't complete your request. Your message is preserved — please click Retry."
     ),
     retryable: true,
     retryAfterSec: retryAfterSec ?? 3,

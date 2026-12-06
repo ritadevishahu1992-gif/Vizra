@@ -129,12 +129,12 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
     {
       id: 'nav-music',
       title: 'AI Music & Audio Studio',
-      subtitle: 'Create original tracks, soundtracks, and ambient audio with Lyria 3',
+      subtitle: 'Create original tracks, soundtracks, and ambient audio with Omnia Audio',
       category: 'Navigation & Hubs',
       shortcut: `${modKey}+Shift+M`,
       icon: <Music size={16} className="text-purple-400" />,
       iconBg: 'bg-purple-500/10',
-      keywords: ['lyria', 'song', 'audio', 'soundtrack', 'compose', 'beat'],
+      keywords: ['music', 'song', 'audio', 'soundtrack', 'compose', 'beat'],
       onSelect: () => {
         onClose();
         onOpenMusicStudio();
@@ -143,7 +143,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
     {
       id: 'nav-live-voice',
       title: 'Live Voice Conversation',
-      subtitle: 'Real-time two-way spoken dialogue with gemini-3.8-live',
+      subtitle: 'Real-time two-way spoken dialogue with Omnia Live Voice',
       category: 'Navigation & Hubs',
       shortcut: `${modKey}+Shift+L`,
       icon: <Radio size={16} className="text-emerald-400" />,
@@ -261,7 +261,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
       shortcut: `${modKey}+3`,
       icon: <Globe size={16} className="text-blue-400" />,
       iconBg: 'bg-blue-500/10',
-      keywords: ['web', 'google search', 'citations', 'facts', 'sources'],
+      keywords: ['web', 'search', 'citations', 'facts', 'sources'],
       onSelect: () => {
         onSelectMode('research');
         onClose();
@@ -332,7 +332,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
       category: 'Omnia Models',
       icon: <Cpu size={16} className="text-[#eb3b2d]" />,
       iconBg: 'bg-[#eb3b2d]/10',
-      keywords: ['flagship', 'gemini', '3.7 flash', 'default'],
+      keywords: ['flagship', 'omnia', 'default'],
       onSelect: () => {
         onSelectModel('omnia-1.0');
         onClose();

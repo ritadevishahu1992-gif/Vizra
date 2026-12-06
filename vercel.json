@@ -3,10 +3,12 @@
   "trailingSlash": false,
   "functions": {
     "api/index.ts": {
-      "maxDuration": 60
+      "maxDuration": 60,
+      "includeFiles": "api/_server.mjs"
     },
     "api/[...path].ts": {
-      "maxDuration": 60
+      "maxDuration": 60,
+      "includeFiles": "api/_server.mjs"
     }
   },
   "crons": [

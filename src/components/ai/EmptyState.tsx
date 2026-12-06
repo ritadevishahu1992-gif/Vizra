@@ -50,7 +50,7 @@ const suggestions = [
     icon: Music,
     mode: 'create' as AIMode,
     prompt: 'Generate a 30-second dark ambient cinematic soundtrack with analog synths.',
-    desc: 'Audio clips, jingles & background music via Lyria 3',
+    desc: 'Audio clips, jingles & background music via Omnia Audio Studio',
   },
   {
     category: 'Concepts & Architecture',
@@ -150,7 +150,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
             <div className="flex items-start gap-2.5 pt-2 border-t border-neutral-800/80 text-[11px] text-neutral-400 leading-relaxed">
               <ShieldAlert size={14} className="text-amber-400 shrink-0 mt-0.5" />
               <p>
-                <strong className="text-neutral-200 font-medium">Retention Disclosure:</strong> VIZRA does not persist Temporary Chat transcripts to your account or local history. Prompts sent for AI inference are still transmitted via HTTPS proxy to our upstream model provider (Google Gemini API) subject to provider processing terms. Use of this mode is governed by our{' '}
+                <strong className="text-neutral-200 font-medium">Retention Disclosure:</strong> VIZRA does not persist Temporary Chat transcripts to your account or local history. Prompts sent for AI inference are still transmitted via VIZRA&apos;s encrypted HTTPS gateway to your selected AI model provider subject to provider processing terms. Use of this mode is governed by our{' '}
                 <Link
                   to="/terms-and-conditions"
                   className="text-white underline underline-offset-2 hover:text-[#eb3b2d]"
@@ -187,7 +187,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
         </div>
 
         <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-100 mb-2 [text-wrap:balance]">
-          What can I help with?
+          Start a conversation with Omnia.
         </h1>
 
         <p className="text-zinc-400 text-sm sm:text-[15px] max-w-md leading-relaxed">

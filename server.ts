@@ -1771,12 +1771,14 @@ Revise only where necessary. Do not expose this checklist or describe internal r
         requestedProviderRaw === 'openrouter'
           ? requestedProviderRaw
           : requestedModelId &&
-            (requestedModelId === 'openrouter/free' ||
-              requestedModelId.includes('/') ||
-              requestedModelId.endsWith(':free'))
+            (requestedModelId === 'openrouter/free' || requestedModelId.endsWith(':free'))
           ? 'openrouter'
-          : requestedModelId && /^(llama-|deepseek-|qwen|gemma2-|mixtral-)/i.test(requestedModelId)
+          : requestedModelId &&
+            (/^(llama-|deepseek-|qwen-|gemma2-|mixtral-)/i.test(requestedModelId) ||
+              /^(openai\/gpt-oss-|qwen\/qwen|qwen\/qwq|meta-llama\/|moonshotai\/)/i.test(requestedModelId))
           ? 'groq'
+          : requestedModelId && requestedModelId.includes('/')
+          ? 'openrouter'
           : undefined;
       const requestedReasoningEffort: ReasoningEffortLevel =
         requestedEffortRaw === 'low' || requestedEffortRaw === 'high'
@@ -1966,7 +1968,11 @@ Revise only where necessary. Do not expose this checklist or describe internal r
         (typeof req.body?.idempotencyKey === 'string' && req.body.idempotencyKey.trim()) ||
         '';
       const hasExplicitIdempotency = rawExplicitIdem.length >= 6;
-      const duplicateFingerprint = chatTrafficController.computeDuplicateKey(userKey, cleanPromptText, mode);
+      const duplicateFingerprint = chatTrafficController.computeDuplicateKey(
+        userKey,
+        cleanPromptText,
+        `${mode}:${requestedProvider || 'auto'}:${requestedModelId || 'default'}`
+      );
       const idempotencyKey = durableChatRequestStore.normalizeIdempotencyKey(
         userKey,
         hasExplicitIdempotency ? rawExplicitIdem : undefined,
@@ -2107,7 +2113,7 @@ Revise only where necessary. Do not expose this checklist or describe internal r
         mode,
       });
       const publicResponseCacheKey = isPublicCacheable
-        ? `chat:${mode || 'quick'}:${Boolean(needWebResearch)}:${cleanPromptText.toLowerCase().trim()}`
+        ? `chat:${mode || 'quick'}:${requestedProvider || 'gemini'}:${requestedModelId || 'omnia-1.0'}:${Boolean(needWebResearch)}:${cleanPromptText.toLowerCase().trim()}`
         : '';
 
       if (isPublicCacheable && publicResponseCacheKey) {
@@ -2585,8 +2591,12 @@ Revise only where necessary. Do not expose this checklist or describe internal r
               ? 'OpenRouter'
               : 'Google Gemini';
           let activeModelDisplayName =
-            requestedModelId === 'omnia-fast' || requestedModelId === 'gemini-3.1-flash-lite'
+            requestedModelId === 'omnia-fast'
               ? 'Omnia Fast'
+              : requestedModelId === 'gemini-3.1-flash-lite'
+              ? 'Gemini 3.1 Flash Lite'
+              : requestedModelId === 'gemini-4-hydrogen'
+              ? 'Gemini 4 Hydrogen'
               : requestedModelId === 'omnia-creative'
               ? 'Omnia Creative'
               : 'Omnia 1.0';
@@ -2893,11 +2903,18 @@ Revise only where necessary. Do not expose this checklist or describe internal r
               geminiFailure.category === 'SAFETY_REFUSAL';
 
             if (!isUserInputOrSafetyError) {
-              const crossProviderTarget: AIProviderId = getGroqApiKey() ? 'groq' : 'openrouter';
+              const liveCatalog = await getMultiProviderModelCatalog({ geminiClientOverride: ai });
+              const groqSection = liveCatalog.providers.find((p) => p.provider === 'groq');
+              const hasLiveGroq = Boolean(getGroqApiKey() && groqSection && groqSection.models.length > 0);
+              const crossProviderTarget: AIProviderId = hasLiveGroq ? 'groq' : 'openrouter';
               const crossProviderModel =
-                crossProviderTarget === 'groq' ? 'llama-3.3-70b-versatile' : 'openrouter/free';
+                crossProviderTarget === 'groq'
+                  ? groqSection!.defaultModelId || groqSection!.models[0].id
+                  : liveCatalog.defaultOpenRouterModelId || 'openrouter/free';
               const crossProviderName =
-                crossProviderTarget === 'groq' ? 'Llama 3.3 70B' : 'OpenRouter Free';
+                crossProviderTarget === 'groq'
+                  ? groqSection!.models[0]?.shortName || groqSection!.models[0]?.name || 'Groq'
+                  : 'OpenRouter Free';
 
               if (sseOpen) {
                 writeSseFrame(res, 'status', {
@@ -3254,11 +3271,15 @@ Revise only where necessary. Do not expose this checklist or describe internal r
 
           if (!shouldUseMultiProviderRouterFirst && activeProviderId === 'gemini') {
             activeModelDisplayName =
-              usedModel === 'gemini-3.1-flash-lite'
-                ? 'Omnia Fast (Gemini 3.1 Flash Lite)'
+              requestedModelId === 'gemini-3.1-flash-lite'
+                ? 'Gemini 3.1 Flash Lite'
+                : requestedModelId === 'gemini-4-hydrogen'
+                ? 'Gemini 4 Hydrogen'
+                : usedModel === 'gemini-3.1-flash-lite'
+                ? 'Omnia Fast'
                 : requestedModelId === 'omnia-creative'
-                ? 'Omnia Creative (Gemini 4 Hydrogen)'
-                : 'Omnia 1.0 (Gemini 4 Hydrogen)';
+                ? 'Omnia Creative'
+                : 'Omnia 1.0';
             activeAttributionLabel = `Response generated using ${activeProviderLabel} · ${activeModelDisplayName}`;
             if (isFallback) {
               multiProviderFailoverUsed = true;
@@ -7457,11 +7478,16 @@ Core Responsibilities:
   });
 
   // Ensure 1200x630 Open Graph preview image & official VIZRA favicons/PWA icons exist in public/
+  // Skip disk writes in Vercel serverless / read-only filesystem environments
   let ogImageBufferCache: Buffer | null = null;
+  const isReadOnlyServerless =
+    options?.attachFrontendMiddleware === false || Boolean(process.env.VERCEL);
   try {
-    ensurePublicOgImageExists(__dirname);
-    ensurePublicBrandAssets(__dirname);
-    writePublicSitemaps(__dirname);
+    if (!isReadOnlyServerless) {
+      ensurePublicOgImageExists(__dirname);
+      ensurePublicBrandAssets(__dirname);
+      writePublicSitemaps(__dirname);
+    }
     ogImageBufferCache = generateVizraOgImageBuffer();
   } catch (ogErr) {
     console.warn('[SEO] Could not write public brand/sitemap assets, using dynamic in-memory responses:', ogErr);
@@ -7932,9 +7958,9 @@ Core Responsibilities:
     let invalidFrameCount = 0;
 
     try {
-      // Connect to Gemini Live API with model gemini-3.8-live & safety/moderation instruction
+      // Connect to Omnia Live Voice engine (gemini-4-live) with safety/moderation instruction
       const session = await (ai as any).live.connect({
-        model: 'gemini-3.8-live',
+        model: 'gemini-4-live',
         callbacks: {
           onmessage: (message: LiveServerMessage) => {
             const audio = message.serverContent?.modelTurn?.parts?.[0]?.inlineData?.data;
@@ -8031,7 +8057,7 @@ Core Responsibilities:
     } catch (liveConnectErr: any) {
       clearTimeout(sessionTimeout);
       releaseUidSlot();
-      console.error('[Live API] Failed to connect to gemini-3.8-live:', liveConnectErr.message);
+      console.error('[Live API] Failed to connect to Omnia live voice engine (gemini-4-live):', liveConnectErr.message);
       clientWs.send(
         JSON.stringify({
           error: `Live voice connection unavailable: ${sanitizeServerError(liveConnectErr)}`,

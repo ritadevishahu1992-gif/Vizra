@@ -428,7 +428,7 @@ export const IntegrationMenu: React.FC<IntegrationMenuProps> = ({
                         className="flex items-center gap-2 p-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-left cursor-pointer"
                       >
                         <Music size={13} className="text-[#eb3b2d] shrink-0" />
-                        <span className="text-[11px] font-medium text-white truncate">AI Music (Lyria)</span>
+                        <span className="text-[11px] font-medium text-white truncate">AI Music Studio</span>
                       </button>
                       <button
                         type="button"

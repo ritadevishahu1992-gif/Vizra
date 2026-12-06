@@ -1614,9 +1614,45 @@ export async function sendMessage(options: SendMessageOptions): Promise<SendMess
   }
 
   // -------------------------------------------------------------
-  // INTENT: CHAT (Casual conversation: 1-3 sentences)
+  // INTENT: CHAT (Authenticated users route through real Omnia multi-provider AI gateway;
+  // unauthenticated users receive lightweight offline preview greetings)
   // -------------------------------------------------------------
   else if (intent === 'CHAT') {
+    let handledByLiveServer = false;
+    if (isAuthenticatedUser) {
+      const chatOutcome = await postChatToServer(
+        {
+          prompt: rawPrompt,
+          conversationHistory: compactHistory,
+          ragContext: ragContextForServer,
+          mode: options.mode || 'quick',
+          model: options.model,
+          provider: options.provider,
+          reasoningEffort: options.reasoningEffort,
+          attachments,
+          temporarySession: Boolean(options.temporarySession),
+          sessionInstructions: options.temporarySession ? options.sessionInstructions : undefined,
+        },
+        { signal, onChunk, onStatusChange: options.onStatusChange }
+      );
+      if (chatOutcome.ok && chatOutcome.text) {
+        responseText = chatOutcome.text;
+        recordProviderAttribution(chatOutcome);
+        if (chatOutcome.streamedDirectly) streamedDirectly = true;
+        handledByLiveServer = true;
+      } else {
+        serverErrorResult = chatOutcome.error || {
+          message: HIGH_TRAFFIC_MESSAGE,
+          category: 'API_UNAVAILABLE',
+          retryable: true,
+          retryAfterSec: 4,
+        };
+        responseText = serverErrorResult.message;
+        handledByLiveServer = true;
+      }
+    }
+
+    if (!handledByLiveServer) {
     if (/^(hi|hey|hello|sup|yo|hiya|namaste|salaam)[!.]*$/i.test(lower)) {
       if (lang === 'hindi') {
         responseText = "नमस्ते! 👋 आज हम किस चीज़ पर काम कर रहे हैं?";
@@ -1676,6 +1712,7 @@ export async function sendMessage(options: SendMessageOptions): Promise<SendMess
       responseText = lang === 'hinglish'
         ? "Anytime! Batao agar kuch aur poochhna ho ya help chahiye."
         : "Anytime! Let me know if you need anything else.";
+    }
     }
   }
 
@@ -1779,7 +1816,7 @@ export async function sendMessage(options: SendMessageOptions): Promise<SendMess
           {
             step: 1,
             title: 'OMNIA Intent & Knowledge Sufficiency Check',
-            detail: `Evaluated verified knowledge base. Current/external information required for query. Decision: Trigger Live Web Research with Google Search Grounding.`,
+            detail: `Evaluated verified knowledge base. Current/external information required for query. Decision: Trigger Live Web Research Grounding.`,
           },
           {
             step: 2,
@@ -1843,12 +1880,12 @@ export async function sendMessage(options: SendMessageOptions): Promise<SendMess
   }
 
   // -------------------------------------------------------------
-  // INTENT: CREATE (Create requested asset/text, NOT a project workspace)
+  // INTENT: CREATE (Create requested asset/text via live Omnia AI gateway)
   // -------------------------------------------------------------
   else if (intent === 'CREATE') {
     let serverFetched = false;
-    // For creative writing/scripts, query /api/chat first
-    if (lower.includes('script') || lower.includes('story') || lower.includes('poem') || lower.includes('brief') || lower.includes('outline')) {
+    const isVisualToolTrigger = !isAuthenticatedUser && (lower.includes('logo') || lower.includes('image'));
+    if (isAuthenticatedUser && !isVisualToolTrigger) {
       const createOutcome = await postChatToServer(
         {
           prompt: rawPrompt,
@@ -1858,6 +1895,7 @@ export async function sendMessage(options: SendMessageOptions): Promise<SendMess
           model: options.model,
           provider: options.provider,
           reasoningEffort: options.reasoningEffort,
+          attachments,
           temporarySession: Boolean(options.temporarySession),
           sessionInstructions: options.temporarySession ? options.sessionInstructions : undefined,
         },

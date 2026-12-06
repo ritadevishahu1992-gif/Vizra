@@ -203,10 +203,15 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
             <div className="flex items-center gap-2 mb-1 flex-wrap">
               <VizraLogo size={18} />
               <span className="text-xs font-semibold text-white tracking-tight">
-                {message.modelName || 'Omnia 1.0'}
+                Omnia
               </span>
-              {message.providerLabel && (
+              {message.modelName && message.modelName !== 'Omnia' && (
                 <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-neutral-900 border border-neutral-800 text-neutral-300">
+                  {message.modelName}
+                </span>
+              )}
+              {message.providerLabel && message.provider && message.provider !== 'gemini' && (
+                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-neutral-900/70 border border-neutral-800/80 text-neutral-400">
                   {message.providerLabel}
                 </span>
               )}
@@ -363,11 +368,11 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
               const displayContent = hasTokens
                 ? message.content
                 : message.status === 'error'
-                ? 'An error occurred during inference. Please retry.'
+                ? "Omnia couldn't complete your request. Please click Retry or choose another model."
                 : message.status === 'cancelled'
-                ? 'Synthesis cancelled by user.'
+                ? 'Response generation stopped.'
                 : message.status === 'done'
-                ? 'I was unable to generate an answer for this prompt. Please try again or rephrase your question.'
+                ? "Omnia couldn't generate a response for this prompt. Please try again or rephrase your question."
                 : '';
 
               return (
@@ -383,7 +388,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                         className="flex flex-wrap items-center gap-x-3 gap-y-1"
                       >
                         <ThinkingIndicator
-                          words={['Thinking', 'Reasoning', 'Planning']}
+                          words={['Omnia is thinking...', 'Omnia is reasoning...', 'Omnia is planning...']}
                           interval={3200}
                           playCompleteOnUnmount={false}
                         />
@@ -557,7 +562,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                   <div className="mt-1.5 p-2.5 rounded-xl bg-neutral-950 border border-neutral-800/90 text-[11px] font-mono text-neutral-400 space-y-1">
                     <div>
                       <span className="text-neutral-500">Provider:</span>{' '}
-                      <span className="text-neutral-200">{message.providerLabel || 'Google Gemini'}</span>
+                      <span className="text-neutral-200">{message.providerLabel || 'Omnia Gateway'}</span>
                     </div>
                     <div>
                       <span className="text-neutral-500">Model ID:</span>{' '}

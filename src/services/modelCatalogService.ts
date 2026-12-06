@@ -18,11 +18,11 @@ const DEFAULT_FALLBACK_MODELS: DiscoveredAIModel[] = [
   {
     id: 'omnia-1.0',
     apiModelId: 'gemini-4-hydrogen',
-    name: 'Omnia 1.0 · Gemini 4 Hydrogen',
+    name: 'Omnia 1.0',
     shortName: 'Omnia 1.0',
     provider: 'gemini',
     providerLabel: 'Google Gemini',
-    description: 'Flagship multimodal reasoning, search grounding, and creative synthesis.',
+    description: 'Flagship Omnia multimodal reasoning, search grounding, and creative synthesis.',
     badge: 'Flagship',
     isFree: false,
     isDefaultForProvider: true,
@@ -265,17 +265,24 @@ export function inferProviderFromModelId(
   modelId: string,
   catalog: MultiProviderCatalogResponse = currentCatalog
 ): AIProviderId {
+  const cleanId = modelId.trim();
+  const lower = cleanId.toLowerCase();
   const match = catalog.allModels.find(
     (m: DiscoveredAIModel) =>
-      m.id.toLowerCase() === modelId.toLowerCase() ||
-      m.apiModelId.toLowerCase() === modelId.toLowerCase()
+      m.id.toLowerCase() === lower || m.apiModelId.toLowerCase() === lower
   );
   if (match) return match.provider;
-  if (modelId === 'openrouter/free' || modelId.includes('/') || modelId.endsWith(':free')) {
+  if (lower === 'openrouter/free' || lower.endsWith(':free')) {
     return 'openrouter';
   }
-  if (/^(llama-|deepseek-|qwen|gemma2-|mixtral-)/i.test(modelId)) {
+  if (
+    /^(llama-|deepseek-|qwen-|gemma2-|mixtral-)/i.test(lower) ||
+    /^(openai\/gpt-oss-|qwen\/qwen|qwen\/qwq|meta-llama\/|moonshotai\/)/i.test(lower)
+  ) {
     return 'groq';
+  }
+  if (lower.includes('/')) {
+    return 'openrouter';
   }
   return 'gemini';
 }

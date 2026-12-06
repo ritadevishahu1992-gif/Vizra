@@ -533,7 +533,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <span>Omnia Proxy &amp; Workspace Data Governance</span>
                 </div>
                 <p className="text-[11px] text-neutral-400 leading-relaxed">
-                  Prompts and attachments are routed through VIZRA&apos;s server proxy to Google Gemini API for inference. VIZRA does not sell your creative assets. Saved conversations, personal memories (scoped to your user ID), and optional cloud projects remain under your control and can be exported or erased at any time.
+                  Prompts and attachments are routed through VIZRA&apos;s server proxy to your selected configured AI model provider for inference. VIZRA does not sell your creative assets. Saved conversations, personal memories (scoped to your user ID), and optional cloud projects remain under your control and can be exported or erased at any time.
                 </p>
               </div>
 

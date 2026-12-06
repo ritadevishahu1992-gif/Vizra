@@ -21,6 +21,7 @@ import {
   findModelInCatalog,
   inferProviderFromModelId,
 } from '../../services/modelCatalogService';
+import { VizraLogo } from '../VizraLogo';
 
 export interface ModelSelectorProps {
   currentModel: OmniaModel;
@@ -79,24 +80,8 @@ export const ProviderGlyph: React.FC<{ provider: AIProviderId; size?: number; cl
     );
   }
 
-  // Google Gemini / Omnia spark icon
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      className={`shrink-0 ${className}`}
-      aria-hidden="true"
-    >
-      <path
-        d="M12 2.5C12.7 7.6 16.4 11.3 21.5 12C16.4 12.7 12.7 16.4 12 21.5C11.3 16.4 7.6 12.7 2.5 12C7.6 11.3 11.3 7.6 12 2.5Z"
-        stroke="#EB3B2D"
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
+  // Official Omnia / VIZRA emblem for default Omnia engine
+  return <VizraLogo size={size} className={`shrink-0 ${className}`} />;
 };
 
 function formatCompactModelPillLabel(model: DiscoveredAIModel): string {
@@ -216,6 +201,7 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
   const filteredProviders = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return catalog.providers
+      .filter((section) => section.configured !== false)
       .filter((section) => providerFilter === 'all' || section.provider === providerFilter)
       .map((section) => {
         const matchingModels = section.models.filter((model) => {
@@ -368,7 +354,7 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
                 }`}
               >
                 <ProviderGlyph provider="gemini" size={11} />
-                <span>Gemini</span>
+                <span>Omnia Core</span>
               </button>
               <button
                 type="button"
@@ -430,7 +416,7 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
                   <div className="px-2.5 pb-1.5 flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-zinc-400">
                     <span className="flex items-center gap-1.5 font-semibold text-zinc-300">
                       <ProviderGlyph provider={section.provider} size={12} />
-                      <span>{section.label}</span>
+                      <span>{section.provider === 'gemini' ? 'Omnia Core' : section.label}</span>
                     </span>
                     <span className="text-zinc-500">
                       {section.models.length} {section.models.length === 1 ? 'model' : 'models'}
@@ -500,7 +486,7 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
           <div className="px-3 py-2 border-t border-white/[0.07] bg-[#0D0D11] flex items-center justify-between gap-2 text-[10px] text-zinc-400">
             <span className="flex items-center gap-1.5 truncate">
               <ShieldCheck size={12} className="text-emerald-400 shrink-0" />
-              <span className="truncate">Auto-failover active across Gemini, Groq &amp; OpenRouter</span>
+              <span className="truncate">Omnia Gateway · Automatic multi-model failover active</span>
             </span>
             <span className="font-mono text-zinc-500 shrink-0">{totalVisibleModels} listed</span>
           </div>

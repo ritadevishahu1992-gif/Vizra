@@ -1,7 +1,8 @@
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { cn } from '@/lib/utils';
 import { playThinkingCompleteCue, playThinkingStartCue } from '../../utils/uiSoundCues';
+import { VizraLogo } from '../VizraLogo';
 
 export interface ThinkingIndicatorProps {
   /** Ordered list of status words to cycle through while processing */
@@ -18,115 +19,37 @@ export interface ThinkingIndicatorProps {
   className?: string;
 }
 
-const DEFAULT_WORDS = ['Thinking', 'Reasoning', 'Planning'];
-
-// Morphing 4-point sparkle paths with matched SVG command structure for smooth interpolation
-const SPARKLE_PATHS = [
-  'M12 2.2 C12.8 7.8 16.2 11.2 21.8 12 C16.2 12.8 12.8 16.2 12 21.8 C11.2 16.2 7.8 12.8 2.2 12 C7.8 11.2 11.2 7.8 12 2.2 Z',
-  'M12 3.8 C13.9 8.1 15.9 10.1 20.2 12 C15.9 13.9 13.9 15.9 12 20.2 C10.1 15.9 8.1 13.9 3.8 12 C8.1 10.1 10.1 8.1 12 3.8 Z',
-  'M12 1.8 C12.5 8.2 15.8 11.5 22.2 12 C15.8 12.5 12.5 15.8 12 22.2 C11.5 15.8 8.2 12.5 1.8 12 C8.2 11.5 11.5 8.2 12 1.8 Z',
-  'M12 2.2 C12.8 7.8 16.2 11.2 21.8 12 C16.2 12.8 12.8 16.2 12 21.8 C11.2 16.2 7.8 12.8 2.2 12 C7.8 11.2 11.2 7.8 12 2.2 Z',
-];
+const DEFAULT_WORDS = ['Omnia is thinking...', 'Omnia is reasoning...', 'Omnia is planning...'];
 
 interface SparkleIconProps {
   reducedMotion: boolean;
 }
 
 const MorphingSparkleIcon: React.FC<SparkleIconProps> = ({ reducedMotion }) => {
-  const rawId = useId();
-  const gradientId = `thinking-sparkle-grad-${rawId.replace(/:/g, '')}`;
-
   return (
-    <span
+    <motion.span
       aria-hidden="true"
       className="relative inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center"
+      animate={
+        reducedMotion
+          ? undefined
+          : {
+              scale: [1, 1.08, 0.96, 1],
+              opacity: [0.85, 1, 0.85],
+            }
+      }
+      transition={
+        reducedMotion
+          ? undefined
+          : {
+              duration: 2.2,
+              repeat: Infinity,
+              ease: 'easeInOut',
+            }
+      }
     >
-      <motion.svg
-        viewBox="0 0 24 24"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        className="h-[18px] w-[18px] overflow-visible"
-        animate={
-          reducedMotion
-            ? undefined
-            : {
-                rotate: [0, 12, -8, 0],
-                scale: [1, 1.07, 0.96, 1],
-              }
-        }
-        transition={
-          reducedMotion
-            ? undefined
-            : {
-                duration: 3.6,
-                repeat: Infinity,
-                ease: 'easeInOut',
-              }
-        }
-      >
-        <defs>
-          <linearGradient
-            id={gradientId}
-            x1="2"
-            y1="2"
-            x2="22"
-            y2="22"
-            gradientUnits="userSpaceOnUse"
-          >
-            <stop offset="0%" stopColor="#eb3b2d" />
-            <stop offset="52%" stopColor="#f43f5e" />
-            <stop offset="100%" stopColor="#fb923c" />
-          </linearGradient>
-        </defs>
-
-        <motion.path
-          d={SPARKLE_PATHS[0]}
-          fill={`url(#${gradientId})`}
-          animate={
-            reducedMotion
-              ? undefined
-              : {
-                  d: SPARKLE_PATHS,
-                }
-          }
-          transition={
-            reducedMotion
-              ? undefined
-              : {
-                  duration: 2.8,
-                  repeat: Infinity,
-                  ease: 'easeInOut',
-                }
-          }
-        />
-
-        {/* Secondary micro-sparkle accent */}
-        <motion.circle
-          cx="19.2"
-          cy="4.8"
-          r="1.35"
-          fill={`url(#${gradientId})`}
-          animate={
-            reducedMotion
-              ? { opacity: 0.7 }
-              : {
-                  opacity: [0.25, 0.95, 0.25],
-                  scale: [0.7, 1.15, 0.7],
-                }
-          }
-          transition={
-            reducedMotion
-              ? undefined
-              : {
-                  duration: 2.2,
-                  repeat: Infinity,
-                  ease: 'easeInOut',
-                }
-          }
-          style={{ transformOrigin: '19.2px 4.8px' }}
-        />
-      </motion.svg>
-    </span>
+      <VizraLogo size={16} />
+    </motion.span>
   );
 };
 

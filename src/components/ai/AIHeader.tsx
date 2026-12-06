@@ -33,6 +33,12 @@ import { CreditUsageIndicator } from '../ui/CreditUsageIndicator';
 import { LiquidGlassToggle } from '../ui/LiquidGlassToggle';
 import { SystemStatusIndicator } from '../ui/SystemStatusIndicator';
 import { StudioPresenceIndicator } from '../studio/StudioPresenceOverlay';
+import {
+  fetchLiveModelCatalog,
+  findModelMetadata,
+  getCachedModelCatalog,
+  subscribeToModelCatalog,
+} from '../../services/modelCatalogService';
 
 interface AIHeaderProps {
   currentModel: OmniaModel;
@@ -56,18 +62,6 @@ interface AIHeaderProps {
   onToggleWideCanvas?: () => void;
   conversationTitle?: string;
 }
-
-const MOBILE_MODEL_OPTIONS: Array<{
-  id: OmniaModel;
-  provider: AIProviderId;
-  name: string;
-  tag: string;
-}> = [
-  { id: 'omnia-1.0', provider: 'gemini', name: 'Omnia 1.0 (Gemini)', tag: 'Flagship' },
-  { id: 'omnia-fast', provider: 'gemini', name: 'Omnia Fast (Gemini)', tag: 'Low Latency' },
-  { id: 'llama-3.3-70b-versatile', provider: 'groq', name: 'Llama 3.3 70B (Groq)', tag: 'Groq LPU' },
-  { id: 'openrouter/free', provider: 'openrouter', name: 'Auto Router (OpenRouter)', tag: 'FREE' },
-];
 
 export const AIHeader: React.FC<AIHeaderProps> = ({
   currentModel,
@@ -93,9 +87,16 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [studioHubsOpen, setStudioHubsOpen] = useState(false);
+  const [catalog, setCatalog] = useState(() => getCachedModelCatalog());
   const mobileMenuRef = useRef<HTMLDivElement | null>(null);
   const mobileTriggerRef = useRef<HTMLButtonElement | null>(null);
   const studioHubsRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const unsub = subscribeToModelCatalog(setCatalog);
+    fetchLiveModelCatalog().then(setCatalog).catch(() => {});
+    return unsub;
+  }, []);
 
   useEffect(() => {
     if (!studioHubsOpen) return;
@@ -148,8 +149,39 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
     };
   }, [mobileMenuOpen]);
 
-  const activeModelMeta =
-    MOBILE_MODEL_OPTIONS.find((m) => m.id === currentModel) || MOBILE_MODEL_OPTIONS[0];
+  const activeModelMeta = findModelMetadata(currentModel, catalog);
+  const mobileModelOptions = React.useMemo(() => {
+    const picked: Array<{
+      id: OmniaModel;
+      provider: AIProviderId;
+      name: string;
+      tag: string;
+    }> = [];
+    const seen = new Set<string>();
+    const configuredProviders = catalog.providers.filter((p) => p.configured !== false);
+    for (const section of configuredProviders) {
+      const limit = section.provider === 'gemini' ? 2 : 2;
+      for (const model of section.models.slice(0, limit)) {
+        if (seen.has(model.id)) continue;
+        seen.add(model.id);
+        picked.push({
+          id: model.id,
+          provider: model.provider,
+          name: model.shortName || model.name,
+          tag: model.isFree ? 'FREE' : model.badge || model.providerLabel,
+        });
+      }
+    }
+    if (activeModelMeta && !seen.has(activeModelMeta.id)) {
+      picked.unshift({
+        id: activeModelMeta.id,
+        provider: activeModelMeta.provider,
+        name: activeModelMeta.shortName || activeModelMeta.name,
+        tag: activeModelMeta.isFree ? 'FREE' : activeModelMeta.badge || activeModelMeta.providerLabel,
+      });
+    }
+    return picked;
+  }, [catalog, activeModelMeta]);
 
   const hasStudioTools = Boolean(
     onOpenCreateHub ||
@@ -204,13 +236,18 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
           <Link
             to="/"
             className="flex items-center gap-2 group focus:outline-none focus-visible:ring-1 focus-visible:ring-[#DC143C] rounded-lg py-0.5 min-w-0"
-            aria-label="Back to Vizra Home"
+            aria-label="Back to VIZRA Home"
           >
             <VizraLogo size={22} className="shrink-0" />
             <div className="flex flex-col min-w-0 leading-tight">
-              <span className="font-display text-[15px] font-semibold tracking-tight text-white group-hover:opacity-90 transition-opacity truncate">
-                Vizra
-              </span>
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className="font-display text-[15px] font-semibold tracking-tight text-white group-hover:opacity-90 transition-opacity truncate">
+                  OMNIA
+                </span>
+                <span className="text-[9px] font-mono uppercase tracking-wider text-zinc-500 shrink-0">
+                  VIZRA
+                </span>
+              </div>
               <span className="text-[10px] font-medium tracking-tight truncate flex items-center gap-1 text-zinc-400">
                 {isTemporaryChat ? (
                   <>
@@ -220,7 +257,7 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
                     </span>
                   </>
                 ) : (
-                  <span className="truncate">{activeModelMeta.name}</span>
+                  <span className="truncate">{activeModelMeta.shortName || activeModelMeta.name}</span>
                 )}
               </span>
             </div>
@@ -280,7 +317,7 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
                     Active Model
                   </div>
                   <div className="space-y-1">
-                    {MOBILE_MODEL_OPTIONS.map((option) => {
+                    {mobileModelOptions.map((option) => {
                       const isActive = option.id === currentModel;
                       return (
                         <button
@@ -505,11 +542,14 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
           <Link
             to="/"
             className="flex items-center gap-2 group focus:outline-none focus-visible:ring-1 focus-visible:ring-[#DC143C] rounded-lg py-1 shrink-0"
-            aria-label="Back to Vizra Home"
+            aria-label="Back to VIZRA Home"
           >
             <VizraLogo size={22} />
             <span className="font-display text-base font-semibold tracking-tight text-white group-hover:opacity-90 transition-opacity whitespace-nowrap">
-              Vizra
+              OMNIA
+            </span>
+            <span className="hidden lg:inline text-[10px] font-mono uppercase tracking-wider text-zinc-500 whitespace-nowrap">
+              VIZRA
             </span>
           </Link>
 
@@ -519,7 +559,7 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
             <span className="text-xs font-medium text-zinc-300 tracking-tight truncate whitespace-nowrap max-w-[140px] lg:max-w-[180px]">
               {isTemporaryChat
                 ? 'Temporary Chat'
-                : conversationTitle || 'Omnia 1.0'}
+                : conversationTitle || 'Omnia Studio'}
             </span>
             {isTemporaryChat && temporaryRemainingLabel && (
               <span className="inline-flex items-center gap-1 text-[11px] font-mono tabular-nums text-rose-300 shrink-0 whitespace-nowrap">
@@ -663,7 +703,7 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
                           AI Music Studio
                         </span>
                         <span className="text-[11px] text-zinc-400 block leading-snug">
-                          Instrumental soundtracks &amp; Lyria 3 audio synthesis
+                          Instrumental soundtracks &amp; Omnia Audio synthesis
                         </span>
                       </div>
                     </button>

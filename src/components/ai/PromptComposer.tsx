@@ -585,7 +585,7 @@ export const PromptComposer: React.FC<PromptComposerProps> = ({
               {/* Web Search Mode Toggle */}
               <Tooltip
                 label="Web Search"
-                text="Toggle live Google Search grounding with verified source citations."
+                text="Toggle live web search grounding with verified source citations."
                 position="top"
               >
                 <button

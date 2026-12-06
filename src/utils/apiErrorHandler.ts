@@ -43,7 +43,7 @@ export interface NormalizedApiError {
 }
 
 export const HIGH_TRAFFIC_MESSAGE =
-  'AI provider is temporarily experiencing high demand. Your message is preserved — please click Retry in a few seconds.';
+  "Omnia couldn't complete your request. The selected model is temporarily unavailable — please click Retry or switch models.";
 
 const CLIENT_ID_STORAGE_KEY = 'vizra_session_client_id_v1';
 let memoryClientId: string | null = null;
@@ -106,7 +106,7 @@ export function classifyApiError(
       category: 'REQUEST_TIMEOUT',
       code: 'REQUEST_ABORTED',
       status,
-      userMessage: 'The request timed out or was cancelled. Your message is preserved — click Retry to try again.',
+      userMessage: "Omnia couldn't complete your request. The request timed out or was cancelled — click Retry to try again.",
       retryable: true,
       retryAfterSec: retryAfterSec ?? 2,
     };
@@ -120,7 +120,7 @@ export function classifyApiError(
       category: 'NETWORK_INTERRUPTION',
       code: 'NETWORK_ERROR',
       status,
-      userMessage: 'Network connection interrupted. Check your internet connection and click Retry.',
+      userMessage: "Omnia couldn't complete your request. Network connection interrupted — check your connection and click Retry.",
       retryable: true,
       retryAfterSec: retryAfterSec ?? 2,
     };
@@ -356,7 +356,7 @@ export function classifyApiError(
       userMessage:
         serverMessage && serverMessage.length < 240
           ? serverMessage
-          : 'AI provider is temporarily unavailable (HTTP 503). Your message is preserved — please click Retry or select another model.',
+          : "Omnia couldn't complete your request. The selected model is temporarily unavailable (HTTP 503) — click Retry or choose another model.",
       retryable: true,
       retryAfterSec: retryAfterSec ?? 4,
     };
@@ -370,7 +370,7 @@ export function classifyApiError(
       userMessage:
         serverMessage && serverMessage.length < 240
           ? serverMessage
-          : `Server or upstream AI provider error (HTTP ${status}). Your message is preserved — please click Retry.`,
+          : `Omnia couldn't complete your request (HTTP ${status}). Your message is preserved — please click Retry.`,
       retryable: true,
       retryAfterSec: retryAfterSec ?? 3,
     };
@@ -381,7 +381,7 @@ export function classifyApiError(
       category: 'DATABASE_FAILURE',
       code: code || 'DATABASE_FAILURE',
       status: status || 500,
-      userMessage: 'A temporary storage error occurred. Your session remains safe — please retry shortly.',
+      userMessage: "Omnia couldn't complete your request due to a temporary storage error — please retry shortly.",
       retryable: true,
       retryAfterSec: retryAfterSec ?? 3,
     };
@@ -394,7 +394,7 @@ export function classifyApiError(
     userMessage:
       serverMessage && serverMessage.length < 240
         ? serverMessage
-        : 'Unable to complete the AI request due to a server error. Your message is preserved — please click Retry.',
+        : "Omnia couldn't complete your request. Your message is preserved — please click Retry.",
     retryable: true,
     retryAfterSec: retryAfterSec ?? 3,
   };
