@@ -276,6 +276,7 @@ export default function App() {
                 <Route path="/advertising-disclosure" element={<LegalPage />} />
                 <Route path="/ai-disclaimer" element={<LegalPage />} />
                 <Route path="/acceptable-use-policy" element={<LegalPage />} />
+                <Route path="/childrens-privacy" element={<LegalPage />} />
                 <Route path="/data-deletion" element={<LegalPage />} />
 
                 {/* Core Studio Application & Diagnostic Consoles */}
@@ -305,10 +306,8 @@ export default function App() {
             <LoginModal />
             <CookieConsent onConsentChange={setCookieConsent} />
 
-            {/* Cookieless Vercel Web Analytics mounted independently of marketing/optional cookie consent */}
-            <Analytics />
-
-            {/* Optional Speed Insights telemetry strictly gated behind Analytics consent */}
+            {/* Optional web analytics & telemetry strictly gated behind explicit Analytics consent */}
+            {allowOptionalAnalytics && <Analytics />}
             {allowOptionalAnalytics && <SpeedInsights />}
               </CommandPaletteProvider>
               </StudioPresenceProvider>

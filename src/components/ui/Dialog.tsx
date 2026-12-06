@@ -133,29 +133,29 @@ export const Dialog: React.FC<DialogProps> = ({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className={`relative z-10 w-full ${MAX_WIDTH_CLASSES[maxWidth]} rounded-2xl bg-[#111111] border border-white/[0.08] shadow-2xl text-white overflow-hidden focus:outline-none`}
+            className={`relative z-10 w-full ${MAX_WIDTH_CLASSES[maxWidth]} rounded-2xl bg-white dark:bg-[#111111] border border-neutral-200 dark:border-white/[0.08] shadow-2xl text-neutral-900 dark:text-white overflow-hidden focus:outline-none`}
           >
             {/* Subtle top highlight */}
-            <div className="h-px w-full bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+            <div className="h-px w-full bg-gradient-to-r from-transparent via-neutral-300 dark:via-white/20 to-transparent" />
 
             {/* Header */}
-            <div className="flex items-start justify-between gap-4 px-6 pt-5 pb-4 border-b border-white/[0.06]">
+            <div className="flex items-start justify-between gap-4 px-5 sm:px-6 pt-5 pb-4 border-b border-neutral-200 dark:border-white/[0.06]">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <h2
                     id="vizra-dialog-title"
-                    className="text-base font-semibold tracking-tight text-white"
+                    className="text-base font-semibold tracking-tight text-neutral-900 dark:text-white"
                   >
                     {title}
                   </h2>
                   {badge && (
-                    <span className="px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider rounded bg-[#DC2626]/15 text-[#EB3B2D] border border-[#DC2626]/30">
+                    <span className="px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider rounded bg-[#DC2626]/10 dark:bg-[#DC2626]/15 text-[#DC2626] dark:text-[#EB3B2D] border border-[#DC2626]/30">
                       {badge}
                     </span>
                   )}
                 </div>
                 {description && (
-                  <p id="vizra-dialog-desc" className="text-xs text-neutral-400 leading-relaxed">
+                  <p id="vizra-dialog-desc" className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
                     {description}
                   </p>
                 )}
@@ -164,7 +164,7 @@ export const Dialog: React.FC<DialogProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer shrink-0"
+                className="p-1.5 rounded-lg text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D]"
                 aria-label="Close dialog"
               >
                 <X size={16} />
@@ -173,14 +173,14 @@ export const Dialog: React.FC<DialogProps> = ({
 
             {/* Body */}
             {children && (
-              <div className="px-6 py-5 text-xs text-neutral-300 max-h-[70vh] overflow-y-auto">
+              <div className="px-5 sm:px-6 py-5 text-xs text-neutral-700 dark:text-neutral-300 max-h-[70vh] overflow-y-auto">
                 {children}
               </div>
             )}
 
             {/* Footer */}
             {footer && (
-              <div className="px-6 py-4 bg-[#090909]/80 border-t border-white/[0.06] flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
+              <div className="px-5 sm:px-6 py-4 bg-neutral-50 dark:bg-[#090909]/80 border-t border-neutral-200 dark:border-white/[0.06] flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
                 {footer}
               </div>
             )}

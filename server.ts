@@ -96,7 +96,11 @@ import {
 } from './src/server/email/notificationOrchestrator';
 import { getAgentMailHealthSnapshot } from './src/server/email/agentMailService';
 import { setupVizraEngageRoutes } from './src/server/engage/engageRoutes';
-import { setupConsentRoutes } from './src/server/consent/consentService';
+import {
+  setupConsentRoutes,
+  purgeConsentRecordsForOwner,
+  purgePrivacyRequestsForUser,
+} from './src/server/consent/consentService';
 import { setupOperatorComplianceRoutes } from './src/server/compliance/operatorConfig';
 import { registerEditorialRoutes } from './src/server/editorial/editorialRoutes';
 import {
@@ -1037,8 +1041,46 @@ export async function createExpressApp(options?: {
   // Mount VIZRA Engage Hybrid Content, Monetization, Analytics & Admin API routes
   setupVizraEngageRoutes(app);
 
-  // Mount VIZRA Privacy & Consent Management API routes (with optional Google Sheets audit export)
-  setupConsentRoutes(app);
+  // Mount VIZRA Privacy, Consent Management & Privacy Request Center API routes
+  setupConsentRoutes(app, {
+    collectAccountExportData: ({ uid, email }) => {
+      const uidKey = `uid:${uid}`;
+      const ledgerEntry = creditLedgerStore.get(uidKey) || null;
+      const cleanEmail = email ? email.toLowerCase() : null;
+      const subStore = loadSubmissionsStore();
+      const matchingContacts = cleanEmail
+        ? subStore.contacts
+            .filter((c) => c.email === cleanEmail)
+            .map((c) => ({
+              id: c.id,
+              topic: c.topic,
+              createdAt: c.createdAt,
+            }))
+        : [];
+      const matchingEarlyAccess = cleanEmail
+        ? subStore.earlyAccess
+            .filter((e) => e.email === cleanEmail)
+            .map((e) => ({
+              id: e.id,
+              interest: e.interest,
+              createdAt: e.createdAt,
+            }))
+        : [];
+      return {
+        creditQuotaLedger: ledgerEntry
+          ? {
+              plan: (ledgerEntry as any).plan || 'free',
+              usedToday: (ledgerEntry as any).usedToday ?? 0,
+              updatedAt: (ledgerEntry as any).updatedAt || null,
+            }
+          : null,
+        contactSubmissionsCount: matchingContacts.length,
+        contactSubmissions: matchingContacts,
+        earlyAccessSubmissionsCount: matchingEarlyAccess.length,
+        earlyAccessSubmissions: matchingEarlyAccess,
+      };
+    },
+  });
 
   // Mount Operator Legal Readiness (REC-13), Age Assurance & Parental Consent Framework & OAuth Integration Catalog
   setupOperatorComplianceRoutes(app);
@@ -7220,6 +7262,14 @@ Core Responsibilities:
         const purgedVaultCount = purgeVaultRecordsForUser(verifiedUid);
         if (purgedVaultCount > 0) {
           purgedKeys.push('oauth_token_vault');
+        }
+        const purgedConsentCount = purgeConsentRecordsForOwner(verifiedUid);
+        if (purgedConsentCount > 0) {
+          purgedKeys.push('consent_records');
+        }
+        const purgedPrivacyReqCount = purgePrivacyRequestsForUser(verifiedUid);
+        if (purgedPrivacyReqCount > 0) {
+          purgedKeys.push('privacy_requests');
         }
       }
 

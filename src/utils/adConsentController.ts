@@ -1,10 +1,11 @@
 /**
- * VIZRA Advertising & Consent Runtime Controller
+ * VIZRA Advertising, Analytics & Consent Runtime Controller
  *
  * Enforces strict consent-gating, route-gating, deduplication, withdrawal cleanup,
- * Google Consent Mode v2 signaling, and child-safety ad suppression for:
- *  - Monetag (active ad partner tags: zones 12381117, 12381122, 317777)
- *  - Google AdSense (ca-pub-2808034055890408 — placed on every page except the chat interface)
+ * Google Consent Mode v2 (Basic Consent Mode) signaling, and child-safety ad suppression for:
+ *  - Google Tag Manager (GTM-PKHBJKZ2) & optional GA4 measurement ID (VITE_GA4_MEASUREMENT_ID)
+ *  - Google AdSense (ca-pub-2808034055890408 — strictly gated behind Advertising consent & route eligibility)
+ *  - Monetag (zones 12381117, 12381122, 317777 — paused during AdSense review & strictly consent-gated)
  */
 
 export interface AdConsentSnapshot {
@@ -20,6 +21,8 @@ export interface MonetagTagConfig {
   cfAsyncFalse?: boolean;
 }
 
+export const GTM_CONTAINER_ID = 'GTM-PKHBJKZ2';
+export const ADSENSE_CLIENT_ID = 'ca-pub-2808034055890408';
 export const MONETAG_ADSENSE_REVIEW_PAUSED = true;
 
 export const MONETAG_TAG_CONFIGS: readonly MonetagTagConfig[] = [
@@ -40,7 +43,7 @@ export const MONETAG_TAG_CONFIGS: readonly MonetagTagConfig[] = [
 
 /**
  * Private workspaces, authentication routes, forms, and legal pages where
- * third-party Monetag advertising scripts must never inject or clutter UX.
+ * third-party advertising scripts must never inject or clutter UX.
  */
 const AD_EXCLUDED_PATH_PREFIXES = [
   '/ai',
@@ -63,6 +66,7 @@ const AD_EXCLUDED_PATH_PREFIXES = [
   '/ai-disclaimer',
   '/acceptable-use-policy',
   '/data-deletion',
+  '/childrens-privacy',
   '/api',
   '/live',
 ] as const;
@@ -138,6 +142,20 @@ declare global {
   }
 }
 
+let lastTrackedAnalyticsRouteKey: string | null = null;
+
+function getOptionalGa4MeasurementId(): string | null {
+  try {
+    const raw = (import.meta as any)?.env?.VITE_GA4_MEASUREMENT_ID;
+    if (typeof raw === 'string' && /^G-[A-Z0-9]{6,16}$/i.test(raw.trim())) {
+      return raw.trim().toUpperCase();
+    }
+  } catch {
+    // Non-Vite Node runtime
+  }
+  return null;
+}
+
 function ensureGtagShim(): void {
   if (typeof window === 'undefined') return;
   window.dataLayer = window.dataLayer || [];
@@ -150,15 +168,16 @@ function ensureGtagShim(): void {
 
 /**
  * Updates Google Consent Mode v2 signals and AdSense non-personalized / pause flags.
- * Strictly forces denied ad personalization for minors, unconsented sessions, or chat interface routes.
+ * Strictly forces denied storage & paused ads for minors, unconsented sessions, or ineligible routes.
  */
 export function applyGoogleConsentModeUpdate(
   consent: AdConsentSnapshot | null,
   options: { pathname: string; isMinorOrYouth?: boolean; isAuthenticated?: boolean }
-): void {
-  if (typeof window === 'undefined') return;
-  ensureGtagShim();
-
+): {
+  analyticsGranted: boolean;
+  advertisingGranted: boolean;
+  functionalGranted: boolean;
+} {
   const isMinor = Boolean(options.isMinorOrYouth);
   const isChatRoute = isChatInterfaceRoute(options.pathname);
   const isEligible = isAdEligibleRoute(options.pathname);
@@ -169,6 +188,12 @@ export function applyGoogleConsentModeUpdate(
     Boolean(consent?.advertising ?? consent?.marketing);
   const analyticsGranted = !isMinor && Boolean(consent?.analytics);
   const functionalGranted = Boolean(consent?.functional);
+
+  if (typeof window === 'undefined') {
+    return { analyticsGranted, advertisingGranted, functionalGranted };
+  }
+
+  ensureGtagShim();
 
   try {
     window.gtag?.('consent', 'update', {
@@ -183,17 +208,154 @@ export function applyGoogleConsentModeUpdate(
 
     const adsbygoogle = (window.adsbygoogle = window.adsbygoogle || []);
     adsbygoogle.requestNonPersonalizedAds = advertisingGranted ? 0 : 1;
-    adsbygoogle.pauseAdRequests = isMinor || isChatRoute || !isEligible ? 1 : 0;
+    adsbygoogle.pauseAdRequests = advertisingGranted ? 0 : 1;
   } catch {
     // Non-fatal if browser extensions block globals
   }
+
+  return { analyticsGranted, advertisingGranted, functionalGranted };
 }
 
-export const ADSENSE_CLIENT_ID = 'ca-pub-2808034055890408';
+/**
+ * Basic Consent Mode loader for Google Tag Manager (GTM-PKHBJKZ2).
+ * Injects strictly once ONLY after explicit Analytics or Advertising consent is granted.
+ */
+export function ensureGtmLoaded(): boolean {
+  if (typeof document === 'undefined' || typeof window === 'undefined') return false;
+  const existing = Array.from(document.querySelectorAll('script')).some((el) => {
+    const src = el.getAttribute?.('src') || '';
+    return (
+      el.getAttribute?.('data-vizra-gtm') === GTM_CONTAINER_ID ||
+      src.includes(`googletagmanager.com/gtm.js?id=${GTM_CONTAINER_ID}`)
+    );
+  });
+  if (existing) return true;
+
+  ensureGtagShim();
+  window.dataLayer?.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+
+  const script = document.createElement('script');
+  script.src = `https://www.googletagmanager.com/gtm.js?id=${GTM_CONTAINER_ID}`;
+  script.async = true;
+  script.setAttribute('data-vizra-gtm', GTM_CONTAINER_ID);
+
+  const target = document.head || document.documentElement || document.body;
+  if (target) {
+    target.appendChild(script);
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Optional direct GA4 gtag loader when VITE_GA4_MEASUREMENT_ID is configured.
+ * Sends zero automatic duplicate page_view events (send_page_view: false) so SPA route tracking stays deduplicated.
+ */
+export function ensureGa4Loaded(): boolean {
+  const measurementId = getOptionalGa4MeasurementId();
+  if (!measurementId || typeof document === 'undefined' || typeof window === 'undefined') {
+    return false;
+  }
+  const existing = Array.from(document.querySelectorAll('script')).some((el) => {
+    const src = el.getAttribute?.('src') || '';
+    return (
+      el.getAttribute?.('data-vizra-ga4') === measurementId ||
+      src.includes(`googletagmanager.com/gtag/js?id=${measurementId}`)
+    );
+  });
+  if (existing) return true;
+
+  ensureGtagShim();
+  window.gtag?.('js', new Date());
+  window.gtag?.('config', measurementId, {
+    send_page_view: false,
+    anonymize_ip: true,
+  });
+
+  const script = document.createElement('script');
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
+  script.async = true;
+  script.setAttribute('data-vizra-ga4', measurementId);
+
+  const target = document.head || document.documentElement || document.body;
+  if (target) {
+    target.appendChild(script);
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Removes consent-gated GTM / GA4 script tags when optional Analytics & Advertising consent are withdrawn.
+ */
+export function removeGoogleAnalyticsTags(): number {
+  if (typeof document === 'undefined') return 0;
+  let removed = 0;
+  const matches = Array.from(document.querySelectorAll('script')).filter((el) => {
+    const src = el.getAttribute?.('src') || '';
+    return (
+      el.getAttribute?.('data-vizra-gtm') === GTM_CONTAINER_ID ||
+      Boolean(el.getAttribute?.('data-vizra-ga4')) ||
+      src.includes('googletagmanager.com/gtm.js') ||
+      src.includes('googletagmanager.com/gtag/js')
+    );
+  });
+  for (const node of matches) {
+    node.parentNode?.removeChild(node);
+    removed += 1;
+  }
+  lastTrackedAnalyticsRouteKey = null;
+  return removed;
+}
+
+/**
+ * Emits a deduplicated SPA page_view signal strictly when Analytics consent is granted.
+ */
+export function emitConsentAwarePageView(
+  pathname: string,
+  consent?: AdConsentSnapshot | null,
+  isMinorOrYouth?: boolean
+): boolean {
+  if (typeof window === 'undefined') return false;
+  if (isMinorOrYouth) return false;
+  if (consent !== undefined && (!consent || !consent.analytics)) {
+    return false;
+  }
+  const normalized = normalizeRoutePath(pathname);
+  if (lastTrackedAnalyticsRouteKey === normalized) {
+    return false;
+  }
+  lastTrackedAnalyticsRouteKey = normalized;
+  ensureGtagShim();
+  try {
+    window.dataLayer?.push({
+      event: 'vizra_page_view',
+      page_path: normalized,
+      page_title: typeof document !== 'undefined' ? document.title : '',
+    });
+    const measurementId = getOptionalGa4MeasurementId();
+    if (measurementId) {
+      window.gtag?.('event', 'page_view', {
+        send_to: measurementId,
+        page_path: normalized,
+        page_title: typeof document !== 'undefined' ? document.title : '',
+      });
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function resetAnalyticsPageViewTracker(): void {
+  lastTrackedAnalyticsRouteKey = null;
+}
+
 const ADSENSE_SCRIPT_SRC = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT_ID}`;
 
 /**
- * Loads Google AdSense strictly once on every page of the site except the chat interface.
+ * Loads Google AdSense strictly once ONLY when Advertising consent, route eligibility,
+ * and adult age-assurance checks all pass.
  */
 export function ensureAdSenseScriptLoaded(): boolean {
   if (typeof document === 'undefined') return false;
@@ -221,7 +383,8 @@ export function ensureAdSenseScriptLoaded(): boolean {
 }
 
 /**
- * Removes AdSense script tags when navigating to the chat interface (/ai or /live).
+ * Removes AdSense script tags when Advertising consent is not granted, withdrawn,
+ * or navigating to private/excluded routes or minor sessions.
  */
 export function removeAdSenseScripts(): number {
   if (typeof document === 'undefined') return 0;
@@ -303,7 +466,10 @@ export interface AdSyncResult {
   routeEligible: boolean;
   isMinorOrYouth: boolean;
   isAuthenticated: boolean;
+  analyticsConsentGranted: boolean;
   advertisingConsentGranted: boolean;
+  gtmActive: boolean;
+  ga4Active: boolean;
   monetagActive: boolean;
   adSenseActive: boolean;
   activeMonetagZones: string[];
@@ -312,8 +478,8 @@ export interface AdSyncResult {
 /**
  * Master reconciliation entry point invoked on route change, consent change,
  * and authentication / age-assurance state updates.
- * Keeps Google AdSense placed on every page except the chat interface (/ai and /live),
- * while gating Monetag scripts by consent and route eligibility.
+ * Enforces Basic Consent Mode: zero optional analytics (GTM/GA4) or advertising
+ * (AdSense/Monetag) scripts load before the applicable category consent is granted.
  */
 export function syncAdvertisingAndConsentRuntime(params: {
   pathname: string;
@@ -325,36 +491,56 @@ export function syncAdvertisingAndConsentRuntime(params: {
   const isAuthenticated = Boolean(params.isAuthenticated);
   const isChatRoute = isChatInterfaceRoute(params.pathname);
   const routeEligible = isAdEligibleRoute(params.pathname);
-  const advertisingConsentGranted = Boolean(
-    params.consent?.advertising ?? params.consent?.marketing
+
+  const { analyticsGranted, advertisingGranted } = applyGoogleConsentModeUpdate(
+    params.consent,
+    {
+      pathname: params.pathname,
+      isMinorOrYouth,
+      isAuthenticated,
+    }
   );
 
-  applyGoogleConsentModeUpdate(params.consent, {
-    pathname: params.pathname,
-    isMinorOrYouth,
-    isAuthenticated,
-  });
+  // Basic Consent Mode: only load GTM / optional GA4 when Analytics (or Advertising for GTM) consent is granted
+  let gtmActive = false;
+  let ga4Active = false;
+  if (!isMinorOrYouth && (analyticsGranted || advertisingGranted)) {
+    gtmActive = ensureGtmLoaded();
+    if (analyticsGranted) {
+      ga4Active = ensureGa4Loaded();
+      emitConsentAwarePageView(params.pathname);
+    } else {
+      resetAnalyticsPageViewTracker();
+    }
+  } else {
+    removeGoogleAnalyticsTags();
+  }
 
+  // Strictly gate Google AdSense script behind explicit Advertising consent + route eligibility + adult check
   let adSenseActive = false;
-  if (routeEligible && !isChatRoute && !isMinorOrYouth) {
+  if (routeEligible && !isChatRoute && !isMinorOrYouth && advertisingGranted) {
     adSenseActive = ensureAdSenseScriptLoaded();
   } else {
     removeAdSenseScripts();
   }
 
+  // Strictly gate Monetag behind review pause flag + Advertising consent + public route + guest + adult check
   if (
     !MONETAG_ADSENSE_REVIEW_PAUSED &&
     routeEligible &&
     !isMinorOrYouth &&
     !isAuthenticated &&
-    advertisingConsentGranted
+    advertisingGranted
   ) {
     const activeMonetagZones = ensureMonetagScriptsLoaded();
     return {
       routeEligible,
       isMinorOrYouth,
       isAuthenticated,
-      advertisingConsentGranted,
+      analyticsConsentGranted: analyticsGranted,
+      advertisingConsentGranted: advertisingGranted,
+      gtmActive,
+      ga4Active,
       monetagActive: activeMonetagZones.length > 0,
       adSenseActive,
       activeMonetagZones,
@@ -366,7 +552,10 @@ export function syncAdvertisingAndConsentRuntime(params: {
     routeEligible,
     isMinorOrYouth,
     isAuthenticated,
-    advertisingConsentGranted,
+    analyticsConsentGranted: analyticsGranted,
+    advertisingConsentGranted: advertisingGranted,
+    gtmActive,
+    ga4Active,
     monetagActive: false,
     adSenseActive,
     activeMonetagZones: [],

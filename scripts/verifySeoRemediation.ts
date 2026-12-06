@@ -251,10 +251,10 @@ function runClientNavigationSimulation(): { passed: boolean; details: string } {
       .querySelectorAll('meta')
       .filter((el) => el.getAttribute('name') === 'google-adsense-account');
 
-    if (adSenseScriptEls.length !== 1 || adSenseMetaEls.length !== 1) {
+    if (adSenseScriptEls.length !== 0 || adSenseMetaEls.length !== 1) {
       return {
         passed: false,
-        details: `Expected 1 route-gated AdSense verification script and 1 google-adsense-account meta tag on /studio, found scripts=${adSenseScriptEls.length}, meta=${adSenseMetaEls.length}`,
+        details: `Expected 0 pre-consent AdSense scripts and 1 google-adsense-account meta tag on /studio, found scripts=${adSenseScriptEls.length}, meta=${adSenseMetaEls.length}`,
       };
     }
 
@@ -458,6 +458,7 @@ async function runVerification() {
       '/advertising-disclosure',
       '/ai-disclaimer',
       '/acceptable-use-policy',
+      '/childrens-privacy',
       '/data-deletion',
     ]);
     const expectAdHead = !adExcludedRoutes.has(route) ? 1 : 0;
@@ -471,14 +472,14 @@ async function runVerification() {
       singleTagCountsOk &&
       ogValuesOk &&
       twitterValuesOk &&
-      adSenseScriptMatches === expectAdHead &&
+      adSenseScriptMatches === 0 &&
       adSenseMetaMatches === expectAdHead;
 
     record(
       'Public Social SEO & AdSense Route',
-      `GET ${route} (OG + Twitter Card + Canonical + Route-Gated AdSense)`,
+      `GET ${route} (OG + Twitter Card + Canonical + Consent-Gated AdSense)`,
       ok,
-      `HTTP ${res.status} | og:type=${ogType} | og:url=${ogUrl} | twitter:card=${twCard} | AdSenseMeta=${adSenseMetaMatches}/${expectAdHead} | AdSenseScripts=${adSenseScriptMatches}/${expectAdHead} | No duplicate tags=${singleTagCountsOk}`
+      `HTTP ${res.status} | og:type=${ogType} | og:url=${ogUrl} | twitter:card=${twCard} | AdSenseMeta=${adSenseMetaMatches}/${expectAdHead} | PreConsentAdScripts=${adSenseScriptMatches}/0 | No duplicate tags=${singleTagCountsOk}`
     );
   }
 
@@ -639,6 +640,7 @@ async function runVerification() {
       '/advertising-disclosure',
       '/ai-disclaimer',
       '/acceptable-use-policy',
+      '/childrens-privacy',
       '/data-deletion',
     ]);
 
@@ -661,7 +663,7 @@ async function runVerification() {
           expected.ogImage ||
         extractMetaContent(distHtml, 'name', 'twitter:card') !== 'summary_large_image' ||
         countTag(distHtml, /google-adsense-account/gi) !== expectedAdHeadCount ||
-        countTag(distHtml, /adsbygoogle\.js/gi) !== expectedAdHeadCount
+        countTag(distHtml, /adsbygoogle\.js/gi) !== 0
       ) {
         distPublicValid = false;
         break;

@@ -14,7 +14,8 @@ import {
 } from '../../services/firestoreService';
 
 export const CURRENT_CONSENT_VERSION = '2.0';
-export const CURRENT_POLICY_VERSION = '2026-11-29';
+export const CURRENT_POLICY_VERSION = '2026-12-06';
+export const CONSENT_INTERFACE_VERSION = 'v1.0-banner-modal';
 
 export type ConsentActionType =
   | 'ACCEPT_ALL'
@@ -26,6 +27,7 @@ export type ConsentActionType =
 export type ConsentSourceType =
   | 'Cookie Banner'
   | 'Settings'
+  | 'Privacy Request Center'
   | 'Cookie Policy Page'
   | 'Footer Settings'
   | 'Omnia Workspace'
@@ -34,6 +36,7 @@ export type ConsentSourceType =
 export interface CookiePreferences {
   consentVersion: string;
   policyVersion: string;
+  consentInterfaceVersion: string;
   necessary: true;
   essential: true;
   functional: boolean;
@@ -42,6 +45,7 @@ export interface CookiePreferences {
   marketing: boolean;
   action: ConsentActionType;
   timestamp: string;
+  withdrawnAt: string | null;
   updatedAt: number;
   consentId: string;
   source: ConsentSourceType;
@@ -108,6 +112,10 @@ export function getSavedCookieConsent(): CookiePreferences | null {
     return {
       consentVersion: CURRENT_CONSENT_VERSION,
       policyVersion: CURRENT_POLICY_VERSION,
+      consentInterfaceVersion:
+        typeof parsed.consentInterfaceVersion === 'string' && parsed.consentInterfaceVersion
+          ? parsed.consentInterfaceVersion
+          : CONSENT_INTERFACE_VERSION,
       necessary: true,
       essential: true,
       functional: Boolean(parsed.functional),
@@ -126,6 +134,10 @@ export function getSavedCookieConsent(): CookiePreferences | null {
         typeof parsed.timestamp === 'string'
           ? parsed.timestamp
           : new Date(Number(parsed.updatedAt) || Date.now()).toISOString(),
+      withdrawnAt:
+        typeof parsed.withdrawnAt === 'string' && parsed.withdrawnAt.length > 0
+          ? parsed.withdrawnAt
+          : null,
       updatedAt: Number(parsed.updatedAt) || Date.now(),
       consentId,
       source: parsed.source || 'Cookie Banner',
@@ -262,12 +274,14 @@ export async function syncConsentRecordToBackend(
         consentId: record.consentId,
         consentVersion: record.consentVersion,
         policyVersion: record.policyVersion,
+        consentInterfaceVersion: record.consentInterfaceVersion,
         action: record.action,
         necessary: true,
         functional: record.functional,
         analytics: record.analytics,
         advertising: record.advertising,
         marketing: record.advertising,
+        withdrawnAt: record.withdrawnAt,
         source: record.source,
       }),
     });
@@ -315,25 +329,40 @@ export function commitCookieConsentDecision(params: {
       ? true
       : requestedAdvertising;
 
+  const previous = getSavedCookieConsent();
+  const resolvedFunctional = isRejectOrWithdraw
+    ? false
+    : params.action === 'ACCEPT_ALL'
+      ? true
+      : Boolean(params.functional);
+  const resolvedAnalytics = isRejectOrWithdraw
+    ? false
+    : params.action === 'ACCEPT_ALL'
+      ? true
+      : Boolean(params.analytics);
+
+  const revokedPreviouslyGranted =
+    Boolean(previous) &&
+    ((previous!.functional && !resolvedFunctional) ||
+      (previous!.analytics && !resolvedAnalytics) ||
+      (previous!.advertising && !resolvedAdvertising));
+
+  const withdrawnAt =
+    params.action === 'WITHDRAW' || revokedPreviouslyGranted ? timestamp : null;
+
   const record: CookiePreferences = {
     consentVersion: CURRENT_CONSENT_VERSION,
     policyVersion: CURRENT_POLICY_VERSION,
+    consentInterfaceVersion: CONSENT_INTERFACE_VERSION,
     necessary: true,
     essential: true,
-    functional: isRejectOrWithdraw
-      ? false
-      : params.action === 'ACCEPT_ALL'
-        ? true
-        : Boolean(params.functional),
-    analytics: isRejectOrWithdraw
-      ? false
-      : params.action === 'ACCEPT_ALL'
-        ? true
-        : Boolean(params.analytics),
+    functional: resolvedFunctional,
+    analytics: resolvedAnalytics,
     advertising: resolvedAdvertising,
     marketing: resolvedAdvertising,
     action: params.action,
     timestamp,
+    withdrawnAt,
     updatedAt: now,
     consentId,
     source: params.source,
@@ -364,6 +393,94 @@ export function commitCookieConsentDecision(params: {
   void syncConsentRecordToBackend(record);
 
   return record;
+}
+
+/**
+ * Awaited variant that returns both the saved preference record and the real
+ * backend persistence confirmation (used by the Privacy Request Center).
+ */
+export async function commitCookieConsentDecisionWithConfirmation(params: {
+  action: ConsentActionType;
+  analytics: boolean;
+  functional: boolean;
+  advertising?: boolean;
+  marketing?: boolean;
+  source: ConsentSourceType;
+}): Promise<{
+  record: CookiePreferences;
+  backendConfirmed: boolean;
+  eventId?: string;
+}> {
+  const now = Date.now();
+  const timestamp = new Date(now).toISOString();
+  const consentId = getOrCreateAnonymousConsentId();
+  const isRejectOrWithdraw =
+    params.action === 'REJECT_OPTIONAL' ||
+    params.action === 'REJECT_NON_ESSENTIAL' ||
+    params.action === 'WITHDRAW';
+  const requestedAdvertising =
+    typeof params.advertising === 'boolean'
+      ? params.advertising
+      : Boolean(params.marketing);
+  const resolvedAdvertising = isRejectOrWithdraw
+    ? false
+    : params.action === 'ACCEPT_ALL'
+      ? true
+      : requestedAdvertising;
+  const resolvedFunctional = isRejectOrWithdraw
+    ? false
+    : params.action === 'ACCEPT_ALL'
+      ? true
+      : Boolean(params.functional);
+  const resolvedAnalytics = isRejectOrWithdraw
+    ? false
+    : params.action === 'ACCEPT_ALL'
+      ? true
+      : Boolean(params.analytics);
+  const previous = getSavedCookieConsent();
+  const revokedPreviouslyGranted =
+    Boolean(previous) &&
+    ((previous!.functional && !resolvedFunctional) ||
+      (previous!.analytics && !resolvedAnalytics) ||
+      (previous!.advertising && !resolvedAdvertising));
+
+  const record: CookiePreferences = {
+    consentVersion: CURRENT_CONSENT_VERSION,
+    policyVersion: CURRENT_POLICY_VERSION,
+    consentInterfaceVersion: CONSENT_INTERFACE_VERSION,
+    necessary: true,
+    essential: true,
+    functional: resolvedFunctional,
+    analytics: resolvedAnalytics,
+    advertising: resolvedAdvertising,
+    marketing: resolvedAdvertising,
+    action: params.action,
+    timestamp,
+    withdrawnAt: params.action === 'WITHDRAW' || revokedPreviouslyGranted ? timestamp : null,
+    updatedAt: now,
+    consentId,
+    source: params.source,
+  };
+
+  try {
+    localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify(record));
+    const history = getLocalConsentAuditHistory();
+    history.push(record);
+    localStorage.setItem(CONSENT_HISTORY_STORAGE_KEY, JSON.stringify(history.slice(-50)));
+    if (!record.advertising) {
+      sessionStorage.removeItem('vizra_engage_dismissed_cards');
+    }
+    window.dispatchEvent(new CustomEvent(CONSENT_EVENT_NAME, { detail: record }));
+  } catch {
+    // Ignore storage quota errors
+  }
+
+  const syncResult = await syncConsentRecordToBackend(record);
+  return {
+    record,
+    backendConfirmed: syncResult.ok,
+    eventId: syncResult.eventId,
+  };
 }
 
 const BANNER_DISMISSED_SESSION_KEY = 'vizra_cookie_banner_dismissed_v1';
@@ -402,15 +519,14 @@ export const CookieConsent: React.FC<{
       const googleCmpActive =
         typeof document !== 'undefined' &&
         Boolean(document.querySelector('.fc-consent-root'));
-      let dismissedPreviously = false;
+      let dismissedThisSession = false;
       try {
-        dismissedPreviously =
-          sessionStorage.getItem(BANNER_DISMISSED_SESSION_KEY) === '1' ||
-          localStorage.getItem(BANNER_DISMISSED_SESSION_KEY) === '1';
+        dismissedThisSession =
+          sessionStorage.getItem(BANNER_DISMISSED_SESSION_KEY) === '1';
       } catch {
-        dismissedPreviously = false;
+        dismissedThisSession = false;
       }
-      if (!googleCmpActive && !dismissedPreviously) {
+      if (!googleCmpActive && !dismissedThisSession) {
         setIsBannerVisible(true);
       }
     }
@@ -438,6 +554,7 @@ export const CookieConsent: React.FC<{
         const hydrated: CookiePreferences = {
           consentVersion: remote.consentVersion,
           policyVersion: remote.policyVersion,
+          consentInterfaceVersion: CONSENT_INTERFACE_VERSION,
           necessary: true,
           essential: true,
           functional: Boolean(remote.functional),
@@ -446,6 +563,7 @@ export const CookieConsent: React.FC<{
           marketing: Boolean(remote.advertising),
           action: remote.action,
           timestamp: remote.updatedAt,
+          withdrawnAt: remote.action === 'WITHDRAW' ? remote.updatedAt : null,
           updatedAt: Date.parse(remote.updatedAt) || Date.now(),
           consentId: remote.consentId,
           source: 'Settings',
@@ -520,7 +638,6 @@ export const CookieConsent: React.FC<{
   ) => {
     try {
       sessionStorage.setItem(BANNER_DISMISSED_SESSION_KEY, '1');
-      localStorage.setItem(BANNER_DISMISSED_SESSION_KEY, '1');
     } catch {
       // Ignore storage error
     }
@@ -543,8 +660,8 @@ export const CookieConsent: React.FC<{
 
   const handleDismissWithoutConsent = () => {
     try {
+      // Session-only suppression so returning visitors without a valid consent choice are still prompted
       sessionStorage.setItem(BANNER_DISMISSED_SESSION_KEY, '1');
-      localStorage.setItem(BANNER_DISMISSED_SESSION_KEY, '1');
     } catch {
       // Non-fatal; dismissal does not grant consent
     }
@@ -570,11 +687,11 @@ export const CookieConsent: React.FC<{
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
             className={`fixed ${
               isBlogArticleRoute ? 'bottom-18 sm:bottom-20' : 'bottom-3 sm:bottom-5'
-            } left-3 right-3 sm:left-auto sm:right-5 sm:w-[400px] max-w-[calc(100vw-1.5rem)] z-[85] rounded-2xl bg-white/95 dark:bg-[#111111]/95 backdrop-blur-xl border border-neutral-200 dark:border-white/[0.12] p-4 shadow-2xl text-neutral-900 dark:text-white select-none`}
+            } left-3 right-3 sm:left-auto sm:right-5 sm:w-[440px] max-w-[calc(100vw-1.5rem)] z-[85] rounded-2xl bg-white/95 dark:bg-[#111111]/95 backdrop-blur-xl border border-neutral-200 dark:border-white/[0.12] p-4 shadow-2xl text-neutral-900 dark:text-white select-none`}
           >
             <div className="flex items-start justify-between gap-2.5">
               <div className="flex items-center gap-2 min-w-0">
-                <div className="w-7 h-7 rounded-lg bg-[#DC2626]/15 border border-[#DC2626]/30 flex items-center justify-center text-[#EB3B2D] shrink-0">
+                <div className="w-7 h-7 rounded-lg bg-[#DC2626]/10 dark:bg-[#DC2626]/15 border border-[#DC2626]/30 flex items-center justify-center text-[#DC2626] dark:text-[#EB3B2D] shrink-0">
                   <Shield size={14} />
                 </div>
                 <div className="min-w-0">
@@ -582,7 +699,7 @@ export const CookieConsent: React.FC<{
                     Privacy &amp; Cookie Preferences
                   </h2>
                   <span className="text-[10px] font-mono text-neutral-600 dark:text-neutral-400 block truncate">
-                    Policy v{CURRENT_POLICY_VERSION} · Optional categories off
+                    Policy v{CURRENT_POLICY_VERSION} · Optional cookies off by default
                   </span>
                 </div>
               </div>
@@ -590,43 +707,37 @@ export const CookieConsent: React.FC<{
                 type="button"
                 onClick={handleDismissWithoutConsent}
                 aria-label="Dismiss cookie notice without consenting"
-                title="Dismiss without granting optional consent"
+                title="Dismiss for this session without granting optional consent"
                 className="p-1.5 rounded-lg text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-200/70 dark:hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer shrink-0"
               >
                 <X size={14} />
               </button>
             </div>
 
-            <p className="text-[11px] text-neutral-700 dark:text-neutral-200 mt-2.5 leading-snug">
-              Strictly necessary storage keeps authentication and consent choices working. Optional Functional, Analytics, and Advertising settings (Google AdSense pending review; Monetag temporarily paused) remain off unless you accept.{' '}
+            <p className="text-[11px] text-neutral-700 dark:text-neutral-200 mt-2.5 leading-relaxed">
+              Strictly necessary storage keeps authentication, security, and your consent choice working. Optional Analytics, Advertising (Google AdSense pending approval; Monetag paused), and Functional cookies stay off unless you consent.{' '}
               <Link
                 to="/privacy-policy"
                 className="font-semibold text-neutral-900 dark:text-white underline decoration-[#EB3B2D] underline-offset-4 hover:text-[#DC2626] dark:hover:text-[#EB3B2D] transition-colors"
               >
-                Privacy
+                Privacy Policy
               </Link>
-              ,{' '}
+              {' · '}
               <Link
                 to="/cookie-policy"
                 className="font-semibold text-neutral-900 dark:text-white underline decoration-[#EB3B2D] underline-offset-4 hover:text-[#DC2626] dark:hover:text-[#EB3B2D] transition-colors"
               >
-                Cookies
-              </Link>
-              , &amp;{' '}
-              <Link
-                to="/advertising-disclosure"
-                className="font-semibold text-neutral-900 dark:text-white underline decoration-[#EB3B2D] underline-offset-4 hover:text-[#DC2626] dark:hover:text-[#EB3B2D] transition-colors"
-              >
-                Ads
+                Cookie Policy
               </Link>
               .
             </p>
 
-            <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            {/* Three equally prominent, accessible choices with zero dark patterns */}
+            <div className="mt-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={() => handleDecision('ACCEPT_ALL', 'Cookie Banner')}
-                className="flex-1 py-2 px-3 rounded-xl bg-white text-black font-semibold text-[11px] hover:bg-neutral-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap"
+                className="py-2 px-3 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-black hover:bg-neutral-800 dark:hover:bg-neutral-200 font-semibold text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
               >
                 <Check size={12} />
                 <span>Accept All</span>
@@ -634,9 +745,9 @@ export const CookieConsent: React.FC<{
               <button
                 type="button"
                 onClick={() => handleDecision('REJECT_NON_ESSENTIAL', 'Cookie Banner')}
-                className="flex-1 py-2 px-3 rounded-xl bg-[#171717] hover:bg-neutral-800 border border-white/[0.1] text-neutral-200 hover:text-white font-medium text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer whitespace-nowrap"
+                className="py-2 px-3 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-black hover:bg-neutral-800 dark:hover:bg-neutral-200 font-semibold text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
               >
-                Reject Optional
+                <span>Reject All</span>
               </button>
               <button
                 type="button"
@@ -644,11 +755,11 @@ export const CookieConsent: React.FC<{
                   setModalSource('Cookie Banner');
                   setIsCustomizeOpen(true);
                 }}
-                className="py-2 px-2.5 rounded-xl bg-[#090909] hover:bg-[#171717] border border-white/[0.1] text-neutral-300 hover:text-white text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer flex items-center gap-1 whitespace-nowrap"
-                aria-label="Manage privacy and cookie preferences"
+                className="py-2 px-3 rounded-xl bg-neutral-100 dark:bg-[#1a1a1a] hover:bg-neutral-200 dark:hover:bg-neutral-800 border border-neutral-300 dark:border-white/[0.16] text-neutral-900 dark:text-white font-semibold text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
+                aria-label="Customize cookie and privacy preferences"
               >
                 <Sliders size={11} className="text-[#EB3B2D]" />
-                <span>Manage</span>
+                <span>Customize Preferences</span>
               </button>
             </div>
           </motion.aside>
@@ -660,17 +771,17 @@ export const CookieConsent: React.FC<{
         isOpen={isCustomizeOpen}
         onClose={() => setIsCustomizeOpen(false)}
         title="Privacy & Cookie Preferences"
-        description="Control optional functional, analytics, and advertising technologies. Strictly Necessary storage is required for authentication and security. Closing without saving does not grant consent."
+        description="Control optional Analytics, Advertising, and Functional cookies. Strictly Necessary storage is required for authentication and security. Closing without saving does not grant consent."
         badge={`v${CURRENT_CONSENT_VERSION}`}
         maxWidth="lg"
         footer={
           <div className="w-full flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {hasExistingConsent && (
                 <button
                   type="button"
                   onClick={() => handleDecision('WITHDRAW', modalSource)}
-                  className="px-3.5 py-2 rounded-xl bg-[#171717] hover:bg-red-950/40 border border-white/[0.08] hover:border-[#EB3B2D]/40 text-xs font-medium text-neutral-300 hover:text-[#EB3B2D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                  className="px-3.5 py-2 rounded-xl bg-red-50 dark:bg-[#171717] hover:bg-red-100 dark:hover:bg-red-950/40 border border-red-300 dark:border-white/[0.1] hover:border-[#EB3B2D]/50 text-xs font-medium text-red-700 dark:text-neutral-200 hover:text-red-800 dark:hover:text-[#EB3B2D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer inline-flex items-center gap-1.5"
                 >
                   <RotateCcw size={12} />
                   <span>Withdraw Consent</span>
@@ -679,24 +790,24 @@ export const CookieConsent: React.FC<{
               <button
                 type="button"
                 onClick={() => handleDecision('REJECT_NON_ESSENTIAL', modalSource)}
-                className="px-3.5 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-xs font-medium text-neutral-300 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer"
+                className="px-3.5 py-2 rounded-xl bg-neutral-100 dark:bg-neutral-900 hover:bg-neutral-200 dark:hover:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 text-xs font-semibold text-neutral-900 dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer"
               >
-                Reject Non-Essential
+                Reject All
               </button>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => handleDecision('ACCEPT_ALL', modalSource)}
-                className="px-3.5 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-white text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer"
+                className="px-3.5 py-2 rounded-xl bg-neutral-100 dark:bg-neutral-900 hover:bg-neutral-200 dark:hover:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 text-xs font-semibold text-neutral-900 dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer"
               >
                 Accept All
               </button>
               <button
                 type="button"
                 onClick={() => handleDecision('CUSTOMIZE', modalSource)}
-                className="px-4 py-2 rounded-xl bg-white hover:bg-neutral-200 text-black text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-neutral-900 dark:bg-white hover:bg-neutral-800 dark:hover:bg-neutral-200 text-white dark:text-black text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer"
               >
                 Save Preferences
               </button>
@@ -706,18 +817,18 @@ export const CookieConsent: React.FC<{
       >
         <div className="space-y-3">
           {/* Category 1: Strictly Necessary */}
-          <div className="p-3.5 rounded-xl bg-[#090909] border border-white/[0.08] flex items-start justify-between gap-4">
+          <div className="p-3.5 rounded-xl bg-neutral-50 dark:bg-[#090909] border border-neutral-200 dark:border-white/[0.08] flex items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold text-white">
+                <span className="text-xs font-semibold text-neutral-900 dark:text-white">
                   1. Strictly Necessary
                 </span>
-                <span className="text-[10px] font-mono text-[#EB3B2D]">
+                <span className="text-[10px] font-mono text-[#DC2626] dark:text-[#EB3B2D]">
                   · Always Enabled
                 </span>
               </div>
-              <p className="text-[11px] text-neutral-400 mt-1 leading-relaxed">
-                Essential for Supabase Authentication sessions, CSRF/SSRF protection, API rate-limiting, age-assurance routing, and storing your consent choices (vizra_cookie_consent_v1 and capability cookies). Cannot be disabled.
+              <p className="text-[11px] text-neutral-600 dark:text-neutral-400 mt-1 leading-relaxed">
+                Essential for Supabase Authentication sessions, CSRF/SSRF protection, API rate-limiting, age-assurance routing, and storing your consent choices (vizra_cookie_consent_v1 and capability cookie). Cannot be disabled.
               </p>
             </div>
             <input
@@ -725,37 +836,18 @@ export const CookieConsent: React.FC<{
               checked
               disabled
               aria-label="Strictly Necessary storage always enabled"
-              className="mt-1 w-4 h-4 accent-[#DC2626] cursor-not-allowed opacity-70"
+              className="mt-1 w-4 h-4 accent-[#DC2626] cursor-not-allowed opacity-70 shrink-0"
             />
           </div>
 
-          {/* Category 2: Functional */}
-          <label className="p-3.5 rounded-xl bg-[#090909] border border-white/[0.08] flex items-start justify-between gap-4 cursor-pointer hover:border-white/[0.16] transition-colors">
+          {/* Category 2: Analytics */}
+          <label className="p-3.5 rounded-xl bg-neutral-50 dark:bg-[#090909] border border-neutral-200 dark:border-white/[0.08] flex items-start justify-between gap-4 cursor-pointer hover:border-neutral-300 dark:hover:border-white/[0.16] transition-colors">
             <div>
-              <div className="text-xs font-semibold text-white">
-                2. Functional
+              <div className="text-xs font-semibold text-neutral-900 dark:text-white">
+                2. Analytics
               </div>
-              <p className="text-[11px] text-neutral-400 mt-1 leading-relaxed">
-                Remembers optional workspace customization across sessions, including visual theme preference (vizra_theme_mode_v1), audio cue mute state, response style presets, and local Omnia convenience settings.
-              </p>
-            </div>
-            <input
-              type="checkbox"
-              checked={functionalEnabled}
-              onChange={(e) => setFunctionalEnabled(e.target.checked)}
-              aria-label="Enable optional Functional preferences"
-              className="mt-1 w-4 h-4 accent-[#DC2626] cursor-pointer"
-            />
-          </label>
-
-          {/* Category 3: Analytics */}
-          <label className="p-3.5 rounded-xl bg-[#090909] border border-white/[0.08] flex items-start justify-between gap-4 cursor-pointer hover:border-white/[0.16] transition-colors">
-            <div>
-              <div className="text-xs font-semibold text-white">
-                3. Analytics
-              </div>
-              <p className="text-[11px] text-neutral-400 mt-1 leading-relaxed">
-                Enables optional client-side diagnostic telemetry and updates Google Consent Mode analytics_storage signaling. Note: Vercel Web Analytics (@vercel/analytics) operates cookieless without cross-site tracking identifiers.
+              <p className="text-[11px] text-neutral-600 dark:text-neutral-400 mt-1 leading-relaxed">
+                Enables Google Tag Manager (GTM-PKHBJKZ2) analytics measurement via Google Consent Mode v2 (analytics_storage) and Vercel Web Analytics (@vercel/analytics) to measure aggregate page traffic and product health. Disabled by default until accepted.
               </p>
             </div>
             <input
@@ -763,23 +855,23 @@ export const CookieConsent: React.FC<{
               checked={analyticsEnabled}
               onChange={(e) => setAnalyticsEnabled(e.target.checked)}
               aria-label="Enable optional Analytics"
-              className="mt-1 w-4 h-4 accent-[#DC2626] cursor-pointer"
+              className="mt-1 w-4 h-4 accent-[#DC2626] cursor-pointer shrink-0"
             />
           </label>
 
-          {/* Category 4: Advertising */}
-          <label className="p-3.5 rounded-xl bg-[#090909] border border-white/[0.08] flex items-start justify-between gap-4 cursor-pointer hover:border-white/[0.16] transition-colors">
+          {/* Category 3: Advertising */}
+          <label className="p-3.5 rounded-xl bg-neutral-50 dark:bg-[#090909] border border-neutral-200 dark:border-white/[0.08] flex items-start justify-between gap-4 cursor-pointer hover:border-neutral-300 dark:hover:border-white/[0.16] transition-colors">
             <div>
-              <div className="text-xs font-semibold text-white">
-                4. Advertising
+              <div className="text-xs font-semibold text-neutral-900 dark:text-white">
+                3. Advertising
               </div>
-              <p className="text-[11px] text-neutral-400 mt-1 leading-relaxed">
-                Controls consent-gated third-party advertising scripts on eligible public informational pages, including Google AdSense (ca-pub-2808034055890408, currently pending approval and subject to activation), Monetag (currently paused during Google AdSense review, configuration retained), Google Consent Mode v2 ad signals, and VIZRA Engage frequency caps. Advertising scripts are never enabled on private AI workspaces (/ai, /workspace, /settings, /history), legal pages, or Omnia Youth accounts. You may also adjust Google ad settings at{' '}
+              <p className="text-[11px] text-neutral-600 dark:text-neutral-400 mt-1 leading-relaxed">
+                Controls consent-gated third-party advertising scripts on eligible public informational pages — Google AdSense (ca-pub-2808034055890408, pending approval), Monetag (currently paused during AdSense review, configuration retained), Google Consent Mode v2 ad signals (ad_storage, ad_user_data, ad_personalization), and VIZRA Engage caps. Never loaded on /ai, /workspace, /settings, /history, legal pages, or Omnia Youth accounts. Manage Google preferences at{' '}
                 <a
                   href="https://adssettings.google.com/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-neutral-200 underline hover:text-white"
+                  className="text-neutral-900 dark:text-neutral-200 underline hover:text-[#DC2626] dark:hover:text-white"
                 >
                   Google Ad Settings
                 </a>
@@ -791,16 +883,35 @@ export const CookieConsent: React.FC<{
               checked={advertisingEnabled}
               onChange={(e) => setAdvertisingEnabled(e.target.checked)}
               aria-label="Enable optional Advertising technologies"
-              className="mt-1 w-4 h-4 accent-[#DC2626] cursor-pointer"
+              className="mt-1 w-4 h-4 accent-[#DC2626] cursor-pointer shrink-0"
             />
           </label>
 
-          <div className="pt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-neutral-500">
+          {/* Category 4: Functional */}
+          <label className="p-3.5 rounded-xl bg-neutral-50 dark:bg-[#090909] border border-neutral-200 dark:border-white/[0.08] flex items-start justify-between gap-4 cursor-pointer hover:border-neutral-300 dark:hover:border-white/[0.16] transition-colors">
+            <div>
+              <div className="text-xs font-semibold text-neutral-900 dark:text-white">
+                4. Functional
+              </div>
+              <p className="text-[11px] text-neutral-600 dark:text-neutral-400 mt-1 leading-relaxed">
+                Remembers optional workspace customization across sessions, including visual theme preference (vizra_theme_mode_v1), audio cue mute state, Omnia response style presets, and Google Consent Mode functionality_storage signaling.
+              </p>
+            </div>
+            <input
+              type="checkbox"
+              checked={functionalEnabled}
+              onChange={(e) => setFunctionalEnabled(e.target.checked)}
+              aria-label="Enable optional Functional preferences"
+              className="mt-1 w-4 h-4 accent-[#DC2626] cursor-pointer shrink-0"
+            />
+          </label>
+
+          <div className="pt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-neutral-600 dark:text-neutral-400">
             <div className="flex flex-wrap items-center gap-2.5">
               <Link
                 to="/privacy-policy"
                 onClick={() => setIsCustomizeOpen(false)}
-                className="hover:text-white underline underline-offset-4 transition-colors"
+                className="hover:text-neutral-900 dark:hover:text-white underline underline-offset-4 transition-colors"
               >
                 Privacy Policy
               </Link>
@@ -808,7 +919,7 @@ export const CookieConsent: React.FC<{
               <Link
                 to="/cookie-policy"
                 onClick={() => setIsCustomizeOpen(false)}
-                className="hover:text-white underline underline-offset-4 transition-colors"
+                className="hover:text-neutral-900 dark:hover:text-white underline underline-offset-4 transition-colors"
               >
                 Cookie Policy
               </Link>
@@ -816,21 +927,21 @@ export const CookieConsent: React.FC<{
               <Link
                 to="/advertising-disclosure"
                 onClick={() => setIsCustomizeOpen(false)}
-                className="hover:text-white underline underline-offset-4 transition-colors"
+                className="hover:text-neutral-900 dark:hover:text-white underline underline-offset-4 transition-colors"
               >
                 Advertising Disclosure
               </Link>
               <span>·</span>
               <Link
-                to="/terms-and-conditions"
+                to="/childrens-privacy"
                 onClick={() => setIsCustomizeOpen(false)}
-                className="hover:text-white underline underline-offset-4 transition-colors"
+                className="hover:text-neutral-900 dark:hover:text-white underline underline-offset-4 transition-colors"
               >
-                Terms
+                Children&apos;s Privacy
               </Link>
             </div>
             <span className="font-mono text-[10px]">
-              Schema v{CURRENT_CONSENT_VERSION} · Policy v{CURRENT_POLICY_VERSION}
+              Schema v{CURRENT_CONSENT_VERSION} · Policy v{CURRENT_POLICY_VERSION} · UI {CONSENT_INTERFACE_VERSION}
             </span>
           </div>
         </div>

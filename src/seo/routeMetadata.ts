@@ -60,6 +60,7 @@ export const PUBLIC_INDEXABLE_ROUTES: readonly string[] = [
   '/advertising-disclosure',
   '/ai-disclaimer',
   '/acceptable-use-policy',
+  '/childrens-privacy',
   '/data-deletion',
 ];
 
@@ -940,9 +941,9 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
       ),
     ],
     prehydration: {
-      eyebrow: 'PLATFORM AGREEMENT & RULES OF USE · POLICY V2026-11-29',
+      eyebrow: 'PLATFORM AGREEMENT & RULES OF USE · POLICY V2026-12-06',
       h1: 'Terms & Conditions',
-      lead: 'Effective Date: November 11, 2026 · Updated: December 3, 2026. Official Terms and Conditions governing access to VIZRA AI Creative Studio, Omnia 1.0, consent-gated advertising governance (Monetag temporarily paused during AdSense review), and Google AdSense review integration.',
+      lead: 'Effective Date: November 11, 2026 · Updated: December 6, 2026. Official Terms and Conditions governing access to VIZRA AI Creative Studio, Omnia AI, consent-gated advertising governance (Monetag temporarily paused during AdSense review), and Google AdSense review integration.',
       sections: [
         {
           heading: '1. VIZRA Age Assurance & Parental Consent Framework',
@@ -1004,27 +1005,27 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
       ),
     ],
     prehydration: {
-      eyebrow: 'DATA PROTECTION & PRIVACY NOTICE · POLICY V2026-12-03',
+      eyebrow: 'DATA PROTECTION & PRIVACY NOTICE · POLICY V2026-12-06',
       h1: 'Privacy Policy',
-      lead: 'Effective Date: November 11, 2026 · Updated: December 3, 2026. How VIZRA AI Creative Studio collects, processes, protects, and deletes personal data across Firebase, Omnia 1.0, Google AdSense (pending review), and Monetag (temporarily paused).',
+      lead: 'Effective Date: November 11, 2026 · Updated: December 6, 2026. How VIZRA AI Creative Studio collects, processes, protects, and deletes personal data across Supabase Auth, Cloud Firestore, Omnia multi-provider AI, Google Tag Manager Basic Consent Mode, Google AdSense (pending review), and Monetag (temporarily paused).',
       sections: [
         {
           heading: '1. Data Collected & Legal Bases',
-          body: 'VIZRA practices strict data minimization (India DPDP Act 2023 & IT Act, GDPR/UK GDPR Arts. 6 & 15–22, CCPA/CPRA):',
+          body: 'VIZRA practices strict data minimization (India DPDP Act 2023 & DPDP Rules 2025, EU GDPR/ePrivacy, UK GDPR/PECR, Swiss FADP, and US state privacy laws):',
           bullets: [
-            'Account Information (Google Sign-In or Email/Password via Firebase Auth): Firebase User UID, display name, email, verification status, and avatar (`users/{userId}`).',
-            'Workspace Prompts & Attachments: User prompts and uploaded multimodal files routed via HTTPS proxy (`/api/*`) to Google Gemini (`@google/genai`), with personal memories scoped per UID and scrubbed for sensitive patterns.',
-            'Consent & Security Records: Anonymous random consent UUID (`consentId`) without raw IP logging; transactional login security alerts mask IPs (`/24` IPv4 or `/48` IPv6).',
+            'Account Information (Google Sign-In or Email/Password via Supabase Auth): Supabase User ID, display name, email, verification status, and avatar (`users/{userId}`).',
+            'Workspace Prompts & Attachments: User prompts and uploaded multimodal files routed via HTTPS proxy (`/api/*`) to Google Gemini, Groq, or OpenRouter based on the selected model, with personal memories scoped per UID and scrubbed for sensitive patterns.',
+            'Consent & Security Records: Anonymous random consent UUID (`consentId`) with 365-day retention and withdrawal timestamps without raw IP logging; transactional login security alerts mask IPs (`/24` IPv4 or `/48` IPv6).',
             'Zero Data Sales: VIZRA never sells personal data to data brokers.',
           ],
         },
         {
-          heading: '2. Advertising Technologies: Google AdSense (Pending Review) & Monetag (Temporarily Paused)',
-          body: 'Eligible public content pages include Google AdSense verification tags (`ca-pub-2808034055890408`, pending review) initialized with Google Consent Mode v2 denied by default. Monetag ad formats (zones 12381117, 12381122, 317777 and service worker) are temporarily paused during AdSense review with original configuration retained. Private AI workspaces (`/ai`, `/workspace`, `/history`, `/settings`), legal pages, `/contact`, and Omnia Youth minor accounts are strictly excluded from all advertising scripts.',
+          heading: '2. Advertising & Analytics Gating: GTM Basic Consent Mode, Google AdSense (Pending Review) & Monetag (Paused)',
+          body: 'Google Consent Mode v2 initializes all optional storage signals to denied before any Google tag executes. Google Tag Manager (`GTM-PKHBJKZ2`) and Google AdSense (`ca-pub-2808034055890408`, pending review) only execute after explicit user consent. Monetag ad formats (zones 12381117, 12381122, 317777 and service worker) are temporarily paused during AdSense review with original configuration retained. Private AI workspaces (`/ai`, `/workspace`, `/history`, `/settings`), legal pages, `/contact`, and Omnia Youth minor accounts are strictly excluded from all advertising scripts.',
         },
         {
-          heading: '3. Subprocessors & Self-Service Erasure Rights',
-          body: 'Active and optional subprocessors include Google Cloud & Firebase (Auth/Firestore), Google Gemini API & Lyria, Vercel Inc. (hosting & cookieless Web Analytics), Google AdSense (pending approval), Monetag (retained config, currently paused), AgentMail (and optional Resend), EMBL-EBI AlphaFold DB & NCBI PubChem/PubMed (Science Hub), optional Sentry/Upstash Redis, and optional non-PII Google Sheets audit export. Users can export JSON threads or permanently erase server, Firestore, and Firebase account records via `DELETE /api/account/data` on /settings (detailed at /data-deletion).',
+          heading: '3. Subprocessors & Privacy Request Center',
+          body: 'Active and optional subprocessors include Supabase (Auth), Google Cloud & Firebase (Firestore), Google Gemini API & Lyria, Groq, OpenRouter, Vercel Inc. (hosting & consent-gated Web Analytics), Google Tag Manager & Google AdSense (consent-gated / pending approval), Monetag (retained config, currently paused), AgentMail (and optional Resend), EMBL-EBI AlphaFold DB & NCBI PubChem/PubMed (Science Hub), and optional Sentry/Upstash Redis. Authenticated users can manage consent, export JSON data, request data correction, or permanently erase account records via the Privacy Request Center on /settings (detailed at /data-deletion).',
         },
       ],
     },
@@ -1047,13 +1048,13 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
       ),
     ],
     prehydration: {
-      eyebrow: 'CONSENT & BROWSER STORAGE GOVERNANCE · POLICY V2026-12-03',
+      eyebrow: 'CONSENT & BROWSER STORAGE GOVERNANCE · POLICY V2026-12-06',
       h1: 'Cookie & Storage Policy',
-      lead: 'Effective Date: November 11, 2026 · Updated: December 3, 2026. Transparent disclosure of browser localStorage, IndexedDB, HttpOnly capability cookies, cookieless Vercel Web Analytics, pending Google AdSense, paused Monetag configuration, and consent withdrawal controls.',
+      lead: 'Effective Date: November 11, 2026 · Updated: December 6, 2026. Transparent disclosure of browser localStorage, IndexedDB, HttpOnly capability cookies, consent-gated Google Tag Manager & Vercel Web Analytics, pending Google AdSense, paused Monetag configuration, and consent withdrawal controls.',
       sections: [
         {
-          heading: '1. Consent Categories, Cookieless Analytics & Advertising Gating',
-          body: 'VIZRA non-essential categories (Functional, Analytics, and Advertising) default to OFF until explicit opt-in via our Consent Management banner or modal (Schema v2.0). Dismissing the banner via the close control does not enable optional categories. `@vercel/analytics` operates cookieless without cross-site identifiers. Google AdSense (`ca-pub-2808034055890408`, pending approval) initializes with Google Consent Mode v2 denied defaults, and Monetag tags are currently paused during AdSense review.',
+          heading: '1. Consent Categories, Basic Consent Mode & Advertising Gating',
+          body: 'VIZRA non-essential categories (Analytics, Advertising, and Functional) default to OFF until explicit opt-in via our Consent Management banner or modal (Schema v2.0). Google Tag Manager (`GTM-PKHBJKZ2`), `@vercel/analytics`, and Google AdSense (`ca-pub-2808034055890408`, pending approval) do not execute prior to explicit consent under Google Consent Mode v2 (Basic Consent Mode). Monetag tags are currently paused during AdSense review.',
         },
         {
           heading: '2. Browser Storage & Technology Inventory',
@@ -1061,15 +1062,15 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
           table: {
             headers: ['Key / Technology', 'Category', 'Storage Type', 'Purpose'],
             rows: [
-              ['vizra_cookie_consent_v1', 'Strictly Necessary', 'localStorage', 'Stores versioned consent state (v2.0)'],
+              ['vizra_cookie_consent_v1', 'Strictly Necessary', 'localStorage', 'Stores versioned consent state (v2.0 / 2026-12-06)'],
               ['vizra_anonymous_consent_id_v1', 'Strictly Necessary', 'localStorage', 'Anonymous UUID linking consent audit events'],
               ['vizra_consent_cap', 'Strictly Necessary', 'HttpOnly Cookie (365d)', 'Signed capability token for IDOR-protected consent retrieval'],
-              ['firebase:authUser:*', 'Strictly Necessary', 'IndexedDB / Local', 'Maintains authenticated Firebase sign-in session'],
-              ['@vercel/analytics', 'Cookieless Web', 'Cookieless Beacon', 'Aggregate pageview metrics without cookies'],
+              ['sb-*-auth-token', 'Strictly Necessary', 'localStorage / Session', 'Maintains authenticated Supabase sign-in session'],
+              ['Google Tag Manager (GTM-PKHBJKZ2) & @vercel/analytics', 'Analytics (Consent-Gated)', 'Script / Beacon', 'Deferred until explicit Analytics consent (Basic Consent Mode)'],
               ['vizra_theme_mode_v1', 'Functional', 'localStorage', 'Remembers Dark/Light/System UI theme across reloads'],
               ['omnia_conversations_v1', 'Functional', 'localStorage', 'Local Omnia chat threads for /history and /ai'],
               ['Monetag (zones 12381117, 12381122, 317777 & /sw.js)', 'Advertising (Temporarily Paused)', 'Third-Party Script / SW (Disabled)', 'Original configuration preserved while all active Monetag ad formats are paused during AdSense review'],
-              ['Google AdSense (ca-pub-2808034055890408)', 'Advertising (Pending Approval)', 'Third-Party Cookies (If Activated)', 'Pending approval; Consent Mode v2 defaults to denied and non-personalized ads'],
+              ['Google AdSense (ca-pub-2808034055890408)', 'Advertising (Pending Approval, Consent-Gated)', 'Third-Party Script / Cookies', 'Pending approval; blocked until explicit Advertising consent; EEA/UK/CH serving requires Google-certified IAB TCF v2.2 CMP'],
             ],
           },
         },
@@ -1094,9 +1095,9 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
       ),
     ],
     prehydration: {
-      eyebrow: 'MONETIZATION & AD PARTNER TRANSPARENCY · POLICY V2026-12-03',
+      eyebrow: 'MONETIZATION & AD PARTNER TRANSPARENCY · POLICY V2026-12-06',
       h1: 'Advertising & Third-Party Disclosure',
-      lead: 'Effective Date: November 11, 2026 · Updated: December 3, 2026. How VIZRA governs Google AdSense (pending approval) and Monetag (temporarily paused during review) on eligible public pages while keeping AI workspaces, legal pages, contact forms, and minor accounts ad-free.',
+      lead: 'Effective Date: November 11, 2026 · Updated: December 6, 2026. How VIZRA governs Google AdSense (pending approval, consent-gated) and Monetag (temporarily paused during review) on eligible public pages while keeping AI workspaces, legal pages, contact forms, and minor accounts ad-free.',
       sections: [
         {
           heading: '1. Google AdSense (Pending Approval) & Monetag (Temporarily Paused)',
@@ -1127,9 +1128,9 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
       ),
     ],
     prehydration: {
-      eyebrow: 'ARTIFICIAL INTELLIGENCE TRANSPARENCY · POLICY V2026-11-29',
+      eyebrow: 'ARTIFICIAL INTELLIGENCE TRANSPARENCY · POLICY V2026-12-06',
       h1: 'AI Content Disclaimer',
-      lead: 'Effective Date: November 11, 2026 · Updated: November 29, 2026. Important notice regarding probabilistic AI outputs, mandatory human verification, and non-professional advice boundaries.',
+      lead: 'Effective Date: November 11, 2026 · Updated: December 6, 2026. Important notice regarding probabilistic AI outputs across Google Gemini, Groq, and OpenRouter, mandatory human verification, and non-professional advice boundaries.',
       sections: [
         {
           heading: '1. Probabilistic Outputs & Independent Verification',
@@ -1160,13 +1161,42 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
       ),
     ],
     prehydration: {
-      eyebrow: 'PLATFORM SAFETY & CONDUCT STANDARDS · POLICY V2026-11-29',
+      eyebrow: 'PLATFORM SAFETY & CONDUCT STANDARDS · POLICY V2026-12-06',
       h1: 'Acceptable Use Policy',
-      lead: 'Effective Date: November 11, 2026 · Updated: November 29, 2026. Conduct standards protecting VIZRA users, minors, intellectual property, and infrastructure.',
+      lead: 'Effective Date: November 11, 2026 · Updated: December 6, 2026. Conduct standards protecting VIZRA users, minors, intellectual property, and infrastructure.',
       sections: [
         {
           heading: '1. Prohibited Conduct & Security Boundaries',
           body: 'VIZRA strictly prohibits illegal or harmful generation (CSAM/CSAE, self-harm, CBRN, non-consensual synthetic media), adversarial jailbreaks, SSRF/XSS/CSRF exploitation, automated scraping, rate-limit evasion, IP infringement, and bypassing age or parental-consent safeguards.',
+        },
+      ],
+    },
+  },
+  '/childrens-privacy': {
+    canonicalPath: '/childrens-privacy',
+    title: "Children's Privacy Policy & Age Eligibility — VIZRA AI Creative Studio",
+    description:
+      'VIZRA Children’s Privacy Policy detailing under-13 prohibition, Omnia Youth safeguards, zero behavioral profiling or targeted advertising for minors, and verifiable parental consent boundaries.',
+    isIndexable: true,
+    robots: 'index, follow',
+    ogType: 'website',
+    breadcrumbLabel: "Children's Privacy",
+    jsonLd: [
+      buildBreadcrumbSchema("Children's Privacy Policy", '/childrens-privacy'),
+      buildWebPageSchema(
+        "Children's Privacy Policy & Age Eligibility — VIZRA AI Creative Studio",
+        'VIZRA Children’s Privacy Policy detailing under-13 prohibition, Omnia Youth safeguards, zero behavioral profiling or targeted advertising for minors, and verifiable parental consent boundaries.',
+        '/childrens-privacy'
+      ),
+    ],
+    prehydration: {
+      eyebrow: 'YOUTH SAFETY & AGE ELIGIBILITY NOTICE · POLICY V2026-12-06',
+      h1: "Children's Privacy Policy",
+      lead: 'Effective Date: November 11, 2026 · Updated: December 6, 2026. Age eligibility boundaries, fail-closed parental consent safeguards, and zero targeted advertising for minors.',
+      sections: [
+        {
+          heading: '1. Age Eligibility & Zero Advertising for Minors',
+          body: 'Children under 13 are strictly prohibited from creating accounts on VIZRA. Omnia Youth sessions enforce server-side feature restrictions, zero behavioral age inference, and full suppression of third-party advertising and analytics scripts.',
         },
       ],
     },
@@ -1189,9 +1219,9 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
       ),
     ],
     prehydration: {
-      eyebrow: 'RIGHT TO ERASURE & SELF-SERVICE PURGE · POLICY V2026-11-29',
+      eyebrow: 'RIGHT TO ERASURE & SELF-SERVICE PURGE · POLICY V2026-12-06',
       h1: 'Account & Data Deletion Guide',
-      lead: 'Effective Date: November 11, 2026 · Updated: November 29, 2026. How to permanently erase your VIZRA Firebase account, Firestore workspace, server stores, and local browser data.',
+      lead: 'Effective Date: November 11, 2026 · Updated: December 6, 2026. How to permanently erase your VIZRA Supabase account, Firestore workspace, consent records, server stores, and local browser data.',
       sections: [
         {
           heading: '1. Self-Service Account & Data Erasure (/settings)',
@@ -2321,17 +2351,8 @@ export function applySeoToDocument(payload: RouteSeoPayload): void {
         meta.setAttribute('content', 'ca-pub-2808034055890408');
         document.head.appendChild(meta);
       }
-      if (existingScripts.length === 0) {
-        const script = document.createElement('script');
-        script.async = true;
-        script.setAttribute(
-          'src',
-          'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2808034055890408'
-        );
-        script.setAttribute('crossorigin', 'anonymous');
-        script.setAttribute('data-vizra-adsense', 'ca-pub-2808034055890408');
-        document.head.appendChild(script);
-      }
+      // Note: adsbygoogle.js script injection is strictly consent-gated inside adConsentController.ts
+      // and must NEVER load unconditionally prior to Advertising consent.
     } else {
       existingMeta.forEach((el) => el.remove());
       existingScripts.forEach((el) => el.remove());
@@ -2651,8 +2672,6 @@ export function injectSeoIntoHtml(
   const adSenseTag = allowAdSenseHead
     ? `<!-- VIZRA_ADSENSE_HEAD_START -->
     <meta name="google-adsense-account" content="ca-pub-2808034055890408" />
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2808034055890408"
-     crossorigin="anonymous"></script>
     <!-- VIZRA_ADSENSE_HEAD_END -->`
     : '<!-- VIZRA_ADSENSE_HEAD_START --><!-- VIZRA_ADSENSE_HEAD_END -->';
 
@@ -2661,12 +2680,11 @@ export function injectSeoIntoHtml(
   if (adSenseMarkerPattern.test(html)) {
     html = html.replace(adSenseMarkerPattern, adSenseTag);
   }
-  if (!allowAdSenseHead) {
-    html = html.replace(
-      /<script[^>]+pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js[^>]*>\s*<\/script>/gi,
-      ''
-    );
-  }
+  // Never ship an unconditional pre-consent adsbygoogle.js script tag in prerendered HTML
+  html = html.replace(
+    /<script[^>]+pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js[^>]*>\s*<\/script>/gi,
+    ''
+  );
 
   const prerenderHtml = buildPrehydrationRootHtml(payload);
   const prerenderMarkerPattern =

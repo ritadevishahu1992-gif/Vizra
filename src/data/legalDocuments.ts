@@ -1,6 +1,6 @@
 /**
  * VIZRA Complete Legal, Privacy, Cookie, Advertising, AI & Data Deletion Documentation
- * Policy Version: 2026-11-29 | Consent Schema: v2.0
+ * Policy Version: 2026-12-06 | Consent Schema: v2.0
  *
  * All disclosures strictly reflect verified technologies implemented in this repository.
  * Active services and pending/future services (such as Google AdSense pending approval)
@@ -14,6 +14,7 @@ export type LegalDocKey =
   | 'advertising'
   | 'ai-disclaimer'
   | 'acceptable-use'
+  | 'childrens-privacy'
   | 'data-deletion';
 
 export interface LegalTable {
@@ -60,9 +61,9 @@ export interface LegalDocumentDefinition {
   sections: LegalSection[];
 }
 
-export const LEGAL_LAST_UPDATED = 'November 29, 2026';
+export const LEGAL_LAST_UPDATED = 'December 6, 2026';
 export const LEGAL_EFFECTIVE_DATE = 'November 11, 2026';
-export const LEGAL_POLICY_VERSION = '2026-11-29';
+export const LEGAL_POLICY_VERSION = '2026-12-06';
 
 export const LEGAL_DOC_LIST: readonly {
   key: LegalDocKey;
@@ -82,6 +83,11 @@ export const LEGAL_DOC_LIST: readonly {
     key: 'acceptable-use',
     path: '/acceptable-use-policy',
     shortLabel: 'Acceptable Use',
+  },
+  {
+    key: 'childrens-privacy',
+    path: '/childrens-privacy',
+    shortLabel: "Children's Privacy",
   },
   { key: 'data-deletion', path: '/data-deletion', shortLabel: 'Data Deletion' },
 ] as const;
@@ -112,10 +118,13 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
         ],
         callout: {
           tone: 'notice',
-          title: 'Active vs. Pending Services Transparency',
-          body: 'This policy explicitly distinguishes between technologies currently active in VIZRA (such as Firebase Authentication, Cloud Firestore, Google Gemini API proxy, Vercel hosting, Vercel cookieless Web Analytics, AgentMail transactional email, and Monetag advertising tags) and services that are currently pending approval or optional (such as Google AdSense, which is pending review and subject to activation, and optional Sentry diagnostics).',
+          title: 'Active vs. Pending Services & CMP Transparency',
+          body: 'This policy distinguishes between currently active technologies (Supabase Authentication, Cloud Firestore, server-proxied AI inference via Google Gemini, Groq, and OpenRouter, Vercel hosting, consent-gated Google Tag Manager GTM-PKHBJKZ2 & Vercel Web Analytics, and AgentMail transactional email) and pending or paused services (Google AdSense ca-pub-2808034055890408 is pending approval and strictly gated behind Advertising consent; Monetag tags are temporarily paused during AdSense review). VIZRA’s built-in consent banner is a first-party control and is NOT a Google-certified IAB TCF v2.2 CMP; serving Google AdSense to EEA, UK, or Switzerland visitors requires configuring a Google-certified CMP such as Google Privacy & Messaging (Funding Choices) prior to live ad serving.',
         },
-        links: [{ label: 'Contact & Privacy Requests', to: '/contact' }],
+        links: [
+          { label: 'Privacy Request Center (/settings)', to: '/settings' },
+          { label: 'Contact & Privacy Requests', to: '/contact' },
+        ],
       },
       {
         id: 'information-collected',
@@ -125,10 +134,10 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
           'VIZRA follows data minimization principles and collects only the categories of data required to provide authentication, creative AI workflows, security protections, and consent management:',
         ],
         bullets: [
-          'Account Registration & Authentication Data: When you register or sign in via Firebase Authentication using Google Sign-In or Email & Password, we receive your Firebase User ID (UID), email address, email verification status, display name, and profile avatar URL (where provided by Google). Passwords for email/password accounts are processed and stored exclusively by Firebase Authentication — VIZRA never stores plaintext passwords.',
+          'Account Registration & Authentication Data: When you register or sign in via Supabase Authentication using Google Sign-In or Email & Password, we receive your authenticated User ID (UID), email address, email verification status, display name, and profile avatar URL (where provided by Google). Passwords are processed and hashed exclusively by Supabase Authentication — VIZRA never stores plaintext passwords.',
           'User-Generated Content & AI Conversations: Prompts, creative briefs, code snippets, uploaded multimodal attachments (images, PDFs, CSVs, text files), saved Omnia 1.0 conversations, 10-stage creative projects, and optional user-controlled personal memory notes.',
-          'Contact & Early-Access Submissions: Name, email address, inquiry category, and message content when you voluntarily submit a form at /contact or request early access to upcoming tiers.',
-          'Consent & Privacy Preferences: Your anonymous consent identifier (consentId), selected cookie categories (Strictly Necessary, Functional, Analytics, Advertising), consent version, policy version, timestamp, and action source. Signed-in verified accounts also sync non-PII preference toggles to Firestore.',
+          'Contact, Early-Access & Privacy Requests: Name, email address, inquiry category, and message content when you submit a form at /contact, join an early-access waitlist, or submit an authenticated access/correction request inside the Settings Privacy Request Center.',
+          'Consent & Privacy Preferences: Your anonymous consent identifier (consentId), selected cookie categories (Strictly Necessary, Analytics, Advertising, Functional), consent schema version, policy version, consent interface version, consent timestamp, withdrawal timestamp (when applicable), and action source. Signed-in verified accounts also sync non-PII preference toggles to Cloud Firestore.',
           'Age-Assurance & Parental Consent Records: Age-routing tier (Omnia Adult vs. Omnia Youth), jurisdiction code, and HMAC-hashed guardian contact references when verifiable parental consent is initiated. VIZRA does not store raw dates of birth in public repositories or perform behavioral age inference.',
         ],
       },
@@ -150,24 +159,24 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
         number: '4',
         title: 'Cookies, Local Storage & Similar Technologies',
         paragraphs: [
-          'VIZRA uses browser localStorage, sessionStorage, IndexedDB (for Firebase Authentication), HttpOnly capability cookies (for secure consent record access), and consent-gated third-party advertising scripts on eligible public pages.',
-          'Non-essential Functional, Analytics, and Advertising categories default to OFF until you explicitly grant consent via the VIZRA Privacy & Cookie banner or Preferences modal. Full technical details and durations are published in our Cookie Policy.',
+          'VIZRA uses browser localStorage, sessionStorage, HttpOnly capability cookies (for IDOR-protected consent record access), and strictly consent-gated analytics and advertising scripts.',
+          'All optional categories (Analytics, Advertising, and Functional) default to OFF until you explicitly grant consent via the VIZRA Privacy & Cookie banner or Preferences modal. Full technical details and verified retention durations are published in our Cookie Policy.',
         ],
         links: [{ label: 'Read Full Cookie Policy', to: '/cookie-policy' }],
       },
       {
         id: 'advertising-analytics',
         number: '5',
-        title: 'Advertising & Analytics Technologies (Active vs. Pending)',
+        title: 'Analytics & Advertising Technologies (Basic Consent Mode)',
         paragraphs: [
-          'To support free access to VIZRA public resources and Creator Free tools, VIZRA uses third-party advertising networks and privacy-focused web analytics with strict route and consent boundaries:',
+          'VIZRA enforces Basic Consent Mode so optional analytics and advertising scripts do not execute before you grant consent for the relevant category:',
         ],
         bullets: [
-          'Monetag (Temporarily Paused During AdSense Review): VIZRA previously integrated Monetag advertising tags (zones 12381117, 12381122, and 317777) and service worker (/sw.js). During Google AdSense review, active Monetag tag injection and worker scripts are paused on public pages while the underlying configuration is retained for possible future restoration. When active, Monetag tags are consent-gated behind the Advertising category and excluded from private AI workspaces (/ai, /workspace, /history, /settings), legal pages, forms, and minor/youth accounts.',
-          'Google AdSense (Pending Approval / Subject to Activation): VIZRA has applied for Google AdSense (publisher ID ca-pub-2808034055890408) and publishes /ads.txt and verification tags on eligible public indexable pages. Google AdSense is currently pending approval and is not guaranteed to serve ads until approved and activated by Google. Google Consent Mode v2 initializes with ad_storage, ad_user_data, ad_personalization, and analytics_storage set to denied by default until consent is granted.',
-          'Personalized vs. Non-Personalized Advertising: Where advertising partners operate, granting Advertising consent permits personalized or interest-based advertising signals where lawful. Rejecting or withdrawing Advertising consent disables consent-gated third-party ad scripts and signals non-personalized ad mode (requestNonPersonalizedAds = 1) and denied Consent Mode v2 storage signals to Google.',
-          'Vercel Web Analytics (@vercel/analytics — Active): Operates cookieless to count aggregate pageviews without cross-site tracking cookies or personal profiles.',
-          'Optional Diagnostics (Sentry): Frontend exception tracking (@sentry/react) only runs if configured via environment variable and automatically scrubs PII fields before sending error reports. Google Analytics (GA4) is not currently active on VIZRA.',
+          'Google Tag Manager (GTM-PKHBJKZ2) & Google Consent Mode v2: Prior to any Google tag execution, VIZRA initializes Google Consent Mode v2 with analytics_storage, ad_storage, ad_user_data, ad_personalization, functionality_storage, and personalization_storage set to denied (with security_storage set to granted). GTM-PKHBJKZ2 (and optional GA4 measurement ID if configured via VITE_GA4_MEASUREMENT_ID) only loads after you explicitly grant Analytics or Advertising consent, and updates immediately if you withdraw consent.',
+          'Vercel Web Analytics (@vercel/analytics): Strictly gated behind Analytics consent so zero optional analytics beacons fire before your choice.',
+          'Google AdSense (ca-pub-2808034055890408 — Pending Approval): VIZRA publishes /ads.txt and a non-tracking <meta name="google-adsense-account"> tag on eligible public indexable pages for ownership verification. The adsbygoogle.js script does NOT load prior to explicit Advertising consent, and is always excluded from private workspaces (/ai, /workspace, /history, /settings), legal pages, forms, and minor/youth accounts. For visitors in the EEA, UK, or Switzerland, live Google AdSense serving requires external configuration of a Google-certified CMP supporting IAB TCF v2.2.',
+          'Monetag (Temporarily Paused During AdSense Review): Monetag advertising tags (zones 12381117, 12381122, and 317777) and /sw.js imports are currently paused during Google AdSense review. When enabled, Monetag tags are strictly gated behind Advertising consent and excluded from authenticated sessions, private workspaces, legal pages, forms, and minor/youth accounts.',
+          'Optional Diagnostics (Sentry): Frontend exception tracking (@sentry/react) only runs if configured via environment variable and automatically scrubs PII fields before sending error reports.',
         ],
         links: [
           { label: 'Read Dedicated Advertising Disclosure', to: '/advertising-disclosure' },
@@ -180,40 +189,52 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
         number: '6',
         title: 'Data Sharing & Third-Party Processors',
         paragraphs: [
-          'VIZRA does not sell your personal information or creative workspace content to data brokers. We share data only with vetted infrastructure, AI inference, communication, and advertising service providers acting under their respective privacy terms:',
+          'VIZRA does not sell your personal information or creative workspace content to data brokers. We share data only with vetted infrastructure, AI inference, communication, analytics, and advertising service providers acting under their respective privacy terms:',
         ],
         table: {
           headers: ['Service / Provider', 'Status', 'Data Processed', 'Purpose'],
           rows: [
             [
-              'Google Firebase (Auth & Cloud Firestore)',
+              'Supabase Authentication',
               'Active',
-              'UID, email, display name, avatar, projects, messages, non-PII privacy preferences',
-              'User authentication, email verification, and owner-isolated cloud workspace storage',
+              'UID, email, email verification status, display name, OAuth profile avatar, JWT session',
+              'Primary user authentication, Google OAuth & Email/Password sign-in, session security',
             ],
             [
-              'Google Gemini API & Lyria (@google/genai)',
+              'Google Firebase (Cloud Firestore)',
+              'Active',
+              'Owner-scoped creator profile, projects, saved messages, non-PII privacy preferences',
+              'Owner-isolated cloud workspace persistence & real-time presence',
+            ],
+            [
+              'Google Gemini API & Lyria (@google/genai), Groq API, OpenRouter API',
               'Active (Server Proxy)',
-              'User prompts, uploaded attachments, search queries during active inference requests',
-              'Omnia 1.0 AI responses, code/visual/audio generation via secure /api/* proxy',
+              'User prompts, uploaded attachments, selected model requests during active inference',
+              'Omnia 1.0 multi-model AI responses, code/visual/audio generation via secure /api/* proxy',
             ],
             [
-              'Vercel Inc. (Hosting & Web Analytics)',
+              'Vercel Inc. (Hosting & Consent-Gated Web Analytics)',
               'Active',
-              'HTTP requests, edge country header, cookieless aggregate pageviews',
-              'Web hosting, CDN delivery, serverless API execution, cookieless traffic metrics',
+              'HTTP requests, edge country header; optional analytics beacons only after Analytics consent',
+              'Web hosting, CDN delivery, serverless API execution, consent-gated aggregate traffic metrics',
             ],
             [
-              'Monetag',
-              'Paused During Review (Config Retained)',
-              'None while paused; when enabled, consent-gated ad delivery signals on eligible public pages',
-              'Third-party advertising partner (temporarily disabled during Google AdSense review)',
+              'Google Tag Manager (GTM-PKHBJKZ2) & Consent Mode v2',
+              'Active (Consent-Gated)',
+              'Consent signals; tag loading strictly deferred until Analytics or Advertising consent',
+              'Consent-aware tag orchestration and optional GA4 measurement when configured',
             ],
             [
               'Google AdSense (ca-pub-2808034055890408)',
-              'Pending Approval',
-              'Ad measurement & regional consent signals on public pages if approved and activated',
-              'Pending third-party advertising network subject to Google review & Consent Mode v2',
+              'Pending Approval (Consent-Gated)',
+              'Verification meta tag on eligible public pages; ad script loads only after Advertising consent',
+              'Pending third-party advertising network subject to Google review, Consent Mode v2 & certified CMP for EEA/UK/CH',
+            ],
+            [
+              'Monetag (Zones 12381117, 12381122, 317777)',
+              'Paused During Review (Config Retained)',
+              'None while paused; when enabled, consent-gated ad delivery on eligible public pages',
+              'Third-party advertising partner (temporarily disabled during Google AdSense review)',
             ],
             [
               'AgentMail (and optional Resend fallback)',
@@ -266,14 +287,20 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
       {
         id: 'user-privacy-rights',
         number: '9',
-        title: 'Your Privacy Rights (India DPDP Act, GDPR, UK GDPR & CCPA/CPRA)',
+        title: 'International Privacy Rights (India DPDP, EU GDPR, UK GDPR, Swiss FADP & US State Laws)',
         paragraphs: [
-          'Depending on your jurisdiction, you have enforceable rights regarding your personal data. VIZRA provides self-service tools in /settings, /history, and the Cookie Preferences modal, as well as manual support through /contact:',
+          'Depending on your jurisdiction, you have enforceable rights regarding your personal data. Authenticated users can submit data access/export, data correction, consent withdrawal, and account deletion actions inside the Settings Privacy Request Center (/settings#privacy-center), or contact us via /contact:',
         ],
         bullets: [
-          'India — Digital Personal Data Protection Act, 2023 (DPDP Act) & Information Technology Act, 2000: Right to access a summary of personal data processed, right to correction and erasure, right to withdraw consent as easily as it was given, and right to grievance redressal. Note: Implementation of statutory DPDP Rules and operational commencement dates are tracked alongside ongoing legal review.',
-          'EEA, UK & Switzerland — GDPR & UK GDPR: Legal bases include Contract performance (operating your account and AI workspace), Explicit Consent (non-essential cookies, functional storage, analytics, advertising, and parental consent), and Legitimate Interests (platform security, fraud prevention, rate limiting). You have the right to access, rectify, erase, restrict processing, export your data (JSON export in /history and Omnia Settings), object, withdraw consent, and lodge a complaint with your local Data Protection Authority.',
-          'California & Applicable US States — CCPA / CPRA: Right to know what personal data is collected and disclosed, right to request deletion or correction, right to opt out of cross-context behavioral advertising / "sharing" via Reject Non-Essential or Withdraw Consent, and right to non-discrimination for exercising privacy rights. VIZRA does not sell personal information for monetary consideration.',
+          'India — Digital Personal Data Protection Act, 2023 (DPDP Act) & DPDP Rules, 2025: Supports Data Principal rights to clear itemized notice, consent withdrawal with equal ease, access/summary of personal data, correction, erasure, and grievance redressal. Important Commencement Notice: Certain statutory provisions under the DPDP Act 2023 and DPDP Rules 2025 follow phased commencement schedules notified by the Government of India (separating immediately effective institutional provisions from later-commencing Data Fiduciary, Consent Manager, and verifiable parental consent obligations). Final legal adequacy of statutory notices, retention schedules, and Grievance Officer / DPO appointments requires review by qualified Indian legal counsel.',
+          'European Economic Area (EEA) — GDPR & ePrivacy Directive: Legal bases include Contract performance (operating your account and AI workspace), Explicit Consent (non-essential cookies, analytics, advertising, and functional storage), and Legitimate Interests (platform security, fraud prevention, rate limiting). You have the right to access, rectify, erase, restrict processing, export your data in JSON format, object, withdraw consent at any time, and lodge a complaint with a supervisory authority.',
+          'United Kingdom — UK GDPR & PECR: Provides equivalent data subject rights and prior-consent requirements for non-essential cookies/storage, alongside the ICO Age Appropriate Design Code (AADC) child-safety principles and right to complain to the UK Information Commissioner’s Office (ICO).',
+          'Switzerland — Federal Act on Data Protection (FADP): Provides transparency, access, correction, deletion, and cross-border transfer protections for Swiss residents, subject to qualified legal review for Swiss-specific commercial deployments.',
+          'United States State Privacy Laws (California CCPA/CPRA, Virginia VCDPA, Colorado CPA, Connecticut CTDPA & similar laws): Provides rights to know/access personal data, request correction or deletion, opt out of cross-context behavioral advertising / "sharing" via Reject All or Withdraw Consent, and non-discrimination. VIZRA does not sell personal information for monetary consideration.',
+        ],
+        links: [
+          { label: 'Open Privacy Request Center (/settings)', to: '/settings' },
+          { label: "Read Children's Privacy Policy", to: '/childrens-privacy' },
         ],
       },
       {
@@ -567,11 +594,11 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
               'Signed capability token preventing unauthorized access to your consent record',
             ],
             [
-              'firebase:authUser:* / firebaseLocalStorageDb',
+              'sb-*-auth-token',
               'Strictly Necessary',
-              'IndexedDB / localStorage',
+              'localStorage (Supabase Auth)',
               'Until sign-out or token expiration',
-              'Maintains authenticated Firebase session state',
+              'Maintains authenticated Supabase session state and JWT refresh',
             ],
             [
               'vizra_theme_mode_v1 / vizra_pref_*',
@@ -588,10 +615,17 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
               'Local Omnia conversation cache and UID-scoped optional personal memories',
             ],
             [
+              'Google Tag Manager (GTM-PKHBJKZ2) & Consent Mode v2',
+              'Analytics / Advertising (Opt-In)',
+              'Third-Party Script (Deferred until consent)',
+              'Not loaded prior to consent; partner-controlled if consented',
+              'Basic Consent Mode tag container; fires only after Analytics or Advertising consent',
+            ],
+            [
               '@vercel/analytics',
-              'Cookieless Web Metrics',
+              'Analytics (Opt-In)',
               'Cookieless Beacon (No Cookies)',
-              'No browser storage written',
+              'No browser storage written; only active if Analytics consent granted',
               'Aggregate pageview counts without cross-site identifiers',
             ],
             [
@@ -603,10 +637,10 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
             ],
             [
               'Google AdSense (ca-pub-2808034055890408) & Consent Mode v2',
-              'Advertising (Pending Approval)',
-              'Third-Party Cookies / Storage (If Activated)',
-              'Partner-controlled (subject to Google policies)',
-              'Pending Google review; defaults to denied Consent Mode v2 and non-personalized ads unless consented',
+              'Advertising (Pending Approval, Opt-In)',
+              'Third-Party Script / Cookies (Only after Advertising consent)',
+              'Not loaded prior to consent; partner-controlled if activated & consented',
+              'Pending Google review; defaults to denied Consent Mode v2 and paused ad requests until Advertising consent',
             ],
             [
               'vizra_engage_dismissed_cards',
@@ -768,8 +802,8 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
         number: '1',
         title: 'Nature of Generative AI & Possibility of Errors',
         paragraphs: [
-          'Omnia 1.0 generates responses, code, creative concepts, research summaries, and instrumental audio using probabilistic machine learning models accessed via server-side API proxies (including Google Gemini and Lyria).',
-          'Because generative models predict outputs statistically rather than verifying ground truth like a human expert, AI-generated content may be inaccurate, incomplete, outdated, fictional ("hallucinated"), logically flawed, or contain software bugs and security vulnerabilities.',
+          'Omnia 1.0 generates responses, code, creative concepts, research summaries, and instrumental audio using probabilistic machine learning models accessed via server-side API proxies (including Google Gemini, Lyria, Groq, and OpenRouter).',
+          'Because generative models predict outputs statistically rather than verifying ground truth like a human expert, AI-generated content may be inaccurate, incomplete, outdated, fictional ("hallucinated"), logically flawed, or contain software bugs and security vulnerabilities. Availability and output quality also depend on third-party AI model providers.',
         ],
       },
       {
@@ -1035,6 +1069,78 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
       },
     ],
   },
+
+  'childrens-privacy': {
+    key: 'childrens-privacy',
+    path: '/childrens-privacy',
+    shortLabel: "Children's Privacy",
+    eyebrow: 'Youth Safety & Age Eligibility Notice',
+    title: "Children's Privacy Policy",
+    seoTitle: "Children's Privacy Policy & Age Eligibility — VIZRA AI Creative Studio",
+    seoDescription:
+      'VIZRA Children’s Privacy Policy explaining under-13 prohibition, Omnia Youth safeguards, zero targeted advertising or behavioral profiling for minors, and verifiable parental consent boundaries.',
+    effectiveDate: LEGAL_EFFECTIVE_DATE,
+    lastUpdated: LEGAL_LAST_UPDATED,
+    summary:
+      'VIZRA is designed with strict age eligibility boundaries and child-safety safeguards. This policy explains our rules for minors, zero-advertising protections for youth sessions, and how parents or guardians can exercise erasure or revocation rights.',
+    sections: [
+      {
+        id: 'age-eligibility',
+        number: '1',
+        title: 'Age Eligibility Boundaries',
+        paragraphs: [
+          'VIZRA enforces strict age-based access tiers aligned with international child privacy frameworks (including US COPPA, India DPDP Act Section 9, EU GDPR Article 8, and UK ICO Age Appropriate Design Code principles):',
+        ],
+        bullets: [
+          'Children Under 13 Strictly Prohibited: VIZRA does not knowingly collect personal information from or allow accounts for children under 13 years of age. If we discover an account belongs to a child under 13, access is blocked and associated records are purged.',
+          'Omnia Youth (Eligible Minors Aged 13–17): Access to restricted Omnia Youth features requires verifiable parental or legal guardian consent where required by applicable regional age-of-digital-consent thresholds (including under-18 requirements under India DPDP Act Section 9).',
+          'Omnia Adult (18+): Full workspace capabilities are restricted to verified adults aged 18 years or older (or the applicable age of majority).',
+        ],
+      },
+      {
+        id: 'parental-consent-safeguards',
+        number: '2',
+        title: 'Parental Consent Verification & Fail-Closed Architecture',
+        paragraphs: [
+          'VIZRA does not accept self-asserted checkboxes or unverified parent emails as proof of verifiable parental consent. Until an external, accredited Verifiable Parental Consent (VPC) provider is configured and legally vetted for production deployment, VIZRA operates in fail-closed mode for minor verification requests.',
+          'Where parental consent records are initiated through /parental-consent, VIZRA minimizes stored guardian information by hashing contact references (HMAC-SHA256) and enforcing server-authoritative Firestore rules that prevent client tampering.',
+        ],
+        callout: {
+          tone: 'notice',
+          title: 'Qualified Legal Review & External VPC Provider Notice',
+          body: 'Statutory verifiable parental consent requirements under India’s DPDP Act 2023 / DPDP Rules 2025, US COPPA, and EU/UK laws require qualified legal counsel review and accredited external identity verification configuration before onboarding minors in regulated jurisdictions.',
+        },
+        links: [{ label: 'Age Assurance & Parental Consent Portal', to: '/parental-consent' }],
+      },
+      {
+        id: 'minor-protections',
+        number: '3',
+        title: 'Zero Targeted Advertising, Behavioral Profiling & Feature Restrictions',
+        paragraphs: [
+          'For any session or account classified as Omnia Youth or minor-flagged, VIZRA enforces server-side and runtime safety boundaries automatically:',
+        ],
+        bullets: [
+          'Zero Third-Party Advertising & Analytics Profiling: Google AdSense, Monetag, Google Tag Manager analytics, and ad personalization signals are suppressed automatically regardless of banner toggles.',
+          'Zero Behavioral Age Inference: VIZRA never deploys covert behavioral profiling or cross-site tracking to estimate a user’s age.',
+          'Server-Enforced Feature Restrictions: Live Voice, unrestricted audio synthesis, external OAuth connectors, commercial Engage placements, and paid upgrades remain blocked on Omnia Youth routes.',
+          'Child Conversation Privacy Isolation: Parent-child consent records never grant automatic reading access to a minor’s private AI conversation content.',
+        ],
+      },
+      {
+        id: 'parent-rights-contact',
+        number: '4',
+        title: 'Parent & Guardian Rights to Review, Revoke & Delete Data',
+        paragraphs: [
+          'Parents and legal guardians may revoke previously granted consent immediately via /parental-consent or request verification and permanent deletion of any data inadvertently collected from a minor through our Contact & Privacy Request portal.',
+          'Verified deletion requests for minor accounts are prioritized and processed promptly in accordance with applicable law.',
+        ],
+        links: [
+          { label: 'Submit a Parent / Guardian Privacy Request', to: '/contact' },
+          { label: 'Account & Data Deletion Guide', to: '/data-deletion' },
+        ],
+      },
+    ],
+  },
 };
 
 export function resolveLegalDocKeyFromPath(pathname: string): LegalDocKey {
@@ -1047,6 +1153,7 @@ export function resolveLegalDocKeyFromPath(pathname: string): LegalDocKey {
   if (clean === '/advertising-disclosure') return 'advertising';
   if (clean === '/ai-disclaimer') return 'ai-disclaimer';
   if (clean === '/acceptable-use-policy') return 'acceptable-use';
+  if (clean === '/childrens-privacy') return 'childrens-privacy';
   if (clean === '/data-deletion') return 'data-deletion';
   return 'privacy';
 }

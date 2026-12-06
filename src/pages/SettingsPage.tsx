@@ -20,6 +20,11 @@ import {
   X,
   Volume2,
   VolumeX,
+  Download,
+  RotateCcw,
+  Edit3,
+  Mail,
+  CheckCircle2,
 } from 'lucide-react';
 import { PageLayout } from '../components/PageLayout';
 import { LiquidGlassToggle } from '../components/ui/LiquidGlassToggle';
@@ -28,6 +33,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/ui/Toast';
 import { CreditUsageIndicator } from '../components/ui/CreditUsageIndicator';
 import { deleteUserFirestoreWorkspace } from '../services/firestoreService';
+import { getActiveSupabaseAccessToken } from '../lib/supabase';
 import {
   isSystemAudioMuted,
   setSystemAudioMuted,
@@ -38,6 +44,7 @@ import {
   CookiePreferences,
   getSavedCookieConsent,
   openCookiePreferencesModal,
+  commitCookieConsentDecisionWithConfirmation,
   CONSENT_EVENT_NAME,
 } from '../components/ui/CookieConsent';
 
@@ -131,6 +138,26 @@ export const SettingsPage: React.FC = () => {
   const [linkPassword, setLinkPassword] = useState('');
   const [linkPasswordConfirm, setLinkPasswordConfirm] = useState('');
 
+  // Privacy Request Center state
+  const [isWithdrawingConsent, setIsWithdrawingConsent] = useState(false);
+  const [consentWithdrawNotice, setConsentWithdrawNotice] = useState<string | null>(null);
+  const [isExportingData, setIsExportingData] = useState(false);
+  const [exportReceiptNotice, setExportReceiptNotice] = useState<string | null>(null);
+  const [showCorrectionForm, setShowCorrectionForm] = useState(false);
+  const [correctionField, setCorrectionField] = useState<'displayName' | 'contactEmail' | 'other'>('displayName');
+  const [correctionValue, setCorrectionValue] = useState('');
+  const [correctionDetails, setCorrectionDetails] = useState('');
+  const [isSubmittingCorrection, setIsSubmittingCorrection] = useState(false);
+  const [privacyRequests, setPrivacyRequests] = useState<
+    Array<{
+      requestId: string;
+      type: string;
+      status: string;
+      submittedAt: string;
+      details: string;
+    }>
+  >([]);
+
   const [agePolicyOverview, setAgePolicyOverview] = useState<{
     activePolicy: string;
     minimumActiveAge: number;
@@ -164,6 +191,196 @@ export const SettingsPage: React.FC = () => {
       active = false;
     };
   }, []);
+
+  const resolveAuthBearerToken = async (): Promise<string | null> => {
+    const sbToken = await getActiveSupabaseAccessToken();
+    if (sbToken) return sbToken;
+    if (user && typeof (user as any).getIdToken === 'function') {
+      return await (user as any).getIdToken();
+    }
+    return null;
+  };
+
+  useEffect(() => {
+    let active = true;
+    if (!user) {
+      setPrivacyRequests([]);
+      return;
+    }
+    void (async () => {
+      try {
+        const token = await resolveAuthBearerToken();
+        if (!token || !active) return;
+        const res = await fetch('/api/privacy/requests', {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok || !active) return;
+        const data = await res.json();
+        if (active && Array.isArray(data.requests)) {
+          setPrivacyRequests(data.requests);
+        }
+      } catch {
+        // Non-blocking
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  const handleWithdrawOptionalConsent = async () => {
+    setIsWithdrawingConsent(true);
+    setConsentWithdrawNotice(null);
+    try {
+      const outcome = await commitCookieConsentDecisionWithConfirmation({
+        action: 'WITHDRAW',
+        functional: false,
+        analytics: false,
+        advertising: false,
+        marketing: false,
+        source: 'Privacy Request Center',
+      });
+      setCookieConsentState(outcome.record);
+      if (outcome.backendConfirmed) {
+        const msg = `Optional consent withdrawn and confirmed by server (${outcome.eventId || outcome.record.consentId}).`;
+        setConsentWithdrawNotice(msg);
+        toast({
+          title: 'Optional consent withdrawn',
+          description: msg,
+          type: 'success',
+        });
+      } else {
+        const msg = 'Optional consent disabled locally; server sync could not be confirmed right now.';
+        setConsentWithdrawNotice(msg);
+        toast({
+          title: 'Saved locally (server sync pending)',
+          description: msg,
+          type: 'warning',
+        });
+      }
+    } finally {
+      setIsWithdrawingConsent(false);
+    }
+  };
+
+  const handleExportPersonalData = async () => {
+    if (!user) {
+      openLoginModal();
+      return;
+    }
+    setIsExportingData(true);
+    setExportReceiptNotice(null);
+    try {
+      const token = await resolveAuthBearerToken();
+      if (!token) {
+        toast({
+          title: 'Authentication required',
+          description: 'Please sign in again to request a verified personal data export.',
+          type: 'warning',
+        });
+        return;
+      }
+      const res = await fetch('/api/privacy/data-export', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) {
+        toast({
+          title: 'Data export failed',
+          description: data?.error?.message || data?.error || 'Server could not confirm the export request.',
+          type: 'error',
+        });
+        return;
+      }
+
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `vizra-personal-data-export-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      if (Array.isArray(data.privacyRequests)) {
+        setPrivacyRequests([...data.privacyRequests].reverse());
+      }
+      const notice = `Verified export completed (Reference: ${data.exportId}).`;
+      setExportReceiptNotice(notice);
+      toast({
+        title: 'Personal data exported',
+        description: notice,
+        type: 'success',
+      });
+    } finally {
+      setIsExportingData(false);
+    }
+  };
+
+  const handleSubmitDataCorrection = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) {
+      openLoginModal();
+      return;
+    }
+    if (!correctionValue.trim() && correctionDetails.trim().length < 5) {
+      toast({
+        title: 'Details required',
+        description: 'Enter the corrected value or at least 5 characters explaining the correction.',
+        type: 'warning',
+      });
+      return;
+    }
+    setIsSubmittingCorrection(true);
+    try {
+      const token = await resolveAuthBearerToken();
+      if (!token) {
+        toast({
+          title: 'Authentication required',
+          description: 'Please sign in again to submit a correction request.',
+          type: 'warning',
+        });
+        return;
+      }
+      const res = await fetch('/api/privacy/data-correction', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          field: correctionField,
+          requestedValue: correctionValue.trim(),
+          details: correctionDetails.trim(),
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success || !data?.request) {
+        toast({
+          title: 'Correction request failed',
+          description: data?.error?.message || data?.error || 'Could not record correction request.',
+          type: 'error',
+        });
+        return;
+      }
+      setPrivacyRequests((prev) => [data.request, ...prev]);
+      setCorrectionValue('');
+      setCorrectionDetails('');
+      setShowCorrectionForm(false);
+      toast({
+        title: 'Correction request recorded',
+        description: `Confirmed by server (Reference: ${data.request.requestId}).`,
+        type: 'success',
+      });
+    } finally {
+      setIsSubmittingCorrection(false);
+    }
+  };
 
   const linkedProviders = user?.providerData || [];
   const hasGoogleLinked = linkedProviders.some((p) => p.providerId === 'google.com');
@@ -879,25 +1096,226 @@ export const SettingsPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-neutral-100 dark:bg-neutral-950/80 border border-neutral-200 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="space-y-1">
-              <div className="text-xs font-semibold text-neutral-900 dark:text-white">
-                Cookie &amp; Advertising Consent Preferences
+          <div
+            id="privacy-center"
+            className="p-4 rounded-xl bg-neutral-100 dark:bg-neutral-950/80 border border-neutral-200 dark:border-white/10 space-y-4"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <div className="space-y-1">
+                <div className="text-xs font-semibold text-neutral-900 dark:text-white flex items-center gap-1.5">
+                  <Shield size={14} className="text-[#eb3b2d]" />
+                  <span>Privacy Request Center &amp; Cookie Consent</span>
+                </div>
+                <div className="text-[11px] text-neutral-600 dark:text-neutral-400">
+                  {cookieConsentState
+                    ? `Analytics: ${cookieConsentState.analytics ? 'On' : 'Off'} · Advertising: ${cookieConsentState.advertising ? 'On' : 'Off'} · Functional: ${cookieConsentState.functional ? 'On' : 'Off'} (Policy v${cookieConsentState.policyVersion})`
+                    : 'All optional categories default to Off until saved.'}
+                </div>
+                {cookieConsentState && (
+                  <div className="text-[10px] font-mono text-neutral-500 dark:text-neutral-400">
+                    ID: {cookieConsentState.consentId} · Updated: {new Date(cookieConsentState.timestamp).toLocaleString()}
+                    {cookieConsentState.withdrawnAt
+                      ? ` · Withdrawn: ${new Date(cookieConsentState.withdrawnAt).toLocaleString()}`
+                      : ''}
+                  </div>
+                )}
               </div>
-              <div className="text-[11px] text-neutral-600 dark:text-neutral-400">
-                {cookieConsentState
-                  ? `Functional: ${cookieConsentState.functional ? 'On' : 'Off'} · Analytics: ${cookieConsentState.analytics ? 'On' : 'Off'} · Advertising: ${cookieConsentState.advertising ? 'On' : 'Off'} (v${cookieConsentState.consentVersion})`
-                  : 'All non-essential categories default to Off until saved.'}
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => openCookiePreferencesModal('Privacy Request Center')}
+                  className="px-3.5 py-2 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-black hover:bg-neutral-800 dark:hover:bg-neutral-200 text-xs font-semibold cursor-pointer transition-colors inline-flex items-center gap-1.5"
+                >
+                  <Sliders size={12} />
+                  <span>Cookie Preferences</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={isWithdrawingConsent}
+                  onClick={handleWithdrawOptionalConsent}
+                  className="px-3 py-2 rounded-xl bg-white dark:bg-neutral-900 hover:bg-red-50 dark:hover:bg-red-950/30 border border-neutral-300 dark:border-white/15 text-neutral-800 dark:text-neutral-200 hover:text-red-700 dark:hover:text-[#eb3b2d] text-xs font-medium cursor-pointer transition-colors inline-flex items-center gap-1.5 disabled:opacity-50"
+                >
+                  <RotateCcw size={12} />
+                  <span>{isWithdrawingConsent ? 'Withdrawing…' : 'Withdraw Optional Consent'}</span>
+                </button>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => openCookiePreferencesModal('Settings')}
-              className="px-3.5 py-2 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-black hover:bg-neutral-800 dark:hover:bg-neutral-200 text-xs font-semibold cursor-pointer transition-colors shrink-0 inline-flex items-center gap-1.5"
-            >
-              <Sliders size={12} />
-              <span>Privacy &amp; Cookie Settings</span>
-            </button>
+
+            {consentWithdrawNotice && (
+              <div className="text-[11px] font-mono text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                <CheckCircle2 size={13} />
+                <span>{consentWithdrawNotice}</span>
+              </div>
+            )}
+
+            {/* Authenticated Personal Data Rights Actions */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-3 border-t border-neutral-200 dark:border-white/10">
+              <button
+                type="button"
+                disabled={isExportingData}
+                onClick={handleExportPersonalData}
+                className="p-3 rounded-xl bg-white dark:bg-neutral-900/90 hover:bg-neutral-50 dark:hover:bg-neutral-800 border border-neutral-200 dark:border-white/10 text-left transition-colors cursor-pointer disabled:opacity-50"
+              >
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-neutral-900 dark:text-white">
+                  <Download size={13} className="text-[#eb3b2d]" />
+                  <span>{isExportingData ? 'Preparing Export…' : 'Access / Export Data'}</span>
+                </div>
+                <p className="text-[11px] text-neutral-600 dark:text-neutral-400 mt-1">
+                  {user
+                    ? 'Download a server-verified JSON copy of your account metadata, consent log, and requests.'
+                    : 'Sign in required to verify identity and export personal data.'}
+                </p>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  if (!user) {
+                    openLoginModal();
+                    return;
+                  }
+                  setShowCorrectionForm((prev) => !prev);
+                }}
+                className="p-3 rounded-xl bg-white dark:bg-neutral-900/90 hover:bg-neutral-50 dark:hover:bg-neutral-800 border border-neutral-200 dark:border-white/10 text-left transition-colors cursor-pointer"
+              >
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-neutral-900 dark:text-white">
+                  <Edit3 size={13} className="text-[#eb3b2d]" />
+                  <span>Request Data Correction</span>
+                </div>
+                <p className="text-[11px] text-neutral-600 dark:text-neutral-400 mt-1">
+                  Submit an authenticated correction request for eligible personal details.
+                </p>
+              </button>
+
+              <Link
+                to="/contact"
+                className="p-3 rounded-xl bg-white dark:bg-neutral-900/90 hover:bg-neutral-50 dark:hover:bg-neutral-800 border border-neutral-200 dark:border-white/10 text-left transition-colors block"
+              >
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-neutral-900 dark:text-white">
+                  <Mail size={13} className="text-[#eb3b2d]" />
+                  <span>Contact Privacy Team</span>
+                </div>
+                <p className="text-[11px] text-neutral-600 dark:text-neutral-400 mt-1">
+                  Reach our privacy &amp; grievance channel for manual inquiries or assistance.
+                </p>
+              </Link>
+            </div>
+
+            {exportReceiptNotice && (
+              <div className="text-[11px] font-mono text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                <CheckCircle2 size={13} />
+                <span>{exportReceiptNotice}</span>
+              </div>
+            )}
+
+            {showCorrectionForm && user && (
+              <form
+                onSubmit={handleSubmitDataCorrection}
+                className="p-3.5 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-white/10 space-y-3"
+              >
+                <div className="text-xs font-semibold text-neutral-900 dark:text-white">
+                  Submit Authenticated Personal Data Correction Request
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label
+                      htmlFor="privacy-correction-field"
+                      className="block text-[11px] text-neutral-600 dark:text-neutral-400 mb-1"
+                    >
+                      Field to Correct
+                    </label>
+                    <select
+                      id="privacy-correction-field"
+                      value={correctionField}
+                      onChange={(e) => setCorrectionField(e.target.value as any)}
+                      className="w-full px-3 py-2 rounded-lg bg-neutral-100 dark:bg-neutral-950 border border-neutral-300 dark:border-white/10 text-xs text-neutral-900 dark:text-white focus:outline-none focus:border-[#eb3b2d]"
+                    >
+                      <option value="displayName">Display Name</option>
+                      <option value="contactEmail">Contact / Support Email Record</option>
+                      <option value="other">Other Account Data</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="privacy-correction-value"
+                      className="block text-[11px] text-neutral-600 dark:text-neutral-400 mb-1"
+                    >
+                      Corrected Value
+                    </label>
+                    <input
+                      id="privacy-correction-value"
+                      type="text"
+                      maxLength={120}
+                      value={correctionValue}
+                      onChange={(e) => setCorrectionValue(e.target.value)}
+                      placeholder="Enter corrected information"
+                      className="w-full px-3 py-2 rounded-lg bg-neutral-100 dark:bg-neutral-950 border border-neutral-300 dark:border-white/10 text-xs text-neutral-900 dark:text-white focus:outline-none focus:border-[#eb3b2d]"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label
+                    htmlFor="privacy-correction-details"
+                    className="block text-[11px] text-neutral-600 dark:text-neutral-400 mb-1"
+                  >
+                    Additional Context (optional)
+                  </label>
+                  <textarea
+                    id="privacy-correction-details"
+                    rows={2}
+                    maxLength={500}
+                    value={correctionDetails}
+                    onChange={(e) => setCorrectionDetails(e.target.value)}
+                    placeholder="Explain what needs to be updated…"
+                    className="w-full px-3 py-2 rounded-lg bg-neutral-100 dark:bg-neutral-950 border border-neutral-300 dark:border-white/10 text-xs text-neutral-900 dark:text-white focus:outline-none focus:border-[#eb3b2d]"
+                  />
+                </div>
+                <div className="flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowCorrectionForm(false)}
+                    className="px-3 py-1.5 rounded-lg text-xs text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isSubmittingCorrection}
+                    className="px-3.5 py-1.5 rounded-lg bg-[#eb3b2d] hover:bg-[#dc2626] text-white text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                  >
+                    {isSubmittingCorrection ? 'Submitting…' : 'Submit Correction Request'}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {user && privacyRequests.length > 0 && (
+              <div className="pt-3 border-t border-neutral-200 dark:border-white/10 space-y-2">
+                <div className="text-[11px] font-mono uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
+                  Recent Confirmed Privacy Requests
+                </div>
+                <div className="space-y-1.5">
+                  {privacyRequests.slice(0, 5).map((req) => (
+                    <div
+                      key={req.requestId}
+                      className="px-3 py-2 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px]"
+                    >
+                      <div className="min-w-0">
+                        <span className="font-mono font-semibold text-neutral-900 dark:text-white mr-2">
+                          {req.requestId}
+                        </span>
+                        <span className="text-neutral-600 dark:text-neutral-400">
+                          {req.type.replace(/_/g, ' ')} — {req.details}
+                        </span>
+                      </div>
+                      <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 shrink-0">
+                        {req.status}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="overflow-x-auto rounded-xl border border-neutral-200 dark:border-white/10">

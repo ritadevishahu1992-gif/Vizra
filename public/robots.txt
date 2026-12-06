@@ -48,6 +48,7 @@ Allow: /cookie-policy
 Allow: /advertising-disclosure
 Allow: /ai-disclaimer
 Allow: /acceptable-use-policy
+Allow: /childrens-privacy
 Allow: /data-deletion
 Allow: /ads.txt
 Allow: /llms.txt

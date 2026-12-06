@@ -64,9 +64,10 @@ const FOOTER_SECTIONS: { title: string; links: FooterLinkItem[] }[] = [
       { label: 'Advertising Disclosure', to: '/advertising-disclosure' },
       { label: 'AI Disclaimer', to: '/ai-disclaimer' },
       { label: 'Acceptable Use Policy', to: '/acceptable-use-policy' },
+      { label: "Children's Privacy", to: '/childrens-privacy' },
       { label: 'Account & Data Deletion', to: '/data-deletion' },
       {
-        label: 'Privacy & Cookie Settings',
+        label: 'Cookie Preferences',
         onClick: () => openCookiePreferencesModal('Footer Settings'),
       },
     ],
@@ -212,6 +213,10 @@ export const Footer: React.FC = () => {
               Authors
             </Link>
             <span aria-hidden="true">·</span>
+            <Link to="/childrens-privacy" className="hover:text-neutral-300 transition-colors">
+              Children&apos;s Privacy
+            </Link>
+            <span aria-hidden="true">·</span>
             <Link to="/data-deletion" className="hover:text-neutral-300 transition-colors">
               Data Deletion
             </Link>
@@ -222,7 +227,7 @@ export const Footer: React.FC = () => {
               className="hover:text-white text-neutral-400 transition-colors inline-flex items-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] rounded-sm"
             >
               <Sliders size={11} className="text-[#EB3B2D]" />
-              <span>Privacy &amp; Cookie Settings</span>
+              <span>Cookie Preferences</span>
             </button>
             <span aria-hidden="true">·</span>
             <Link to="/contact" className="hover:text-neutral-300 transition-colors">

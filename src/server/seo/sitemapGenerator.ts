@@ -50,13 +50,14 @@ const VERIFIED_STATIC_PAGE_LASTMOD: Readonly<Record<string, string>> = {
   '/authors': '2026-12-03', // Editorial team directory
   '/authors/aditya': '2026-12-03', // Founder & AI Research Editor profile
   '/authors/anish': '2026-12-03', // Co-Founder & Technical Accuracy Reviewer profile
-  '/terms-and-conditions': '2026-12-03', // Policy compliance upgrade
-  '/privacy-policy': '2026-11-29', // Policy v2026-11-29 compliance upgrade
-  '/cookie-policy': '2026-11-29', // Policy v2026-11-29 compliance upgrade
-  '/advertising-disclosure': '2026-11-29', // Monetag + pending AdSense disclosure
-  '/ai-disclaimer': '2026-11-29', // Omnia 1.0 AI disclaimer
-  '/acceptable-use-policy': '2026-11-29', // Platform AUP
-  '/data-deletion': '2026-11-29', // Account & data deletion guide
+  '/terms-and-conditions': '2026-12-06', // Policy v2026-12-06 compliance upgrade
+  '/privacy-policy': '2026-12-06', // Policy v2026-12-06 compliance upgrade
+  '/cookie-policy': '2026-12-06', // Policy v2026-12-06 compliance upgrade
+  '/advertising-disclosure': '2026-12-06', // Consent-gated AdSense + paused Monetag disclosures
+  '/ai-disclaimer': '2026-12-06', // Omnia multi-provider AI disclaimer
+  '/acceptable-use-policy': '2026-12-06', // Platform AUP
+  '/childrens-privacy': '2026-12-06', // Children's Privacy Policy & Age Eligibility
+  '/data-deletion': '2026-12-06', // Account & data deletion guide
   '/ai-creative-studio': '2026-11-28',
   '/ai-workspace-for-creators': '2026-11-28',
   '/ai-tools-for-motion-designers': '2026-11-28',
