@@ -8,6 +8,7 @@ import { EngageLifecycleState } from '../../types/engage';
 import { CitationItem } from '../../types/rag';
 import { SourcesBar } from './SourcesBar';
 import { ThinkingIndicator } from '@/components/ui/thinking-indicator';
+import { StreamingText, type StreamingSource } from '@/components/ui/streaming-text';
 import { ImageGenerationCard } from './ImageGenerationCard';
 import { useCopyToClipboard } from '../../utils/clipboard';
 import { playThinkingCompleteCue } from '../../utils/uiSoundCues';
@@ -53,6 +54,7 @@ import {
   Cpu,
   AlertTriangle,
   Copy,
+  CornerDownRight,
   RotateCw,
 } from 'lucide-react';
 
@@ -95,6 +97,44 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
   const hasVisibleTokens = Boolean(message.content && message.content.trim().length > 0);
   const isActivelyThinking = !isUser && message.status === 'streaming' && !hasVisibleTokens;
   const wasThinkingRef = useRef(isActivelyThinking);
+  const wasStreamingRef = useRef<boolean>(message.status === 'streaming');
+  if (message.status === 'streaming') {
+    wasStreamingRef.current = true;
+  }
+  const [writingSettled, setWritingSettled] = useState<boolean>(message.status !== 'streaming');
+
+  useEffect(() => {
+    if (message.status === 'streaming') {
+      wasStreamingRef.current = true;
+      setWritingSettled(false);
+    } else if (message.status === 'error' || message.status === 'cancelled') {
+      setWritingSettled(true);
+    }
+  }, [message.status]);
+
+  const streamingSources: StreamingSource[] = React.useMemo(() => {
+    const items: StreamingSource[] = [];
+    if (Array.isArray(message.sources)) {
+      for (const src of message.sources) {
+        if (!src) continue;
+        const href = src.url || '#';
+        let domain = src.domain || '';
+        if (!domain && href.startsWith('http')) {
+          try {
+            domain = new URL(href).hostname.replace(/^www\./, '');
+          } catch {
+            domain = 'source';
+          }
+        }
+        items.push({
+          name: src.title || domain || 'Source',
+          domain: domain || 'vizra.ai',
+          href,
+        });
+      }
+    }
+    return items;
+  }, [message.sources]);
 
   useEffect(() => {
     const wasThinking = wasThinkingRef.current;
@@ -437,11 +477,16 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                         transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
                         className="text-neutral-200"
                       >
-                        <MarkdownRenderer content={displayContent} />
-
-                        {message.status === 'streaming' && (
-                          <span className="inline-block w-1.5 h-4 ml-1 align-middle bg-[#eb3b2d] animate-pulse motion-reduce:animate-none" />
-                        )}
+                        <StreamingText
+                          content={displayContent}
+                          isStreaming={message.status === 'streaming'}
+                          animate={wasStreamingRef.current}
+                          sources={streamingSources}
+                          renderSettled={(settledText) => (
+                            <MarkdownRenderer content={settledText} />
+                          )}
+                          onWritingComplete={() => setWritingSettled(true)}
+                        />
                       </motion.div>
                     ) : null}
                   </AnimatePresence>
@@ -502,34 +547,38 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
               </div>
             )}
 
-            {/* Smart Suggestions Pills */}
-            {message.status !== 'streaming' && message.suggestions && message.suggestions.length > 0 && (
-              <div className="pt-1 flex flex-wrap gap-1.5">
-                {message.suggestions.map((sug) => (
-                  <button
-                    key={sug.id}
-                    type="button"
-                    onClick={() => {
-                      if (sug.action === 'create_project' && onCreateProject) {
-                        onCreateProject(message.projectDraft);
-                      } else if (onSelectSuggestion) {
-                        onSelectSuggestion(sug);
-                      }
-                    }}
-                    className="px-3 py-1.5 rounded-full bg-neutral-900/80 hover:bg-neutral-800 border border-neutral-800 hover:border-neutral-700 text-xs text-neutral-300 hover:text-white transition-all cursor-pointer flex items-center gap-1.5 select-none"
-                  >
-                    {sug.action === 'create_project' && (
-                      <Layers size={12} className="text-[#eb3b2d]" />
-                    )}
-                    {sug.action === 'research' && (
-                      <Globe size={12} className="text-[#eb3b2d]" />
-                    )}
-                    {sug.action === 'prompt' && (
-                      <Sparkles size={12} className="text-[#eb3b2d]" />
-                    )}
-                    <span>{sug.label}</span>
-                  </button>
-                ))}
+            {/* Staggered Follow-up Prompts (revealed smoothly once writing settles) */}
+            {message.status !== 'streaming' && writingSettled && message.suggestions && message.suggestions.length > 0 && (
+              <div className="pt-2 transition-opacity duration-300">
+                <p className="text-[12px] font-medium text-ink-2 mb-0.5">Follow-ups</p>
+                <div className="flex flex-col">
+                  {message.suggestions.map((sug, i) => (
+                    <button
+                      key={sug.id}
+                      type="button"
+                      onClick={() => {
+                        if (sug.action === 'create_project' && onCreateProject) {
+                          onCreateProject(message.projectDraft);
+                        } else if (onSelectSuggestion) {
+                          onSelectSuggestion(sug);
+                        }
+                      }}
+                      className="-mx-1.5 flex items-center gap-2 border-b border-line px-1.5 py-1.5 text-left text-[12.5px] text-ink transition-colors duration-100 hover:bg-hover-2 cursor-pointer select-none"
+                      style={{
+                        animation: `fade-up 350ms cubic-bezier(0.23,1,0.32,1) ${i * 90}ms both`,
+                      }}
+                    >
+                      {sug.action === 'create_project' ? (
+                        <Layers size={12} className="text-[#eb3b2d] shrink-0" />
+                      ) : sug.action === 'research' ? (
+                        <Globe size={12} className="text-[#eb3b2d] shrink-0" />
+                      ) : (
+                        <CornerDownRight size={12} className="text-ink-3 shrink-0" />
+                      )}
+                      <span>{sug.label}</span>
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
 
@@ -591,13 +640,15 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
             )}
 
             {/* Action Bar (Copy, Regenerate, Feedback) */}
-            {message.status !== 'streaming' && message.status !== 'error' && onRegenerate && (
-              <MessageActions
-                content={message.content}
-                retrievedSources={message.sources || (message.grounding?.citations as any)}
-                onRegenerate={onRegenerate}
-                isTemporary={isTemporary}
-              />
+            {message.status !== 'streaming' && message.status !== 'error' && writingSettled && onRegenerate && (
+              <div style={{ animation: 'fade-in 250ms ease-out both' }}>
+                <MessageActions
+                  content={message.content}
+                  retrievedSources={message.sources || (message.grounding?.citations as any)}
+                  onRegenerate={onRegenerate}
+                  isTemporary={isTemporary}
+                />
+              </div>
             )}
           </div>
         )}

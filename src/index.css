@@ -6,8 +6,25 @@
 @import "@fontsource/instrument-serif/400-italic.css";
 @import "katex/dist/katex.min.css";
 @import "tailwindcss";
+@import "tw-animate-css";
 
 @custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-page: var(--page);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-inset: var(--inset);
+  --color-hover: var(--hover);
+  --color-hover-2: var(--hover-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --radius-control: var(--radius-control);
+  --shadow-hairline: var(--shadow-hairline);
+}
 
 @layer base {
   :root,
@@ -49,6 +66,22 @@
     --vizra-shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.8);
     --vizra-overlay: rgba(0, 0, 0, 0.78);
     --vizra-logo-fill: #ffffff;
+
+    /* StreamingText Semantic Tokens (Dark Mode) */
+    --page: #090909;
+    --canvas: #0a0a0c;
+    --surface: #111114;
+    --inset: #16161b;
+    --hover: #1b1b22;
+    --hover-2: #23232c;
+    --ink: #f4f4f5;
+    --ink-2: #a1a1aa;
+    --ink-3: #71717a;
+    --line: rgba(255, 255, 255, 0.09);
+    --line-strong: rgba(255, 255, 255, 0.16);
+    --radius-control: 8px;
+    --ease-link: cubic-bezier(0.16, 1, 0.3, 1);
+    --shadow-hairline: 0 0 0 1px var(--line);
   }
 
   html.light {
@@ -87,6 +120,22 @@
     --vizra-shadow-lg: 0 20px 48px rgba(17, 17, 20, 0.12), 0 4px 12px rgba(17, 17, 20, 0.05);
     --vizra-overlay: rgba(17, 17, 20, 0.45);
     --vizra-logo-fill: #111114;
+
+    /* StreamingText Semantic Tokens (Light Mode) */
+    --page: #fafafb;
+    --canvas: #f1f2f3;
+    --surface: #ffffff;
+    --inset: #f7f8f9;
+    --hover: #f4f5f6;
+    --hover-2: #e7e9eb;
+    --ink: #1f2124;
+    --ink-2: #62656b;
+    --ink-3: #9a9da3;
+    --line: #ecedef;
+    --line-strong: #e0e2e5;
+    --radius-control: 8px;
+    --ease-link: cubic-bezier(0.16, 1, 0.3, 1);
+    --shadow-hairline: 0 0 0 1px var(--line);
   }
 
   html.light [data-keep-dark="true"] {
@@ -714,4 +763,66 @@ html.light .via-black\/80 {
   --tw-gradient-via: rgba(248, 248, 250, 0.82);
 }
 
+/* StreamingText Animations & Utilities */
+@keyframes fade-in {
+  0% {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
 
+@keyframes stream-word-resolve {
+  0% {
+    opacity: 0;
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0px);
+  }
+}
+
+@keyframes pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes fade-up {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animated-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0% 1px;
+  transition: background-size 220ms var(--ease-link);
+}
+
+.group:hover .animated-underline,
+a:hover .animated-underline {
+  background-size: 100% 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stream-word-token {
+    animation: none !important;
+    filter: none !important;
+    opacity: 1 !important;
+  }
+}
