@@ -671,25 +671,58 @@ export const CookieConsent: React.FC<{
     setIsBannerVisible(false);
   };
 
+  const [isMinimized, setIsMinimized] = useState(false);
+
+  const isWorkspaceRoute = /^\/(ai|workspace|settings|history)(\/|$)/.test(
+    location.pathname
+  );
   const isBlogArticleRoute =
     location.pathname.startsWith('/blog/') && location.pathname.length > '/blog/'.length;
 
   return (
     <>
       <AnimatePresence>
-        {isBannerVisible && !isCustomizeOpen && (
+        {isBannerVisible && !isCustomizeOpen && isMinimized && (
+          <motion.button
+            key="cookie-minimized-pill"
+            type="button"
+            onClick={() => setIsMinimized(false)}
+            initial={{ opacity: 0, scale: 0.92 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.92 }}
+            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+            aria-label="Restore privacy and cookie preferences banner"
+            className={`fixed ${
+              isWorkspaceRoute
+                ? 'top-[68px] right-3 sm:right-5'
+                : isBlogArticleRoute
+                  ? 'bottom-16 left-3 sm:bottom-5 sm:left-4'
+                  : 'bottom-3 left-3 sm:bottom-4 sm:left-4'
+            } z-[75] inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/95 dark:bg-[#141418]/95 backdrop-blur-lg border border-neutral-300 dark:border-white/[0.14] shadow-lg text-[11px] font-semibold text-neutral-900 dark:text-white hover:border-[#DC2626]/60 transition-colors cursor-pointer`}
+          >
+            <Shield size={13} className="text-[#DC2626] dark:text-[#EB3B2D]" />
+            <span>Privacy Choices</span>
+          </motion.button>
+        )}
+
+        {isBannerVisible && !isCustomizeOpen && !isMinimized && (
           <motion.aside
+            key="cookie-banner-card"
             role="region"
             aria-label="Cookie and privacy consent banner"
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: isWorkspaceRoute ? -12 : 16 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 16 }}
+            exit={{ opacity: 0, y: isWorkspaceRoute ? -12 : 16 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
             className={`fixed ${
-              isBlogArticleRoute ? 'bottom-18 sm:bottom-20' : 'bottom-3 sm:bottom-5'
-            } left-3 right-3 sm:left-auto sm:right-5 sm:w-[440px] max-w-[calc(100vw-1.5rem)] z-[85] rounded-2xl bg-white/95 dark:bg-[#111111]/95 backdrop-blur-xl border border-neutral-200 dark:border-white/[0.12] p-4 shadow-2xl text-neutral-900 dark:text-white select-none`}
+              isWorkspaceRoute
+                ? 'top-[68px] left-3 right-3 sm:left-auto sm:right-5 sm:w-[370px]'
+                : isBlogArticleRoute
+                  ? 'bottom-16 sm:bottom-5 left-3 right-3 sm:right-auto sm:left-4 sm:w-[410px]'
+                  : 'bottom-3 sm:bottom-4 left-3 right-3 sm:right-auto sm:left-4 sm:w-[410px]'
+            } max-w-[calc(100vw-1.5rem)] z-[75] rounded-2xl bg-white/95 dark:bg-[#111115]/95 backdrop-blur-xl border border-neutral-200 dark:border-white/[0.12] p-3.5 sm:p-4 shadow-2xl text-neutral-900 dark:text-white select-none`}
           >
-            <div className="flex items-start justify-between gap-2.5">
+            <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <div className="w-7 h-7 rounded-lg bg-[#DC2626]/10 dark:bg-[#DC2626]/15 border border-[#DC2626]/30 flex items-center justify-center text-[#DC2626] dark:text-[#EB3B2D] shrink-0">
                   <Shield size={14} />
@@ -703,19 +736,30 @@ export const CookieConsent: React.FC<{
                   </span>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={handleDismissWithoutConsent}
-                aria-label="Dismiss cookie notice without consenting"
-                title="Dismiss for this session without granting optional consent"
-                className="p-1.5 rounded-lg text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-200/70 dark:hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer shrink-0"
-              >
-                <X size={14} />
-              </button>
+              <div className="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setIsMinimized(true)}
+                  aria-label="Minimize cookie banner"
+                  title="Minimize banner"
+                  className="px-2 py-1 rounded-lg text-[10px] font-medium text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-200/70 dark:hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer"
+                >
+                  Minimize
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDismissWithoutConsent}
+                  aria-label="Dismiss cookie notice without consenting"
+                  title="Dismiss for this session without granting optional consent"
+                  className="p-1.5 rounded-lg text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-200/70 dark:hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer"
+                >
+                  <X size={14} />
+                </button>
+              </div>
             </div>
 
-            <p className="text-[11px] text-neutral-700 dark:text-neutral-200 mt-2.5 leading-relaxed">
-              Strictly necessary storage keeps authentication, security, and your consent choice working. Optional Analytics, Advertising (Google AdSense pending approval; Monetag paused), and Functional cookies stay off unless you consent.{' '}
+            <p className="text-[11px] text-neutral-700 dark:text-neutral-200 mt-2 leading-relaxed">
+              Essential storage keeps sign-in, security, and your consent choice working. Optional Analytics, Advertising, and Functional cookies stay off unless you consent.{' '}
               <Link
                 to="/privacy-policy"
                 className="font-semibold text-neutral-900 dark:text-white underline decoration-[#EB3B2D] underline-offset-4 hover:text-[#DC2626] dark:hover:text-[#EB3B2D] transition-colors"
@@ -733,11 +777,11 @@ export const CookieConsent: React.FC<{
             </p>
 
             {/* Three equally prominent, accessible choices with zero dark patterns */}
-            <div className="mt-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div className="mt-3 grid grid-cols-3 gap-1.5 sm:gap-2">
               <button
                 type="button"
                 onClick={() => handleDecision('ACCEPT_ALL', 'Cookie Banner')}
-                className="py-2 px-3 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-black hover:bg-neutral-800 dark:hover:bg-neutral-200 font-semibold text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
+                className="py-2 px-2.5 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-black hover:bg-neutral-800 dark:hover:bg-neutral-200 font-semibold text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap"
               >
                 <Check size={12} />
                 <span>Accept All</span>
@@ -745,7 +789,7 @@ export const CookieConsent: React.FC<{
               <button
                 type="button"
                 onClick={() => handleDecision('REJECT_NON_ESSENTIAL', 'Cookie Banner')}
-                className="py-2 px-3 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-black hover:bg-neutral-800 dark:hover:bg-neutral-200 font-semibold text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
+                className="py-2 px-2.5 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-black hover:bg-neutral-800 dark:hover:bg-neutral-200 font-semibold text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap"
               >
                 <span>Reject All</span>
               </button>
@@ -755,11 +799,11 @@ export const CookieConsent: React.FC<{
                   setModalSource('Cookie Banner');
                   setIsCustomizeOpen(true);
                 }}
-                className="py-2 px-3 rounded-xl bg-neutral-100 dark:bg-[#1a1a1a] hover:bg-neutral-200 dark:hover:bg-neutral-800 border border-neutral-300 dark:border-white/[0.16] text-neutral-900 dark:text-white font-semibold text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
+                className="py-2 px-2.5 rounded-xl bg-neutral-100 dark:bg-[#1a1a1f] hover:bg-neutral-200 dark:hover:bg-neutral-800 border border-neutral-300 dark:border-white/[0.16] text-neutral-900 dark:text-white font-semibold text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap"
                 aria-label="Customize cookie and privacy preferences"
               >
                 <Sliders size={11} className="text-[#EB3B2D]" />
-                <span>Customize Preferences</span>
+                <span>Customize</span>
               </button>
             </div>
           </motion.aside>

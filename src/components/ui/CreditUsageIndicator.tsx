@@ -201,7 +201,7 @@ export const CreditUsageIndicator: React.FC<CreditUsageIndicatorProps> = ({
   className = '',
 }) => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, openLoginModal } = useAuth();
   const [state, setState] = useState<CreditUsageState>(() =>
     getStoredCreditState(usedOverride, limitOverride, planNameOverride)
   );
@@ -338,7 +338,7 @@ export const CreditUsageIndicator: React.FC<CreditUsageIndicatorProps> = ({
 
   const handleNavigateToSignIn = () => {
     setIsOpen(false);
-    navigate('/auth/login');
+    openLoginModal();
   };
 
   if (!user) {
@@ -347,13 +347,13 @@ export const CreditUsageIndicator: React.FC<CreditUsageIndicatorProps> = ({
         <button
           type="button"
           onClick={handleNavigateToSignIn}
-          className={`group flex flex-col items-center justify-center w-11 py-1.5 rounded-xl bg-[#111111] hover:bg-[#171717] border border-white/[0.08] hover:border-[#DC2626]/50 transition-all cursor-pointer select-none ${className}`}
-          title="Demo Preview — Sign in for 60 free monthly AI credits"
-          aria-label="Demo Preview. Sign in for AI credits"
+          className={`group flex flex-col items-center justify-center w-11 py-1.5 rounded-xl bg-white hover:bg-neutral-100 dark:bg-[#111111] dark:hover:bg-[#171717] border border-neutral-200 dark:border-white/[0.08] hover:border-[#DC2626]/50 transition-all cursor-pointer select-none ${className}`}
+          title="Guest Session — Sign in to save history and track monthly usage"
+          aria-label="Guest Session. Sign in to save workspace history"
         >
           <Zap size={14} className="text-[#EB3B2D]" />
-          <span className="text-[8px] font-mono font-semibold text-neutral-300 group-hover:text-white mt-0.5">
-            Demo
+          <span className="text-[8px] font-mono font-semibold text-neutral-700 group-hover:text-neutral-950 dark:text-neutral-300 dark:group-hover:text-white mt-0.5">
+            Sign in
           </span>
         </button>
       );
@@ -362,26 +362,26 @@ export const CreditUsageIndicator: React.FC<CreditUsageIndicatorProps> = ({
     if (variant === 'sidebar') {
       return (
         <div
-          className={`p-3 rounded-xl bg-[#090909] border border-white/[0.08] space-y-2 select-none ${className}`}
+          className={`p-3 rounded-xl bg-white dark:bg-[#090909] border border-neutral-200 dark:border-white/[0.08] space-y-2 select-none ${className}`}
           role="region"
-          aria-label="Demo Preview Credit Status"
+          aria-label="Guest Account Status"
         >
           <div className="flex items-center justify-between text-[11px]">
-            <div className="flex items-center gap-1.5 font-semibold text-white">
+            <div className="flex items-center gap-1.5 font-semibold text-neutral-950 dark:text-white">
               <Zap size={12} className="text-[#EB3B2D] shrink-0" />
-              <span>Demo Preview</span>
+              <span>Guest Access</span>
             </div>
-            <span className="font-mono text-[10px] text-neutral-400">0 / 60 live</span>
+            <span className="font-mono text-[10px] text-neutral-500 dark:text-neutral-400">Free Plan</span>
           </div>
-          <p className="text-[10px] text-neutral-400 leading-relaxed">
-            Sign in with a verified account to unlock live Omnia 1.0 AI models & 60 free monthly credits.
+          <p className="text-[10px] text-neutral-600 dark:text-neutral-400 leading-relaxed">
+            Sign in to save your chats across devices, organize creative projects, and track your free monthly usage.
           </p>
           <button
             type="button"
             onClick={handleNavigateToSignIn}
             className="w-full py-1.5 px-2.5 rounded-lg bg-[#DC2626] hover:bg-red-700 text-white font-semibold text-[11px] transition-colors flex items-center justify-center gap-1 cursor-pointer"
           >
-            <span>Sign In to Start</span>
+            <span>Sign In / Create Account</span>
             <ArrowUpRight size={11} />
           </button>
         </div>
@@ -392,12 +392,12 @@ export const CreditUsageIndicator: React.FC<CreditUsageIndicatorProps> = ({
       <button
         type="button"
         onClick={handleNavigateToSignIn}
-        className={`flex items-center gap-2 px-2.5 py-1.5 rounded-xl border bg-[#111111] hover:bg-[#171717] border-white/[0.09] text-xs text-neutral-200 hover:text-white transition-all cursor-pointer select-none ${className}`}
-        title="Demo Preview — Sign in for live Omnia 1.0 & 60 free monthly credits"
+        className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border bg-neutral-100 hover:bg-neutral-200/80 border-neutral-200 text-neutral-800 hover:text-neutral-950 dark:bg-[#111111] dark:hover:bg-[#171717] dark:border-white/[0.09] dark:text-neutral-200 dark:hover:text-white text-xs transition-all cursor-pointer select-none ${className}`}
+        title="Sign in to save chat history and track monthly usage"
       >
         <Zap size={13} className="text-[#EB3B2D] shrink-0" />
         <span className="font-mono text-[11px] font-semibold whitespace-nowrap">
-          Demo · Sign in
+          Free · Sign in
         </span>
       </button>
     );

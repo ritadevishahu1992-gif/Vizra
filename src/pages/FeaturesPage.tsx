@@ -43,58 +43,58 @@ export const FeaturesPage: React.FC = () => {
     {
       index: '03',
       label: 'BUILD',
-      subtitle: 'Project Architecture',
-      desc: 'Turn loose thoughts into 10-stage milestones with tasks, files, research notes, and persistent context memory.',
+      subtitle: 'Structured Projects',
+      desc: 'Turn loose ideas into step-by-step milestones with saved files, research notes, and ongoing project context.',
       icon: Layers,
     },
     {
       index: '04',
       label: 'EXPLORE',
-      subtitle: 'Verifiable Grounding',
-      desc: 'Live real-time search with authenticated citations, cross-verified sources, and unbiased fact analysis without fake links.',
+      subtitle: 'Web-Backed Research',
+      desc: 'Live search with real source links and clear citations so you can verify facts without leaving your workspace.',
       icon: Globe,
     },
   ];
 
   const omniaCapabilities = [
-    { title: 'Questions', desc: 'Direct, concise factual answers matched to your question length.' },
-    { title: 'Conversations', desc: 'Natural dialogue without robotic academic essays.' },
-    { title: 'Context', desc: 'Remembers project files, notes, and milestone decisions.' },
-    { title: 'Files', desc: 'Reads PDFs, images, data spreadsheets, and source code.' },
-    { title: 'Creative Tasks', desc: 'Crafts scripts, visual prompts, and structured slide copy.' },
-    { title: 'Research', desc: 'Verified live web search with authentic HTTPS source links.' },
-    { title: 'Code', desc: 'Generates TypeScript, React components, and GLSL shaders.' },
-    { title: 'Projects', desc: 'Orchestrates multi-phase 10-stage studio workflows.' },
+    { title: 'Questions', desc: 'Direct, clear answers matched to the depth of your question.' },
+    { title: 'Conversations', desc: 'Natural back-and-forth dialogue without unnecessary filler.' },
+    { title: 'Context', desc: 'Remembers project files, notes, and earlier creative decisions.' },
+    { title: 'Files', desc: 'Reads PDFs, images, spreadsheets, and code files directly.' },
+    { title: 'Creative Tasks', desc: 'Drafts scripts, visual prompts, and structured slide outlines.' },
+    { title: 'Research', desc: 'Live web search with clickable source links.' },
+    { title: 'Code', desc: 'Writes clean React, TypeScript, CSS, and interactive visual code.' },
+    { title: 'Projects', desc: 'Organizes multi-step creative projects in one place.' },
   ];
 
   return (
     <PageLayout
-      title="Features & Architecture — Vizra AI Creative Studio"
-      description="Explore the 4 Core Pillars of Vizra (Think, Create, Build, Explore), our 5-step Idea-to-Finish pipeline, and 10-stage persistent project memory in Omnia 1.0."
+      title="Features — VIZRA AI Creative Studio"
+      description="Explore how VIZRA unites thinking, creating, building, and exploring inside one intelligent AI creative studio powered by Omnia."
       canonicalPath="/features"
     >
       {/* Page Header */}
-      <section className="pt-28 md:pt-36 pb-16 md:pb-20 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto border-b border-white/[0.06]">
+      <section className="pt-28 md:pt-36 pb-16 md:pb-20 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto border-b border-neutral-200 dark:border-white/[0.06]">
         <div className="max-w-3xl space-y-5">
-          <div className="typo-eyebrow">Platform Architecture · Omnia 1.0</div>
-          <h1 className="typo-page-title">
-            Engineered to carry your work from initial spark to finished production.
+          <div className="typo-eyebrow">VIZRA Features · Powered by Omnia</div>
+          <h1 className="typo-page-title text-neutral-950 dark:text-white">
+            Designed to carry your ideas from first spark to finished work.
           </h1>
-          <p className="typo-body-lg">
-            Vizra brings conversational intelligence, generative synthesis, and structured workflow memory into one cohesive workspace—eliminating disconnected chats and lost context.
+          <p className="typo-body-lg text-neutral-600 dark:text-neutral-400">
+            VIZRA brings intelligent conversations, creative tools, and organized project workflows into one workspace — eliminating scattered chats and lost context.
           </p>
           <div className="pt-2 flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={() => navigate('/ai')}
-              className="px-6 py-3 rounded-xl bg-white text-black font-display font-semibold text-sm hover:bg-neutral-200 transition-colors inline-flex items-center gap-2 cursor-pointer"
+              className="px-6 py-3 rounded-xl bg-neutral-950 dark:bg-white text-white dark:text-black font-display font-semibold text-sm hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-colors inline-flex items-center gap-2 cursor-pointer"
             >
-              <span>Launch Omnia Workspace</span>
-              <ArrowUpRight size={15} className="text-[#DC2626]" />
+              <span>Start Creating in Omnia</span>
+              <ArrowUpRight size={15} className="text-[#EB3B2D] dark:text-[#DC2626]" />
             </button>
             <Link
               to="/tools"
-              className="px-5 py-3 rounded-xl bg-[#111111] border border-white/[0.1] hover:border-white/[0.2] text-sm font-medium text-neutral-300 hover:text-white transition-colors inline-flex items-center gap-2"
+              className="px-5 py-3 rounded-xl bg-white dark:bg-[#111115] border border-neutral-300 dark:border-white/[0.1] hover:border-neutral-400 dark:hover:border-white/[0.2] text-sm font-medium text-neutral-800 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white transition-colors inline-flex items-center gap-2"
             >
               <span>Browse AI Tools</span>
               <ArrowRight size={14} />
@@ -229,9 +229,9 @@ export const FeaturesPage: React.FC = () => {
                   Omnia 1.0 Intent Router · {activeDemo.toUpperCase()}
                 </span>
                 <span className="font-mono text-[11px] text-[#EB3B2D]">
-                  {activeDemo === 'ask' && 'Mode: Conversational Direct'}
-                  {activeDemo === 'create' && 'Mode: Creative Synthesis'}
-                  {activeDemo === 'build' && 'Mode: 10-Stage Workflow'}
+                  {activeDemo === 'ask' && 'Mode: Quick Answer'}
+                  {activeDemo === 'create' && 'Mode: Creative Direction'}
+                  {activeDemo === 'build' && 'Mode: Structured Plan'}
                 </span>
               </div>
 

@@ -68,19 +68,19 @@ const TOOLS_LIST: CreativeToolItem[] = [
   },
   {
     id: 'code',
-    name: 'React, TypeScript & GLSL Code',
+    name: 'React, TypeScript & Visual Code',
     category: 'code',
-    desc: 'Production-ready React components, interactive 60fps WebGL fragment shaders, and full-stack logic.',
+    desc: 'Generate clean React components, interactive animations, WebGL effects, and full-stack application logic.',
     status: 'available',
     icon: Code,
-    prompt: 'Write a 60fps kinetic typography ribbon component in React and TypeScript.',
-    outputFormat: 'TypeScript · TSX · GLSL Shaders',
+    prompt: 'Write a smooth animated typography banner component in React and TypeScript.',
+    outputFormat: 'TypeScript · TSX · WebGL Shaders',
   },
   {
     id: 'presentation',
-    name: 'Executive Presentation Builder',
+    name: 'Presentation & Pitch Builder',
     category: 'writing',
-    desc: 'Structured pitch decks, technical architecture reviews, and keynote slide outlines.',
+    desc: 'Structured pitch decks, product launch outlines, and clear speaker notes ready for slides.',
     status: 'available',
     icon: Presentation,
     prompt: 'Create a 6-slide presentation outline for our AI creative workspace product launch.',
@@ -88,33 +88,33 @@ const TOOLS_LIST: CreativeToolItem[] = [
   },
   {
     id: 'research',
-    name: 'Grounded Live Web Research',
+    name: 'Web-Backed Research',
     category: 'research',
-    desc: 'Real-time search grounding with verified primary sources and zero fabricated citations.',
+    desc: 'Live web research with real clickable sources so you can verify facts quickly.',
     status: 'available',
     icon: Search,
     prompt: 'Research recent breakthroughs in solid-state battery energy density with verified sources.',
-    outputFormat: 'Verified Citations · Synthesis Brief',
+    outputFormat: 'Cited Sources · Research Brief',
   },
   {
     id: 'analyze',
-    name: 'Multimodal File & Code Audit',
+    name: 'File, Image & Code Review',
     category: 'research',
-    desc: 'Deep inspection of uploaded PDFs, CSV datasets, images, and architectural codebases.',
+    desc: 'Upload PDFs, spreadsheets, images, or code files for clear summaries and actionable feedback.',
     status: 'available',
     icon: Sliders,
-    prompt: 'Analyze this system architecture and identify opportunities to improve latency and accessibility.',
-    outputFormat: 'Diagnostic Report · Data Tables',
+    prompt: 'Analyze this system architecture and identify opportunities to improve speed and accessibility.',
+    outputFormat: 'Summary Report · Action Items',
   },
   {
     id: 'video',
-    name: 'Temporal Video & Scene Synthesis',
+    name: 'Video & Scene Direction',
     category: 'visual',
-    desc: 'Multi-camera spatial blocking, scene segmentation, and continuous temporal motion rendering.',
+    desc: 'Multi-camera scene blocking, storyboard pacing, and motion direction — currently in development.',
     status: 'coming_soon',
     icon: Video,
-    prompt: 'Render temporal motion scenes with locked camera trajectories.',
-    outputFormat: '4K DCI · 60fps Spline Conditioning',
+    prompt: 'Plan a short cinematic motion sequence with camera direction notes.',
+    outputFormat: 'Coming Soon · Roadmap Concept',
   },
 ];
 
@@ -229,11 +229,11 @@ export const ToolsPage: React.FC = () => {
                     <span
                       className={`text-[11px] font-mono ${
                         tool.status === 'available'
-                          ? 'text-emerald-400'
-                          : 'text-amber-400'
+                          ? 'text-emerald-600 dark:text-emerald-400'
+                          : 'text-amber-600 dark:text-amber-400'
                       }`}
                     >
-                      {tool.status === 'available' ? 'Live in Omnia' : 'In Staging'}
+                      {tool.status === 'available' ? 'Available' : 'Coming Soon'}
                     </span>
                   </div>
 
@@ -273,40 +273,42 @@ export const ToolsPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Section 02: Omnia 1.0 Studio Workspace Architecture */}
-      <section className="py-20 md:py-24 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto border-t border-white/[0.06]">
+      {/* Section 02: Omnia Workspace Overview */}
+      <section className="py-16 md:py-24 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto border-t border-neutral-200 dark:border-white/[0.06]">
         <div className="max-w-3xl mb-12 space-y-3">
           <div className="typo-eyebrow">Workspace Interface</div>
-          <h2 className="typo-section-title">The Omnia 1.0 Studio Workspace</h2>
-          <p className="typo-body">
-            A cohesive creative environment housing your searchable threads, multimodal attachments, Lyria 3 music studio, and 10-stage project context drawer.
+          <h2 className="typo-section-title text-neutral-950 dark:text-white">
+            Inside the Omnia Workspace
+          </h2>
+          <p className="typo-body text-neutral-600 dark:text-neutral-400">
+            One calm workspace for your searchable conversations, uploaded files, experimental audio tools, and saved creative projects.
           </p>
         </div>
 
-        <div className="rounded-2xl border border-white/[0.08] bg-[#111111] p-6 sm:p-8">
+        <div className="rounded-2xl border border-neutral-200 dark:border-white/[0.08] bg-white dark:bg-[#111115] p-6 sm:p-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
             <div className="lg:col-span-4 space-y-3 flex flex-col justify-between">
               {[
                 {
-                  title: 'Searchable Thread History',
-                  desc: 'Organized conversations with instant markdown export and archiving.',
+                  title: 'Searchable Conversation History',
+                  desc: 'Find past ideas quickly with clean markdown export and archiving.',
                 },
                 {
-                  title: 'Omnia 1.0 Mode Selector',
-                  desc: 'Switch seamlessly between Quick, Think, Research, Image, and Music synthesis.',
+                  title: 'Flexible Omnia Modes',
+                  desc: 'Switch between Quick, Think, Research, Visuals, and Audio Preview.',
                 },
                 {
-                  title: 'Multimodal Attachment Engine',
-                  desc: 'Upload local PDFs, CSVs, images, and code files directly into the prompt bar.',
+                  title: 'Easy File Uploads',
+                  desc: 'Drop PDFs, spreadsheets, images, and code directly into your prompt.',
                 },
                 {
-                  title: 'Project Context Drawer',
-                  desc: 'Persistent memory holding files, research citations, and 10-stage milestones.',
+                  title: 'Saved Project Context',
+                  desc: 'Keep reference files, citations, and creative milestones together.',
                 },
               ].map((feat) => (
                 <div
                   key={feat.title}
-                  className="p-4 rounded-xl bg-[#090909] border border-white/[0.06]"
+                  className="p-4 rounded-xl bg-neutral-50 dark:bg-[#090909] border border-neutral-200 dark:border-white/[0.06]"
                 >
                   <h3 className="font-display text-sm font-semibold text-white mb-1">
                     {feat.title}
@@ -460,12 +462,12 @@ export const ToolsPage: React.FC = () => {
             </div>
 
             <div className="pt-4 border-t border-white/[0.06] flex items-center justify-between text-xs text-neutral-400">
-              <span>Want priority access to external workspace connectors?</span>
+              <span>Want updates when external workspace integrations launch?</span>
               <Link
                 to="/contact"
                 className="text-white hover:text-[#EB3B2D] font-medium inline-flex items-center gap-1"
               >
-                <span>Request Beta Access</span>
+                <span>Join Waitlist</span>
                 <ArrowRight size={13} />
               </Link>
             </div>

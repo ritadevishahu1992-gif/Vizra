@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { RefreshCw, Activity } from 'lucide-react';
 import {
   useSystemStatus,
-  type SystemStatusLevel,
+  type AvailabilityState,
 } from '../../context/SystemStatusContext';
 
 export interface SystemStatusIndicatorProps {
@@ -16,39 +16,49 @@ export interface SystemStatusIndicatorProps {
   className?: string;
 }
 
-interface LevelVisualStyle {
+interface AvailabilityVisualStyle {
   dotClass: string;
   ringClass: string;
   textClass: string;
   badgeBgClass: string;
   badgeBorderClass: string;
-  availabilityLabel: string;
 }
 
-const LEVEL_STYLES: Record<SystemStatusLevel, LevelVisualStyle> = {
-  normal: {
+const AVAILABILITY_STYLES: Record<AvailabilityState, AvailabilityVisualStyle> = {
+  operational: {
     dotClass: 'bg-emerald-500',
     ringClass: 'bg-emerald-400/50',
-    textClass: 'text-emerald-400',
-    badgeBgClass: 'bg-emerald-950/30',
-    badgeBorderClass: 'border-emerald-500/30',
-    availabilityLabel: 'Operational',
+    textClass: 'text-emerald-700 dark:text-emerald-400',
+    badgeBgClass: 'bg-emerald-50 dark:bg-emerald-950/30',
+    badgeBorderClass: 'border-emerald-200 dark:border-emerald-500/30',
   },
-  heavy_traffic: {
-    dotClass: 'bg-amber-400',
+  degraded: {
+    dotClass: 'bg-amber-500 dark:bg-amber-400',
     ringClass: 'bg-amber-400/50',
-    textClass: 'text-amber-400',
-    badgeBgClass: 'bg-amber-950/30',
-    badgeBorderClass: 'border-amber-500/35',
-    availabilityLabel: 'High Load',
+    textClass: 'text-amber-700 dark:text-amber-400',
+    badgeBgClass: 'bg-amber-50 dark:bg-amber-950/30',
+    badgeBorderClass: 'border-amber-200 dark:border-amber-500/35',
   },
-  limited_access: {
+  unavailable: {
     dotClass: 'bg-red-500',
     ringClass: 'bg-red-500/50',
-    textClass: 'text-red-400',
-    badgeBgClass: 'bg-red-950/30',
-    badgeBorderClass: 'border-red-500/35',
-    availabilityLabel: 'Limited',
+    textClass: 'text-red-700 dark:text-red-400',
+    badgeBgClass: 'bg-red-50 dark:bg-red-950/30',
+    badgeBorderClass: 'border-red-200 dark:border-red-500/35',
+  },
+  maintenance: {
+    dotClass: 'bg-amber-500',
+    ringClass: 'bg-amber-400/50',
+    textClass: 'text-amber-700 dark:text-amber-300',
+    badgeBgClass: 'bg-amber-50 dark:bg-amber-950/30',
+    badgeBorderClass: 'border-amber-200 dark:border-amber-500/35',
+  },
+  preview: {
+    dotClass: 'bg-blue-500',
+    ringClass: 'bg-blue-400/50',
+    textClass: 'text-blue-700 dark:text-blue-400',
+    badgeBgClass: 'bg-blue-50 dark:bg-blue-950/30',
+    badgeBorderClass: 'border-blue-200 dark:border-blue-500/35',
   },
 };
 
@@ -67,13 +77,21 @@ export const SystemStatusIndicator: React.FC<SystemStatusIndicatorProps> = ({
   labelClassName = 'hidden xl:inline',
   className = '',
 }) => {
-  const { level, label, latencyMs, lastCheckedAt, isChecking, details, refresh } =
-    useSystemStatus();
+  const {
+    availability,
+    availabilityLabel,
+    shortLabel,
+    latencyMs,
+    lastCheckedAt,
+    isChecking,
+    details,
+    refresh,
+  } = useSystemStatus();
   const [open, setOpen] = useState(false);
   const [, setTick] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const style = LEVEL_STYLES[level];
+  const style = AVAILABILITY_STYLES[availability];
   const radiusClass = shape === 'pill' ? 'rounded-full' : 'rounded-lg';
 
   // Keep relative "Updated Xs ago" fresh while popover is open
@@ -83,7 +101,7 @@ export const SystemStatusIndicator: React.FC<SystemStatusIndicatorProps> = ({
     return () => window.clearInterval(id);
   }, [open]);
 
-  // Close popover on outside click or Escape key
+  // Close popover on outside click or Escape key without swallowing adjacent clicks
   useEffect(() => {
     if (!open) return;
     const handlePointerDown = (e: MouseEvent) => {
@@ -107,7 +125,7 @@ export const SystemStatusIndicator: React.FC<SystemStatusIndicatorProps> = ({
     };
   }, [open]);
 
-  const statusSummaryTitle = `System Status: ${label}${
+  const statusSummaryTitle = `System Status: ${availabilityLabel}${
     latencyMs !== null ? ` (${latencyMs} ms)` : ''
   }`;
 
@@ -115,7 +133,7 @@ export const SystemStatusIndicator: React.FC<SystemStatusIndicatorProps> = ({
   if (variant === 'row') {
     return (
       <div
-        className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-[#141418] border border-[#23232A] ${className}`}
+        className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-neutral-100 dark:bg-[#141418] border border-neutral-200 dark:border-[#23232A] ${className}`}
         role="status"
         aria-live="polite"
       >
@@ -130,14 +148,14 @@ export const SystemStatusIndicator: React.FC<SystemStatusIndicatorProps> = ({
           </span>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
-              <span className="text-[11px] font-medium text-neutral-400">
-                System Status
+              <span className="text-[11px] font-medium text-neutral-600 dark:text-neutral-400">
+                Status
               </span>
               <span className={`text-xs font-semibold ${style.textClass}`}>
-                {label}
+                {availabilityLabel}
               </span>
             </div>
-            <p className="text-[10px] text-neutral-500 truncate">
+            <p className="text-[10px] text-neutral-500 dark:text-neutral-400 truncate">
               {latencyMs !== null ? `Latency ${latencyMs} ms` : 'Checking connection'}
               {details.queuedRequests > 0 ? ` · ${details.queuedRequests} queued` : ''}
             </p>
@@ -148,7 +166,7 @@ export const SystemStatusIndicator: React.FC<SystemStatusIndicatorProps> = ({
           onClick={() => void refresh()}
           disabled={isChecking}
           aria-label="Refresh system status"
-          className="h-7 w-7 rounded-lg bg-[#111114] hover:bg-[#1B1B21] border border-[#23232A] flex items-center justify-center text-neutral-400 hover:text-white transition-colors cursor-pointer shrink-0 disabled:opacity-50"
+          className="h-7 w-7 rounded-lg bg-white hover:bg-neutral-100 dark:bg-[#111114] dark:hover:bg-[#1B1B21] border border-neutral-200 dark:border-[#23232A] flex items-center justify-center text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white transition-colors cursor-pointer shrink-0 disabled:opacity-50"
         >
           <RefreshCw size={12} className={isChecking ? 'animate-spin' : ''} />
         </button>
@@ -165,7 +183,7 @@ export const SystemStatusIndicator: React.FC<SystemStatusIndicatorProps> = ({
         aria-haspopup="dialog"
         aria-label={statusSummaryTitle}
         title={statusSummaryTitle}
-        className={`inline-flex items-center justify-center gap-2 border border-[#23232A] bg-[#141418] hover:bg-[#1B1B21] transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] ${radiusClass} ${
+        className={`inline-flex items-center justify-center gap-2 border border-neutral-200 dark:border-[#23232A] bg-white hover:bg-neutral-50 dark:bg-[#141418] dark:hover:bg-[#1B1B21] transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] ${radiusClass} ${
           variant === 'compact'
             ? 'h-9 w-9 p-0'
             : 'h-9 px-2.5 text-xs font-medium'
@@ -182,7 +200,7 @@ export const SystemStatusIndicator: React.FC<SystemStatusIndicatorProps> = ({
 
         {variant !== 'compact' && (
           <span className={`whitespace-nowrap leading-none ${labelClassName}`}>
-            <span className={`font-medium ${style.textClass}`}>{label}</span>
+            <span className={`font-medium ${style.textClass}`}>{shortLabel}</span>
           </span>
         )}
       </button>
@@ -191,86 +209,86 @@ export const SystemStatusIndicator: React.FC<SystemStatusIndicatorProps> = ({
         <div
           role="dialog"
           aria-label="System Status Details"
-          className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-1.5rem)] rounded-xl bg-[#111114] border border-[#23232A] shadow-2xl p-3.5 z-50 text-left"
+          className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-1.5rem)] rounded-xl bg-white dark:bg-[#111114] border border-neutral-200 dark:border-[#23232A] shadow-xl dark:shadow-2xl p-3.5 z-50 text-left"
         >
           {/* Header */}
-          <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/[0.08]">
+          <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-neutral-200 dark:border-white/[0.08]">
             <div className="flex items-center gap-1.5 min-w-0">
-              <Activity size={13} className="text-neutral-400 shrink-0" />
-              <span className="text-xs font-semibold text-white truncate">
-                System Status
+              <Activity size={13} className="text-neutral-500 dark:text-neutral-400 shrink-0" />
+              <span className="text-xs font-semibold text-neutral-950 dark:text-white truncate">
+                Service Availability
               </span>
             </div>
             <span
               className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-[11px] font-semibold shrink-0 ${style.badgeBgClass} ${style.badgeBorderClass} ${style.textClass}`}
             >
               <span className={`w-1.5 h-1.5 rounded-full ${style.dotClass}`} />
-              <span>{label}</span>
+              <span>{shortLabel}</span>
             </span>
           </div>
 
           {/* Summary message */}
-          <p className="mt-2.5 text-[11px] leading-relaxed text-neutral-300">
+          <p className="mt-2.5 text-[11px] leading-relaxed text-neutral-700 dark:text-neutral-300">
             {details.reason}
           </p>
 
           {/* Key Metrics */}
           <div className="mt-3 grid grid-cols-2 gap-2">
-            <div className="rounded-lg bg-[#141418] border border-[#23232A] px-2.5 py-2">
+            <div className="rounded-lg bg-neutral-50 dark:bg-[#141418] border border-neutral-200 dark:border-[#23232A] px-2.5 py-2">
               <div className="text-[10px] font-mono uppercase tracking-wider text-neutral-500">
                 Latency
               </div>
-              <div className="mt-0.5 text-xs font-semibold font-mono text-white">
+              <div className="mt-0.5 text-xs font-semibold font-mono text-neutral-950 dark:text-white">
                 {latencyMs !== null ? `${latencyMs} ms` : 'Unavailable'}
               </div>
             </div>
 
-            <div className="rounded-lg bg-[#141418] border border-[#23232A] px-2.5 py-2">
+            <div className="rounded-lg bg-neutral-50 dark:bg-[#141418] border border-neutral-200 dark:border-[#23232A] px-2.5 py-2">
               <div className="text-[10px] font-mono uppercase tracking-wider text-neutral-500">
-                Availability
+                Status
               </div>
               <div className={`mt-0.5 text-xs font-semibold ${style.textClass}`}>
-                {style.availabilityLabel}
+                {shortLabel}
               </div>
             </div>
           </div>
 
           {/* Service Breakdown */}
-          <div className="mt-2.5 space-y-1.5 rounded-lg bg-[#141418] border border-[#23232A] px-2.5 py-2 text-[11px]">
+          <div className="mt-2.5 space-y-1.5 rounded-lg bg-neutral-50 dark:bg-[#141418] border border-neutral-200 dark:border-[#23232A] px-2.5 py-2 text-[11px]">
             <div className="flex items-center justify-between">
-              <span className="text-neutral-400">API Gateway</span>
+              <span className="text-neutral-600 dark:text-neutral-400">API Gateway</span>
               <span
                 className={
                   details.apiReachable
-                    ? 'text-emerald-400 font-medium'
-                    : 'text-red-400 font-medium'
+                    ? 'text-emerald-700 dark:text-emerald-400 font-medium'
+                    : 'text-red-700 dark:text-red-400 font-medium'
                 }
               >
                 {details.apiReachable ? 'Online' : 'Unreachable'}
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-neutral-400">Omnia AI Engine</span>
+              <span className="text-neutral-600 dark:text-neutral-400">Omnia AI Engine</span>
               <span
                 className={
                   !details.aiServiceReady
-                    ? 'text-red-400 font-medium'
+                    ? 'text-red-700 dark:text-red-400 font-medium'
                     : details.degradedModels.length > 0
-                    ? 'text-amber-400 font-medium'
-                    : 'text-emerald-400 font-medium'
+                    ? 'text-amber-700 dark:text-amber-400 font-medium'
+                    : 'text-emerald-700 dark:text-emerald-400 font-medium'
                 }
               >
                 {!details.aiServiceReady
-                  ? 'Unavailable'
+                  ? 'Temporarily Unavailable'
                   : details.degradedModels.length > 0
                   ? 'Fallback Active'
-                  : 'Ready'}
+                  : 'Operational'}
               </span>
             </div>
             {details.queuedRequests > 0 && (
               <div className="flex items-center justify-between">
-                <span className="text-neutral-400">Traffic Queue</span>
-                <span className="text-amber-400 font-mono font-medium">
+                <span className="text-neutral-600 dark:text-neutral-400">Traffic Queue</span>
+                <span className="text-amber-700 dark:text-amber-400 font-mono font-medium">
                   {details.queuedRequests} waiting
                 </span>
               </div>
@@ -278,7 +296,7 @@ export const SystemStatusIndicator: React.FC<SystemStatusIndicatorProps> = ({
           </div>
 
           {/* Footer: Last Checked & Manual Refresh */}
-          <div className="mt-3 pt-2 border-t border-white/[0.08] flex items-center justify-between gap-2">
+          <div className="mt-3 pt-2 border-t border-neutral-200 dark:border-white/[0.08] flex items-center justify-between gap-2">
             <span className="text-[10px] text-neutral-500">
               Updated {formatLastChecked(lastCheckedAt)}
             </span>
@@ -286,7 +304,7 @@ export const SystemStatusIndicator: React.FC<SystemStatusIndicatorProps> = ({
               type="button"
               onClick={() => void refresh()}
               disabled={isChecking}
-              className="inline-flex items-center gap-1 text-[11px] font-medium text-neutral-300 hover:text-white transition-colors cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1 text-[11px] font-medium text-neutral-700 hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white transition-colors cursor-pointer disabled:opacity-50"
             >
               <RefreshCw size={11} className={isChecking ? 'animate-spin' : ''} />
               <span>{isChecking ? 'Checking' : 'Refresh'}</span>

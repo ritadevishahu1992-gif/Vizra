@@ -78,7 +78,7 @@ const CATEGORY_META: Record<
  */
 export const UsageAnalyticsDashboard: React.FC = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, openLoginModal } = useAuth();
   const [chartType, setChartType] = useState<'trend' | 'stacked'>('trend');
   const [windowMonths, setWindowMonths] = useState<3 | 6>(6);
   const [monthlyHistory, setMonthlyHistory] = useState<MonthlyCreditRecord[]>([]);
@@ -102,7 +102,7 @@ export const UsageAnalyticsDashboard: React.FC = () => {
         limit: 0,
         remaining: 0,
         planId: 'starter',
-        planName: 'Demo Preview',
+        planName: 'Guest Session',
       });
       return;
     }
@@ -323,10 +323,10 @@ export const UsageAnalyticsDashboard: React.FC = () => {
           {!user && (
             <button
               type="button"
-              onClick={() => navigate('/auth/login')}
+              onClick={openLoginModal}
               className="px-3 py-1.5 rounded-xl bg-[#DC2626] hover:bg-red-700 text-[11px] font-semibold text-white transition-colors cursor-pointer"
             >
-              Sign In for Live Credits
+              Sign In to View Usage
             </button>
           )}
 

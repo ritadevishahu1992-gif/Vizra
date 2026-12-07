@@ -199,10 +199,10 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
 
   return (
     <header
-      className={`h-15 border-b backdrop-blur-md px-3 md:px-5 flex items-center justify-between gap-2 md:gap-3 z-30 shrink-0 select-none transition-colors w-full max-w-full ${
+      className={`h-15 border-b backdrop-blur-md px-3 md:px-4 lg:px-5 flex items-center justify-between gap-2 z-30 shrink-0 select-none transition-colors w-full max-w-full ${
         isTemporaryChat
-          ? 'border-[#DC143C]/40 bg-[#14090C]/95'
-          : 'border-[#23232A] bg-[#0A0A0C]/90'
+          ? 'border-[#DC143C]/40 bg-rose-50/95 dark:bg-[#14090C]/95'
+          : 'border-neutral-200 dark:border-[#23232A] bg-white/95 dark:bg-[#0A0A0C]/90'
       }`}
     >
       {/* ===================================================================== */}
@@ -512,15 +512,15 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
       </div>
 
       {/* ===================================================================== */}
-      {/* TABLET & DESKTOP HEADER (>= 768px): Preserved 100% unchanged          */}
+      {/* TABLET & DESKTOP HEADER (>= 768px): Overflow-free from 768px to 1920px */}
       {/* ===================================================================== */}
-      <div className="hidden md:flex items-center justify-between gap-3 w-full min-w-0">
+      <div className="hidden md:flex items-center justify-between gap-2 w-full min-w-0">
         {/* Left: Circular Sidebar Toggle, Vizra Brand & Plans Link */}
-        <div className="flex items-center gap-2 min-w-0 shrink-0">
+        <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
             onClick={onToggleSidebar}
-            className="w-10 h-10 rounded-full bg-[#141418] hover:bg-[#1B1B21] border border-[#23232A] hover:border-[#DC143C]/45 flex items-center justify-center text-zinc-200 hover:text-white transition-all active:scale-95 cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DC143C]"
+            className="w-9 h-9 lg:w-10 lg:h-10 rounded-full bg-neutral-100 hover:bg-neutral-200 dark:bg-[#141418] dark:hover:bg-[#1B1B21] border border-neutral-200 dark:border-[#23232A] hover:border-[#DC143C]/45 flex items-center justify-center text-neutral-700 hover:text-neutral-950 dark:text-zinc-200 dark:hover:text-white transition-all active:scale-95 cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DC143C]"
             aria-label="Toggle Conversation Sidebar"
             title="Toggle Sidebar"
           >
@@ -545,24 +545,24 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
             aria-label="Back to VIZRA Home"
           >
             <VizraLogo size={22} />
-            <span className="font-display text-base font-semibold tracking-tight text-white group-hover:opacity-90 transition-opacity whitespace-nowrap">
+            <span className="font-display text-base font-semibold tracking-tight text-neutral-950 dark:text-white group-hover:opacity-90 transition-opacity whitespace-nowrap">
               OMNIA
             </span>
-            <span className="hidden lg:inline text-[10px] font-mono uppercase tracking-wider text-zinc-500 whitespace-nowrap">
+            <span className="hidden xl:inline text-[10px] font-mono uppercase tracking-wider text-neutral-500 dark:text-zinc-500 whitespace-nowrap">
               VIZRA
             </span>
           </Link>
 
-          <div className="h-4 w-px bg-[#23232A] shrink-0" />
+          <div className="hidden lg:block h-4 w-px bg-neutral-200 dark:bg-[#23232A] shrink-0" />
 
-          <div className="flex items-center gap-2 min-w-0 shrink-0">
-            <span className="text-xs font-medium text-zinc-300 tracking-tight truncate whitespace-nowrap max-w-[140px] lg:max-w-[180px]">
+          <div className="hidden lg:flex items-center gap-2 min-w-0">
+            <span className="text-xs font-medium text-neutral-700 dark:text-zinc-300 tracking-tight truncate whitespace-nowrap max-w-[110px] xl:max-w-[160px]">
               {isTemporaryChat
                 ? 'Temporary Chat'
                 : conversationTitle || 'Omnia Studio'}
             </span>
             {isTemporaryChat && temporaryRemainingLabel && (
-              <span className="inline-flex items-center gap-1 text-[11px] font-mono tabular-nums text-rose-300 shrink-0 whitespace-nowrap">
+              <span className="inline-flex items-center gap-1 text-[11px] font-mono tabular-nums text-rose-700 dark:text-rose-300 shrink-0 whitespace-nowrap">
                 <Clock size={11} className="text-[#DC143C]" />
                 <span>{temporaryRemainingLabel}</span>
               </span>
@@ -573,7 +573,7 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
           <Link
             to="/pricing"
             aria-label="View Vizra Plans"
-            className="h-9 px-3 rounded-full bg-[#141418] hover:bg-[#DC143C]/14 border border-[#23232A] hover:border-[#DC143C]/50 inline-flex items-center gap-1.5 text-xs font-medium text-zinc-200 hover:text-white transition-all active:scale-95 whitespace-nowrap shrink-0"
+            className="h-9 px-2.5 lg:px-3 rounded-full bg-neutral-100 hover:bg-[#DC143C]/10 dark:bg-[#141418] dark:hover:bg-[#DC143C]/14 border border-neutral-200 dark:border-[#23232A] hover:border-[#DC143C]/50 inline-flex items-center gap-1.5 text-xs font-medium text-neutral-800 hover:text-neutral-950 dark:text-zinc-200 dark:hover:text-white transition-all active:scale-95 whitespace-nowrap shrink-0"
           >
             <Sparkles size={13} className="text-[#DC143C] shrink-0" />
             <span className="font-display font-semibold tracking-wide">Plans</span>
@@ -758,15 +758,17 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
           )}
         </div>
 
-        {/* Right: Actions (Live Presence, System Status, Credits, Width Toggle, Command Palette, New Chat, Temp Chat, Settings, Profile) */}
-        <div className="flex items-center gap-2 shrink-0">
-          <StudioPresenceIndicator variant="header" />
+        {/* Right: Actions (Responsive priority prevents clipping at 768px-1280px including 1000px) */}
+        <div className="flex items-center gap-1.5 lg:gap-2 shrink-0">
+          <div className="hidden 2xl:flex">
+            <StudioPresenceIndicator variant="header" />
+          </div>
           <SystemStatusIndicator shape="pill" labelClassName="hidden 2xl:inline" />
-          <div>
+          <div className="hidden lg:block">
             <CreditUsageIndicator variant="header" />
           </div>
 
-          {/* Model Selector on Medium Screens */}
+          {/* Model Selector on Medium/Compact Desktop Screens (< 1280px) */}
           <div className="block xl:hidden">
             <ModelSelector
               currentModel={currentModel}
@@ -776,44 +778,48 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
           </div>
 
           {onToggleWideCanvas && (
-            <Tooltip
-              label={isWideCanvas ? 'Standard Width' : 'Wide View'}
-              text="Switch between focused reading width and expanded desktop canvas width."
-              position="bottom"
-              align="end"
-            >
-              <button
-                type="button"
-                onClick={onToggleWideCanvas}
-                aria-label={isWideCanvas ? 'Switch to standard chat width' : 'Switch to wide chat view'}
-                className="flex w-9 h-9 rounded-full bg-[#141418] hover:bg-[#1B1B21] border border-[#23232A] hover:border-[#DC143C]/40 items-center justify-center text-zinc-400 hover:text-white transition-all active:scale-95 cursor-pointer"
+            <div className="hidden 2xl:flex">
+              <Tooltip
+                label={isWideCanvas ? 'Standard Width' : 'Wide View'}
+                text="Switch between focused reading width and expanded desktop canvas width."
+                position="bottom"
+                align="end"
               >
-                {isWideCanvas ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
-              </button>
-            </Tooltip>
+                <button
+                  type="button"
+                  onClick={onToggleWideCanvas}
+                  aria-label={isWideCanvas ? 'Switch to standard chat width' : 'Switch to wide chat view'}
+                  className="flex w-9 h-9 rounded-full bg-neutral-100 hover:bg-neutral-200 dark:bg-[#141418] dark:hover:bg-[#1B1B21] border border-neutral-200 dark:border-[#23232A] hover:border-[#DC143C]/40 items-center justify-center text-neutral-600 hover:text-neutral-950 dark:text-zinc-400 dark:hover:text-white transition-all active:scale-95 cursor-pointer"
+                >
+                  {isWideCanvas ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+                </button>
+              </Tooltip>
+            </div>
           )}
 
           {onOpenCommandPalette && (
-            <Tooltip
-              label="Command Palette"
-              shortcut={`${modKey}K`}
-              text="Quickly search and launch any creative tool, mode, or workspace command from one place."
-              position="bottom"
-              align="end"
-            >
-              <button
-                type="button"
-                onClick={onOpenCommandPalette}
-                className="flex items-center gap-1.5 h-9 px-3 rounded-full bg-[#141418] hover:bg-[#1B1B21] border border-[#23232A] hover:border-[#DC143C]/40 text-xs font-medium text-zinc-300 hover:text-white transition-colors cursor-pointer whitespace-nowrap"
-                aria-label="Command Palette"
+            <div className="hidden xl:flex">
+              <Tooltip
+                label="Command Palette"
+                shortcut={`${modKey}K`}
+                text="Quickly search and launch any creative tool, mode, or workspace command from one place."
+                position="bottom"
+                align="end"
               >
-                <Search size={13} className="text-zinc-400" />
-                <span className="hidden 2xl:inline">Commands</span>
-                <kbd className="px-1.5 py-0.5 text-[10px] font-mono text-zinc-400 bg-[#0A0A0C] border border-[#23232A] rounded">
-                  {modKey}K
-                </kbd>
-              </button>
-            </Tooltip>
+                <button
+                  type="button"
+                  onClick={onOpenCommandPalette}
+                  className="flex items-center gap-1.5 h-9 px-2.5 rounded-full bg-neutral-100 hover:bg-neutral-200 dark:bg-[#141418] dark:hover:bg-[#1B1B21] border border-neutral-200 dark:border-[#23232A] hover:border-[#DC143C]/40 text-xs font-medium text-neutral-700 hover:text-neutral-950 dark:text-zinc-300 dark:hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+                  aria-label="Command Palette"
+                >
+                  <Search size={13} className="text-neutral-500 dark:text-zinc-400" />
+                  <span className="hidden 2xl:inline">Commands</span>
+                  <kbd className="px-1.5 py-0.5 text-[10px] font-mono text-neutral-600 dark:text-zinc-400 bg-white dark:bg-[#0A0A0C] border border-neutral-200 dark:border-[#23232A] rounded">
+                    {modKey}K
+                  </kbd>
+                </button>
+              </Tooltip>
+            </div>
           )}
 
           {/* Temporary Chat Toggle */}
@@ -831,23 +837,23 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
               <button
                 type="button"
                 onClick={onToggleTemporaryChat}
-                className={`h-9 px-2.5 rounded-full border text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
+                className={`h-9 px-2.5 rounded-full border text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                   isTemporaryChat
                     ? 'bg-[#DC143C] text-white border-[#DC143C] hover:bg-[#B01030]'
-                    : 'bg-[#141418] hover:bg-[#1B1B21] border-[#23232A] text-zinc-300 hover:text-white'
+                    : 'bg-neutral-100 hover:bg-neutral-200 border-neutral-200 text-neutral-700 hover:text-neutral-950 dark:bg-[#141418] dark:hover:bg-[#1B1B21] dark:border-[#23232A] dark:text-zinc-300 dark:hover:text-white'
                 }`}
                 aria-label={isTemporaryChat ? 'Exit Temporary Chat' : 'Start Temporary Chat'}
                 aria-pressed={isTemporaryChat}
               >
                 <EyeOff size={13} className={isTemporaryChat ? 'text-white' : 'text-[#DC143C]'} />
-                <span className="hidden lg:inline">
+                <span className="hidden xl:inline">
                   {isTemporaryChat ? 'Exit Temp' : 'Temp'}
                 </span>
               </button>
             </Tooltip>
           )}
 
-          {/* Circular New Chat Action Button (Crimson Reference) */}
+          {/* Circular New Chat Action Button */}
           <Tooltip
             label="New Chat"
             shortcut={`${modKey}N`}
@@ -858,30 +864,32 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
             <button
               type="button"
               onClick={onNewChat}
-              className="w-10 h-10 rounded-full bg-[#141418] hover:bg-[#1B1B21] border border-[#23232A] hover:border-[#DC143C]/50 flex items-center justify-center text-zinc-100 hover:text-white transition-all active:scale-95 cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DC143C]"
+              className="w-9 h-9 rounded-full bg-neutral-100 hover:bg-neutral-200 dark:bg-[#141418] dark:hover:bg-[#1B1B21] border border-neutral-200 dark:border-[#23232A] hover:border-[#DC143C]/50 flex items-center justify-center text-neutral-800 hover:text-neutral-950 dark:text-zinc-100 dark:hover:text-white transition-all active:scale-95 cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DC143C]"
               aria-label="Start new chat"
             >
-              <Plus size={18} className="text-[#DC143C]" />
+              <Plus size={17} className="text-[#DC143C]" />
             </button>
           </Tooltip>
 
           {onOpenShortcutsHelp && (
-            <Tooltip
-              label="Keyboard Shortcuts"
-              shortcut={`${modKey}/`}
-              text="View all keyboard shortcuts to navigate tools and switch modes faster."
-              position="bottom"
-              align="end"
-            >
-              <button
-                type="button"
-                onClick={onOpenShortcutsHelp}
-                className="flex w-9 h-9 rounded-full text-zinc-400 hover:text-white hover:bg-[#1B1B21] items-center justify-center transition-colors cursor-pointer"
-                aria-label="Keyboard Shortcuts"
+            <div className="hidden 2xl:flex">
+              <Tooltip
+                label="Keyboard Shortcuts"
+                shortcut={`${modKey}/`}
+                text="View all keyboard shortcuts to navigate tools and switch modes faster."
+                position="bottom"
+                align="end"
               >
-                <Keyboard size={16} />
-              </button>
-            </Tooltip>
+                <button
+                  type="button"
+                  onClick={onOpenShortcutsHelp}
+                  className="flex w-9 h-9 rounded-full text-neutral-600 hover:text-neutral-950 hover:bg-neutral-100 dark:text-zinc-400 dark:hover:text-white dark:hover:bg-[#1B1B21] items-center justify-center transition-colors cursor-pointer"
+                  aria-label="Keyboard Shortcuts"
+                >
+                  <Keyboard size={16} />
+                </button>
+              </Tooltip>
+            </div>
           )}
 
           <Tooltip
@@ -894,16 +902,16 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
             <button
               type="button"
               onClick={onOpenSettings}
-              className="w-9 h-9 rounded-full text-zinc-400 hover:text-white hover:bg-[#1B1B21] flex items-center justify-center transition-colors cursor-pointer"
+              className="w-9 h-9 rounded-full text-neutral-600 hover:text-neutral-950 hover:bg-neutral-100 dark:text-zinc-400 dark:hover:text-white dark:hover:bg-[#1B1B21] flex items-center justify-center transition-colors cursor-pointer shrink-0"
               aria-label="Settings"
             >
               <Settings size={16} />
             </button>
           </Tooltip>
 
-          <LiquidGlassToggle size="sm" className="inline-flex" />
+          <LiquidGlassToggle size="sm" className="inline-flex shrink-0" />
 
-          <div className="ml-0.5">
+          <div className="ml-0.5 shrink-0">
             <UserMenu />
           </div>
         </div>

@@ -244,8 +244,8 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
           data-testid="composer-model-selector-trigger"
           className={`h-8 px-3 rounded-full border text-xs font-medium flex items-center gap-2 transition-all cursor-pointer select-none whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#DC143C] ${
             isOpen
-              ? 'bg-[#22222A] border-white/20 text-white shadow-[0_4px_16px_rgba(0,0,0,0.45)]'
-              : 'bg-[#1A1A21] hover:bg-[#22222A] border-white/[0.08] hover:border-white/[0.16] text-zinc-100'
+              ? 'bg-neutral-200 border-neutral-400 text-neutral-950 dark:bg-[#22222A] dark:border-white/20 dark:text-white shadow-sm dark:shadow-[0_4px_16px_rgba(0,0,0,0.45)]'
+              : 'bg-neutral-100 hover:bg-neutral-200/80 border-neutral-300 hover:border-neutral-400 text-neutral-900 dark:bg-[#1A1A21] dark:hover:bg-[#22222A] dark:border-white/[0.1] dark:hover:border-white/[0.18] dark:text-zinc-100'
           }`}
         >
           <ProviderGlyph provider={resolvedActiveModel.provider} size={13} />
@@ -253,14 +253,14 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
             {formatCompactModelPillLabel(resolvedActiveModel)}
           </span>
           {resolvedActiveModel.isFree && (
-            <span className="px-1.5 py-0.2 rounded bg-emerald-500/15 border border-emerald-500/35 text-[9px] font-mono font-semibold text-emerald-300 uppercase tracking-wider">
+            <span className="px-1.5 py-0.2 rounded bg-emerald-500/15 border border-emerald-500/35 text-[9px] font-mono font-semibold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">
               FREE
             </span>
           )}
           <ChevronDown
             size={12}
-            className={`text-zinc-400 shrink-0 transition-transform duration-150 ${
-              isOpen ? 'rotate-180 text-white' : ''
+            className={`text-neutral-500 dark:text-zinc-400 shrink-0 transition-transform duration-150 ${
+              isOpen ? 'rotate-180 text-neutral-950 dark:text-white' : ''
             }`}
           />
         </button>
@@ -272,18 +272,18 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
           aria-expanded={isOpen}
           aria-label={`Selected AI model: ${resolvedActiveModel.name}. Click to switch model`}
           data-testid="header-model-selector-trigger"
-          className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#141418] hover:bg-[#1B1B21] border border-[#23232A] hover:border-[#DC143C]/45 text-xs font-medium text-white transition-colors cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DC143C] whitespace-nowrap shrink-0"
+          className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-neutral-100 hover:bg-neutral-200/80 border border-neutral-300 hover:border-[#DC143C]/45 text-neutral-900 dark:bg-[#141418] dark:hover:bg-[#1B1B21] dark:border-[#23232A] dark:hover:border-[#DC143C]/45 dark:text-white text-xs font-medium transition-colors cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DC143C] whitespace-nowrap shrink-0"
         >
           <ProviderGlyph provider={resolvedActiveModel.provider} size={13} />
-          <span className="whitespace-nowrap max-w-[165px] truncate">{resolvedActiveModel.name}</span>
+          <span className="whitespace-nowrap max-w-[135px] lg:max-w-[165px] truncate">{resolvedActiveModel.name}</span>
           {resolvedActiveModel.isFree && (
-            <span className="px-1.5 py-0.2 rounded bg-emerald-500/15 border border-emerald-500/35 text-[9px] font-mono font-semibold text-emerald-300 uppercase">
+            <span className="px-1.5 py-0.2 rounded bg-emerald-500/15 border border-emerald-500/35 text-[9px] font-mono font-semibold text-emerald-700 dark:text-emerald-300 uppercase">
               FREE
             </span>
           )}
           <ChevronDown
             size={13}
-            className={`text-zinc-400 shrink-0 transition-transform duration-150 ${
+            className={`text-neutral-500 dark:text-zinc-400 shrink-0 transition-transform duration-150 ${
               isOpen ? 'rotate-180 text-[#DC143C]' : ''
             }`}
           />

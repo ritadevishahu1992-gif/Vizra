@@ -136,8 +136,8 @@ export const DocsPage: React.FC = () => {
       icon: Wrench,
     },
     {
-      title: 'OMNIA Prompting & Guides',
-      desc: 'Learn effective prompting habits, file ingestion workflows, and 10-stage project planning.',
+      title: 'Omnia Prompting & Guides',
+      desc: 'Learn effective prompting habits, file upload workflows, and structured project planning.',
       slug: 'prompting-effectively',
       tag: 'Section D · 19',
       icon: Sparkles,
@@ -186,7 +186,7 @@ export const DocsPage: React.FC = () => {
               VIZRA Documentation
             </h1>
             <p className="text-sm sm:text-base text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-2xl">
-              Verified guides for creators, visitors, and teams covering OMNIA 1.0, studio tools, 10-stage workflows, privacy &amp; safety controls, and troubleshooting.
+              Clear guides for creators, visitors, and teams covering Omnia, studio tools, creative project workflows, privacy &amp; safety controls, and troubleshooting.
             </p>
           </div>
 

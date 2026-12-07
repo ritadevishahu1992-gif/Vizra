@@ -252,7 +252,8 @@ export const VizraComingSoon: React.FC = () => {
   return (
     <section
       id="coming-soon"
-      className="relative overflow-hidden bg-[#090909] px-5 py-24 text-white md:px-10 lg:px-16 selection:bg-[#DC2626] selection:text-white border-t border-white/5"
+      data-keep-dark="true"
+      className="relative overflow-hidden bg-[#090909] px-5 py-20 text-white md:px-10 lg:px-16 selection:bg-[#DC2626] selection:text-white border-t border-white/5"
       aria-label="Coming Soon & Future Features"
     >
       {/* Background Ambience: Subtle crimson aura with CSS blur */}
@@ -268,19 +269,18 @@ export const VizraComingSoon: React.FC = () => {
       <div className="relative mx-auto max-w-7xl">
         {/* Section Header */}
         <div className="mb-12 max-w-3xl">
-          <div className="mb-4 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.28em] text-red-500">
-            <Sparkles size={14} className="text-red-500 animate-pulse" />
-            <span>The Future of VIZRA</span>
+          <div className="mb-4 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.28em] text-red-400">
+            <Sparkles size={14} className="text-red-400 animate-pulse" />
+            <span>Upcoming Concepts · Experimental Roadmap</span>
           </div>
 
-          <h2 className="text-4xl font-semibold tracking-tight md:text-6xl text-white">
-            What's on the
+          <h2 className="text-3xl font-semibold tracking-tight md:text-5xl text-white">
+            What&apos;s on the
             <span className="text-red-500"> horizon?</span>
           </h2>
 
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-neutral-400 md:text-base">
-            A glimpse into what's being imagined, developed and planned for the VIZRA ecosystem.
-            These upcoming capabilities preview the evolution of our 10-stage creative pipeline.
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-neutral-300 md:text-base">
+            A transparent look at upcoming experimental features being researched and designed for future versions of VIZRA. These are concept previews, not active production tools yet.
           </p>
         </div>
 
@@ -606,22 +606,22 @@ export const VizraComingSoon: React.FC = () => {
 
         {/* Section Footnote */}
         <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6">
-          <p className="text-xs text-neutral-500 font-mono">
-            The next chapter of VIZRA is taking shape. All concept previews represent approved product architecture.
+          <p className="text-xs text-neutral-400 font-mono">
+            Concept previews represent planned future capabilities and are subject to change during development.
           </p>
 
           <div className="flex items-center gap-2 text-xs font-mono text-neutral-400">
             <LockKeyhole size={13} className="text-red-500" />
-            <span>Future releases & private studio roadmap</span>
+            <span>Upcoming experimental roadmap</span>
           </div>
         </div>
       </div>
 
-      {/* 21st.dev Style Interactive Concept Preview Modal */}
+      {/* Interactive Concept Preview Modal */}
       <AnimatePresence>
         {selectedItem && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/85 backdrop-blur-md"
+            className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-black/85 backdrop-blur-md"
             onClick={() => setSelectedItem(null)}
             role="presentation"
           >
@@ -719,7 +719,7 @@ export const VizraComingSoon: React.FC = () => {
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-1.5 text-xs font-medium text-white">
                     <Radio size={13} className="text-red-400 animate-pulse" />
-                    <span>Private Beta Access for {selectedItem.title}</span>
+                    <span>Early Access Waitlist · {selectedItem.title}</span>
                   </div>
                   {subscribedItemIds.includes(selectedItem.id) && (
                     <span className="text-[10px] font-mono text-emerald-400 flex items-center gap-1">
@@ -727,8 +727,8 @@ export const VizraComingSoon: React.FC = () => {
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-neutral-400 mb-4 leading-relaxed">
-                  Join the private testing cohort for this feature. We will notify you when sandbox access opens.
+                <p className="text-xs text-neutral-300 mb-4 leading-relaxed">
+                  Leave your email to get notified when early preview testing opens for this concept.
                 </p>
 
                 {subscribeSuccess || subscribedItemIds.includes(selectedItem.id) ? (

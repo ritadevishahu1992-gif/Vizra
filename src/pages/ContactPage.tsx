@@ -96,19 +96,19 @@ export const ContactPage: React.FC = () => {
 
   return (
     <PageLayout
-      title="Contact & Studio Inquiries — Vizra AI Creative Studio"
-      description="Contact the Vizra team for enterprise studio onboarding, technical support, partnership inquiries, or private beta early access to upcoming studio engines."
+      title="Contact & Studio Inquiries — VIZRA AI Creative Studio"
+      description="Contact the VIZRA team for studio onboarding, technical support, partnership inquiries, or early access updates on upcoming creative tools."
       canonicalPath="/contact"
     >
       {/* Page Header */}
-      <section className="pt-28 md:pt-36 pb-16 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto border-b border-white/[0.06]">
+      <section className="pt-28 md:pt-36 pb-16 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto border-b border-neutral-200 dark:border-white/[0.06]">
         <div className="max-w-3xl space-y-4">
-          <div className="typo-eyebrow">Contact & Studio Onboarding</div>
-          <h1 className="typo-page-title">
-            Connect with the Vizra team.
+          <div className="typo-eyebrow">Contact & Support</div>
+          <h1 className="typo-page-title text-neutral-950 dark:text-white">
+            Connect with the VIZRA team.
           </h1>
-          <p className="typo-body-lg">
-            Whether you are scaling a creative studio, exploring team onboarding, or requesting private beta access for upcoming engines, our team is ready to help.
+          <p className="typo-body-lg text-neutral-600 dark:text-neutral-400">
+            Whether you are exploring team onboarding, need technical help, or want updates on upcoming VIZRA features, our team is ready to assist.
           </p>
         </div>
       </section>
@@ -318,7 +318,7 @@ export const ContactPage: React.FC = () => {
                         Platform Documentation
                       </div>
                       <div className="text-[11px] text-neutral-400">
-                        Studio guides, 10-stage workflows & security
+                        Getting started, Omnia guides &amp; security
                       </div>
                     </div>
                   </div>
@@ -336,7 +336,7 @@ export const ContactPage: React.FC = () => {
                         Studio Workspace
                       </div>
                       <div className="text-[11px] text-neutral-400">
-                        Manage 10-stage projects, assets & usage analytics
+                        Manage saved projects, assets &amp; workspace history
                       </div>
                     </div>
                   </div>

@@ -13,59 +13,59 @@ interface ComparisonRow {
 
 const COMPARISON_MATRIX: ComparisonRow[] = [
   {
-    capability: 'Omnia 1.0 Concurrency Quota',
+    capability: 'Omnia Workspace Speed & Limits',
     starter: '60 req / min',
-    pro: '240 req / min',
-    studio: 'Custom SLA',
+    pro: '240 req / min (Preview)',
+    studio: 'Custom Team Quota',
   },
   {
-    capability: '10-Stage Creative Workspaces',
+    capability: 'Guided Creative Projects',
     starter: 'Up to 3 Active',
     pro: 'Unlimited',
     studio: 'Unlimited + Team Sync',
   },
   {
-    capability: 'Multimodal Attachment Limit',
+    capability: 'File & Image Uploads',
     starter: '10 MB / file',
     pro: '15 MB / file',
-    studio: '15 MB / file + Corpus RAG',
+    studio: '15 MB / file + Team Library',
   },
   {
-    capability: 'Grounded Live Web Citations',
+    capability: 'Web-Backed Answers & Citations',
     starter: 'Included',
     pro: 'Priority Deep Research',
-    studio: 'Priority + Custom Domains',
+    studio: 'Priority + Custom Sources',
   },
   {
-    capability: 'Lyria 3 Music & Live Voice',
+    capability: 'Audio Studio & Live Voice (Preview)',
     starter: 'Preview Access',
-    pro: 'Full Studio Access',
-    studio: 'Multi-Seat Studio Access',
+    pro: 'Extended Preview Access',
+    studio: 'Team Preview Access',
   },
   {
-    capability: 'Workspace Governance & Team Support',
-    starter: 'Self-Service Studio Docs',
-    pro: 'Priority Studio Support',
-    studio: 'Shared Team Roles & Dedicated SLA',
+    capability: 'Support & Team Management',
+    starter: 'Help Docs & Community',
+    pro: 'Priority Email Support',
+    studio: 'Shared Roles & Dedicated Onboarding',
   },
 ];
 
 const PRICING_FAQS = [
   {
-    q: 'How are AI generation credits calculated across Omnia 1.0 modes?',
-    a: 'Standard conversational queries (Quick and Think modes) use 1 credit per turn. Deep web research, high-resolution visual synthesis, and Lyria 3 audio generation consume credits proportional to compute complexity, tracked live in your header Credit Usage Indicator.',
+    q: 'Can I start using VIZRA for free without a credit card?',
+    a: 'Yes. Creator Free ($0 forever) lets you explore Omnia, try creative workflows, and use the Prompt Optimizer without entering any payment information.',
   },
   {
-    q: 'Can I switch between Monthly and Yearly billing at any time?',
-    a: 'Yes. You can toggle between Monthly and Annual billing directly from the Pricing page or your Workspace Console. Annual billing provides an immediate 20% discount across Omnia Pro and VIZRA Studio tiers.',
+    q: 'Are paid Omnia Pro and Studio plans billing right now?',
+    a: 'Paid plans are currently in commercial preview. Signed-in users can register their preferred tier for early access without being charged until full commercial billing launches.',
   },
   {
-    q: 'What happens to my 10-stage projects if I downgrade to Creator Free?',
-    a: 'Your existing project history, files, and research notes are never deleted. On Creator Free, up to 3 projects remain actively editable while additional projects stay safely archived in read-only mode until you re-activate Pro or Studio.',
+    q: 'What happens to my projects if I stay on or return to Creator Free?',
+    a: 'Your saved projects, conversations, and files are never deleted. On Creator Free, up to 3 projects remain actively editable while additional projects stay safely archived in read-only mode.',
   },
   {
-    q: 'Do you offer custom enterprise deployments or academic studio grants?',
-    a: 'Yes. Production studios, universities, and research teams can request tailored concurrency quotas and dedicated onboarding through our Contact page.',
+    q: 'Do you offer custom team or academic studio access?',
+    a: 'Yes. Creative studios, schools, and research teams can request tailored quotas and dedicated onboarding through our Contact page.',
   },
 ];
 
@@ -75,58 +75,71 @@ export const PricingPage: React.FC = () => {
 
   return (
     <PageLayout
-      title="Pricing & Compute Tiers — Vizra AI Creative Studio"
-      description="Compare Vizra’s Creator Free ($0), Omnia Pro ($19/mo), and VIZRA Studio ($64/mo) plans with transparent compute quotas and 10-stage creative workspaces."
+      title="Pricing & Plans — VIZRA AI Creative Studio"
+      description="Compare VIZRA Creator Free ($0), Omnia Pro ($19/mo preview), and VIZRA Studio ($64/mo preview) plans with clear features and transparent quotas."
       canonicalPath="/pricing"
     >
       {/* Page Intro Banner */}
       <section className="pt-28 md:pt-36 pb-6 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto">
         <div className="max-w-3xl space-y-4">
-          <div className="typo-eyebrow">Pricing & Studio Entitlements</div>
-          <h1 className="typo-page-title">
-            Predictable pricing engineered for individual creators and production teams.
+          <div className="typo-eyebrow">Pricing & Plans</div>
+          <h1 className="typo-page-title text-neutral-950 dark:text-white">
+            Clear plans built for individual creators and creative teams.
           </h1>
-          <p className="typo-body-lg">
-            Start free with Omnia 1.0 conversational intelligence and grounded search, then upgrade as your creative pipeline scales into multi-stage production.
+          <p className="typo-body-lg text-neutral-600 dark:text-neutral-400">
+            Start free with Omnia conversations, grounded research, and creative tools — then expand when you need unlimited workspaces or team collaboration.
           </p>
         </div>
       </section>
 
-      {/* Main Interactive Pricing Cards & Upgrade Modal */}
+      {/* Main Interactive Pricing Cards & Preview Modal */}
       <PricingSection onLaunchOmnia={() => navigate('/ai')} />
 
-      {/* Compute & Capability Comparison Matrix */}
-      <section className="py-20 md:py-24 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto border-t border-white/[0.06]">
-        <div className="max-w-2xl mb-12 space-y-3">
-          <div className="typo-eyebrow">Architecture Comparison</div>
-          <h2 className="typo-section-title">Compute & Entitlement Matrix</h2>
-          <p className="typo-body">
-            Detailed specification breakdown across all three VIZRA platform tiers.
+      {/* Plan Comparison Matrix */}
+      <section className="py-16 md:py-24 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto border-t border-neutral-200 dark:border-white/[0.06]">
+        <div className="max-w-2xl mb-10 space-y-3">
+          <div className="typo-eyebrow">Plan Comparison</div>
+          <h2 className="typo-section-title text-neutral-950 dark:text-white">
+            Compare VIZRA Plans
+          </h2>
+          <p className="typo-body text-neutral-600 dark:text-neutral-400">
+            Side-by-side breakdown of what is available today and what is included in upcoming Pro and Studio tiers.
           </p>
         </div>
 
-        <div className="rounded-2xl border border-white/[0.08] bg-[#111111] overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+        <div className="rounded-2xl border border-neutral-200 dark:border-white/[0.08] bg-white dark:bg-[#111115] overflow-x-auto shadow-sm">
+          <table className="w-full text-left border-collapse min-w-[600px]">
             <thead>
-              <tr className="border-b border-white/[0.08] bg-[#090909] text-xs font-display uppercase tracking-wider text-neutral-400">
-                <th className="py-4 px-6">Platform Capability</th>
+              <tr className="border-b border-neutral-200 dark:border-white/[0.08] bg-neutral-50 dark:bg-[#090909] text-xs font-display uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
+                <th className="py-4 px-6">Capability</th>
                 <th className="py-4 px-6">Creator Free ($0)</th>
-                <th className="py-4 px-6 text-[#EB3B2D]">Omnia Pro ($19/mo)</th>
+                <th className="py-4 px-6 text-[#DC2626] dark:text-[#EB3B2D]">
+                  Omnia Pro ($19/mo)
+                </th>
                 <th className="py-4 px-6">VIZRA Studio ($64/mo)</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.06] text-xs sm:text-sm tabular-nums">
+            <tbody className="divide-y divide-neutral-200 dark:divide-white/[0.06] text-xs sm:text-sm tabular-nums">
               {COMPARISON_MATRIX.map((row) => (
-                <tr key={row.capability} className="hover:bg-white/[0.02] transition-colors">
-                  <td className="py-4 px-6 font-medium text-white">{row.capability}</td>
-                  <td className="py-4 px-6 text-neutral-400 font-mono text-xs">{row.starter}</td>
-                  <td className="py-4 px-6 text-white font-mono text-xs font-medium">
+                <tr
+                  key={row.capability}
+                  className="hover:bg-neutral-50 dark:hover:bg-white/[0.02] transition-colors"
+                >
+                  <td className="py-4 px-6 font-medium text-neutral-950 dark:text-white">
+                    {row.capability}
+                  </td>
+                  <td className="py-4 px-6 text-neutral-600 dark:text-neutral-400 font-mono text-xs">
+                    {row.starter}
+                  </td>
+                  <td className="py-4 px-6 text-neutral-950 dark:text-white font-mono text-xs font-medium">
                     <span className="inline-flex items-center gap-1.5">
-                      <Check size={13} className="text-[#EB3B2D]" />
+                      <Check size={13} className="text-[#DC2626] dark:text-[#EB3B2D]" />
                       <span>{row.pro}</span>
                     </span>
                   </td>
-                  <td className="py-4 px-6 text-neutral-200 font-mono text-xs">{row.studio}</td>
+                  <td className="py-4 px-6 text-neutral-700 dark:text-neutral-200 font-mono text-xs">
+                    {row.studio}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -135,10 +148,12 @@ export const PricingPage: React.FC = () => {
       </section>
 
       {/* Interactive FAQ Section */}
-      <section className="py-20 md:py-28 px-6 sm:px-10 lg:px-16 max-w-5xl mx-auto border-t border-white/[0.06]">
-        <div className="max-w-2xl mb-12 space-y-3">
+      <section className="py-16 md:py-24 px-6 sm:px-10 lg:px-16 max-w-5xl mx-auto border-t border-neutral-200 dark:border-white/[0.06]">
+        <div className="max-w-2xl mb-10 space-y-3">
           <div className="typo-eyebrow">Frequently Asked Questions</div>
-          <h2 className="typo-section-title">Billing & Compute Clarity</h2>
+          <h2 className="typo-section-title text-neutral-950 dark:text-white">
+            Plans & Access Questions
+          </h2>
         </div>
 
         <div className="space-y-3">
@@ -147,7 +162,7 @@ export const PricingPage: React.FC = () => {
             return (
               <div
                 key={faq.q}
-                className="rounded-2xl border border-white/[0.08] bg-[#111111] overflow-hidden"
+                className="rounded-2xl border border-neutral-200 dark:border-white/[0.08] bg-white dark:bg-[#111115] overflow-hidden"
               >
                 <button
                   type="button"
@@ -155,20 +170,20 @@ export const PricingPage: React.FC = () => {
                   aria-expanded={isOpen}
                   className="w-full px-6 py-5 text-left flex items-center justify-between gap-4 cursor-pointer"
                 >
-                  <span className="font-display text-sm sm:text-base font-semibold text-white">
+                  <span className="font-display text-sm sm:text-base font-semibold text-neutral-950 dark:text-white">
                     {faq.q}
                   </span>
                   <ChevronDown
                     size={16}
-                    className={`text-neutral-400 shrink-0 transition-transform duration-200 ${
-                      isOpen ? 'rotate-180 text-[#EB3B2D]' : ''
+                    className={`text-neutral-500 dark:text-neutral-400 shrink-0 transition-transform duration-200 ${
+                      isOpen ? 'rotate-180 text-[#DC2626] dark:text-[#EB3B2D]' : ''
                     }`}
                   />
                 </button>
                 <div
                   className={
                     isOpen
-                      ? 'px-6 pb-5 pt-1 text-xs sm:text-sm text-neutral-400 leading-relaxed border-t border-white/[0.05]'
+                      ? 'px-6 pb-5 pt-2 text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed border-t border-neutral-100 dark:border-white/[0.05]'
                       : 'hidden'
                   }
                 >
@@ -179,18 +194,20 @@ export const PricingPage: React.FC = () => {
           })}
         </div>
 
-        <div className="mt-12 p-6 rounded-2xl bg-[#111111] border border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="mt-12 p-6 rounded-2xl bg-white dark:bg-[#111115] border border-neutral-200 dark:border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h3 className="typo-card-title">Need custom concurrency or enterprise governance?</h3>
-            <p className="text-xs text-neutral-400 mt-1">
-              Talk directly with our studio engineering team to configure custom limits.
+            <h3 className="typo-card-title text-neutral-950 dark:text-white">
+              Need custom team access or studio onboarding?
+            </h3>
+            <p className="text-xs text-neutral-600 dark:text-neutral-400 mt-1">
+              Reach out to the VIZRA team to discuss custom studio quotas or academic grants.
             </p>
           </div>
           <Link
             to="/contact"
-            className="px-5 py-2.5 rounded-xl bg-white text-black font-display font-semibold text-xs hover:bg-neutral-200 transition-colors inline-flex items-center gap-1.5 shrink-0"
+            className="px-5 py-2.5 rounded-xl bg-neutral-950 dark:bg-white text-white dark:text-black font-display font-semibold text-xs hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-colors inline-flex items-center gap-1.5 shrink-0"
           >
-            <span>Contact Studio Team</span>
+            <span>Contact VIZRA Team</span>
             <ArrowRight size={13} />
           </Link>
         </div>

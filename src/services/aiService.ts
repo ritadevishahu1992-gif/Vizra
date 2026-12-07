@@ -1752,8 +1752,8 @@ export async function sendMessage(options: SendMessageOptions): Promise<SendMess
       if (!isAuthenticatedUser) {
         responseText =
           lang === 'hinglish'
-            ? '**Omnia 1.0 Demo Preview:** Live AI reasoning, web search citations, aur code generation ke liye apna verified VIZRA account sign in karein (60 free monthly credits included).'
-            : '**Omnia 1.0 Demo Preview:** Local math, workspace previews, and quick greetings work offline. Sign in with a verified VIZRA account (`/auth/login`) to run live Omnia 1.0 AI reasoning, grounded web citations, and file analysis with 60 free monthly credits.';
+            ? '**Guest Session:** Quick answers aur workspace previews guest mode mein chalte hain. Live Omnia AI reasoning, web citations, aur file analysis ke liye top bar se apna VIZRA account **Sign In** karein (free account included).'
+            : '**Guest Session:** Quick local answers and workspace previews are available right away. Click **Sign In** in the top bar with a free VIZRA account to unlock live Omnia AI responses, web-backed citations, and file analysis.';
       } else {
         // 3. Check temporary source cache (if not time-sensitive)
         const isTimeSensitive = /\b(latest|current|recent|today|now|2025|2026|price|weather|election)\b/i.test(rawPrompt);

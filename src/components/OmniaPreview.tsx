@@ -24,6 +24,7 @@ export interface OmniaPreviewProps {
   yTransform?: MotionValue<number>;
   onOpenWorkspace?: () => void;
   isDemoMode?: boolean;
+  onToggleDemo?: () => void;
   onStopDemo?: () => void;
 }
 
@@ -112,6 +113,7 @@ export const OmniaPreview: React.FC<OmniaPreviewProps> = ({
   yTransform,
   onOpenWorkspace,
   isDemoMode = false,
+  onToggleDemo,
   onStopDemo,
 }) => {
   const [isPlaying, setIsPlaying] = useState(true);
@@ -345,7 +347,7 @@ export const OmniaPreview: React.FC<OmniaPreviewProps> = ({
   return (
     <div
       id="omnia-preview"
-      className="relative w-full aspect-[16/10] md:aspect-[16/9] min-h-[520px] sm:min-h-[580px] md:min-h-[680px] overflow-hidden"
+      className="relative w-full py-2 sm:py-4 overflow-visible"
     >
       {/* Background Visual: Transparent ambient halo complementing HeroBackground */}
       <div className="absolute inset-0 bg-transparent pointer-events-none">
@@ -358,13 +360,13 @@ export const OmniaPreview: React.FC<OmniaPreviewProps> = ({
         />
       </div>
 
-      {/* Main Interface Window Preview: Absolutely Positioned & Centered with Parallax */}
+      {/* Main Interface Window Preview: Natural Flow with Subtle Parallax */}
       <motion.div
         style={yTransform ? { y: yTransform } : undefined}
         role="region"
-        aria-label="Omnia 1.0 Interactive Studio Preview"
+        aria-label="Omnia Interactive Studio Preview"
         data-keep-dark="true"
-        className={`absolute top-6 md:top-12 left-1/2 -translate-x-1/2 max-w-5xl w-[92%] rounded-2xl border bg-neutral-950/90 shadow-2xl backdrop-blur-xl overflow-hidden z-20 transition-colors duration-300 ${
+        className={`relative mx-auto max-w-5xl w-[92%] rounded-2xl border bg-neutral-950/95 shadow-2xl backdrop-blur-xl overflow-hidden z-20 transition-colors duration-300 ${
           isDemoMode ? 'border-[#eb3b2d]/45' : 'border-neutral-800/80 hover:border-neutral-700/80'
         }`}
       >
@@ -432,19 +434,30 @@ export const OmniaPreview: React.FC<OmniaPreviewProps> = ({
           </div>
 
           {/* Right: Interactive AI Status & Launch Action */}
-          <div className="flex items-center gap-2.5">
-            {isDemoMode && onStopDemo && (
+          <div className="flex items-center gap-2 shrink-0">
+            {isDemoMode && onStopDemo ? (
               <button
                 type="button"
                 onClick={onStopDemo}
                 onKeyDown={(e) => handleActivateKey(e, onStopDemo)}
                 aria-label="Exit Demo Tour"
-                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#eb3b2d]/15 border border-[#eb3b2d]/40 text-[11px] font-mono text-[#eb3b2d] hover:bg-[#eb3b2d]/25 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#eb3b2d]/15 border border-[#eb3b2d]/40 text-[11px] font-mono text-[#eb3b2d] hover:bg-[#eb3b2d]/25 transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
               >
-                <span>Demo Tour</span>
+                <span>Stop Tour</span>
                 <X size={11} />
               </button>
-            )}
+            ) : onToggleDemo ? (
+              <button
+                type="button"
+                onClick={onToggleDemo}
+                onKeyDown={(e) => handleActivateKey(e, onToggleDemo)}
+                aria-label="Start interactive demo tour"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-[11px] font-mono text-neutral-300 hover:text-white transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
+              >
+                <Play size={10} className="text-[#eb3b2d] fill-current" />
+                <span>Demo Tour</span>
+              </button>
+            ) : null}
             <button
               type="button"
               onClick={onOpenWorkspace}

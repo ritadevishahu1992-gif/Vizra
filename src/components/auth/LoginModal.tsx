@@ -1,4 +1,5 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import {
   X,
   Sparkles,
@@ -10,7 +11,6 @@ import {
   Mail,
   Lock,
   User as UserIcon,
-  KeyRound,
   CheckCircle2,
   AlertCircle,
   ArrowLeft,
@@ -23,8 +23,9 @@ import { trackConversionEvent } from '../../services/conversionTracking';
 export type AuthTabMode = 'signin' | 'signup' | 'forgot';
 
 /**
- * 01 · Authentication (Split-Screen Auth Modal + Password Strength + Active 18+ Eligibility Gate)
- * Connected directly to VIZRA's Firebase Authentication context.
+ * Authentication Modal rendered via React Portal into document.body at z-[110]
+ * so it always sits above Navbar (z-50), CookieConsent (z-[75]), Dialogs (z-[90]),
+ * and article/workspace layouts with proper scroll-locking and focus management.
  */
 export const LoginModal: React.FC = () => {
   const {
@@ -48,6 +49,10 @@ export const LoginModal: React.FC = () => {
   const [ageAndTermsConfirmed, setAgeAndTermsConfirmed] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [localValidationError, setLocalValidationError] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const emailInputRef = useRef<HTMLInputElement | null>(null);
+
+  const isVisible = Boolean(isLoginModalOpen && !(user && user.emailVerified));
 
   const passwordMetrics = useMemo(() => {
     const hasLength = password.length >= 8;
@@ -68,32 +73,70 @@ export const LoginModal: React.FC = () => {
     return { score, label, hasLength, hasUpper, hasNumber, hasSymbol };
   }, [password]);
 
+  // Lock body scroll and listen for Escape while modal is visible
   useEffect(() => {
-    if (!isLoginModalOpen || (user && user.emailVerified)) return;
+    if (!isVisible) return;
+
+    const previousOverflow = document.body.style.overflow;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    document.body.style.overflow = 'hidden';
+
+    const focusTimer = window.setTimeout(() => {
+      if (emailInputRef.current) {
+        emailInputRef.current.focus();
+      } else {
+        dialogRef.current?.focus();
+      }
+    }, 30);
+
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeLoginModal();
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeLoginModal();
+      }
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isLoginModalOpen, user, closeLoginModal]);
 
-  if (!isLoginModalOpen || (user && user.emailVerified)) return null;
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+      if (previouslyFocused && typeof previouslyFocused.focus === 'function') {
+        previouslyFocused.focus();
+      }
+    };
+  }, [isVisible, closeLoginModal]);
+
+  if (!isVisible || typeof document === 'undefined') return null;
 
   if (user && !user.emailVerified) {
-    return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200 overflow-y-auto">
-        <div className="relative w-full max-w-lg">
+    return createPortal(
+      <div
+        className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/75 dark:bg-black/85 backdrop-blur-md animate-in fade-in duration-200 overflow-y-auto"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) closeLoginModal();
+        }}
+      >
+        <div
+          ref={dialogRef}
+          tabIndex={-1}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Email verification pending"
+          className="relative w-full max-w-lg max-h-[92dvh] overflow-y-auto focus:outline-none"
+        >
           <button
             type="button"
             onClick={closeLoginModal}
-            className="absolute right-4 top-4 z-10 p-1.5 rounded-full text-neutral-400 hover:text-white hover:bg-neutral-800 transition-colors cursor-pointer"
+            className="absolute right-4 top-4 z-10 p-1.5 rounded-full text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-200 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
             aria-label="Close verification dialog"
           >
             <X size={18} />
           </button>
           <VerificationPendingScreen embedded />
         </div>
-      </div>
+      </div>,
+      document.body
     );
   }
 
@@ -165,16 +208,26 @@ export const LoginModal: React.FC = () => {
 
   const activeError = localValidationError || error;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200 select-none overflow-y-auto">
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[110] flex items-center justify-center p-3 sm:p-4 bg-black/75 dark:bg-black/85 backdrop-blur-md animate-in fade-in duration-200 overflow-y-auto"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) closeLoginModal();
+      }}
+    >
       <div
-        className="relative w-full max-w-4xl bg-[#090909] border border-white/[0.1] rounded-3xl shadow-2xl text-white overflow-hidden grid grid-cols-1 md:grid-cols-12"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="relative w-full max-w-4xl max-h-[92dvh] overflow-y-auto bg-white dark:bg-[#090909] border border-neutral-200 dark:border-white/[0.1] rounded-3xl shadow-2xl text-neutral-950 dark:text-white grid grid-cols-1 md:grid-cols-12 my-auto focus:outline-none"
         role="dialog"
         aria-modal="true"
         aria-labelledby="login-title"
       >
-        {/* Left Editorial Brand Panel (Desktop) */}
-        <div className="hidden md:flex md:col-span-5 bg-[#111111] border-r border-white/[0.07] p-8 flex-col justify-between relative overflow-hidden">
+        {/* Left Editorial Brand Panel (Desktop — intentionally dark studio surface) */}
+        <div
+          data-keep-dark="true"
+          className="hidden md:flex md:col-span-5 bg-[#111111] border-r border-white/[0.08] p-8 flex-col justify-between relative overflow-hidden text-white"
+        >
           <div className="absolute -top-24 -left-24 w-56 h-56 bg-[#DC2626]/15 rounded-full blur-3xl pointer-events-none" />
           <div className="absolute -bottom-24 -right-24 w-56 h-56 bg-white/[0.03] rounded-full blur-3xl pointer-events-none" />
 
@@ -186,54 +239,54 @@ export const LoginModal: React.FC = () => {
                   VIZRA
                 </span>
                 <span className="text-[10px] font-mono text-neutral-400 block mt-0.5 tracking-wider uppercase">
-                  Multimodal Creative OS
+                  AI Creative Studio
                 </span>
               </div>
             </div>
 
-            <div className="pt-4 space-y-2">
-              <span className="inline-block px-2.5 py-0.5 rounded-md bg-[#DC2626]/15 border border-[#DC2626]/30 text-[10px] font-mono uppercase tracking-wider text-[#EB3B2D]">
-                Omnia 1.0 Studio
+            <div className="pt-4 space-y-2.5">
+              <span className="inline-block px-2.5 py-0.5 rounded-md bg-[#DC2626]/20 border border-[#DC2626]/35 text-[10px] font-mono uppercase tracking-wider text-[#F87171]">
+                Powered by Omnia
               </span>
               <h3 className="text-2xl font-serif font-normal tracking-tight text-white leading-snug">
-                Precision reasoning meets 60fps creative synthesis.
+                Think, explore, and create in one intelligent workspace.
               </h3>
-              <p className="text-xs text-neutral-400 leading-relaxed">
-                Authenticate to synchronize your 10-stage production pipelines, verified RAG citations, and studio assets across devices.
+              <p className="text-xs text-neutral-300 leading-relaxed">
+                Sign in to save your Omnia conversations, keep creative projects synced across devices, and access your full studio history.
               </p>
             </div>
           </div>
 
-          <div className="relative z-10 space-y-3 pt-6 border-t border-white/[0.06]">
+          <div className="relative z-10 space-y-3 pt-6 border-t border-white/[0.08]">
             <div className="flex items-start gap-2.5 text-xs text-neutral-300">
               <Sparkles size={14} className="text-[#EB3B2D] shrink-0 mt-0.5" />
-              <span>Multi-device synchronization for projects & timelines</span>
+              <span>Sync projects and conversation history across devices</span>
             </div>
             <div className="flex items-start gap-2.5 text-xs text-neutral-300">
               <Cpu size={14} className="text-[#EB3B2D] shrink-0 mt-0.5" />
-              <span>Omnia persistent reasoning memory & grounded citations</span>
+              <span>Omnia intelligent workspace with web-backed answers</span>
             </div>
             <div className="flex items-start gap-2.5 text-xs text-neutral-300">
               <Shield size={14} className="text-[#EB3B2D] shrink-0 mt-0.5" />
-              <span>Zero-leakage encrypted workspace governance</span>
+              <span>Private, account-isolated creative workspaces</span>
             </div>
           </div>
         </div>
 
         {/* Right Interactive Authentication Form Panel */}
-        <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between relative">
+        <div className="md:col-span-7 p-5 sm:p-8 flex flex-col justify-between relative bg-white dark:bg-[#090909]">
           {/* Top Header Row */}
-          <div className="flex items-center justify-between pb-4 border-b border-white/[0.06]">
+          <div className="flex items-center justify-between pb-4 border-b border-neutral-200 dark:border-white/[0.06]">
             <div className="flex items-center gap-2">
               {mode === 'signin' || mode === 'signup' ? (
-                <div className="inline-flex p-0.5 rounded-xl bg-[#111111] border border-white/[0.08] text-xs">
+                <div className="inline-flex p-0.5 rounded-xl bg-neutral-100 dark:bg-[#111111] border border-neutral-200 dark:border-white/[0.08] text-xs">
                   <button
                     type="button"
                     onClick={() => switchMode('signin')}
                     className={`px-3.5 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${
                       mode === 'signin'
-                        ? 'bg-[#171717] text-white border border-white/[0.1]'
-                        : 'text-neutral-400 hover:text-white'
+                        ? 'bg-white dark:bg-[#1C1C22] text-neutral-950 dark:text-white shadow-sm border border-neutral-200 dark:border-white/[0.1]'
+                        : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white'
                     }`}
                   >
                     Sign In
@@ -243,8 +296,8 @@ export const LoginModal: React.FC = () => {
                     onClick={() => switchMode('signup')}
                     className={`px-3.5 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${
                       mode === 'signup'
-                        ? 'bg-[#171717] text-white border border-white/[0.1]'
-                        : 'text-neutral-400 hover:text-white'
+                        ? 'bg-white dark:bg-[#1C1C22] text-neutral-950 dark:text-white shadow-sm border border-neutral-200 dark:border-white/[0.1]'
+                        : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white'
                     }`}
                   >
                     Create Account
@@ -254,7 +307,7 @@ export const LoginModal: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => switchMode('signin')}
-                  className="inline-flex items-center gap-1.5 text-xs text-neutral-400 hover:text-white transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white transition-colors cursor-pointer"
                 >
                   <ArrowLeft size={14} />
                   <span>Back to Sign In</span>
@@ -265,7 +318,7 @@ export const LoginModal: React.FC = () => {
             <button
               type="button"
               onClick={closeLoginModal}
-              className="p-1.5 rounded-full text-neutral-400 hover:text-white hover:bg-neutral-900 transition-colors cursor-pointer"
+              className="p-2 rounded-full text-neutral-500 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D]"
               aria-label="Close authentication modal"
             >
               <X size={18} />
@@ -277,19 +330,19 @@ export const LoginModal: React.FC = () => {
             <div>
               <h2
                 id="login-title"
-                className="text-xl sm:text-2xl font-serif font-normal tracking-tight text-white"
+                className="text-xl sm:text-2xl font-serif font-normal tracking-tight text-neutral-950 dark:text-white"
               >
-                {mode === 'signin' && 'Sign in to VIZRA Workspace'}
-                {mode === 'signup' && 'Create your VIZRA Studio account'}
-                {mode === 'forgot' && 'Reset your studio password'}
+                {mode === 'signin' && 'Sign in to VIZRA'}
+                {mode === 'signup' && 'Create your VIZRA account'}
+                {mode === 'forgot' && 'Reset your password'}
               </h2>
-              <p className="text-xs text-neutral-400 mt-1 leading-relaxed">
+              <p className="text-xs text-neutral-600 dark:text-neutral-400 mt-1 leading-relaxed">
                 {mode === 'signin' &&
-                  'Use Google Single Sign-On or your workspace email credentials (18+ active platform policy).'}
+                  'Continue with Google or sign in with your email and password.'}
                 {mode === 'signup' &&
-                  'Provision an encrypted creator workspace with persistent Omnia memory.'}
+                  'Create a free account to save chats, projects, and creative preferences.'}
                 {mode === 'forgot' &&
-                  'Enter your account email and we will dispatch a password reset link.'}
+                  'Enter your account email and we will send a password reset link.'}
               </p>
             </div>
 
@@ -297,9 +350,9 @@ export const LoginModal: React.FC = () => {
             {activeError && (
               <div
                 role="alert"
-                className="p-3 rounded-xl bg-red-950/40 border border-red-800/50 text-xs text-red-200 flex items-start gap-2"
+                className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/50 text-xs text-red-800 dark:text-red-200 flex items-start gap-2"
               >
-                <AlertCircle size={15} className="text-[#EB3B2D] shrink-0 mt-0.5" />
+                <AlertCircle size={15} className="text-[#DC2626] dark:text-[#EB3B2D] shrink-0 mt-0.5" />
                 <span>{activeError}</span>
               </div>
             )}
@@ -308,9 +361,9 @@ export const LoginModal: React.FC = () => {
             {statusMessage && (
               <div
                 role="status"
-                className="p-3 rounded-xl bg-emerald-950/40 border border-emerald-800/50 text-xs text-emerald-200 flex items-start gap-2"
+                className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50 text-xs text-emerald-800 dark:text-emerald-200 flex items-start gap-2"
               >
-                <CheckCircle2 size={15} className="text-emerald-400 shrink-0 mt-0.5" />
+                <CheckCircle2 size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                 <span>{statusMessage}</span>
               </div>
             )}
@@ -335,9 +388,9 @@ export const LoginModal: React.FC = () => {
                       setIsSubmitting(false);
                     }
                   }}
-                  className="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-xl bg-white text-black font-semibold text-xs sm:text-sm hover:bg-neutral-200 disabled:opacity-60 transition-all duration-200 shadow-md cursor-pointer group"
+                  className="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-xl bg-neutral-950 dark:bg-white text-white dark:text-black font-semibold text-xs sm:text-sm hover:bg-neutral-800 dark:hover:bg-neutral-200 disabled:opacity-60 transition-all duration-200 shadow-sm cursor-pointer group"
                 >
-                  <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+                  <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                     <path
                       fill="#4285F4"
                       d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
@@ -358,34 +411,34 @@ export const LoginModal: React.FC = () => {
                   <span>{isSubmitting ? 'Opening Google Sign-In…' : 'Continue with Google'}</span>
                   <ArrowRight
                     size={14}
-                    className="group-hover:translate-x-0.5 transition-transform text-neutral-600"
+                    className="group-hover:translate-x-0.5 transition-transform opacity-75"
                   />
                 </button>
 
                 <div className="relative flex items-center justify-center">
-                  <div className="border-t border-white/[0.07] w-full" />
-                  <span className="bg-[#090909] px-3 text-[10px] font-mono uppercase tracking-wider text-neutral-500 shrink-0">
+                  <div className="border-t border-neutral-200 dark:border-white/[0.08] w-full" />
+                  <span className="bg-white dark:bg-[#090909] px-3 text-[10px] font-mono uppercase tracking-wider text-neutral-500 shrink-0">
                     or continue with email
                   </span>
-                  <div className="border-t border-white/[0.07] w-full" />
+                  <div className="border-t border-neutral-200 dark:border-white/[0.08] w-full" />
                 </div>
               </>
             )}
 
-            {/* Email / Password / OTP Form */}
+            {/* Email / Password Form */}
             <form onSubmit={handleFormSubmit} className="space-y-3.5">
               {mode === 'signup' && (
                 <div>
                   <label
                     htmlFor="vizra-auth-name"
-                    className="block text-[11px] font-medium text-neutral-300 mb-1"
+                    className="block text-[11px] font-medium text-neutral-700 dark:text-neutral-300 mb-1"
                   >
                     Full Name / Studio Handle
                   </label>
                   <div className="relative">
                     <UserIcon
                       size={14}
-                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500"
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500"
                     />
                     <input
                       id="vizra-auth-name"
@@ -394,7 +447,7 @@ export const LoginModal: React.FC = () => {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Ada Lovelace"
-                      className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-[#111111] border border-white/[0.08] focus:border-[#DC2626] focus:outline-none text-xs text-white placeholder-neutral-500 transition-colors"
+                      className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-[#111111] border border-neutral-300 dark:border-white/[0.1] focus:border-[#DC2626] focus:outline-none text-xs text-neutral-950 dark:text-white placeholder-neutral-400 dark:placeholder-neutral-500 transition-colors"
                     />
                   </div>
                 </div>
@@ -403,23 +456,24 @@ export const LoginModal: React.FC = () => {
               <div>
                 <label
                   htmlFor="vizra-auth-email"
-                  className="block text-[11px] font-medium text-neutral-300 mb-1"
+                  className="block text-[11px] font-medium text-neutral-700 dark:text-neutral-300 mb-1"
                 >
                   Email Address
                 </label>
                 <div className="relative">
                   <Mail
                     size={14}
-                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500"
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500"
                   />
                   <input
+                    ref={emailInputRef}
                     id="vizra-auth-email"
                     type="email"
                     autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="creator@vizra.ai"
-                    className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-[#111111] border border-white/[0.08] focus:border-[#DC2626] focus:outline-none text-xs text-white placeholder-neutral-500 transition-colors"
+                    className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-neutral-50 dark:bg-[#111111] border border-neutral-300 dark:border-white/[0.1] focus:border-[#DC2626] focus:outline-none text-xs text-neutral-950 dark:text-white placeholder-neutral-400 dark:placeholder-neutral-500 transition-colors"
                   />
                 </div>
               </div>
@@ -429,7 +483,7 @@ export const LoginModal: React.FC = () => {
                   <div className="flex items-center justify-between mb-1">
                     <label
                       htmlFor="vizra-auth-password"
-                      className="text-[11px] font-medium text-neutral-300"
+                      className="text-[11px] font-medium text-neutral-700 dark:text-neutral-300"
                     >
                       Password
                     </label>
@@ -437,7 +491,7 @@ export const LoginModal: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => switchMode('forgot')}
-                        className="text-[11px] text-neutral-400 hover:text-[#EB3B2D] transition-colors cursor-pointer"
+                        className="text-[11px] text-neutral-600 dark:text-neutral-400 hover:text-[#DC2626] dark:hover:text-[#EB3B2D] transition-colors cursor-pointer"
                       >
                         Forgot password?
                       </button>
@@ -446,7 +500,7 @@ export const LoginModal: React.FC = () => {
                   <div className="relative">
                     <Lock
                       size={14}
-                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500"
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500"
                     />
                     <input
                       id="vizra-auth-password"
@@ -457,12 +511,12 @@ export const LoginModal: React.FC = () => {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••••••"
-                      className="w-full pl-9 pr-10 py-2.5 rounded-xl bg-[#111111] border border-white/[0.08] focus:border-[#DC2626] focus:outline-none text-xs text-white placeholder-neutral-500 transition-colors"
+                      className="w-full pl-9 pr-10 py-2.5 rounded-xl bg-neutral-50 dark:bg-[#111111] border border-neutral-300 dark:border-white/[0.1] focus:border-[#DC2626] focus:outline-none text-xs text-neutral-950 dark:text-white placeholder-neutral-400 dark:placeholder-neutral-500 transition-colors"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-white cursor-pointer"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white cursor-pointer"
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
                     >
                       {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
@@ -473,14 +527,14 @@ export const LoginModal: React.FC = () => {
                   {mode === 'signup' && password.length > 0 && (
                     <div className="mt-2 space-y-1.5">
                       <div className="flex items-center justify-between text-[10px] font-mono">
-                        <span className="text-neutral-400">Password strength</span>
+                        <span className="text-neutral-500 dark:text-neutral-400">Password strength</span>
                         <span
                           className={
                             passwordMetrics.score >= 3
-                              ? 'text-emerald-400'
+                              ? 'text-emerald-600 dark:text-emerald-400'
                               : passwordMetrics.score === 2
-                              ? 'text-amber-400'
-                              : 'text-[#EB3B2D]'
+                              ? 'text-amber-600 dark:text-amber-400'
+                              : 'text-[#DC2626] dark:text-[#EB3B2D]'
                           }
                         >
                           {passwordMetrics.label}
@@ -497,7 +551,7 @@ export const LoginModal: React.FC = () => {
                                   : passwordMetrics.score === 2
                                   ? 'bg-amber-500'
                                   : 'bg-[#DC2626]'
-                                : 'bg-neutral-800'
+                                : 'bg-neutral-200 dark:bg-neutral-800'
                             }`}
                           />
                         ))}
@@ -509,7 +563,7 @@ export const LoginModal: React.FC = () => {
 
               {/* Mandatory 18+ Age & Terms Confirmation on Sign Up */}
               {mode === 'signup' && (
-                <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[#111111] border border-white/[0.08] cursor-pointer text-[11px] text-neutral-300 leading-relaxed">
+                <label className="flex items-start gap-2.5 p-3 rounded-xl bg-neutral-50 dark:bg-[#111111] border border-neutral-200 dark:border-white/[0.08] cursor-pointer text-[11px] text-neutral-700 dark:text-neutral-300 leading-relaxed">
                   <input
                     type="checkbox"
                     checked={ageAndTermsConfirmed}
@@ -537,7 +591,7 @@ export const LoginModal: React.FC = () => {
                       : mode === 'signin'
                       ? 'Sign In with Email'
                       : mode === 'signup'
-                      ? 'Create Studio Account'
+                      ? 'Create Account'
                       : 'Send Reset Instructions'}
                   </span>
                   <ArrowRight size={14} />
@@ -547,11 +601,12 @@ export const LoginModal: React.FC = () => {
           </div>
 
           {/* Footer Note */}
-          <div className="pt-3 border-t border-white/[0.06] text-center text-[11px] text-neutral-500 font-sans">
-            Minimum age 18+ required to access VIZRA Workspace under active platform policy. By authenticating, you agree to our Terms of Service &amp; Privacy Governance.
+          <div className="pt-3 border-t border-neutral-200 dark:border-white/[0.06] text-center text-[11px] text-neutral-500 font-sans">
+            Minimum age 18+ required to access VIZRA Workspace under active platform policy. By signing in, you agree to our Terms of Service &amp; Privacy Policy.
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

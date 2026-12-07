@@ -6,12 +6,16 @@ import {
   Code,
   Globe,
   ArrowUpRight,
-  Music,
-  Atom,
   EyeOff,
   Clock,
   Sliders,
   ShieldAlert,
+  Sparkles,
+  Wrench,
+  Cpu,
+  Compass,
+  Wand2,
+  Lightbulb,
 } from 'lucide-react';
 import { AIMode } from '../../types/ai';
 import { Tooltip } from '../ui/Tooltip';
@@ -28,43 +32,74 @@ interface EmptyStateProps {
 }
 
 const MODE_TOOLTIPS: Record<AIMode, string> = {
-  quick: 'Fast, concise answers for everyday questions.',
-  think: 'Deep step-by-step reasoning for complex logic and math.',
-  research: 'Live web research with verified source citations.',
-  science: 'Analyze proteins, chemical molecules, and PubMed papers.',
-  create: 'Draft scripts, storyboards, and 10-stage creative projects.',
-  code: 'Write, debug, and refactor production-ready code.',
-  analyze: 'Inspect uploaded PDFs, CSV spreadsheets, and images.',
+  quick: 'Fast, clear answers for everyday creative and technical questions.',
+  think: 'Step-by-step reasoning for complex strategy, logic, and planning.',
+  research: 'Structured research and synthesis with clear references.',
+  science: 'Experimental science explorer for research topics and structured study.',
+  create: 'Draft scripts, project briefs, storyboards, and creative concepts.',
+  code: 'Write, debug, and refine clean code for web and creative tools.',
+  analyze: 'Inspect uploaded documents, notes, spreadsheets, and images.',
 };
+
+const WORKSPACE_DESTINATIONS = [
+  {
+    label: 'Creative Studio',
+    desc: 'Motion, visual direction & interactive concepts',
+    to: '/studio',
+    icon: Cpu,
+    status: 'Available',
+  },
+  {
+    label: 'AI Tools',
+    desc: 'Writing, design, code & research workflows',
+    to: '/tools',
+    icon: Wrench,
+    status: 'Available',
+  },
+  {
+    label: 'Prompt Optimizer',
+    desc: 'Structure creative prompts with zero sign-up',
+    to: '/free-ai-prompt-optimizer',
+    icon: Wand2,
+    status: 'Available',
+  },
+  {
+    label: '3D Showcase',
+    desc: 'Curated visual inspiration & prompt ideas',
+    to: '/explore',
+    icon: Compass,
+    status: 'Preview',
+  },
+];
 
 const suggestions = [
   {
-    category: 'Science & Discovery',
-    icon: Atom,
-    mode: 'science' as AIMode,
-    prompt: 'Analyze human p53 (TP53) structure in AlphaFold DB and find associated PubMed clinical trials.',
-    desc: 'AlphaFold DB predictions, PubChem chemical structures & PubMed citations',
-  },
-  {
-    category: 'AI Music & Audio',
-    icon: Music,
-    mode: 'create' as AIMode,
-    prompt: 'Generate a 30-second dark ambient cinematic soundtrack with analog synths.',
-    desc: 'Audio clips, jingles & background music via Omnia Audio Studio',
-  },
-  {
-    category: 'Concepts & Architecture',
-    icon: Code,
+    category: 'Explain a Concept',
+    icon: Lightbulb,
     mode: 'quick' as AIMode,
-    prompt: 'What is the difference between React and Vue?',
-    desc: 'Clear comparisons, engineering principles & frameworks',
+    prompt: 'Explain how modern creative AI workflows combine language models, visual tools, and human art direction.',
+    desc: 'Clear breakdown without jargon',
   },
   {
-    category: 'Research',
+    category: 'Project Brief',
+    icon: Sparkles,
+    mode: 'create' as AIMode,
+    prompt: 'Create a structured creative brief and 5-scene visual storyboard for a 30-second product launch film.',
+    desc: 'Ready-to-use brief, pacing & shot list',
+  },
+  {
+    category: 'Creative Coding',
+    icon: Code,
+    mode: 'code' as AIMode,
+    prompt: 'Write a clean, accessible React and TypeScript component for an interactive feature comparison table.',
+    desc: 'Production-ready code with clear explanations',
+  },
+  {
+    category: 'Explore & Research',
     icon: Globe,
     mode: 'research' as AIMode,
-    prompt: 'Research the latest astrophysics discoveries on supermassive black holes.',
-    desc: 'Fact-checked synthesis, academic sources & verification',
+    prompt: 'Compare the strengths of visual design systems, motion guidelines, and accessible color palettes for web apps.',
+    desc: 'Structured comparison & practical takeaways',
   },
 ];
 
@@ -91,18 +126,18 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
             <div className="mb-3 p-3 rounded-2xl bg-[#eb3b2d]/10 border border-[#eb3b2d]/30 text-[#eb3b2d]">
               <EyeOff size={24} />
             </div>
-            <h1 className="text-2xl md:text-3xl font-semibold tracking-tight text-white">
+            <h1 className="text-2xl md:text-3xl font-semibold tracking-tight text-neutral-950 dark:text-white">
               Temporary Chat
             </h1>
-            <p className="text-neutral-400 text-sm max-w-lg mt-2 leading-relaxed">
-              Messages in this session stay strictly in client memory, are never saved to your sidebar history or Firestore, and are excluded from analytics and continuous learning logs.
+            <p className="text-neutral-600 dark:text-neutral-400 text-sm max-w-lg mt-2 leading-relaxed">
+              Messages in this session stay strictly in browser memory, are never saved to your sidebar history or account storage, and automatically clear when the timer expires.
             </p>
           </div>
 
           {/* Session TTL & Custom Instructions Card */}
-          <div className="text-left rounded-2xl bg-[#0e0e0e] border border-neutral-800 p-4 sm:p-5 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-neutral-800/80">
-              <div className="flex items-center gap-2 text-xs font-medium text-white">
+          <div className="text-left rounded-2xl bg-white dark:bg-[#0e0e0e] border border-neutral-200 dark:border-neutral-800 p-4 sm:p-5 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-neutral-200 dark:border-neutral-800/80">
+              <div className="flex items-center gap-2 text-xs font-medium text-neutral-950 dark:text-white">
                 <Clock size={14} className="text-[#eb3b2d]" />
                 <span>Auto-Wipe Session Expiration</span>
               </div>
@@ -115,8 +150,8 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
                       onClick={() => onChangeTemporaryTtl(mins)}
                       className={`px-2.5 py-1 rounded-lg text-xs font-mono border transition-colors cursor-pointer ${
                         temporaryTtlMinutes === mins
-                          ? 'bg-white text-black border-white font-semibold'
-                          : 'bg-neutral-900 text-neutral-400 border-neutral-800 hover:text-white'
+                          ? 'bg-neutral-950 text-white border-neutral-950 dark:bg-white dark:text-black dark:border-white font-semibold'
+                          : 'bg-neutral-100 text-neutral-700 border-neutral-200 hover:text-neutral-950 dark:bg-neutral-900 dark:text-neutral-400 dark:border-neutral-800 dark:hover:text-white'
                       }`}
                     >
                       {mins}m
@@ -130,7 +165,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
               <div className="space-y-1.5">
                 <label
                   htmlFor="temp-session-instructions"
-                  className="flex items-center gap-1.5 text-xs font-medium text-neutral-300"
+                  className="flex items-center gap-1.5 text-xs font-medium text-neutral-700 dark:text-neutral-300"
                 >
                   <Sliders size={12} className="text-[#eb3b2d]" />
                   <span>Session-Only Instructions (Optional)</span>
@@ -141,26 +176,26 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
                   maxLength={1500}
                   value={temporaryInstructions}
                   onChange={(e) => onChangeTemporaryInstructions(e.target.value)}
-                  placeholder="e.g., Reply in concise bullet points. Focus strictly on TypeScript architecture..."
-                  className="w-full px-3 py-2 rounded-xl bg-neutral-950 border border-neutral-800 focus:border-[#eb3b2d] focus:outline-none text-xs text-white placeholder-neutral-500 resize-none"
+                  placeholder="e.g., Reply in concise bullet points. Focus strictly on visual layout..."
+                  className="w-full px-3 py-2 rounded-xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 focus:border-[#eb3b2d] focus:outline-none text-xs text-neutral-950 dark:text-white placeholder-neutral-500 resize-none"
                 />
               </div>
             )}
 
-            <div className="flex items-start gap-2.5 pt-2 border-t border-neutral-800/80 text-[11px] text-neutral-400 leading-relaxed">
-              <ShieldAlert size={14} className="text-amber-400 shrink-0 mt-0.5" />
+            <div className="flex items-start gap-2.5 pt-2 border-t border-neutral-200 dark:border-neutral-800/80 text-[11px] text-neutral-600 dark:text-neutral-400 leading-relaxed">
+              <ShieldAlert size={14} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
               <p>
-                <strong className="text-neutral-200 font-medium">Retention Disclosure:</strong> VIZRA does not persist Temporary Chat transcripts to your account or local history. Prompts sent for AI inference are still transmitted via VIZRA&apos;s encrypted HTTPS gateway to your selected AI model provider subject to provider processing terms. Use of this mode is governed by our{' '}
+                <strong className="text-neutral-900 dark:text-neutral-200 font-medium">Retention Disclosure:</strong> VIZRA does not persist Temporary Chat transcripts to your account or local history. Prompts sent for AI generation are transmitted securely to your selected model provider under our{' '}
                 <Link
                   to="/terms-and-conditions"
-                  className="text-white underline underline-offset-2 hover:text-[#eb3b2d]"
+                  className="text-neutral-950 dark:text-white underline underline-offset-2 hover:text-[#eb3b2d]"
                 >
                   Terms &amp; Conditions
                 </Link>{' '}
                 and{' '}
                 <Link
                   to="/privacy-policy"
-                  className="text-white underline underline-offset-2 hover:text-[#eb3b2d]"
+                  className="text-neutral-950 dark:text-white underline underline-offset-2 hover:text-[#eb3b2d]"
                 >
                   Privacy Policy
                 </Link>
@@ -174,38 +209,38 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   }
 
   return (
-    <div className="flex-1 flex flex-col items-center justify-center p-6 max-w-2xl mx-auto select-none my-auto">
-      {/* Brand Symbol & Heading */}
+    <div className="flex-1 flex flex-col items-center justify-center px-4 py-6 sm:p-6 max-w-3xl w-full mx-auto select-none my-auto">
+      {/* Brand Symbol & Welcoming First-Time Introduction */}
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
         className="text-center mb-6 flex flex-col items-center"
       >
-        <div className="mb-5 w-12 h-12 rounded-2xl bg-[#141418] border border-[#23232A] flex items-center justify-center shadow-[0_0_14px_rgba(220,20,60,0.2)]">
+        <div className="mb-4 w-12 h-12 rounded-2xl bg-white dark:bg-[#141418] border border-neutral-200 dark:border-[#23232A] flex items-center justify-center shadow-sm dark:shadow-[0_0_14px_rgba(220,20,60,0.2)]">
           <VizraLogo size={26} />
         </div>
 
-        <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-100 mb-2 [text-wrap:balance]">
-          Start a conversation with Omnia.
+        <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-neutral-950 dark:text-zinc-100 mb-2 [text-wrap:balance]">
+          Welcome to Omnia.
         </h1>
 
-        <p className="text-zinc-400 text-sm sm:text-[15px] max-w-md leading-relaxed">
-          Your ideas. Omnia&apos;s intelligence. Built for deep reasoning, grounded research, and structured creation.
+        <p className="text-neutral-600 dark:text-zinc-400 text-sm sm:text-[15px] max-w-lg leading-relaxed">
+          Your intelligent workspace for thinking, exploring and creating inside VIZRA. Ask a question below, switch modes, or jump into a creative studio tool.
         </p>
       </motion.div>
 
       {/* Mode Quick Select */}
       {onSelectMode && (
-        <div className="flex flex-wrap items-center justify-center gap-1.5 mb-6 max-w-lg">
+        <div className="flex flex-wrap items-center justify-center gap-1.5 mb-6 max-w-xl">
           {[
             { id: 'quick' as AIMode, label: 'Quick' },
             { id: 'think' as AIMode, label: 'Think' },
             { id: 'research' as AIMode, label: 'Research' },
-            { id: 'science' as AIMode, label: 'Science' },
-            { id: 'create' as AIMode, label: 'Draft' },
+            { id: 'create' as AIMode, label: 'Create' },
             { id: 'code' as AIMode, label: 'Code' },
             { id: 'analyze' as AIMode, label: 'Analyze' },
+            { id: 'science' as AIMode, label: 'Science (Preview)' },
           ].map((m) => (
             <Tooltip
               key={m.id}
@@ -219,7 +254,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
                 className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer border whitespace-nowrap ${
                   activeMode === m.id
                     ? 'bg-[#DC143C] text-white border-[#DC143C] shadow-[0_0_12px_rgba(220,20,60,0.25)]'
-                    : 'bg-[#141418] text-zinc-300 border-[#23232A] hover:bg-[#1B1B21] hover:text-white hover:border-[#DC143C]/40'
+                    : 'bg-white dark:bg-[#141418] text-neutral-700 dark:text-zinc-300 border-neutral-200 dark:border-[#23232A] hover:bg-neutral-100 dark:hover:bg-[#1B1B21] hover:text-neutral-950 dark:hover:text-white hover:border-[#DC143C]/40'
                 }`}
               >
                 {m.label}
@@ -229,12 +264,12 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
         </div>
       )}
 
-      {/* Suggestion Cards Grid */}
+      {/* Starter Prompt Cards */}
       <motion.div
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-        className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full"
+        transition={{ duration: 0.35, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
+        className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full mb-5"
       >
         {suggestions.map((item, idx) => {
           const Icon = item.icon;
@@ -243,32 +278,87 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
               key={idx}
               type="button"
               onClick={() => onSelectPrompt(item.prompt, item.mode)}
-              className="text-left p-4 rounded-2xl bg-[#141418] hover:bg-[#1B1B21] border border-[#23232A] hover:border-[#DC143C]/45 transition-all duration-150 cursor-pointer group flex flex-col justify-between"
+              className="text-left p-4 rounded-2xl bg-white hover:bg-neutral-50 dark:bg-[#141418] dark:hover:bg-[#1B1B21] border border-neutral-200 dark:border-[#23232A] hover:border-[#DC143C]/45 transition-all duration-150 cursor-pointer group flex flex-col justify-between shadow-sm dark:shadow-none"
             >
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
                   <Icon size={14} className="text-[#DC143C]" />
-                  <span className="text-xs font-medium text-zinc-400">
+                  <span className="text-xs font-medium text-neutral-600 dark:text-zinc-400">
                     {item.category}
                   </span>
                 </div>
                 <ArrowUpRight
                   size={14}
-                  className="text-zinc-500 group-hover:text-[#DC143C] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
+                  className="text-neutral-400 dark:text-zinc-500 group-hover:text-[#DC143C] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
                 />
               </div>
 
               <div className="space-y-1">
-                <span className="text-sm font-medium text-zinc-100 block group-hover:text-white transition-colors line-clamp-2 leading-snug">
-                  &quot;{item.prompt}&quot;
+                <span className="text-sm font-medium text-neutral-900 dark:text-zinc-100 block group-hover:text-neutral-950 dark:group-hover:text-white transition-colors line-clamp-2 leading-snug">
+                  &ldquo;{item.prompt}&rdquo;
                 </span>
-                <span className="text-[11px] text-zinc-500 block leading-snug">
+                <span className="text-[11px] text-neutral-500 dark:text-zinc-500 block leading-snug">
                   {item.desc}
                 </span>
               </div>
             </button>
           );
         })}
+      </motion.div>
+
+      {/* VIZRA Ecosystem Discovery Bar */}
+      <motion.div
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+        className="w-full pt-4 border-t border-neutral-200 dark:border-white/[0.06]"
+      >
+        <div className="flex items-center justify-between mb-2.5 px-0.5">
+          <span className="text-[11px] font-mono uppercase tracking-wider text-neutral-500 dark:text-zinc-500">
+            Explore VIZRA Workspace
+          </span>
+          <Link
+            to="/features"
+            className="text-[11px] font-medium text-neutral-600 hover:text-[#DC143C] dark:text-zinc-400 dark:hover:text-white transition-colors inline-flex items-center gap-1"
+          >
+            <span>All features</span>
+            <ArrowUpRight size={11} />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+          {WORKSPACE_DESTINATIONS.map((dest) => {
+            const Icon = dest.icon;
+            return (
+              <Link
+                key={dest.to}
+                to={dest.to}
+                className="p-3 rounded-xl bg-white hover:bg-neutral-50 dark:bg-[#111115] dark:hover:bg-[#18181F] border border-neutral-200 dark:border-[#23232A] hover:border-[#DC143C]/40 transition-colors group flex flex-col justify-between gap-1.5"
+              >
+                <div className="flex items-center justify-between gap-1.5">
+                  <Icon size={14} className="text-[#DC143C] shrink-0" />
+                  <span
+                    className={`text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded ${
+                      dest.status === 'Preview'
+                        ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300'
+                        : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
+                    }`}
+                  >
+                    {dest.status}
+                  </span>
+                </div>
+                <div>
+                  <div className="text-xs font-semibold text-neutral-900 dark:text-zinc-100 group-hover:text-[#DC143C] dark:group-hover:text-white transition-colors">
+                    {dest.label}
+                  </div>
+                  <div className="text-[10px] text-neutral-500 dark:text-zinc-400 leading-snug line-clamp-2 mt-0.5">
+                    {dest.desc}
+                  </div>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
       </motion.div>
     </div>
   );

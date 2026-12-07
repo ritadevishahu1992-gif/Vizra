@@ -14,9 +14,17 @@ import {
 
 export type SystemStatusLevel = 'normal' | 'heavy_traffic' | 'limited_access';
 
+export type AvailabilityState =
+  | 'operational'
+  | 'degraded'
+  | 'unavailable'
+  | 'maintenance'
+  | 'preview';
+
 export interface SystemStatusDetails {
   apiReachable: boolean;
   aiServiceReady: boolean;
+  activeProviders: string[];
   activeRequests: number;
   maxConcurrent: number;
   queuedRequests: number;
@@ -27,8 +35,16 @@ export interface SystemStatusDetails {
 }
 
 export interface SystemStatusContextValue {
+  /** Legacy 3-tier status retained for backwards compatibility */
   level: SystemStatusLevel;
+  /** Legacy label retained for backwards compatibility */
   label: 'Normal' | 'Heavy Traffic' | 'Limited Access';
+  /** Canonical unified availability state across the entire VIZRA UI */
+  availability: AvailabilityState;
+  /** User-facing availability label (Operational | Degraded | Temporarily Unavailable | Maintenance | Preview) */
+  availabilityLabel: string;
+  /** Compact badge label for tight header spaces */
+  shortLabel: string;
   latencyMs: number | null;
   lastCheckedAt: Date | null;
   isChecking: boolean;
@@ -42,10 +58,20 @@ const HEAVY_TRAFFIC_LATENCY_MS = 600;
 const LIMITED_ACCESS_LATENCY_MS = 2_500;
 const LIVE_SIGNAL_TTL_MS = 40_000;
 
+interface ProviderHealthSnapshot {
+  provider?: string;
+  status?: 'healthy' | 'degraded' | 'unavailable' | string;
+  consecutiveFailures?: number;
+}
+
 interface HealthApiResponse {
   status?: string;
-  serviceState?: SystemStatusLevel;
+  serviceState?: SystemStatusLevel | 'maintenance' | 'preview';
+  maintenance?: boolean;
   hasGemini?: boolean;
+  hasGroq?: boolean;
+  hasOpenRouter?: boolean;
+  providers?: Record<string, ProviderHealthSnapshot>;
   reliability?: {
     activeAiRequests?: number;
     maxConcurrentAiRequests?: number;
@@ -67,16 +93,39 @@ export const STATUS_LABELS: Record<
   limited_access: 'Limited Access',
 };
 
+export const AVAILABILITY_LABELS: Record<AvailabilityState, string> = {
+  operational: 'Operational',
+  degraded: 'Degraded',
+  unavailable: 'Temporarily Unavailable',
+  maintenance: 'Maintenance',
+  preview: 'Preview',
+};
+
+export const AVAILABILITY_SHORT_LABELS: Record<AvailabilityState, string> = {
+  operational: 'Operational',
+  degraded: 'Degraded',
+  unavailable: 'Unavailable',
+  maintenance: 'Maintenance',
+  preview: 'Preview',
+};
+
+function availabilityToLegacyLevel(state: AvailabilityState): SystemStatusLevel {
+  if (state === 'operational' || state === 'preview') return 'normal';
+  if (state === 'degraded') return 'heavy_traffic';
+  return 'limited_access';
+}
+
 const DEFAULT_DETAILS: SystemStatusDetails = {
   apiReachable: true,
   aiServiceReady: true,
+  activeProviders: [],
   activeRequests: 0,
   maxConcurrent: 6,
   queuedRequests: 0,
   maxQueueSize: 24,
   degradedModels: [],
   backendP95LatencyMs: null,
-  reason: 'All core services and Omnia AI are operating normally.',
+  reason: 'All core VIZRA services and Omnia AI are operating normally.',
 };
 
 const SystemStatusContext = createContext<SystemStatusContextValue | null>(null);
@@ -84,7 +133,7 @@ const SystemStatusContext = createContext<SystemStatusContextValue | null>(null)
 export const SystemStatusProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const [level, setLevel] = useState<SystemStatusLevel>('normal');
+  const [availability, setAvailability] = useState<AvailabilityState>('operational');
   const [latencyMs, setLatencyMs] = useState<number | null>(null);
   const [lastCheckedAt, setLastCheckedAt] = useState<Date | null>(null);
   const [isChecking, setIsChecking] = useState<boolean>(false);
@@ -107,14 +156,15 @@ export const SystemStatusProvider: React.FC<{ children: React.ReactNode }> = ({
       inFlightRef.current = false;
       lastCheckTsRef.current = Date.now();
       if (mountedRef.current) {
-        setLevel('limited_access');
+        setAvailability('unavailable');
         setLatencyMs(null);
         setLastCheckedAt(new Date());
         setDetails({
           ...DEFAULT_DETAILS,
           apiReachable: false,
           aiServiceReady: false,
-          reason: 'Network connection unavailable. Static studio tools remain accessible.',
+          reason:
+            'Your browser appears offline. Static pages remain readable, and Omnia AI will resume once reconnected.',
         });
         setIsChecking(false);
       }
@@ -145,10 +195,14 @@ export const SystemStatusProvider: React.FC<{ children: React.ReactNode }> = ({
       window.clearTimeout(timeoutId);
 
       if (!response.ok) {
-        const nextLevel: SystemStatusLevel =
-          response.status === 429 ? 'heavy_traffic' : 'limited_access';
+        const nextState: AvailabilityState =
+          response.status === 503
+            ? 'maintenance'
+            : response.status === 429
+            ? 'degraded'
+            : 'unavailable';
         if (mountedRef.current) {
-          setLevel(nextLevel);
+          setAvailability(nextState);
           setLatencyMs(elapsedMs);
           setLastCheckedAt(new Date());
           setDetails({
@@ -157,8 +211,10 @@ export const SystemStatusProvider: React.FC<{ children: React.ReactNode }> = ({
             aiServiceReady: response.status === 429,
             reason:
               response.status === 429
-                ? 'Elevated request volume detected. Responses may take slightly longer.'
-                : `Backend health check returned HTTP ${response.status}. Service access is currently limited.`,
+                ? 'Elevated request volume detected. Responses may take slightly longer than usual.'
+                : response.status === 503
+                ? 'VIZRA services are undergoing maintenance or restarting. Please check back shortly.'
+                : 'Unable to verify live AI service health right now. Core studio pages remain accessible.',
           });
         }
         return;
@@ -182,20 +238,44 @@ export const SystemStatusProvider: React.FC<{ children: React.ReactNode }> = ({
       const allModelsDegraded =
         modelNames.length > 0 && degradedModels.length === modelNames.length;
 
-      const aiServiceReady = data.hasGemini !== false;
+      const activeProviders: string[] = [];
+      if (data.hasGemini) activeProviders.push('Gemini');
+      if (data.hasGroq) activeProviders.push('Groq');
+      if (data.hasOpenRouter) activeProviders.push('OpenRouter');
+
+      const hasExplicitProviderFlags =
+        data.hasGemini !== undefined ||
+        data.hasGroq !== undefined ||
+        data.hasOpenRouter !== undefined;
+
+      const providerEntries = data.providers ? Object.values(data.providers) : [];
+      const hasAnyHealthyProvider =
+        providerEntries.length > 0
+          ? providerEntries.some((p) => p.status !== 'unavailable')
+          : true;
+
+      const aiServiceReady = hasExplicitProviderFlags
+        ? activeProviders.length > 0 && hasAnyHealthyProvider
+        : data.status === 'ok';
+
       const queueSaturated = maxQueueSize > 0 && queuedRequests >= maxQueueSize;
       const highConcurrency =
         maxConcurrent > 0 && activeRequests >= Math.max(1, Math.ceil(maxConcurrent * 0.7));
 
-      // Check if an active live API overload/unavailable signal occurred very recently
       const signal = recentSignalRef.current;
       const signalActive =
         signal !== null && Date.now() - signal.timestamp < LIVE_SIGNAL_TTL_MS;
 
-      let computedLevel: SystemStatusLevel = 'normal';
-      let reason = 'All core services and Omnia AI are operating normally.';
+      let computedState: AvailabilityState = 'operational';
+      let reason = 'All core VIZRA services and Omnia AI are operating normally.';
 
-      if (
+      if (data.maintenance || data.serviceState === 'maintenance') {
+        computedState = 'maintenance';
+        reason = 'VIZRA AI services are currently in scheduled maintenance.';
+      } else if (data.serviceState === 'preview') {
+        computedState = 'preview';
+        reason = 'Running in Preview mode. Core creative tools are available to explore.';
+      } else if (
         data.status !== 'ok' ||
         !aiServiceReady ||
         data.serviceState === 'limited_access' ||
@@ -203,17 +283,19 @@ export const SystemStatusProvider: React.FC<{ children: React.ReactNode }> = ({
         queueSaturated ||
         elapsedMs >= LIMITED_ACCESS_LATENCY_MS
       ) {
-        computedLevel = 'limited_access';
+        computedState = 'unavailable';
         if (!aiServiceReady) {
-          reason = 'Omnia AI service is temporarily unavailable. Core web features remain active.';
+          reason =
+            'Omnia AI is temporarily unavailable. Static studio tools, guides, and documentation remain accessible.';
         } else if (allModelsDegraded) {
-          reason = 'AI model endpoints are experiencing degraded availability.';
+          reason =
+            'AI model providers are currently experiencing an interruption. Please try again shortly.';
         } else if (queueSaturated) {
-          reason = 'Request capacity is currently saturated. New AI requests may be delayed.';
+          reason = 'Request capacity is currently full. New AI requests may be delayed.';
         } else if (elapsedMs >= LIMITED_ACCESS_LATENCY_MS) {
-          reason = `Severe backend latency detected (${elapsedMs} ms). Access may be intermittent.`;
+          reason = `High response latency detected (${elapsedMs} ms). AI responses may be intermittent.`;
         } else {
-          reason = 'Service availability is currently restricted.';
+          reason = 'Omnia AI is temporarily unavailable. Please try again in a moment.';
         }
       } else if (
         data.serviceState === 'heavy_traffic' ||
@@ -223,31 +305,32 @@ export const SystemStatusProvider: React.FC<{ children: React.ReactNode }> = ({
         degradedModels.length > 0 ||
         avgQueueWaitMs >= 1500
       ) {
-        computedLevel = 'heavy_traffic';
+        computedState = 'degraded';
         if (queuedRequests > 0) {
-          reason = `Handling high traffic (${queuedRequests} queued). Responses may take slightly longer.`;
+          reason = `Handling elevated traffic (${queuedRequests} queued). Responses may take slightly longer.`;
         } else if (degradedModels.length > 0) {
-          reason = 'Elevated load on primary AI model; automatic fallback routing is active.';
+          reason = 'Some models are under load; automatic fallback routing is active.';
         } else if (elapsedMs >= HEAVY_TRAFFIC_LATENCY_MS) {
-          reason = `Elevated backend latency (${elapsedMs} ms) under current traffic load.`;
+          reason = `Elevated response latency (${elapsedMs} ms). Omnia remains available.`;
         } else {
           reason = 'High concurrent demand detected across Omnia AI services.';
         }
       } else if (signalActive && signal && signal.kind !== 'ok') {
-        computedLevel = signal.kind;
+        computedState = signal.kind === 'limited_access' ? 'unavailable' : 'degraded';
         reason =
           signal.kind === 'limited_access'
-            ? 'Recent AI request encountered temporary service unavailability.'
-            : 'Recent AI request encountered elevated traffic load.';
+            ? 'A recent AI request encountered a temporary service interruption.'
+            : 'A recent AI request encountered elevated load. Automatic retries are active.';
       }
 
       if (mountedRef.current) {
-        setLevel(computedLevel);
+        setAvailability(computedState);
         setLatencyMs(elapsedMs);
         setLastCheckedAt(new Date());
         setDetails({
           apiReachable: true,
           aiServiceReady,
+          activeProviders,
           activeRequests,
           maxConcurrent,
           queuedRequests,
@@ -260,14 +343,15 @@ export const SystemStatusProvider: React.FC<{ children: React.ReactNode }> = ({
     } catch {
       window.clearTimeout(timeoutId);
       if (mountedRef.current) {
-        setLevel('limited_access');
+        setAvailability('unavailable');
         setLatencyMs(null);
         setLastCheckedAt(new Date());
         setDetails({
           ...DEFAULT_DETAILS,
           apiReachable: false,
           aiServiceReady: false,
-          reason: 'Guest preview mode active. Sign in for live cloud AI synthesis.',
+          reason:
+            'Unable to reach the VIZRA API gateway right now. Documentation and local tools remain accessible.',
         });
       }
     } finally {
@@ -303,14 +387,15 @@ export const SystemStatusProvider: React.FC<{ children: React.ReactNode }> = ({
     };
 
     const handleOffline = () => {
-      setLevel('limited_access');
+      setAvailability('unavailable');
       setLatencyMs(null);
       setLastCheckedAt(new Date());
       setDetails({
         ...DEFAULT_DETAILS,
         apiReachable: false,
         aiServiceReady: false,
-        reason: 'Network connection unavailable. Static studio tools remain accessible.',
+        reason:
+          'Your browser appears offline. Static pages remain readable, and Omnia AI will resume once reconnected.',
       });
     };
 
@@ -321,19 +406,18 @@ export const SystemStatusProvider: React.FC<{ children: React.ReactNode }> = ({
       recentSignalRef.current = detail;
 
       if (detail.kind === 'limited_access') {
-        setLevel('limited_access');
+        setAvailability('unavailable');
         setDetails((prev) => ({
           ...prev,
-          reason: 'Temporary service interruption detected on a live request.',
+          reason: 'Temporary service interruption detected on a live AI request.',
         }));
       } else if (detail.kind === 'heavy_traffic') {
-        setLevel((prev) => (prev === 'limited_access' ? prev : 'heavy_traffic'));
+        setAvailability((prev) => (prev === 'unavailable' ? prev : 'degraded'));
         setDetails((prev) => ({
           ...prev,
           reason: 'Elevated traffic detected on recent requests. Automatic retries are active.',
         }));
       } else if (detail.kind === 'ok') {
-        // Clear stale error signal and verify health if we were degraded
         recentSignalRef.current = null;
       }
 
@@ -366,17 +450,22 @@ export const SystemStatusProvider: React.FC<{ children: React.ReactNode }> = ({
     };
   }, [checkHealth]);
 
+  const legacyLevel = availabilityToLegacyLevel(availability);
+
   const value = useMemo<SystemStatusContextValue>(
     () => ({
-      level,
-      label: STATUS_LABELS[level],
+      level: legacyLevel,
+      label: STATUS_LABELS[legacyLevel],
+      availability,
+      availabilityLabel: AVAILABILITY_LABELS[availability],
+      shortLabel: AVAILABILITY_SHORT_LABELS[availability],
       latencyMs,
       lastCheckedAt,
       isChecking,
       details,
       refresh: checkHealth,
     }),
-    [level, latencyMs, lastCheckedAt, isChecking, details, checkHealth]
+    [legacyLevel, availability, latencyMs, lastCheckedAt, isChecking, details, checkHealth]
   );
 
   return (
@@ -392,6 +481,9 @@ export function useSystemStatus(): SystemStatusContextValue {
     return {
       level: 'normal',
       label: 'Normal',
+      availability: 'operational',
+      availabilityLabel: 'Operational',
+      shortLabel: 'Operational',
       latencyMs: null,
       lastCheckedAt: null,
       isChecking: false,

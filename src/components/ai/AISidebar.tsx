@@ -374,7 +374,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
       )}
 
       {/* Bottom of Sidebar */}
-      <div className="p-3 border-t border-neutral-900 bg-black/40 shrink-0 space-y-2.5">
+      <div className="p-3 border-t border-neutral-200 dark:border-neutral-900 bg-neutral-100/80 dark:bg-black/40 shrink-0 space-y-2.5">
         <CreditUsageIndicator variant="sidebar" />
 
         <div className="flex items-center justify-between">
@@ -382,10 +382,10 @@ export const AISidebar: React.FC<AISidebarProps> = ({
             <VizraLogo size={18} />
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="text-xs font-bold text-white tracking-tight">Vizra</span>
-                <span className="text-[10px] text-neutral-500 font-mono">Omnia 1.0</span>
+                <span className="text-xs font-bold text-neutral-950 dark:text-white tracking-tight">Vizra</span>
+                <span className="text-[10px] text-neutral-500 dark:text-neutral-400 font-mono">Omnia</span>
               </div>
-              <span className="text-[10px] text-neutral-500 block">Multimodal Creative OS</span>
+              <span className="text-[10px] text-neutral-600 dark:text-neutral-400 block">AI Creative Studio</span>
             </div>
           </div>
         </div>
@@ -393,7 +393,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
         <div className="grid grid-cols-2 gap-1.5">
           <Link
             to="/workspace"
-            className="flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg bg-neutral-900/50 hover:bg-neutral-850 border border-neutral-850 hover:border-neutral-800 text-[11px] text-neutral-300 hover:text-white transition-colors"
+            className="flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg bg-white hover:bg-neutral-50 dark:bg-neutral-900/60 dark:hover:bg-neutral-800 border border-neutral-200 dark:border-neutral-800 text-[11px] text-neutral-800 hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white transition-colors"
             title="Open Studio Workspace"
           >
             <LayoutDashboard size={12} className="text-[#eb3b2d]" />
@@ -401,7 +401,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
           </Link>
           <Link
             to="/settings"
-            className="flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg bg-neutral-900/50 hover:bg-neutral-850 border border-neutral-850 hover:border-neutral-800 text-[11px] text-neutral-300 hover:text-white transition-colors"
+            className="flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg bg-white hover:bg-neutral-50 dark:bg-neutral-900/60 dark:hover:bg-neutral-800 border border-neutral-200 dark:border-neutral-800 text-[11px] text-neutral-800 hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white transition-colors"
             title="Account & Privacy Settings"
           >
             <Settings size={12} className="text-[#eb3b2d]" />
@@ -413,11 +413,11 @@ export const AISidebar: React.FC<AISidebarProps> = ({
           <button
             type="button"
             onClick={onOpenShortcutsHelp}
-            className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-neutral-900/50 hover:bg-neutral-850 border border-neutral-850 hover:border-neutral-800 text-[11px] text-neutral-400 hover:text-white transition-colors cursor-pointer"
+            className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-white hover:bg-neutral-50 dark:bg-neutral-900/60 dark:hover:bg-neutral-800 border border-neutral-200 dark:border-neutral-800 text-[11px] text-neutral-700 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white transition-colors cursor-pointer"
             title={`Keyboard Shortcuts (${modKey}/)`}
           >
             <div className="flex items-center gap-1.5">
-              <Keyboard size={12} className="text-neutral-400" />
+              <Keyboard size={12} className="text-neutral-500 dark:text-neutral-400" />
               <span>Shortcuts</span>
             </div>
             <kbd className="px-1 py-0.2 text-[9px] font-mono bg-neutral-950 border border-neutral-800 rounded text-neutral-400">
