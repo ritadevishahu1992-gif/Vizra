@@ -102,6 +102,11 @@ const AuthorsPage = lazy(() =>
     default: m.AuthorsPage,
   }))
 );
+const BlogTranslationsAdminPage = lazy(() =>
+  import('./pages/BlogTranslationsAdminPage').then((m) => ({
+    default: m.BlogTranslationsAdminPage,
+  }))
+);
 
 const RouteMetadataSync: React.FC = () => {
   const location = useLocation();
@@ -234,6 +239,7 @@ export default function App() {
                 <Route path="/docs" element={<DocsPage />} />
                 <Route path="/blog" element={<BlogPage />} />
                 <Route path="/blog/:slug" element={<BlogPage />} />
+                <Route path="/blog/:lang/:slug" element={<BlogPage />} />
 
                 {/* High-Intent Commercial Landing Pages, Comparisons & Free Utility */}
                 <Route path="/ai-creative-studio" element={<SeoLandingPage />} />
@@ -291,6 +297,7 @@ export default function App() {
                   element={<RedirectAlias to="/workspace" />}
                 />
                 <Route path="/seo-diagnostics" element={<SeoDiagnosticPage />} />
+                <Route path="/admin/translations" element={<BlogTranslationsAdminPage />} />
                 <Route
                   path="/crawler-audit"
                   element={<RedirectAlias to="/seo-diagnostics" />}

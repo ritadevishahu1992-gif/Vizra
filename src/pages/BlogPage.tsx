@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   FileText,
@@ -9,10 +9,32 @@ import {
   ArrowLeft,
   Search,
   X,
+  Globe,
+  Clock,
 } from 'lucide-react';
 import { PageLayout } from '../components/PageLayout';
 import { BlogArticleView } from '../components/blog/BlogArticleView';
+import {
+  BlogLanguageSelector,
+  type LanguageCoverageItem,
+} from '../components/blog/BlogLanguageSelector';
 import { getPublishedBlogPost, getPublishedBlogPosts } from '../data/blogPosts';
+import type { BlogPost } from '../data/blog/types';
+import {
+  DEFAULT_BLOG_LANGUAGE,
+  TOTAL_BLOG_LANGUAGES,
+  getBlogLanguageOrDefault,
+  getLocalizedBlogPath,
+  normalizeBlogLanguageCode,
+} from '../data/blogLanguages';
+import type {
+  LocalizedBlogArticleResponse,
+  LocalizedBlogSummaryItem,
+} from '../types/blogTranslation';
+import {
+  buildLocalizedBlogArticleSeoPayload,
+  resolveRouteSeoPayload,
+} from '../seo/routeMetadata';
 
 function formatShortDate(isoDate: string): string {
   const parsed = new Date(`${isoDate}T00:00:00Z`);
@@ -26,11 +48,196 @@ function formatShortDate(isoDate: string): string {
 }
 
 export const BlogPage: React.FC = () => {
-  const { slug } = useParams<{ slug?: string }>();
+  const params = useParams<{ lang?: string; slug?: string }>();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSeries, setSelectedSeries] = useState<string>('ALL');
-  const publishedPosts = useMemo(() => getPublishedBlogPosts(), []);
-  const activePost = slug ? getPublishedBlogPost(slug) : undefined;
+
+  // Disambiguate /blog, /blog/:lang, /blog/:slug, and /blog/:lang/:slug
+  const { activeLanguage, activeSlug, isInvalidLanguageRoute } = useMemo(() => {
+    if (params.lang && params.slug) {
+      const norm = normalizeBlogLanguageCode(params.lang);
+      return {
+        activeLanguage: norm || DEFAULT_BLOG_LANGUAGE,
+        activeSlug: params.slug,
+        isInvalidLanguageRoute: !norm,
+      };
+    }
+    if (params.slug) {
+      const maybeLang = normalizeBlogLanguageCode(params.slug);
+      if (maybeLang) {
+        return {
+          activeLanguage: maybeLang,
+          activeSlug: undefined,
+          isInvalidLanguageRoute: false,
+        };
+      }
+      return {
+        activeLanguage: DEFAULT_BLOG_LANGUAGE,
+        activeSlug: params.slug,
+        isInvalidLanguageRoute: false,
+      };
+    }
+    return {
+      activeLanguage: DEFAULT_BLOG_LANGUAGE,
+      activeSlug: undefined,
+      isInvalidLanguageRoute: false,
+    };
+  }, [params.lang, params.slug]);
+
+  const langMeta = useMemo(
+    () => getBlogLanguageOrDefault(activeLanguage),
+    [activeLanguage]
+  );
+
+  const staticPublishedPosts = useMemo(() => getPublishedBlogPosts(), []);
+  const staticActivePost = activeSlug ? getPublishedBlogPost(activeSlug) : undefined;
+
+  // Live localized data states
+  const [languageCoverage, setLanguageCoverage] = useState<
+    Record<string, LanguageCoverageItem>
+  >({});
+  const [localizedListing, setLocalizedListing] = useState<{
+    items: LocalizedBlogSummaryItem[];
+    translatedPublishedCount: number;
+    totalArticles: number;
+  } | null>(null);
+  const [localizedArticleResp, setLocalizedArticleResp] =
+    useState<LocalizedBlogArticleResponse | null>(null);
+  const [loadingArticle, setLoadingArticle] = useState(false);
+  const [articleNotFoundRemote, setArticleNotFoundRemote] = useState(false);
+
+  // Fetch global language coverage for the selector
+  useEffect(() => {
+    let active = true;
+    fetch('/api/blog/languages')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !Array.isArray(data?.languages)) return;
+        const map: Record<string, LanguageCoverageItem> = {};
+        for (const item of data.languages) {
+          map[item.code] = {
+            code: item.code,
+            publishedCount: item.publishedCount ?? 0,
+            completedCount: item.completedCount ?? 0,
+          };
+        }
+        setLanguageCoverage(map);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Fetch localized blog listing when on index (/blog or /blog/:lang)
+  useEffect(() => {
+    if (activeSlug || isInvalidLanguageRoute) return;
+    let active = true;
+    fetch(`/api/blog/localized/${encodeURIComponent(activeLanguage)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !Array.isArray(data?.items)) return;
+        setLocalizedListing({
+          items: data.items,
+          translatedPublishedCount: data.translatedPublishedCount ?? 0,
+          totalArticles: data.totalArticles ?? data.items.length,
+        });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [activeLanguage, activeSlug, isInvalidLanguageRoute]);
+
+  // Fetch localized article when on /blog/:slug or /blog/:lang/:slug
+  useEffect(() => {
+    if (!activeSlug || isInvalidLanguageRoute) {
+      setLocalizedArticleResp(null);
+      setArticleNotFoundRemote(false);
+      return;
+    }
+    let active = true;
+    setLoadingArticle(true);
+    setArticleNotFoundRemote(false);
+    fetch(
+      `/api/blog/localized/${encodeURIComponent(activeLanguage)}/${encodeURIComponent(activeSlug)}`
+    )
+      .then(async (res) => {
+        if (!res.ok) {
+          if (res.status === 404) {
+            if (active) setArticleNotFoundRemote(true);
+          }
+          return null;
+        }
+        return (await res.json()) as LocalizedBlogArticleResponse;
+      })
+      .then((data) => {
+        if (!active) return;
+        setLocalizedArticleResp(data);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoadingArticle(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [activeLanguage, activeSlug, isInvalidLanguageRoute]);
+
+  // Merge localized titles/excerpts/dynamic articles onto the blog catalog for display
+  const publishedPosts = useMemo<BlogPost[]>(() => {
+    if (!localizedListing || localizedListing.items.length === 0) {
+      return staticPublishedPosts;
+    }
+    const staticBySlug = new Map(staticPublishedPosts.map((p) => [p.slug, p]));
+    return localizedListing.items.map((item) => {
+      const base = staticBySlug.get(item.slug);
+      if (base) {
+        return {
+          ...base,
+          title: item.title || base.title,
+          seoTitle: item.seoTitle || base.seoTitle,
+          excerpt: item.excerpt || base.excerpt,
+          description: item.description || base.description,
+          category: item.category || base.category,
+          series: item.series || base.series,
+          featuredImageAlt: item.featuredImageAlt || base.featuredImageAlt,
+        };
+      }
+      // Dynamically published article from backend store
+      return {
+        number: item.number,
+        slug: item.slug,
+        title: item.title,
+        seoTitle: item.seoTitle,
+        description: item.description,
+        excerpt: item.excerpt,
+        publishedAt: item.publishedAt,
+        updatedAt: item.updatedAt,
+        status: 'published',
+        category: item.category,
+        series: item.series,
+        author: 'VIZRA Editorial Research Desk',
+        authorRole: 'Editorial Research & Technical Review',
+        readTimeMinutes: item.readingTimeMinutes,
+        primaryKeyword: item.primaryKeyword,
+        secondaryKeywords: [],
+        featuredImage: item.featuredImage,
+        featuredImageAlt: item.featuredImageAlt,
+        featuredImageCaption: item.featuredImageAlt,
+        keyTakeaways: [],
+        sections: [],
+        faqs: [],
+        sources: [],
+        relatedSlugs: [],
+        internalLinks: [],
+        body: [item.excerpt],
+      };
+    });
+  }, [staticPublishedPosts, localizedListing]);
+
+  const activePost: BlogPost | undefined =
+    localizedArticleResp?.article || staticActivePost;
 
   const seriesOptions = useMemo(() => {
     const unique = Array.from(new Set(publishedPosts.map((p) => p.series)));
@@ -56,21 +263,68 @@ export const BlogPage: React.FC = () => {
     });
   }, [publishedPosts, searchQuery, selectedSeries]);
 
-  // Individual Article View (/blog/:slug) when a published post exists
-  if (slug && activePost) {
+  // Build multilingual SEO payload for individual article view
+  const articleSeoOverride = useMemo(() => {
+    if (!activeSlug || !activePost) return null;
+    const isTranslatedAndPublished =
+      activeLanguage === DEFAULT_BLOG_LANGUAGE ||
+      Boolean(localizedArticleResp && !localizedArticleResp.isFallbackToSource);
+    const publishedLangCodes = localizedArticleResp?.publishedLanguageCodes || [
+      DEFAULT_BLOG_LANGUAGE,
+    ];
+    return buildLocalizedBlogArticleSeoPayload({
+      post: activePost,
+      requestedLanguageCode: activeLanguage,
+      isTranslatedAndPublished,
+      publishedLanguageCodes: publishedLangCodes,
+    });
+  }, [activeSlug, activePost, activeLanguage, localizedArticleResp]);
+
+  // Build multilingual SEO payload for localized blog index view
+  const indexSeoOverride = useMemo(() => {
+    if (activeSlug || isInvalidLanguageRoute) return null;
+    if (activeLanguage === DEFAULT_BLOG_LANGUAGE) return null;
+    const hasPublished = (localizedListing?.translatedPublishedCount ?? 0) > 0;
+    return resolveRouteSeoPayload(`/blog/${langMeta.code}`, {
+      noindex: !hasPublished,
+      robotsOverride: hasPublished ? 'index, follow' : 'noindex, follow',
+      htmlLang: langMeta.bcp47,
+      htmlDir: langMeta.dir,
+      ogLocale: langMeta.ogLocale,
+    });
+  }, [activeSlug, isInvalidLanguageRoute, activeLanguage, localizedListing, langMeta]);
+
+  // Individual Article View (/blog/:slug or /blog/:lang/:slug)
+  if (activeSlug && !isInvalidLanguageRoute && activePost) {
     return (
       <PageLayout
         title={activePost.seoTitle}
         description={activePost.description}
-        canonicalPath={`/blog/${activePost.slug}`}
+        canonicalPath={getLocalizedBlogPath(activeLanguage, activePost.slug)}
+        seoPayloadOverride={articleSeoOverride}
       >
-        <BlogArticleView post={activePost} allPosts={publishedPosts} />
+        <BlogArticleView
+          post={activePost}
+          allPosts={publishedPosts}
+          languageCode={activeLanguage}
+          isFallbackToSource={
+            activeLanguage !== DEFAULT_BLOG_LANGUAGE
+              ? localizedArticleResp
+                ? localizedArticleResp.isFallbackToSource
+                : true
+              : false
+          }
+          translationStatus={localizedArticleResp?.translationStatus || 'completed'}
+          translationMeta={localizedArticleResp?.translationMeta}
+          availableLanguages={localizedArticleResp?.availableLanguages}
+          loadingTranslation={loadingArticle}
+        />
       </PageLayout>
     );
   }
 
-  // Non-existent article slug (/blog/:slug when slug does not match any published post)
-  if (slug && !activePost) {
+  // Non-existent article slug or unsupported language code
+  if (isInvalidLanguageRoute || (activeSlug && !activePost && (!loadingArticle || articleNotFoundRemote))) {
     return (
       <PageLayout
         title="Article Not Found — Vizra Blog"
@@ -91,9 +345,9 @@ export const BlogPage: React.FC = () => {
               <p className="text-sm text-neutral-600 dark:text-neutral-400 max-w-lg mx-auto">
                 The requested path (
                 <code className="text-neutral-800 dark:text-neutral-300 font-mono text-xs">
-                  /blog/{slug}
+                  {params.lang ? `/blog/${params.lang}/${params.slug}` : `/blog/${params.slug}`}
                 </code>
-                ) does not match a published article. Explore our verified AI Foundations series below.
+                ) does not match a published article or supported language. Explore our verified AI monographs below.
               </p>
             </div>
             <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
@@ -125,31 +379,41 @@ export const BlogPage: React.FC = () => {
   const batch2FeaturedPosts = !isFiltering ? filteredPosts.slice(10, 14) : [];
   const batch2ArchivePosts = !isFiltering ? filteredPosts.slice(14, 20) : [];
   const batch3FeaturedPosts = !isFiltering ? filteredPosts.slice(20, 24) : [];
-  const batch3ArchivePosts = !isFiltering ? filteredPosts.slice(24, 30) : [];
+  const batch3ArchivePosts = !isFiltering ? filteredPosts.slice(24) : [];
 
-  // Primary Blog Landing View (/blog)
+  const isNonDefaultLang = activeLanguage !== DEFAULT_BLOG_LANGUAGE;
+  const translatedCount = localizedListing?.translatedPublishedCount ?? 0;
+
+  // Primary Blog Landing View (/blog or /blog/:lang)
   return (
     <PageLayout
-      title="AI Foundations, Machine Learning & Generative AI — Vizra Blog"
+      title={
+        isNonDefaultLang
+          ? `VIZRA Blog (${langMeta.nativeName} · ${langMeta.englishName}) — AI & ML Monographs`
+          : 'AI Foundations, Machine Learning & Generative AI — Vizra Blog'
+      }
       description="Thirty independently audited, fact-checked technical monographs on artificial intelligence, machine learning, transformers, LLMs, diffusion models, multimodal AI, RAG, fine-tuning, and AI reliability from VIZRA."
-      canonicalPath="/blog"
+      canonicalPath={getLocalizedBlogPath(activeLanguage)}
+      seoPayloadOverride={indexSeoOverride}
     >
       {/* Editorial Masthead */}
       <section className="pt-28 md:pt-36 pb-12 px-5 sm:px-8 lg:px-12 max-w-[1220px] mx-auto border-b border-neutral-200 dark:border-white/[0.08]">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
           <div className="max-w-3xl space-y-4">
-            <div className="typo-eyebrow">
-              VIZRA Editorial · Batch 1 – Batch 3 · AI Foundations, Advanced ML &amp; Generative AI
+            <div className="typo-eyebrow flex flex-wrap items-center gap-2">
+              <span>
+                VIZRA Global Editorial · {TOTAL_BLOG_LANGUAGES} Languages · AI Foundations, ML &amp; Generative AI
+              </span>
             </div>
             <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.4rem] font-semibold tracking-[-0.03em] leading-[1.06] text-neutral-950 dark:text-white [text-wrap:balance]">
               Technical Monographs on Modern Artificial Intelligence
             </h1>
             <p className="text-base sm:text-lg leading-relaxed text-neutral-600 dark:text-neutral-300 max-w-[64ch]">
-              Thirty independently audited, source-verified essays examining how modern AI works—from symbolic logic, neural networks, and training pipelines to transformers, foundation models, LLMs, diffusion image and video generation, multimodal systems, RAG, fine-tuning, and AI reliability.
+              Independently audited, source-verified essays examining how modern AI works—from symbolic logic, neural networks, and training pipelines to transformers, foundation models, LLMs, diffusion models, multimodal systems, RAG, fine-tuning, and AI reliability.
             </p>
             <div className="pt-1 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-mono uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400 tabular-nums">
               <span>
-                {publishedPosts.length} Published Monographs · Primary Citations · KaTeX Mathematics
+                {publishedPosts.length} Published Monographs · {TOTAL_BLOG_LANGUAGES} World Languages · KaTeX Mathematics
               </span>
               <span aria-hidden="true">·</span>
               <Link
@@ -168,8 +432,15 @@ export const BlogPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Clean Editorial Search Input */}
-          <div className="w-full lg:w-80 shrink-0">
+          {/* Language Selector + Clean Editorial Search Input */}
+          <div className="w-full lg:w-80 shrink-0 space-y-3">
+            <div className="flex items-center justify-between lg:justify-end gap-2">
+              <BlogLanguageSelector
+                currentLanguage={activeLanguage}
+                languageCoverage={languageCoverage}
+                totalArticles={publishedPosts.length}
+              />
+            </div>
             <label htmlFor="vizra-blog-search" className="sr-only">
               Search VIZRA Blog articles
             </label>
@@ -230,6 +501,32 @@ export const BlogPage: React.FC = () => {
             );
           })}
         </div>
+        {/* Non-English Localized Catalog Banner */}
+        {isNonDefaultLang && (
+          <div className="mt-6 rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100/70 dark:bg-[#131313] px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-2.5 text-neutral-700 dark:text-neutral-300">
+              {translatedCount > 0 ? (
+                <Globe size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+              ) : (
+                <Clock size={15} className="text-amber-500 shrink-0" />
+              )}
+              <span>
+                Viewing <strong className="text-neutral-950 dark:text-white">{langMeta.englishName}</strong>{' '}
+                (<span dir={langMeta.dir}>{langMeta.nativeName}</span>):{' '}
+                <strong className="font-mono">{translatedCount}/{publishedPosts.length}</strong>{' '}
+                monographs published in {langMeta.englishName}.
+                {translatedCount < publishedPosts.length &&
+                  ' Remaining monographs display English titles until background translation completes.'}
+              </span>
+            </div>
+            <Link
+              to="/blog"
+              className="font-mono text-[11px] text-[#EB3B2D] hover:underline"
+            >
+              Switch to English
+            </Link>
+          </div>
+        )}
       </section>
 
       {/* Main Editorial Catalog */}
@@ -259,7 +556,7 @@ export const BlogPage: React.FC = () => {
                   Lead Monograph · Start the Series
                 </div>
                 <Link
-                  to={`/blog/${leadPost.slug}`}
+                  to={getLocalizedBlogPath(activeLanguage, leadPost.slug)}
                   className="group grid grid-cols-1 lg:grid-cols-12 gap-8 items-center rounded-2xl border border-neutral-200 dark:border-white/[0.08] bg-white dark:bg-[#111111] hover:border-[#EB3B2D]/60 transition-colors overflow-hidden p-5 sm:p-7"
                 >
                   <div
@@ -317,7 +614,7 @@ export const BlogPage: React.FC = () => {
                   {featuredGridPosts.map((post) => (
                     <Link
                       key={post.slug}
-                      to={`/blog/${post.slug}`}
+                      to={getLocalizedBlogPath(activeLanguage, post.slug)}
                       className="group rounded-2xl border border-neutral-200 dark:border-white/[0.08] bg-white dark:bg-[#111111] hover:border-[#EB3B2D]/60 transition-colors overflow-hidden flex flex-col"
                     >
                       <div className="aspect-video w-full overflow-hidden bg-[#0c0c0c]">
@@ -380,7 +677,7 @@ export const BlogPage: React.FC = () => {
                   {archivePosts.map((post) => (
                     <Link
                       key={post.slug}
-                      to={`/blog/${post.slug}`}
+                      to={getLocalizedBlogPath(activeLanguage, post.slug)}
                       className="group py-6 grid grid-cols-1 md:grid-cols-12 gap-5 items-center hover:bg-neutral-100/50 dark:hover:bg-white/[0.015] -mx-3 px-3 rounded-xl transition-colors"
                     >
                       <div className="md:col-span-3 aspect-video w-full overflow-hidden rounded-xl border border-neutral-200 dark:border-white/[0.08] bg-[#0c0c0c]">
@@ -440,7 +737,7 @@ export const BlogPage: React.FC = () => {
                   {batch2FeaturedPosts.map((post) => (
                     <Link
                       key={post.slug}
-                      to={`/blog/${post.slug}`}
+                      to={getLocalizedBlogPath(activeLanguage, post.slug)}
                       className="group rounded-2xl border border-neutral-200 dark:border-white/[0.08] bg-white dark:bg-[#111111] hover:border-[#EB3B2D]/60 transition-colors overflow-hidden flex flex-col"
                     >
                       <div className="aspect-video w-full overflow-hidden bg-[#0c0c0c]">
@@ -497,7 +794,7 @@ export const BlogPage: React.FC = () => {
                   {batch2ArchivePosts.map((post) => (
                     <Link
                       key={post.slug}
-                      to={`/blog/${post.slug}`}
+                      to={getLocalizedBlogPath(activeLanguage, post.slug)}
                       className="group py-6 grid grid-cols-1 md:grid-cols-12 gap-5 items-center hover:bg-neutral-100/50 dark:hover:bg-white/[0.015] -mx-3 px-3 rounded-xl transition-colors"
                     >
                       <div className="md:col-span-3 aspect-video w-full overflow-hidden rounded-xl border border-neutral-200 dark:border-white/[0.08] bg-[#0c0c0c]">
@@ -557,7 +854,7 @@ export const BlogPage: React.FC = () => {
                   {batch3FeaturedPosts.map((post) => (
                     <Link
                       key={post.slug}
-                      to={`/blog/${post.slug}`}
+                      to={getLocalizedBlogPath(activeLanguage, post.slug)}
                       className="group rounded-2xl border border-neutral-200 dark:border-white/[0.08] bg-white dark:bg-[#111111] hover:border-[#EB3B2D]/60 transition-colors overflow-hidden flex flex-col"
                     >
                       <div className="aspect-video w-full overflow-hidden bg-[#0c0c0c]">
@@ -614,7 +911,7 @@ export const BlogPage: React.FC = () => {
                   {batch3ArchivePosts.map((post) => (
                     <Link
                       key={post.slug}
-                      to={`/blog/${post.slug}`}
+                      to={getLocalizedBlogPath(activeLanguage, post.slug)}
                       className="group py-6 grid grid-cols-1 md:grid-cols-12 gap-5 items-center hover:bg-neutral-100/50 dark:hover:bg-white/[0.015] -mx-3 px-3 rounded-xl transition-colors"
                     >
                       <div className="md:col-span-3 aspect-video w-full overflow-hidden rounded-xl border border-neutral-200 dark:border-white/[0.08] bg-[#0c0c0c]">

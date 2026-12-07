@@ -103,6 +103,16 @@ import {
 } from './src/server/consent/consentService';
 import { setupOperatorComplianceRoutes } from './src/server/compliance/operatorConfig';
 import { registerEditorialRoutes } from './src/server/editorial/editorialRoutes';
+import { registerBlogLocalizationRoutes } from './src/server/blog/translationRoutes';
+import {
+  getLocalizedBlogArticle,
+  getLocalizedBlogListing,
+} from './src/server/blog/translationStore';
+import {
+  DEFAULT_BLOG_LANGUAGE,
+  getBlogLanguage,
+  parseBlogRoutePath,
+} from './src/data/blogLanguages';
 import {
   rewriteQueryWithHistory,
   planSourceRetrieval,
@@ -153,7 +163,9 @@ import {
   REDIRECT_ALIASES,
   normalizePathname,
   resolveRouteSeoPayload,
+  buildLocalizedBlogArticleSeoPayload,
   injectSeoIntoHtml,
+  type RouteSeoPayload,
 } from './src/seo/routeMetadata';
 import {
   ensurePublicOgImageExists,
@@ -7658,6 +7670,51 @@ Core Responsibilities:
     getAiClient: () => ai,
   });
 
+  registerBlogLocalizationRoutes(app, {
+    getAiClient: () => ai,
+    onSitemapsRefresh: () => {
+      try {
+        writePublicSitemaps(process.cwd());
+      } catch (err) {
+        console.warn('[Sitemaps] Live sitemap disk sync skipped:', err);
+      }
+    },
+  });
+
+  function resolveServerRouteSeoPayload(reqPath: string): RouteSeoPayload {
+    const parsedBlog = parseBlogRoutePath(reqPath);
+    if (parsedBlog.isBlogRoute) {
+      if (parsedBlog.slug) {
+        const localized = getLocalizedBlogArticle(parsedBlog.languageCode, parsedBlog.slug);
+        if (localized) {
+          return buildLocalizedBlogArticleSeoPayload({
+            post: localized.article,
+            requestedLanguageCode: localized.requestedLanguage,
+            isTranslatedAndPublished: !localized.isFallbackToSource,
+            publishedLanguageCodes: localized.publishedLanguageCodes,
+          });
+        }
+      } else if (
+        parsedBlog.isExplicitLanguageRoute &&
+        parsedBlog.languageCode !== DEFAULT_BLOG_LANGUAGE
+      ) {
+        const listing = getLocalizedBlogListing(parsedBlog.languageCode);
+        const langMeta = getBlogLanguage(parsedBlog.languageCode);
+        if (langMeta) {
+          return resolveRouteSeoPayload(reqPath, {
+            noindex: listing.translatedPublishedCount === 0,
+            robotsOverride:
+              listing.translatedPublishedCount > 0 ? 'index, follow' : 'noindex, follow',
+            htmlLang: langMeta.bcp47,
+            htmlDir: langMeta.dir,
+            ogLocale: langMeta.ogLocale,
+          });
+        }
+      }
+    }
+    return resolveRouteSeoPayload(reqPath);
+  }
+
   if (options?.attachFrontendMiddleware === false) {
     return { app, port };
   }
@@ -7686,7 +7743,7 @@ Core Responsibilities:
         return next();
       }
       try {
-        const seoPayload = resolveRouteSeoPayload(req.path);
+        const seoPayload = resolveServerRouteSeoPayload(req.path);
         const templatePath = path.resolve(__dirname, 'index.html');
         const rawHtml = fs.readFileSync(templatePath, 'utf-8');
         const viteHtml = await vite.transformIndexHtml(req.originalUrl, rawHtml);
@@ -7705,7 +7762,7 @@ Core Responsibilities:
     // In production, serve built static assets from dist (explicitly denying dotfiles) and inject route-specific SEO metadata into index.html
     app.use(express.static(path.resolve(__dirname, 'dist'), { index: false, dotfiles: 'deny' }));
     app.get('*', (req, res) => {
-      const seoPayload = resolveRouteSeoPayload(req.path);
+      const seoPayload = resolveServerRouteSeoPayload(req.path);
       const distIndex = path.resolve(__dirname, 'dist', 'index.html');
       const fallbackIndex = path.resolve(__dirname, 'index.html');
       const rawHtml = fs.existsSync(distIndex)

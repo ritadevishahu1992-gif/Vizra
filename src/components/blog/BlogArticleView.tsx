@@ -14,8 +14,22 @@ import {
   Check,
   ShieldCheck,
   Info,
+  Globe,
+  Clock,
+  Loader2,
 } from 'lucide-react';
 import type { BlogBlock, BlogPost, BlogSource } from '../../data/blog/types';
+import {
+  DEFAULT_BLOG_LANGUAGE,
+  getBlogLanguageOrDefault,
+  getLocalizedBlogPath,
+} from '../../data/blogLanguages';
+import type {
+  AvailableLanguageLink,
+  LocalizedBlogArticleResponse,
+  TranslationStatus,
+} from '../../types/blogTranslation';
+import { BlogLanguageSelector } from './BlogLanguageSelector';
 import {
   BlogRichText,
   buildFirstCitationAnchorMap,
@@ -36,6 +50,12 @@ import {
 interface BlogArticleViewProps {
   post: BlogPost;
   allPosts: BlogPost[];
+  languageCode?: string;
+  isFallbackToSource?: boolean;
+  translationStatus?: TranslationStatus;
+  translationMeta?: LocalizedBlogArticleResponse['translationMeta'];
+  availableLanguages?: AvailableLanguageLink[];
+  loadingTranslation?: boolean;
 }
 
 function formatEditorialDate(isoDate: string): string {
@@ -52,7 +72,22 @@ function formatEditorialDate(isoDate: string): string {
 export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
   post,
   allPosts,
+  languageCode = DEFAULT_BLOG_LANGUAGE,
+  isFallbackToSource = false,
+  translationStatus = 'completed',
+  translationMeta,
+  availableLanguages,
+  loadingTranslation = false,
 }) => {
+  const requestedLangMeta = getBlogLanguageOrDefault(languageCode);
+  const isTranslatedActive =
+    requestedLangMeta.code !== DEFAULT_BLOG_LANGUAGE && !isFallbackToSource;
+  const articleDir: 'ltr' | 'rtl' = isTranslatedActive ? requestedLangMeta.dir : 'ltr';
+  const articleLangAttr = isTranslatedActive ? requestedLangMeta.bcp47 : 'en';
+  const publishedAlternateLanguages = React.useMemo(
+    () => (availableLanguages || []).filter((l) => l.published),
+    [availableLanguages]
+  );
   const [readProgress, setReadProgress] = useState(0);
   const [activeSection, setActiveSection] = useState<{
     id: string;
@@ -267,11 +302,12 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
 
       case 'math':
         return (
-          <BlogMathBlock
-            key={blockIdx}
-            latex={block.latex}
-            caption={block.caption}
-          />
+          <div key={blockIdx} dir="ltr">
+            <BlogMathBlock
+              latex={block.latex}
+              caption={block.caption}
+            />
+          </div>
         );
 
       case 'list': {
@@ -382,7 +418,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
         const codeKey = `code-${blockIdx}-${block.code.slice(0, 20)}`;
         const isCodeCopied = copiedCodeKey === codeKey;
         return (
-          <figure key={blockIdx} className="my-7">
+          <figure key={blockIdx} dir="ltr" className="my-7 text-left">
             <div className="rounded-xl border border-neutral-200 dark:border-white/[0.08] bg-neutral-950 overflow-hidden">
               <div className="px-4 py-2 border-b border-white/[0.08] flex items-center justify-between gap-2 text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-400">
                 <div className="flex items-center gap-3 min-w-0">
@@ -471,33 +507,120 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
         />
       </div>
 
-      <article className="pt-28 md:pt-36 pb-24 px-5 sm:px-8 lg:px-12 max-w-[1220px] mx-auto">
-        {/* Top Breadcrumb & Back Link */}
+      <article
+        lang={articleLangAttr}
+        dir={articleDir}
+        className="pt-28 md:pt-36 pb-24 px-5 sm:px-8 lg:px-12 max-w-[1220px] mx-auto"
+      >
+        {/* Top Breadcrumb, Language Selector & Back Link */}
         <nav
           aria-label="Breadcrumb"
+          dir="ltr"
           className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-neutral-200 dark:border-white/[0.08] pb-5"
         >
           <Link
-            to="/blog"
+            to={getLocalizedBlogPath(requestedLangMeta.code)}
             className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.14em] text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white transition-colors"
           >
             <ArrowLeft size={14} className="text-[#EB3B2D]" />
             <span>All Blog Articles</span>
           </Link>
-          <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400 tabular-nums">
+          <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400 tabular-nums">
+            <BlogLanguageSelector
+              currentLanguage={requestedLangMeta.code}
+              articleSlug={post.slug}
+              availableLanguages={availableLanguages}
+              compact
+            />
+            <span className="hidden md:inline" aria-hidden="true">·</span>
             <Link
               to="/editorial-policy"
-              className="hover:text-[#EB3B2D] transition-colors"
+              className="hidden md:inline hover:text-[#EB3B2D] transition-colors"
             >
               Editorial Policy
             </Link>
-            <span aria-hidden="true">·</span>
-            <span>
+            <span className="hidden lg:inline" aria-hidden="true">·</span>
+            <span className="hidden lg:inline">
               {post.series} · Article {String(post.number).padStart(2, '0')} of{' '}
               {allPosts.length}
             </span>
           </div>
         </nav>
+
+        {/* Honest Translation Status Notice (shown during load, fallback, or published localized view) */}
+        {loadingTranslation && requestedLangMeta.code !== DEFAULT_BLOG_LANGUAGE && (
+          <div
+            dir="ltr"
+            className="mb-6 rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100/70 dark:bg-[#141414] px-4 py-3 flex items-center gap-3 text-xs text-neutral-600 dark:text-neutral-300"
+          >
+            <Loader2 size={15} className="animate-spin text-[#EB3B2D] shrink-0" />
+            <span>
+              Loading <strong className="text-neutral-900 dark:text-white">{requestedLangMeta.englishName}</strong> ({requestedLangMeta.nativeName}) edition...
+            </span>
+          </div>
+        )}
+
+        {!loadingTranslation &&
+          requestedLangMeta.code !== DEFAULT_BLOG_LANGUAGE &&
+          isFallbackToSource && (
+            <div
+              dir="ltr"
+              className="mb-6 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+            >
+              <div className="flex items-start gap-2.5 text-amber-900 dark:text-amber-200">
+                <Clock size={15} className="shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+                <div className="space-y-0.5">
+                  <div className="font-semibold">
+                    {requestedLangMeta.englishName} ({requestedLangMeta.nativeName}) translation is{' '}
+                    {translationStatus === 'processing'
+                      ? 'currently being generated'
+                      : translationStatus === 'failed'
+                      ? 'temporarily unavailable and queued for retry'
+                      : 'queued in the localization pipeline'}
+                    .
+                  </div>
+                  <p className="text-amber-800/90 dark:text-amber-200/80">
+                    Showing the verified English source monograph below so you can read immediately without delay.
+                  </p>
+                </div>
+              </div>
+              <Link
+                to={`/blog/${post.slug}`}
+                className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-950/10 dark:bg-white/10 hover:bg-amber-950/20 dark:hover:bg-white/15 font-mono text-[11px] text-amber-950 dark:text-white transition-colors"
+              >
+                <span>Open English Canonical</span>
+                <ArrowRight size={12} />
+              </Link>
+            </div>
+          )}
+
+        {!loadingTranslation && isTranslatedActive && (
+          <div
+            dir="ltr"
+            className="mb-6 rounded-xl border border-emerald-500/25 bg-emerald-500/5 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs text-neutral-700 dark:text-neutral-300"
+          >
+            <div className="flex items-center gap-2">
+              <Globe size={14} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <span>
+                Localized Edition:{' '}
+                <strong className="text-neutral-950 dark:text-white">
+                  {requestedLangMeta.nativeName} ({requestedLangMeta.englishName})
+                </strong>
+                {typeof translationMeta?.qualityScore === 'number' && (
+                  <span className="ml-2 font-mono text-[11px] text-emerald-700 dark:text-emerald-400">
+                    · Verified {translationMeta.qualityScore}/100
+                  </span>
+                )}
+              </span>
+            </div>
+            <Link
+              to={`/blog/${post.slug}`}
+              className="font-mono text-[11px] text-[#EB3B2D] hover:underline"
+            >
+              View English Original
+            </Link>
+          </div>
+        )}
 
         {/* Editorial Header */}
         <header className="max-w-4xl space-y-5">
@@ -990,6 +1113,42 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
               </section>
             )}
 
+            {/* Available Published Language Versions (SEO Internal Links) */}
+            {publishedAlternateLanguages.length > 1 && (
+              <section
+                dir="ltr"
+                aria-label="Available language editions"
+                className="mt-14 pt-8 border-t border-neutral-200 dark:border-white/[0.1] space-y-4"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <div className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#EB3B2D] flex items-center gap-2">
+                    <Globe size={13} />
+                    <span>Available Published Languages ({publishedAlternateLanguages.length})</span>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {publishedAlternateLanguages.map((lang) => {
+                    const isCurrent = lang.code === requestedLangMeta.code;
+                    return (
+                      <Link
+                        key={lang.code}
+                        to={lang.path}
+                        hrefLang={lang.bcp47}
+                        className={`px-3 py-1.5 rounded-lg text-xs border transition-colors ${
+                          isCurrent
+                            ? 'bg-[#EB3B2D] border-[#EB3B2D] text-white font-medium'
+                            : 'bg-white dark:bg-[#111111] border-neutral-200 dark:border-white/10 text-neutral-700 dark:text-neutral-300 hover:border-[#EB3B2D]/60 hover:text-neutral-950 dark:hover:text-white'
+                        }`}
+                      >
+                        <span dir={lang.dir}>{lang.nativeName}</span>{' '}
+                        <span className="font-mono text-[10px] opacity-75">({lang.bcp47})</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
+
             {/* Related Articles in AI Foundations Series */}
             {relatedPosts.length > 0 && (
               <section className="mt-14 pt-10 border-t border-neutral-200 dark:border-white/[0.1] space-y-5">
@@ -1000,7 +1159,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                   {relatedPosts.slice(0, 4).map((rel) => (
                     <Link
                       key={rel.slug}
-                      to={`/blog/${rel.slug}`}
+                      to={getLocalizedBlogPath(requestedLangMeta.code, rel.slug)}
                       className="group rounded-xl border border-neutral-200 dark:border-white/[0.08] bg-white dark:bg-[#111111] hover:border-[#EB3B2D]/50 transition-colors overflow-hidden flex flex-col"
                     >
                       <div className="aspect-video w-full overflow-hidden bg-[#0c0c0c]">
@@ -1038,7 +1197,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
             >
               {prevPost ? (
                 <Link
-                  to={`/blog/${prevPost.slug}`}
+                  to={getLocalizedBlogPath(requestedLangMeta.code, prevPost.slug)}
                   className="p-5 rounded-xl border border-neutral-200 dark:border-white/[0.08] bg-white dark:bg-[#111111] hover:border-[#EB3B2D]/50 transition-colors group space-y-1.5"
                 >
                   <div className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-500">
@@ -1053,7 +1212,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                 </Link>
               ) : (
                 <Link
-                  to="/blog"
+                  to={getLocalizedBlogPath(requestedLangMeta.code)}
                   className="p-5 rounded-xl border border-neutral-200 dark:border-white/[0.08] bg-white dark:bg-[#111111] hover:border-[#EB3B2D]/50 transition-colors group space-y-1.5"
                 >
                   <div className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-500">
@@ -1068,7 +1227,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
 
               {nextPost ? (
                 <Link
-                  to={`/blog/${nextPost.slug}`}
+                  to={getLocalizedBlogPath(requestedLangMeta.code, nextPost.slug)}
                   className="p-5 rounded-xl border border-neutral-200 dark:border-white/[0.08] bg-white dark:bg-[#111111] hover:border-[#EB3B2D]/50 transition-colors group space-y-1.5 sm:text-right"
                 >
                   <div className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-500 sm:justify-end w-full">

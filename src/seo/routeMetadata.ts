@@ -3,7 +3,13 @@ import {
   getPublishedBlogPost,
   getPublishedBlogPosts,
 } from '../data/blogPosts';
-import type { BlogBlock } from '../data/blog/types';
+import type { BlogBlock, BlogPost } from '../data/blog/types';
+import {
+  DEFAULT_BLOG_LANGUAGE,
+  getBlogLanguage,
+  getLocalizedBlogPath,
+  parseBlogRoutePath,
+} from '../data/blogLanguages';
 import { isAdEligibleRoute } from '../utils/adConsentController';
 
 export const SITE_ORIGIN = 'https://vizra.vercel.app';
@@ -70,6 +76,7 @@ export const PRIVATE_OR_UTILITY_ROUTES = [
   '/settings',
   '/workspace',
   '/seo-diagnostics',
+  '/admin/translations',
   '/auth/action',
 ] as const;
 
@@ -106,6 +113,11 @@ export interface RouteSeoDefinition {
   prehydration: RoutePrehydrationContent;
 }
 
+export interface HreflangAlternateLink {
+  hreflang: string;
+  href: string;
+}
+
 export interface RouteSeoPayload {
   requestedPath: string;
   canonicalPath: string | null;
@@ -114,8 +126,12 @@ export interface RouteSeoPayload {
   redirectTo?: string;
   isIndexable: boolean;
   includeSocialPreview: boolean;
-  robots: 'index, follow' | 'noindex, nofollow';
-  xRobotsTag: 'index, follow' | 'noindex, nofollow';
+  robots: 'index, follow' | 'noindex, follow' | 'noindex, nofollow';
+  xRobotsTag: 'index, follow' | 'noindex, follow' | 'noindex, nofollow';
+  htmlLang?: string;
+  htmlDir?: 'ltr' | 'rtl';
+  hreflangAlternates?: HreflangAlternateLink[];
+  ogLocaleAlternates?: string[];
   title: string;
   description: string;
   ogTitle: string | null;
@@ -1956,6 +1972,194 @@ export interface SeoOverrides {
   description?: string;
   canonicalPath?: string | null;
   noindex?: boolean;
+  htmlLang?: string;
+  htmlDir?: 'ltr' | 'rtl';
+  ogLocale?: string;
+  ogLocaleAlternates?: string[];
+  hreflangAlternates?: HreflangAlternateLink[];
+  robotsOverride?: 'index, follow' | 'noindex, follow' | 'noindex, nofollow';
+}
+
+/**
+ * Builds a complete multilingual RouteSeoPayload for a published blog post in any of the 105 languages.
+ * Enforces self-referencing canonicals, reciprocal hreflang + x-default, og:locale:alternate,
+ * JSON-LD inLanguage, and automatic `noindex, follow` if the translation is incomplete/fallback.
+ */
+export function buildLocalizedBlogArticleSeoPayload(params: {
+  post: BlogPost;
+  requestedLanguageCode: string;
+  isTranslatedAndPublished: boolean;
+  publishedLanguageCodes: string[];
+}): RouteSeoPayload {
+  const { post, requestedLanguageCode, isTranslatedAndPublished, publishedLanguageCodes } = params;
+  const langMeta = getBlogLanguage(requestedLanguageCode) || getBlogLanguage(DEFAULT_BLOG_LANGUAGE)!;
+  const isDefaultLang = langMeta.code === DEFAULT_BLOG_LANGUAGE;
+  const routePath = getLocalizedBlogPath(langMeta.code, post.slug);
+  const defaultArticleUrl = `${SITE_ORIGIN}/blog/${post.slug}`;
+  const canonicalUrl = `${SITE_ORIGIN}${routePath}`;
+  const articleOgImage = post.featuredImage.startsWith('http')
+    ? post.featuredImage
+    : `${SITE_ORIGIN}${post.featuredImage}`;
+  const resolvedTitle = post.seoTitle || `${post.title} — Vizra Blog`;
+
+  const isIndexable = isDefaultLang || isTranslatedAndPublished;
+  const robots: 'index, follow' | 'noindex, follow' = isIndexable
+    ? 'index, follow'
+    : 'noindex, follow';
+
+  // Emit hreflang ONLY for verified completed & published language versions + x-default
+  const uniquePublished = Array.from(new Set([DEFAULT_BLOG_LANGUAGE, ...publishedLanguageCodes]));
+  const hreflangAlternates: HreflangAlternateLink[] = [
+    { hreflang: 'x-default', href: defaultArticleUrl },
+  ];
+  const ogLocaleAlternates: string[] = [];
+
+  for (const code of uniquePublished) {
+    const meta = getBlogLanguage(code);
+    if (!meta) continue;
+    hreflangAlternates.push({
+      hreflang: meta.bcp47,
+      href: `${SITE_ORIGIN}${getLocalizedBlogPath(meta.code, post.slug)}`,
+    });
+    if (meta.code !== langMeta.code && !ogLocaleAlternates.includes(meta.ogLocale)) {
+      ogLocaleAlternates.push(meta.ogLocale);
+    }
+  }
+
+  const prehydrationSections: RoutePrehydrationSection[] = [];
+  if (post.keyTakeaways.length > 0) {
+    prehydrationSections.push({
+      heading: 'Key Takeaways',
+      body: '',
+      bullets: post.keyTakeaways,
+    });
+  }
+  for (const sec of post.sections) {
+    prehydrationSections.push({
+      heading: sec.heading,
+      body: '',
+      level: sec.level,
+      blocks: sec.blocks,
+    });
+  }
+  if (post.faqs.length > 0) {
+    prehydrationSections.push({
+      heading: 'Frequently Asked Questions',
+      body: '',
+      faqs: post.faqs.map((f) => ({ q: f.question, a: f.answer })),
+    });
+  }
+  if (post.sources.length > 0) {
+    prehydrationSections.push({
+      heading: 'Primary Sources',
+      body: '',
+      sourceLinks: post.sources.map((s) => ({
+        id: s.id,
+        label: `[${s.id}] ${s.title}${s.venue ? ` — ${s.venue}` : ''}`,
+        url: s.url,
+      })),
+    });
+  }
+
+  const blogHubUrl = `${SITE_ORIGIN}${getLocalizedBlogPath(langMeta.code)}`;
+  const articleJsonLd: Record<string, unknown>[] = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+        { '@type': 'ListItem', position: 2, name: 'Blog', item: blogHubUrl },
+        { '@type': 'ListItem', position: 3, name: post.title, item: canonicalUrl },
+      ],
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: post.title,
+      description: post.description,
+      inLanguage: isIndexable ? langMeta.bcp47 : 'en',
+      image: articleOgImage,
+      datePublished: post.publishedAt,
+      dateModified: post.updatedAt || post.publishedAt,
+      url: canonicalUrl,
+      mainEntityOfPage: {
+        '@type': 'WebPage',
+        '@id': canonicalUrl,
+      },
+      articleSection: post.category,
+      keywords: [post.primaryKeyword, ...post.secondaryKeywords].join(', '),
+      author: {
+        '@type': 'Organization',
+        name: post.author,
+        url: `${SITE_ORIGIN}/authors`,
+      },
+      publishingPrinciples: `${SITE_ORIGIN}/editorial-policy`,
+      publisher: {
+        '@type': 'Organization',
+        '@id': `${SITE_ORIGIN}/#organization`,
+        name: 'VIZRA',
+        url: `${SITE_ORIGIN}/`,
+        logo: {
+          '@type': 'ImageObject',
+          url: BRAND_LOGO_URL,
+          width: 512,
+          height: 512,
+        },
+      },
+    },
+  ];
+
+  if (post.faqs.length > 0) {
+    articleJsonLd.push({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      inLanguage: isIndexable ? langMeta.bcp47 : 'en',
+      mainEntity: post.faqs.map((faq) => ({
+        '@type': 'Question',
+        name: faq.question,
+        acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+      })),
+    });
+  }
+
+  return {
+    requestedPath: routePath,
+    canonicalPath: isIndexable ? routePath : `/blog/${post.slug}`,
+    canonicalUrl: isIndexable ? canonicalUrl : defaultArticleUrl,
+    httpStatus: 200,
+    isIndexable,
+    includeSocialPreview: true,
+    robots,
+    xRobotsTag: robots,
+    htmlLang: isIndexable ? langMeta.bcp47 : 'en',
+    htmlDir: isIndexable ? langMeta.dir : 'ltr',
+    hreflangAlternates,
+    ogLocaleAlternates: ogLocaleAlternates.slice(0, 20),
+    title: resolvedTitle,
+    description: post.description,
+    ogTitle: resolvedTitle,
+    ogDescription: post.description,
+    ogType: 'article',
+    ogUrl: isIndexable ? canonicalUrl : defaultArticleUrl,
+    ogImage: articleOgImage,
+    ogImageWidth: '1280',
+    ogImageHeight: '720',
+    ogImageAlt: post.featuredImageAlt,
+    ogSiteName: SITE_NAME,
+    ogLocale: isIndexable ? langMeta.ogLocale : 'en_US',
+    twitterCard: 'summary_large_image',
+    twitterTitle: resolvedTitle,
+    twitterDescription: post.description,
+    twitterImage: articleOgImage,
+    twitterImageAlt: post.featuredImageAlt,
+    jsonLd: articleJsonLd,
+    prehydration: {
+      eyebrow: `VIZRA BLOG · ${langMeta.nativeName} (${langMeta.bcp47}) · ${post.series}`,
+      h1: post.title,
+      lead: post.excerpt,
+      sections: prehydrationSections,
+    },
+  };
 }
 
 /**
@@ -1969,169 +2173,178 @@ export function resolveRouteSeoPayload(
   const redirectTarget = REDIRECT_ALIASES[normalizedPath];
   const effectivePath = redirectTarget || normalizedPath;
 
+  if (effectivePath === '/admin/translations') {
+    const title = overrides?.title || 'Multilingual Blog Publishing Dashboard — VIZRA Admin';
+    const description =
+      overrides?.description ||
+      'Internal multilingual blog translation queue, editorial governance, and 105-language publishing console.';
+    return {
+      requestedPath: normalizedPath,
+      canonicalPath: null,
+      canonicalUrl: null,
+      httpStatus: 200,
+      isIndexable: false,
+      includeSocialPreview: false,
+      robots: 'noindex, nofollow',
+      xRobotsTag: 'noindex, nofollow',
+      htmlLang: 'en',
+      htmlDir: 'ltr',
+      title,
+      description,
+      ogTitle: null,
+      ogDescription: null,
+      ogType: null,
+      ogUrl: null,
+      ogImage: null,
+      ogImageWidth: null,
+      ogImageHeight: null,
+      ogImageAlt: null,
+      ogSiteName: null,
+      ogLocale: null,
+      twitterCard: null,
+      twitterTitle: null,
+      twitterDescription: null,
+      twitterImage: null,
+      twitterImageAlt: null,
+      jsonLd: [],
+      prehydration: {
+        eyebrow: 'VIZRA ADMIN · MULTILINGUAL PUBLISHING',
+        h1: 'Multilingual Blog Translation Dashboard',
+        lead: 'Administrator authentication is required to manage the 105-language translation pipeline.',
+        sections: [],
+      },
+    };
+  }
+
   if (effectivePath.startsWith('/blog/')) {
-    const slug = effectivePath.slice('/blog/'.length);
-    const publishedPost = getPublishedBlogPost(slug);
-    if (publishedPost) {
-      const canonicalPath = `/blog/${publishedPost.slug}`;
-      const canonicalUrl = `${SITE_ORIGIN}${canonicalPath}`;
-      const articleOgImage = publishedPost.featuredImage.startsWith('http')
-        ? publishedPost.featuredImage
-        : `${SITE_ORIGIN}${publishedPost.featuredImage}`;
-      const resolvedTitle = publishedPost.seoTitle || `${publishedPost.title} — Vizra Blog`;
+    const parsedBlog = parseBlogRoutePath(effectivePath);
 
-      const prehydrationSections: RoutePrehydrationSection[] = [];
+    // 1. Localized blog index: /blog/:lang (non-English)
+    if (parsedBlog.isBlogRoute && parsedBlog.isExplicitLanguageRoute && !parsedBlog.slug) {
+      const langMeta = getBlogLanguage(parsedBlog.languageCode);
+      if (langMeta) {
+        if (langMeta.code === DEFAULT_BLOG_LANGUAGE) {
+          // /blog/en canonicalizes to /blog
+          return resolveRouteSeoPayload('/blog', overrides);
+        }
+        const canonicalPath = `/blog/${langMeta.code}`;
+        const canonicalUrl = `${SITE_ORIGIN}${canonicalPath}`;
+        const title =
+          overrides?.title ||
+          `VIZRA Blog (${langMeta.nativeName} · ${langMeta.englishName}) — AI & Machine Learning Monographs`;
+        const description =
+          overrides?.description ||
+          `Read VIZRA's fact-checked AI, machine learning, and generative AI technical monographs localized into ${langMeta.englishName} (${langMeta.nativeName}).`;
+        const isIndexable = overrides?.noindex === true ? false : true;
+        const robots = overrides?.robotsOverride || (isIndexable ? 'index, follow' : 'noindex, follow');
 
-      if (publishedPost.keyTakeaways.length > 0) {
-        prehydrationSections.push({
-          heading: 'Key Takeaways',
-          body: '',
-          bullets: publishedPost.keyTakeaways,
-        });
-      }
-
-      for (const sec of publishedPost.sections) {
-        prehydrationSections.push({
-          heading: sec.heading,
-          body: '',
-          level: sec.level,
-          blocks: sec.blocks,
-        });
-      }
-
-      if (publishedPost.faqs.length > 0) {
-        prehydrationSections.push({
-          heading: 'Frequently Asked Questions',
-          body: `Key technical questions answered in ${publishedPost.title}:`,
-          faqs: publishedPost.faqs.map((f) => ({
-            q: f.question,
-            a: f.answer,
-          })),
-        });
-      }
-
-      if (publishedPost.sources.length > 0) {
-        prehydrationSections.push({
-          heading: 'Primary Sources',
-          body: `${publishedPost.sources.length} verified primary references cited in this monograph:`,
-          sourceLinks: publishedPost.sources.map((s) => ({
-            id: s.id,
-            label: `[${s.id}] ${s.title}${s.venue ? ` — ${s.venue}` : ''}`,
-            url: s.url,
-          })),
-        });
-      }
-
-      const articleJsonLd: Record<string, unknown>[] = [
-        {
-          '@context': 'https://schema.org',
-          '@type': 'BreadcrumbList',
-          itemListElement: [
+        return {
+          requestedPath: normalizedPath,
+          canonicalPath,
+          canonicalUrl,
+          httpStatus: 200,
+          isIndexable,
+          includeSocialPreview: true,
+          robots,
+          xRobotsTag: robots,
+          htmlLang: overrides?.htmlLang || langMeta.bcp47,
+          htmlDir: overrides?.htmlDir || langMeta.dir,
+          hreflangAlternates: overrides?.hreflangAlternates || [
+            { hreflang: 'x-default', href: `${SITE_ORIGIN}/blog` },
+            { hreflang: 'en', href: `${SITE_ORIGIN}/blog` },
+            { hreflang: langMeta.bcp47, href: canonicalUrl },
+          ],
+          ogLocaleAlternates: overrides?.ogLocaleAlternates || ['en_US'],
+          title,
+          description,
+          ogTitle: title,
+          ogDescription: description,
+          ogType: 'website',
+          ogUrl: canonicalUrl,
+          ogImage: DEFAULT_OG_IMAGE,
+          ogImageWidth: OG_IMAGE_WIDTH,
+          ogImageHeight: OG_IMAGE_HEIGHT,
+          ogImageAlt: OG_IMAGE_ALT,
+          ogSiteName: SITE_NAME,
+          ogLocale: overrides?.ogLocale || langMeta.ogLocale,
+          twitterCard: 'summary_large_image',
+          twitterTitle: title,
+          twitterDescription: description,
+          twitterImage: DEFAULT_OG_IMAGE,
+          twitterImageAlt: OG_IMAGE_ALT,
+          jsonLd: [
+            buildBreadcrumbSchema(`Blog (${langMeta.nativeName})`, canonicalPath),
             {
-              '@type': 'ListItem',
-              position: 1,
-              name: 'Home',
-              item: `${SITE_ORIGIN}/`,
-            },
-            {
-              '@type': 'ListItem',
-              position: 2,
-              name: 'Blog',
-              item: `${SITE_ORIGIN}/blog`,
-            },
-            {
-              '@type': 'ListItem',
-              position: 3,
-              name: publishedPost.title,
-              item: canonicalUrl,
+              '@context': 'https://schema.org',
+              '@type': 'Blog',
+              name: title,
+              url: canonicalUrl,
+              inLanguage: langMeta.bcp47,
+              description,
+              publisher: { '@id': `${SITE_ORIGIN}/#organization` },
             },
           ],
-        },
-        {
-          '@context': 'https://schema.org',
-          '@type': 'BlogPosting',
-          headline: publishedPost.title,
-          description: publishedPost.description,
-          image: articleOgImage,
-          datePublished: publishedPost.publishedAt,
-          dateModified: publishedPost.updatedAt || publishedPost.publishedAt,
-          url: canonicalUrl,
-          mainEntityOfPage: {
-            '@type': 'WebPage',
-            '@id': canonicalUrl,
+          prehydration: {
+            eyebrow: `VIZRA GLOBAL BLOG · ${langMeta.nativeName} (${langMeta.bcp47})`,
+            h1: `VIZRA AI Research & Technical Blog — ${langMeta.nativeName}`,
+            lead: description,
+            sections: [],
           },
-          articleSection: publishedPost.category,
-          keywords: [publishedPost.primaryKeyword, ...publishedPost.secondaryKeywords].join(', '),
-          author: {
-            '@type': 'Organization',
-            name: publishedPost.author,
-            url: `${SITE_ORIGIN}/authors`,
-          },
-          publishingPrinciples: `${SITE_ORIGIN}/editorial-policy`,
-          publisher: {
-            '@type': 'Organization',
-            '@id': `${SITE_ORIGIN}/#organization`,
-            name: 'VIZRA',
-            url: `${SITE_ORIGIN}/`,
-            logo: {
-              '@type': 'ImageObject',
-              url: BRAND_LOGO_URL,
-              width: 512,
-              height: 512,
-            },
-          },
-        },
-      ];
-
-      if (publishedPost.faqs.length > 0) {
-        articleJsonLd.push({
-          '@context': 'https://schema.org',
-          '@type': 'FAQPage',
-          mainEntity: publishedPost.faqs.map((faq) => ({
-            '@type': 'Question',
-            name: faq.question,
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: faq.answer,
-            },
-          })),
-        });
+        };
       }
+    }
 
-      return {
-        requestedPath: normalizedPath,
-        canonicalPath,
-        canonicalUrl,
-        httpStatus: 200,
-        isIndexable: true,
-        includeSocialPreview: true,
-        robots: 'index, follow',
-        xRobotsTag: 'index, follow',
-        title: resolvedTitle,
-        description: publishedPost.description,
-        ogTitle: resolvedTitle,
-        ogDescription: publishedPost.description,
-        ogType: 'article',
-        ogUrl: canonicalUrl,
-        ogImage: articleOgImage,
-        ogImageWidth: '1280',
-        ogImageHeight: '720',
-        ogImageAlt: publishedPost.featuredImageAlt,
-        ogSiteName: SITE_NAME,
-        ogLocale: 'en_US',
-        twitterCard: 'summary_large_image',
-        twitterTitle: resolvedTitle,
-        twitterDescription: publishedPost.description,
-        twitterImage: articleOgImage,
-        twitterImageAlt: publishedPost.featuredImageAlt,
-        jsonLd: articleJsonLd,
-        prehydration: {
-          eyebrow: `VIZRA BLOG · ${publishedPost.series} · ARTICLE ${String(publishedPost.number).padStart(2, '0')} OF ${BLOG_POSTS.length}`,
-          h1: publishedPost.title,
-          lead: publishedPost.excerpt,
-          sections: prehydrationSections,
-        },
-      };
+    // 2. English or localized article: /blog/:slug or /blog/:lang/:slug
+    if (parsedBlog.isBlogRoute && parsedBlog.slug) {
+      const publishedPost = getPublishedBlogPost(parsedBlog.slug);
+      if (publishedPost) {
+        const isDefault = parsedBlog.languageCode === DEFAULT_BLOG_LANGUAGE;
+        const basePayload = buildLocalizedBlogArticleSeoPayload({
+          post: publishedPost,
+          requestedLanguageCode: parsedBlog.languageCode,
+          // Default static resolution treats non-English as noindex until hydrated/verified by live store
+          isTranslatedAndPublished: isDefault,
+          publishedLanguageCodes: [DEFAULT_BLOG_LANGUAGE],
+        });
+
+        if (overrides) {
+          const isIndexable =
+            overrides.noindex === true
+              ? false
+              : overrides.noindex === false
+              ? true
+              : basePayload.isIndexable;
+          const robots =
+            overrides.robotsOverride ||
+            (isIndexable ? 'index, follow' : 'noindex, follow');
+          const canonicalPath =
+            overrides.canonicalPath === undefined
+              ? basePayload.canonicalPath
+              : overrides.canonicalPath;
+          const canonicalUrl = canonicalPath ? `${SITE_ORIGIN}${canonicalPath}` : null;
+          return {
+            ...basePayload,
+            title: overrides.title || basePayload.title,
+            description: overrides.description || basePayload.description,
+            ogTitle: overrides.title || basePayload.ogTitle,
+            ogDescription: overrides.description || basePayload.ogDescription,
+            twitterTitle: overrides.title || basePayload.twitterTitle,
+            twitterDescription: overrides.description || basePayload.twitterDescription,
+            canonicalPath,
+            canonicalUrl,
+            ogUrl: canonicalUrl,
+            isIndexable,
+            robots,
+            xRobotsTag: robots,
+            htmlLang: overrides.htmlLang || basePayload.htmlLang,
+            htmlDir: overrides.htmlDir || basePayload.htmlDir,
+            ogLocale: overrides.ogLocale || basePayload.ogLocale,
+            ogLocaleAlternates: overrides.ogLocaleAlternates || basePayload.ogLocaleAlternates,
+            hreflangAlternates: overrides.hreflangAlternates || basePayload.hreflangAlternates,
+          };
+        }
+        return basePayload;
+      }
     }
   }
 
@@ -2233,6 +2446,12 @@ export function resolveRouteSeoPayload(
 export function applySeoToDocument(payload: RouteSeoPayload): void {
   if (typeof document === 'undefined') return;
 
+  // Synchronize <html lang="..." dir="..."> deterministically
+  if (document.documentElement) {
+    document.documentElement.setAttribute('lang', payload.htmlLang || 'en');
+    document.documentElement.setAttribute('dir', payload.htmlDir || 'ltr');
+  }
+
   document.title = payload.title;
 
   const upsertMeta = (
@@ -2276,6 +2495,19 @@ export function applySeoToDocument(payload: RouteSeoPayload): void {
   upsertMeta('property', 'og:site_name', payload.ogSiteName);
   upsertMeta('property', 'og:locale', payload.ogLocale);
 
+  // Sync og:locale:alternate tags cleanly
+  Array.from(document.head.querySelectorAll('meta[property="og:locale:alternate"]')).forEach(
+    (el) => el.remove()
+  );
+  if (payload.ogLocaleAlternates && payload.ogLocaleAlternates.length > 0) {
+    for (const loc of payload.ogLocaleAlternates) {
+      const meta = document.createElement('meta');
+      meta.setAttribute('property', 'og:locale:alternate');
+      meta.setAttribute('content', loc);
+      document.head.appendChild(meta);
+    }
+  }
+
   upsertMeta('name', 'twitter:card', payload.twitterCard);
   upsertMeta('name', 'twitter:title', payload.twitterTitle);
   upsertMeta('name', 'twitter:description', payload.twitterDescription);
@@ -2299,6 +2531,20 @@ export function applySeoToDocument(payload: RouteSeoPayload): void {
     }
   } else {
     canonicalLinks.forEach((el) => el.remove());
+  }
+
+  // Sync <link rel="alternate" hreflang="..."> tags deterministically
+  Array.from(document.head.querySelectorAll('link[rel="alternate"][hreflang]')).forEach(
+    (el) => el.remove()
+  );
+  if (payload.hreflangAlternates && payload.hreflangAlternates.length > 0) {
+    for (const alt of payload.hreflangAlternates) {
+      const link = document.createElement('link');
+      link.setAttribute('rel', 'alternate');
+      link.setAttribute('hreflang', alt.hreflang);
+      link.setAttribute('href', alt.href);
+      document.head.appendChild(link);
+    }
   }
 
   const existingJsonLd = Array.from(
@@ -2601,6 +2847,26 @@ export function injectSeoIntoHtml(
     ? `\n    <link rel="canonical" href="${escapeHtmlAttr(payload.canonicalUrl)}" />`
     : '';
 
+  const hreflangTags =
+    payload.hreflangAlternates && payload.hreflangAlternates.length > 0
+      ? payload.hreflangAlternates
+          .map(
+            (alt) =>
+              `\n    <link rel="alternate" hreflang="${escapeHtmlAttr(alt.hreflang)}" href="${escapeHtmlAttr(alt.href)}" />`
+          )
+          .join('')
+      : '';
+
+  const ogLocaleAlternatesTags =
+    payload.ogLocaleAlternates && payload.ogLocaleAlternates.length > 0
+      ? payload.ogLocaleAlternates
+          .map(
+            (loc) =>
+              `\n    <meta property="og:locale:alternate" content="${escapeHtmlAttr(loc)}" />`
+          )
+          .join('')
+      : '';
+
   const socialTagsBlock =
     payload.includeSocialPreview &&
     payload.ogTitle &&
@@ -2627,7 +2893,7 @@ export function injectSeoIntoHtml(
     <meta property="og:image:height" content="${escapeHtmlAttr(payload.ogImageHeight)}" />
     <meta property="og:image:alt" content="${escapeHtmlAttr(payload.ogImageAlt)}" />
     <meta property="og:site_name" content="${escapeHtmlAttr(payload.ogSiteName)}" />
-    <meta property="og:locale" content="${escapeHtmlAttr(payload.ogLocale)}" />
+    <meta property="og:locale" content="${escapeHtmlAttr(payload.ogLocale)}" />${ogLocaleAlternatesTags}
     <meta name="twitter:card" content="${escapeHtmlAttr(payload.twitterCard)}" />
     <meta name="twitter:title" content="${escapeHtmlAttr(payload.twitterTitle)}" />
     <meta name="twitter:description" content="${escapeHtmlAttr(payload.twitterDescription)}" />
@@ -2646,7 +2912,7 @@ export function injectSeoIntoHtml(
     <title>${safeTitle}</title>
     <meta name="description" content="${safeDesc}" />
     <meta name="robots" content="${safeRobots}" />
-    <meta name="googlebot" content="${safeRobots}" />${canonicalTag}${socialTagsBlock}${jsonLdTag}
+    <meta name="googlebot" content="${safeRobots}" />${canonicalTag}${hreflangTags}${socialTagsBlock}${jsonLdTag}
     <!-- VIZRA_SEO_HEAD_END -->`;
 
   const markerPattern =
@@ -2655,6 +2921,15 @@ export function injectSeoIntoHtml(
     /<title>[\s\S]*<\/script>|<title>[\s\S]*?<meta\s+name="twitter:image:alt"[^>]*>/i;
 
   let html = rawHtml;
+  const targetHtmlLang = escapeHtmlAttr(payload.htmlLang || 'en');
+  const targetHtmlDir = payload.htmlDir === 'rtl' ? 'rtl' : 'ltr';
+  html = html.replace(/<html\b([^>]*)>/i, (_full, attrs: string) => {
+    let nextAttrs = attrs
+      .replace(/\s+lang=["'][^"']*["']/i, '')
+      .replace(/\s+dir=["'][^"']*["']/i, '');
+    return `<html lang="${targetHtmlLang}" dir="${targetHtmlDir}"${nextAttrs}>`;
+  });
+
   if (markerPattern.test(html)) {
     html = html.replace(markerPattern, headBlock);
   } else if (fallbackPattern.test(html)) {

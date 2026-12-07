@@ -9,13 +9,30 @@ import {
   resolveRouteSeoPayload,
 } from '../../seo/routeMetadata';
 
+import {
+  DEFAULT_BLOG_LANGUAGE,
+  getBlogLanguage,
+  getLocalizedBlogPath,
+} from '../../data/blogLanguages';
+import {
+  getAllPublishedBlogPosts,
+  getPublishedSitemapLocalizationSnapshot,
+} from '../blog/translationStore';
+
 const SITEMAP_XMLNS = 'http://www.sitemaps.org/schemas/sitemap/0.9';
+const XHTML_XMLNS = 'http://www.w3.org/1999/xhtml';
 const MAX_URLS_PER_SITEMAP = 45_000; // Protocol hard limit: 50,000
 const MAX_BYTES_PER_SITEMAP = 45 * 1024 * 1024; // Protocol hard limit: 50 MB
+
+export interface SitemapAlternateLink {
+  hreflang: string;
+  href: string;
+}
 
 export interface SitemapUrlEntry {
   loc: string;
   lastmod?: string;
+  alternates?: SitemapAlternateLink[];
 }
 
 export interface SitemapChildRecord {
@@ -112,9 +129,12 @@ function isExcludedRoute(routePath: string): boolean {
 }
 
 function renderUrlSetXml(entries: SitemapUrlEntry[]): string {
+  const hasAlternates = entries.some((e) => e.alternates && e.alternates.length > 0);
   const lines = [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    `<urlset xmlns="${SITEMAP_XMLNS}">`,
+    hasAlternates
+      ? `<urlset xmlns="${SITEMAP_XMLNS}" xmlns:xhtml="${XHTML_XMLNS}">`
+      : `<urlset xmlns="${SITEMAP_XMLNS}">`,
   ];
 
   for (const entry of entries) {
@@ -122,6 +142,13 @@ function renderUrlSetXml(entries: SitemapUrlEntry[]): string {
     lines.push(`    <loc>${escapeXml(entry.loc)}</loc>`);
     if (entry.lastmod) {
       lines.push(`    <lastmod>${escapeXml(entry.lastmod)}</lastmod>`);
+    }
+    if (entry.alternates && entry.alternates.length > 0) {
+      for (const alt of entry.alternates) {
+        lines.push(
+          `    <xhtml:link rel="alternate" hreflang="${escapeXml(alt.hreflang)}" href="${escapeXml(alt.href)}" />`
+        );
+      }
     }
     lines.push('  </url>');
   }
@@ -234,14 +261,21 @@ export function buildSitemapBundle(
   overridePosts?: BlogPost[]
 ): SitemapBundle {
   const globalSeen = new Set<string>();
-  const publishedPosts = (overridePosts ?? getPublishedBlogPosts()).filter(
+  const publishedPosts = (overridePosts ?? getAllPublishedBlogPosts()).filter(
     (p) => p.status !== 'draft'
+  );
+
+  // Pull live completed & published multilingual snapshot (NEVER includes pending/failed/unpublished)
+  const localizationSnapshot = overridePosts
+    ? { articles: [], languagesWithPublishedTranslations: [] as string[] }
+    : getPublishedSitemapLocalizationSnapshot();
+  const publishedMapBySlug = new Map(
+    localizationSnapshot.articles.map((a) => [a.slug, a])
   );
 
   // 1. Core public pages (/sitemaps/pages.xml)
   const pageEntries: SitemapUrlEntry[] = [];
   for (const [routePath, def] of Object.entries(ROUTE_DEFINITIONS)) {
-    // Dedicated to /sitemaps/blogs.xml and /sitemaps/articles.xml
     if (routePath === '/blog' || routePath.startsWith('/blog/')) continue;
     if (isExcludedRoute(routePath)) continue;
     if (!def.isIndexable || def.robots !== 'index, follow') continue;
@@ -259,9 +293,30 @@ export function buildSitemapBundle(
     pageEntries.push(lastmod ? { loc, lastmod } : { loc });
   }
 
-  // 2. Published blog hub(s) (/sitemaps/blogs.xml)
+  // 2. Published blog hub(s) (/sitemaps/blogs.xml) with hreflang alternates for active localized hubs
   const blogEntries: SitemapUrlEntry[] = [];
   const blogHubSeo = resolveRouteSeoPayload('/blog');
+  const activeHubLanguages = [
+    DEFAULT_BLOG_LANGUAGE,
+    ...localizationSnapshot.languagesWithPublishedTranslations,
+  ];
+  const blogHubAlternates: SitemapAlternateLink[] =
+    activeHubLanguages.length > 1
+      ? [
+          { hreflang: 'x-default', href: `${SITE_ORIGIN}/blog` },
+          ...activeHubLanguages
+            .map((code) => {
+              const meta = getBlogLanguage(code);
+              if (!meta) return null;
+              return {
+                hreflang: meta.bcp47,
+                href: `${SITE_ORIGIN}${getLocalizedBlogPath(meta.code)}`,
+              };
+            })
+            .filter((x): x is SitemapAlternateLink => Boolean(x)),
+        ]
+      : [];
+
   if (
     blogHubSeo.isIndexable &&
     blogHubSeo.httpStatus === 200 &&
@@ -272,24 +327,91 @@ export function buildSitemapBundle(
     const latestArticleMod = getLatestDate(
       publishedPosts.map((p) => p.updatedAt || p.publishedAt)
     );
-    blogEntries.push(
-      latestArticleMod
-        ? { loc: blogHubSeo.canonicalUrl, lastmod: latestArticleMod }
-        : { loc: blogHubSeo.canonicalUrl }
-    );
+    blogEntries.push({
+      loc: blogHubSeo.canonicalUrl,
+      ...(latestArticleMod ? { lastmod: latestArticleMod } : {}),
+      ...(blogHubAlternates.length > 0 ? { alternates: blogHubAlternates } : {}),
+    });
   }
 
-  // 3. Individual published articles (/sitemaps/articles.xml, auto-split at 45k URLs / 45MB)
-  const articleEntries = collectArticleEntries(
+  // 3. Default English articles (/sitemaps/articles.xml) with xhtml:link hreflang annotations
+  const baseArticleEntries = collectArticleEntries(
     publishedPosts,
     globalSeen,
-    !overridePosts
+    false
   );
+  const articleEntries: SitemapUrlEntry[] = baseArticleEntries.map((entry) => {
+    const slug = entry.loc.replace(`${SITE_ORIGIN}/blog/`, '');
+    const locInfo = publishedMapBySlug.get(slug);
+    if (!locInfo || locInfo.publishedLanguages.length <= 1) {
+      return entry;
+    }
+    const alternates: SitemapAlternateLink[] = [
+      { hreflang: 'x-default', href: `${SITE_ORIGIN}/blog/${slug}` },
+      ...locInfo.publishedLanguages.map((lang) => ({
+        hreflang: lang.bcp47,
+        href: `${SITE_ORIGIN}${lang.path}`,
+      })),
+    ];
+    return { ...entry, alternates };
+  });
+
+  // 4. Language-specific child sitemaps (/sitemaps/articles-<lang>.xml) strictly for completed & published translations
+  const localizedChildren: SitemapChildRecord[] = [];
+  let totalLocalizedUrls = 0;
+
+  for (const langCode of localizationSnapshot.languagesWithPublishedTranslations) {
+    const langMeta = getBlogLanguage(langCode);
+    if (!langMeta || langMeta.code === DEFAULT_BLOG_LANGUAGE) continue;
+
+    const langEntries: SitemapUrlEntry[] = [];
+    const localizedHubLoc = `${SITE_ORIGIN}${getLocalizedBlogPath(langMeta.code)}`;
+
+    // Include localized blog index hub for this active language
+    if (!globalSeen.has(localizedHubLoc)) {
+      globalSeen.add(localizedHubLoc);
+      langEntries.push({
+        loc: localizedHubLoc,
+        alternates: blogHubAlternates,
+      });
+    }
+
+    // Include ONLY verified completed & published translated articles in this language
+    for (const art of localizationSnapshot.articles) {
+      const matchedLang = art.publishedLanguages.find((l) => l.code === langMeta.code);
+      if (!matchedLang) continue;
+      const localizedLoc = `${SITE_ORIGIN}${matchedLang.path}`;
+      if (globalSeen.has(localizedLoc)) continue;
+      globalSeen.add(localizedLoc);
+
+      const alternates: SitemapAlternateLink[] = [
+        { hreflang: 'x-default', href: `${SITE_ORIGIN}/blog/${art.slug}` },
+        ...art.publishedLanguages.map((l) => ({
+          hreflang: l.bcp47,
+          href: `${SITE_ORIGIN}${l.path}`,
+        })),
+      ];
+
+      langEntries.push({
+        loc: localizedLoc,
+        lastmod: normalizeIsoDate(matchedLang.lastUpdated),
+        alternates,
+      });
+    }
+
+    if (langEntries.length > 0) {
+      totalLocalizedUrls += langEntries.length;
+      localizedChildren.push(
+        ...chunkSitemapEntries(`articles-${langMeta.code}`, langEntries)
+      );
+    }
+  }
 
   const children: SitemapChildRecord[] = [
     ...chunkSitemapEntries('pages', pageEntries),
     ...chunkSitemapEntries('blogs', blogEntries),
     ...chunkSitemapEntries('articles', articleEntries),
+    ...localizedChildren,
   ];
 
   const indexXml = renderSitemapIndexXml(children);
@@ -300,9 +422,9 @@ export function buildSitemapBundle(
     stats: {
       totalPublicPages: pageEntries.length,
       totalBlogHubs: blogEntries.length,
-      totalPublishedArticles: articleEntries.length,
+      totalPublishedArticles: articleEntries.length + totalLocalizedUrls,
       totalSitemapUrls:
-        pageEntries.length + blogEntries.length + articleEntries.length,
+        pageEntries.length + blogEntries.length + articleEntries.length + totalLocalizedUrls,
       childSitemapCount: children.length,
     },
   };

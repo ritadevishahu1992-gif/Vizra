@@ -6,6 +6,7 @@ import { LiquidGlassNavbar } from './ui/LiquidGlassNavbar';
 import {
   resolveRouteSeoPayload,
   applySeoToDocument,
+  type RouteSeoPayload,
 } from '../seo/routeMetadata';
 
 export interface PageLayoutProps {
@@ -13,6 +14,7 @@ export interface PageLayoutProps {
   description: string;
   canonicalPath?: string | null;
   noindex?: boolean;
+  seoPayloadOverride?: RouteSeoPayload | null;
   children: React.ReactNode;
   className?: string;
   hideBottomNav?: boolean;
@@ -26,6 +28,7 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
   description,
   canonicalPath,
   noindex,
+  seoPayloadOverride,
   children,
   className = '',
   hideBottomNav = false,
@@ -39,14 +42,16 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
   );
   const shouldRenderBottomNav = !hideBottomNav && (showBottomNav ?? isAppWorkspaceRoute);
 
-  // Sync route-level SEO metadata, canonical URL, robots directives, JSON-LD, and scroll position
+  // Sync route-level SEO metadata, canonical URL, hreflang, html lang/dir, robots directives, JSON-LD, and scroll position
   useEffect(() => {
-    const seoPayload = resolveRouteSeoPayload(location.pathname, {
-      title,
-      description,
-      canonicalPath,
-      noindex,
-    });
+    const seoPayload =
+      seoPayloadOverride ||
+      resolveRouteSeoPayload(location.pathname, {
+        title,
+        description,
+        canonicalPath,
+        noindex,
+      });
     applySeoToDocument(seoPayload);
 
     const params = new URLSearchParams(location.search);
@@ -62,7 +67,7 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
     }
 
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
-  }, [title, description, canonicalPath, noindex, location.pathname, location.search]);
+  }, [title, description, canonicalPath, noindex, seoPayloadOverride, location.pathname, location.search]);
 
   return (
     <div
