@@ -85,7 +85,9 @@
     <link rel="manifest" href="/manifest.json" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" /></noscript>
     <script>
       (function () {
         try {
@@ -142,14 +144,14 @@
           </ul>
         </section>
       </main>
-      <footer style="background:#050505;border-top:1px solid #1a1a1a;padding:24px;color:#737373;font-size:12px;">
+      <footer style="background:#050505;border-top:1px solid #1a1a1a;padding:24px;color:#a3a3a3;font-size:12px;">
         <nav aria-label="Footer navigation" style="max-width:68rem;margin:0 auto;display:flex;flex-wrap:wrap;gap:16px;">
           <span>VIZRA — AI Creative Studio &amp; Omnia 1.0</span>
-          <a href="/terms-and-conditions" style="color:#a3a3a3;text-decoration:none;">Terms &amp; Conditions</a>
-          <a href="/privacy-policy" style="color:#a3a3a3;text-decoration:none;">Privacy Policy</a>
-          <a href="/cookie-policy" style="color:#a3a3a3;text-decoration:none;">Cookie Policy</a>
-          <a href="/llms.txt" style="color:#a3a3a3;text-decoration:none;">llms.txt</a>
-          <a href="/sitemap.xml" style="color:#a3a3a3;text-decoration:none;">Sitemap</a>
+          <a href="/terms-and-conditions" style="color:#d4d4d4;text-decoration:none;">Terms &amp; Conditions</a>
+          <a href="/privacy-policy" style="color:#d4d4d4;text-decoration:none;">Privacy Policy</a>
+          <a href="/cookie-policy" style="color:#d4d4d4;text-decoration:none;">Cookie Policy</a>
+          <a href="/llms.txt" style="color:#d4d4d4;text-decoration:none;">llms.txt</a>
+          <a href="/sitemap.xml" style="color:#d4d4d4;text-decoration:none;">Sitemap</a>
         </nav>
       </footer>
       <!-- VIZRA_PRERENDER_END -->

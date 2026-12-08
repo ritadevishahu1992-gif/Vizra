@@ -179,7 +179,7 @@ export const Footer: React.FC = () => {
                             to={item.to}
                             className={`transition-colors block leading-snug ${
                               isActive
-                                ? 'text-[#EB3B2D] font-medium'
+                                ? 'text-[#C81E1E] dark:text-[#FF6B5E] font-medium'
                                 : 'text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white'
                             }`}
                           >
@@ -210,7 +210,7 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Bottom Copyright & Persistent Privacy/Cookie Bar */}
-        <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-neutral-600 dark:text-neutral-500">
+        <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-neutral-600 dark:text-neutral-400">
           <div className="flex flex-wrap items-center gap-3">
             <span>&copy; {new Date().getFullYear()} {legalEntityDisplay}. All rights reserved.</span>
             <span aria-hidden="true">·</span>
@@ -264,7 +264,7 @@ export const Footer: React.FC = () => {
             </Link>
           </div>
 
-          <div className="font-mono text-[11px] text-neutral-500">
+          <div className="font-mono text-[11px] text-neutral-600 dark:text-neutral-400">
             VIZRA — AI Creative Studio
           </div>
         </div>

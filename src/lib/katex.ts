@@ -1,4 +1,5 @@
 import katex, { type KatexOptions } from 'katex';
+import 'katex/dist/katex.min.css';
 import DOMPurify from 'dompurify';
 
 export interface RenderLatexOptions {

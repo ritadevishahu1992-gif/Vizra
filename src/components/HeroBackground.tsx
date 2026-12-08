@@ -376,21 +376,24 @@ export const HeroBackground: React.FC<HeroBackgroundProps> = ({
     let height = 0;
     let cols = 0;
     let rows = 0;
+    let activeCellSize = Math.max(12, params.cellSize);
 
     // Offscreen sampling buffer for the source photo
     const sampleCanvas = document.createElement('canvas');
     const sampleCtx = sampleCanvas.getContext('2d', { willReadFrequently: true });
 
-    // Cell sample caches: [r, g, b, lum] per cell
+    // Cell sample caches: [r, g, b, lum, edge, seed] per cell
     let cellR = new Float32Array(0);
     let cellG = new Float32Array(0);
     let cellB = new Float32Array(0);
     let cellLum = new Float32Array(0);
     let cellEdge = new Float32Array(0);
+    let cellSeedArr = new Float32Array(0);
 
-    // Load source photo (/ascii-editor/demos/generated/ref-002.webp)
+    // Load source photo (/ascii-editor/demos/generated/ref-002.webp) asynchronously
     const sourceImage = new Image();
     sourceImage.crossOrigin = 'anonymous';
+    sourceImage.decoding = 'async';
     let imageLoaded = false;
 
     // Optional mask image if mask.enabled && mask.dataUrl
@@ -399,6 +402,7 @@ export const HeroBackground: React.FC<HeroBackgroundProps> = ({
     if (params.mask.enabled && params.mask.dataUrl) {
       maskImage = new Image();
       maskImage.crossOrigin = 'anonymous';
+      maskImage.decoding = 'async';
       maskImage.onload = () => {
         maskLoaded = true;
       };
@@ -408,9 +412,13 @@ export const HeroBackground: React.FC<HeroBackgroundProps> = ({
     const rebuildCellGrid = () => {
       if (!sampleCtx || width <= 0 || height <= 0) return;
 
-      const cellSize = Math.max(4, params.cellSize);
-      cols = Math.max(1, Math.ceil(width / cellSize));
-      rows = Math.max(1, Math.ceil(height / cellSize));
+      // Adaptive cell size keeps visual dither crisp while minimizing main-thread fill operations
+      activeCellSize =
+        width < 768
+          ? Math.max(16, params.cellSize)
+          : Math.max(12, params.cellSize);
+      cols = Math.max(1, Math.ceil(width / activeCellSize));
+      rows = Math.max(1, Math.ceil(height / activeCellSize));
 
       sampleCanvas.width = cols;
       sampleCanvas.height = rows;
@@ -459,24 +467,30 @@ export const HeroBackground: React.FC<HeroBackgroundProps> = ({
       cellB = new Float32Array(totalCells);
       cellLum = new Float32Array(totalCells);
       cellEdge = new Float32Array(totalCells);
+      cellSeedArr = new Float32Array(totalCells);
 
-      for (let i = 0; i < totalCells; i++) {
-        const p = i * 4;
-        const [ar, ag, ab] = applyColorAdjustments(
-          imgData[p],
-          imgData[p + 1],
-          imgData[p + 2],
-          params,
-          tintRgb
-        );
-        cellR[i] = ar;
-        cellG[i] = ag;
-        cellB[i] = ab;
-        let lum = (0.2126 * ar + 0.7152 * ag + 0.0722 * ab) / 255;
-        if (params.invert) {
-          lum = 1 - lum;
+      for (let r = 0; r < rows; r++) {
+        const rowOffset = r * cols;
+        for (let c = 0; c < cols; c++) {
+          const i = rowOffset + c;
+          cellSeedArr[i] = hashCell(c, r);
+          const p = i * 4;
+          const [ar, ag, ab] = applyColorAdjustments(
+            imgData[p],
+            imgData[p + 1],
+            imgData[p + 2],
+            params,
+            tintRgb
+          );
+          cellR[i] = ar;
+          cellG[i] = ag;
+          cellB[i] = ab;
+          let lum = (0.2126 * ar + 0.7152 * ag + 0.0722 * ab) / 255;
+          if (params.invert) {
+            lum = 1 - lum;
+          }
+          cellLum[i] = clamp01(lum);
         }
-        cellLum[i] = clamp01(lum);
       }
 
       if (params.edgeEmphasis > 0) {
@@ -495,16 +509,9 @@ export const HeroBackground: React.FC<HeroBackgroundProps> = ({
       }
     };
 
-    sourceImage.onload = () => {
-      imageLoaded = true;
-      rebuildCellGrid();
-    };
-    sourceImage.src = HERO_BACKGROUND_CONFIG.sourcePhotoSrc;
-
-    const updateDimensions = () => {
-      const rect = container.getBoundingClientRect();
-      const nextW = Math.max(320, Math.floor(rect.width));
-      const nextH = Math.max(240, Math.floor(rect.height));
+    const applyDimensions = (rawW: number, rawH: number) => {
+      const nextW = Math.max(320, Math.floor(rawW));
+      const nextH = Math.max(240, Math.floor(rawH));
       if (width !== nextW || height !== nextH) {
         width = nextW;
         height = nextH;
@@ -514,12 +521,26 @@ export const HeroBackground: React.FC<HeroBackgroundProps> = ({
       }
     };
 
-    updateDimensions();
-
-    const resizeObserver = new ResizeObserver(() => {
-      updateDimensions();
+    // Use ResizeObserver contentRect exclusively (eliminates synchronous getBoundingClientRect forced reflow)
+    const resizeObserver = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (!entry) return;
+      const { width: w, height: h } = entry.contentRect;
+      if (w > 0 && h > 0) {
+        applyDimensions(w, h);
+      }
     });
     resizeObserver.observe(container);
+
+    // Defer photo loading until after initial paint so LCP text paints uncontested
+    let loadDeferredTimer: number | null = null;
+    sourceImage.onload = () => {
+      imageLoaded = true;
+      rebuildCellGrid();
+    };
+    loadDeferredTimer = window.setTimeout(() => {
+      sourceImage.src = HERO_BACKGROUND_CONFIG.sourcePhotoSrc;
+    }, 120);
 
     const intersectionObserver = new IntersectionObserver(
       (entries) => {
@@ -738,8 +759,14 @@ export const HeroBackground: React.FC<HeroBackgroundProps> = ({
         return;
       }
 
+      // Cap procedural ambient background at ~20 FPS (50ms) to keep main thread idle
+      if (lastRenderTs > 0 && now - lastRenderTs < 50 && !prefersReducedMotion) {
+        return;
+      }
+      lastRenderTs = now;
+
       const timeSec = prefersReducedMotion ? 2.4 : (now - startTime) * 0.001;
-      const cellSize = Math.max(4, params.cellSize);
+      const cellSize = activeCellSize;
 
       ctx.save();
       ctx.clearRect(0, 0, width, height);
@@ -777,75 +804,142 @@ export const HeroBackground: React.FC<HeroBackgroundProps> = ({
         params.animIntensity.enabled;
       const speedFactor = (params.animSpeed.intensity / 100) * 3.4;
       const intensityFactor = (params.animIntensity.intensity / 100) * 0.42;
+      const t = timeSec * speedFactor;
 
-      for (let r = 0; r < rows; r++) {
-        const y = r * cellSize;
-        for (let c = 0; c < cols; c++) {
-          const idx = r * cols + c;
-          const seed = hashCell(c, r);
+      // Fast batched path for the default 'dither' render mode (8 fill calls instead of 100,000+)
+      if (params.renderMode === 'dither') {
+        const BUCKETS = 8;
+        const densityBoost = 1 + (params.density / 100) * 0.45;
+        const subDiv = 2;
+        const subSize = cellSize / subDiv;
+        const dotPad = Math.max(0.5, subSize * 0.16);
+        // Quantized bucket coordinates: [x, y, size] packed per bucket
+        const bucketCoords: number[][] = Array.from({ length: BUCKETS }, () => []);
 
-          if (coverageThreshold < 1 && seed > coverageThreshold) {
-            continue;
-          }
+        for (let r = 0; r < rows; r++) {
+          const y = r * cellSize;
+          const rowOffset = r * cols;
+          for (let c = 0; c < cols; c++) {
+            const idx = rowOffset + c;
+            const seed = cellSeedArr[idx];
+            if (coverageThreshold < 1 && seed > coverageThreshold) continue;
 
-          let lum = clamp01(cellLum[idx] + cellEdge[idx]);
-          if (lum <= 0.015) continue;
+            const baseLum = cellLum[idx] + cellEdge[idx];
+            if (baseLum <= 0.02) continue;
 
-          // Step 8: Animation modulation (shimmer / wave / pulse / ripple / flicker)
-          let mod = 1;
-          if (isAnimActive) {
-            const t = timeSec * speedFactor;
-            switch (params.animStyle) {
-              case 'shimmer': {
-                const waveA = Math.sin(t * 2.1 + seed * Math.PI * 2 + c * 0.17);
-                const waveB = Math.cos(t * 1.45 - r * 0.23 + seed * 4.7);
-                const sparkle = Math.sin(t * 3.8 + (c * 13 + r * 29) * 0.41);
-                mod = 1 + (waveA * 0.45 + waveB * 0.35 + sparkle * 0.2) * intensityFactor;
-                break;
-              }
-              case 'wave': {
-                mod = 1 + Math.sin(c * 0.14 + r * 0.08 - t * 1.8) * intensityFactor;
-                break;
-              }
-              case 'pulse': {
-                mod = 1 + Math.sin(t * 2.0) * intensityFactor;
-                break;
-              }
-              case 'ripple': {
-                const dx = c - cols * 0.5;
-                const dy = r - rows * 0.45;
-                const dist = Math.hypot(dx, dy);
-                mod = 1 + Math.sin(dist * 0.22 - t * 2.5) * intensityFactor;
-                break;
-              }
-              case 'flicker': {
-                mod =
-                  1 +
-                  (Math.sin(t * 9.5 + seed * 19.3) > 0.25 ? 1 : -0.6) *
-                    intensityFactor;
-                break;
+            let mod = 1;
+            if (isAnimActive) {
+              const wave = Math.sin(t * 1.9 + seed * 6.28318 + c * 0.17 - r * 0.19);
+              mod = 1 + wave * 0.65 * intensityFactor;
+            }
+
+            const effLum = clamp01(baseLum * mod * densityBoost);
+            if (effLum <= 0.03) continue;
+
+            const bucketIdx = Math.min(BUCKETS - 1, Math.floor(effLum * BUCKETS));
+            const bucket = bucketCoords[bucketIdx];
+            const x = c * cellSize;
+
+            for (let sy = 0; sy < subDiv; sy++) {
+              const by = ((r * subDiv + sy) & 3) * 4;
+              for (let sx = 0; sx < subDiv; sx++) {
+                const threshold = BAYER_4X4[by + ((c * subDiv + sx) & 3)];
+                if (effLum > threshold) {
+                  const subScale = clamp01((effLum - threshold * 0.65) * 1.35);
+                  const w = Math.max(1.2, (subSize - dotPad) * subScale);
+                  bucket.push(
+                    x + sx * subSize + (subSize - w) * 0.5,
+                    y + sy * subSize + (subSize - w) * 0.5,
+                    w
+                  );
+                }
               }
             }
           }
+        }
 
-          const animLum = clamp01(lum * mod);
-          const cr = clampByte(cellR[idx] * mod);
-          const cg = clampByte(cellG[idx] * mod);
-          const cb = clampByte(cellB[idx] * mod);
+        // Flush each bucket in a single Canvas2D path fill (zero per-cell string allocations)
+        for (let b = 0; b < BUCKETS; b++) {
+          const coords = bucketCoords[b];
+          if (coords.length === 0) continue;
+          ctx.fillStyle = ditherBucketColors[b];
+          ctx.beginPath();
+          for (let i = 0; i < coords.length; i += 3) {
+            const sz = coords[i + 2];
+            ctx.rect(coords[i], coords[i + 1], sz, sz);
+          }
+          ctx.fill();
+        }
+      } else {
+        for (let r = 0; r < rows; r++) {
+          const y = r * cellSize;
+          const rowOffset = r * cols;
+          for (let c = 0; c < cols; c++) {
+            const idx = rowOffset + c;
+            const seed = cellSeedArr[idx];
 
-          drawShapeForCell(
-            c,
-            r,
-            c * cellSize,
-            y,
-            cellSize,
-            animLum,
-            cr,
-            cg,
-            cb,
-            timeSec,
-            seed
-          );
+            if (coverageThreshold < 1 && seed > coverageThreshold) {
+              continue;
+            }
+
+            let lum = clamp01(cellLum[idx] + cellEdge[idx]);
+            if (lum <= 0.015) continue;
+
+            // Step 8: Animation modulation (shimmer / wave / pulse / ripple / flicker)
+            let mod = 1;
+            if (isAnimActive) {
+              switch (params.animStyle) {
+                case 'shimmer': {
+                  const waveA = Math.sin(t * 2.1 + seed * Math.PI * 2 + c * 0.17);
+                  const waveB = Math.cos(t * 1.45 - r * 0.23 + seed * 4.7);
+                  const sparkle = Math.sin(t * 3.8 + (c * 13 + r * 29) * 0.41);
+                  mod = 1 + (waveA * 0.45 + waveB * 0.35 + sparkle * 0.2) * intensityFactor;
+                  break;
+                }
+                case 'wave': {
+                  mod = 1 + Math.sin(c * 0.14 + r * 0.08 - t * 1.8) * intensityFactor;
+                  break;
+                }
+                case 'pulse': {
+                  mod = 1 + Math.sin(t * 2.0) * intensityFactor;
+                  break;
+                }
+                case 'ripple': {
+                  const dx = c - cols * 0.5;
+                  const dy = r - rows * 0.45;
+                  const dist = Math.hypot(dx, dy);
+                  mod = 1 + Math.sin(dist * 0.22 - t * 2.5) * intensityFactor;
+                  break;
+                }
+                case 'flicker': {
+                  mod =
+                    1 +
+                    (Math.sin(t * 9.5 + seed * 19.3) > 0.25 ? 1 : -0.6) *
+                      intensityFactor;
+                  break;
+                }
+              }
+            }
+
+            const animLum = clamp01(lum * mod);
+            const cr = clampByte(cellR[idx] * mod);
+            const cg = clampByte(cellG[idx] * mod);
+            const cb = clampByte(cellB[idx] * mod);
+
+            drawShapeForCell(
+              c,
+              r,
+              c * cellSize,
+              y,
+              cellSize,
+              animLum,
+              cr,
+              cg,
+              cb,
+              timeSec,
+              seed
+            );
+          }
         }
       }
 
@@ -993,9 +1087,23 @@ export const HeroBackground: React.FC<HeroBackgroundProps> = ({
       }
     };
 
+    let lastRenderTs = 0;
+    // Precomputed quantized dither palette for zero per-cell string allocation
+    const ditherBucketColors = Array.from({ length: 8 }, (_, idx) => {
+      const level = (idx + 0.6) / 8;
+      const gray = clampByte(level * 245);
+      const r = clampByte(gray * 0.85 + tintRgb[0] * level * 0.18);
+      const g = clampByte(gray * 0.85 + tintRgb[1] * level * 0.18);
+      const b = clampByte(gray * 0.85 + tintRgb[2] * level * 0.18);
+      return `rgb(${r},${g},${b})`;
+    });
+
     animationFrameId = requestAnimationFrame(drawFrame);
 
     return () => {
+      if (loadDeferredTimer !== null) {
+        window.clearTimeout(loadDeferredTimer);
+      }
       cancelAnimationFrame(animationFrameId);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();

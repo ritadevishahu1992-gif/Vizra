@@ -1,5 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence, MotionValue } from 'motion/react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   Play,
   Pause,
@@ -21,7 +20,6 @@ import {
 import { VizraLogo } from './VizraLogo';
 
 export interface OmniaPreviewProps {
-  yTransform?: MotionValue<number>;
   onOpenWorkspace?: () => void;
   isDemoMode?: boolean;
   onToggleDemo?: () => void;
@@ -109,8 +107,13 @@ const PIPELINE_STAGES: {
   },
 ];
 
+function formatTimecode(progressPct: number): string {
+  const sec = Math.floor(progressPct * 0.05);
+  const frame = String(Math.floor((progressPct * 60) % 60)).padStart(2, '0');
+  return `00:0${sec}:${frame}`;
+}
+
 export const OmniaPreview: React.FC<OmniaPreviewProps> = ({
-  yTransform,
   onOpenWorkspace,
   isDemoMode = false,
   onToggleDemo,
@@ -125,10 +128,35 @@ export const OmniaPreview: React.FC<OmniaPreviewProps> = ({
   const [showChatBubbles, setShowChatBubbles] = useState(true);
   const [activeConversationIndex, setActiveConversationIndex] = useState(0);
   const [isSynthesizing, setIsSynthesizing] = useState(false);
-  const [progress, setProgress] = useState(38);
+
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const progressRef = useRef<number>(38);
+  const progressFillRef = useRef<HTMLDivElement | null>(null);
+  const progressThumbRef = useRef<HTMLSpanElement | null>(null);
+  const timecodeRef = useRef<HTMLSpanElement | null>(null);
+  const sliderRef = useRef<HTMLDivElement | null>(null);
 
   const currentConversation = CONVERSATION_PRESETS[activeConversationIndex];
+
+  // GPU-composited timeline DOM update (zero React re-renders, zero width layout reflows)
+  const syncProgressDom = useCallback((nextPct: number) => {
+    const clamped = Math.max(0, Math.min(100, nextPct));
+    progressRef.current = clamped;
+    const scale = clamped / 100;
+    if (progressFillRef.current) {
+      progressFillRef.current.style.transform = `scaleX(${scale})`;
+    }
+    if (progressThumbRef.current) {
+      progressThumbRef.current.style.left = `${clamped}%`;
+    }
+    if (timecodeRef.current) {
+      timecodeRef.current.textContent = formatTimecode(clamped);
+    }
+    if (sliderRef.current) {
+      sliderRef.current.setAttribute('aria-valuenow', String(Math.round(clamped)));
+    }
+  }, []);
 
   // Universal keyboard activation helper for Enter and Space keys
   const handleActivateKey = (
@@ -147,7 +175,7 @@ export const OmniaPreview: React.FC<OmniaPreviewProps> = ({
     if (index === activeConversationIndex && !isSynthesizing) return;
     setIsSynthesizing(true);
     setActiveConversationIndex(index);
-    setTimeout(() => {
+    window.setTimeout(() => {
       setIsSynthesizing(false);
     }, 320);
   };
@@ -173,10 +201,10 @@ export const OmniaPreview: React.FC<OmniaPreviewProps> = ({
       setIsPlaying((prev) => !prev);
     } else if (e.key === 'ArrowRight') {
       e.preventDefault();
-      setProgress((prev) => Math.min(100, prev + 5));
+      syncProgressDom(progressRef.current + 5);
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
-      setProgress((prev) => Math.max(0, prev - 5));
+      syncProgressDom(progressRef.current - 5);
     }
   };
 
@@ -190,27 +218,70 @@ export const OmniaPreview: React.FC<OmniaPreviewProps> = ({
     const tools: StudioToolId[] = ['lens', 'select', 'shader', 'chat'];
     let step = 0;
 
-    const demoInterval = setInterval(() => {
+    const demoInterval = window.setInterval(() => {
       step += 1;
       setActivePreset(presets[step % presets.length]);
       setActiveTool(tools[step % tools.length]);
       setActiveConversationIndex(step % CONVERSATION_PRESETS.length);
     }, 3200);
 
-    return () => clearInterval(demoInterval);
+    return () => window.clearInterval(demoInterval);
   }, [isDemoMode]);
 
-  // High-performance procedural generative canvas simulation
+  // Visibility-aware, 30 FPS throttled procedural canvas + GPU timeline scrubber (zero React ticks)
   useEffect(() => {
     const canvas = canvasRef.current;
+    const container = containerRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let animationFrameId: number;
+    let animationFrameId = 0;
     let t = 0;
+    let lastFrameTs = 0;
+    let isVisible = true;
+    let isTabVisible = !document.hidden;
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let prefersReducedMotion = motionQuery.matches;
+    let hasPaintedOnce = false;
 
-    const render = () => {
+    const intersectionObserver = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]) {
+          isVisible = entries[0].isIntersecting;
+        }
+      },
+      { threshold: 0.01 }
+    );
+    if (container) {
+      intersectionObserver.observe(container);
+    }
+
+    const handleVisibilityChange = () => {
+      isTabVisible = !document.hidden;
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    const handleMotionChange = (e: MediaQueryListEvent) => {
+      prefersReducedMotion = e.matches;
+    };
+    motionQuery.addEventListener('change', handleMotionChange);
+
+    const render = (now: number) => {
+      animationFrameId = requestAnimationFrame(render);
+
+      if ((!isVisible || !isTabVisible) && hasPaintedOnce) {
+        return;
+      }
+
+      // Cap to ~30 FPS (33ms) to preserve main-thread headroom while staying smooth
+      if (hasPaintedOnce && now - lastFrameTs < 33) {
+        return;
+      }
+      const deltaMs = hasPaintedOnce ? Math.min(100, now - lastFrameTs) : 33;
+      lastFrameTs = now;
+      hasPaintedOnce = true;
+
       const width = canvas.width;
       const height = canvas.height;
 
@@ -223,7 +294,6 @@ export const OmniaPreview: React.FC<OmniaPreviewProps> = ({
       const showVectorNodes = activeTool === 'select' || activeTab === 'nodes';
       const showAnamorphicFlare = activeTool === 'lens' || currentConversation.flareEnabled;
 
-      // Optional subtle anamorphic horizontal crimson flare
       if (showAnamorphicFlare) {
         const flareY = height * 0.5 + Math.sin(t * 0.7) * 18;
         const flareGrad = ctx.createLinearGradient(0, flareY, width, flareY);
@@ -249,7 +319,7 @@ export const OmniaPreview: React.FC<OmniaPreviewProps> = ({
             ? 'rgba(235, 59, 45, 0.88)'
             : `rgba(255, 255, 255, ${0.1 + i * 0.075})`;
 
-          for (let x = 0; x <= width; x += 12) {
+          for (let x = 0; x <= width; x += 14) {
             const normalizedX = x / width;
             const wave1 = Math.sin(normalizedX * 4 + t + offset) * (42 * intensity);
             const wave2 = Math.cos(normalizedX * 2.5 - t * 0.8) * (28 * intensity);
@@ -265,7 +335,6 @@ export const OmniaPreview: React.FC<OmniaPreviewProps> = ({
           ctx.stroke();
         }
 
-        // Draw laser filament focal particles along the active red wave
         const particleCount = showVectorNodes ? 7 : 4;
         for (let p = 0; p < particleCount; p++) {
           const px = (t * 42 + p * (width / particleCount)) % width;
@@ -322,31 +391,32 @@ export const OmniaPreview: React.FC<OmniaPreviewProps> = ({
         }
       }
 
-      if (isPlaying) {
-        t += 0.024;
+      if (prefersReducedMotion) {
+        cancelAnimationFrame(animationFrameId);
+        return;
       }
-      animationFrameId = requestAnimationFrame(render);
+
+      if (isPlaying) {
+        t += 0.036 * (deltaMs / 33);
+        const nextProgress = progressRef.current + 0.26 * (deltaMs / 33);
+        syncProgressDom(nextProgress >= 100 ? 0 : nextProgress);
+      }
     };
 
-    render();
+    animationFrameId = requestAnimationFrame(render);
 
     return () => {
       cancelAnimationFrame(animationFrameId);
+      intersectionObserver.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      motionQuery.removeEventListener('change', handleMotionChange);
     };
-  }, [isPlaying, activePreset, activeTool, activeTab, currentConversation]);
-
-  // Scrubbing loop simulation
-  useEffect(() => {
-    if (!isPlaying) return;
-    const interval = setInterval(() => {
-      setProgress((prev) => (prev >= 100 ? 0 : prev + 0.4));
-    }, 50);
-    return () => clearInterval(interval);
-  }, [isPlaying]);
+  }, [isPlaying, activePreset, activeTool, activeTab, currentConversation, syncProgressDom]);
 
   return (
     <div
       id="omnia-preview"
+      ref={containerRef}
       className="relative w-full py-2 sm:py-4 overflow-visible"
     >
       {/* Background Visual: Transparent ambient halo complementing HeroBackground */}
@@ -360,9 +430,8 @@ export const OmniaPreview: React.FC<OmniaPreviewProps> = ({
         />
       </div>
 
-      {/* Main Interface Window Preview: Natural Flow with Subtle Parallax */}
-      <motion.div
-        style={yTransform ? { y: yTransform } : undefined}
+      {/* Main Interface Window Preview */}
+      <div
         role="region"
         aria-label="Omnia Interactive Studio Preview"
         data-keep-dark="true"
@@ -371,19 +440,19 @@ export const OmniaPreview: React.FC<OmniaPreviewProps> = ({
         }`}
       >
         {/* Workspace Titlebar */}
-        <div className="px-4 py-3 border-b border-neutral-900 bg-black/60 flex items-center justify-between text-xs text-neutral-400 select-none">
+        <div className="px-4 py-3 border-b border-neutral-900 bg-black/60 flex items-center justify-between text-xs text-neutral-300 select-none">
           {/* Left: Window Controls & Vizra Omnia Brand Lockup */}
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-1.5 group/dots">
+            <div className="flex items-center gap-1.5 group/dots" aria-hidden="true">
               <span className="w-2.5 h-2.5 rounded-full bg-neutral-800 group-hover/dots:bg-[#eb3b2d]/80 transition-colors duration-150" />
               <span className="w-2.5 h-2.5 rounded-full bg-neutral-800 group-hover/dots:bg-neutral-600 transition-colors duration-150" />
               <span className="w-2.5 h-2.5 rounded-full bg-neutral-800 group-hover/dots:bg-neutral-500 transition-colors duration-150" />
             </div>
-            <div className="h-3.5 w-px bg-neutral-800 mx-1" />
+            <div className="h-3.5 w-px bg-neutral-800 mx-1" aria-hidden="true" />
             <div className="flex items-center gap-2">
               <VizraLogo size={16} />
               <span className="text-white font-medium tracking-tight">Omnia 1.0 Studio</span>
-              <span className="text-neutral-500 font-mono text-[11px] hidden sm:inline">
+              <span className="text-neutral-400 font-mono text-[11px] hidden sm:inline">
                 / sequence_01.vzr
               </span>
             </div>
@@ -416,15 +485,16 @@ export const OmniaPreview: React.FC<OmniaPreviewProps> = ({
                   className={`group flex items-center gap-1.5 px-3 py-1 rounded-md text-[11px] font-medium transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] ${
                     isActive
                       ? 'bg-neutral-800 text-white shadow-sm'
-                      : 'text-neutral-400 hover:text-white hover:bg-white/[0.03]'
+                      : 'text-neutral-300 hover:text-white hover:bg-white/[0.03]'
                   }`}
                 >
                   <Icon
                     size={12}
+                    aria-hidden="true"
                     className={`transition-colors duration-150 ${
                       isActive
-                        ? 'text-[#eb3b2d]'
-                        : 'text-neutral-500 group-hover:text-[#eb3b2d]/80'
+                        ? 'text-[#ff6b5e]'
+                        : 'text-neutral-400 group-hover:text-[#ff6b5e]'
                     }`}
                   />
                   <span>{tab.label}</span>
@@ -440,21 +510,21 @@ export const OmniaPreview: React.FC<OmniaPreviewProps> = ({
                 type="button"
                 onClick={onStopDemo}
                 onKeyDown={(e) => handleActivateKey(e, onStopDemo)}
-                aria-label="Exit Demo Tour"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#eb3b2d]/15 border border-[#eb3b2d]/40 text-[11px] font-mono text-[#eb3b2d] hover:bg-[#eb3b2d]/25 transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
+                aria-label="Stop Tour — exit interactive demo"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#eb3b2d]/15 border border-[#eb3b2d]/45 text-[11px] font-mono text-[#ff6b5e] hover:bg-[#eb3b2d]/25 transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
               >
                 <span>Stop Tour</span>
-                <X size={11} />
+                <X size={11} aria-hidden="true" />
               </button>
             ) : onToggleDemo ? (
               <button
                 type="button"
                 onClick={onToggleDemo}
                 onKeyDown={(e) => handleActivateKey(e, onToggleDemo)}
-                aria-label="Start interactive demo tour"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-[11px] font-mono text-neutral-300 hover:text-white transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
+                aria-label="Demo Tour — start interactive walkthrough"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-[11px] font-mono text-neutral-200 hover:text-white transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
               >
-                <Play size={10} className="text-[#eb3b2d] fill-current" />
+                <Play size={10} className="text-[#ff6b5e] fill-current" aria-hidden="true" />
                 <span>Demo Tour</span>
               </button>
             ) : null}
@@ -465,24 +535,25 @@ export const OmniaPreview: React.FC<OmniaPreviewProps> = ({
               className="group flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-neutral-900 hover:bg-neutral-800/90 border border-neutral-800 hover:border-[#eb3b2d]/40 text-[11px] font-mono transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
               title="Open live Omnia 1.0 Studio"
             >
-              <span className="text-neutral-300 group-hover:text-white transition-colors">
+              <span className="text-neutral-200 group-hover:text-white transition-colors">
                 Omnia Neural Core
               </span>
-              <span className="text-neutral-500 hidden md:inline">· 60 FPS</span>
+              <span className="text-neutral-400 hidden md:inline">· 60 FPS</span>
               <ArrowUpRight
                 size={11}
-                className="text-neutral-500 group-hover:text-[#eb3b2d] transition-colors"
+                aria-hidden="true"
+                className="text-neutral-400 group-hover:text-[#ff6b5e] transition-colors"
               />
             </button>
             <button
               type="button"
               onClick={onOpenWorkspace}
               onKeyDown={(e) => handleActivateKey(e, onOpenWorkspace)}
-              className="text-neutral-400 hover:text-[#eb3b2d] transition-colors p-1 rounded cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
+              className="text-neutral-300 hover:text-[#ff6b5e] transition-colors p-1 rounded cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
               aria-label="Open Full Omnia Workspace"
               title="Launch full Omnia workspace"
             >
-              <Maximize2 size={13} />
+              <Maximize2 size={13} aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -493,7 +564,7 @@ export const OmniaPreview: React.FC<OmniaPreviewProps> = ({
           <div className="hidden md:flex md:col-span-3 flex-col justify-between p-4 border-r border-neutral-900 bg-neutral-950/50 text-xs">
             <div className="space-y-4">
               <div>
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-neutral-500 mb-2 block">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400 mb-2 block">
                   Creative Mode
                 </span>
                 <div className="space-y-1" role="group" aria-label="Creative simulation modes">
@@ -515,7 +586,7 @@ export const OmniaPreview: React.FC<OmniaPreviewProps> = ({
                         className={`group w-full text-left px-2.5 py-2 rounded-lg transition-all duration-150 border cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] ${
                           isSelected
                             ? 'bg-white/[0.05] border-[#eb3b2d]/45 text-white'
-                            : 'border-transparent text-neutral-400 hover:text-white hover:bg-white/[0.025] hover:border-neutral-800'
+                            : 'border-transparent text-neutral-300 hover:text-white hover:bg-white/[0.025] hover:border-neutral-800'
                         }`}
                       >
                         <div className="flex items-center justify-between">
@@ -526,11 +597,11 @@ export const OmniaPreview: React.FC<OmniaPreviewProps> = ({
                             className={`w-1.5 h-1.5 rounded-full transition-all duration-150 ${
                               isSelected
                                 ? 'bg-[#eb3b2d] scale-100'
-                                : 'bg-neutral-700 opacity-0 group-hover:opacity-100'
+                                : 'bg-neutral-600 opacity-0 group-hover:opacity-100'
                             }`}
                           />
                         </div>
-                        <span className="text-[10px] text-neutral-500 block mt-0.5">{p.desc}</span>
+                        <span className="text-[10px] text-neutral-400 block mt-0.5">{p.desc}</span>
                       </button>
                     );
                   })}
@@ -539,7 +610,7 @@ export const OmniaPreview: React.FC<OmniaPreviewProps> = ({
 
               {/* Interactive Node Pipeline Preview */}
               <div>
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-neutral-500 mb-2 block">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400 mb-2 block">
                   Omnia Pipeline
                 </span>
                 <div className="space-y-1.5 font-mono text-[11px]" role="group" aria-label="Omnia pipeline stages">
@@ -556,7 +627,7 @@ export const OmniaPreview: React.FC<OmniaPreviewProps> = ({
                         className={`group w-full text-left px-2.5 py-1.5 rounded-md border transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] ${
                           isStageActive
                             ? 'bg-neutral-900/90 border-[#eb3b2d]/35 text-white'
-                            : 'bg-neutral-900/40 border-transparent hover:border-neutral-800 hover:bg-neutral-900/70 text-neutral-300'
+                            : 'bg-neutral-900/40 border-transparent hover:border-neutral-800 hover:bg-neutral-900/70 text-neutral-200'
                         }`}
                       >
                         <div className="flex items-center justify-between">
@@ -566,15 +637,15 @@ export const OmniaPreview: React.FC<OmniaPreviewProps> = ({
                           <span
                             className={`transition-colors ${
                               isStageActive || stage.status === 'OK'
-                                ? 'text-[#eb3b2d]'
-                                : 'text-neutral-400 group-hover:text-[#eb3b2d]/80'
+                                ? 'text-[#ff6b5e]'
+                                : 'text-neutral-300 group-hover:text-[#ff6b5e]'
                             }`}
                           >
                             {stage.status}
                           </span>
                         </div>
                         {isStageActive && (
-                          <span className="block text-[9px] text-neutral-500 mt-0.5 font-sans truncate">
+                          <span className="block text-[9px] text-neutral-400 mt-0.5 font-sans truncate">
                             {stage.detail}
                           </span>
                         )}
@@ -586,20 +657,20 @@ export const OmniaPreview: React.FC<OmniaPreviewProps> = ({
             </div>
 
             {/* Bottom Left: Studio Metadata */}
-            <div className="pt-3 border-t border-neutral-900 text-[11px] text-neutral-500 space-y-1 font-mono">
-              <div className="flex justify-between hover:text-neutral-300 transition-colors">
+            <div className="pt-3 border-t border-neutral-900 text-[11px] text-neutral-400 space-y-1 font-mono">
+              <div className="flex justify-between hover:text-neutral-200 transition-colors">
                 <span>Model</span>
-                <span className="text-neutral-300">Omnia 1.0</span>
+                <span className="text-neutral-200">Omnia 1.0</span>
               </div>
-              <div className="flex justify-between hover:text-neutral-300 transition-colors">
+              <div className="flex justify-between hover:text-neutral-200 transition-colors">
                 <span>Optics</span>
-                <span className="text-neutral-300">
+                <span className="text-neutral-200">
                   {activeTool === 'lens' ? 'Anamorphic 2.39' : 'Standard 16:9'}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span>Render</span>
-                <span className="text-[#eb3b2d]">
+                <span className="text-[#ff6b5e]">
                   {isSynthesizing ? 'Updating...' : 'Realtime'}
                 </span>
               </div>
@@ -614,14 +685,15 @@ export const OmniaPreview: React.FC<OmniaPreviewProps> = ({
                 ref={canvasRef}
                 width={720}
                 height={320}
+                aria-hidden="true"
                 className="w-full h-full max-h-[330px] rounded-lg object-cover bg-neutral-950 border border-neutral-900/70"
               />
 
               {/* Top-Left Overlay Studio Tag */}
-              <div className="absolute top-6 left-6 pointer-events-none flex items-center gap-2 font-mono text-[11px] text-neutral-400">
-                <span className="text-[#eb3b2d] font-semibold">OMNIA 1.0</span>
-                <span className="text-neutral-600">·</span>
-                <span className="text-neutral-400 uppercase">
+              <div className="absolute top-6 left-6 pointer-events-none flex items-center gap-2 font-mono text-[11px] text-neutral-300">
+                <span className="text-[#ff6b5e] font-semibold">OMNIA 1.0</span>
+                <span className="text-neutral-500" aria-hidden="true">·</span>
+                <span className="text-neutral-300 uppercase">
                   {activeTab === 'canvas' ? activePreset : activeTab}
                 </span>
               </div>
@@ -640,11 +712,8 @@ export const OmniaPreview: React.FC<OmniaPreviewProps> = ({
 
                   return (
                     <div key={tool.id} className="relative flex items-center">
-                      <motion.button
+                      <button
                         type="button"
-                        whileHover={{ scale: 1.08 }}
-                        whileTap={{ scale: 0.94 }}
-                        transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
                         onMouseEnter={() => setHoveredTool(tool.id)}
                         onMouseLeave={() => setHoveredTool(null)}
                         onFocus={() => setHoveredTool(tool.id)}
@@ -653,146 +722,123 @@ export const OmniaPreview: React.FC<OmniaPreviewProps> = ({
                         onKeyDown={(e) => handleActivateKey(e, () => handleToolClick(tool.id))}
                         aria-label={`${tool.label} (${tool.shortcut})`}
                         aria-pressed={isToolActive}
-                        className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] ${
+                        className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-150 hover:scale-105 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] ${
                           isToolActive
-                            ? 'bg-[#eb3b2d]/15 text-[#eb3b2d] border border-[#eb3b2d]/45'
-                            : 'text-neutral-400 hover:text-white hover:bg-white/[0.06] border border-transparent'
+                            ? 'bg-[#eb3b2d]/15 text-[#ff6b5e] border border-[#eb3b2d]/45'
+                            : 'text-neutral-300 hover:text-white hover:bg-white/[0.06] border border-transparent'
                         }`}
                       >
-                        <Icon size={14} />
-                      </motion.button>
+                        <Icon size={14} aria-hidden="true" />
+                      </button>
 
                       {/* Minimalist Hover / Focus Tooltip */}
-                      <AnimatePresence>
-                        {isHovered && (
-                          <motion.div
-                            initial={{ opacity: 0, x: -4 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            exit={{ opacity: 0, x: -4 }}
-                            transition={{ duration: 0.12 }}
-                            className="absolute left-10 px-2.5 py-1 rounded-md bg-neutral-900/95 border border-neutral-800 text-[11px] text-white whitespace-nowrap pointer-events-none shadow-md flex items-center gap-2 z-30"
-                          >
-                            <span>{tool.label}</span>
-                            <span className="text-[10px] font-mono text-[#eb3b2d]">
-                              {tool.shortcut}
-                            </span>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
+                      {isHovered && (
+                        <div className="absolute left-10 px-2.5 py-1 rounded-md bg-neutral-900/95 border border-neutral-800 text-[11px] text-white whitespace-nowrap pointer-events-none shadow-md flex items-center gap-2 z-30 animate-fade-in">
+                          <span>{tool.label}</span>
+                          <span className="text-[10px] font-mono text-[#ff6b5e]">
+                            {tool.shortcut}
+                          </span>
+                        </div>
+                      )}
                     </div>
                   );
                 })}
               </div>
 
               {/* Right-Side Playback & Reset Micro-Controls */}
-              <div className="absolute top-6 right-6 flex items-center gap-1 bg-neutral-900/85 backdrop-blur-md px-2 py-1 rounded-lg border border-neutral-800 text-[11px] text-neutral-400 z-10">
+              <div className="absolute top-6 right-6 flex items-center gap-1 bg-neutral-900/85 backdrop-blur-md px-2 py-1 rounded-lg border border-neutral-800 text-[11px] text-neutral-300 z-10">
                 <button
                   type="button"
                   onClick={() => setIsPlaying(!isPlaying)}
                   onKeyDown={(e) => handleActivateKey(e, () => setIsPlaying((prev) => !prev))}
-                  className="hover:text-[#eb3b2d] transition-colors p-1 rounded cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
+                  className="hover:text-[#ff6b5e] transition-colors p-1 rounded cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
                   aria-label={isPlaying ? 'Pause canvas simulation' : 'Play canvas simulation'}
                   title={isPlaying ? 'Pause canvas' : 'Resume canvas'}
                 >
-                  {isPlaying ? <Pause size={12} /> : <Play size={12} />}
+                  {isPlaying ? <Pause size={12} aria-hidden="true" /> : <Play size={12} aria-hidden="true" />}
                 </button>
                 <button
                   type="button"
-                  onClick={() => setProgress(0)}
-                  onKeyDown={(e) => handleActivateKey(e, () => setProgress(0))}
-                  className="hover:text-[#eb3b2d] transition-colors p-1 rounded cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
+                  onClick={() => syncProgressDom(0)}
+                  onKeyDown={(e) => handleActivateKey(e, () => syncProgressDom(0))}
+                  className="hover:text-[#ff6b5e] transition-colors p-1 rounded cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
                   aria-label="Restart timeline"
                   title="Reset timeline"
                 >
-                  <RotateCcw size={12} />
+                  <RotateCcw size={12} aria-hidden="true" />
                 </button>
               </div>
 
               {/* Subtle Interactive AI Co-Pilot Conversation Bubbles (Bottom-Right of Canvas) */}
-              <AnimatePresence>
-                {showChatBubbles && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 8, scale: 0.98 }}
-                    transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                    className="absolute bottom-5 right-5 max-w-[290px] sm:max-w-[330px] w-full flex flex-col gap-2 z-20"
+              {showChatBubbles && (
+                <div className="absolute bottom-5 right-5 max-w-[290px] sm:max-w-[330px] w-full flex flex-col gap-2 z-20 animate-fade-up">
+                  {/* User Prompt Bubble (Keyboard Accessible Button — visible text IS accessible name) */}
+                  <button
+                    type="button"
+                    onClick={handleCycleConversationPreset}
+                    onKeyDown={(e) => handleActivateKey(e, handleCycleConversationPreset)}
+                    title="Click or press Enter/Space to cycle studio instruction"
+                    className="group self-end max-w-[90%] text-left rounded-2xl rounded-br-sm bg-neutral-900/90 hover:bg-neutral-900 border border-neutral-800 hover:border-neutral-700 hover:-translate-y-px px-3.5 py-2 text-[11px] text-neutral-200 shadow-lg backdrop-blur-md cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
                   >
-                    {/* User Prompt Bubble (Keyboard Accessible Button) */}
-                    <motion.button
-                      type="button"
-                      whileHover={{ y: -1 }}
-                      transition={{ duration: 0.15 }}
-                      onClick={handleCycleConversationPreset}
-                      onKeyDown={(e) => handleActivateKey(e, handleCycleConversationPreset)}
-                      aria-label={`Director prompt: ${currentConversation.userMessage}. Press Enter or Space to cycle studio instruction.`}
-                      title="Click or press Enter/Space to cycle studio instruction"
-                      className="group self-end max-w-[90%] text-left rounded-2xl rounded-br-sm bg-neutral-900/90 hover:bg-neutral-900 border border-neutral-800 hover:border-neutral-700 px-3.5 py-2 text-[11px] text-neutral-200 shadow-lg backdrop-blur-md cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
-                    >
-                      <div className="flex items-center justify-between gap-3 mb-0.5 text-[10px] text-neutral-500 font-mono">
-                        <span>Director Prompt</span>
-                        <span className="group-hover:text-[#eb3b2d] group-focus-visible:text-[#eb3b2d] transition-colors">
-                          Cycle ↻
+                    <div className="flex items-center justify-between gap-3 mb-0.5 text-[10px] text-neutral-400 font-mono">
+                      <span>Director Prompt</span>
+                      <span className="group-hover:text-[#ff6b5e] group-focus-visible:text-[#ff6b5e] transition-colors">
+                        Cycle ↻
+                      </span>
+                    </div>
+                    <p className="leading-snug text-neutral-200">
+                      &ldquo;{currentConversation.userMessage}&rdquo;
+                    </p>
+                  </button>
+
+                  {/* Omnia 1.0 Assistant Response Bubble */}
+                  <div className="group self-start w-full rounded-2xl rounded-bl-sm bg-neutral-950/92 border border-neutral-800/90 hover:border-[#eb3b2d]/45 hover:-translate-y-px px-3.5 py-2.5 text-[11px] text-neutral-200 shadow-xl backdrop-blur-md transition-all">
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <div className="flex items-center gap-1.5 font-mono text-[10px]">
+                        <Sparkles size={11} className="text-[#ff6b5e]" aria-hidden="true" />
+                        <span className="text-white font-medium">Omnia 1.0</span>
+                        <span className="text-neutral-500" aria-hidden="true">·</span>
+                        <span className="text-neutral-300" aria-live="polite">
+                          {isSynthesizing ? 'Synthesizing...' : currentConversation.latency}
                         </span>
                       </div>
-                      <p className="leading-snug text-neutral-200">
-                        &ldquo;{currentConversation.userMessage}&rdquo;
-                      </p>
-                    </motion.button>
+                      <Check size={11} className="text-[#ff6b5e]" aria-hidden="true" />
+                    </div>
+                    <p className="text-neutral-200 leading-snug mb-2">
+                      {currentConversation.aiResponse}
+                    </p>
 
-                    {/* Omnia 1.0 Assistant Response Bubble */}
-                    <motion.div
-                      whileHover={{ y: -1 }}
-                      transition={{ duration: 0.15 }}
-                      className="group self-start w-full rounded-2xl rounded-bl-sm bg-neutral-950/92 border border-neutral-800/90 hover:border-[#eb3b2d]/45 px-3.5 py-2.5 text-[11px] text-neutral-300 shadow-xl backdrop-blur-md transition-colors"
+                    {/* Interactive Micro-Chips to Adjust Live Shader State */}
+                    <div
+                      role="group"
+                      aria-label="Shader preset adjustments"
+                      className="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-white/[0.06]"
                     >
-                      <div className="flex items-center justify-between gap-2 mb-1">
-                        <div className="flex items-center gap-1.5 font-mono text-[10px]">
-                          <Sparkles size={11} className="text-[#eb3b2d]" />
-                          <span className="text-white font-medium">Omnia 1.0</span>
-                          <span className="text-neutral-600">·</span>
-                          <span className="text-neutral-400" aria-live="polite">
-                            {isSynthesizing ? 'Synthesizing...' : currentConversation.latency}
-                          </span>
-                        </div>
-                        <Check size={11} className="text-[#eb3b2d]" />
-                      </div>
-                      <p className="text-neutral-300 leading-snug mb-2">
-                        {currentConversation.aiResponse}
-                      </p>
-
-                      {/* Interactive Micro-Chips to Adjust Live Shader State */}
-                      <div
-                        role="group"
-                        aria-label="Shader preset adjustments"
-                        className="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-white/[0.06]"
-                      >
-                        {CONVERSATION_PRESETS.map((preset, idx) => {
-                          const isCurrent = idx === activeConversationIndex;
-                          return (
-                            <button
-                              key={preset.id}
-                              type="button"
-                              aria-pressed={isCurrent}
-                              onClick={() => handleSelectConversationPreset(idx)}
-                              onKeyDown={(e) =>
-                                handleActivateKey(e, () => handleSelectConversationPreset(idx))
-                              }
-                              className={`px-2 py-0.5 rounded-md text-[10px] font-mono whitespace-nowrap shrink-0 transition-all duration-150 cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] ${
-                                isCurrent
-                                  ? 'bg-[#eb3b2d]/15 border-[#eb3b2d]/50 text-white'
-                                  : 'bg-white/[0.03] border-white/[0.06] text-neutral-400 hover:text-white hover:border-[#eb3b2d]/35'
-                              }`}
-                            >
-                              {preset.chipLabel}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </motion.div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                      {CONVERSATION_PRESETS.map((preset, idx) => {
+                        const isCurrent = idx === activeConversationIndex;
+                        return (
+                          <button
+                            key={preset.id}
+                            type="button"
+                            aria-pressed={isCurrent}
+                            onClick={() => handleSelectConversationPreset(idx)}
+                            onKeyDown={(e) =>
+                              handleActivateKey(e, () => handleSelectConversationPreset(idx))
+                            }
+                            className={`px-2 py-0.5 rounded-md text-[10px] font-mono whitespace-nowrap shrink-0 transition-all duration-150 cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] ${
+                              isCurrent
+                                ? 'bg-[#eb3b2d]/15 border-[#eb3b2d]/50 text-white'
+                                : 'bg-white/[0.03] border-white/[0.08] text-neutral-300 hover:text-white hover:border-[#eb3b2d]/35'
+                            }`}
+                          >
+                            {preset.chipLabel}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Timeline Scrubber Bar */}
@@ -801,42 +847,49 @@ export const OmniaPreview: React.FC<OmniaPreviewProps> = ({
                 type="button"
                 onClick={() => setIsPlaying(!isPlaying)}
                 onKeyDown={(e) => handleActivateKey(e, () => setIsPlaying((prev) => !prev))}
-                className="p-1.5 rounded bg-neutral-900 hover:bg-neutral-800 hover:text-[#eb3b2d] text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
+                className="p-1.5 rounded bg-neutral-900 hover:bg-neutral-800 hover:text-[#ff6b5e] text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
                 aria-label={isPlaying ? 'Pause preview' : 'Play preview'}
               >
-                {isPlaying ? <Pause size={12} /> : <Play size={12} />}
+                {isPlaying ? <Pause size={12} aria-hidden="true" /> : <Play size={12} aria-hidden="true" />}
               </button>
 
-              <span className="text-[11px] font-mono text-neutral-400 tabular-nums">
-                00:0{Math.floor(progress * 0.05)}:
-                {String(Math.floor((progress * 60) % 60)).padStart(2, '0')}
+              <span
+                ref={timecodeRef}
+                className="text-[11px] font-mono text-neutral-300 tabular-nums"
+              >
+                {formatTimecode(38)}
               </span>
 
-              {/* Keyboard-Accessible Timeline Progress Slider */}
+              {/* Keyboard-Accessible Timeline Progress Slider (GPU scaleX — zero width reflow) */}
               <div
+                ref={sliderRef}
                 role="slider"
                 tabIndex={0}
                 aria-label="Timeline playback position"
                 aria-valuemin={0}
                 aria-valuemax={100}
-                aria-valuenow={Math.round(progress)}
+                aria-valuenow={38}
                 onKeyDown={handleTimelineKeyDown}
                 onClick={(e) => {
                   const rect = e.currentTarget.getBoundingClientRect();
                   const clickX = e.clientX - rect.left;
-                  setProgress(Math.max(0, Math.min(100, (clickX / rect.width) * 100)));
+                  syncProgressDom((clickX / rect.width) * 100);
                 }}
                 className="flex-1 h-1.5 bg-neutral-800 rounded-full relative cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
               >
                 <div
-                  className="h-full bg-white/40 group-hover:bg-white/60 rounded-full transition-all duration-75 relative"
-                  style={{ width: `${progress}%` }}
-                >
-                  <span className="absolute right-0 top-1/2 -translate-y-1/2 w-2.5 h-2.5 bg-[#eb3b2d] rounded-full shadow-sm ring-2 ring-black group-hover:scale-125 transition-transform" />
-                </div>
+                  ref={progressFillRef}
+                  className="h-full w-full bg-white/45 group-hover:bg-white/65 rounded-full origin-left will-change-transform"
+                  style={{ transform: 'scaleX(0.38)' }}
+                />
+                <span
+                  ref={progressThumbRef}
+                  style={{ left: '38%' }}
+                  className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-2.5 h-2.5 bg-[#eb3b2d] rounded-full shadow-sm ring-2 ring-black group-hover:scale-125 transition-transform pointer-events-none"
+                />
               </div>
 
-              <span className="text-[11px] font-mono text-neutral-500 tabular-nums">
+              <span className="text-[11px] font-mono text-neutral-400 tabular-nums">
                 00:05:00
               </span>
             </div>
@@ -847,20 +900,20 @@ export const OmniaPreview: React.FC<OmniaPreviewProps> = ({
                 type="button"
                 onClick={handleCycleConversationPreset}
                 onKeyDown={(e) => handleActivateKey(e, handleCycleConversationPreset)}
-                aria-label={`Current studio prompt: ${currentConversation.userMessage}. Press Enter or Space to cycle prompt.`}
                 className="group flex-1 flex items-center justify-between gap-2 bg-neutral-900/70 hover:bg-neutral-900 border border-neutral-800 hover:border-[#eb3b2d]/40 rounded-lg px-3 py-2 text-xs text-left transition-all duration-150 cursor-pointer overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
                 title="Click or press Enter/Space to test another studio prompt"
               >
                 <div className="flex items-center gap-2 min-w-0">
                   <Sparkles
                     size={14}
-                    className="text-[#eb3b2d] shrink-0 group-hover:scale-110 transition-transform"
+                    aria-hidden="true"
+                    className="text-[#ff6b5e] shrink-0 group-hover:scale-110 transition-transform"
                   />
-                  <span className="text-neutral-300 group-hover:text-white font-mono truncate transition-colors">
+                  <span className="text-neutral-200 group-hover:text-white font-mono truncate transition-colors">
                     &ldquo;{currentConversation.userMessage}&rdquo;
                   </span>
                 </div>
-                <span className="text-[10px] font-mono text-neutral-500 group-hover:text-[#eb3b2d] shrink-0 hidden sm:inline transition-colors">
+                <span className="text-[10px] font-mono text-neutral-400 group-hover:text-[#ff6b5e] shrink-0 hidden sm:inline transition-colors">
                   Try Prompt ↻
                 </span>
               </button>
@@ -868,18 +921,18 @@ export const OmniaPreview: React.FC<OmniaPreviewProps> = ({
                 type="button"
                 onClick={onOpenWorkspace}
                 onKeyDown={(e) => handleActivateKey(e, onOpenWorkspace)}
-                aria-label="Synthesize prompt in Omnia 1.0 Studio"
+                aria-label="Synthesize — open Omnia 1.0 Studio"
                 className="group px-4 py-2 rounded-lg bg-white text-black hover:bg-neutral-200 text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
               >
                 <span>Synthesize</span>
-                <span className="text-[10px] text-neutral-600 group-hover:text-[#eb3b2d] font-mono transition-colors">
+                <span className="text-[10px] text-neutral-700 group-hover:text-[#c81e1e] font-mono transition-colors" aria-hidden="true">
                   ↵
                 </span>
               </button>
             </div>
           </div>
         </div>
-      </motion.div>
+      </div>
 
       {/* Bottom Gradient: Smoothly Blends Hero Visual into Next Section */}
       <div className="absolute bottom-0 left-0 right-0 h-28 bg-gradient-to-t from-[#F8F8FA] via-[#F8F8FA]/80 dark:from-[#050505] dark:via-[#050505]/80 to-transparent z-30 pointer-events-none" />

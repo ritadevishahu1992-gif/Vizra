@@ -1,13 +1,12 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef, lazy, Suspense } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
-import { LiquidGlassNavbar } from './ui/LiquidGlassNavbar';
-import {
-  resolveRouteSeoPayload,
-  applySeoToDocument,
-  type RouteSeoPayload,
-} from '../seo/routeMetadata';
+import type { RouteSeoPayload } from '../seo/routeMetadata';
+
+const LiquidGlassNavbar = lazy(() =>
+  import('./ui/LiquidGlassNavbar').then((m) => ({ default: m.LiquidGlassNavbar }))
+);
 
 export interface PageLayoutProps {
   title: string;
@@ -23,6 +22,19 @@ export interface PageLayoutProps {
 
 const APP_WORKSPACE_ROUTES = ['/history', '/settings', '/workspace'];
 
+function canonicalMatchesInitialPath(pathname: string): boolean {
+  if (typeof document === 'undefined') return false;
+  const canonicalEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (!canonicalEl?.href) return false;
+  try {
+    const canonicalPath = new URL(canonicalEl.href).pathname.replace(/\/+$/, '') || '/';
+    const currentPath = pathname.replace(/\/+$/, '') || '/';
+    return canonicalPath === currentPath;
+  } catch {
+    return false;
+  }
+}
+
 export const PageLayout: React.FC<PageLayoutProps> = ({
   title,
   description,
@@ -36,6 +48,7 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
 }) => {
   const location = useLocation();
   const navigate = useNavigate();
+  const isInitialMountRef = useRef(true);
 
   const isAppWorkspaceRoute = APP_WORKSPACE_ROUTES.some(
     (route) => location.pathname === route || location.pathname.startsWith(`${route}/`)
@@ -44,29 +57,52 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
 
   // Sync route-level SEO metadata, canonical URL, hreflang, html lang/dir, robots directives, JSON-LD, and scroll position
   useEffect(() => {
-    const seoPayload =
-      seoPayloadOverride ||
-      resolveRouteSeoPayload(location.pathname, {
-        title,
-        description,
-        canonicalPath,
-        noindex,
-      });
-    applySeoToDocument(seoPayload);
+    const isInitial = isInitialMountRef.current;
+    isInitialMountRef.current = false;
+
+    let cancelled = false;
+    const shouldSkipInitialMetadataChunk =
+      isInitial && !seoPayloadOverride && canonicalMatchesInitialPath(location.pathname);
+
+    if (!shouldSkipInitialMetadataChunk) {
+      void import('../seo/routeMetadata').then(
+        ({ resolveRouteSeoPayload, applySeoToDocument }) => {
+          if (cancelled) return;
+          const seoPayload =
+            seoPayloadOverride ||
+            resolveRouteSeoPayload(location.pathname, {
+              title,
+              description,
+              canonicalPath,
+              noindex,
+            });
+          applySeoToDocument(seoPayload);
+        }
+      );
+    }
 
     const params = new URLSearchParams(location.search);
     const targetSection = params.get('section') || params.get('tab');
     if (targetSection) {
       const targetEl = document.getElementById(targetSection);
       if (targetEl) {
-        setTimeout(() => {
+        const timer = window.setTimeout(() => {
           targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }, 80);
-        return;
+        return () => {
+          cancelled = true;
+          window.clearTimeout(timer);
+        };
       }
     }
 
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+    if (!isInitial) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+    }
+
+    return () => {
+      cancelled = true;
+    };
   }, [title, description, canonicalPath, noindex, seoPayloadOverride, location.pathname, location.search]);
 
   return (
@@ -78,7 +114,11 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
         {children}
       </main>
       <Footer />
-      {shouldRenderBottomNav && <LiquidGlassNavbar />}
+      {shouldRenderBottomNav && (
+        <Suspense fallback={null}>
+          <LiquidGlassNavbar />
+        </Suspense>
+      )}
     </div>
   );
 };

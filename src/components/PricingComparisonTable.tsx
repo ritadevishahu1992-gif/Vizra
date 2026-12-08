@@ -49,7 +49,7 @@ export const PricingComparisonTable: React.FC<PricingComparisonTableProps> = ({
             className="text-xs sm:text-sm font-medium text-neutral-700 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white inline-flex items-center gap-1.5 rounded-md px-1 py-0.5 transition-colors self-start md:self-auto shrink-0"
           >
             <span>Explore Interactive Pricing</span>
-            <ArrowRight size={14} className="text-[#DC2626] dark:text-[#EB3B2D]" />
+            <ArrowRight size={14} className="text-[#C81E1E] dark:text-[#FF6B5E]" aria-hidden="true" />
           </Link>
         )}
       </div>
@@ -69,7 +69,7 @@ export const PricingComparisonTable: React.FC<PricingComparisonTableProps> = ({
               </th>
               <th
                 scope="col"
-                className="py-4 px-5 sm:px-6 w-[27%] text-[#DC2626] dark:text-[#EB3B2D]"
+                className="py-4 px-5 sm:px-6 w-[27%] text-[#C81E1E] dark:text-[#FF6B5E]"
               >
                 Omnia Pro ($19/mo annual)
               </th>
@@ -97,7 +97,7 @@ export const PricingComparisonTable: React.FC<PricingComparisonTableProps> = ({
                   <span className="inline-flex items-start gap-2">
                     <Check
                       size={14}
-                      className="text-[#DC2626] dark:text-[#EB3B2D] shrink-0 mt-0.5"
+                      className="text-[#C81E1E] dark:text-[#FF6B5E] shrink-0 mt-0.5"
                       aria-hidden="true"
                     />
                     <span>{row.pro}</span>

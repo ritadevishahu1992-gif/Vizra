@@ -1,5 +1,4 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
 import {
   CheckCircle2,
   AlertCircle,
@@ -162,71 +161,64 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         aria-atomic="true"
         className="fixed bottom-4 right-4 z-[95] flex flex-col gap-2 w-full max-w-sm pointer-events-none px-4 sm:px-0 select-none"
       >
-        <AnimatePresence mode="popLayout">
-          {toasts.map((item) => {
-            const Icon =
-              item.type === 'success'
-                ? CheckCircle2
-                : item.type === 'error'
-                ? AlertCircle
-                : item.type === 'warning'
-                ? AlertTriangle
-                : Info;
+        {toasts.map((item) => {
+          const Icon =
+            item.type === 'success'
+              ? CheckCircle2
+              : item.type === 'error'
+              ? AlertCircle
+              : item.type === 'warning'
+              ? AlertTriangle
+              : Info;
 
-            const iconColor =
-              item.type === 'success'
-                ? 'text-emerald-400'
-                : item.type === 'error'
-                ? 'text-[#EB3B2D]'
-                : item.type === 'warning'
-                ? 'text-amber-400'
-                : 'text-neutral-300';
+          const iconColor =
+            item.type === 'success'
+              ? 'text-emerald-400'
+              : item.type === 'error'
+              ? 'text-[#FF6B5E]'
+              : item.type === 'warning'
+              ? 'text-amber-400'
+              : 'text-neutral-300';
 
-            return (
-              <motion.div
-                key={item.id}
-                layout
-                initial={{ opacity: 0, y: 16, scale: 0.96 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 8, scale: 0.95 }}
-                transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                className="pointer-events-auto flex items-start gap-3 p-3.5 rounded-2xl bg-[#111111]/95 backdrop-blur-md border border-white/[0.1] shadow-2xl text-white"
-              >
-                <Icon size={16} className={`${iconColor} shrink-0 mt-0.5`} />
-                <div className="flex-1 min-w-0">
-                  <div className="text-xs font-semibold text-white leading-snug">
-                    {item.title}
-                  </div>
-                  {item.description && (
-                    <p className="text-[11px] text-neutral-400 mt-0.5 leading-relaxed break-words">
-                      {item.description}
-                    </p>
-                  )}
-                  {item.actionLabel && item.onAction && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        item.onAction?.();
-                        dismissToast(item.id);
-                      }}
-                      className="mt-2 px-2.5 py-1 rounded-lg bg-white text-black font-semibold text-[11px] hover:bg-neutral-200 transition-colors cursor-pointer"
-                    >
-                      {item.actionLabel}
-                    </button>
-                  )}
+          return (
+            <div
+              key={item.id}
+              className="pointer-events-auto flex items-start gap-3 p-3.5 rounded-2xl bg-[#111111]/95 backdrop-blur-md border border-white/[0.1] shadow-2xl text-white animate-pop-in"
+            >
+              <Icon size={16} className={`${iconColor} shrink-0 mt-0.5`} aria-hidden="true" />
+              <div className="flex-1 min-w-0">
+                <div className="text-xs font-semibold text-white leading-snug">
+                  {item.title}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => dismissToast(item.id)}
-                  className="p-1 rounded-lg text-neutral-500 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer shrink-0"
-                  aria-label="Dismiss notification"
-                >
-                  <X size={14} />
-                </button>
-              </motion.div>
-            );
-          })}
-        </AnimatePresence>
+                {item.description && (
+                  <p className="text-[11px] text-neutral-300 mt-0.5 leading-relaxed break-words">
+                    {item.description}
+                  </p>
+                )}
+                {item.actionLabel && item.onAction && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      item.onAction?.();
+                      dismissToast(item.id);
+                    }}
+                    className="mt-2 px-2.5 py-1 rounded-lg bg-white text-black font-semibold text-[11px] hover:bg-neutral-200 transition-colors cursor-pointer"
+                  >
+                    {item.actionLabel}
+                  </button>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => dismissToast(item.id)}
+                className="p-1 rounded-lg text-neutral-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
+                aria-label="Dismiss notification"
+              >
+                <X size={14} aria-hidden="true" />
+              </button>
+            </div>
+          );
+        })}
       </div>
     </ToastContext.Provider>
   );
@@ -277,86 +269,82 @@ export const NotificationCenterTrigger: React.FC = () => {
         )}
       </button>
 
-      <AnimatePresence>
-        {isOpen && (
-          <>
-            <div
-              className="fixed inset-0 z-40"
-              onClick={() => setIsOpen(false)}
-            />
-            <motion.div
-              initial={{ opacity: 0, y: 6, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 6, scale: 0.98 }}
-              transition={{ duration: 0.15 }}
-              className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl bg-[#111114] border border-white/[0.1] shadow-2xl z-50 overflow-hidden select-none"
-            >
-              <div className="px-4 py-3 border-b border-white/[0.06] flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-white">Notifications</span>
-                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-neutral-900 border border-neutral-800 text-neutral-400">
-                    {history.length}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  {history.length > 0 && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={markAllRead}
-                        className="p-1 rounded text-neutral-400 hover:text-white transition-colors cursor-pointer"
-                        title="Mark all as read"
-                      >
-                        <CheckCheck size={13} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={clearHistory}
-                        className="p-1 rounded text-neutral-400 hover:text-[#EB3B2D] transition-colors cursor-pointer"
-                        title="Clear notification history"
-                      >
-                        <Trash2 size={13} />
-                      </button>
-                    </>
-                  )}
-                </div>
+      {isOpen && (
+        <>
+          <div
+            className="fixed inset-0 z-40"
+            onClick={() => setIsOpen(false)}
+          />
+          <div
+            className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl bg-[#111114] border border-white/[0.1] shadow-2xl z-50 overflow-hidden select-none animate-pop-in"
+          >
+            <div className="px-4 py-3 border-b border-white/[0.06] flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-semibold text-white">Notifications</span>
+                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-neutral-900 border border-neutral-800 text-neutral-300">
+                  {history.length}
+                </span>
               </div>
-
-              <div className="max-h-80 overflow-y-auto divide-y divide-white/[0.05]">
-                {history.length === 0 ? (
-                  <div className="py-8 px-4 text-center text-xs text-neutral-500">
-                    No workspace notifications yet. Project saves, exports, and system alerts appear here.
-                  </div>
-                ) : (
-                  history.map((item) => (
-                    <div
-                      key={item.id}
-                      className="px-4 py-3 hover:bg-white/[0.02] transition-colors text-xs"
+              <div className="flex items-center gap-1.5">
+                {history.length > 0 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={markAllRead}
+                      aria-label="Mark all notifications as read"
+                      className="p-1 rounded text-neutral-300 hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
+                      title="Mark all as read"
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold text-white truncate">
-                          {item.title}
-                        </span>
-                        <span className="text-[10px] font-mono text-neutral-500 shrink-0">
-                          {new Date(item.timestamp).toLocaleTimeString([], {
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}
-                        </span>
-                      </div>
-                      {item.description && (
-                        <p className="text-[11px] text-neutral-400 mt-0.5 leading-relaxed">
-                          {item.description}
-                        </p>
-                      )}
-                    </div>
-                  ))
+                      <CheckCheck size={13} aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={clearHistory}
+                      aria-label="Clear notification history"
+                      className="p-1 rounded text-neutral-300 hover:text-[#FF6B5E] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
+                      title="Clear notification history"
+                    >
+                      <Trash2 size={13} aria-hidden="true" />
+                    </button>
+                  </>
                 )}
               </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+            </div>
+
+            <div className="max-h-80 overflow-y-auto divide-y divide-white/[0.05]">
+              {history.length === 0 ? (
+                <div className="py-8 px-4 text-center text-xs text-neutral-400">
+                  No workspace notifications yet. Project saves, exports, and system alerts appear here.
+                </div>
+              ) : (
+                history.map((item) => (
+                  <div
+                    key={item.id}
+                    className="px-4 py-3 hover:bg-white/[0.02] transition-colors text-xs"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-white truncate">
+                        {item.title}
+                      </span>
+                      <span className="text-[10px] font-mono text-neutral-400 shrink-0">
+                        {new Date(item.timestamp).toLocaleTimeString([], {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </span>
+                    </div>
+                    {item.description && (
+                      <p className="text-[11px] text-neutral-300 mt-0.5 leading-relaxed">
+                        {item.description}
+                      </p>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 };

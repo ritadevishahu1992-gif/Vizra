@@ -6,8 +6,10 @@
  * sensitive tokens are masked before any payload leaves the browser.
  */
 
-import * as Sentry from '@sentry/react';
+import type * as SentryNamespace from '@sentry/react';
 import type { Breadcrumb, ErrorEvent, EventHint, SeverityLevel } from '@sentry/react';
+
+type SentryModule = typeof SentryNamespace;
 
 export interface MonitoringInitOptions {
   dsn?: string;
@@ -118,6 +120,9 @@ const SENSITIVE_QUERY_PARAMS = new Set<string>([
 ]);
 
 let monitoringInitialized = false;
+let sentryModule: SentryModule | null = null;
+let sentryInitPromise: Promise<SentryModule | null> | null = null;
+let pendingUserId: string | null | undefined = undefined;
 
 /**
  * Checks if an object property key represents PII or sensitive credential/content material.
@@ -452,7 +457,8 @@ function resolveEnvVar(name: string): string {
 
 /**
  * Initializes Sentry frontend exception monitoring if `VITE_SENTRY_DSN` is configured.
- * Fails gracefully (no-op) when unconfigured so local/offline builds remain clean.
+ * Loads `@sentry/react` dynamically so unconfigured builds and initial landing renders
+ * never pay for Sentry SDK parse/execution on the critical path.
  */
 export function initFrontendMonitoring(overrides?: MonitoringInitOptions): boolean {
   if (monitoringInitialized) {
@@ -464,7 +470,7 @@ export function initFrontendMonitoring(overrides?: MonitoringInitOptions): boole
     return false;
   }
 
-  // Validate DSN format before passing to Sentry SDK
+  // Validate DSN format before loading Sentry SDK
   try {
     const parsed = new URL(dsn);
     if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
@@ -484,48 +490,79 @@ export function initFrontendMonitoring(overrides?: MonitoringInitOptions): boole
     ? Math.min(1, Math.max(0, rawSampleRate))
     : 0.05;
 
-  Sentry.init({
-    dsn,
-    environment,
-    release,
-    tracesSampleRate,
-    maxBreadcrumbs: 30,
-    ignoreErrors: [
-      // Ignore noisy browser extension, ResizeObserver, and disabled-HMR WebSocket artifacts
-      'ResizeObserver loop limit exceeded',
-      'ResizeObserver loop completed with undelivered notifications.',
-      /chrome-extension:\/\//i,
-      /moz-extension:\/\//i,
-      /WebSocket connection to 'ws:\/\/localhost/i,
-    ],
-    beforeSend(event: ErrorEvent, _hint: EventHint) {
-      return scrubSentryEvent(event);
-    },
-    beforeSendTransaction(transaction) {
-      if (transaction.request?.url) {
-        transaction.request.url = sanitizeUrlForMonitoring(transaction.request.url);
-      }
-      if (transaction.user) {
-        const safeId =
-          typeof transaction.user.id === 'string' && /^usr_[a-f0-9]{12,32}$/.test(transaction.user.id)
-            ? transaction.user.id
-            : undefined;
-        transaction.user = safeId ? { id: safeId } : undefined;
-      }
-      if (transaction.tags) {
-        transaction.tags = scrubSensitiveValue(transaction.tags);
-      }
-      if (transaction.extra) {
-        transaction.extra = scrubSensitiveValue(transaction.extra);
-      }
-      return transaction;
-    },
-    beforeBreadcrumb(breadcrumb: Breadcrumb) {
-      return scrubSentryBreadcrumb(breadcrumb);
-    },
-  });
-
   monitoringInitialized = true;
+
+  const startInit = () => {
+    if (sentryInitPromise) return;
+    sentryInitPromise = import('@sentry/react')
+      .then((Sentry) => {
+        sentryModule = Sentry;
+        Sentry.init({
+          dsn,
+          environment,
+          release,
+          tracesSampleRate,
+          maxBreadcrumbs: 30,
+          ignoreErrors: [
+            // Ignore noisy browser extension, ResizeObserver, and disabled-HMR WebSocket artifacts
+            'ResizeObserver loop limit exceeded',
+            'ResizeObserver loop completed with undelivered notifications.',
+            /chrome-extension:\/\//i,
+            /moz-extension:\/\//i,
+            /WebSocket connection to 'ws:\/\/localhost/i,
+          ],
+          beforeSend(event: ErrorEvent, _hint: EventHint) {
+            return scrubSentryEvent(event);
+          },
+          beforeSendTransaction(transaction) {
+            if (transaction.request?.url) {
+              transaction.request.url = sanitizeUrlForMonitoring(transaction.request.url);
+            }
+            if (transaction.user) {
+              const safeId =
+                typeof transaction.user.id === 'string' &&
+                /^usr_[a-f0-9]{12,32}$/.test(transaction.user.id)
+                  ? transaction.user.id
+                  : undefined;
+              transaction.user = safeId ? { id: safeId } : undefined;
+            }
+            if (transaction.tags) {
+              transaction.tags = scrubSensitiveValue(transaction.tags);
+            }
+            if (transaction.extra) {
+              transaction.extra = scrubSensitiveValue(transaction.extra);
+            }
+            return transaction;
+          },
+          beforeBreadcrumb(breadcrumb: Breadcrumb) {
+            return scrubSentryBreadcrumb(breadcrumb);
+          },
+        });
+
+        if (pendingUserId !== undefined) {
+          if (!pendingUserId) {
+            Sentry.setUser(null);
+          } else {
+            Sentry.setUser({ id: hashOpaqueUserId(pendingUserId) });
+          }
+          pendingUserId = undefined;
+        }
+        return Sentry;
+      })
+      .catch(() => {
+        monitoringInitialized = false;
+        sentryInitPromise = null;
+        return null;
+      });
+  };
+
+  if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+    (window as Window & { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number })
+      .requestIdleCallback(startInit, { timeout: 2500 });
+  } else {
+    startInit();
+  }
+
   return true;
 }
 
@@ -538,11 +575,16 @@ export function isMonitoringEnabled(): boolean {
  */
 export function setMonitoringUser(userId: string | null | undefined): void {
   if (!monitoringInitialized) return;
-  if (!userId || typeof userId !== 'string' || !userId.trim()) {
-    Sentry.setUser(null);
+  const trimmed = typeof userId === 'string' ? userId.trim() : '';
+  if (!sentryModule) {
+    pendingUserId = trimmed || null;
     return;
   }
-  Sentry.setUser({ id: hashOpaqueUserId(userId.trim()) });
+  if (!trimmed) {
+    sentryModule.setUser(null);
+    return;
+  }
+  sentryModule.setUser({ id: hashOpaqueUserId(trimmed) });
 }
 
 /**
@@ -556,43 +598,54 @@ export function captureFrontendException(
     return undefined;
   }
 
-  return Sentry.withScope((scope) => {
-    if (context?.level) {
-      scope.setLevel(context.level);
-    }
-    if (context?.component) {
-      scope.setTag('ui.component', maskSensitiveString(context.component));
-    }
-    if (context?.area) {
-      scope.setTag('app.area', maskSensitiveString(context.area));
-    }
-    if (context?.tags) {
-      for (const [k, v] of Object.entries(context.tags)) {
-        if (v !== undefined && !isSensitiveKey(k)) {
-          scope.setTag(k, maskSensitiveString(String(v)));
+  const dispatch = (Sentry: SentryModule) =>
+    Sentry.withScope((scope) => {
+      if (context?.level) {
+        scope.setLevel(context.level);
+      }
+      if (context?.component) {
+        scope.setTag('ui.component', maskSensitiveString(context.component));
+      }
+      if (context?.area) {
+        scope.setTag('app.area', maskSensitiveString(context.area));
+      }
+      if (context?.tags) {
+        for (const [k, v] of Object.entries(context.tags)) {
+          if (v !== undefined && !isSensitiveKey(k)) {
+            scope.setTag(k, maskSensitiveString(String(v)));
+          }
         }
       }
-    }
-    if (context?.componentStack) {
-      scope.setExtra('componentStack', maskSensitiveString(context.componentStack));
-    }
-    if (context?.extra) {
-      const safeExtras = scrubSensitiveValue(context.extra);
-      for (const [k, v] of Object.entries(safeExtras)) {
-        scope.setExtra(k, v);
+      if (context?.componentStack) {
+        scope.setExtra('componentStack', maskSensitiveString(context.componentStack));
       }
-    }
+      if (context?.extra) {
+        const safeExtras = scrubSensitiveValue(context.extra);
+        for (const [k, v] of Object.entries(safeExtras)) {
+          scope.setExtra(k, v);
+        }
+      }
 
-    const safeError =
-      error instanceof Error
-        ? Object.assign(new Error(maskSensitiveString(error.message)), {
-            name: error.name,
-            stack: error.stack ? maskSensitiveString(error.stack) : undefined,
-          })
-        : new Error(maskSensitiveString(String(error)));
+      const safeError =
+        error instanceof Error
+          ? Object.assign(new Error(maskSensitiveString(error.message)), {
+              name: error.name,
+              stack: error.stack ? maskSensitiveString(error.stack) : undefined,
+            })
+          : new Error(maskSensitiveString(String(error)));
 
-    return Sentry.captureException(safeError);
-  });
+      return Sentry.captureException(safeError);
+    });
+
+  if (sentryModule) {
+    return dispatch(sentryModule);
+  }
+  if (sentryInitPromise) {
+    void sentryInitPromise.then((mod) => {
+      if (mod) dispatch(mod);
+    });
+  }
+  return undefined;
 }
 
 /**
@@ -607,20 +660,31 @@ export function captureFrontendMessage(
     return undefined;
   }
 
-  return Sentry.withScope((scope) => {
-    scope.setLevel(level);
-    if (context?.component) {
-      scope.setTag('ui.component', maskSensitiveString(context.component));
-    }
-    if (context?.area) {
-      scope.setTag('app.area', maskSensitiveString(context.area));
-    }
-    if (context?.extra) {
-      const safeExtras = scrubSensitiveValue(context.extra);
-      for (const [k, v] of Object.entries(safeExtras)) {
-        scope.setExtra(k, v);
+  const dispatch = (Sentry: SentryModule) =>
+    Sentry.withScope((scope) => {
+      scope.setLevel(level);
+      if (context?.component) {
+        scope.setTag('ui.component', maskSensitiveString(context.component));
       }
-    }
-    return Sentry.captureMessage(maskSensitiveString(message), level);
-  });
+      if (context?.area) {
+        scope.setTag('app.area', maskSensitiveString(context.area));
+      }
+      if (context?.extra) {
+        const safeExtras = scrubSensitiveValue(context.extra);
+        for (const [k, v] of Object.entries(safeExtras)) {
+          scope.setExtra(k, v);
+        }
+      }
+      return Sentry.captureMessage(maskSensitiveString(message), level);
+    });
+
+  if (sentryModule) {
+    return dispatch(sentryModule);
+  }
+  if (sentryInitPromise) {
+    void sentryInitPromise.then((mod) => {
+      if (mod) dispatch(mod);
+    });
+  }
+  return undefined;
 }

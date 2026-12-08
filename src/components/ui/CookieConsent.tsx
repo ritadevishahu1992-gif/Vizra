@@ -1,17 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion } from 'motion/react';
 import { Shield, Sliders, Check, RotateCcw, X } from 'lucide-react';
 import { Dialog } from './Dialog';
-import {
-  supabase,
-  getActiveSupabaseAccessToken,
-  getCurrentSupabaseUserSnapshot,
-} from '../../lib/supabase';
-import {
-  savePrivacyPreferencesToFirestore,
-  getPrivacyPreferencesFromFirestore,
-} from '../../services/firestoreService';
+import { useAuth } from '../../context/AuthContext';
 
 export const CURRENT_CONSENT_VERSION = '2.0';
 export const CURRENT_POLICY_VERSION = '2026-12-06';
@@ -242,29 +233,47 @@ export async function syncConsentRecordToBackend(
       'Content-Type': 'application/json',
     };
 
-    const [idToken, currentUser] = await Promise.all([
-      getActiveSupabaseAccessToken(),
-      getCurrentSupabaseUserSnapshot(),
-    ]);
-    if (idToken) {
-      headers['Authorization'] = `Bearer ${idToken}`;
-    }
+    const hasStoredAuthSession = (() => {
+      try {
+        return Boolean(
+          localStorage.getItem('vizra_supabase_auth_session_v1') ||
+            localStorage.getItem('vizra_active_user_uid_v1')
+        );
+      } catch {
+        return false;
+      }
+    })();
 
-    const isVerified = Boolean(
-      currentUser && (currentUser.email_confirmed_at || currentUser.confirmed_at)
-    );
-    if (currentUser && isVerified) {
-      void savePrivacyPreferencesToFirestore({
-        userId: currentUser.id,
-        consentId: record.consentId,
-        consentVersion: record.consentVersion,
-        policyVersion: record.policyVersion,
-        analytics: record.analytics,
-        functional: record.functional,
-        advertising: record.advertising,
-        action: record.action,
-        updatedAt: record.timestamp,
-      });
+    if (hasStoredAuthSession) {
+      const { getActiveSupabaseAccessToken, getCurrentSupabaseUserSnapshot } =
+        await import('../../lib/supabase');
+      const [idToken, currentUser] = await Promise.all([
+        getActiveSupabaseAccessToken(),
+        getCurrentSupabaseUserSnapshot(),
+      ]);
+      if (idToken) {
+        headers['Authorization'] = `Bearer ${idToken}`;
+      }
+
+      const isVerified = Boolean(
+        currentUser && (currentUser.email_confirmed_at || currentUser.confirmed_at)
+      );
+      if (currentUser && isVerified) {
+        void import('../../services/firestoreService').then(
+          ({ savePrivacyPreferencesToFirestore }) =>
+            savePrivacyPreferencesToFirestore({
+              userId: currentUser.id,
+              consentId: record.consentId,
+              consentVersion: record.consentVersion,
+              policyVersion: record.policyVersion,
+              analytics: record.analytics,
+              functional: record.functional,
+              advertising: record.advertising,
+              action: record.action,
+              updatedAt: record.timestamp,
+            })
+        );
+      }
     }
 
     const response = await fetch('/api/privacy/consent', {
@@ -489,6 +498,7 @@ export const CookieConsent: React.FC<{
   onConsentChange?: (prefs: CookiePreferences) => void;
 }> = ({ onConsentChange }) => {
   const location = useLocation();
+  const { user } = useAuth();
   const [isBannerVisible, setIsBannerVisible] = useState(false);
   const [isCustomizeOpen, setIsCustomizeOpen] = useState(false);
   const [modalSource, setModalSource] = useState<ConsentSourceType>('Cookie Banner');
@@ -538,13 +548,17 @@ export const CookieConsent: React.FC<{
 
   // Hydrate authenticated user's saved Firestore consent preferences across devices when current version matches
   useEffect(() => {
-    const authListener = supabase?.auth.onAuthStateChange((_event, session) => {
-      const sbUser = session?.user;
-      if (!sbUser || !(sbUser.email_confirmed_at || sbUser.confirmed_at)) return;
-      if (getSavedCookieConsent()) return;
+    if (!user?.uid || !user.emailVerified) return;
+    if (getSavedCookieConsent()) return;
 
-      void getPrivacyPreferencesFromFirestore(sbUser.id).then((remote) => {
+    let cancelled = false;
+    void import('../../services/firestoreService')
+      .then(({ getPrivacyPreferencesFromFirestore }) =>
+        getPrivacyPreferencesFromFirestore(user.uid)
+      )
+      .then((remote) => {
         if (
+          cancelled ||
           !remote ||
           remote.consentVersion !== CURRENT_CONSENT_VERSION ||
           remote.policyVersion !== CURRENT_POLICY_VERSION
@@ -582,13 +596,15 @@ export const CookieConsent: React.FC<{
         setHasExistingConsent(true);
         setIsBannerVisible(false);
         onConsentChange?.(hydrated);
+      })
+      .catch(() => {
+        // Non-fatal Firestore read failure
       });
-    });
 
     return () => {
-      authListener?.data.subscription.unsubscribe();
+      cancelled = true;
     };
-  }, [onConsentChange]);
+  }, [user?.uid, user?.emailVerified, onConsentChange]);
 
   // Listen for external triggers (Footer, Cookie Policy, Advertising Disclosure, Settings, Omnia)
   useEffect(() => {
@@ -681,56 +697,45 @@ export const CookieConsent: React.FC<{
 
   return (
     <>
-      <AnimatePresence>
-        {isBannerVisible && !isCustomizeOpen && isMinimized && (
-          <motion.button
-            key="cookie-minimized-pill"
-            type="button"
-            onClick={() => setIsMinimized(false)}
-            initial={{ opacity: 0, scale: 0.92 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.92 }}
-            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-            aria-label="Restore privacy and cookie preferences banner"
-            className={`fixed ${
-              isWorkspaceRoute
-                ? 'bottom-[138px] left-3 sm:bottom-[142px] sm:left-4'
-                : isBlogArticleRoute
-                  ? 'bottom-16 left-3 sm:bottom-5 sm:left-4'
-                  : 'bottom-3 left-3 sm:bottom-4 sm:left-4'
-            } z-[75] inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/95 dark:bg-[#141418]/95 backdrop-blur-lg border border-neutral-300 dark:border-white/[0.14] shadow-lg text-[11px] font-semibold text-neutral-900 dark:text-white hover:border-[#DC2626]/60 transition-colors cursor-pointer`}
-          >
-            <Shield size={13} className="text-[#DC2626] dark:text-[#EB3B2D]" />
-            <span>Privacy Choices</span>
-          </motion.button>
-        )}
+      {isBannerVisible && !isCustomizeOpen && isMinimized && (
+        <button
+          type="button"
+          onClick={() => setIsMinimized(false)}
+          aria-label="Privacy Choices — restore cookie preferences banner"
+          className={`fixed ${
+            isWorkspaceRoute
+              ? 'bottom-[138px] left-3 sm:bottom-[142px] sm:left-4'
+              : isBlogArticleRoute
+                ? 'bottom-16 left-3 sm:bottom-5 sm:left-4'
+                : 'bottom-3 left-3 sm:bottom-4 sm:left-4'
+          } z-[75] inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/95 dark:bg-[#141418]/95 backdrop-blur-lg border border-neutral-300 dark:border-white/[0.14] shadow-lg text-[11px] font-semibold text-neutral-900 dark:text-white hover:border-[#C81E1E]/60 transition-all duration-150 cursor-pointer animate-fade-up`}
+        >
+          <Shield size={13} className="text-[#C81E1E] dark:text-[#F25447]" aria-hidden="true" />
+          <span>Privacy Choices</span>
+        </button>
+      )}
 
-        {isBannerVisible && !isCustomizeOpen && !isMinimized && (
-          <motion.aside
-            key="cookie-banner-card"
-            role="region"
-            aria-label="Cookie and privacy consent banner"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 12 }}
-            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className={`fixed ${
-              isWorkspaceRoute
-                ? 'bottom-[138px] sm:bottom-[142px] left-3 right-3 sm:right-auto sm:left-4 sm:w-[370px]'
-                : isBlogArticleRoute
-                  ? 'bottom-16 sm:bottom-5 left-3 right-3 sm:right-auto sm:left-4 sm:w-[410px]'
-                  : 'bottom-3 sm:bottom-4 left-3 right-3 sm:right-auto sm:left-4 sm:w-[410px]'
-            } max-w-[calc(100vw-1.5rem)] z-[75] rounded-2xl bg-white/95 dark:bg-[#111115]/95 backdrop-blur-xl border border-neutral-200 dark:border-white/[0.12] p-3.5 sm:p-4 shadow-2xl text-neutral-900 dark:text-white select-none`}
-          >
-            <div className="flex items-start justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <div className="w-7 h-7 rounded-lg bg-[#DC2626]/10 dark:bg-[#DC2626]/15 border border-[#DC2626]/30 flex items-center justify-center text-[#DC2626] dark:text-[#EB3B2D] shrink-0">
-                  <Shield size={14} />
-                </div>
-                <div className="min-w-0">
-                  <h2 className="text-xs font-semibold text-neutral-900 dark:text-white tracking-tight truncate">
-                    Privacy &amp; Cookie Preferences
-                  </h2>
+      {isBannerVisible && !isCustomizeOpen && !isMinimized && (
+        <aside
+          role="region"
+          aria-label="Cookie and privacy consent banner"
+          className={`fixed ${
+            isWorkspaceRoute
+              ? 'bottom-[138px] sm:bottom-[142px] left-3 right-3 sm:right-auto sm:left-4 sm:w-[370px]'
+              : isBlogArticleRoute
+                ? 'bottom-16 sm:bottom-5 left-3 right-3 sm:right-auto sm:left-4 sm:w-[410px]'
+                : 'bottom-3 sm:bottom-4 left-3 right-3 sm:right-auto sm:left-4 sm:w-[410px]'
+          } max-w-[calc(100vw-1.5rem)] z-[75] rounded-2xl bg-white/95 dark:bg-[#111115]/95 backdrop-blur-xl border border-neutral-200 dark:border-white/[0.12] p-3.5 sm:p-4 shadow-2xl text-neutral-900 dark:text-white select-none animate-fade-up`}
+        >
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-7 h-7 rounded-lg bg-[#C81E1E]/10 dark:bg-[#F25447]/15 border border-[#C81E1E]/30 flex items-center justify-center text-[#C81E1E] dark:text-[#F25447] shrink-0">
+                <Shield size={14} aria-hidden="true" />
+              </div>
+              <div className="min-w-0">
+                <h2 className="text-xs font-semibold text-neutral-900 dark:text-white tracking-tight truncate">
+                  Privacy &amp; Cookie Preferences
+                </h2>
                   <span className="text-[10px] font-mono text-neutral-600 dark:text-neutral-400 block truncate">
                     Policy v{CURRENT_POLICY_VERSION} · Optional cookies off by default
                   </span>
@@ -807,9 +812,8 @@ export const CookieConsent: React.FC<{
                 <span>Customize</span>
               </button>
             </div>
-          </motion.aside>
+          </aside>
         )}
-      </AnimatePresence>
 
       {/* Granular Privacy & Cookie Preferences Modal */}
       <Dialog
@@ -868,7 +872,7 @@ export const CookieConsent: React.FC<{
                 <span className="text-xs font-semibold text-neutral-900 dark:text-white">
                   1. Strictly Necessary
                 </span>
-                <span className="text-[10px] font-mono text-[#DC2626] dark:text-[#EB3B2D]">
+                <span className="text-[10px] font-mono text-[#C81E1E] dark:text-[#F25447]">
                   · Always Enabled
                 </span>
               </div>

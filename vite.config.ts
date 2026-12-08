@@ -29,43 +29,56 @@ export default defineConfig(() => {
     },
     build: {
       sourcemap: false,
-      rollupOptions: {
+      rolldownOptions: {
         output: {
-          manualChunks(id) {
-            if (!id.includes('node_modules')) return undefined;
-            if (
-              id.includes('node_modules/react/') ||
-              id.includes('node_modules/react-dom/') ||
-              id.includes('node_modules/react-router') ||
-              id.includes('node_modules/scheduler/')
-            ) {
-              return 'vendor-react';
-            }
-            if (id.includes('node_modules/firebase/') || id.includes('node_modules/@firebase/')) {
-              return 'vendor-firebase';
-            }
-            if (id.includes('node_modules/@supabase/')) {
-              return 'vendor-supabase';
-            }
-            if (id.includes('node_modules/d3') || id.includes('node_modules/internmap')) {
-              return 'vendor-d3';
-            }
-            if (id.includes('node_modules/motion/')) {
-              return 'vendor-motion';
-            }
-            if (id.includes('node_modules/lucide-react/')) {
-              return 'vendor-lucide';
-            }
-            if (id.includes('node_modules/@google/genai/')) {
-              return 'vendor-genai';
-            }
-            if (id.includes('node_modules/katex/')) {
-              return 'vendor-katex';
-            }
-            if (id.includes('node_modules/dompurify/')) {
-              return 'vendor-dompurify';
-            }
-            return undefined;
+          codeSplitting: {
+            groups: [
+              {
+                name: 'vendor-react',
+                priority: 100,
+                test: /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)([\\/]|$)/,
+              },
+              {
+                name: 'vendor-lucide',
+                priority: 40,
+                test: /node_modules[\\/]lucide-react([\\/]|$)/,
+              },
+              {
+                name: 'vendor-motion',
+                priority: 30,
+                test: /node_modules[\\/](motion|framer-motion|motion-dom|motion-utils)([\\/]|$)/,
+              },
+              {
+                name: 'vendor-firebase',
+                priority: 30,
+                test: /node_modules[\\/](firebase|@firebase)([\\/]|$)/,
+              },
+              {
+                name: 'vendor-supabase',
+                priority: 30,
+                test: /node_modules[\\/]@supabase([\\/]|$)/,
+              },
+              {
+                name: 'vendor-d3',
+                priority: 20,
+                test: /node_modules[\\/](d3|d3-.*|internmap)([\\/]|$)/,
+              },
+              {
+                name: 'vendor-genai',
+                priority: 20,
+                test: /node_modules[\\/]@google[\\/]genai([\\/]|$)/,
+              },
+              {
+                name: 'vendor-katex',
+                priority: 20,
+                test: /node_modules[\\/]katex([\\/]|$)/,
+              },
+              {
+                name: 'vendor-dompurify',
+                priority: 20,
+                test: /node_modules[\\/]dompurify([\\/]|$)/,
+              },
+            ],
           },
         },
       },

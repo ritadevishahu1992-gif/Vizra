@@ -433,7 +433,33 @@ export const SystemStatusProvider: React.FC<{ children: React.ReactNode }> = ({
 
   useEffect(() => {
     mountedRef.current = true;
-    void checkHealth();
+    const path = typeof window !== 'undefined' ? window.location.pathname : '/';
+    const isWorkspacePath =
+      path.startsWith('/ai') || path.startsWith('/workspace') || path.startsWith('/studio');
+
+    let initialTimer: number | null = null;
+    let initialIdleId: number | null = null;
+    const idleWin =
+      typeof window !== 'undefined'
+        ? (window as Window & {
+            requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+          })
+        : null;
+
+    if (isWorkspacePath) {
+      void checkHealth();
+    } else if (idleWin && typeof idleWin.requestIdleCallback === 'function') {
+      initialIdleId = idleWin.requestIdleCallback(
+        () => {
+          if (mountedRef.current) void checkHealth();
+        },
+        { timeout: 1500 }
+      );
+    } else if (typeof window !== 'undefined') {
+      initialTimer = window.setTimeout(() => {
+        if (mountedRef.current) void checkHealth();
+      }, 600);
+    }
 
     const intervalId = window.setInterval(() => {
       if (document.visibilityState === 'visible') {
@@ -519,6 +545,18 @@ export const SystemStatusProvider: React.FC<{ children: React.ReactNode }> = ({
 
     return () => {
       mountedRef.current = false;
+      if (initialTimer !== null) {
+        window.clearTimeout(initialTimer);
+      }
+      if (
+        initialIdleId !== null &&
+        typeof window !== 'undefined' &&
+        'cancelIdleCallback' in window
+      ) {
+        (
+          window as Window & { cancelIdleCallback: (id: number) => void }
+        ).cancelIdleCallback(initialIdleId);
+      }
       window.clearInterval(intervalId);
       if (recoveryTimerRef.current !== null) {
         window.clearTimeout(recoveryTimerRef.current);

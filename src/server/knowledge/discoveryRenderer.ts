@@ -865,19 +865,19 @@ export function renderAiInformationHtml(section: AiInformationSectionKey): strin
       </nav>
     </header>
     <main style="max-width:72rem;margin:0 auto;padding:36px 24px 56px;">
-      <p style="font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:#eb3b2d;margin:0 0 8px;">VIZRA AI KNOWLEDGE &amp; MODEL INTELLIGENCE</p>
+      <p style="font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:#ff6b5e;margin:0 0 8px;">VIZRA AI KNOWLEDGE &amp; MODEL INTELLIGENCE</p>
       <h1 style="font-size:2rem;line-height:1.2;color:#ffffff;margin:0 0 12px;">${escHtml(meta.title)}</h1>
-      <p style="color:#a3a3a3;max-width:56rem;margin:0 0 14px;">${escHtml(meta.description)}</p>
-      <p style="font-size:12px;color:#737373;margin:0;">
+      <p style="color:#d4d4d4;max-width:56rem;margin:0 0 14px;">${escHtml(meta.description)}</p>
+      <p style="font-size:12px;color:#a3a3a3;margin:0;">
         Last Updated: ${escHtml(view.generatedAt)} · Last Provider Sync: ${escHtml(
           view.lastSyncAt || 'Scheduled'
-        )} · <a href="${escHtml(jsonUrl)}" style="color:#eb3b2d;">Structured JSON Endpoint</a> · <a href="/llms.txt" style="color:#a3a3a3;">/llms.txt</a> · <a href="/llms-full.txt" style="color:#a3a3a3;">/llms-full.txt</a>
+        )} · <a href="${escHtml(jsonUrl)}" style="color:#ff6b5e;">Structured JSON Endpoint</a> · <a href="/llms.txt" style="color:#d4d4d4;">/llms.txt</a> · <a href="/llms-full.txt" style="color:#d4d4d4;">/llms-full.txt</a>
       </p>
       ${bodyHtml}
     </main>
-    <footer style="border-top:1px solid #1f1f1f;padding:20px 24px;font-size:12px;color:#737373;">
+    <footer style="border-top:1px solid #1f1f1f;padding:20px 24px;font-size:12px;color:#a3a3a3;">
       <div style="max-width:72rem;margin:0 auto;">
-        VIZRA Official Knowledge Infrastructure · <a href="https://vizra.vercel.app/" style="color:#a3a3a3;">https://vizra.vercel.app/</a> · <a href="/sitemap.xml" style="color:#a3a3a3;">Sitemap</a>
+        VIZRA Official Knowledge Infrastructure · <a href="https://vizra.vercel.app/" style="color:#d4d4d4;">https://vizra.vercel.app/</a> · <a href="/sitemap.xml" style="color:#d4d4d4;">Sitemap</a>
       </div>
     </footer>
   </body>

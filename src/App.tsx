@@ -1,4 +1,4 @@
-import React, { useState, useEffect, Suspense, lazy } from 'react';
+import React, { useState, useEffect, Suspense, lazy, useRef } from 'react';
 import {
   BrowserRouter,
   Routes,
@@ -6,14 +6,22 @@ import {
   Navigate,
   useLocation,
 } from 'react-router-dom';
-import { Analytics } from '@vercel/analytics/react';
-import { MotionConfig } from 'motion/react';
+const LazyAnalytics = lazy(() =>
+  import('@vercel/analytics/react').then((m) => ({ default: m.Analytics }))
+);
+const Analytics: React.FC = () => (
+  <Suspense fallback={null}>
+    <LazyAnalytics />
+  </Suspense>
+);
 const SpeedInsights = () => null;
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { getActiveSupabaseAccessToken } from './lib/supabase';
 import { ThemeProvider } from './context/ThemeContext';
 import { SystemStatusProvider } from './context/SystemStatusContext';
-import { CommandPaletteProvider } from './context/CommandPaletteContext';
+import {
+  CommandPaletteProvider,
+  useCommandPalette,
+} from './context/CommandPaletteContext';
 import { StudioPresenceProvider } from './context/StudioPresenceContext';
 import { ToastProvider } from './components/ui/Toast';
 import {
@@ -23,14 +31,23 @@ import {
 } from './components/ui/CookieConsent';
 import { syncAdvertisingAndConsentRuntime } from './utils/adConsentController';
 import { AppErrorBoundary } from './components/ui/AppErrorBoundary';
-import { GlobalCommandPalette } from './components/ui/GlobalCommandPalette';
-import { StudioPresenceOverlay } from './components/studio/StudioPresenceOverlay';
-import { LoginModal } from './components/auth/LoginModal';
-import {
-  resolveRouteSeoPayload,
-  applySeoToDocument,
-} from './seo/routeMetadata';
 import { LandingPage } from './pages/LandingPage';
+
+const GlobalCommandPalette = lazy(() =>
+  import('./components/ui/GlobalCommandPalette').then((m) => ({
+    default: m.GlobalCommandPalette,
+  }))
+);
+const StudioPresenceOverlay = lazy(() =>
+  import('./components/studio/StudioPresenceOverlay').then((m) => ({
+    default: m.StudioPresenceOverlay,
+  }))
+);
+const LoginModal = lazy(() =>
+  import('./components/auth/LoginModal').then((m) => ({
+    default: m.LoginModal,
+  }))
+);
 
 // Route-level code splitting for heavy application, studio, marketing, and diagnostic views
 const AIPage = lazy(() =>
@@ -148,21 +165,72 @@ const KnowledgePage = lazy(() =>
   }))
 );
 
+function doesPrerenderedCanonicalMatch(pathname: string): boolean {
+  if (typeof document === 'undefined') return false;
+  const canonicalEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (!canonicalEl?.href) return false;
+  try {
+    const canonicalPath = new URL(canonicalEl.href).pathname.replace(/\/+$/, '') || '/';
+    const currentPath = pathname.replace(/\/+$/, '') || '/';
+    return canonicalPath === currentPath;
+  } catch {
+    return false;
+  }
+}
+
 const RouteMetadataSync: React.FC = () => {
   const location = useLocation();
+  const isFirstMountRef = useRef(true);
+
   useEffect(() => {
-    applySeoToDocument(resolveRouteSeoPayload(location.pathname));
+    const isInitial = isFirstMountRef.current;
+    isFirstMountRef.current = false;
+    // Prerendered HTML already ships exact <head> SEO tags for the initial route;
+    // avoid pulling the 163 KB routeMetadata bundle during initial LCP paint.
+    if (isInitial && doesPrerenderedCanonicalMatch(location.pathname)) {
+      return;
+    }
+    let cancelled = false;
+    void import('./seo/routeMetadata').then(
+      ({ resolveRouteSeoPayload, applySeoToDocument }) => {
+        if (!cancelled) {
+          applySeoToDocument(resolveRouteSeoPayload(location.pathname));
+        }
+      }
+    );
+    return () => {
+      cancelled = true;
+    };
   }, [location.pathname]);
 
   useEffect(() => {
     const handlePopState = () => {
-      applySeoToDocument(resolveRouteSeoPayload(window.location.pathname));
+      void import('./seo/routeMetadata').then(
+        ({ resolveRouteSeoPayload, applySeoToDocument }) => {
+          applySeoToDocument(resolveRouteSeoPayload(window.location.pathname));
+        }
+      );
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
   return null;
+};
+
+const DeferredOverlays: React.FC = () => {
+  const { isOpen } = useCommandPalette();
+  const { isLoginModalOpen } = useAuth();
+  const location = useLocation();
+  const isStudioRoute = /^\/(ai|studio|workspace)(\/|$)/.test(location.pathname);
+
+  return (
+    <Suspense fallback={null}>
+      {isStudioRoute && <StudioPresenceOverlay />}
+      {isOpen && <GlobalCommandPalette />}
+      {isLoginModalOpen && <LoginModal />}
+    </Suspense>
+  );
 };
 
 const AdvertisingConsentBridge: React.FC<{
@@ -183,6 +251,7 @@ const AdvertisingConsentBridge: React.FC<{
 
     (async () => {
       try {
+        const { getActiveSupabaseAccessToken } = await import('./lib/supabase');
         const idToken =
           (await getActiveSupabaseAccessToken()) ||
           (typeof user.getIdToken === 'function' ? await user.getIdToken() : null);
@@ -250,7 +319,6 @@ export default function App() {
   const allowOptionalAnalytics = Boolean(cookieConsent?.analytics);
 
   return (
-    <MotionConfig reducedMotion="user">
     <ThemeProvider>
       <SystemStatusProvider>
         <AuthProvider>
@@ -353,9 +421,7 @@ export default function App() {
                 </Routes>
               </Suspense>
             </AppErrorBoundary>
-            <StudioPresenceOverlay />
-            <GlobalCommandPalette />
-            <LoginModal />
+            <DeferredOverlays />
             <CookieConsent onConsentChange={setCookieConsent} />
 
             {/* Optional web analytics & telemetry strictly gated behind explicit Analytics consent */}
@@ -368,6 +434,5 @@ export default function App() {
       </AuthProvider>
       </SystemStatusProvider>
     </ThemeProvider>
-    </MotionConfig>
   );
 }

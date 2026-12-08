@@ -1,26 +1,98 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { setMonitoringUser } from '../lib/monitoring';
-import {
-  supabase,
-  isSupabaseConfigured,
-  formatSupabaseAuthError,
-  getActiveSupabaseAccessToken,
-  mapSupabaseUserToVizraUser,
-  supabaseRegisterWithEmail,
-  supabaseLoginWithEmail,
-  supabaseLoginWithGoogle,
-  supabaseLogout,
-  supabaseRequestPasswordReset,
-  supabaseUpdatePassword,
-  supabaseUpdateEmail,
-  supabaseResendConfirmationEmail,
-  supabaseGetUserIdentities,
-  supabaseLinkGoogleIdentity,
-  supabaseUnlinkIdentity,
-  type Session as SupabaseSession,
-  type SupabaseUser,
-  type VizraAuthUser,
+import type {
+  Session as SupabaseSession,
+  SupabaseUser,
+  VizraAuthUser,
 } from '../lib/supabase';
+
+type SupabaseModule = typeof import('../lib/supabase');
+
+type EnvRecord = Record<string, string | undefined>;
+function readPublicEnvFast(key: string): string {
+  try {
+    const metaEnv =
+      typeof import.meta !== 'undefined'
+        ? (import.meta as { env?: EnvRecord }).env
+        : undefined;
+    const fromVite = metaEnv?.[key];
+    if (typeof fromVite === 'string' && fromVite.trim()) {
+      return fromVite.trim();
+    }
+  } catch {
+    // Ignore
+  }
+  return '';
+}
+
+const FAST_SUPABASE_URL =
+  readPublicEnvFast('VITE_SUPABASE_URL') ||
+  readPublicEnvFast('NEXT_PUBLIC_SUPABASE_URL') ||
+  readPublicEnvFast('SUPABASE_URL');
+const FAST_SUPABASE_KEY =
+  readPublicEnvFast('VITE_SUPABASE_PUBLISHABLE_KEY') ||
+  readPublicEnvFast('VITE_SUPABASE_ANON_KEY') ||
+  readPublicEnvFast('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY') ||
+  readPublicEnvFast('NEXT_PUBLIC_SUPABASE_ANON_KEY') ||
+  readPublicEnvFast('SUPABASE_PUBLISHABLE_KEY') ||
+  readPublicEnvFast('SUPABASE_ANON_KEY');
+
+const isSupabaseConfiguredFast = Boolean(
+  FAST_SUPABASE_URL &&
+    FAST_SUPABASE_KEY &&
+    /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/.*)?$/i.test(FAST_SUPABASE_URL)
+);
+
+const SUPABASE_AUTH_STORAGE_KEY = 'vizra_supabase_auth_session_v1';
+const ACTIVE_USER_UID_STORAGE_KEY = 'vizra_active_user_uid_v1';
+const PERSISTED_AUTH_SESSION_STORAGE_KEY = 'vizra_persisted_auth_session_v1';
+const USER_SCOPED_LOCAL_KEYS = [
+  'omnia_conversations_v1',
+  'omnia_active_conv_id',
+  'omnia_draft_prompt',
+  'vizra_omnia_projects_v1',
+  'vizra_omnia_active_project_id_v1',
+  'vizra_omnia_personal_memories_v1',
+  'vizra_workspace_uploaded_assets_v1',
+  'vizra_workspace_client_tokens_v1',
+];
+
+function shouldHydrateSupabaseImmediately(): boolean {
+  if (!isSupabaseConfiguredFast || typeof window === 'undefined') return false;
+  try {
+    if (
+      localStorage.getItem(SUPABASE_AUTH_STORAGE_KEY) ||
+      localStorage.getItem(ACTIVE_USER_UID_STORAGE_KEY)
+    ) {
+      return true;
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+
+  const search = window.location.search || '';
+  const hash = window.location.hash || '';
+  if (
+    /[?&#](code|access_token|refresh_token|token_hash|type=recovery|type=signup|type=email_change|error_description)=/i.test(
+      `${search}${hash}`
+    )
+  ) {
+    return true;
+  }
+
+  const pathname = window.location.pathname || '/';
+  return /^\/(ai|workspace|settings|history|auth|parental-consent|admin)(\/|$)/.test(
+    pathname
+  );
+}
+
+let cachedSupabaseModulePromise: Promise<SupabaseModule> | null = null;
+function loadSupabaseModule(): Promise<SupabaseModule> {
+  if (!cachedSupabaseModulePromise) {
+    cachedSupabaseModulePromise = import('../lib/supabase');
+  }
+  return cachedSupabaseModulePromise;
+}
 
 export type AuthUser = VizraAuthUser;
 export type AuthProviderType = 'supabase' | null;
@@ -74,8 +146,8 @@ const AuthContext = createContext<AuthContextType>({
   supabaseSession: null,
   supabaseUser: null,
   isPasswordRecovery: false,
-  isSupabaseReady: isSupabaseConfigured,
-  loading: true,
+  isSupabaseReady: isSupabaseConfiguredFast,
+  loading: false,
   isVerificationPending: false,
   error: null,
   statusMessage: null,
@@ -96,19 +168,6 @@ const AuthContext = createContext<AuthContextType>({
   updateUserPassword: async () => ({ ok: false, message: 'Not signed in.' }),
   updateUserEmail: async () => ({ ok: false, message: 'Not signed in.' }),
 });
-
-const ACTIVE_USER_UID_STORAGE_KEY = 'vizra_active_user_uid_v1';
-const PERSISTED_AUTH_SESSION_STORAGE_KEY = 'vizra_persisted_auth_session_v1';
-const USER_SCOPED_LOCAL_KEYS = [
-  'omnia_conversations_v1',
-  'omnia_active_conv_id',
-  'omnia_draft_prompt',
-  'vizra_omnia_projects_v1',
-  'vizra_omnia_active_project_id_v1',
-  'vizra_omnia_personal_memories_v1',
-  'vizra_workspace_uploaded_assets_v1',
-  'vizra_workspace_client_tokens_v1',
-];
 
 function recordActiveUserUid(uid: string): void {
   try {
@@ -147,89 +206,138 @@ function isEmbeddedIframe(): boolean {
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [supabaseSession, setSupabaseSession] = useState<SupabaseSession | null>(null);
   const [supabaseUser, setSupabaseUser] = useState<SupabaseUser | null>(null);
+  const [mappedUser, setMappedUser] = useState<AuthUser | null>(null);
   const [isPasswordRecovery, setIsPasswordRecovery] = useState<boolean>(false);
-  const [loading, setLoading] = useState<boolean>(() => isSupabaseConfigured);
+  const [loading, setLoading] = useState<boolean>(() => shouldHydrateSupabaseImmediately());
+  const [isSupabaseReady, setIsSupabaseReady] = useState<boolean>(isSupabaseConfiguredFast);
   const [, setSessionRevision] = useState<number>(0);
   const [error, setError] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState<boolean>(false);
 
   const supabaseSessionRef = useRef<SupabaseSession | null>(null);
+  const supabaseModRef = useRef<SupabaseModule | null>(null);
+  const authSubscriptionRef = useRef<{ unsubscribe: () => void } | null>(null);
+  const mountedRef = useRef(true);
 
   const authProvider: AuthProviderType = supabaseUser ? 'supabase' : null;
-  const user: AuthUser | null = supabaseUser
-    ? mapSupabaseUserToVizraUser(supabaseUser, supabaseSession)
-    : null;
+  const user: AuthUser | null = mappedUser;
   const isVerificationPending = Boolean(user && !user.emailVerified);
 
   useEffect(() => {
     supabaseSessionRef.current = supabaseSession;
   }, [supabaseSession]);
 
-  // Supabase Auth session restoration, automatic refresh, and live auth state listener
-  useEffect(() => {
-    if (!supabase) {
+  const applySupabaseState = (
+    mod: SupabaseModule,
+    nextUser: SupabaseUser | null,
+    nextSession: SupabaseSession | null
+  ) => {
+    setSupabaseSession(nextSession);
+    setSupabaseUser(nextUser);
+    setMappedUser(nextUser ? mod.mapSupabaseUserToVizraUser(nextUser, nextSession) : null);
+  };
+
+  const ensureSupabaseInitialized = async (): Promise<SupabaseModule | null> => {
+    if (!isSupabaseConfiguredFast) {
       setLoading(false);
-      return;
+      return null;
+    }
+    const mod = supabaseModRef.current ?? (await loadSupabaseModule());
+    supabaseModRef.current = mod;
+    if (mountedRef.current) {
+      setIsSupabaseReady(mod.isSupabaseConfigured);
+    }
+    if (!mod.supabase) {
+      if (mountedRef.current) setLoading(false);
+      return mod;
     }
 
-    let isMounted = true;
+    if (!authSubscriptionRef.current) {
+      const { data: authSubscription } = mod.supabase.auth.onAuthStateChange(
+        (event, nextSession) => {
+          if (!mountedRef.current) return;
 
-    supabase.auth
-      .getSession()
-      .then(({ data, error: sessionErr }) => {
-        if (!isMounted) return;
-        if (sessionErr) {
-          console.warn('[Supabase Auth] Session restoration warning:', sessionErr.message);
+          if (event === 'PASSWORD_RECOVERY') {
+            setIsPasswordRecovery(true);
+          } else if (event === 'SIGNED_OUT') {
+            setIsPasswordRecovery(false);
+          }
+
+          const nextUser = nextSession?.user ?? null;
+          applySupabaseState(mod, nextUser, nextSession);
+          setLoading(false);
+          setSessionRevision((n) => n + 1);
+
+          try {
+            const previousUid = localStorage.getItem(ACTIVE_USER_UID_STORAGE_KEY);
+            if (nextUser) {
+              if (previousUid && previousUid !== nextUser.id) {
+                purgeUserSessionStorage();
+              }
+              recordActiveUserUid(nextUser.id);
+              setMonitoringUser(nextUser.id);
+            } else if (event === 'SIGNED_OUT' && previousUid) {
+              purgeUserSessionStorage();
+              setMonitoringUser(null);
+            }
+          } catch {
+            // Ignore localStorage errors
+          }
         }
-        const restoredSession = data.session ?? null;
-        setSupabaseSession(restoredSession);
-        setSupabaseUser(restoredSession?.user ?? null);
-        if (restoredSession?.user?.id) {
-          recordActiveUserUid(restoredSession.user.id);
-          setMonitoringUser(restoredSession.user.id);
+      );
+      authSubscriptionRef.current = authSubscription.subscription;
+    }
+
+    return mod;
+  };
+
+  // Restore session immediately ONLY when stored session, auth callback, or workspace route is detected.
+  // Anonymous public marketing visitors skip loading the ~213 KB Supabase SDK until auth is needed.
+  useEffect(() => {
+    mountedRef.current = true;
+    if (!shouldHydrateSupabaseImmediately()) {
+      setLoading(false);
+      return () => {
+        mountedRef.current = false;
+        authSubscriptionRef.current?.unsubscribe();
+        authSubscriptionRef.current = null;
+      };
+    }
+
+    void ensureSupabaseInitialized()
+      .then((mod) => {
+        if (!mountedRef.current || !mod?.supabase) {
+          if (mountedRef.current) setLoading(false);
+          return;
         }
-        setLoading(false);
+        return mod.supabase.auth
+          .getSession()
+          .then(({ data, error: sessionErr }) => {
+            if (!mountedRef.current) return;
+            if (sessionErr) {
+              console.warn('[Supabase Auth] Session restoration warning:', sessionErr.message);
+            }
+            const restoredSession = data.session ?? null;
+            applySupabaseState(mod, restoredSession?.user ?? null, restoredSession);
+            if (restoredSession?.user?.id) {
+              recordActiveUserUid(restoredSession.user.id);
+              setMonitoringUser(restoredSession.user.id);
+            }
+            setLoading(false);
+          })
+          .catch(() => {
+            if (mountedRef.current) setLoading(false);
+          });
       })
       .catch(() => {
-        if (isMounted) setLoading(false);
+        if (mountedRef.current) setLoading(false);
       });
 
-    const { data: authSubscription } = supabase.auth.onAuthStateChange((event, nextSession) => {
-      if (!isMounted) return;
-
-      if (event === 'PASSWORD_RECOVERY') {
-        setIsPasswordRecovery(true);
-      } else if (event === 'SIGNED_OUT') {
-        setIsPasswordRecovery(false);
-      }
-
-      const nextUser = nextSession?.user ?? null;
-      setSupabaseSession(nextSession);
-      setSupabaseUser(nextUser);
-      setLoading(false);
-      setSessionRevision((n) => n + 1);
-
-      try {
-        const previousUid = localStorage.getItem(ACTIVE_USER_UID_STORAGE_KEY);
-        if (nextUser) {
-          if (previousUid && previousUid !== nextUser.id) {
-            purgeUserSessionStorage();
-          }
-          recordActiveUserUid(nextUser.id);
-          setMonitoringUser(nextUser.id);
-        } else if (event === 'SIGNED_OUT' && previousUid) {
-          purgeUserSessionStorage();
-          setMonitoringUser(null);
-        }
-      } catch {
-        // Ignore localStorage errors
-      }
-    });
-
     return () => {
-      isMounted = false;
-      authSubscription.subscription.unsubscribe();
+      mountedRef.current = false;
+      authSubscriptionRef.current?.unsubscribe();
+      authSubscriptionRef.current = null;
     };
   }, []);
 
@@ -241,6 +349,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const openLoginModal = () => {
     clearAuthMessages();
     setIsLoginModalOpen(true);
+    void ensureSupabaseInitialized();
   };
 
   const closeLoginModal = () => {
@@ -252,7 +361,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     options?: { isNewUser?: boolean }
   ) => {
     try {
-      const token = accessToken || (await getActiveSupabaseAccessToken());
+      const mod = await ensureSupabaseInitialized();
+      const token = accessToken || (mod ? await mod.getActiveSupabaseAccessToken() : null);
       if (!token) return;
       fetch('/api/auth/login-notification', {
         method: 'POST',
@@ -275,13 +385,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     verified: boolean;
     message: string;
   }> => {
-    if (!supabase) {
+    const mod = await ensureSupabaseInitialized();
+    if (!mod?.supabase) {
       return { verified: false, message: 'Authentication service is not configured.' };
     }
 
     try {
-      const { data: refreshData } = await supabase.auth.refreshSession();
-      const { data: userData, error: userErr } = await supabase.auth.getUser();
+      const { data: refreshData } = await mod.supabase.auth.refreshSession();
+      const { data: userData, error: userErr } = await mod.supabase.auth.getUser();
       const latestSession = refreshData.session ?? supabaseSessionRef.current;
       const latestUser = userData.user ?? refreshData.user ?? supabaseUser;
 
@@ -295,12 +406,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       if (latestUser) {
         const isConfirmed = Boolean(latestUser.email_confirmed_at || latestUser.confirmed_at);
-        setSupabaseSession(latestSession);
-        setSupabaseUser(latestUser);
+        applySupabaseState(mod, latestUser, latestSession);
         setSessionRevision((n) => n + 1);
 
         if (isConfirmed) {
-          const token = latestSession?.access_token || (await getActiveSupabaseAccessToken());
+          const token = latestSession?.access_token || (await mod.getActiveSupabaseAccessToken());
           if (token) {
             fetch('/api/auth/verification-status', {
               method: 'POST',
@@ -323,22 +433,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch (err) {
       return {
         verified: false,
-        message: formatSupabaseAuthError(err),
+        message: mod.formatSupabaseAuthError(err),
       };
     }
   };
 
   const signInWithGoogle = async () => {
     clearAuthMessages();
-    if (!isSupabaseConfigured || !supabase) {
+    const mod = await ensureSupabaseInitialized();
+    if (!mod?.isSupabaseConfigured || !mod.supabase) {
       setError('Supabase authentication is not configured in this environment.');
       return;
     }
 
     try {
-      const { data, error: oauthErr } = await supabaseLoginWithGoogle();
+      const { data, error: oauthErr } = await mod.supabaseLoginWithGoogle();
       if (oauthErr) {
-        setError(formatSupabaseAuthError(oauthErr));
+        setError(mod.formatSupabaseAuthError(oauthErr));
         return;
       }
       if (data?.url && isEmbeddedIframe()) {
@@ -348,28 +459,28 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     } catch (err) {
       console.error('Google Sign-in failed:', err);
-      setError(formatSupabaseAuthError(err));
+      setError(mod.formatSupabaseAuthError(err));
     }
   };
 
   const signInWithEmail = async (email: string, password: string): Promise<boolean> => {
     clearAuthMessages();
-    if (!isSupabaseConfigured || !supabase) {
+    const mod = await ensureSupabaseInitialized();
+    if (!mod?.isSupabaseConfigured || !mod.supabase) {
       setError('Supabase authentication is not configured in this environment.');
       return false;
     }
 
     try {
-      const { data, error: sbError } = await supabaseLoginWithEmail(email, password);
+      const { data, error: sbError } = await mod.supabaseLoginWithEmail(email, password);
       if (sbError) {
-        setError(formatSupabaseAuthError(sbError));
+        setError(mod.formatSupabaseAuthError(sbError));
         return false;
       }
 
       if (data.session && data.user) {
         recordActiveUserUid(data.user.id);
-        setSupabaseSession(data.session);
-        setSupabaseUser(data.user);
+        applySupabaseState(mod, data.user, data.session);
         setSessionRevision((n) => n + 1);
         setIsLoginModalOpen(false);
         await dispatchServerLoginNotification(data.session.access_token, { isNewUser: false });
@@ -377,7 +488,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       if (data.user && !data.user.email_confirmed_at) {
-        setSupabaseUser(data.user);
+        applySupabaseState(mod, data.user, null);
         setStatusMessage(
           'Your account requires email verification before accessing protected VIZRA Studio features.'
         );
@@ -387,7 +498,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setError('Unable to establish an authenticated session. Please try again.');
       return false;
     } catch (err) {
-      setError(formatSupabaseAuthError(err));
+      setError(mod.formatSupabaseAuthError(err));
       return false;
     }
   };
@@ -398,15 +509,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     password: string
   ): Promise<boolean> => {
     clearAuthMessages();
-    if (!isSupabaseConfigured || !supabase) {
+    const mod = await ensureSupabaseInitialized();
+    if (!mod?.isSupabaseConfigured || !mod.supabase) {
       setError('Supabase authentication is not configured in this environment.');
       return false;
     }
 
     try {
-      const { data, error: sbError } = await supabaseRegisterWithEmail(name, email, password);
+      const { data, error: sbError } = await mod.supabaseRegisterWithEmail(name, email, password);
       if (sbError) {
-        setError(formatSupabaseAuthError(sbError));
+        setError(mod.formatSupabaseAuthError(sbError));
         return false;
       }
 
@@ -417,8 +529,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       if (data.session && data.user) {
         recordActiveUserUid(data.user.id);
-        setSupabaseSession(data.session);
-        setSupabaseUser(data.user);
+        applySupabaseState(mod, data.user, data.session);
         setSessionRevision((n) => n + 1);
         setStatusMessage('Account created and signed in.');
         setIsLoginModalOpen(false);
@@ -427,8 +538,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       if (data.user) {
-        setSupabaseSession(null);
-        setSupabaseUser(data.user);
+        applySupabaseState(mod, data.user, null);
         setSessionRevision((n) => n + 1);
         setStatusMessage(
           'Account created. Please check your inbox and confirm your email address to activate your VIZRA account.'
@@ -439,22 +549,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setError('Registration did not return a user record. Please try again.');
       return false;
     } catch (err) {
-      setError(formatSupabaseAuthError(err));
+      setError(mod.formatSupabaseAuthError(err));
       return false;
     }
   };
 
   const resetPassword = async (email: string): Promise<boolean> => {
     clearAuthMessages();
-    if (!isSupabaseConfigured || !supabase) {
+    const mod = await ensureSupabaseInitialized();
+    if (!mod?.isSupabaseConfigured || !mod.supabase) {
       setError('Supabase authentication is not configured in this environment.');
       return false;
     }
 
     try {
-      const { error: sbError } = await supabaseRequestPasswordReset(email);
+      const { error: sbError } = await mod.supabaseRequestPasswordReset(email);
       if (sbError) {
-        setError(formatSupabaseAuthError(sbError));
+        setError(mod.formatSupabaseAuthError(sbError));
         return false;
       }
       setStatusMessage(
@@ -462,7 +573,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       );
       return true;
     } catch (err) {
-      setError(formatSupabaseAuthError(err));
+      setError(mod.formatSupabaseAuthError(err));
       return false;
     }
   };
@@ -473,36 +584,40 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       purgeUserSessionStorage();
       setSupabaseSession(null);
       setSupabaseUser(null);
+      setMappedUser(null);
       setIsPasswordRecovery(false);
       setMonitoringUser(null);
       setSessionRevision((n) => n + 1);
 
-      if (isSupabaseConfigured && supabase) {
-        await supabaseLogout().catch((sbErr) =>
+      const mod = supabaseModRef.current;
+      if (mod?.isSupabaseConfigured && mod.supabase) {
+        await mod.supabaseLogout().catch((sbErr) =>
           console.warn('[Supabase Auth] Sign-out warning:', sbErr)
         );
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Sign-out failed:', err);
-      setError(err?.message || 'Failed to sign out.');
+      const message = err instanceof Error ? err.message : 'Failed to sign out.';
+      setError(message);
     }
   };
 
   const linkGoogleProvider = async (): Promise<{ ok: boolean; message: string }> => {
-    if (!supabase || !supabaseUser) {
+    const mod = await ensureSupabaseInitialized();
+    if (!mod?.supabase || !supabaseUser) {
       return { ok: false, message: 'Sign in first to link Google to your account.' };
     }
     try {
       clearAuthMessages();
-      const { error: linkErr } = await supabaseLinkGoogleIdentity();
+      const { error: linkErr } = await mod.supabaseLinkGoogleIdentity();
       if (linkErr) {
-        const msg = formatSupabaseAuthError(linkErr);
+        const msg = mod.formatSupabaseAuthError(linkErr);
         setError(msg);
         return { ok: false, message: msg };
       }
       return { ok: true, message: 'Redirecting to Google to complete account linking…' };
     } catch (err) {
-      const msg = formatSupabaseAuthError(err);
+      const msg = mod.formatSupabaseAuthError(err);
       setError(msg);
       return { ok: false, message: msg };
     }
@@ -512,7 +627,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     _email: string,
     password: string
   ): Promise<{ ok: boolean; message: string }> => {
-    if (!supabase || !supabaseUser) {
+    const mod = await ensureSupabaseInitialized();
+    if (!mod?.supabase || !supabaseUser) {
       return { ok: false, message: 'Sign in first to add Email & Password login.' };
     }
     if (password.length < 8) {
@@ -520,17 +636,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
     try {
       clearAuthMessages();
-      const { data, error: updateErr } = await supabaseUpdatePassword(password);
+      const { data, error: updateErr } = await mod.supabaseUpdatePassword(password);
       if (updateErr) {
-        const msg = formatSupabaseAuthError(updateErr);
+        const msg = mod.formatSupabaseAuthError(updateErr);
         setError(msg);
         return { ok: false, message: msg };
       }
       if (data.user) {
-        setSupabaseUser(data.user);
+        applySupabaseState(mod, data.user, supabaseSessionRef.current);
         setSessionRevision((n) => n + 1);
       }
-      const token = await getActiveSupabaseAccessToken();
+      const token = await mod.getActiveSupabaseAccessToken();
       if (token) {
         fetch('/api/auth/notify-event', {
           method: 'POST',
@@ -548,7 +664,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       return { ok: true, message: 'Email & Password sign-in linked to your account.' };
     } catch (err) {
-      const msg = formatSupabaseAuthError(err);
+      const msg = mod.formatSupabaseAuthError(err);
       setError(msg);
       return { ok: false, message: msg };
     }
@@ -557,12 +673,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const unlinkAuthProvider = async (
     providerId: string
   ): Promise<{ ok: boolean; message: string }> => {
-    if (!supabase || !supabaseUser) {
+    const mod = await ensureSupabaseInitialized();
+    if (!mod?.supabase || !supabaseUser) {
       return { ok: false, message: 'Sign in first to manage linked providers.' };
     }
     try {
       clearAuthMessages();
-      const identities = await supabaseGetUserIdentities();
+      const identities = await mod.supabaseGetUserIdentities();
       if (identities.length <= 1) {
         return {
           ok: false,
@@ -578,18 +695,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           message: 'Selected sign-in method is not linked to this account.',
         };
       }
-      const { error: unlinkErr } = await supabaseUnlinkIdentity(targetIdentity);
+      const { error: unlinkErr } = await mod.supabaseUnlinkIdentity(targetIdentity);
       if (unlinkErr) {
-        const msg = formatSupabaseAuthError(unlinkErr);
+        const msg = mod.formatSupabaseAuthError(unlinkErr);
         setError(msg);
         return { ok: false, message: msg };
       }
-      const { data: userData } = await supabase.auth.getUser();
+      const { data: userData } = await mod.supabase.auth.getUser();
       if (userData.user) {
-        setSupabaseUser(userData.user);
+        applySupabaseState(mod, userData.user, supabaseSessionRef.current);
         setSessionRevision((n) => n + 1);
       }
-      const token = await getActiveSupabaseAccessToken();
+      const token = await mod.getActiveSupabaseAccessToken();
       if (token) {
         fetch('/api/auth/notify-event', {
           method: 'POST',
@@ -607,7 +724,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       return { ok: true, message: 'Sign-in method unlinked successfully.' };
     } catch (err) {
-      const msg = formatSupabaseAuthError(err);
+      const msg = mod.formatSupabaseAuthError(err);
       setError(msg);
       return { ok: false, message: msg };
     }
@@ -619,16 +736,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     retryAfterSec?: number;
     alreadyVerified?: boolean;
   }> => {
-    if (!supabase || !supabaseUser?.email) {
+    const mod = await ensureSupabaseInitialized();
+    if (!mod?.supabase || !supabaseUser?.email) {
       return { ok: false, message: 'Sign in first to verify your email address.' };
     }
     if (supabaseUser.email_confirmed_at || supabaseUser.confirmed_at) {
       return { ok: true, alreadyVerified: true, message: 'Email address is already verified.' };
     }
     clearAuthMessages();
-    const { error: resendErr } = await supabaseResendConfirmationEmail(supabaseUser.email);
+    const { error: resendErr } = await mod.supabaseResendConfirmationEmail(supabaseUser.email);
     if (resendErr) {
-      const msg = formatSupabaseAuthError(resendErr);
+      const msg = mod.formatSupabaseAuthError(resendErr);
       setError(msg);
       return { ok: false, message: msg };
     }
@@ -643,21 +761,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (newPassword.length < 8) {
       return { ok: false, message: 'New password must be at least 8 characters long.' };
     }
-    if (!supabase || (!supabaseUser && !isPasswordRecovery)) {
+    const mod = await ensureSupabaseInitialized();
+    if (!mod?.supabase || (!supabaseUser && !isPasswordRecovery)) {
       return { ok: false, message: 'Sign in first to update your password.' };
     }
 
     try {
-      const { data, error: updateErr } = await supabaseUpdatePassword(newPassword);
+      const { data, error: updateErr } = await mod.supabaseUpdatePassword(newPassword);
       if (updateErr) {
-        return { ok: false, message: formatSupabaseAuthError(updateErr) };
+        return { ok: false, message: mod.formatSupabaseAuthError(updateErr) };
       }
       if (data.user) {
-        setSupabaseUser(data.user);
+        applySupabaseState(mod, data.user, supabaseSessionRef.current);
       }
       setIsPasswordRecovery(false);
 
-      const token = await getActiveSupabaseAccessToken(true);
+      const token = await mod.getActiveSupabaseAccessToken(true);
       if (token) {
         fetch('/api/auth/notify-event', {
           method: 'POST',
@@ -671,7 +790,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       return { ok: true, message: 'Password updated successfully.' };
     } catch (err) {
-      return { ok: false, message: formatSupabaseAuthError(err) };
+      return { ok: false, message: mod.formatSupabaseAuthError(err) };
     }
   };
 
@@ -682,18 +801,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       return { ok: false, message: 'Please enter a valid email address.' };
     }
-    if (!supabase || !supabaseUser) {
+    const mod = await ensureSupabaseInitialized();
+    if (!mod?.supabase || !supabaseUser) {
       return { ok: false, message: 'Sign in first to update your email address.' };
     }
 
     const previousEmail = supabaseUser.email || undefined;
     try {
-      const { error: updateErr } = await supabaseUpdateEmail(cleanEmail);
+      const { error: updateErr } = await mod.supabaseUpdateEmail(cleanEmail);
       if (updateErr) {
-        return { ok: false, message: formatSupabaseAuthError(updateErr) };
+        return { ok: false, message: mod.formatSupabaseAuthError(updateErr) };
       }
 
-      const token = await getActiveSupabaseAccessToken();
+      const token = await mod.getActiveSupabaseAccessToken();
       if (token) {
         fetch('/api/auth/notify-event', {
           method: 'POST',
@@ -714,7 +834,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         message: `Confirmation dispatched. Verify ${cleanEmail} to finalize your email change.`,
       };
     } catch (err) {
-      return { ok: false, message: formatSupabaseAuthError(err) };
+      return { ok: false, message: mod.formatSupabaseAuthError(err) };
     }
   };
 
@@ -726,7 +846,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         supabaseSession,
         supabaseUser,
         isPasswordRecovery,
-        isSupabaseReady: isSupabaseConfigured,
+        isSupabaseReady,
         loading,
         isVerificationPending,
         error,

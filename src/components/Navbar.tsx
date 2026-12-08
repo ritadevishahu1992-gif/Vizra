@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'motion/react';
 import { VizraLogo } from './VizraLogo';
 import {
   Menu,
@@ -28,7 +27,6 @@ import { NotificationCenterTrigger } from './ui/Toast';
 import { LiquidGlassToggle } from './ui/LiquidGlassToggle';
 import { SystemStatusIndicator } from './ui/SystemStatusIndicator';
 import { useCommandPalette } from '../context/CommandPaletteContext';
-import { modKey } from '../hooks/useKeyboardShortcuts';
 import { openCookiePreferencesModal } from './ui/CookieConsent';
 
 export interface NavbarProps {
@@ -37,24 +35,11 @@ export interface NavbarProps {
 
 type OpenDropdown = 'platform' | 'company' | null;
 
-const MotionLink = motion.create(Link);
-
-const NAV_SCALE_TRANSITION = {
-  duration: 0.16,
-  ease: [0.16, 1, 0.3, 1] as const,
-};
-
-const NAV_LINK_MOTION = {
-  whileHover: { scale: 1.035 },
-  whileTap: { scale: 0.975 },
-  transition: NAV_SCALE_TRANSITION,
-};
-
-const DROPDOWN_ITEM_MOTION = {
-  whileHover: { scale: 1.015 },
-  whileTap: { scale: 0.985 },
-  transition: NAV_SCALE_TRANSITION,
-};
+const isMacPlatform =
+  typeof window !== 'undefined' &&
+  typeof navigator !== 'undefined' &&
+  /Mac|iPod|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+const modKey = isMacPlatform ? '⌘' : 'Ctrl';
 
 export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
   const navigate = useNavigate();
@@ -297,18 +282,15 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
       >
         {/* Left Zone: Brand Lockup & Consolidated Desktop Navigation */}
         <div className="flex items-center gap-7 lg:gap-9 min-w-0">
-          <MotionLink
+          <Link
             to="/"
-            whileHover={{ scale: 1.025 }}
-            whileTap={{ scale: 0.98 }}
-            transition={NAV_SCALE_TRANSITION}
-            className="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] rounded-md shrink-0"
+            className="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] rounded-md shrink-0 transition-transform duration-150 hover:scale-[1.02] active:scale-[0.98]"
           >
             <VizraLogo size={23} />
             <span className="font-display text-[17px] font-bold tracking-tight text-neutral-900 dark:text-white transition-opacity group-hover:opacity-90 whitespace-nowrap">
               Vizra
             </span>
-          </MotionLink>
+          </Link>
 
           {/* Desktop Navigation: 5 Clean Top-Level Destinations */}
           <div ref={navRef} className="hidden lg:flex items-center gap-1">
@@ -318,7 +300,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
               onMouseEnter={() => handleDropdownHoverEnter('platform')}
               onMouseLeave={() => handleDropdownHoverLeave('platform')}
             >
-              <motion.button
+              <button
                 ref={platformTriggerRef}
                 type="button"
                 onClick={() => handleDropdownClick('platform')}
@@ -334,103 +316,95 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
                 }}
                 aria-expanded={openDropdown === 'platform'}
                 aria-haspopup="menu"
-                {...NAV_LINK_MOTION}
-                className={`relative h-9 px-3 text-[13px] font-medium transition-colors duration-150 rounded-lg inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] ${
+                className={`relative h-9 px-3 text-[13px] font-medium transition-all duration-150 hover:scale-[1.02] active:scale-[0.98] rounded-lg inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] ${
                   openDropdown === 'platform' || isPlatformRouteActive
                     ? 'text-neutral-900 dark:text-white bg-neutral-900/[0.06] dark:bg-white/[0.06]'
-                    : 'text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-900/[0.04] dark:hover:bg-white/[0.04]'
+                    : 'text-neutral-700 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-900/[0.04] dark:hover:bg-white/[0.04]'
                 }`}
               >
                 <span>Platform</span>
                 <ChevronDown
                   size={13}
+                  aria-hidden="true"
                   className={`transition-transform duration-150 ${
                     openDropdown === 'platform'
-                      ? 'rotate-180 text-[#EB3B2D]'
-                      : 'text-neutral-500'
+                      ? 'rotate-180 text-[#C81E1E] dark:text-[#FF6B5E]'
+                      : 'text-neutral-500 dark:text-neutral-400'
                   }`}
                 />
                 {isPlatformRouteActive && (
                   <span className="absolute bottom-1 left-3 right-3 h-[1.5px] rounded-full bg-[#EB3B2D]" />
                 )}
-              </motion.button>
+              </button>
 
-              <AnimatePresence>
-                {openDropdown === 'platform' && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 6, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 4, scale: 0.98, pointerEvents: 'none' }}
-                    transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
-                    role="menu"
-                    className="absolute left-0 pt-2 w-[390px] z-50"
-                  >
-                    <div className="rounded-xl bg-white dark:bg-[#111114] border border-neutral-200 dark:border-white/[0.1] shadow-xl dark:shadow-2xl p-2">
-                      <div className="px-3 py-1.5 text-[10px] font-mono uppercase tracking-wider text-neutral-500 flex items-center justify-between border-b border-neutral-200 dark:border-white/[0.06] mb-1">
-                        <span>Vizra Platform</span>
-                        <span className="text-[#EB3B2D]">Omnia</span>
-                      </div>
-                      <div className="space-y-0.5">
-                        {platformDropdownItems.map((item) => {
-                          const Icon = item.icon;
-                          const active = isRouteActive(item.href);
-                          return (
-                            <MotionLink
-                              key={item.href}
-                              to={item.href}
-                              role="menuitem"
-                              onClick={closeDropdownsImmediately}
-                              {...DROPDOWN_ITEM_MOTION}
-                              className={`flex items-start gap-3 p-2.5 rounded-lg transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] ${
+              {openDropdown === 'platform' && (
+                <div
+                  role="menu"
+                  className="absolute left-0 pt-2 w-[390px] z-50 animate-pop-in"
+                >
+                  <div className="rounded-xl bg-white dark:bg-[#111114] border border-neutral-200 dark:border-white/[0.1] shadow-xl dark:shadow-2xl p-2">
+                    <div className="px-3 py-1.5 text-[10px] font-mono uppercase tracking-wider text-neutral-600 dark:text-neutral-400 flex items-center justify-between border-b border-neutral-200 dark:border-white/[0.06] mb-1">
+                      <span>Vizra Platform</span>
+                      <span className="text-[#C81E1E] dark:text-[#FF6B5E]">Omnia</span>
+                    </div>
+                    <div className="space-y-0.5">
+                      {platformDropdownItems.map((item) => {
+                        const Icon = item.icon;
+                        const active = isRouteActive(item.href);
+                        return (
+                          <Link
+                            key={item.href}
+                            to={item.href}
+                            role="menuitem"
+                            onClick={closeDropdownsImmediately}
+                            className={`flex items-start gap-3 p-2.5 rounded-lg transition-all duration-150 hover:scale-[1.01] active:scale-[0.99] group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] ${
+                              active
+                                ? 'bg-neutral-100 dark:bg-white/[0.06]'
+                                : 'hover:bg-neutral-100/80 dark:hover:bg-white/[0.04]'
+                            }`}
+                          >
+                            <div
+                              className={`p-2 rounded-lg border transition-colors shrink-0 mt-0.5 ${
                                 active
-                                  ? 'bg-neutral-100 dark:bg-white/[0.06]'
-                                  : 'hover:bg-neutral-100/80 dark:hover:bg-white/[0.04]'
+                                  ? 'bg-[#C81E1E]/10 dark:bg-[#F25447]/15 border-[#C81E1E]/40 text-[#C81E1E] dark:text-[#FF6B5E]'
+                                  : 'bg-neutral-100 dark:bg-[#17171C] border-neutral-200 dark:border-white/[0.08] text-neutral-600 dark:text-neutral-400 group-hover:text-[#C81E1E] dark:group-hover:text-[#FF6B5E] group-hover:border-[#C81E1E]/35'
                               }`}
                             >
-                              <div
-                                className={`p-2 rounded-lg border transition-colors shrink-0 mt-0.5 ${
-                                  active
-                                    ? 'bg-[#DC2626]/10 dark:bg-[#DC2626]/15 border-[#DC2626]/40 text-[#EB3B2D]'
-                                    : 'bg-neutral-100 dark:bg-[#17171C] border-neutral-200 dark:border-white/[0.08] text-neutral-600 dark:text-neutral-400 group-hover:text-[#EB3B2D] group-hover:border-[#DC2626]/35'
-                                }`}
-                              >
-                                <Icon size={14} />
+                              <Icon size={14} aria-hidden="true" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="font-display text-xs font-semibold text-neutral-950 dark:text-white transition-colors">
+                                  {item.label}
+                                </span>
+                                <span className="text-[10px] font-mono text-neutral-600 dark:text-neutral-400">
+                                  {item.tag}
+                                </span>
                               </div>
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-center justify-between gap-2">
-                                  <span className="font-display text-xs font-semibold text-neutral-950 dark:text-white transition-colors">
-                                    {item.label}
-                                  </span>
-                                  <span className="text-[10px] font-mono text-neutral-500">
-                                    {item.tag}
-                                  </span>
-                                </div>
-                                <p className="text-[11px] text-neutral-600 dark:text-neutral-400 mt-0.5 leading-relaxed">
-                                  {item.desc}
-                                </p>
-                              </div>
-                            </MotionLink>
-                          );
-                        })}
-                      </div>
+                              <p className="text-[11px] text-neutral-600 dark:text-neutral-400 mt-0.5 leading-relaxed">
+                                {item.desc}
+                              </p>
+                            </div>
+                          </Link>
+                        );
+                      })}
                     </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Direct Top-Level Links: Pricing, Docs, Blog */}
             {directNavLinks.map((link) => {
               const active = isRouteActive(link.href);
               return (
-                <MotionLink
+                <Link
                   key={link.href}
                   to={link.href}
                   onMouseEnter={closeDropdownsImmediately}
                   onClick={closeDropdownsImmediately}
                   aria-current={active ? 'page' : undefined}
-                  {...NAV_LINK_MOTION}
-                  className={`relative h-9 px-3 text-[13px] font-medium transition-colors duration-150 rounded-lg inline-flex items-center whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] ${
+                  className={`relative h-9 px-3 text-[13px] font-medium transition-all duration-150 hover:scale-[1.02] active:scale-[0.98] rounded-lg inline-flex items-center whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] ${
                     active
                       ? 'text-neutral-900 dark:text-white bg-neutral-900/[0.06] dark:bg-white/[0.06]'
                       : 'text-neutral-700 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-900/[0.04] dark:hover:bg-white/[0.04]'
@@ -440,7 +414,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
                   {active && (
                     <span className="absolute bottom-1 left-3 right-3 h-[1.5px] rounded-full bg-[#EB3B2D]" />
                   )}
-                </MotionLink>
+                </Link>
               );
             })}
 
@@ -450,7 +424,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
               onMouseEnter={() => handleDropdownHoverEnter('company')}
               onMouseLeave={() => handleDropdownHoverLeave('company')}
             >
-              <motion.button
+              <button
                 ref={companyTriggerRef}
                 type="button"
                 onClick={() => handleDropdownClick('company')}
@@ -464,8 +438,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
                 }}
                 aria-expanded={openDropdown === 'company'}
                 aria-haspopup="menu"
-                {...NAV_LINK_MOTION}
-                className={`relative h-9 px-3 text-[13px] font-medium transition-colors duration-150 rounded-lg inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] ${
+                className={`relative h-9 px-3 text-[13px] font-medium transition-all duration-150 hover:scale-[1.02] active:scale-[0.98] rounded-lg inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] ${
                   openDropdown === 'company' || isCompanyRouteActive
                     ? 'text-neutral-900 dark:text-white bg-neutral-900/[0.06] dark:bg-white/[0.06]'
                     : 'text-neutral-700 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-900/[0.04] dark:hover:bg-white/[0.04]'
@@ -474,68 +447,62 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
                 <span>Company</span>
                 <ChevronDown
                   size={13}
+                  aria-hidden="true"
                   className={`transition-transform duration-150 ${
                     openDropdown === 'company'
-                      ? 'rotate-180 text-[#EB3B2D]'
-                      : 'text-neutral-500'
+                      ? 'rotate-180 text-[#C81E1E] dark:text-[#FF6B5E]'
+                      : 'text-neutral-500 dark:text-neutral-400'
                   }`}
                 />
                 {isCompanyRouteActive && (
                   <span className="absolute bottom-1 left-3 right-3 h-[1.5px] rounded-full bg-[#EB3B2D]" />
                 )}
-              </motion.button>
+              </button>
 
-              <AnimatePresence>
-                {openDropdown === 'company' && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 6, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 4, scale: 0.98, pointerEvents: 'none' }}
-                    transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
-                    role="menu"
-                    className="absolute left-0 pt-2 w-[290px] z-50"
-                  >
-                    <div className="rounded-xl bg-white dark:bg-[#111114] border border-neutral-200 dark:border-white/[0.1] shadow-xl dark:shadow-2xl p-2 space-y-0.5">
-                      {companyDropdownItems.map((item) => {
-                        const Icon = item.icon;
-                        const active = isRouteActive(item.href);
-                        return (
-                          <MotionLink
-                            key={item.href}
-                            to={item.href}
-                            role="menuitem"
-                            onClick={closeDropdownsImmediately}
-                            {...DROPDOWN_ITEM_MOTION}
-                            className={`flex items-start gap-3 p-2.5 rounded-lg transition-colors group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] ${
+              {openDropdown === 'company' && (
+                <div
+                  role="menu"
+                  className="absolute left-0 pt-2 w-[290px] z-50 animate-pop-in"
+                >
+                  <div className="rounded-xl bg-white dark:bg-[#111114] border border-neutral-200 dark:border-white/[0.1] shadow-xl dark:shadow-2xl p-2 space-y-0.5">
+                    {companyDropdownItems.map((item) => {
+                      const Icon = item.icon;
+                      const active = isRouteActive(item.href);
+                      return (
+                        <Link
+                          key={item.href}
+                          to={item.href}
+                          role="menuitem"
+                          onClick={closeDropdownsImmediately}
+                          className={`flex items-start gap-3 p-2.5 rounded-lg transition-all duration-150 hover:scale-[1.01] active:scale-[0.99] group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] ${
+                            active
+                              ? 'bg-neutral-100 dark:bg-white/[0.06]'
+                              : 'hover:bg-neutral-100/80 dark:hover:bg-white/[0.04]'
+                          }`}
+                        >
+                          <div
+                            className={`p-2 rounded-lg border transition-colors shrink-0 mt-0.5 ${
                               active
-                                ? 'bg-neutral-100 dark:bg-white/[0.06]'
-                                : 'hover:bg-neutral-100/80 dark:hover:bg-white/[0.04]'
+                                ? 'bg-[#C81E1E]/10 dark:bg-[#F25447]/15 border-[#C81E1E]/40 text-[#C81E1E] dark:text-[#FF6B5E]'
+                                : 'bg-neutral-100 dark:bg-[#17171C] border-neutral-200 dark:border-white/[0.08] text-neutral-600 dark:text-neutral-400 group-hover:text-[#C81E1E] dark:group-hover:text-[#FF6B5E] group-hover:border-[#C81E1E]/35'
                             }`}
                           >
-                            <div
-                              className={`p-2 rounded-lg border transition-colors shrink-0 mt-0.5 ${
-                                active
-                                  ? 'bg-[#DC2626]/10 dark:bg-[#DC2626]/15 border-[#DC2626]/40 text-[#EB3B2D]'
-                                  : 'bg-neutral-100 dark:bg-[#17171C] border-neutral-200 dark:border-white/[0.08] text-neutral-600 dark:text-neutral-400 group-hover:text-[#EB3B2D] group-hover:border-[#DC2626]/35'
-                              }`}
-                            >
-                              <Icon size={14} />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <span className="font-display text-xs font-semibold text-neutral-950 dark:text-white block">
-                                {item.label}
-                              </span>
-                              <p className="text-[11px] text-neutral-600 dark:text-neutral-400 mt-0.5 leading-relaxed">
-                                {item.desc}
-                              </p>
-                            </div>
-                          </MotionLink>
-                        );
-                      })}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                            <Icon size={14} aria-hidden="true" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <span className="font-display text-xs font-semibold text-neutral-950 dark:text-white block">
+                              {item.label}
+                            </span>
+                            <p className="text-[11px] text-neutral-600 dark:text-neutral-400 mt-0.5 leading-relaxed">
+                              {item.desc}
+                            </p>
+                          </div>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -551,13 +518,13 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
               closeDropdownsImmediately();
               openPalette();
             }}
-            aria-label={`Open global search command palette (${modKey}K)`}
+            aria-label={`Search... (${modKey}K) — open global command palette`}
             title={`Quick Search (${modKey}K)`}
-            className="hidden sm:inline-flex items-center gap-2 h-9 px-2.5 rounded-lg bg-neutral-100 hover:bg-neutral-200/80 dark:bg-[#141418] dark:hover:bg-[#1B1B21] border border-neutral-200 dark:border-[#23232A] hover:border-neutral-300 dark:hover:border-white/[0.18] text-xs text-neutral-700 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
+            className="hidden sm:inline-flex items-center gap-2 h-9 px-2.5 rounded-lg bg-neutral-100 hover:bg-neutral-200/80 dark:bg-[#141418] dark:hover:bg-[#1B1B21] border border-neutral-200 dark:border-[#23232A] hover:border-neutral-300 dark:hover:border-white/[0.18] text-xs text-neutral-700 hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
           >
-            <Search size={13} className="text-neutral-500 dark:text-neutral-400 shrink-0" />
-            <span className="hidden xl:inline text-neutral-600 dark:text-neutral-400">Search...</span>
-            <kbd className="px-1.5 py-0.5 text-[10px] font-mono text-neutral-600 dark:text-neutral-400 bg-white dark:bg-[#0A0A0C] border border-neutral-200 dark:border-[#23232A] rounded">
+            <Search size={13} className="text-neutral-600 dark:text-neutral-400 shrink-0" aria-hidden="true" />
+            <span className="hidden xl:inline text-neutral-700 dark:text-neutral-300">Search...</span>
+            <kbd className="px-1.5 py-0.5 text-[10px] font-mono text-neutral-700 dark:text-neutral-300 bg-white dark:bg-[#0A0A0C] border border-neutral-200 dark:border-[#23232A] rounded">
               {modKey}K
             </kbd>
           </button>
@@ -598,228 +565,218 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
       </nav>
 
       {/* Mobile Drawer Menu */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.18 }}
-            className="lg:hidden bg-white/98 dark:bg-[#09090B]/98 backdrop-blur-xl border-b border-neutral-200 dark:border-white/[0.08] px-5 py-5 space-y-5 overflow-y-auto max-h-[calc(100vh-4rem)]"
+      {mobileMenuOpen && (
+        <div
+          className="lg:hidden bg-white/98 dark:bg-[#09090B]/98 backdrop-blur-xl border-b border-neutral-200 dark:border-white/[0.08] px-5 py-5 space-y-5 overflow-y-auto max-h-[calc(100vh-4rem)] animate-fade-in"
+        >
+          {/* Mobile Quick Search Button */}
+          <button
+            type="button"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              openPalette();
+            }}
+            className="w-full h-10 px-3 rounded-xl bg-neutral-100 hover:bg-neutral-200/70 dark:bg-[#141418] dark:hover:bg-[#1B1B21] border border-neutral-200 dark:border-[#23232A] flex items-center justify-between text-xs text-neutral-700 hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white transition-colors cursor-pointer"
           >
-            {/* Mobile Quick Search Button */}
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                openPalette();
-              }}
-              className="w-full h-10 px-3 rounded-xl bg-neutral-100 hover:bg-neutral-200/70 dark:bg-[#141418] dark:hover:bg-[#1B1B21] border border-neutral-200 dark:border-[#23232A] flex items-center justify-between text-xs text-neutral-700 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white transition-colors cursor-pointer"
+            <span className="inline-flex items-center gap-2">
+              <Search size={14} className="text-[#C81E1E] dark:text-[#FF6B5E]" aria-hidden="true" />
+              <span>Search routes, tools &amp; docs...</span>
+            </span>
+            <kbd className="px-1.5 py-0.5 text-[10px] font-mono bg-white dark:bg-[#0A0A0C] border border-neutral-200 dark:border-[#23232A] rounded text-neutral-700 dark:text-neutral-300">
+              {modKey}K
+            </kbd>
+          </button>
+
+          {/* Mobile Utilities Row (Theme + Notifications on xs screens) */}
+          <div className="sm:hidden space-y-2.5">
+            <SystemStatusIndicator variant="row" />
+            <div className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-neutral-100 dark:bg-[#111114] border border-neutral-200 dark:border-white/[0.08]">
+              <span className="text-xs font-medium text-neutral-700 dark:text-neutral-300">Appearance &amp; Alerts</span>
+              <div className="flex items-center gap-2">
+                <LiquidGlassToggle size="sm" />
+                <NotificationCenterTrigger />
+              </div>
+            </div>
+          </div>
+
+          {/* Platform Group */}
+          <div className="space-y-1">
+            <div className="text-[10px] font-mono uppercase tracking-wider text-neutral-600 dark:text-neutral-400 px-3 pb-1">
+              Platform
+            </div>
+            <Link
+              to="/"
+              onClick={() => setMobileMenuOpen(false)}
+              className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                location.pathname === '/'
+                  ? 'bg-neutral-100 text-neutral-950 border border-neutral-200 dark:bg-white/[0.06] dark:text-white dark:border-white/[0.08]'
+                  : 'text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100/70 dark:text-neutral-300 dark:hover:text-white dark:hover:bg-white/[0.04]'
+              }`}
             >
-              <span className="inline-flex items-center gap-2">
-                <Search size={14} className="text-[#EB3B2D]" />
-                <span>Search routes, tools &amp; docs...</span>
-              </span>
-              <kbd className="px-1.5 py-0.5 text-[10px] font-mono bg-white dark:bg-[#0A0A0C] border border-neutral-200 dark:border-[#23232A] rounded text-neutral-600 dark:text-neutral-400">
-                {modKey}K
-              </kbd>
-            </button>
+              <span>Home</span>
+              {location.pathname === '/' && (
+                <span className="text-[10px] font-mono text-[#C81E1E] dark:text-[#FF6B5E]">Active</span>
+              )}
+            </Link>
+            {platformDropdownItems.map((item) => {
+              const active = isRouteActive(item.href);
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  to={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                    active
+                      ? 'bg-neutral-100 text-neutral-950 border border-neutral-200 dark:bg-white/[0.06] dark:text-white dark:border-white/[0.08]'
+                      : 'text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100/70 dark:text-neutral-300 dark:hover:text-white dark:hover:bg-white/[0.04]'
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Icon size={15} className={active ? 'text-[#C81E1E] dark:text-[#FF6B5E]' : 'text-neutral-500 dark:text-neutral-400'} aria-hidden="true" />
+                    <span>{item.label}</span>
+                  </span>
+                  {active && (
+                    <span className="text-[10px] font-mono text-[#C81E1E] dark:text-[#FF6B5E]">Active</span>
+                  )}
+                </Link>
+              );
+            })}
+          </div>
 
-            {/* Mobile Utilities Row (Theme + Notifications on xs screens) */}
-            <div className="sm:hidden space-y-2.5">
-              <SystemStatusIndicator variant="row" />
-              <div className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-neutral-100 dark:bg-[#111114] border border-neutral-200 dark:border-white/[0.08]">
-                <span className="text-xs font-medium text-neutral-700 dark:text-neutral-300">Appearance &amp; Alerts</span>
-                <div className="flex items-center gap-2">
-                  <LiquidGlassToggle size="sm" />
-                  <NotificationCenterTrigger />
-                </div>
-              </div>
+          {/* Resources Group */}
+          <div className="space-y-1 pt-3 border-t border-neutral-200 dark:border-white/[0.06]">
+            <div className="text-[10px] font-mono uppercase tracking-wider text-neutral-600 dark:text-neutral-400 px-3 pb-1">
+              Resources
             </div>
+            {directNavLinks.map((link) => {
+              const active = isRouteActive(link.href);
+              const Icon = link.icon;
+              return (
+                <Link
+                  key={link.href}
+                  to={link.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                    active
+                      ? 'bg-neutral-100 text-neutral-950 border border-neutral-200 dark:bg-white/[0.06] dark:text-white dark:border-white/[0.08]'
+                      : 'text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100/70 dark:text-neutral-300 dark:hover:text-white dark:hover:bg-white/[0.04]'
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Icon size={15} className={active ? 'text-[#C81E1E] dark:text-[#FF6B5E]' : 'text-neutral-500 dark:text-neutral-400'} aria-hidden="true" />
+                    <span>{link.label}</span>
+                  </span>
+                  {active && (
+                    <span className="text-[10px] font-mono text-[#C81E1E] dark:text-[#FF6B5E]">Active</span>
+                  )}
+                </Link>
+              );
+            })}
+          </div>
 
-            {/* Platform Group */}
-            <div className="space-y-1">
-              <div className="text-[10px] font-mono uppercase tracking-wider text-neutral-500 dark:text-neutral-400 px-3 pb-1">
-                Platform
-              </div>
-              <MotionLink
-                to="/"
+          {/* Company Group */}
+          <div className="space-y-1 pt-3 border-t border-neutral-200 dark:border-white/[0.06]">
+            <div className="text-[10px] font-mono uppercase tracking-wider text-neutral-600 dark:text-neutral-400 px-3 pb-1">
+              Company
+            </div>
+            {companyDropdownItems.map((item) => {
+              const active = isRouteActive(item.href);
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  to={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                    active
+                      ? 'bg-neutral-100 text-neutral-950 border border-neutral-200 dark:bg-white/[0.06] dark:text-white dark:border-white/[0.08]'
+                      : 'text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100/70 dark:text-neutral-300 dark:hover:text-white dark:hover:bg-white/[0.04]'
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Icon size={15} className={active ? 'text-[#C81E1E] dark:text-[#FF6B5E]' : 'text-neutral-500 dark:text-neutral-400'} aria-hidden="true" />
+                    <span>{item.label}</span>
+                  </span>
+                  {active && (
+                    <span className="text-[10px] font-mono text-[#C81E1E] dark:text-[#FF6B5E]">Active</span>
+                  )}
+                </Link>
+              );
+            })}
+          </div>
+
+          {/* Legal & Launch Action */}
+          <div className="space-y-3 pt-3 border-t border-neutral-200 dark:border-white/[0.06]">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-3 text-xs text-neutral-600 dark:text-neutral-400">
+              <Link
+                to="/privacy-policy"
                 onClick={() => setMobileMenuOpen(false)}
-                {...DROPDOWN_ITEM_MOTION}
-                className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                  location.pathname === '/'
-                    ? 'bg-neutral-100 text-neutral-950 border border-neutral-200 dark:bg-white/[0.06] dark:text-white dark:border-white/[0.08]'
-                    : 'text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100/70 dark:text-neutral-300 dark:hover:text-white dark:hover:bg-white/[0.04]'
-                }`}
+                className="hover:text-neutral-950 dark:hover:text-neutral-200 transition-colors"
               >
-                <span>Home</span>
-                {location.pathname === '/' && (
-                  <span className="text-[10px] font-mono text-[#DC2626] dark:text-[#EB3B2D]">Active</span>
-                )}
-              </MotionLink>
-              {platformDropdownItems.map((item) => {
-                const active = isRouteActive(item.href);
-                const Icon = item.icon;
-                return (
-                  <MotionLink
-                    key={item.href}
-                    to={item.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    {...DROPDOWN_ITEM_MOTION}
-                    className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                      active
-                        ? 'bg-neutral-100 text-neutral-950 border border-neutral-200 dark:bg-white/[0.06] dark:text-white dark:border-white/[0.08]'
-                        : 'text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100/70 dark:text-neutral-300 dark:hover:text-white dark:hover:bg-white/[0.04]'
-                    }`}
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <Icon size={15} className={active ? 'text-[#DC2626] dark:text-[#EB3B2D]' : 'text-neutral-500'} />
-                      <span>{item.label}</span>
-                    </span>
-                    {active && (
-                      <span className="text-[10px] font-mono text-[#DC2626] dark:text-[#EB3B2D]">Active</span>
-                    )}
-                  </MotionLink>
-                );
-              })}
-            </div>
-
-            {/* Resources Group */}
-            <div className="space-y-1 pt-3 border-t border-neutral-200 dark:border-white/[0.06]">
-              <div className="text-[10px] font-mono uppercase tracking-wider text-neutral-500 dark:text-neutral-400 px-3 pb-1">
-                Resources
-              </div>
-              {directNavLinks.map((link) => {
-                const active = isRouteActive(link.href);
-                const Icon = link.icon;
-                return (
-                  <MotionLink
-                    key={link.href}
-                    to={link.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    {...DROPDOWN_ITEM_MOTION}
-                    className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                      active
-                        ? 'bg-neutral-100 text-neutral-950 border border-neutral-200 dark:bg-white/[0.06] dark:text-white dark:border-white/[0.08]'
-                        : 'text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100/70 dark:text-neutral-300 dark:hover:text-white dark:hover:bg-white/[0.04]'
-                    }`}
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <Icon size={15} className={active ? 'text-[#DC2626] dark:text-[#EB3B2D]' : 'text-neutral-500'} />
-                      <span>{link.label}</span>
-                    </span>
-                    {active && (
-                      <span className="text-[10px] font-mono text-[#DC2626] dark:text-[#EB3B2D]">Active</span>
-                    )}
-                  </MotionLink>
-                );
-              })}
-            </div>
-
-            {/* Company Group */}
-            <div className="space-y-1 pt-3 border-t border-neutral-200 dark:border-white/[0.06]">
-              <div className="text-[10px] font-mono uppercase tracking-wider text-neutral-500 dark:text-neutral-400 px-3 pb-1">
-                Company
-              </div>
-              {companyDropdownItems.map((item) => {
-                const active = isRouteActive(item.href);
-                const Icon = item.icon;
-                return (
-                  <MotionLink
-                    key={item.href}
-                    to={item.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    {...DROPDOWN_ITEM_MOTION}
-                    className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                      active
-                        ? 'bg-neutral-100 text-neutral-950 border border-neutral-200 dark:bg-white/[0.06] dark:text-white dark:border-white/[0.08]'
-                        : 'text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100/70 dark:text-neutral-300 dark:hover:text-white dark:hover:bg-white/[0.04]'
-                    }`}
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <Icon size={15} className={active ? 'text-[#DC2626] dark:text-[#EB3B2D]' : 'text-neutral-500'} />
-                      <span>{item.label}</span>
-                    </span>
-                    {active && (
-                      <span className="text-[10px] font-mono text-[#DC2626] dark:text-[#EB3B2D]">Active</span>
-                    )}
-                  </MotionLink>
-                );
-              })}
-            </div>
-
-            {/* Legal & Launch Action */}
-            <div className="space-y-3 pt-3 border-t border-neutral-200 dark:border-white/[0.06]">
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-3 text-xs text-neutral-600 dark:text-neutral-500">
-                <Link
-                  to="/privacy-policy"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="hover:text-neutral-950 dark:hover:text-neutral-200 transition-colors"
-                >
-                  Privacy
-                </Link>
-                <Link
-                  to="/terms-and-conditions"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="hover:text-neutral-950 dark:hover:text-neutral-200 transition-colors"
-                >
-                  Terms
-                </Link>
-                <Link
-                  to="/cookie-policy"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="hover:text-neutral-950 dark:hover:text-neutral-200 transition-colors"
-                >
-                  Cookies
-                </Link>
-                <Link
-                  to="/advertising-disclosure"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="hover:text-neutral-950 dark:hover:text-neutral-200 transition-colors"
-                >
-                  Ads
-                </Link>
-                <Link
-                  to="/ai-disclaimer"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="hover:text-neutral-950 dark:hover:text-neutral-200 transition-colors"
-                >
-                  AI Disclaimer
-                </Link>
-                <Link
-                  to="/data-deletion"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="hover:text-neutral-950 dark:hover:text-neutral-200 transition-colors"
-                >
-                  Data Deletion
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    openCookiePreferencesModal('Footer Settings');
-                  }}
-                  className="text-neutral-700 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white underline underline-offset-4 transition-colors cursor-pointer"
-                >
-                  Privacy &amp; Cookie Settings
-                </button>
-              </div>
-
+                Privacy
+              </Link>
+              <Link
+                to="/terms-and-conditions"
+                onClick={() => setMobileMenuOpen(false)}
+                className="hover:text-neutral-950 dark:hover:text-neutral-200 transition-colors"
+              >
+                Terms
+              </Link>
+              <Link
+                to="/cookie-policy"
+                onClick={() => setMobileMenuOpen(false)}
+                className="hover:text-neutral-950 dark:hover:text-neutral-200 transition-colors"
+              >
+                Cookies
+              </Link>
+              <Link
+                to="/advertising-disclosure"
+                onClick={() => setMobileMenuOpen(false)}
+                className="hover:text-neutral-950 dark:hover:text-neutral-200 transition-colors"
+              >
+                Ads
+              </Link>
+              <Link
+                to="/ai-disclaimer"
+                onClick={() => setMobileMenuOpen(false)}
+                className="hover:text-neutral-950 dark:hover:text-neutral-200 transition-colors"
+              >
+                AI Disclaimer
+              </Link>
+              <Link
+                to="/data-deletion"
+                onClick={() => setMobileMenuOpen(false)}
+                className="hover:text-neutral-950 dark:hover:text-neutral-200 transition-colors"
+              >
+                Data Deletion
+              </Link>
               <button
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
-                  handleLaunch();
+                  openCookiePreferencesModal('Footer Settings');
                 }}
-                className="w-full h-11 rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 dark:bg-white dark:text-[#09090B] dark:hover:bg-neutral-200 font-display font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                className="text-neutral-700 hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white underline underline-offset-4 transition-colors cursor-pointer"
               >
-                <span>Launch Omnia 1.0</span>
-                <ArrowUpRight size={15} className="text-[#EB3B2D] dark:text-[#DC2626]" />
+                Privacy &amp; Cookie Settings
               </button>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                handleLaunch();
+              }}
+              className="w-full h-11 rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 dark:bg-white dark:text-[#09090B] dark:hover:bg-neutral-200 font-display font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer transition-colors"
+            >
+              <span>Launch Omnia 1.0</span>
+              <ArrowUpRight size={15} className="text-[#FF6B5E] dark:text-[#C81E1E]" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
     </header>
   );
 };

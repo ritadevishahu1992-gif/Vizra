@@ -51,7 +51,7 @@ export const GeoFaqSection: React.FC<GeoFaqSectionProps> = ({
           className="text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white inline-flex items-center gap-1.5 shrink-0"
         >
           <span>Full Knowledge FAQ</span>
-          <ArrowRight size={13} className="text-[#DC2626] dark:text-[#EB3B2D]" />
+          <ArrowRight size={13} className="text-[#C81E1E] dark:text-[#FF6B5E]" aria-hidden="true" />
         </Link>
       </div>
 
@@ -91,10 +91,10 @@ export const GeoFaqSection: React.FC<GeoFaqSectionProps> = ({
                   <div>
                     <Link
                       to={item.linkPath}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-[#DC2626] dark:text-[#EB3B2D] hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-[#C81E1E] dark:text-[#FF6B5E] hover:underline"
                     >
                       <span>{item.linkLabel}</span>
-                      <ArrowRight size={12} />
+                      <ArrowRight size={12} aria-hidden="true" />
                     </Link>
                   </div>
                 )}

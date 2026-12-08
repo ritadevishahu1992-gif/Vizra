@@ -1,6 +1,5 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion } from 'motion/react';
 import {
   Layers,
   Wrench,
@@ -19,14 +18,6 @@ import { PricingComparisonTable } from '../components/PricingComparisonTable';
 import { GeoFaqSection } from '../components/GeoFaqSection';
 import { trackConversionEvent } from '../services/conversionTracking';
 import { useSystemStatus } from '../context/SystemStatusContext';
-
-const MotionLink = motion.create(Link);
-
-const FEATURE_CARD_MOTION = {
-  whileHover: { scale: 1.015, y: -2 },
-  whileTap: { scale: 0.99 },
-  transition: { duration: 0.18, ease: [0.16, 1, 0.3, 1] as const },
-};
 
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
@@ -178,7 +169,7 @@ export const LandingPage: React.FC = () => {
             className="text-xs sm:text-sm font-medium text-neutral-700 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white inline-flex items-center gap-1.5 rounded-md px-1 py-0.5 transition-colors self-start md:self-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D]"
           >
             <span>Read the VIZRA Story</span>
-            <ArrowRight size={14} className="text-[#DC2626] dark:text-[#EB3B2D]" />
+            <ArrowRight size={14} className="text-[#C81E1E] dark:text-[#FF6B5E]" aria-hidden="true" />
           </Link>
         </div>
 
@@ -187,32 +178,31 @@ export const LandingPage: React.FC = () => {
           {platformDestinations.map((card) => {
             const Icon = card.icon;
             return (
-              <MotionLink
+              <Link
                 key={card.to}
                 to={card.to}
                 onKeyDown={(e) => handleLinkSpaceKey(e, card.to)}
-                {...FEATURE_CARD_MOTION}
-                className={`${card.span} group rounded-2xl bg-white dark:bg-[#111115] border border-neutral-200 dark:border-white/[0.08] hover:border-[#DC2626]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] p-6 sm:p-8 flex flex-col justify-between transition-colors shadow-sm dark:shadow-none`}
+                className={`${card.span} group rounded-2xl bg-white dark:bg-[#111115] border border-neutral-200 dark:border-white/[0.08] hover:border-[#C81E1E]/60 hover:-translate-y-0.5 hover:scale-[1.01] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] p-6 sm:p-8 flex flex-col justify-between transition-all duration-150 shadow-sm dark:shadow-none`}
               >
                 <div>
                   <div className="flex items-center justify-between gap-3 mb-5">
                     <div className="flex items-center gap-2.5 text-xs font-mono flex-wrap">
-                      <span className="text-[#DC2626] dark:text-[#EB3B2D] font-semibold">
+                      <span className="text-[#C81E1E] dark:text-[#FF6B5E] font-semibold">
                         {card.index}.
                       </span>
                       <span className="text-neutral-600 dark:text-neutral-400 uppercase tracking-wider">
                         {card.eyebrow}
                       </span>
-                      <span className="px-2 py-0.5 rounded bg-neutral-100 dark:bg-white/[0.05] border border-neutral-200 dark:border-white/[0.08] text-[10px] text-neutral-600 dark:text-neutral-300">
+                      <span className="px-2 py-0.5 rounded bg-neutral-100 dark:bg-white/[0.05] border border-neutral-200 dark:border-white/[0.08] text-[10px] text-neutral-700 dark:text-neutral-300">
                         {card.statusBadge}
                       </span>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-neutral-100 dark:bg-[#17171C] border border-neutral-200 dark:border-white/[0.08] text-neutral-700 dark:text-neutral-300 group-hover:text-[#DC2626] dark:group-hover:text-[#EB3B2D] group-hover:border-[#DC2626]/40 transition-colors shrink-0">
-                      <Icon size={18} />
+                    <div className="p-2.5 rounded-xl bg-neutral-100 dark:bg-[#17171C] border border-neutral-200 dark:border-white/[0.08] text-neutral-700 dark:text-neutral-300 group-hover:text-[#C81E1E] dark:group-hover:text-[#FF6B5E] group-hover:border-[#C81E1E]/40 transition-colors shrink-0">
+                      <Icon size={18} aria-hidden="true" />
                     </div>
                   </div>
 
-                  <h3 className="typo-card-title text-xl sm:text-2xl text-neutral-950 dark:text-white mb-2.5 group-hover:text-[#DC2626] dark:group-hover:text-[#EB3B2D] transition-colors">
+                  <h3 className="typo-card-title text-xl sm:text-2xl text-neutral-950 dark:text-white mb-2.5 group-hover:text-[#C81E1E] dark:group-hover:text-[#FF6B5E] transition-colors">
                     {card.title}
                   </h3>
                   <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-xl">
@@ -224,12 +214,12 @@ export const LandingPage: React.FC = () => {
                   <span className="text-[11px] font-mono text-neutral-600 dark:text-neutral-300 leading-snug break-words">
                     {card.metrics}
                   </span>
-                  <span className="text-xs font-display font-semibold text-neutral-950 dark:text-white group-hover:text-[#DC2626] dark:group-hover:text-[#EB3B2D] inline-flex items-center gap-1.5 shrink-0 transition-colors">
+                  <span className="text-xs font-display font-semibold text-neutral-950 dark:text-white group-hover:text-[#C81E1E] dark:group-hover:text-[#FF6B5E] inline-flex items-center gap-1.5 shrink-0 transition-colors">
                     <span>{card.cta}</span>
-                    <ArrowUpRight size={14} />
+                    <ArrowUpRight size={14} aria-hidden="true" />
                   </span>
                 </div>
-              </MotionLink>
+              </Link>
             );
           })}
         </div>
@@ -239,17 +229,16 @@ export const LandingPage: React.FC = () => {
           {secondaryRoutes.map((item) => {
             const Icon = item.icon;
             return (
-              <MotionLink
+              <Link
                 key={item.to}
                 to={item.to}
                 onKeyDown={(e) => handleLinkSpaceKey(e, item.to)}
-                {...FEATURE_CARD_MOTION}
-                className="p-6 rounded-2xl bg-white dark:bg-[#111115]/80 border border-neutral-200 dark:border-white/[0.08] hover:border-neutral-300 dark:hover:border-white/[0.2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] flex items-start justify-between gap-4 transition-colors group shadow-sm dark:shadow-none"
+                className="p-6 rounded-2xl bg-white dark:bg-[#111115]/80 border border-neutral-200 dark:border-white/[0.08] hover:border-neutral-300 dark:hover:border-white/[0.2] hover:-translate-y-0.5 hover:scale-[1.01] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] flex items-start justify-between gap-4 transition-all duration-150 group shadow-sm dark:shadow-none"
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center gap-2">
-                    <Icon size={15} className="text-[#DC2626] dark:text-[#EB3B2D]" />
-                    <h3 className="font-display text-base font-semibold text-neutral-950 dark:text-white group-hover:text-[#DC2626] dark:group-hover:text-[#EB3B2D] transition-colors">
+                    <Icon size={15} className="text-[#C81E1E] dark:text-[#FF6B5E]" aria-hidden="true" />
+                    <h3 className="font-display text-base font-semibold text-neutral-950 dark:text-white group-hover:text-[#C81E1E] dark:group-hover:text-[#FF6B5E] transition-colors">
                       {item.title}
                     </h3>
                   </div>
@@ -259,9 +248,10 @@ export const LandingPage: React.FC = () => {
                 </div>
                 <ArrowUpRight
                   size={15}
-                  className="text-neutral-400 dark:text-neutral-500 group-hover:text-neutral-950 dark:group-hover:text-white shrink-0 mt-1"
+                  aria-hidden="true"
+                  className="text-neutral-500 dark:text-neutral-400 group-hover:text-neutral-950 dark:group-hover:text-white shrink-0 mt-1"
                 />
-              </MotionLink>
+              </Link>
             );
           })}
         </div>

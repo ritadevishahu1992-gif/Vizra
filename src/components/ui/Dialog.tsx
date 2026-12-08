@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion } from 'motion/react';
 import { X, AlertTriangle, Sparkles, Share2, Download } from 'lucide-react';
 
 export interface DialogProps {
@@ -102,92 +101,80 @@ export const Dialog: React.FC<DialogProps> = ({
     };
   }, [isOpen, onClose]);
 
-  if (typeof document === 'undefined') return null;
+  if (typeof document === 'undefined' || !isOpen) return null;
 
   return createPortal(
-    <AnimatePresence>
-      {isOpen && (
-        <div className="fixed inset-0 z-[90] flex items-center justify-center p-4 overflow-y-auto select-none">
-          {/* Backdrop */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.16 }}
-            onClick={() => {
-              if (!preventBackdropClose) onClose();
-            }}
-            className="fixed inset-0 bg-black/80 backdrop-blur-sm"
-            aria-hidden="true"
-          />
+    <div className="fixed inset-0 z-[90] flex items-center justify-center p-4 overflow-y-auto select-none">
+      {/* Backdrop */}
+      <div
+        onClick={() => {
+          if (!preventBackdropClose) onClose();
+        }}
+        className="fixed inset-0 bg-black/80 backdrop-blur-sm animate-fade-in"
+        aria-hidden="true"
+      />
 
-          {/* Modal Surface */}
-          <motion.div
-            ref={dialogRef}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="vizra-dialog-title"
-            aria-describedby={description ? 'vizra-dialog-desc' : undefined}
-            tabIndex={-1}
-            initial={{ opacity: 0, scale: 0.96, y: 8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 8 }}
-            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className={`relative z-10 w-full ${MAX_WIDTH_CLASSES[maxWidth]} rounded-2xl bg-white dark:bg-[#111111] border border-neutral-200 dark:border-white/[0.08] shadow-2xl text-neutral-900 dark:text-white overflow-hidden focus:outline-none`}
-          >
-            {/* Subtle top highlight */}
-            <div className="h-px w-full bg-gradient-to-r from-transparent via-neutral-300 dark:via-white/20 to-transparent" />
+      {/* Modal Surface */}
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="vizra-dialog-title"
+        aria-describedby={description ? 'vizra-dialog-desc' : undefined}
+        tabIndex={-1}
+        className={`relative z-10 w-full ${MAX_WIDTH_CLASSES[maxWidth]} rounded-2xl bg-white dark:bg-[#111111] border border-neutral-200 dark:border-white/[0.08] shadow-2xl text-neutral-900 dark:text-white overflow-hidden focus:outline-none animate-pop-in`}
+      >
+        {/* Subtle top highlight */}
+        <div className="h-px w-full bg-gradient-to-r from-transparent via-neutral-300 dark:via-white/20 to-transparent" />
 
-            {/* Header */}
-            <div className="flex items-start justify-between gap-4 px-5 sm:px-6 pt-5 pb-4 border-b border-neutral-200 dark:border-white/[0.06]">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <h2
-                    id="vizra-dialog-title"
-                    className="text-base font-semibold tracking-tight text-neutral-900 dark:text-white"
-                  >
-                    {title}
-                  </h2>
-                  {badge && (
-                    <span className="px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider rounded bg-[#DC2626]/10 dark:bg-[#DC2626]/15 text-[#DC2626] dark:text-[#EB3B2D] border border-[#DC2626]/30">
-                      {badge}
-                    </span>
-                  )}
-                </div>
-                {description && (
-                  <p id="vizra-dialog-desc" className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                    {description}
-                  </p>
-                )}
-              </div>
-
-              <button
-                type="button"
-                onClick={onClose}
-                className="p-1.5 rounded-lg text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D]"
-                aria-label="Close dialog"
+        {/* Header */}
+        <div className="flex items-start justify-between gap-4 px-5 sm:px-6 pt-5 pb-4 border-b border-neutral-200 dark:border-white/[0.06]">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <h2
+                id="vizra-dialog-title"
+                className="text-base font-semibold tracking-tight text-neutral-900 dark:text-white"
               >
-                <X size={16} />
-              </button>
+                {title}
+              </h2>
+              {badge && (
+                <span className="px-2 py-0.5 text-[10px] font-mono uppercase tracking-wider rounded bg-[#C81E1E]/10 dark:bg-[#F25447]/15 text-[#C81E1E] dark:text-[#FF6B5E] border border-[#C81E1E]/30">
+                  {badge}
+                </span>
+              )}
             </div>
-
-            {/* Body */}
-            {children && (
-              <div className="px-5 sm:px-6 py-5 text-xs text-neutral-700 dark:text-neutral-300 max-h-[70vh] overflow-y-auto">
-                {children}
-              </div>
+            {description && (
+              <p id="vizra-dialog-desc" className="text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed">
+                {description}
+              </p>
             )}
+          </div>
 
-            {/* Footer */}
-            {footer && (
-              <div className="px-5 sm:px-6 py-4 bg-neutral-50 dark:bg-[#090909]/80 border-t border-neutral-200 dark:border-white/[0.06] flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
-                {footer}
-              </div>
-            )}
-          </motion.div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1.5 rounded-lg text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D]"
+            aria-label="Close dialog"
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
         </div>
-      )}
-    </AnimatePresence>,
+
+        {/* Body */}
+        {children && (
+          <div className="px-5 sm:px-6 py-5 text-xs text-neutral-700 dark:text-neutral-300 max-h-[70vh] overflow-y-auto">
+            {children}
+          </div>
+        )}
+
+        {/* Footer */}
+        {footer && (
+          <div className="px-5 sm:px-6 py-4 bg-neutral-50 dark:bg-[#090909]/80 border-t border-neutral-200 dark:border-white/[0.06] flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
+            {footer}
+          </div>
+        )}
+      </div>
+    </div>,
     document.body
   );
 };

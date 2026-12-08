@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'motion/react';
 import { Sun, Moon } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 
@@ -10,9 +9,8 @@ export interface LiquidGlassToggleProps {
 
 /**
  * Component 02 — Liquid Glass Toggle (Surface Tension)
- * Adapted from 21st.dev / Nimbus UI for VIZRA.
- * Global Dark Mode / Light Mode switch with liquid-glass refraction,
- * spring surface tension physics, keyboard accessibility, and CSS fallback.
+ * Global Dark Mode / Light Mode switch with smooth CSS spring-curve transition
+ * and WCAG 2.2 AA accessible switch semantics.
  */
 export const LiquidGlassToggle: React.FC<LiquidGlassToggleProps> = ({
   className = '',
@@ -33,7 +31,7 @@ export const LiquidGlassToggle: React.FC<LiquidGlassToggleProps> = ({
       type="button"
       role="switch"
       aria-checked={isDark}
-      aria-label={`Toggle dark mode. Currently ${isDark ? 'Dark Mode' : 'Light Mode'}`}
+      aria-label={`Dark mode (${isDark ? 'On' : 'Off'})`}
       onClick={toggleTheme}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -47,31 +45,22 @@ export const LiquidGlassToggle: React.FC<LiquidGlassToggleProps> = ({
           : 'bg-neutral-200 hover:bg-neutral-300/80 border border-neutral-300'
       } ${className}`}
     >
-      <motion.div
-        initial={false}
-        transition={{
-          type: 'spring',
-          stiffness: 480,
-          damping: 32,
-          mass: 0.75,
+      <div
+        style={{
+          transform: `translateX(${isDark ? dimensions.xDark : dimensions.xLight}px)`,
         }}
-        animate={{
-          x: isDark ? dimensions.xDark : dimensions.xLight,
-        }}
-        className={`relative rounded-full flex items-center justify-center transition-colors duration-200 ${dimensions.knob} ${
+        className={`relative rounded-full flex items-center justify-center transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${dimensions.knob} ${
           isDark
             ? 'bg-[#26262E] text-neutral-100 border border-white/[0.16] shadow-sm'
-            : 'bg-white text-amber-500 border border-neutral-200 shadow-sm'
+            : 'bg-white text-amber-600 border border-neutral-200 shadow-sm'
         }`}
       >
         {isDark ? (
-          <Moon size={dimensions.icon} className="text-neutral-200" />
+          <Moon size={dimensions.icon} className="text-neutral-200" aria-hidden="true" />
         ) : (
-          <Sun size={dimensions.icon} className="text-amber-500" />
+          <Sun size={dimensions.icon} className="text-amber-600" aria-hidden="true" />
         )}
-      </motion.div>
-
-      <span className="sr-only">{isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}</span>
+      </div>
     </button>
   );
 };

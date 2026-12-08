@@ -1,10 +1,9 @@
-@import "@fontsource/inter/400.css";
-@import "@fontsource/inter/500.css";
-@import "@fontsource/inter/600.css";
-@import "@fontsource/inter/700.css";
-@import "@fontsource/instrument-serif/400.css";
-@import "@fontsource/instrument-serif/400-italic.css";
-@import "katex/dist/katex.min.css";
+@import "@fontsource/inter/latin-400.css";
+@import "@fontsource/inter/latin-500.css";
+@import "@fontsource/inter/latin-600.css";
+@import "@fontsource/inter/latin-700.css";
+@import "@fontsource/instrument-serif/latin-400.css";
+@import "@fontsource/instrument-serif/latin-400-italic.css";
 @import "tailwindcss";
 @import "tw-animate-css";
 
@@ -51,10 +50,11 @@
     --vizra-text: #ffffff;
     --vizra-text-secondary: #d4d4d8;
     --vizra-text-muted: #a3a3a3;
-    --vizra-text-subtle: #71717a;
+    --vizra-text-subtle: #94949f;
     --vizra-border: rgba(255, 255, 255, 0.08);
     --vizra-border-strong: rgba(255, 255, 255, 0.14);
     --vizra-accent: #eb3b2d;
+    --vizra-accent-text: #ff6b5e;
     --vizra-accent-crimson: #dc143c;
     --vizra-accent-hover: #b91c1c;
     --vizra-accent-soft: rgba(235, 59, 45, 0.14);
@@ -76,7 +76,7 @@
     --hover-2: #23232c;
     --ink: #f4f4f5;
     --ink-2: #a1a1aa;
-    --ink-3: #71717a;
+    --ink-3: #94949f;
     --line: rgba(255, 255, 255, 0.09);
     --line-strong: rgba(255, 255, 255, 0.16);
     --radius-control: 8px;
@@ -105,13 +105,14 @@
     --vizra-text: #111114;
     --vizra-text-secondary: #3f3f46;
     --vizra-text-muted: #52525b;
-    --vizra-text-subtle: #71717a;
+    --vizra-text-subtle: #52525b;
     --vizra-border: rgba(17, 17, 20, 0.1);
     --vizra-border-strong: rgba(17, 17, 20, 0.18);
-    --vizra-accent: #dc2626;
-    --vizra-accent-crimson: #c8102e;
-    --vizra-accent-hover: #b91c1c;
-    --vizra-accent-soft: rgba(220, 38, 38, 0.09);
+    --vizra-accent: #c81e1e;
+    --vizra-accent-text: #c81e1e;
+    --vizra-accent-crimson: #b91c1c;
+    --vizra-accent-hover: #991b1b;
+    --vizra-accent-soft: rgba(200, 30, 30, 0.09);
     --vizra-btn-primary-bg: #111114;
     --vizra-btn-primary-text: #ffffff;
     --vizra-btn-primary-hover: #27272e;
@@ -129,8 +130,8 @@
     --hover: #f4f5f6;
     --hover-2: #e7e9eb;
     --ink: #1f2124;
-    --ink-2: #62656b;
-    --ink-3: #9a9da3;
+    --ink-2: #4b4e54;
+    --ink-3: #575a61;
     --line: #ecedef;
     --line-strong: #e0e2e5;
     --radius-control: 8px;
@@ -181,7 +182,58 @@
   line-height: 1.4;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--vizra-accent);
+  color: var(--vizra-accent-text);
+}
+
+@keyframes vizra-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes vizra-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes vizra-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-fade-in {
+  animation: vizra-fade-in 150ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-fade-up {
+  animation: vizra-fade-up 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-pop-in {
+  animation: vizra-pop-in 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
+  .animate-fade-up,
+  .animate-pop-in {
+    animation: none;
+  }
 }
 
 .typo-hero {

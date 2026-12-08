@@ -139,9 +139,12 @@ export const SystemStatusIndicator: React.FC<SystemStatusIndicatorProps> = ({
     };
   }, [open]);
 
-  const statusSummaryTitle = `System Status: ${availabilityLabel}${
-    latencyMs !== null ? ` (${latencyMs} ms)` : ''
-  }`;
+  const statusSummaryTitle =
+    variant === 'compact'
+      ? `System Status: ${availabilityLabel}${latencyMs !== null ? ` (${latencyMs} ms)` : ''}`
+      : `${shortLabel} — System Status: ${availabilityLabel}${
+          latencyMs !== null ? ` (${latencyMs} ms)` : ''
+        }`;
 
   const gatewayStatusLabel =
     availability === 'checking'
@@ -189,7 +192,7 @@ export const SystemStatusIndicator: React.FC<SystemStatusIndicatorProps> = ({
                 {availabilityLabel}
               </span>
             </div>
-            <p className="text-[10px] text-neutral-500 dark:text-neutral-400 truncate">
+            <p className="text-[10px] text-neutral-600 dark:text-neutral-400 truncate">
               {availability === 'offline'
                 ? 'Browser offline'
                 : latencyMs !== null
@@ -273,7 +276,7 @@ export const SystemStatusIndicator: React.FC<SystemStatusIndicatorProps> = ({
           {/* Key Metrics */}
           <div className="mt-3 grid grid-cols-2 gap-2">
             <div className="rounded-lg bg-neutral-50 dark:bg-[#141418] border border-neutral-200 dark:border-[#23232A] px-2.5 py-2">
-              <div className="text-[10px] font-mono uppercase tracking-wider text-neutral-500">
+              <div className="text-[10px] font-mono uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
                 Latency
               </div>
               <div className="mt-0.5 text-xs font-semibold font-mono text-neutral-950 dark:text-white">
@@ -288,7 +291,7 @@ export const SystemStatusIndicator: React.FC<SystemStatusIndicatorProps> = ({
             </div>
 
             <div className="rounded-lg bg-neutral-50 dark:bg-[#141418] border border-neutral-200 dark:border-[#23232A] px-2.5 py-2">
-              <div className="text-[10px] font-mono uppercase tracking-wider text-neutral-500">
+              <div className="text-[10px] font-mono uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
                 Status
               </div>
               <div className={`mt-0.5 text-xs font-semibold ${style.textClass}`}>
@@ -349,7 +352,7 @@ export const SystemStatusIndicator: React.FC<SystemStatusIndicatorProps> = ({
 
           {/* Footer: Last Checked & Manual Retry */}
           <div className="mt-3 pt-2 border-t border-neutral-200 dark:border-white/[0.08] flex items-center justify-between gap-2">
-            <span className="text-[10px] text-neutral-500">
+            <span className="text-[10px] text-neutral-600 dark:text-neutral-400">
               {lastCheckedAt ? `Updated ${formatLastChecked(lastCheckedAt)}` : 'Checking...'}
             </span>
             <button

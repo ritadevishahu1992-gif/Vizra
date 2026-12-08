@@ -52878,29 +52878,29 @@ function buildPrehydrationRootHtml(payload) {
         </nav>
       </header>
       <main style="background:#050505;color:#e5e5e5;font-family:Inter,system-ui,sans-serif;max-width:68rem;margin:0 auto;padding:48px 24px 56px;">
-        <p style="font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:#eb3b2d;margin:0 0 0.75rem;">${escapeHtmlText(payload.prehydration.eyebrow)}</p>
+        <p style="font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:#ff6b5e;margin:0 0 0.75rem;">${escapeHtmlText(payload.prehydration.eyebrow)}</p>
         <h1 style="font-size:2.25rem;line-height:1.15;color:#ffffff;margin:0 0 1rem;">${escapeHtmlText(payload.prehydration.h1)}</h1>
         <p style="font-size:1.05rem;line-height:1.65;color:#d4d4d4;margin:0 0 2rem;max-width:52rem;">${escapeHtmlText(payload.prehydration.lead)}</p>
         ${sectionsHtml}
       </main>
-      <footer style="background:#050505;border-top:1px solid #1a1a1a;padding:24px;color:#737373;font-size:12px;">
+      <footer style="background:#050505;border-top:1px solid #1a1a1a;padding:24px;color:#a3a3a3;font-size:12px;">
         <nav aria-label="Footer navigation" style="max-width:68rem;margin:0 auto;display:flex;flex-wrap:wrap;gap:16px;">
           <span>VIZRA \u2014 AI Creative Studio &amp; Omnia 1.0</span>
-          <a href="/compare" style="color:#a3a3a3;text-decoration:none;">Compare VIZRA</a>
-          <a href="/knowledge" style="color:#a3a3a3;text-decoration:none;">Knowledge Base</a>
-          <a href="/knowledge/ai-models" style="color:#a3a3a3;text-decoration:none;">Integrated AI Models</a>
-          <a href="/achievements" style="color:#a3a3a3;text-decoration:none;">Milestones</a>
-          <a href="/editorial-policy" style="color:#a3a3a3;text-decoration:none;">Editorial Policy</a>
-          <a href="/authors" style="color:#a3a3a3;text-decoration:none;">Authors &amp; Editors</a>
-          <a href="/privacy-policy" style="color:#a3a3a3;text-decoration:none;">Privacy Policy</a>
-          <a href="/terms-and-conditions" style="color:#a3a3a3;text-decoration:none;">Terms &amp; Conditions</a>
-          <a href="/cookie-policy" style="color:#a3a3a3;text-decoration:none;">Cookie Policy</a>
-          <a href="/advertising-disclosure" style="color:#a3a3a3;text-decoration:none;">Advertising Disclosure</a>
-          <a href="/ai-disclaimer" style="color:#a3a3a3;text-decoration:none;">AI Disclaimer</a>
-          <a href="/acceptable-use-policy" style="color:#a3a3a3;text-decoration:none;">Acceptable Use Policy</a>
-          <a href="/data-deletion" style="color:#a3a3a3;text-decoration:none;">Account &amp; Data Deletion</a>
-          <a href="/llms.txt" style="color:#a3a3a3;text-decoration:none;">llms.txt</a>
-          <a href="/sitemap.xml" style="color:#a3a3a3;text-decoration:none;">Sitemap</a>
+          <a href="/compare" style="color:#d4d4d4;text-decoration:none;">Compare VIZRA</a>
+          <a href="/knowledge" style="color:#d4d4d4;text-decoration:none;">Knowledge Base</a>
+          <a href="/knowledge/ai-models" style="color:#d4d4d4;text-decoration:none;">Integrated AI Models</a>
+          <a href="/achievements" style="color:#d4d4d4;text-decoration:none;">Milestones</a>
+          <a href="/editorial-policy" style="color:#d4d4d4;text-decoration:none;">Editorial Policy</a>
+          <a href="/authors" style="color:#d4d4d4;text-decoration:none;">Authors &amp; Editors</a>
+          <a href="/privacy-policy" style="color:#d4d4d4;text-decoration:none;">Privacy Policy</a>
+          <a href="/terms-and-conditions" style="color:#d4d4d4;text-decoration:none;">Terms &amp; Conditions</a>
+          <a href="/cookie-policy" style="color:#d4d4d4;text-decoration:none;">Cookie Policy</a>
+          <a href="/advertising-disclosure" style="color:#d4d4d4;text-decoration:none;">Advertising Disclosure</a>
+          <a href="/ai-disclaimer" style="color:#d4d4d4;text-decoration:none;">AI Disclaimer</a>
+          <a href="/acceptable-use-policy" style="color:#d4d4d4;text-decoration:none;">Acceptable Use Policy</a>
+          <a href="/data-deletion" style="color:#d4d4d4;text-decoration:none;">Account &amp; Data Deletion</a>
+          <a href="/llms.txt" style="color:#d4d4d4;text-decoration:none;">llms.txt</a>
+          <a href="/sitemap.xml" style="color:#d4d4d4;text-decoration:none;">Sitemap</a>
         </nav>
       </footer>
       <!-- VIZRA_PRERENDER_END -->`;
@@ -53719,19 +53719,19 @@ function renderAiInformationHtml(section) {
       </nav>
     </header>
     <main style="max-width:72rem;margin:0 auto;padding:36px 24px 56px;">
-      <p style="font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:#eb3b2d;margin:0 0 8px;">VIZRA AI KNOWLEDGE &amp; MODEL INTELLIGENCE</p>
+      <p style="font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:#ff6b5e;margin:0 0 8px;">VIZRA AI KNOWLEDGE &amp; MODEL INTELLIGENCE</p>
       <h1 style="font-size:2rem;line-height:1.2;color:#ffffff;margin:0 0 12px;">${escHtml(meta.title)}</h1>
-      <p style="color:#a3a3a3;max-width:56rem;margin:0 0 14px;">${escHtml(meta.description)}</p>
-      <p style="font-size:12px;color:#737373;margin:0;">
+      <p style="color:#d4d4d4;max-width:56rem;margin:0 0 14px;">${escHtml(meta.description)}</p>
+      <p style="font-size:12px;color:#a3a3a3;margin:0;">
         Last Updated: ${escHtml(view.generatedAt)} \xB7 Last Provider Sync: ${escHtml(
     view.lastSyncAt || "Scheduled"
-  )} \xB7 <a href="${escHtml(jsonUrl)}" style="color:#eb3b2d;">Structured JSON Endpoint</a> \xB7 <a href="/llms.txt" style="color:#a3a3a3;">/llms.txt</a> \xB7 <a href="/llms-full.txt" style="color:#a3a3a3;">/llms-full.txt</a>
+  )} \xB7 <a href="${escHtml(jsonUrl)}" style="color:#ff6b5e;">Structured JSON Endpoint</a> \xB7 <a href="/llms.txt" style="color:#d4d4d4;">/llms.txt</a> \xB7 <a href="/llms-full.txt" style="color:#d4d4d4;">/llms-full.txt</a>
       </p>
       ${bodyHtml}
     </main>
-    <footer style="border-top:1px solid #1f1f1f;padding:20px 24px;font-size:12px;color:#737373;">
+    <footer style="border-top:1px solid #1f1f1f;padding:20px 24px;font-size:12px;color:#a3a3a3;">
       <div style="max-width:72rem;margin:0 auto;">
-        VIZRA Official Knowledge Infrastructure \xB7 <a href="https://vizra.vercel.app/" style="color:#a3a3a3;">https://vizra.vercel.app/</a> \xB7 <a href="/sitemap.xml" style="color:#a3a3a3;">Sitemap</a>
+        VIZRA Official Knowledge Infrastructure \xB7 <a href="https://vizra.vercel.app/" style="color:#d4d4d4;">https://vizra.vercel.app/</a> \xB7 <a href="/sitemap.xml" style="color:#d4d4d4;">Sitemap</a>
       </div>
     </footer>
   </body>

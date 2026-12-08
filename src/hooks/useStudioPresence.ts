@@ -1,15 +1,4 @@
 import { useEffect, useState, useRef, useMemo } from 'react';
-import {
-  ref,
-  onValue,
-  set,
-  update,
-  remove,
-  onDisconnect,
-  serverTimestamp,
-  off,
-} from 'firebase/database';
-import { rtdb } from '../lib/firebase';
 import { useAuth } from '../context/AuthContext';
 
 export interface StudioPeerPresence {
@@ -188,23 +177,37 @@ export function useStudioPresence({
       return;
     }
 
-    if (!rtdb) {
-      setPeers([]);
-      setConnectionState('error');
-      setErrorMessage('Firebase Realtime Database is not initialized.');
-      return;
-    }
-
     let cancelled = false;
+    let cleanupRuntime: (() => void) | null = null;
     setConnectionState('connecting');
     setErrorMessage(null);
 
-    const database = rtdb;
-    const roomPath = `studio_presence/${safeRoomId}`;
-    const selfPath = `${roomPath}/${selfSessionId}`;
-    const roomRef = ref(database, roomPath);
-    const selfRef = ref(database, selfPath);
-    const connectedRef = ref(database, '.info/connected');
+    void Promise.all([import('firebase/database'), import('../lib/firebase')])
+      .then(([dbMod, firebaseMod]) => {
+        if (cancelled) return;
+        const {
+          ref,
+          onValue,
+          set,
+          update,
+          remove,
+          onDisconnect,
+          serverTimestamp,
+          off,
+        } = dbMod;
+        const database = firebaseMod.rtdb;
+        if (!database) {
+          setPeers([]);
+          setConnectionState('error');
+          setErrorMessage('Firebase Realtime Database is not initialized.');
+          return;
+        }
+
+        const roomPath = `studio_presence/${safeRoomId}`;
+        const selfPath = `${roomPath}/${selfSessionId}`;
+        const roomRef = ref(database, roomPath);
+        const selfRef = ref(database, selfPath);
+        const connectedRef = ref(database, '.info/connected');
 
     const displayName = sanitizeDisplayName(user.displayName, user.email);
     const initials = computeInitials(displayName);
@@ -454,28 +457,39 @@ export function useStudioPresence({
     window.addEventListener('blur', handlePointerLeave);
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
+        cleanupRuntime = () => {
+          window.clearInterval(heartbeatTimer);
+          if (throttleTimerRef.current !== null) {
+            window.clearTimeout(throttleTimerRef.current);
+            throttleTimerRef.current = null;
+          }
+          if (clickResetTimerRef.current !== null) {
+            window.clearTimeout(clickResetTimerRef.current);
+            clickResetTimerRef.current = null;
+          }
+          window.removeEventListener('pointermove', handlePointerMove);
+          window.removeEventListener('pointerdown', handlePointerDown);
+          document.removeEventListener('mouseleave', handlePointerLeave);
+          window.removeEventListener('blur', handlePointerLeave);
+          document.removeEventListener('visibilitychange', handleVisibilityChange);
+          unsubscribeConnected();
+          unsubscribeRoom();
+          off(connectedRef);
+          off(roomRef);
+          remove(selfRef).catch(() => {});
+        };
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setConnectionState('error');
+          setErrorMessage('Unable to initialize Studio presence module.');
+        }
+      });
+
     return () => {
       cancelled = true;
       isConnectedRef.current = false;
-      window.clearInterval(heartbeatTimer);
-      if (throttleTimerRef.current !== null) {
-        window.clearTimeout(throttleTimerRef.current);
-        throttleTimerRef.current = null;
-      }
-      if (clickResetTimerRef.current !== null) {
-        window.clearTimeout(clickResetTimerRef.current);
-        clickResetTimerRef.current = null;
-      }
-      window.removeEventListener('pointermove', handlePointerMove);
-      window.removeEventListener('pointerdown', handlePointerDown);
-      document.removeEventListener('mouseleave', handlePointerLeave);
-      window.removeEventListener('blur', handlePointerLeave);
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-      unsubscribeConnected();
-      unsubscribeRoom();
-      off(connectedRef);
-      off(roomRef);
-      remove(selfRef).catch(() => {});
+      cleanupRuntime?.();
     };
   }, [enabled, authLoading, user?.uid, user?.displayName, user?.email, user?.photoURL, safeRoomId, route, activeArea, selfSessionId, selfColor, broadcastCursor]);
 
