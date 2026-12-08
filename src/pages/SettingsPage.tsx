@@ -1453,7 +1453,7 @@ export const SettingsPage: React.FC = () => {
                   : 'Fail-Closed Pending External VPC Provider Configuration'}
               </div>
               <div className="text-[11px] text-neutral-600 dark:text-neutral-500">
-                Independent parent Firebase Auth, 7-point disclosure, instant consent revocation, zero behavioral age inference, and child-chat privacy isolation active.
+                Independent parent Supabase Authentication, 7-point disclosure, instant consent revocation, zero behavioral age inference, and child-chat privacy isolation active.
               </div>
             </div>
 
@@ -1521,7 +1521,7 @@ export const SettingsPage: React.FC = () => {
                 <li>Your Firestore conversations, projects, and user profile</li>
                 <li>Server-side credit ledger, OAuth token vault, API tokens, and age-assurance records</li>
                 <li>Browser localStorage chats, drafts, and personal memories</li>
-                <li>Your Firebase Authentication login credentials (if signed in recently)</li>
+                <li>Your Supabase Authentication login credentials</li>
               </ul>
               <p className="p-3 rounded-xl bg-neutral-100 dark:bg-neutral-950 border border-neutral-200 dark:border-white/10 text-[11px] text-neutral-500 dark:text-neutral-400">
                 Only a non-personal cryptographic deletion receipt hash and timestamp are kept in server audit logs to verify erasure completion.

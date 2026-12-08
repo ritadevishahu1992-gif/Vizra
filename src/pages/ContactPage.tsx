@@ -16,6 +16,7 @@ import { EarlyAccessForm } from '../components/EarlyAccessForm';
 type InquiryType =
   | 'studio'
   | 'support'
+  | 'privacy'
   | 'editorial-correction'
   | 'partnership'
   | 'press';
@@ -38,6 +39,7 @@ export const ContactPage: React.FC = () => {
     if (
       topicParam === 'studio' ||
       topicParam === 'support' ||
+      topicParam === 'privacy' ||
       topicParam === 'editorial-correction' ||
       topicParam === 'partnership' ||
       topicParam === 'press'
@@ -158,6 +160,7 @@ export const ContactPage: React.FC = () => {
                     {[
                       { id: 'studio' as const, label: 'Studio & Team' },
                       { id: 'support' as const, label: 'Technical Support' },
+                      { id: 'privacy' as const, label: 'Privacy & Data Rights' },
                       {
                         id: 'editorial-correction' as const,
                         label: 'Editorial Correction',

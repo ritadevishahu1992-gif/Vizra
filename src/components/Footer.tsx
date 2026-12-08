@@ -30,7 +30,7 @@ const FOOTER_SECTIONS: { title: string; links: FooterLinkItem[] }[] = [
       { label: 'Free Prompt Optimizer', to: '/free-ai-prompt-optimizer' },
       { label: 'Creative Studio', to: '/studio' },
       { label: 'Motion Designer Tools', to: '/ai-tools-for-motion-designers' },
-      { label: 'Upcoming Roadmap', to: '/studio?section=roadmap' },
+      { label: 'Product Roadmap', to: '/roadmap' },
     ],
   },
   {

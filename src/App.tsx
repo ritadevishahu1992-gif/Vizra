@@ -62,6 +62,9 @@ const ToolsPage = lazy(() =>
 const StudioPage = lazy(() =>
   import('./pages/StudioPage').then((m) => ({ default: m.StudioPage }))
 );
+const RoadmapPage = lazy(() =>
+  import('./pages/RoadmapPage').then((m) => ({ default: m.RoadmapPage }))
+);
 const PricingPage = lazy(() =>
   import('./pages/PricingPage').then((m) => ({ default: m.PricingPage }))
 );
@@ -336,7 +339,7 @@ export default function App() {
                 <Route path="/features" element={<FeaturesPage />} />
                 <Route path="/tools" element={<ToolsPage />} />
                 <Route path="/studio" element={<StudioPage />} />
-                <Route path="/roadmap" element={<RedirectAlias to="/studio" />} />
+                <Route path="/roadmap" element={<RoadmapPage />} />
                 <Route path="/explore" element={<ExplorePage />} />
                 <Route path="/pricing" element={<PricingPage />} />
                 <Route path="/about" element={<AboutPage />} />

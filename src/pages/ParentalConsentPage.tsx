@@ -533,6 +533,31 @@ export const ParentalConsentPage: React.FC = () => {
           </p>
         </header>
 
+        {/* Unified Active Platform Age Policy Notice */}
+        <section
+          aria-label="Active Platform Age Policy Summary"
+          className="rounded-2xl bg-amber-500/[0.07] border border-amber-500/30 p-5 sm:p-6 space-y-2.5"
+        >
+          <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.14em] text-amber-700 dark:text-amber-300 font-semibold">
+            <AlertTriangle size={15} />
+            <span>Unified Age Policy — Current Live Status</span>
+          </div>
+          <p className="text-sm text-neutral-800 dark:text-neutral-200 leading-relaxed">
+            <strong>Active live accounts are currently restricted to adults aged 18+.</strong> Users under 13 are strictly prohibited. Although Omnia Youth (ages 13–17) safeguards and this guardian portal are built into VIZRA&apos;s server architecture, <strong>Omnia Youth activation remains fail-closed (locked)</strong> until an accredited external Verifiable Parental Consent (VPC) provider is configured and legally vetted. Checkboxes or unverified email confirmations never unlock minor accounts, and zero ads, analytics, or profiling run on any minor-flagged session.
+          </p>
+          <div className="flex flex-wrap gap-4 pt-1 text-xs font-medium">
+            <Link to="/childrens-privacy" className="text-[#EB3B2D] hover:underline">
+              Read Children&apos;s Privacy Policy →
+            </Link>
+            <Link to="/terms-and-conditions" className="text-neutral-700 dark:text-neutral-300 hover:underline">
+              Terms &amp; Conditions →
+            </Link>
+            <Link to="/privacy-policy" className="text-neutral-700 dark:text-neutral-300 hover:underline">
+              Privacy Policy →
+            </Link>
+          </div>
+        </section>
+
         {/* Live Server-Authoritative Status Strip */}
         <section className="rounded-2xl bg-white dark:bg-[#111111] border border-neutral-200 dark:border-white/10 p-5 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">

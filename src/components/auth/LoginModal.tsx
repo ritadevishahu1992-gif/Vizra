@@ -194,7 +194,7 @@ export const LoginModal: React.FC = () => {
       }
       if (!ageAndTermsConfirmed) {
         setLocalValidationError(
-          'You must confirm that you are at least 18 years old (or meet the minimum legal age of digital consent in your jurisdiction) and agree to the Terms & Privacy Policy.'
+          'You must confirm that you are at least 18 years old and agree to VIZRA\'s Terms & Conditions and Privacy Policy. Active live accounts are restricted to adults (18+); Omnia Youth (ages 13–17) remains locked pending external Verifiable Parental Consent provider integration.'
         );
         return;
       }
@@ -590,7 +590,7 @@ export const LoginModal: React.FC = () => {
                     className="mt-0.5 accent-[#DC2626] rounded cursor-pointer"
                   />
                   <span>
-                    I confirm that I am at least <strong>18 years of age</strong> (or have verifiable parental/guardian authorization where required by law) and agree to VIZRA&apos;s Terms &amp; Conditions and Privacy Policy.
+                    I confirm that I am at least <strong>18 years of age</strong> and agree to VIZRA&apos;s Terms &amp; Conditions and Privacy Policy.
                   </span>
                 </label>
               )}
@@ -617,8 +617,20 @@ export const LoginModal: React.FC = () => {
           </div>
 
           {/* Footer Note */}
-          <div className="pt-3 border-t border-neutral-200 dark:border-white/[0.06] text-center text-[11px] text-neutral-500 font-sans">
-            Minimum age 18+ required to access VIZRA Workspace under active platform policy. By signing in, you agree to our Terms of Service &amp; Privacy Policy.
+          <div className="pt-3 border-t border-neutral-200 dark:border-white/[0.06] text-center text-[11px] text-neutral-500 font-sans leading-relaxed">
+            Active live accounts currently require users to be <strong>18+</strong>. Users under 13 are strictly prohibited, and Omnia Youth (13–17) remains fail-closed pending accredited Verifiable Parental Consent provider activation. By signing in, you agree to our{' '}
+            <a href="/terms-and-conditions" className="underline hover:text-neutral-900 dark:hover:text-white">
+              Terms &amp; Conditions
+            </a>
+            ,{' '}
+            <a href="/privacy-policy" className="underline hover:text-neutral-900 dark:hover:text-white">
+              Privacy Policy
+            </a>
+            , and{' '}
+            <a href="/childrens-privacy" className="underline hover:text-neutral-900 dark:hover:text-white">
+              Children&apos;s Privacy Policy
+            </a>
+            .
           </div>
         </div>
       </div>

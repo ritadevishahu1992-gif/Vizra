@@ -101,11 +101,11 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
     title: 'Privacy Policy',
     seoTitle: 'Privacy Policy & Data Protection — VIZRA AI Creative Studio',
     seoDescription:
-      'VIZRA Privacy Policy covering account authentication, AI processing, Firebase storage, consent-gated Google AdSense (pending approval), India DPDP Act, GDPR, CCPA/CPRA rights, and data deletion.',
+      'VIZRA Privacy Policy covering Supabase Authentication, AI processing, Cloud Firestore storage, consent-gated Google AdSense (pending approval), India DPDP Act, GDPR, CCPA/CPRA rights, and data deletion.',
     effectiveDate: LEGAL_EFFECTIVE_DATE,
     lastUpdated: LEGAL_LAST_UPDATED,
     summary:
-      'This Privacy Policy explains what information VIZRA AI Creative Studio collects, how it is processed across Firebase, Omnia 1.0 AI endpoints, and advertising technologies, how active services differ from pending services, and how you can control or delete your data.',
+      'This Privacy Policy explains what information VIZRA AI Creative Studio collects, how it is processed across Supabase Authentication, Cloud Firestore, Omnia 1.0 AI endpoints, and advertising technologies, how active services differ from pending services, and how you can control or delete your data.',
     showConsentControls: true,
     sections: [
       {
@@ -174,7 +174,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
         bullets: [
           'Google Tag Manager (GTM-PKHBJKZ2) & Google Consent Mode v2: Prior to any Google tag execution, VIZRA initializes Google Consent Mode v2 with analytics_storage, ad_storage, ad_user_data, ad_personalization, functionality_storage, and personalization_storage set to denied (with security_storage set to granted). GTM-PKHBJKZ2 (and optional GA4 measurement ID if configured via VITE_GA4_MEASUREMENT_ID) only loads after you explicitly grant Analytics or Advertising consent, and updates immediately if you withdraw consent.',
           'Vercel Web Analytics (@vercel/analytics): Strictly gated behind Analytics consent so zero optional analytics beacons fire before your choice.',
-          'Google AdSense (ca-pub-2808034055890408 — Pending Approval): VIZRA publishes /ads.txt and a non-tracking <meta name="google-adsense-account"> tag on eligible public indexable pages for ownership verification. The adsbygoogle.js script does NOT load prior to explicit Advertising consent, and is always excluded from private workspaces (/ai, /workspace, /history, /settings), legal pages, forms, and minor/youth accounts. For visitors in the EEA, UK, or Switzerland, live Google AdSense serving requires external configuration of a Google-certified CMP supporting IAB TCF v2.2.',
+          'Google AdSense (ca-pub-2808034055890408 — Pending Approval): VIZRA publishes /ads.txt and a non-tracking <meta name="google-adsense-account"> tag strictly on eligible public editorial pages (/, /features, /about, /docs, /knowledge, /blog, and /blog/*) for ownership verification. The adsbygoogle.js script does NOT load prior to explicit Advertising consent, and is strictly excluded from interactive workspaces, tools, roadmap, pricing, forms, legal pages, and minor/youth sessions (/ai, /studio, /workspace, /tools, /roadmap, /explore, /pricing, /free-ai-prompt-optimizer, /history, /settings, /parental-consent, /auth/*, /contact, and all policy pages). For visitors in the EEA, UK, or Switzerland, live Google AdSense serving requires external configuration of a Google-certified CMP supporting IAB TCF v2.2.',
           'Optional Diagnostics (Sentry): Frontend exception tracking (@sentry/react) only runs if configured via environment variable and automatically scrubs PII fields before sending error reports.',
         ],
         links: [
@@ -252,10 +252,10 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
       {
         id: 'firebase-processing',
         number: '7',
-        title: 'Firebase Authentication & Cloud Firestore Security Architecture',
+        title: 'Supabase Authentication & Cloud Firestore Security Architecture',
         paragraphs: [
-          'Firebase Authentication and Cloud Firestore serve as VIZRA’s authoritative identity and workspace persistence layer. Firestore Security Rules strictly isolate every user document under /users/{userId} so only the authenticated owner UID may read or modify their profile, projects, conversation messages, or privacy preferences.',
-          'Blanket user directory listing is disabled at the database rule layer, write operations require a verified email address, and server-authoritative compliance collections (/parental_consents, /parent_child_relationships, /consent_audit_logs) block all client writes.',
+          'Supabase Authentication manages user identity, OAuth sign-in, password hashing, and JWT verification, while Google Cloud Firestore serves as VIZRA’s owner-isolated workspace persistence layer. Database security controls strictly isolate every user record under /users/{userId} so only the authenticated owner UID may read or modify their profile, projects, conversation messages, or privacy preferences.',
+          'Blanket user directory listing is disabled at the database rule layer, cloud write operations require verified account ownership, and server-authoritative compliance collections (/parental_consents, /parent_child_relationships, /consent_audit_logs) block all client writes.',
         ],
       },
       {
@@ -307,24 +307,28 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
       {
         id: 'childrens-privacy',
         number: '11',
-        title: "Children's Privacy & Age Restrictions",
+        title: "Children's Privacy & Unified Age Policy",
         paragraphs: [
-          'VIZRA enforces the VIZRA Age Assurance & Parental Consent Framework to protect minors across jurisdictions (including India DPDP Act Section 9 for users under 18, US COPPA for children under 13, EU GDPR Article 8, and UK AADC):',
+          'VIZRA enforces one unified, fail-closed age eligibility policy across the website, account registration, Omnia AI, and advertising systems (aligned with India DPDP Act Section 9, US COPPA, EU GDPR Article 8, and UK AADC):',
         ],
         bullets: [
-          'Children Under 13 Prohibited: VIZRA does not knowingly permit users under 13 years of age to create accounts or use Omnia AI.',
-          'Omnia Youth (Eligible Minors Under 18): Access to Omnia Youth requires verifiable parental consent initiated through /parental-consent using independent parent authentication and fail-closed verification. Even with consent, high-risk features (Live Voice, unrestricted audio synthesis, external OAuth connectors, paid upgrades) remain server-blocked.',
-          'Zero Behavioral Profiling or Targeted Advertising for Minors: VIZRA never runs behavioral age inference and strictly suppresses advertising scripts and ad personalization for Omnia Youth or minor-flagged sessions.',
+          'Children Under 13 Strictly Prohibited: VIZRA does not knowingly permit users under 13 years of age to create accounts or use Omnia AI.',
+          'Active Live Accounts Require Age 18+ (Omnia Adult): Currently, live account creation and workspace access require users to be 18 years of age or older (or the age of legal majority in their jurisdiction).',
+          'Ages 13–17 (Omnia Youth — Currently Fail-Closed / Locked): Server-enforced youth safeguards and the /parental-consent guardian workflow are implemented, but Omnia Youth activation remains locked (fail-closed) until an accredited external Verifiable Parental Consent (VPC) provider is configured and legally vetted. Checkboxes or plain email confirmations are never accepted as parental verification, and high-risk features (Live Voice, unrestricted audio synthesis, external OAuth connectors, paid upgrades) remain server-blocked for youth tiers.',
+          'Zero Behavioral Profiling or Advertising for Minors: VIZRA never runs behavioral age inference and strictly suppresses advertising scripts, analytics tags, and ad personalization for any Omnia Youth or minor-flagged session.',
           'Child Chat Isolation: Parent-child consent links never grant automatic read access to a minor’s private conversation contents.',
         ],
-        links: [{ label: 'Age Assurance & Parental Consent Portal', to: '/parental-consent' }],
+        links: [
+          { label: "Read Children's Privacy Policy", to: '/childrens-privacy' },
+          { label: 'Age Assurance & Parental Consent Portal', to: '/parental-consent' },
+        ],
       },
       {
         id: 'security-practices',
         number: '12',
         title: 'Security Practices',
         paragraphs: [
-          'We apply defense-in-depth engineering controls across VIZRA, including HTTPS/HSTS transport encryption, strict Content Security Policy (CSP) headers, server-side API key isolation (zero Gemini or email API keys exposed in browser bundles), SSRF and CSRF validation, sliding-window API rate limits, Firebase ID token verification on protected routes, and IDOR-protected consent records.',
+          'We apply defense-in-depth engineering controls across VIZRA, including HTTPS/HSTS transport encryption, strict Content Security Policy (CSP) headers (with ad-free CSP on all app, tool, workspace, legal, and form routes), server-side API key isolation (zero Gemini, Groq, OpenRouter, or email API keys exposed in browser bundles), SSRF and CSRF validation, sliding-window API rate limits, Supabase JWT verification on protected routes, and IDOR-protected consent records.',
           'No online system can guarantee absolute security; if you discover a security concern or suspect unauthorized access to your account, please notify us immediately via /contact.',
         ],
       },
@@ -370,22 +374,23 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
       {
         id: 'eligibility-age',
         number: '2',
-        title: 'Eligibility & Age Requirements',
+        title: 'Eligibility & Unified Age Requirements',
         paragraphs: [
-          'VIZRA enforces strict age-based access boundaries designed for international child-safety compliance:',
+          'VIZRA enforces one consistent age eligibility policy across account registration, Omnia AI, and public policies:',
         ],
         bullets: [
-          'Omnia Adult (18+): Full studio access is available to individuals aged 18 years or older (or the age of legal majority in their jurisdiction).',
-          'Omnia Youth (Eligible Minors): Users aged 13 to 17 (subject to regional digital consent thresholds, including under-18 parental consent requirements in India) may only access restricted Omnia Youth capabilities after verified parental or legal guardian consent via /parental-consent.',
+          'Active Live Accounts (18+ / Omnia Adult): Currently, live account registration and workspace access are available only to individuals aged 18 years or older (or the age of legal majority in their jurisdiction).',
+          'Omnia Youth (Ages 13–17 — Currently Fail-Closed / Locked): VIZRA maintains a restricted Omnia Youth safety architecture and guardian portal (/parental-consent), but Omnia Youth activation remains fail-closed (locked) until an accredited external Verifiable Parental Consent (VPC) provider is configured and legally vetted. Self-declared checkboxes or plain email confirmations do not grant minor access.',
           'Under-13 Prohibition: Individuals under 13 years of age are strictly prohibited from creating accounts or using VIZRA.',
         ],
+        links: [{ label: "Read Children's Privacy Policy", to: '/childrens-privacy' }],
       },
       {
         id: 'account-security',
         number: '3',
         title: 'Account Registration & Security',
         paragraphs: [
-          'You may browse public pages without an account, or register via Firebase Authentication using Google Sign-In or Email & Password. You must provide accurate account information, verify your email address to unlock cloud synchronization and account linking, and keep your login credentials confidential.',
+          'You may browse public pages without an account, or register via Supabase Authentication using Google Sign-In or Email & Password. You must provide accurate account information, verify your email address to unlock cloud synchronization and account linking, and keep your login credentials confidential.',
           'You are responsible for all activity occurring under your account. VIZRA never silently merges separate accounts without verified proof of ownership. Notify us immediately via /contact if you suspect unauthorized access.',
         ],
       },
@@ -548,10 +553,10 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
           'VIZRA organizes all browser storage and scripts into four transparent categories matching our Consent Management modal:',
         ],
         bullets: [
-          '1. Strictly Necessary (Always Active): Required for core security, Firebase Authentication session persistence, CSRF/SSRF defense, API rate-limiting, age-assurance routing, and saving your cookie consent decision and capability proof. Cannot be disabled because the platform cannot operate securely without them.',
+          '1. Strictly Necessary (Always Active): Required for core security, Supabase Authentication session persistence, CSRF/SSRF defense, API rate-limiting, age-assurance routing, and saving your cookie consent decision and capability proof. Cannot be disabled because the platform cannot operate securely without them.',
           '2. Functional (Opt-In): Remembers optional workspace conveniences across sessions, such as Dark/Light/System theme selection, UI audio cue mute state, Omnia language/response style presets, and local draft/history continuity.',
-          '3. Analytics (Opt-In): Controls optional client-side diagnostic telemetry and updates Google Consent Mode analytics_storage signals. Separately, Vercel Web Analytics (@vercel/analytics) operates cookieless without placing cross-site tracking cookies or collecting personal profiles.',
-          '4. Advertising (Opt-In): Controls consent-gated third-party advertising scripts on eligible public informational pages — specifically Google AdSense (ca-pub-2808034055890408, currently pending approval and subject to activation) — as well as Google Consent Mode v2 ad signaling (ad_storage, ad_user_data, ad_personalization) and first-party VIZRA Engage dismissal caps. Advertising technologies are never enabled on private AI workspaces (/ai, /workspace, /history, /settings), legal pages, forms, or Omnia Youth minor accounts.',
+          '3. Analytics (Opt-In): Controls optional consent-gated Google Tag Manager (GTM-PKHBJKZ2) analytics signals, optional GA4 measurement (when configured), and Vercel Web Analytics (@vercel/analytics), which runs cookieless and only after Analytics consent is granted.',
+          '4. Advertising (Opt-In): Controls consent-gated third-party advertising scripts strictly on eligible public editorial pages (/, /features, /about, /docs, /knowledge, /blog, and /blog/*) — specifically Google AdSense (ca-pub-2808034055890408, currently pending approval) — as well as Google Consent Mode v2 ad signaling (ad_storage, ad_user_data, ad_personalization). Advertising technologies are strictly excluded from interactive workspaces, tools, roadmap, pricing, forms, legal pages (/ai, /studio, /workspace, /tools, /roadmap, /explore, /pricing, /free-ai-prompt-optimizer, /history, /settings, /parental-consent, /auth/*, /contact, and all legal routes), and minor-flagged sessions.',
         ],
       },
       {
@@ -675,7 +680,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
           'Mozilla Firefox: Settings → Privacy & Security → Cookies and Site Data → Manage Data / Enhanced Tracking Protection.',
           'Apple Safari: Settings / Preferences → Privacy → Manage Website Data / Prevent cross-site tracking.',
           'Microsoft Edge: Settings → Cookies and site permissions → Manage and delete cookies and site data.',
-          'Note: Blocking all strictly necessary storage (including IndexedDB or first-party cookies) may prevent Firebase sign-in or cause the cookie banner to reappear on each visit because your saved choice cannot be stored.',
+          'Note: Blocking all strictly necessary storage (including localStorage or first-party cookies) may prevent Supabase sign-in or cause the cookie banner to reappear on each visit because your saved choice cannot be stored.',
         ],
       },
     ],
@@ -722,14 +727,15 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
       {
         id: 'protected-ad-free-zones',
         number: '3',
-        title: 'Protected Ad-Free Surfaces & Child Safety Exclusion',
+        title: 'Editorial-Only Eligibility, Protected Ad-Free Surfaces & Child Safety Exclusion',
         paragraphs: [
-          'VIZRA strictly restricts where advertising scripts may load to preserve usability, authentication security, and child safety:',
+          'VIZRA enforces centralized advertising eligibility (backed by client-side Auto Ads DOM protection and server/edge Content Security Policy isolation) so third-party advertising can ONLY load on meaningful public editorial pages (/, /features, /about, /docs, /knowledge, /blog, and /blog/*) after explicit adult Advertising consent:',
         ],
         bullets: [
-          'Private AI & Account Workspaces Excluded: Third-party advertising scripts are disabled on /ai (Omnia 1.0 workspace), /workspace, /history, /settings, /parental-consent, /auth/action, and diagnostic routes.',
-          'Legal & Form Surfaces Excluded: Advertising scripts are withheld from all legal policy pages and the /contact inquiry form so compliance notices and forms remain uncluttered.',
-          'Zero Targeted Advertising for Minors: Advertising scripts and personalized ad signals are disabled for Omnia Youth accounts and minor-flagged sessions in alignment with DPDP Act Section 9, COPPA, GDPR, and UK AADC.',
+          'Interactive Workspaces & Tools Excluded: Third-party advertising scripts and Auto Ads containers are strictly blocked on /ai (Omnia 1.0 chat & Live Voice), /studio, /workspace, /tools, /explore, /free-ai-prompt-optimizer, /history, /settings, /parental-consent, /auth/*, and diagnostic routes.',
+          'Roadmap, Pricing, Legal & Form Surfaces Excluded: Advertising scripts are withheld from /roadmap (upcoming R&D concepts), /pricing, /contact, all legal policy pages, and 404/error screens so conversion, compliance, and incomplete pages never display ads.',
+          'Zero Advertising for Minors: Advertising scripts, analytics tags, and personalized ad signals are automatically suppressed for Omnia Youth or minor-flagged sessions in alignment with DPDP Act Section 9, COPPA, GDPR, and UK AADC.',
+          'EEA / UK / Switzerland CMP Transparency: VIZRA’s first-party cookie banner is NOT a Google-certified IAB TCF v2.2 CMP. Serving Google AdSense to visitors in the EEA, UK, or Switzerland requires enabling a Google-certified CMP (such as Google Privacy & Messaging / Funding Choices) before live ad serving.',
         ],
       },
       {
@@ -947,7 +953,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
           'If you can sign in to your VIZRA account, you can permanently delete your account and workspace data directly inside Application Settings without waiting for manual support:',
         ],
         bullets: [
-          'Step 1: Sign in to your VIZRA account (if you plan to delete your Firebase login credentials, sign in freshly so Firebase security checks pass without requiring re-authentication).',
+          'Step 1: Sign in to your VIZRA account (if you plan to delete your Supabase Authentication credentials, sign in freshly so session security checks pass cleanly).',
           'Step 2: Navigate to Application Settings (/settings).',
           'Step 3: Scroll to the "Cache & Account Erasure Controls" section and click "Delete Account & Data".',
           'Step 4: Review the erasure summary, type DELETE in the confirmation field, and click "Permanently Delete".',
@@ -985,9 +991,9 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
               'Deleted immediately via owner-authenticated cascade',
             ],
             [
-              'Firebase Authentication',
+              'Supabase Authentication',
               'User account record & linked Google/Email sign-in credentials',
-              'Deleted immediately (if Firebase returns auth/requires-recent-login, sign in again and retry)',
+              'Deleted immediately via server-verified account erasure (re-sign in if your session token expired)',
             ],
             [
               'VIZRA Server Stores',
@@ -1019,7 +1025,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
         number: '5',
         title: 'Third-Party Processor Retention Limitations',
         paragraphs: [
-          'Deleting your VIZRA account purges VIZRA-controlled databases and Firebase user records, but cannot retroactively erase independent third-party infrastructure logs or browser cookies stored on other devices:',
+          'Deleting your VIZRA account purges VIZRA-controlled databases, Supabase Authentication records, and Cloud Firestore workspace documents, but cannot retroactively erase independent third-party infrastructure logs or browser cookies stored on other devices:',
         ],
         bullets: [
           'Google Gemini API & Cloud Logs: Transient API inference logs and Vercel edge HTTP access logs roll off automatically according to Google Cloud and Vercel standard infrastructure retention schedules.',
@@ -1032,7 +1038,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
         number: '6',
         title: 'Expected Deletion Timelines',
         paragraphs: [
-          'Self-Service Deletion (/settings): Automated erasure of VIZRA server stores, Firestore workspace documents, and Firebase Authentication runs immediately upon confirmation (typically completing within seconds).',
+          'Self-Service Deletion (/settings): Automated erasure of VIZRA server stores, Cloud Firestore workspace documents, and Supabase Authentication runs immediately upon confirmation (typically completing within seconds).',
           'Manual Deletion Requests (/contact): Verified manual privacy and erasure requests are acknowledged and processed without undue delay and no later than 30 calendar days from identity verification (or shorter where required by applicable law).',
         ],
         links: [
@@ -1060,14 +1066,14 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
       {
         id: 'age-eligibility',
         number: '1',
-        title: 'Age Eligibility Boundaries',
+        title: 'Unified Age Eligibility Boundaries',
         paragraphs: [
-          'VIZRA enforces strict age-based access tiers aligned with international child privacy frameworks (including US COPPA, India DPDP Act Section 9, EU GDPR Article 8, and UK ICO Age Appropriate Design Code principles):',
+          'VIZRA enforces one consistent age eligibility policy across the website, registration flows, Omnia AI, and advertising systems (aligned with US COPPA, India DPDP Act Section 9, EU GDPR Article 8, and UK ICO Age Appropriate Design Code principles):',
         ],
         bullets: [
           'Children Under 13 Strictly Prohibited: VIZRA does not knowingly collect personal information from or allow accounts for children under 13 years of age. If we discover an account belongs to a child under 13, access is blocked and associated records are purged.',
-          'Omnia Youth (Eligible Minors Aged 13–17): Access to restricted Omnia Youth features requires verifiable parental or legal guardian consent where required by applicable regional age-of-digital-consent thresholds (including under-18 requirements under India DPDP Act Section 9).',
-          'Omnia Adult (18+): Full workspace capabilities are restricted to verified adults aged 18 years or older (or the applicable age of majority).',
+          'Active Live Accounts Require Age 18+ (Omnia Adult): Currently, live account registration and workspace capabilities are restricted to adults aged 18 years or older (or the applicable age of legal majority).',
+          'Ages 13–17 (Omnia Youth — Currently Fail-Closed / Locked): VIZRA implements server-side youth safeguards and a guardian portal (/parental-consent), but Omnia Youth activation remains locked (fail-closed) until an accredited external Verifiable Parental Consent (VPC) provider is configured and legally vetted for regulated jurisdictions.',
         ],
       },
       {

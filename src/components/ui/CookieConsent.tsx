@@ -915,7 +915,7 @@ export const CookieConsent: React.FC<{
                 3. Advertising
               </div>
               <p className="text-[11px] text-neutral-600 dark:text-neutral-400 mt-1 leading-relaxed">
-                Controls consent-gated third-party advertising scripts on eligible public informational pages — Google AdSense (ca-pub-2808034055890408, pending approval), Google Consent Mode v2 ad signals (ad_storage, ad_user_data, ad_personalization), and VIZRA Engage caps. Never loaded on /ai, /workspace, /settings, /history, legal pages, or Omnia Youth accounts. Manage Google preferences at{' '}
+                Controls consent-gated third-party advertising scripts strictly on eligible public editorial pages (/, /features, /about, /docs, /knowledge, /blog, /blog/*) — Google AdSense (ca-pub-2808034055890408, pending approval) and Google Consent Mode v2 ad signals (ad_storage, ad_user_data, ad_personalization). Strictly excluded on /ai, /studio, /workspace, /tools, /roadmap, /explore, /pricing, /free-ai-prompt-optimizer, /settings, /history, /contact, legal pages, and minor sessions. Manage Google preferences at{' '}
                 <a
                   href="https://adssettings.google.com/"
                   target="_blank"
@@ -954,6 +954,12 @@ export const CookieConsent: React.FC<{
               className="mt-1 w-4 h-4 accent-[#DC2626] cursor-pointer shrink-0"
             />
           </label>
+
+          {/* EEA / UK / Switzerland Certified CMP Honesty Notice */}
+          <div className="p-3 rounded-xl bg-amber-500/[0.06] border border-amber-500/25 text-[11px] text-neutral-700 dark:text-neutral-300 leading-relaxed">
+            <strong className="text-neutral-900 dark:text-white">EEA, UK &amp; Switzerland CMP Notice:</strong>{' '}
+            This interface is VIZRA&apos;s first-party Google Consent Mode v2 (Basic Consent Mode) control and is <strong>not</strong> a Google-certified IAB TCF v2.2 CMP. Serving live Google AdSense ads in the EEA, UK, or Switzerland requires enabling a Google-certified CMP (such as Google Privacy &amp; Messaging) in AdSense console prior to live ad serving.
+          </div>
 
           <div className="pt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-neutral-600 dark:text-neutral-400">
             <div className="flex flex-wrap items-center gap-2.5">

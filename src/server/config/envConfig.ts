@@ -756,7 +756,7 @@ export function getSystemConfigurationSnapshot(): SystemConfigurationSnapshot {
         ...(parentalCfg.apiKeyConfigured ? [] : ['PARENTAL_CONSENT_API_KEY']),
         ...(parentalCfg.webhookSecret ? [] : ['PARENTAL_CONSENT_WEBHOOK_SECRET']),
       ],
-      notes: 'Fail-closed (HTTP 424) while Option 2 remains dormant under active STRICT_18_PLUS policy.',
+      notes: 'Fail-closed (HTTP 424) until an accredited external Verifiable Parental Consent (VPC) provider is configured; active live accounts remain 18+ while Omnia Youth stays locked.',
     },
     {
       id: 'operator_legal_identity',

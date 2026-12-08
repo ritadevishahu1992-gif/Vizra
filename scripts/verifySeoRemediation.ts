@@ -10,6 +10,7 @@ import {
   applySeoToDocument,
 } from '../src/seo/routeMetadata';
 import { ensurePublicOgImageExists } from '../src/server/seo/ogImageGenerator';
+import { isAdEligibleRoute } from '../src/utils/adEligibility';
 
 interface CheckResult {
   category: string;
@@ -251,10 +252,10 @@ function runClientNavigationSimulation(): { passed: boolean; details: string } {
       .querySelectorAll('meta')
       .filter((el) => el.getAttribute('name') === 'google-adsense-account');
 
-    if (adSenseScriptEls.length !== 0 || adSenseMetaEls.length !== 1) {
+    if (adSenseScriptEls.length !== 0 || adSenseMetaEls.length !== 0) {
       return {
         passed: false,
-        details: `Expected 0 pre-consent AdSense scripts and 1 google-adsense-account meta tag on /studio, found scripts=${adSenseScriptEls.length}, meta=${adSenseMetaEls.length}`,
+        details: `Expected 0 pre-consent AdSense scripts and 0 google-adsense-account meta tags on ad-excluded /studio, found scripts=${adSenseScriptEls.length}, meta=${adSenseMetaEls.length}`,
       };
     }
 
@@ -456,18 +457,7 @@ async function runVerification() {
       twImage === expected.twitterImage &&
       twAlt === ogAlt;
 
-    const adExcludedRoutes = new Set([
-      '/contact',
-      '/privacy-policy',
-      '/terms-and-conditions',
-      '/cookie-policy',
-      '/advertising-disclosure',
-      '/ai-disclaimer',
-      '/acceptable-use-policy',
-      '/childrens-privacy',
-      '/data-deletion',
-    ]);
-    const expectAdHead = !adExcludedRoutes.has(route) ? 1 : 0;
+    const expectAdHead = isAdEligibleRoute(route) ? 1 : 0;
     const adSenseScriptMatches = countTag(html, /adsbygoogle\.js/gi);
     const adSenseMetaMatches = countTag(html, /google-adsense-account/gi);
 
@@ -539,13 +529,25 @@ async function runVerification() {
     );
   }
 
-  const queryRedirectRes = await httpGet('/roadmap?section=roadmap');
+  const queryRedirectRes = await httpGet('/terms?ref=footer');
   record(
     'Alias Redirect (Query Preservation)',
-    'GET /roadmap?section=roadmap -> /studio?section=roadmap',
+    'GET /terms?ref=footer -> /terms-and-conditions?ref=footer',
     queryRedirectRes.status === 301 &&
-      queryRedirectRes.headers['location'] === '/studio?section=roadmap',
+      queryRedirectRes.headers['location'] === '/terms-and-conditions?ref=footer',
     `HTTP ${queryRedirectRes.status} | Location: "${queryRedirectRes.headers['location']}"`
+  );
+
+  const roadmapRes = await httpGet('/roadmap');
+  const roadmapHtml = roadmapRes.body.toString('utf-8');
+  record(
+    'Dedicated Roadmap Route',
+    'GET /roadmap returns HTTP 200 with noindex, follow and zero AdSense meta/scripts',
+    roadmapRes.status === 200 &&
+      roadmapHtml.includes('<meta name="robots" content="noindex, follow" />') &&
+      !roadmapHtml.includes('google-adsense-account') &&
+      !roadmapHtml.includes('adsbygoogle.js'),
+    `HTTP ${roadmapRes.status} | noindex,follow=${roadmapHtml.includes('noindex, follow')} | hasAdSenseMeta=${roadmapHtml.includes('google-adsense-account')}`
   );
 
   // 8. Verify Unknown 404 Routes (HTTP 404, noindex/nofollow, NO canonical, NO OG/Twitter, NO AdSense)
@@ -639,18 +641,6 @@ async function runVerification() {
       fs.existsSync(path.join(distDir, 'ads.txt')) &&
       fs.readFileSync(path.join(distDir, 'ads.txt'), 'utf-8').trim() === expectedAdsLine;
 
-    const distAdExcluded = new Set([
-      '/contact',
-      '/privacy-policy',
-      '/terms-and-conditions',
-      '/cookie-policy',
-      '/advertising-disclosure',
-      '/ai-disclaimer',
-      '/acceptable-use-policy',
-      '/childrens-privacy',
-      '/data-deletion',
-    ]);
-
     for (const route of PUBLIC_INDEXABLE_ROUTES) {
       const targetHtmlPath =
         route === '/'
@@ -662,7 +652,7 @@ async function runVerification() {
       }
       const distHtml = fs.readFileSync(targetHtmlPath, 'utf-8');
       const expected = resolveRouteSeoPayload(route);
-      const expectedAdHeadCount = distAdExcluded.has(route) ? 0 : 1;
+      const expectedAdHeadCount = isAdEligibleRoute(route) ? 1 : 0;
       if (
         !distHtml.includes(`href="${expected.canonicalUrl}"`) ||
         extractMetaContent(distHtml, 'property', 'og:url') !== expected.canonicalUrl ||

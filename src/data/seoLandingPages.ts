@@ -223,7 +223,7 @@ export const SEO_LANDING_PAGES: Record<string, SeoLandingPageConfig> = {
       { label: 'Workflow Tracking', value: '10-stage project console in /workspace' },
       { label: 'Brief & Asset Audit', value: 'Upload PDFs, CSVs, scripts, and reference images' },
       { label: 'Local Knowledge', value: 'Browser RAG Explorer supporting up to 25 MB' },
-      { label: 'Cloud Continuity', value: 'Firebase Auth + per-user Firestore isolation' },
+      { label: 'Cloud Continuity', value: 'Supabase Auth + per-user Firestore isolation' },
     ],
     primaryCtaLabel: 'Open Workspace Console',
     primaryCtaPath: '/workspace',
@@ -295,7 +295,7 @@ export const SEO_LANDING_PAGES: Record<string, SeoLandingPageConfig> = {
     specs: [
       {
         capability: 'Authentication & Sync',
-        detail: 'Google SSO and Email/Password via Firebase Auth with per-user Firestore rules',
+        detail: 'Google SSO and Email/Password via Supabase Auth with per-user Firestore rules',
         availability: 'Live Today',
       },
       {

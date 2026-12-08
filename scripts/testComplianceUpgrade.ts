@@ -121,6 +121,24 @@ function createFakeDomEnvironment() {
     if (/^[a-z]+$/i.test(selector)) {
       return el.tagName === selector.toUpperCase();
     }
+    if (selector.startsWith('.')) {
+      const cls = selector.slice(1);
+      return (el.getAttribute('class') || '').split(/\s+/).includes(cls);
+    }
+    const tagClass = selector.match(/^([a-z]+)\.([a-z0-9_-]+)$/i);
+    if (tagClass) {
+      const [, tag, cls] = tagClass;
+      return (
+        el.tagName === tag.toUpperCase() &&
+        (el.getAttribute('class') || '').split(/\s+/).includes(cls)
+      );
+    }
+    const attrStarts = selector.match(/^([a-z]+)?\[([^=^\]*]+)\^="([^"]+)"\]$/i);
+    if (attrStarts) {
+      const [, tag, attr, val] = attrStarts;
+      if (tag && el.tagName !== tag.toUpperCase()) return false;
+      return (el.getAttribute(attr) || '').startsWith(val);
+    }
     const attrContains = selector.match(/^([a-z]+)?\[([^=*\]]+)\*="([^"]+)"\]$/i);
     if (attrContains) {
       const [, tag, attr, val] = attrContains;
@@ -311,11 +329,28 @@ async function run() {
       assert.ok(!html.includes('al5sm.com') && !html.includes('nap5k.com') && !html.includes('quge5.com'), `dist/${slug}/index.html must NOT include Monetag`);
     }
 
-    for (const excludedSlug of ['ai', 'settings', 'contact', 'workspace', 'history', 'seo-diagnostics']) {
+    for (const excludedSlug of [
+      'ai',
+      'studio',
+      'tools',
+      'roadmap',
+      'explore',
+      'pricing',
+      'free-ai-prompt-optimizer',
+      'settings',
+      'contact',
+      'workspace',
+      'history',
+      'seo-diagnostics',
+    ]) {
       const filePath = path.join(ROOT, 'dist', excludedSlug, 'index.html');
       assert.ok(fs.existsSync(filePath), `Missing prerendered HTML: dist/${excludedSlug}/index.html`);
       const html = fs.readFileSync(filePath, 'utf8');
       assert.ok(!html.includes('adsbygoogle.js'), `dist/${excludedSlug}/index.html must NOT include adsbygoogle.js`);
+      assert.ok(
+        !html.includes('google-adsense-account'),
+        `dist/${excludedSlug}/index.html must NOT include google-adsense-account meta`
+      );
     }
 
     const homeHtml = fs.readFileSync(path.join(ROOT, 'dist', 'index.html'), 'utf8');
@@ -389,10 +424,23 @@ async function run() {
       assert.equal(env.document.querySelectorAll(`script[src*="${GTM_CONTAINER_ID}"]`).length, 1, 'No duplicate GTM tags');
       assert.equal(env.document.querySelectorAll(`script[src*="${ADSENSE_CLIENT_ID}"]`).length, 1, 'No duplicate AdSense tags');
 
-      // Navigating to excluded routes (/ai, /childrens-privacy, /settings) removes AdSense immediately
+      // Simulate Auto Ads DOM nodes injected while visiting /blog, then verify SPA navigation purges them completely
+      const autoAdNode = env.document.createElement('div');
+      autoAdNode.setAttribute('class', 'google-auto-placed');
+      env.document.body.appendChild(autoAdNode);
+      const insNode = env.document.createElement('ins');
+      insNode.setAttribute('class', 'adsbygoogle');
+      env.document.body.appendChild(insNode);
+
+      // Navigating to excluded routes (/ai, /studio, /workspace, /tools, /roadmap, /childrens-privacy, /settings) removes AdSense script, meta tag, and Auto Ads DOM immediately
+      for (const excludedPath of ['/ai', '/studio', '/workspace', '/tools', '/roadmap', '/pricing', '/childrens-privacy']) {
+        assert.equal(isAdEligibleRoute(excludedPath), false, `${excludedPath} must be ad-excluded`);
+      }
       const chatRes = syncAdvertisingAndConsentRuntime({ pathname: '/ai', consent: acceptAll, isMinorOrYouth: false });
       assert.equal(chatRes.adSenseActive, false);
       assert.equal(env.document.querySelectorAll('script[src*="adsbygoogle.js"]').length, 0);
+      assert.equal(env.document.querySelectorAll('.google-auto-placed, ins.adsbygoogle').length, 0, 'Auto Ads DOM nodes must be purged on excluded route navigation');
+      assert.equal(env.document.querySelectorAll('meta[name="google-adsense-account"]').length, 0, 'AdSense publisher meta tag must be removed on excluded routes');
 
       const childLegalRes = syncAdvertisingAndConsentRuntime({ pathname: '/childrens-privacy', consent: acceptAll, isMinorOrYouth: false });
       assert.equal(childLegalRes.routeEligible, false);

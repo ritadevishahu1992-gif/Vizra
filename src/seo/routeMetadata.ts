@@ -51,7 +51,6 @@ export {
  * Permanent alias map (HTTP 301/308 redirects & canonical consolidation)
  */
 export const REDIRECT_ALIASES: Record<string, string> = {
-  '/roadmap': '/studio',
   '/terms': '/terms-and-conditions',
   '/privacy': '/privacy-policy',
   '/cookies': '/cookie-policy',
@@ -89,6 +88,8 @@ export const PUBLIC_INDEXABLE_ROUTES: readonly string[] = [
  * thin/duplicate content flags.
  */
 export const PUBLIC_NOINDEX_FOLLOW_ROUTES: readonly string[] = [
+  // Dedicated upcoming R&D roadmap (transparently separated from live product pages)
+  '/roadmap',
   // Thin policy & editorial index pages (8)
   '/acceptable-use-policy',
   '/childrens-privacy',
@@ -377,7 +378,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
           bullets: [
             'Features & Pipeline (/features): Explore the 4 Core Pillars (Think, Create, Build, Explore), 5-Step Idea-to-Finish pipeline, and 10-stage persistent project memory.',
             'AI Tools & Create Hub (/tools): Launch specialized workflows for scriptwriting, design systems, visual canvas synthesis, React & GLSL code, presentations, and grounded research.',
-            'Creative Studio & Roadmap (/studio): Inspect 4 core studio engines (Temporal Motion Synthesis, Omnia Neural Direction, Procedural Shader Synthesis, Kinetic Spatial Typography) plus 6 interactive R&D prototypes.',
+            'Creative Studio (/studio): Inspect 4 live creative studio engines (Temporal Motion Synthesis, Omnia Neural Direction, Procedural Shader Synthesis, Kinetic Spatial Typography), with planned R&D concepts separated on /roadmap.',
             '3D Creative Universe Showcase (/explore): Fly through the 3D perspective tunnel featuring curated AI artworks, inspect synthesis prompts, and launch directly inside Omnia 1.0.',
             'Compare VIZRA (/compare) & Public Knowledge Base (/knowledge): Inspect factual platform comparisons, verified integrated AI models, technical specifications, and milestones (/achievements).',
           ],
@@ -497,46 +498,73 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
   },
   '/studio': {
     canonicalPath: '/studio',
-    title: 'Creative Studio & Roadmap — Vizra AI Creative Studio',
+    title: 'Creative Studio Modules — Vizra AI Creative Studio',
     description:
-      'Inspect Vizra’s 60fps studio engines—Temporal Motion, Neural Direction, Procedural Shaders, and Kinetic Typography—plus 6 interactive R&D roadmap prototypes.',
+      'Inspect Vizra’s four live interactive studio modules: Temporal Motion Synthesis, Omnia Neural Direction, Procedural Shader Synthesis, and Kinetic Spatial Typography.',
     isIndexable: true,
     robots: 'index, follow',
     ogType: 'website',
-    breadcrumbLabel: 'Creative Studio & Roadmap',
+    breadcrumbLabel: 'Creative Studio',
     jsonLd: [
-      buildBreadcrumbSchema('Creative Studio & Roadmap', '/studio'),
+      buildBreadcrumbSchema('Creative Studio', '/studio'),
       buildWebPageSchema(
-        'Creative Studio & Roadmap — Vizra AI Creative Studio',
-        'Inspect Vizra’s 60fps studio engines—Temporal Motion, Neural Direction, Procedural Shaders, and Kinetic Typography—plus 6 interactive R&D roadmap prototypes.',
+        'Creative Studio Modules — Vizra AI Creative Studio',
+        'Inspect Vizra’s four live interactive studio modules: Temporal Motion Synthesis, Omnia Neural Direction, Procedural Shader Synthesis, and Kinetic Spatial Typography.',
         '/studio'
       ),
     ],
     prehydration: {
-      eyebrow: 'CREATIVE STUDIO · ENGINES & R&D',
-      h1: 'Precision creative engines built for motion, shaders, and spatial direction.',
-      lead: 'Explore the four production engines powering Vizra Creative Studio today, alongside six interactive R&D roadmap concept prototypes.',
+      eyebrow: 'CREATIVE STUDIO · LIVE INTERACTIVE MODULES',
+      h1: 'Creative modules for motion, art direction, shaders, and typography.',
+      lead: 'Explore the four live interactive studio modules inside Vizra today. Planned experimental concepts are documented separately on the Product Roadmap (/roadmap).',
       sections: [
         {
-          heading: 'Four Core Studio Engines',
-          body: 'Built for motion designers, animators, and creative developers seeking speed without sacrificing surgical compositional control.',
+          heading: 'Four Live Core Studio Modules',
+          body: 'Built for motion designers, animators, and creative developers seeking speed without sacrificing compositional control.',
           bullets: [
-            '01. Temporal Motion Synthesis (Kinetic Physics — 60 FPS · Zero Drift · Bezier Output): Fluid motion paths, camera trajectories, and organic physics interactions from natural language prompts.',
-            '02. Omnia Neural Direction (Creative Control — Multi-layer · PBR Lighting · 4K): Direct cinematic lighting vectors, depth-of-field focal stops, and Obsidian color grading.',
-            '03. Procedural Shader Synthesis (Code & WebGL — GLSL · WebGL2 · Pure Math): Production GLSL fragment shaders, raymarching volumetric effects, and WebGL/Three.js-ready code.',
-            '04. Kinetic Spatial Typography (Editorial Motion — Variable Axes · Audio Reactive · SVG): Variable font harmonization, procedural kerning, and dimensional kinetic text.',
+            '01. Temporal Motion Synthesis (Kinetic Physics — Live): Motion path exploration, camera trajectories, and bezier timing controls.',
+            '02. Omnia Neural Direction (Creative Control — Live): Lighting vectors, depth-of-field framing, and Obsidian color grading presets.',
+            '03. Procedural Shader Synthesis (Code & WebGL — Live): Interactive GLSL fragment shaders and WebGL2-ready creative code.',
+            '04. Kinetic Spatial Typography (Editorial Motion — Live): Variable font harmonization, procedural kerning, and dimensional kinetic text.',
           ],
         },
         {
-          heading: 'Future of VIZRA — R&D Concept Roadmap (6 Prototypes)',
-          body: 'Transparent engineering preview of upcoming concepts across active development and planning phases:',
+          heading: 'Planned R&D Separated on Dedicated Roadmap',
+          body: 'Upcoming experimental initiatives—including Omnia Spatial Director, Neural Audio Stem Decomposer, Kinetic Consistency Engine, Team Production Canvas, Edge Omnia Local Runtime, and Tactile Jog Controller—are clearly separated on /roadmap with Live, Beta, Preview, and Planned status labels.',
+        },
+      ],
+    },
+  },
+  '/roadmap': {
+    canonicalPath: '/roadmap',
+    title: 'Product Roadmap & Feature Status — VIZRA AI Creative Studio',
+    description:
+      'Transparent breakdown of Live, Beta, Preview, and Planned capabilities across VIZRA AI Creative Studio and Omnia 1.0.',
+    isIndexable: false,
+    robots: 'noindex, follow',
+    ogType: 'website',
+    breadcrumbLabel: 'Product Roadmap',
+    jsonLd: [
+      buildBreadcrumbSchema('Product Roadmap', '/roadmap'),
+      buildWebPageSchema(
+        'Product Roadmap & Feature Status — VIZRA AI Creative Studio',
+        'Transparent breakdown of Live, Beta, Preview, and Planned capabilities across VIZRA AI Creative Studio and Omnia 1.0.',
+        '/roadmap'
+      ),
+    ],
+    prehydration: {
+      eyebrow: 'PRODUCT ROADMAP · ARCHITECTURAL TRANSPARENCY',
+      h1: 'Live capabilities, active previews, and planned R&D concepts.',
+      lead: 'VIZRA separates live production tools from upcoming conceptual R&D so creators always know what works today versus what remains in planning.',
+      sections: [
+        {
+          heading: 'Capability Status Breakdown (Live · Beta · Preview · Planned)',
+          body: 'Exact implementation status of VIZRA platform features:',
           bullets: [
-            'Omnia Spatial Director (PROJECT AETHER — In Development): Multi-camera 3D virtual blocking & Hermite cubic spline paths.',
-            'Neural Audio Stem Decomposer (PROJECT HARMONIX — In Development): 6-stem adaptive audio synthesis synchronized to visual pacing.',
-            'Kinetic Consistency Engine (PROJECT CHRONOS — Coming Soon): Cross-shot character, wardrobe, and PBR lighting persistence.',
-            'Vizra Team Production Canvas (PROJECT SYNDICATE — Coming Soon): Multiplayer CRDT collaborative timeline with branching takes.',
-            'Edge Omnia Local Runtime (PROJECT SILICON — Planned): Quantized 4-bit offline inference for Apple Silicon & RTX workstations.',
-            'Tactile Cinematic Jog Controller (PROJECT TACTILE — Planned): USB-C WebHID rotary jog-wheel for 0.01-frame latent scrubbing.',
+            'Live: Omnia 1.0 multi-provider conversational AI (Google Gemini, Groq, OpenRouter), grounded web research citations, 10-stage project memory, local file analysis, 4 live Creative Studio modules, Free Prompt Optimizer, and human-reviewed editorial blog.',
+            'Beta: Lyria 3 instrumental audio studio and Science Explorer (AlphaFold DB, PubChem, PubMed).',
+            'Preview: Omnia Pro & Studio Team pricing waitlist (no live recurring billing active) and fail-closed Omnia Youth parental consent portal (/parental-consent, locked pending external accredited VPC vendor).',
+            'Planned: Omnia Spatial Director, Neural Audio Stem Decomposer, Kinetic Consistency Engine, Team Production Canvas, Edge Omnia Local Runtime, Tactile Jog Controller, and external third-party OAuth connectors.',
           ],
         },
       ],
@@ -1273,12 +1301,12 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
       lead: 'Effective Date: November 11, 2026 · Updated: December 6, 2026. Official Terms and Conditions governing access to VIZRA AI Creative Studio, Omnia AI, and consent-gated Google AdSense governance.',
       sections: [
         {
-          heading: '1. VIZRA Age Assurance & Parental Consent Framework',
-          body: 'VIZRA operates two distinct access environments — Omnia Adult (18+) and Omnia Youth (eligible minors with verified parental consent and strict safeguards):',
+          heading: '1. Unified Age Policy & Fail-Closed Parental Consent Architecture',
+          body: 'VIZRA enforces one unified age policy across registration, Omnia AI, and advertising:',
           bullets: [
-            'Privacy-First Age Assurance: Age declaration is used for routing only, never as proof of age, with zero behavioral age inference or targeted advertising.',
-            'Jurisdiction-Aware Verifiable Parental Consent: Supports India DPDP Act & Rules, US COPPA, EU GDPR Art. 8 & DSA, and UK AADC via independent parent Firebase Auth, 7-point consent disclosures, fail-closed verification, and instant withdrawal at /parental-consent.',
-            'Mandatory Omnia Youth Safeguards: Live Voice (/live), unrestricted audio synthesis, external OAuth connectors, commercial Engage placements, and paid upgrades remain disabled for Omnia Youth even with consent. Child chats are never automatically exposed to parents.',
+            'Active Live Accounts Require Age 18+ (Omnia Adult): Live account registration and workspace access currently require users to be 18 years of age or older. Users under 13 are strictly prohibited.',
+            'Omnia Youth (Ages 13–17 — Fail-Closed / Locked): Server-enforced youth safeguards and the /parental-consent portal (using independent Supabase Authentication and 7-point disclosures) are built in, but Omnia Youth activation remains fail-closed until an accredited external Verifiable Parental Consent (VPC) provider is configured and legally vetted.',
+            'Mandatory Safeguards & Zero Ads for Minors: Live Voice (/live), unrestricted audio synthesis, external OAuth connectors, paid upgrades, analytics, and advertising scripts remain blocked for minor-flagged sessions. Child chats are never automatically exposed to parents.',
           ],
         },
         {
@@ -1287,7 +1315,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
         },
         {
           heading: '3. Acceptable Use, API Limits, AI Provenance & Third-Party Advertising',
-          body: 'Requests must respect the 50,000-character prompt limit (25,000 for Youth), 15MB payload cap, and safety prohibitions against CSAM/CSAE, self-harm, CBRN, and non-consensual synthetic media. Exported visuals and audio include machine-readable AI provenance aligned with EU AI Act Article 50(2). Creator Free ($0/month) is active today while upcoming paid tiers remain early-access inquiries with no live billing active. Google AdSense (`ca-pub-2808034055890408`) is strictly consent-gated on eligible public pages, with zero targeted advertising for Youth accounts.',
+          body: 'Requests must respect the 50,000-character prompt limit (25,000 for Youth), 15MB payload cap, and safety prohibitions against CSAM/CSAE, self-harm, CBRN, and non-consensual synthetic media. Exported visuals and audio include machine-readable AI provenance aligned with EU AI Act Article 50(2). Creator Free ($0/month) is active today while upcoming paid tiers remain early-access inquiries with no live billing active. Google AdSense (`ca-pub-2808034055890408`, pending approval) is strictly consent-gated and restricted solely to public editorial pages, with zero advertising on app/tool workspaces, roadmap, legal pages, or minor sessions.',
         },
       ],
     },
@@ -1296,20 +1324,20 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     canonicalPath: '/parental-consent',
     title: 'Age Assurance & Parental Consent Portal — VIZRA',
     description:
-      'Manage VIZRA Age Assurance routing, Omnia Youth guardian invitations, 7-point parental consent disclosures, and immediate consent withdrawal.',
+      'VIZRA unified age policy and fail-closed Omnia Youth guardian consent portal with 7-point disclosures and instant consent withdrawal.',
     isIndexable: false,
     robots: 'noindex, nofollow',
     ogType: 'website',
     breadcrumbLabel: 'Parental Consent',
     jsonLd: [],
     prehydration: {
-      eyebrow: 'VIZRA AGE ASSURANCE & PARENTAL CONSENT FRAMEWORK',
+      eyebrow: 'VIZRA UNIFIED AGE POLICY & PARENTAL CONSENT PORTAL',
       h1: 'Age Assurance & Parental Consent Portal',
-      lead: 'Privacy-first age routing for Omnia Adult (18+) and Omnia Youth (verified parental consent), with independent parent authentication, 7-point consent disclosures, fail-closed verification, and instant revocation.',
+      lead: 'Active live VIZRA accounts currently require users to be 18+. Users under 13 are strictly prohibited, and Omnia Youth (ages 13–17) remains fail-closed pending accredited external Verifiable Parental Consent provider integration.',
       sections: [
         {
           heading: 'Protected Account Governance Portal',
-          body: 'This private portal requires an active session to evaluate age routing, create expiring parent/guardian invitations, review disclosures, or revoke consent immediately.',
+          body: 'This private portal requires an active session to inspect age routing status, review 7-point guardian disclosures, or revoke consent immediately.',
         },
       ],
     },
@@ -1348,7 +1376,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
         },
         {
           heading: '2. Advertising & Analytics Gating: GTM Basic Consent Mode & Google AdSense (Pending Review)',
-          body: 'Google Consent Mode v2 initializes all optional storage signals to denied before any Google tag executes. Google Tag Manager (`GTM-PKHBJKZ2`) and Google AdSense (`ca-pub-2808034055890408`, pending review) only execute after explicit user consent. Private AI workspaces (`/ai`, `/workspace`, `/history`, `/settings`), legal pages, `/contact`, and Omnia Youth minor accounts are strictly excluded from all advertising scripts.',
+          body: 'Google Consent Mode v2 initializes all optional storage signals to denied before any Google tag executes. Google Tag Manager (`GTM-PKHBJKZ2`) and Google AdSense (`ca-pub-2808034055890408`, pending review) only execute after explicit adult user consent, and AdSense is restricted exclusively to public editorial routes (`/`, `/features`, `/about`, `/docs`, `/knowledge`, `/blog`, `/blog/*`). Interactive workspaces, tools, roadmap, pricing, legal pages, `/contact`, and minor-flagged sessions (`/ai`, `/studio`, `/workspace`, `/tools`, `/roadmap`, `/explore`, `/pricing`, `/free-ai-prompt-optimizer`, `/history`, `/settings`) are strictly excluded. Serving AdSense in the EEA, UK, or Switzerland requires enabling a Google-certified IAB TCF v2.2 CMP.',
         },
         {
           heading: '3. Subprocessors & Privacy Request Center',
@@ -1431,7 +1459,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
         },
         {
           heading: '2. Protected Ad-Free Surfaces & Third-Party Disclaimer',
-          body: 'Private AI workspaces (/ai, /workspace, /history, /settings), legal pages, /contact, and Omnia Youth minor accounts never load third-party ad tags. VIZRA does not endorse third-party advertised products or external websites.',
+          body: 'Interactive workspaces, tools, roadmap, pricing, forms, legal pages, and minor sessions (`/ai`, `/studio`, `/workspace`, `/tools`, `/roadmap`, `/explore`, `/pricing`, `/free-ai-prompt-optimizer`, `/history`, `/settings`, `/contact`, and all legal routes) never load third-party ad tags or Auto Ads containers. Advertising is restricted exclusively to public editorial routes after explicit adult consent. VIZRA does not endorse third-party advertised products or external websites.',
         },
       ],
     },
@@ -1551,7 +1579,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
       sections: [
         {
           heading: '1. Self-Service Account & Data Erasure (/settings)',
-          body: 'Sign in, open /settings, click "Delete Account & Data", type DELETE, and confirm. VIZRA executes DELETE /api/account/data, cascades Firestore profile/project/message/preference deletion, removes the Firebase Auth account, and clears local browser storage. Manual requests may be submitted via /contact (processed within 30 days).',
+          body: 'Sign in, open /settings, click "Delete Account & Data", type DELETE, and confirm. VIZRA executes DELETE /api/account/data, cascades Firestore profile/project/message/preference deletion, removes the Supabase Authentication account, and clears local browser storage. Manual requests may be submitted via /contact (processed within 30 days).',
         },
         {
           heading: '2. Retained Non-PII Receipt & Third-Party Limitations',
@@ -1819,7 +1847,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
             '10-stage persistent project lifecycle inside /workspace with searchable /history.',
             'Attach up to 5 PDFs, CSVs, images, or code files per Omnia 1.0 turn.',
             'Local 25 MB browser RAG explorer for style guides and reference documents.',
-            'Firebase Auth + UID-isolated Firestore security rules keep private drafts off search engines.',
+            'Supabase Authentication + UID-isolated Firestore security rules keep private drafts off search engines.',
           ],
         },
       ],
@@ -3177,6 +3205,7 @@ export function buildPrehydrationRootHtml(payload: RouteSeoPayload): string {
           <a href="/knowledge" style="color:#d4d4d4;text-decoration:none;">Knowledge Base</a>
           <a href="/knowledge/ai-models" style="color:#d4d4d4;text-decoration:none;">Integrated AI Models</a>
           <a href="/achievements" style="color:#d4d4d4;text-decoration:none;">Milestones</a>
+          <a href="/roadmap" style="color:#d4d4d4;text-decoration:none;">Product Roadmap</a>
           <a href="/editorial-policy" style="color:#d4d4d4;text-decoration:none;">Editorial Policy</a>
           <a href="/authors" style="color:#d4d4d4;text-decoration:none;">Authors &amp; Editors</a>
           <a href="/privacy-policy" style="color:#d4d4d4;text-decoration:none;">Privacy Policy</a>
@@ -3185,6 +3214,7 @@ export function buildPrehydrationRootHtml(payload: RouteSeoPayload): string {
           <a href="/advertising-disclosure" style="color:#d4d4d4;text-decoration:none;">Advertising Disclosure</a>
           <a href="/ai-disclaimer" style="color:#d4d4d4;text-decoration:none;">AI Disclaimer</a>
           <a href="/acceptable-use-policy" style="color:#d4d4d4;text-decoration:none;">Acceptable Use Policy</a>
+          <a href="/childrens-privacy" style="color:#d4d4d4;text-decoration:none;">Children&apos;s Privacy</a>
           <a href="/data-deletion" style="color:#d4d4d4;text-decoration:none;">Account &amp; Data Deletion</a>
           <a href="/llms.txt" style="color:#d4d4d4;text-decoration:none;">llms.txt</a>
           <a href="/sitemap.xml" style="color:#d4d4d4;text-decoration:none;">Sitemap</a>

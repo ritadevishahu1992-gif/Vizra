@@ -110,11 +110,11 @@ const TOOLS_LIST: CreativeToolItem[] = [
     id: 'video',
     name: 'Video & Scene Direction',
     category: 'visual',
-    desc: 'Multi-camera scene blocking, storyboard pacing, and motion direction — currently in development.',
+    desc: 'Multi-camera scene blocking, storyboard pacing, and motion direction — tracked on our dedicated Product Roadmap.',
     status: 'coming_soon',
     icon: Video,
     prompt: 'Plan a short cinematic motion sequence with camera direction notes.',
-    outputFormat: 'Coming Soon · Roadmap Concept',
+    outputFormat: 'Planned · Product Roadmap',
   },
 ];
 
@@ -157,10 +157,10 @@ export const ToolsPage: React.FC = () => {
             exit={{ opacity: 0, y: -16 }}
             className="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-[#141414] border border-white/[0.15] shadow-2xl text-xs text-white flex items-center gap-3"
           >
-            <span className="text-[#EB3B2D] font-mono uppercase">Staging</span>
+            <span className="text-[#EB3B2D] font-mono uppercase">Planned</span>
             <span>{stagingNotice}</span>
             <Link
-              to="/studio?section=roadmap"
+              to="/roadmap"
               className="text-[#EB3B2D] hover:underline font-medium whitespace-nowrap"
             >
               View Roadmap →
@@ -233,7 +233,7 @@ export const ToolsPage: React.FC = () => {
                           : 'text-amber-700 dark:text-amber-400'
                       }`}
                     >
-                      {tool.status === 'available' ? 'Available' : 'Coming Soon'}
+                      {tool.status === 'available' ? 'Live' : 'Planned'}
                     </span>
                   </div>
 

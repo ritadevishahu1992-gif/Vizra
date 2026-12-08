@@ -23,7 +23,10 @@
           if (raw) {
             var saved = JSON.parse(raw);
             if (saved && saved.consentVersion === '2.0' && saved.policyVersion === '2026-12-06') {
-              var adsOk = Boolean(saved.advertising || saved.marketing);
+              var currentPath = (window.location.pathname || '/').replace(/\/+$/, '').toLowerCase() || '/';
+              var editorialExact = { '/': 1, '/features': 1, '/about': 1, '/docs': 1, '/knowledge': 1, '/blog': 1 };
+              var isEditorialAdRoute = Boolean(editorialExact[currentPath] || (currentPath.indexOf('/blog/') === 0 && currentPath.length > 6));
+              var adsOk = isEditorialAdRoute && Boolean(saved.advertising || saved.marketing);
               var analyticsOk = Boolean(saved.analytics);
               window.gtag('consent', 'update', {
                 ad_storage: adsOk ? 'granted' : 'denied',
@@ -35,6 +38,7 @@
                 security_storage: 'granted'
               });
               window.adsbygoogle.requestNonPersonalizedAds = adsOk ? 0 : 1;
+              window.adsbygoogle.pauseAdRequests = adsOk ? 0 : 1;
               if ((analyticsOk || adsOk) && !document.querySelector('script[data-vizra-gtm="GTM-PKHBJKZ2"]')) {
                 window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
                 var gtmScript = document.createElement('script');

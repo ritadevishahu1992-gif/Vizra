@@ -208,7 +208,7 @@ async function runTests() {
     '/': ['Omnia 1.0', 'Features', 'Pricing', 'Explore'],
     '/features': ['Think', 'Create', 'Build', 'Explore', '10-stage'],
     '/tools': ['Editorial & Script Writing', 'Temporal Video & Scene Synthesis', 'In Staging'],
-    '/studio': ['Temporal Motion Synthesis', 'Omnia Neural Direction', 'Project Aether', 'HarmoniX'.replace('X', 'x')],
+    '/studio': ['Temporal Motion Synthesis', 'Omnia Neural Direction', 'Procedural Shader Synthesis', '/roadmap'],
     '/explore': ['ENTER THE CREATIVE UNIVERSE', 'Creators & Directors', 'Creative Developers'],
     '/pricing': ['Creator Free', '$0', 'Omnia Pro', '$19', '$24', 'VIZRA Studio', '$64', '$79'],
     '/about': ['Don’t just ask AI. Work with it', 'Zero Fabricated Citations'],

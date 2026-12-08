@@ -58,10 +58,10 @@ export const roadmapData: RoadmapItem[] = [
       'Latent tensor injection for camera motion parallax (Testing)',
     ],
     specs: [
-      { label: 'Viewport Resolution', value: 'Realtime WebGL2 / 60 FPS' },
-      { label: 'Camera Parameters', value: '18mm to 135mm Anamorphic' },
-      { label: 'Trajectory Format', value: 'Hermite Cubic Splines' },
-      { label: 'Output Quality', value: '4K DCI Cinematic Delivery' },
+      { label: 'Target Viewport', value: 'Realtime WebGL2 Preview' },
+      { label: 'Camera Controls', value: 'Virtual Focal & Dolly Curves' },
+      { label: 'Trajectory Model', value: 'Spline Path Conditioning' },
+      { label: 'Status', value: 'Planned R&D Concept' },
     ],
     interactiveType: 'camera',
   },
@@ -71,22 +71,22 @@ export const roadmapData: RoadmapItem[] = [
     codename: 'PROJECT HARMONIX',
     tagline: 'Dynamic multi-stem orchestral weaving synchronized to video beats',
     description:
-      'Generate adaptive, multi-track orchestral and electronic score stems that automatically duck, swell, and align with visual kinetic pacing and narrative sentiment arcs.',
+      'Generate adaptive, multi-track orchestral and electronic score stems designed to align with visual pacing and narrative sentiment arcs.',
     status: 'In Development',
     category: 'Audio Intelligence',
     previewBadge: 'AUDIO STEMS',
     details:
-      'Traditional AI audio generates flat, locked stereo tracks. Project Harmonix generates discrete, fully separated stem layers—orchestral strings, synthetic bass, Foley textures, and harmonic pads. Each stem dynamically responds to visual keyframes, automatically side-chaining beneath dialogue and swelling during dramatic visual transitions.',
+      'Project Harmonix explores generating separated stem layers—orchestral strings, synthetic bass, Foley textures, and harmonic pads—so editors can mix and duck stems independently alongside visual timelines. This capability is an experimental concept not yet active in production.',
     technicalMilestones: [
-      'Multi-track generative stem separation (Complete)',
-      'Sub-beat video-to-audio transient synchronization (Active)',
-      'Lossless 48kHz/24-bit multichannel audio export (Testing)',
+      'Multi-track generative stem separation (Research)',
+      'Video-to-audio transient synchronization (Concept Design)',
+      'Multichannel studio stem export (Planned)',
     ],
     specs: [
-      { label: 'Sample Rate', value: '48 kHz / 24-bit Lossless' },
-      { label: 'Discrete Stems', value: '6 Independent Layers' },
-      { label: 'Beat Alignment', value: '< 2ms Transient Accuracy' },
-      { label: 'Dynamic Range', value: '114 dB Studio Master' },
+      { label: 'Target Format', value: 'Uncompressed Stereo / Stem WAV' },
+      { label: 'Layer Architecture', value: 'Multi-Stem Separation Goal' },
+      { label: 'Sync Goal', value: 'Keyframe-Aligned Cueing' },
+      { label: 'Status', value: 'Planned R&D Concept' },
     ],
     interactiveType: 'audio',
   },
@@ -96,22 +96,22 @@ export const roadmapData: RoadmapItem[] = [
     codename: 'PROJECT CHRONOS',
     tagline: 'Cross-shot character, costume, and lighting persistence',
     description:
-      'Locks identity tokens, wardrobe geometry, and ambient physics across extended multi-scene sequences, eradicating character drift between generation takes.',
+      'Conceptual architecture aimed at preserving subject identity, wardrobe structure, and ambient lighting cues across multi-scene sequences.',
     status: 'Coming Soon',
     category: 'Video Synthesis',
     previewBadge: 'CONTINUITY',
     details:
-      'The single largest barrier to AI-driven feature film production is continuity drift. Project Chronos implements an authoritative token anchoring layer that holds facial geometry, clothing weave, lighting vectors, and environmental props across unlimited sequential generations, enabling true episodic and feature-length narratives.',
+      'Maintaining visual continuity across generated scenes remains an open challenge in generative media. Project Chronos outlines a token-anchoring architecture for retaining subject appearance, wardrobe notes, and lighting direction across sequential takes.',
     technicalMilestones: [
-      'High-dimensional identity embedding persistence (Complete)',
-      'Environmental illumination vector transfer (Active)',
-      'Long-horizon temporal continuity cache (Planned)',
+      'Identity embedding persistence prototype (Research)',
+      'Scene illumination vector transfer (Concept Design)',
+      'Long-horizon continuity cache (Planned)',
     ],
     specs: [
-      { label: 'Identity Drift', value: '< 0.04 Cosine Variance' },
-      { label: 'Cross-Shot Memory', value: 'Up to 32 Sequential Scenes' },
-      { label: 'Costume Persistence', value: 'Sub-mesh Texture Anchoring' },
-      { label: 'Lighting Coherence', value: 'PBR Spherical Harmonics' },
+      { label: 'Continuity Goal', value: 'Reduced Cross-Shot Drift' },
+      { label: 'Scene Scope', value: 'Multi-Shot Sequence Memory' },
+      { label: 'Wardrobe Goal', value: 'Reference-Guided Consistency' },
+      { label: 'Status', value: 'Planned R&D Concept' },
     ],
     interactiveType: 'consistency',
   },
@@ -121,22 +121,22 @@ export const roadmapData: RoadmapItem[] = [
     codename: 'PROJECT SYNDICATE',
     tagline: 'Real-time collaborative timeline with multi-seat branching takes',
     description:
-      'A multiplayer creative studio canvas where directors, prompt engineers, and motion editors co-direct generative timelines with live presence and non-destructive version branching.',
+      'A planned multiplayer creative canvas where directors, prompt engineers, and motion editors co-direct timelines with presence and version branching.',
     status: 'Coming Soon',
     category: 'Collaboration',
     previewBadge: 'MULTIPLAYER',
     details:
-      'Brings enterprise-grade multiplayer collaboration to generative filmmaking. Multiple team members can work on the same video reel simultaneously. The director can audition alternative takes while the audio engineer refines the score, with instant branch merging and team commentary pins right inside the timeline.',
+      'Designed to bring structured multi-seat collaboration to creative studio workflows—allowing teams to audition alternative prompt branches, pin review comments, and merge approved takes non-destructively.',
     technicalMilestones: [
-      'CRDT-based timeline state synchronization (Complete)',
-      'Zero-conflict branch merge architecture (Active)',
-      'Role-based approval permissions pipeline (Testing)',
+      'Shared timeline state synchronization design (Research)',
+      'Non-destructive take branching model (Concept Design)',
+      'Role-based approval permissions pipeline (Planned)',
     ],
     specs: [
-      { label: 'Concurrency', value: 'Up to 25 Live Team Seats' },
-      { label: 'Sync Latency', value: '< 25ms WebSocket Fabric' },
-      { label: 'Branching', value: 'Non-destructive Git-like Takes' },
-      { label: 'Presence', value: 'Sub-pixel Multi-cursor Canvas' },
+      { label: 'Collaboration Goal', value: 'Multi-Seat Studio Teams' },
+      { label: 'Sync Architecture', value: 'Low-Latency Realtime Sync' },
+      { label: 'Versioning', value: 'Non-Destructive Branching Takes' },
+      { label: 'Status', value: 'Planned R&D Concept' },
     ],
     interactiveType: 'canvas',
   },
@@ -146,22 +146,22 @@ export const roadmapData: RoadmapItem[] = [
     codename: 'PROJECT SILICON',
     tagline: 'Autonomous on-device neural inference for offline studio workstations',
     description:
-      'Run quantized multimodal creative models locally on Apple Silicon Metal and NVIDIA RTX hardware with zero network transmission and absolute privacy.',
+      'Planned local execution wrapper for running quantized open-weight models on local Apple Silicon or desktop GPU hardware.',
     status: 'Planned',
     category: 'Infrastructure',
     previewBadge: 'LOCAL EDGE',
     details:
-      'For sensitive commercial productions requiring air-gapped security, Edge Omnia brings the complete intelligence stack to the local workstation. Optimized for Apple Silicon unified memory (M-series) and NVIDIA Ada Lovelace architectures, creators can generate, direct, and master without a single byte leaving their physical studio.',
+      'For productions requiring strict local-only data residency, Edge Omnia is a planned workstation runtime targeting quantized open-weight inference without transmitting project assets over external networks.',
     technicalMilestones: [
-      '4-bit quantization benchmarks for diffusion weights (Complete)',
-      'Metal Performance Shaders acceleration kernel (Design)',
-      'Air-gapped telemetry and licensing isolation (Planned)',
+      'Quantized model packaging evaluation (Research)',
+      'Hardware-accelerated local runner design (Concept Design)',
+      'Offline licensing & local workspace sync (Planned)',
     ],
     specs: [
-      { label: 'Hardware Targets', value: 'Apple Silicon M2/M3/M4 & RTX 4090+' },
-      { label: 'Memory Footprint', value: '16GB Unified Memory Floor' },
-      { label: 'Network Requirement', value: '100% Offline Capable' },
-      { label: 'Throughput', value: '28-35 Tokens / Sec Local' },
+      { label: 'Hardware Direction', value: 'Apple Silicon & Desktop GPUs' },
+      { label: 'Execution Mode', value: 'Local Quantized Inference' },
+      { label: 'Network Goal', value: 'Offline-Capable Workflows' },
+      { label: 'Status', value: 'Planned R&D Concept' },
     ],
     interactiveType: 'edge',
   },
@@ -169,24 +169,24 @@ export const roadmapData: RoadmapItem[] = [
     id: 6,
     title: 'Tactile Cinematic Jog Controller',
     codename: 'PROJECT TACTILE',
-    tagline: 'Physical hardware precision wheel for scrubbing neural latent keyframes',
+    tagline: 'Physical hardware precision wheel for scrubbing creative timelines',
     description:
-      'Native USB-C physical controller integration giving creators weighted, haptic rotary feedback as they scrub through continuous generative diffusion frames.',
+      'Conceptual USB-C WebHID integration allowing creators to connect physical rotary jog controllers to scrub studio timelines.',
     status: 'Planned',
     category: 'Hardware & Tools',
     previewBadge: 'HAPTIC WHEEL',
     details:
-      'Touchscreens and mice lack the tactile intuition of analog editing consoles. Project Tactile defines an open USB-C HID standard allowing filmmakers to connect physical weighted jog-wheels and motorized faders to scrub through latent video steps, feeling simulated magnetic detents at every keyframe.',
+      'Project Tactile explores driverless WebHID support so editors who prefer physical jog wheels and rotary dials can scrub motion previews and keyframes directly inside browser-based studio views.',
     technicalMilestones: [
-      'HID WebUSB protocol bridge driver (Complete)',
-      'Haptic motor curve profile calibration (Design)',
-      'Physical prototype chassis validation (Planned)',
+      'WebHID rotary input mapping exploration (Research)',
+      'Customizable keyframe detent profiles (Concept Design)',
+      'Broad controller compatibility testing (Planned)',
     ],
     specs: [
-      { label: 'Scrub Resolution', value: '0.01 Frame Latent Step' },
-      { label: 'Interface', value: 'USB-C WebHID Driverless' },
-      { label: 'Haptic Feedback', value: 'Programmable Force Detents' },
-      { label: 'Response Latency', value: '< 5ms Input-to-Frame' },
+      { label: 'Control Goal', value: 'Fine-Grained Frame Scrubbing' },
+      { label: 'Protocol Target', value: 'USB-C WebHID Browser API' },
+      { label: 'Feedback Goal', value: 'Configurable Keyframe Detents' },
+      { label: 'Status', value: 'Planned R&D Concept' },
     ],
     interactiveType: 'haptic',
   },
@@ -206,6 +206,7 @@ export const VizraComingSoon: React.FC = () => {
   const [subscribedItemIds, setSubscribedItemIds] = useState<number[]>([]);
   const [submittingEmail, setSubmittingEmail] = useState(false);
   const [subscribeSuccess, setSubscribeSuccess] = useState(false);
+  const [subscribeError, setSubscribeError] = useState<string | null>(null);
   const modalRef = useRef<HTMLDivElement>(null);
 
   // Close modal on ESC key
@@ -226,6 +227,7 @@ export const VizraComingSoon: React.FC = () => {
     } else {
       document.body.style.overflow = '';
       setSubscribeSuccess(false);
+      setSubscribeError(null);
       setEmailNotification('');
     }
     return () => {
@@ -237,16 +239,37 @@ export const VizraComingSoon: React.FC = () => {
     (item) => activeFilter === 'All' || item.status === activeFilter
   );
 
-  const handleNotifySubmit = (e: React.FormEvent) => {
+  const handleNotifySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!emailNotification || !emailNotification.includes('@') || !selectedItem) return;
 
     setSubmittingEmail(true);
-    setTimeout(() => {
-      setSubmittingEmail(false);
+    setSubscribeError(null);
+    try {
+      const res = await fetch('/api/early-access', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: emailNotification.trim(),
+          role: `Roadmap Interest: ${selectedItem.title}`,
+        }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => null);
+        setSubscribeError(
+          err?.error?.message || 'Unable to register right now. Please try again shortly.'
+        );
+        return;
+      }
       setSubscribeSuccess(true);
-      setSubscribedItemIds((prev) => [...prev, selectedItem.id]);
-    }, 450);
+      setSubscribedItemIds((prev) =>
+        prev.includes(selectedItem.id) ? prev : [...prev, selectedItem.id]
+      );
+    } catch {
+      setSubscribeError('Network error while submitting waitlist request.');
+    } finally {
+      setSubmittingEmail(false);
+    }
   };
 
   return (
@@ -676,11 +699,11 @@ export const VizraComingSoon: React.FC = () => {
                 {selectedItem.details}
               </p>
 
-              {/* Technical Specifications Bento Grid inside Modal */}
+              {/* Conceptual Design Goals Bento Grid inside Modal */}
               <div className="mt-6 space-y-3">
                 <h4 className="text-xs font-mono uppercase tracking-wider text-neutral-400 flex items-center gap-1.5">
                   <Activity size={13} className="text-red-500" />
-                  <span>Target Architecture & Engineering Benchmarks</span>
+                  <span>Conceptual Design Goals (Not Production Benchmarks)</span>
                 </h4>
                 <div className="grid grid-cols-2 gap-2 text-xs font-mono">
                   {selectedItem.specs.map((spec, i) => (
@@ -737,23 +760,28 @@ export const VizraComingSoon: React.FC = () => {
                     <span>You're on the list. We'll send the sandbox invitation to your email.</span>
                   </div>
                 ) : (
-                  <form onSubmit={handleNotifySubmit} className="flex gap-2">
-                    <input
-                      type="email"
-                      required
-                      placeholder="Enter studio email..."
-                      value={emailNotification}
-                      onChange={(e) => setEmailNotification(e.target.value)}
-                      className="flex-1 rounded-lg border border-white/10 bg-neutral-900/90 px-3.5 py-2 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-red-500 transition-colors font-mono"
-                    />
-                    <button
-                      type="submit"
-                      disabled={submittingEmail}
-                      className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white font-medium text-xs transition-colors cursor-pointer disabled:opacity-50 shrink-0 font-mono"
-                    >
-                      {submittingEmail ? 'Registering...' : 'Request Access'}
-                    </button>
-                  </form>
+                  <div className="space-y-2">
+                    <form onSubmit={handleNotifySubmit} className="flex gap-2">
+                      <input
+                        type="email"
+                        required
+                        placeholder="Enter studio email..."
+                        value={emailNotification}
+                        onChange={(e) => setEmailNotification(e.target.value)}
+                        className="flex-1 rounded-lg border border-white/10 bg-neutral-900/90 px-3.5 py-2 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-red-500 transition-colors font-mono"
+                      />
+                      <button
+                        type="submit"
+                        disabled={submittingEmail}
+                        className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white font-medium text-xs transition-colors cursor-pointer disabled:opacity-50 shrink-0 font-mono"
+                      >
+                        {submittingEmail ? 'Registering...' : 'Request Access'}
+                      </button>
+                    </form>
+                    {subscribeError && (
+                      <p className="text-[11px] font-mono text-red-400">{subscribeError}</p>
+                    )}
+                  </div>
                 )}
               </div>
 

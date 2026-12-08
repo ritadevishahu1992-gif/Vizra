@@ -1,11 +1,37 @@
 /**
  * VIZRA Advertising, Analytics & Consent Runtime Controller
  *
- * Enforces strict consent-gating, route-gating, deduplication, withdrawal cleanup,
- * Google Consent Mode v2 (Basic Consent Mode) signaling, and child-safety ad suppression for:
+ * Enforces strict consent-gating, centralized editorial-only route eligibility,
+ * SPA Auto Ads DOM cleanup + MutationObserver protection, deduplication,
+ * withdrawal cleanup, Google Consent Mode v2 (Basic Consent Mode) signaling,
+ * and child-safety ad suppression for:
  *  - Google Tag Manager (GTM-PKHBJKZ2) & optional GA4 measurement ID (VITE_GA4_MEASUREMENT_ID)
- *  - Google AdSense (ca-pub-2808034055890408 — strictly gated behind Advertising consent & route eligibility)
+ *  - Google AdSense (ca-pub-2808034055890408 — strictly gated behind Advertising consent & editorial route eligibility)
  */
+
+import {
+  ADSENSE_CLIENT_ID,
+  AD_ELIGIBLE_EDITORIAL_EXACT_PATHS,
+  AD_ELIGIBLE_EDITORIAL_PREFIXES,
+  AD_EXCLUDED_PATH_PREFIXES,
+  getAdExclusionReason,
+  isAdEligibleRoute,
+  isChatInterfaceRoute,
+  isInteractiveAppRoute,
+  normalizeRoutePath,
+} from './adEligibility';
+
+export {
+  ADSENSE_CLIENT_ID,
+  AD_ELIGIBLE_EDITORIAL_EXACT_PATHS,
+  AD_ELIGIBLE_EDITORIAL_PREFIXES,
+  AD_EXCLUDED_PATH_PREFIXES,
+  getAdExclusionReason,
+  isAdEligibleRoute,
+  isChatInterfaceRoute,
+  isInteractiveAppRoute,
+  normalizeRoutePath,
+};
 
 export interface AdConsentSnapshot {
   analytics: boolean;
@@ -15,85 +41,6 @@ export interface AdConsentSnapshot {
 }
 
 export const GTM_CONTAINER_ID = 'GTM-PKHBJKZ2';
-export const ADSENSE_CLIENT_ID = 'ca-pub-2808034055890408';
-
-/**
- * Private workspaces, authentication routes, forms, and legal pages where
- * third-party advertising scripts must never inject or clutter UX.
- */
-const AD_EXCLUDED_PATH_PREFIXES = [
-  '/ai',
-  '/workspace',
-  '/history',
-  '/settings',
-  '/parental-consent',
-  '/auth',
-  '/seo-diagnostics',
-  '/dashboard',
-  '/crawler-audit',
-  '/contact',
-  '/privacy-policy',
-  '/privacy',
-  '/terms-and-conditions',
-  '/terms',
-  '/cookie-policy',
-  '/cookies',
-  '/advertising-disclosure',
-  '/ai-disclaimer',
-  '/acceptable-use-policy',
-  '/data-deletion',
-  '/childrens-privacy',
-  '/api',
-  '/live',
-] as const;
-
-/**
- * Known public content & informational routes eligible for advertising
- * when the visitor has explicitly consented to Advertising cookies and is not a minor.
- */
-const AD_ELIGIBLE_EXACT_PATHS = new Set<string>([
-  '/',
-  '/features',
-  '/tools',
-  '/studio',
-  '/pricing',
-  '/about',
-  '/docs',
-  '/knowledge',
-  '/free-ai-prompt-optimizer',
-  '/blog',
-]);
-
-export function normalizeRoutePath(pathname: string): string {
-  const clean = (pathname || '/').split('?')[0].split('#')[0].replace(/\/+$/, '');
-  return clean === '' ? '/' : clean.toLowerCase();
-}
-
-export function isChatInterfaceRoute(pathname: string): boolean {
-  const normalized = normalizeRoutePath(pathname);
-  return (
-    normalized === '/ai' ||
-    normalized.startsWith('/ai/') ||
-    normalized === '/live' ||
-    normalized.startsWith('/live/')
-  );
-}
-
-export function isAdEligibleRoute(pathname: string): boolean {
-  const normalized = normalizeRoutePath(pathname);
-  for (const prefix of AD_EXCLUDED_PATH_PREFIXES) {
-    if (normalized === prefix || normalized.startsWith(`${prefix}/`)) {
-      return false;
-    }
-  }
-  if (AD_ELIGIBLE_EXACT_PATHS.has(normalized)) {
-    return true;
-  }
-  if (normalized.startsWith('/blog/') && normalized.length > '/blog/'.length) {
-    return true;
-  }
-  return false;
-}
 
 declare global {
   interface Window {
@@ -107,6 +54,8 @@ declare global {
 }
 
 let lastTrackedAnalyticsRouteKey: string | null = null;
+let adSenseWasLoadedInSession = false;
+let excludedRouteMutationObserver: MutationObserver | null = null;
 
 function getOptionalGa4MeasurementId(): string | null {
   try {
@@ -178,6 +127,160 @@ export function applyGoogleConsentModeUpdate(
   }
 
   return { analyticsGranted, advertisingGranted, functionalGranted };
+}
+
+/**
+ * Synchronizes `<meta name="google-adsense-account">` in `<head>` during SPA navigation
+ * so excluded application routes never advertise an active AdSense publisher meta tag.
+ */
+export function syncAdSenseMetaTag(allowMeta: boolean): void {
+  if (typeof document === 'undefined' || !document.head) return;
+  const existing = Array.from(
+    document.querySelectorAll('meta[name="google-adsense-account"]')
+  );
+
+  if (!allowMeta) {
+    for (const node of existing) {
+      node.parentNode?.removeChild(node);
+    }
+    return;
+  }
+
+  if (existing.length === 0) {
+    const meta = document.createElement('meta');
+    meta.setAttribute('name', 'google-adsense-account');
+    meta.setAttribute('content', ADSENSE_CLIENT_ID);
+    document.head.appendChild(meta);
+  }
+}
+
+const AUTO_ADS_DOM_SELECTORS = [
+  '.google-auto-placed',
+  'ins.adsbygoogle',
+  'div.adsbygoogle',
+  '.adsbygoogle-noablate',
+  'iframe[id^="aswift_"]',
+  'iframe[name^="aswift_"]',
+  'iframe[id^="google_ads_iframe"]',
+  'div[id^="google_ads_iframe"]',
+  'div[id^="aswift_"]',
+  'div[data-vignette-loaded]',
+].join(', ');
+
+/**
+ * Actively purges any Google Auto Ads containers, anchor/vignette overlays, or
+ * body/html padding mutations left behind after SPA navigation from an editorial
+ * route to an excluded application route (e.g. `/blog/*` -> `/ai`, `/studio`, `/workspace`, `/tools`).
+ */
+export function purgeInjectedAutoAdsDom(): number {
+  if (typeof document === 'undefined') return 0;
+  let removed = 0;
+
+  try {
+    const nodes = Array.from(document.querySelectorAll(AUTO_ADS_DOM_SELECTORS));
+    for (const node of nodes) {
+      node.parentNode?.removeChild(node);
+      removed += 1;
+    }
+
+    // Reset Auto Ads inline layout mutations (e.g. anchor ad top/bottom padding or min-height)
+    const bodyStyle = document.body?.style;
+    if (bodyStyle) {
+      if (bodyStyle.paddingTop) bodyStyle.removeProperty('padding-top');
+      if (bodyStyle.paddingBottom) bodyStyle.removeProperty('padding-bottom');
+      if (bodyStyle.height === 'auto') bodyStyle.removeProperty('height');
+    }
+    const htmlStyle = document.documentElement?.style;
+    if (htmlStyle) {
+      if (htmlStyle.paddingTop) htmlStyle.removeProperty('padding-top');
+      if (htmlStyle.paddingBottom) htmlStyle.removeProperty('padding-bottom');
+    }
+  } catch {
+    // Non-fatal in minimal DOM test stubs
+  }
+
+  return removed;
+}
+
+function isAutoAdsElement(node: Node): boolean {
+  if (!node || node.nodeType !== 1) return false;
+  const el = node as Element;
+  if (typeof el.matches === 'function' && el.matches(AUTO_ADS_DOM_SELECTORS)) {
+    return true;
+  }
+  const id = (el.getAttribute?.('id') || '').toLowerCase();
+  const className = (el.getAttribute?.('class') || '').toLowerCase();
+  if (
+    className.includes('google-auto-placed') ||
+    className.includes('adsbygoogle') ||
+    id.startsWith('aswift_') ||
+    id.startsWith('google_ads_iframe')
+  ) {
+    return true;
+  }
+  return false;
+}
+
+export function disconnectExcludedRouteAutoAdsGuard(): void {
+  if (excludedRouteMutationObserver) {
+    try {
+      excludedRouteMutationObserver.disconnect();
+    } catch {
+      // Ignore cleanup error
+    }
+    excludedRouteMutationObserver = null;
+  }
+}
+
+/**
+ * Attaches a lightweight DOM guard on excluded routes when AdSense was previously
+ * loaded in the same SPA session so delayed Auto Ads timers cannot inject ad units
+ * into `/ai`, `/studio`, `/workspace`, `/tools`, `/roadmap`, auth, or legal views.
+ */
+export function ensureExcludedRouteAutoAdsGuard(): void {
+  if (
+    typeof window === 'undefined' ||
+    typeof document === 'undefined' ||
+    typeof MutationObserver === 'undefined'
+  ) {
+    return;
+  }
+  if (!adSenseWasLoadedInSession || excludedRouteMutationObserver) {
+    return;
+  }
+
+  const rootTarget = document.body || document.documentElement;
+  if (!rootTarget) return;
+
+  try {
+    excludedRouteMutationObserver = new MutationObserver((mutations) => {
+      let needsCleanup = false;
+      for (const mutation of mutations) {
+        for (const added of Array.from(mutation.addedNodes || [])) {
+          if (isAutoAdsElement(added)) {
+            added.parentNode?.removeChild(added);
+            needsCleanup = true;
+          } else if (
+            added.nodeType === 1 &&
+            typeof (added as Element).querySelector === 'function' &&
+            (added as Element).querySelector(AUTO_ADS_DOM_SELECTORS)
+          ) {
+            needsCleanup = true;
+          }
+        }
+      }
+      if (needsCleanup) {
+        purgeInjectedAutoAdsDom();
+      }
+    });
+
+    excludedRouteMutationObserver.observe(rootTarget, {
+      childList: true,
+      subtree: true,
+    });
+  } catch {
+    excludedRouteMutationObserver = null;
+  }
 }
 
 /**
@@ -318,7 +421,7 @@ export function resetAnalyticsPageViewTracker(): void {
 const ADSENSE_SCRIPT_SRC = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT_ID}`;
 
 /**
- * Loads Google AdSense strictly once ONLY when Advertising consent, route eligibility,
+ * Loads Google AdSense strictly once ONLY when Advertising consent, editorial route eligibility,
  * and adult age-assurance checks all pass.
  */
 export function ensureAdSenseScriptLoaded(): boolean {
@@ -330,7 +433,10 @@ export function ensureAdSenseScriptLoaded(): boolean {
       src.includes('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js')
     );
   });
-  if (existing) return true;
+  if (existing) {
+    adSenseWasLoadedInSession = true;
+    return true;
+  }
 
   const script = document.createElement('script');
   script.src = ADSENSE_SCRIPT_SRC;
@@ -341,14 +447,15 @@ export function ensureAdSenseScriptLoaded(): boolean {
   const target = document.head || document.documentElement || document.body;
   if (target) {
     target.appendChild(script);
+    adSenseWasLoadedInSession = true;
     return true;
   }
   return false;
 }
 
 /**
- * Removes AdSense script tags when Advertising consent is not granted, withdrawn,
- * or navigating to private/excluded routes or minor sessions.
+ * Removes AdSense script tags AND purges any injected Auto Ads DOM containers
+ * when Advertising consent is not granted, withdrawn, or navigating to excluded routes or minor sessions.
  */
 export function removeAdSenseScripts(): number {
   if (typeof document === 'undefined') return 0;
@@ -364,11 +471,13 @@ export function removeAdSenseScripts(): number {
     node.parentNode?.removeChild(node);
     removed += 1;
   }
+  purgeInjectedAutoAdsDom();
   return removed;
 }
 
 export interface AdSyncResult {
   routeEligible: boolean;
+  exclusionReason: string | null;
   isMinorOrYouth: boolean;
   isAuthenticated: boolean;
   analyticsConsentGranted: boolean;
@@ -376,13 +485,15 @@ export interface AdSyncResult {
   gtmActive: boolean;
   ga4Active: boolean;
   adSenseActive: boolean;
+  purgedAutoAdsNodes: number;
 }
 
 /**
  * Master reconciliation entry point invoked on route change, consent change,
  * and authentication / age-assurance state updates.
  * Enforces Basic Consent Mode: zero optional analytics (GTM/GA4) or advertising
- * (AdSense) scripts load before the applicable category consent is granted.
+ * (AdSense) scripts load before the applicable category consent is granted, and
+ * strictly blocks/purges Auto Ads on all excluded routes and minor sessions.
  */
 export function syncAdvertisingAndConsentRuntime(params: {
   pathname: string;
@@ -393,7 +504,8 @@ export function syncAdvertisingAndConsentRuntime(params: {
   const isMinorOrYouth = Boolean(params.isMinorOrYouth);
   const isAuthenticated = Boolean(params.isAuthenticated);
   const isChatRoute = isChatInterfaceRoute(params.pathname);
-  const routeEligible = isAdEligibleRoute(params.pathname);
+  const exclusionReason = getAdExclusionReason(params.pathname);
+  const routeEligible = exclusionReason === null;
 
   const { analyticsGranted, advertisingGranted } = applyGoogleConsentModeUpdate(
     params.consent,
@@ -404,7 +516,10 @@ export function syncAdvertisingAndConsentRuntime(params: {
     }
   );
 
-  // Basic Consent Mode: only load GTM / optional GA4 when Analytics (or Advertising for GTM) consent is granted
+  // Sync publisher verification meta tag strictly on eligible adult-capable editorial routes
+  syncAdSenseMetaTag(routeEligible && !isChatRoute && !isMinorOrYouth);
+
+  // Basic Consent Mode: only load GTM / optional GA4 when Analytics (or eligible Advertising) consent is granted
   let gtmActive = false;
   let ga4Active = false;
   if (!isMinorOrYouth && (analyticsGranted || advertisingGranted)) {
@@ -419,16 +534,21 @@ export function syncAdvertisingAndConsentRuntime(params: {
     removeGoogleAnalyticsTags();
   }
 
-  // Strictly gate Google AdSense script behind explicit Advertising consent + route eligibility + adult check
+  // Strictly gate Google AdSense script behind explicit Advertising consent + editorial route eligibility + adult check
   let adSenseActive = false;
+  let purgedAutoAdsNodes = 0;
   if (routeEligible && !isChatRoute && !isMinorOrYouth && advertisingGranted) {
+    disconnectExcludedRouteAutoAdsGuard();
     adSenseActive = ensureAdSenseScriptLoaded();
   } else {
     removeAdSenseScripts();
+    purgedAutoAdsNodes = purgeInjectedAutoAdsDom();
+    ensureExcludedRouteAutoAdsGuard();
   }
 
   return {
     routeEligible,
+    exclusionReason,
     isMinorOrYouth,
     isAuthenticated,
     analyticsConsentGranted: analyticsGranted,
@@ -436,5 +556,6 @@ export function syncAdvertisingAndConsentRuntime(params: {
     gtmActive,
     ga4Active,
     adSenseActive,
+    purgedAutoAdsNodes,
   };
 }
