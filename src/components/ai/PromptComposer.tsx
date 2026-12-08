@@ -461,16 +461,16 @@ export const PromptComposer: React.FC<PromptComposerProps> = ({
               <motion.div
                 initial={{ opacity: 0, y: 4, scale: 0.96 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#DC143C]/14 border border-[#DC143C]/35 text-xs font-medium text-rose-100"
+                className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#DC143C]/10 dark:bg-[#DC143C]/14 border border-[#DC143C]/35 text-xs font-medium text-rose-900 dark:text-rose-100"
               >
                 <span className="text-[#DC143C] font-display font-semibold">Active</span>
-                <span aria-hidden="true" className="text-rose-300/60">·</span>
+                <span aria-hidden="true" className="text-rose-400 dark:text-rose-300/60">·</span>
                 <span>{activeModeLabel}</span>
                 <button
                   type="button"
                   onClick={() => onSelectMode('quick')}
                   aria-label={`Disable ${activeModeLabel}`}
-                  className="ml-0.5 p-0.5 rounded-full text-rose-200/80 hover:text-white hover:bg-[#DC143C]/25 transition-colors cursor-pointer"
+                  className="ml-0.5 p-0.5 rounded-full text-rose-700 hover:text-rose-950 dark:text-rose-200/80 dark:hover:text-white hover:bg-[#DC143C]/20 transition-colors cursor-pointer"
                 >
                   <X size={12} />
                 </button>

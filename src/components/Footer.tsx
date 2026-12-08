@@ -97,6 +97,8 @@ export const Footer: React.FC = () => {
   const statusToneClass =
     availability === 'operational'
       ? 'text-emerald-700 dark:text-emerald-400'
+      : availability === 'checking' || availability === 'offline'
+      ? 'text-neutral-700 dark:text-neutral-300'
       : availability === 'degraded' || availability === 'maintenance'
       ? 'text-amber-700 dark:text-amber-400'
       : availability === 'preview'
@@ -106,6 +108,8 @@ export const Footer: React.FC = () => {
   const dotToneClass =
     availability === 'operational'
       ? 'bg-emerald-500'
+      : availability === 'checking' || availability === 'offline'
+      ? 'bg-neutral-500 dark:bg-neutral-400'
       : availability === 'degraded' || availability === 'maintenance'
       ? 'bg-amber-500'
       : availability === 'preview'

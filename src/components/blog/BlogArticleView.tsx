@@ -18,7 +18,7 @@ import {
   Clock,
   Loader2,
 } from 'lucide-react';
-import type { BlogBlock, BlogPost, BlogSource } from '../../data/blog/types';
+import type { BlogBlock, BlogPost, BlogPostSummary, BlogSource } from '../../data/blog/types';
 import {
   DEFAULT_BLOG_LANGUAGE,
   getBlogLanguageOrDefault,
@@ -49,7 +49,7 @@ import {
 
 interface BlogArticleViewProps {
   post: BlogPost;
-  allPosts: BlogPost[];
+  allPosts: Array<BlogPost | BlogPostSummary>;
   languageCode?: string;
   isFallbackToSource?: boolean;
   translationStatus?: TranslationStatus;

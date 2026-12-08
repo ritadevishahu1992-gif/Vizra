@@ -639,7 +639,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
 
             {/* Platform Group */}
             <div className="space-y-1">
-              <div className="text-[10px] font-mono uppercase tracking-wider text-neutral-500 px-3 pb-1">
+              <div className="text-[10px] font-mono uppercase tracking-wider text-neutral-500 dark:text-neutral-400 px-3 pb-1">
                 Platform
               </div>
               <MotionLink
@@ -648,13 +648,13 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
                 {...DROPDOWN_ITEM_MOTION}
                 className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                   location.pathname === '/'
-                    ? 'bg-white/[0.06] text-white border border-white/[0.08]'
-                    : 'text-neutral-300 hover:text-white hover:bg-white/[0.04]'
+                    ? 'bg-neutral-100 text-neutral-950 border border-neutral-200 dark:bg-white/[0.06] dark:text-white dark:border-white/[0.08]'
+                    : 'text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100/70 dark:text-neutral-300 dark:hover:text-white dark:hover:bg-white/[0.04]'
                 }`}
               >
                 <span>Home</span>
                 {location.pathname === '/' && (
-                  <span className="text-[10px] font-mono text-[#EB3B2D]">Active</span>
+                  <span className="text-[10px] font-mono text-[#DC2626] dark:text-[#EB3B2D]">Active</span>
                 )}
               </MotionLink>
               {platformDropdownItems.map((item) => {
@@ -668,16 +668,16 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
                     {...DROPDOWN_ITEM_MOTION}
                     className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                       active
-                        ? 'bg-white/[0.06] text-white border border-white/[0.08]'
-                        : 'text-neutral-300 hover:text-white hover:bg-white/[0.04]'
+                        ? 'bg-neutral-100 text-neutral-950 border border-neutral-200 dark:bg-white/[0.06] dark:text-white dark:border-white/[0.08]'
+                        : 'text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100/70 dark:text-neutral-300 dark:hover:text-white dark:hover:bg-white/[0.04]'
                     }`}
                   >
                     <span className="flex items-center gap-2.5">
-                      <Icon size={15} className={active ? 'text-[#EB3B2D]' : 'text-neutral-500'} />
+                      <Icon size={15} className={active ? 'text-[#DC2626] dark:text-[#EB3B2D]' : 'text-neutral-500'} />
                       <span>{item.label}</span>
                     </span>
                     {active && (
-                      <span className="text-[10px] font-mono text-[#EB3B2D]">Active</span>
+                      <span className="text-[10px] font-mono text-[#DC2626] dark:text-[#EB3B2D]">Active</span>
                     )}
                   </MotionLink>
                 );
@@ -685,8 +685,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
             </div>
 
             {/* Resources Group */}
-            <div className="space-y-1 pt-3 border-t border-white/[0.06]">
-              <div className="text-[10px] font-mono uppercase tracking-wider text-neutral-500 px-3 pb-1">
+            <div className="space-y-1 pt-3 border-t border-neutral-200 dark:border-white/[0.06]">
+              <div className="text-[10px] font-mono uppercase tracking-wider text-neutral-500 dark:text-neutral-400 px-3 pb-1">
                 Resources
               </div>
               {directNavLinks.map((link) => {
@@ -700,16 +700,16 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
                     {...DROPDOWN_ITEM_MOTION}
                     className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                       active
-                        ? 'bg-white/[0.06] text-white border border-white/[0.08]'
-                        : 'text-neutral-300 hover:text-white hover:bg-white/[0.04]'
+                        ? 'bg-neutral-100 text-neutral-950 border border-neutral-200 dark:bg-white/[0.06] dark:text-white dark:border-white/[0.08]'
+                        : 'text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100/70 dark:text-neutral-300 dark:hover:text-white dark:hover:bg-white/[0.04]'
                     }`}
                   >
                     <span className="flex items-center gap-2.5">
-                      <Icon size={15} className={active ? 'text-[#EB3B2D]' : 'text-neutral-500'} />
+                      <Icon size={15} className={active ? 'text-[#DC2626] dark:text-[#EB3B2D]' : 'text-neutral-500'} />
                       <span>{link.label}</span>
                     </span>
                     {active && (
-                      <span className="text-[10px] font-mono text-[#EB3B2D]">Active</span>
+                      <span className="text-[10px] font-mono text-[#DC2626] dark:text-[#EB3B2D]">Active</span>
                     )}
                   </MotionLink>
                 );
@@ -717,8 +717,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
             </div>
 
             {/* Company Group */}
-            <div className="space-y-1 pt-3 border-t border-white/[0.06]">
-              <div className="text-[10px] font-mono uppercase tracking-wider text-neutral-500 px-3 pb-1">
+            <div className="space-y-1 pt-3 border-t border-neutral-200 dark:border-white/[0.06]">
+              <div className="text-[10px] font-mono uppercase tracking-wider text-neutral-500 dark:text-neutral-400 px-3 pb-1">
                 Company
               </div>
               {companyDropdownItems.map((item) => {
@@ -732,16 +732,16 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
                     {...DROPDOWN_ITEM_MOTION}
                     className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                       active
-                        ? 'bg-white/[0.06] text-white border border-white/[0.08]'
-                        : 'text-neutral-300 hover:text-white hover:bg-white/[0.04]'
+                        ? 'bg-neutral-100 text-neutral-950 border border-neutral-200 dark:bg-white/[0.06] dark:text-white dark:border-white/[0.08]'
+                        : 'text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100/70 dark:text-neutral-300 dark:hover:text-white dark:hover:bg-white/[0.04]'
                     }`}
                   >
                     <span className="flex items-center gap-2.5">
-                      <Icon size={15} className={active ? 'text-[#EB3B2D]' : 'text-neutral-500'} />
+                      <Icon size={15} className={active ? 'text-[#DC2626] dark:text-[#EB3B2D]' : 'text-neutral-500'} />
                       <span>{item.label}</span>
                     </span>
                     {active && (
-                      <span className="text-[10px] font-mono text-[#EB3B2D]">Active</span>
+                      <span className="text-[10px] font-mono text-[#DC2626] dark:text-[#EB3B2D]">Active</span>
                     )}
                   </MotionLink>
                 );
@@ -749,47 +749,47 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
             </div>
 
             {/* Legal & Launch Action */}
-            <div className="space-y-3 pt-3 border-t border-white/[0.06]">
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-3 text-xs text-neutral-500">
+            <div className="space-y-3 pt-3 border-t border-neutral-200 dark:border-white/[0.06]">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-3 text-xs text-neutral-600 dark:text-neutral-500">
                 <Link
                   to="/privacy-policy"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="hover:text-neutral-200 transition-colors"
+                  className="hover:text-neutral-950 dark:hover:text-neutral-200 transition-colors"
                 >
                   Privacy
                 </Link>
                 <Link
                   to="/terms-and-conditions"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="hover:text-neutral-200 transition-colors"
+                  className="hover:text-neutral-950 dark:hover:text-neutral-200 transition-colors"
                 >
                   Terms
                 </Link>
                 <Link
                   to="/cookie-policy"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="hover:text-neutral-200 transition-colors"
+                  className="hover:text-neutral-950 dark:hover:text-neutral-200 transition-colors"
                 >
                   Cookies
                 </Link>
                 <Link
                   to="/advertising-disclosure"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="hover:text-neutral-200 transition-colors"
+                  className="hover:text-neutral-950 dark:hover:text-neutral-200 transition-colors"
                 >
                   Ads
                 </Link>
                 <Link
                   to="/ai-disclaimer"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="hover:text-neutral-200 transition-colors"
+                  className="hover:text-neutral-950 dark:hover:text-neutral-200 transition-colors"
                 >
                   AI Disclaimer
                 </Link>
                 <Link
                   to="/data-deletion"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="hover:text-neutral-200 transition-colors"
+                  className="hover:text-neutral-950 dark:hover:text-neutral-200 transition-colors"
                 >
                   Data Deletion
                 </Link>
@@ -799,7 +799,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
                     setMobileMenuOpen(false);
                     openCookiePreferencesModal('Footer Settings');
                   }}
-                  className="text-neutral-400 hover:text-white underline underline-offset-4 transition-colors cursor-pointer"
+                  className="text-neutral-700 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white underline underline-offset-4 transition-colors cursor-pointer"
                 >
                   Privacy &amp; Cookie Settings
                 </button>
@@ -811,10 +811,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
                   setMobileMenuOpen(false);
                   handleLaunch();
                 }}
-                className="w-full h-11 rounded-xl bg-white text-[#09090B] hover:bg-neutral-200 font-display font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                className="w-full h-11 rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 dark:bg-white dark:text-[#09090B] dark:hover:bg-neutral-200 font-display font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer transition-colors"
               >
                 <span>Launch Omnia 1.0</span>
-                <ArrowUpRight size={15} className="text-[#DC2626]" />
+                <ArrowUpRight size={15} className="text-[#EB3B2D] dark:text-[#DC2626]" />
               </button>
             </div>
           </motion.div>

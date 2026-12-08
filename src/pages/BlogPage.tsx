@@ -18,8 +18,9 @@ import {
   BlogLanguageSelector,
   type LanguageCoverageItem,
 } from '../components/blog/BlogLanguageSelector';
-import { getPublishedBlogPost, getPublishedBlogPosts } from '../data/blogPosts';
-import type { BlogPost } from '../data/blog/types';
+import { getPublishedBlogSummaries } from '../data/blogSummaries';
+import { loadPublishedBlogPost } from '../data/blogPostLoader';
+import type { BlogPost, BlogPostSummary } from '../data/blog/types';
 import {
   DEFAULT_BLOG_LANGUAGE,
   TOTAL_BLOG_LANGUAGES,
@@ -89,8 +90,33 @@ export const BlogPage: React.FC = () => {
     [activeLanguage]
   );
 
-  const staticPublishedPosts = useMemo(() => getPublishedBlogPosts(), []);
-  const staticActivePost = activeSlug ? getPublishedBlogPost(activeSlug) : undefined;
+  const staticPublishedPosts = useMemo(() => getPublishedBlogSummaries(), []);
+  const [staticActivePost, setStaticActivePost] = useState<BlogPost | undefined>(undefined);
+  const [loadingStaticPost, setLoadingStaticPost] = useState<boolean>(Boolean(activeSlug));
+
+  // Dynamically load individual static article chunk (~100 KB) on demand
+  useEffect(() => {
+    if (!activeSlug || isInvalidLanguageRoute) {
+      setStaticActivePost(undefined);
+      setLoadingStaticPost(false);
+      return;
+    }
+    let active = true;
+    setLoadingStaticPost(true);
+    loadPublishedBlogPost(activeSlug)
+      .then((post) => {
+        if (active) setStaticActivePost(post);
+      })
+      .catch(() => {
+        if (active) setStaticActivePost(undefined);
+      })
+      .finally(() => {
+        if (active) setLoadingStaticPost(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [activeSlug, isInvalidLanguageRoute]);
 
   // Live localized data states
   const [languageCoverage, setLanguageCoverage] = useState<
@@ -185,7 +211,7 @@ export const BlogPage: React.FC = () => {
   }, [activeLanguage, activeSlug, isInvalidLanguageRoute]);
 
   // Merge localized titles/excerpts/dynamic articles onto the blog catalog for display
-  const publishedPosts = useMemo<BlogPost[]>(() => {
+  const publishedPosts = useMemo<BlogPostSummary[]>(() => {
     if (!localizedListing || localizedListing.items.length === 0) {
       return staticPublishedPosts;
     }
@@ -225,13 +251,9 @@ export const BlogPage: React.FC = () => {
         featuredImage: item.featuredImage,
         featuredImageAlt: item.featuredImageAlt,
         featuredImageCaption: item.featuredImageAlt,
-        keyTakeaways: [],
-        sections: [],
-        faqs: [],
-        sources: [],
+        sourceCount: 0,
+        claimsExaminedCount: 0,
         relatedSlugs: [],
-        internalLinks: [],
-        body: [item.excerpt],
       };
     });
   }, [staticPublishedPosts, localizedListing]);
@@ -323,8 +345,25 @@ export const BlogPage: React.FC = () => {
     );
   }
 
-  // Non-existent article slug or unsupported language code
-  if (isInvalidLanguageRoute || (activeSlug && !activePost && (!loadingArticle || articleNotFoundRemote))) {
+  // Non-existent article slug or unsupported language code (wait until lazy chunk + API finish checking)
+  if (activeSlug && !isInvalidLanguageRoute && !activePost && (loadingStaticPost || loadingArticle) && !articleNotFoundRemote) {
+    return (
+      <PageLayout
+        title="Loading Article — Vizra Blog"
+        description="Loading VIZRA technical monograph..."
+        canonicalPath={getLocalizedBlogPath(activeLanguage, activeSlug)}
+      >
+        <section className="pt-36 pb-24 px-6 flex items-center justify-center">
+          <div className="flex items-center gap-3 text-xs font-mono text-neutral-600 dark:text-neutral-400">
+            <span className="w-2 h-2 rounded-full bg-[#EB3B2D] animate-ping" />
+            <span>Loading monograph...</span>
+          </div>
+        </section>
+      </PageLayout>
+    );
+  }
+
+  if (isInvalidLanguageRoute || (activeSlug && !activePost && !loadingStaticPost && (!loadingArticle || articleNotFoundRemote))) {
     return (
       <PageLayout
         title="Article Not Found — Vizra Blog"
@@ -587,7 +626,7 @@ export const BlogPage: React.FC = () => {
                     </p>
                     <div className="pt-2 flex items-center justify-between border-t border-neutral-200 dark:border-white/[0.08] text-xs font-mono text-neutral-500 dark:text-neutral-400 tabular-nums">
                       <span>
-                        {leadPost.readTimeMinutes} min read · {leadPost.sources.length} sources
+                        {leadPost.readTimeMinutes} min read · {leadPost.sourceCount} sources
                       </span>
                       <span className="inline-flex items-center gap-1.5 text-neutral-950 dark:text-white group-hover:text-[#EB3B2D] transition-colors font-medium">
                         <span>Read Monograph</span>
@@ -632,7 +671,7 @@ export const BlogPage: React.FC = () => {
                         <div className="space-y-2.5">
                           <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#EB3B2D] tabular-nums">
                             Article {String(post.number).padStart(2, '0')} ·{' '}
-                            {post.readTimeMinutes} min read · {post.sources.length} sources
+                            {post.readTimeMinutes} min read · {post.sourceCount} sources
                           </div>
                           <h3 className="font-display text-xl font-semibold leading-snug text-neutral-950 dark:text-white group-hover:text-[#EB3B2D] transition-colors [text-wrap:balance]">
                             {post.title}
@@ -705,7 +744,7 @@ export const BlogPage: React.FC = () => {
                       </div>
                       <div className="md:col-span-2 flex md:flex-col md:items-end justify-between gap-2 text-xs font-mono text-neutral-500 tabular-nums">
                         <span>{post.readTimeMinutes} min read</span>
-                        <span>{post.sources.length} sources</span>
+                        <span>{post.sourceCount} sources</span>
                         <span className="inline-flex items-center gap-1 text-neutral-900 dark:text-white group-hover:text-[#EB3B2D] transition-colors">
                           <span>Read</span>
                           <ArrowRight size={13} />
@@ -755,7 +794,7 @@ export const BlogPage: React.FC = () => {
                         <div className="space-y-2.5">
                           <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#EB3B2D] tabular-nums">
                             Article {String(post.number).padStart(2, '0')} ·{' '}
-                            {post.readTimeMinutes} min read · {post.sources.length} sources
+                            {post.readTimeMinutes} min read · {post.sourceCount} sources
                           </div>
                           <h3 className="font-display text-xl font-semibold leading-snug text-neutral-950 dark:text-white group-hover:text-[#EB3B2D] transition-colors [text-wrap:balance]">
                             {post.title}
@@ -822,7 +861,7 @@ export const BlogPage: React.FC = () => {
                       </div>
                       <div className="md:col-span-2 flex md:flex-col md:items-end justify-between gap-2 text-xs font-mono text-neutral-500 tabular-nums">
                         <span>{post.readTimeMinutes} min read</span>
-                        <span>{post.sources.length} sources</span>
+                        <span>{post.sourceCount} sources</span>
                         <span className="inline-flex items-center gap-1 text-neutral-900 dark:text-white group-hover:text-[#EB3B2D] transition-colors">
                           <span>Read</span>
                           <ArrowRight size={13} />
@@ -872,7 +911,7 @@ export const BlogPage: React.FC = () => {
                         <div className="space-y-2.5">
                           <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#EB3B2D] tabular-nums">
                             Article {String(post.number).padStart(2, '0')} ·{' '}
-                            {post.readTimeMinutes} min read · {post.sources.length} sources
+                            {post.readTimeMinutes} min read · {post.sourceCount} sources
                           </div>
                           <h3 className="font-display text-xl font-semibold leading-snug text-neutral-950 dark:text-white group-hover:text-[#EB3B2D] transition-colors [text-wrap:balance]">
                             {post.title}
@@ -939,7 +978,7 @@ export const BlogPage: React.FC = () => {
                       </div>
                       <div className="md:col-span-2 flex md:flex-col md:items-end justify-between gap-2 text-xs font-mono text-neutral-500 tabular-nums">
                         <span>{post.readTimeMinutes} min read</span>
-                        <span>{post.sources.length} sources</span>
+                        <span>{post.sourceCount} sources</span>
                         <span className="inline-flex items-center gap-1 text-neutral-900 dark:text-white group-hover:text-[#EB3B2D] transition-colors">
                           <span>Read</span>
                           <ArrowRight size={13} />

@@ -59,6 +59,12 @@ export default defineConfig(() => {
             if (id.includes('node_modules/@google/genai/')) {
               return 'vendor-genai';
             }
+            if (id.includes('node_modules/katex/')) {
+              return 'vendor-katex';
+            }
+            if (id.includes('node_modules/dompurify/')) {
+              return 'vendor-dompurify';
+            }
             return undefined;
           },
         },

@@ -5383,13 +5383,31 @@ Core Responsibilities:
 
     const hasGroq = Boolean(getGroqApiKey());
     const hasOpenRouter = Boolean(getOpenRouterApiKey());
-    const hasAnyAiProvider = Boolean(ai || hasGroq || hasOpenRouter);
     const providerHealth = getProviderHealthSnapshot({ geminiConfigured: !!ai });
 
+    const configuredProviders = Object.values(providerHealth).filter(
+      (p) => p.status !== 'unconfigured'
+    );
+    const healthyProviders = configuredProviders.filter((p) => p.status === 'healthy');
+    const degradedProviders = configuredProviders.filter((p) => p.status === 'degraded');
+    const failoverHealthy =
+      providerHealth.groq.status === 'healthy' ||
+      providerHealth.openrouter.status === 'healthy';
+    const hasAnyHealthyProvider = healthyProviders.length > 0;
+    const hasAnyUsableProvider = hasAnyHealthyProvider || degradedProviders.length > 0;
+    const hasAnyAiProvider = Boolean(ai || hasGroq || hasOpenRouter) && hasAnyUsableProvider;
+
     let serviceState: 'normal' | 'heavy_traffic' | 'limited_access' = 'normal';
-    if (!hasAnyAiProvider || (allModelsDegraded && !hasGroq && !hasOpenRouter) || queueSaturated) {
+    if (
+      !hasAnyAiProvider ||
+      !hasAnyUsableProvider ||
+      (allModelsDegraded && !failoverHealthy) ||
+      queueSaturated
+    ) {
       serviceState = 'limited_access';
     } else if (
+      degradedProviders.length > 0 ||
+      configuredProviders.some((p) => p.status === 'auth_error' || p.status === 'billing_error') ||
       queueSnap.queuedCount > 0 ||
       highConcurrency ||
       degradedModelsCount > 0 ||
@@ -5398,12 +5416,31 @@ Core Responsibilities:
       serviceState = 'heavy_traffic';
     }
 
+    const aiEngineStatus: 'operational' | 'degraded' | 'unavailable' =
+      serviceState === 'limited_access'
+        ? 'unavailable'
+        : serviceState === 'heavy_traffic'
+        ? 'degraded'
+        : 'operational';
+
     res.json({
       status: 'ok',
       serviceState,
       service: 'Vizra AI Creative Studio',
       engine: 'Omnia 1.0',
       runtime: process.env.VERCEL ? 'vercel-serverless' : 'node-server',
+      gateway: {
+        status: 'online',
+        reachable: true,
+        runtime: process.env.VERCEL ? 'vercel-serverless' : 'node-server',
+      },
+      aiEngine: {
+        status: aiEngineStatus,
+        healthyProviders: healthyProviders.map((p) => p.provider),
+        degradedProviders: degradedProviders.map((p) => p.provider),
+        configuredProviders: configuredProviders.map((p) => p.provider),
+        hasAutomaticFailover: configuredProviders.length > 1,
+      },
       hasGemini: !!ai,
       hasGroq,
       hasOpenRouter,
@@ -5419,6 +5456,7 @@ Core Responsibilities:
         p95QueueWaitMs: Math.round(queueSnap.p95QueueWaitMs || 0),
         avgResponseLatencyMs: Math.round(obsMetrics.averageLatencyMs || 0),
         p95ResponseLatencyMs: Math.round(obsMetrics.p95LatencyMs || 0),
+        modelHealth: detailedModelHealth,
         durableQueueBackend: durableSnap.backend,
         idempotentReplays: durableSnap.idempotentReplays,
         failedAiRequests: obsMetrics.reliability.failedAiRequests,
@@ -7570,7 +7608,7 @@ Core Responsibilities:
     res.sendFile(path.resolve(__dirname, 'public', '5ca94201a0d04f8ea805259202bffce5.txt'));
   });
 
-  // Monetag site verification service worker at root (/sw.js)
+  // Legacy service worker cleanup / unregistration script (/sw.js)
   app.get('/sw.js', (_req, res) => {
     const publicSwPath = path.resolve(__dirname, 'public', 'sw.js');
     const rootSwPath = path.resolve(__dirname, 'sw.js');
@@ -7579,6 +7617,13 @@ Core Responsibilities:
     res.setHeader('Service-Worker-Allowed', '/');
     res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
     res.sendFile(targetPath);
+  });
+
+  // Explicitly reject legacy /service-worker.js requests with real HTTP 404 (prevents Soft 404)
+  app.get('/service-worker.js', (_req, res) => {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    res.status(404).type('text/plain; charset=utf-8').send('Not Found');
   });
 
   // Explicit ads.txt, robots.txt, sitemap.xml & og-image.png handlers guaranteeing exact MIME types
@@ -7770,7 +7815,65 @@ Core Responsibilities:
     return resolveRouteSeoPayload(reqPath);
   }
 
+  function buildMinimalHtmlDocumentShell(): string {
+    return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- VIZRA_SEO_HEAD_START -->
+    <title>404 Page Not Found — Vizra AI Creative Studio</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <!-- VIZRA_SEO_HEAD_END -->
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>`;
+  }
+
+  function resolveHtmlTemplateForStatus(httpStatus: number): string {
+    const candidates =
+      httpStatus === 404
+        ? [
+            path.resolve(__dirname, 'dist', '404.html'),
+            path.resolve(__dirname, 'dist', 'index.html'),
+            path.resolve(__dirname, 'index.html'),
+          ]
+        : [
+            path.resolve(__dirname, 'dist', 'index.html'),
+            path.resolve(__dirname, 'index.html'),
+          ];
+    for (const candidate of candidates) {
+      if (fs.existsSync(candidate)) {
+        return fs.readFileSync(candidate, 'utf-8');
+      }
+    }
+    return buildMinimalHtmlDocumentShell();
+  }
+
   if (options?.attachFrontendMiddleware === false) {
+    // Vercel serverless / headless Express mode: serve SEO-accurate HTML or real HTTP 404s for rewritten routes
+    app.get('*', (req, res, next) => {
+      const reqPath = req.path || '/';
+      if (
+        reqPath.startsWith('/api/') ||
+        reqPath === '/ai-information' ||
+        reqPath.startsWith('/ai-information/') ||
+        reqPath === '/live'
+      ) {
+        return next();
+      }
+      const seoPayload = resolveServerRouteSeoPayload(reqPath);
+      const rawHtml = resolveHtmlTemplateForStatus(seoPayload.httpStatus);
+      const finalHtml = injectSeoIntoHtml(rawHtml, seoPayload);
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.setHeader('X-Robots-Tag', seoPayload.xRobotsTag);
+      if (seoPayload.httpStatus === 404) {
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+      }
+      res.status(seoPayload.httpStatus).send(finalHtml);
+    });
     return { app, port };
   }
 
@@ -7814,19 +7917,18 @@ Core Responsibilities:
 
     app.use(vite.middlewares);
   } else {
-    // In production, serve built static assets from dist (explicitly denying dotfiles) and inject route-specific SEO metadata into index.html
+    // In production, serve built static assets from dist (explicitly denying dotfiles) and inject route-specific SEO metadata or real HTTP 404s
     app.use(express.static(path.resolve(__dirname, 'dist'), { index: false, dotfiles: 'deny' }));
     app.get('*', (req, res) => {
       const seoPayload = resolveServerRouteSeoPayload(req.path);
-      const distIndex = path.resolve(__dirname, 'dist', 'index.html');
-      const fallbackIndex = path.resolve(__dirname, 'index.html');
-      const rawHtml = fs.existsSync(distIndex)
-        ? fs.readFileSync(distIndex, 'utf-8')
-        : fs.readFileSync(fallbackIndex, 'utf-8');
+      const rawHtml = resolveHtmlTemplateForStatus(seoPayload.httpStatus);
       const finalHtml = injectSeoIntoHtml(rawHtml, seoPayload);
 
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
       res.setHeader('X-Robots-Tag', seoPayload.xRobotsTag);
+      if (seoPayload.httpStatus === 404) {
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+      }
       res.status(seoPayload.httpStatus).send(finalHtml);
     });
   }

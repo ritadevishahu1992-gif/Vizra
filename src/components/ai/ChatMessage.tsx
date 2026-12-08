@@ -174,7 +174,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                 {message.attachments.map((att) => (
                   <div
                     key={att.id}
-                    className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-neutral-900 border border-neutral-800 text-xs text-neutral-300"
+                    className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-xs text-neutral-700 dark:text-neutral-300 shadow-xs"
                   >
                     {att.type === 'image' ? (
                       <ImageIcon size={14} className="text-[#eb3b2d]" />
@@ -196,24 +196,24 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
             )}
 
             {isEditing ? (
-              <div className="p-3 bg-neutral-900 rounded-2xl border border-[#eb3b2d] space-y-2">
+              <div className="p-3 bg-white dark:bg-neutral-900 rounded-2xl border border-[#eb3b2d] space-y-2 shadow-sm">
                 <textarea
                   autoFocus
                   value={editText}
                   onChange={(e) => setEditText(e.target.value)}
-                  className="w-full bg-transparent text-white text-sm focus:outline-none resize-none"
+                  className="w-full bg-transparent text-neutral-950 dark:text-white text-sm focus:outline-none resize-none"
                   rows={2}
                 />
                 <div className="flex justify-end gap-1.5">
                   <button
                     onClick={() => setIsEditing(false)}
-                    className="px-2.5 py-1 rounded-lg text-xs text-neutral-400 hover:text-white"
+                    className="px-2.5 py-1 rounded-lg text-xs text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={handleSaveEdit}
-                    className="px-3 py-1 rounded-lg bg-white text-black font-semibold text-xs hover:bg-neutral-200"
+                    className="px-3 py-1 rounded-lg bg-neutral-950 text-white hover:bg-neutral-800 dark:bg-white dark:text-black font-semibold text-xs dark:hover:bg-neutral-200 cursor-pointer"
                   >
                     Save & Submit
                   </button>
@@ -221,13 +221,13 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
               </div>
             ) : (
               <div className="relative">
-                <div className="bg-neutral-900/90 text-neutral-100 px-4 py-3 rounded-2xl border border-neutral-800/80 text-sm md:text-base leading-relaxed break-words shadow-sm">
+                <div className="bg-white dark:bg-neutral-900/90 text-neutral-950 dark:text-neutral-100 px-4 py-3 rounded-2xl border border-neutral-200 dark:border-neutral-800/80 text-sm md:text-base leading-relaxed break-words shadow-sm">
                   {message.content}
                 </div>
                 {onEditUserMessage && (
                   <button
                     onClick={() => setIsEditing(true)}
-                    className="absolute -left-7 top-3 p-1 text-neutral-600 hover:text-white opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                    className="absolute -left-7 top-3 p-1 text-neutral-500 hover:text-neutral-950 dark:text-neutral-600 dark:hover:text-white opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                     title="Edit message"
                   >
                     <Edit2 size={13} />
@@ -242,34 +242,34 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
             {/* Model & Status Lockup */}
             <div className="flex items-center gap-2 mb-1 flex-wrap">
               <VizraLogo size={18} />
-              <span className="text-xs font-semibold text-white tracking-tight">
+              <span className="text-xs font-semibold text-neutral-950 dark:text-white tracking-tight">
                 Omnia
               </span>
               {message.modelName && message.modelName !== 'Omnia' && (
-                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-neutral-900 border border-neutral-800 text-neutral-300">
+                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-neutral-100 border border-neutral-200 text-neutral-700 dark:bg-neutral-900 dark:border-neutral-800 dark:text-neutral-300">
                   {message.modelName}
                 </span>
               )}
               {message.providerLabel && message.provider && message.provider !== 'gemini' && (
-                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-neutral-900/70 border border-neutral-800/80 text-neutral-400">
+                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-neutral-100 border border-neutral-200 text-neutral-600 dark:bg-neutral-900/70 dark:border-neutral-800/80 dark:text-neutral-400">
                   {message.providerLabel}
                 </span>
               )}
               {message.failoverUsed && (
                 <span
-                  className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-amber-950/50 border border-amber-800/50 text-amber-300"
+                  className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-amber-50 border border-amber-300 text-amber-800 dark:bg-amber-950/50 dark:border-amber-800/50 dark:text-amber-300"
                   title="Automatic model failover was used to complete this request"
                 >
                   Auto-Failover
                 </span>
               )}
               {message.mode && message.mode !== 'quick' && (
-                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-neutral-900 border border-neutral-800 text-neutral-400 uppercase">
+                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-neutral-100 border border-neutral-200 text-neutral-600 dark:bg-neutral-900 dark:border-neutral-800 dark:text-neutral-400 uppercase">
                   {message.mode}
                 </span>
               )}
               {message.isDemo && (
-                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-neutral-900 border border-neutral-800 text-neutral-500">
+                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-neutral-100 border border-neutral-200 text-neutral-600 dark:bg-neutral-900 dark:border-neutral-800 dark:text-neutral-500">
                   Interactive Demo
                 </span>
               )}
@@ -279,7 +279,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                 <button
                   type="button"
                   onClick={() => onOpenTrace && onOpenTrace(message.reasoning_trace_id!)}
-                  className="flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 hover:border-neutral-700 text-neutral-400 hover:text-white transition-colors cursor-pointer"
+                  className="flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-700 hover:text-neutral-950 dark:bg-neutral-900 dark:hover:bg-neutral-800 dark:border-neutral-800 dark:hover:border-neutral-700 dark:text-neutral-400 dark:hover:text-white transition-colors cursor-pointer"
                   title="Inspect OMNIA Reasoning Trace & Governance Log"
                 >
                   <Cpu size={10} className="text-[#eb3b2d]" />
@@ -292,12 +292,12 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                 <span
                   className={`text-[9px] font-mono px-1.5 py-0.2 rounded border font-semibold ${
                     message.knowledge_state === 'HIGH_CONFIDENCE'
-                      ? 'text-emerald-400 bg-emerald-950/40 border-emerald-800/40'
+                      ? 'text-emerald-700 bg-emerald-50 border-emerald-200 dark:text-emerald-400 dark:bg-emerald-950/40 dark:border-emerald-800/40'
                       : message.knowledge_state === 'CONFLICTED'
-                      ? 'text-amber-400 bg-amber-950/40 border-amber-800/40'
+                      ? 'text-amber-700 bg-amber-50 border-amber-200 dark:text-amber-400 dark:bg-amber-950/40 dark:border-amber-800/40'
                       : message.knowledge_state === 'UNCERTAIN'
-                      ? 'text-yellow-400 bg-yellow-950/40 border-yellow-800/40'
-                      : 'text-neutral-400 bg-neutral-900 border-neutral-800'
+                      ? 'text-yellow-700 bg-yellow-50 border-yellow-200 dark:text-yellow-400 dark:bg-yellow-950/40 dark:border-yellow-800/40'
+                      : 'text-neutral-600 bg-neutral-100 border-neutral-200 dark:text-neutral-400 dark:bg-neutral-900 dark:border-neutral-800'
                   }`}
                 >
                   {message.knowledge_state}
@@ -309,12 +309,12 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                 <button
                   type="button"
                   onClick={() => quickCopy(message.content, 'AI output copied to clipboard.')}
-                  className="ml-auto inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-neutral-900/70 hover:bg-neutral-800 border border-neutral-800 text-[11px] text-neutral-400 hover:text-white transition-colors cursor-pointer"
+                  className="ml-auto inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white hover:bg-neutral-100 border border-neutral-200 text-neutral-600 hover:text-neutral-950 dark:bg-neutral-900/70 dark:hover:bg-neutral-800 dark:border-neutral-800 text-[11px] dark:text-neutral-400 dark:hover:text-white transition-colors cursor-pointer"
                   title="Copy AI output"
                   aria-label="Copy AI output to clipboard"
                 >
                   {quickCopied ? (
-                    <Check size={11} className="text-emerald-400" />
+                    <Check size={11} className="text-emerald-500 dark:text-emerald-400" />
                   ) : (
                     <Copy size={11} />
                   )}
@@ -325,9 +325,9 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
 
             {/* Governed Discrepancy / Conflict Notice */}
             {message.conflicts && message.conflicts.length > 0 && (
-              <div className="flex items-center justify-between p-2.5 rounded-xl bg-amber-950/30 border border-amber-800/50 text-xs">
-                <div className="flex items-center gap-2 text-amber-300">
-                  <AlertTriangle size={14} className="text-amber-400 shrink-0" />
+              <div className="flex items-center justify-between p-2.5 rounded-xl bg-amber-50 border border-amber-200 dark:bg-amber-950/30 dark:border-amber-800/50 text-xs">
+                <div className="flex items-center gap-2 text-amber-800 dark:text-amber-300">
+                  <AlertTriangle size={14} className="text-amber-600 dark:text-amber-400 shrink-0" />
                   <span className="font-semibold text-[11px]">
                     Disputed Knowledge Detected ({message.conflicts.length} Conflict)
                   </span>
@@ -335,7 +335,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                 {onOpenTrace && message.reasoning_trace_id && (
                   <button
                     onClick={() => onOpenTrace(message.reasoning_trace_id!)}
-                    className="text-[10px] font-mono text-amber-400 hover:underline cursor-pointer"
+                    className="text-[10px] font-mono text-amber-700 dark:text-amber-400 hover:underline cursor-pointer"
                   >
                     View Discrepancy Breakdown →
                   </button>
@@ -345,18 +345,18 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
 
             {/* OMNIA RAG Grounding Banner */}
             {message.grounding && message.grounding.isGrounded && message.citations && message.citations.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-xl bg-neutral-900/70 border border-neutral-800 text-[11px] font-mono text-neutral-300">
+              <div className="flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-neutral-200 text-neutral-700 dark:bg-neutral-900/70 dark:border-neutral-800 text-[11px] font-mono dark:text-neutral-300">
                 <div className="flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  <span className="text-white font-semibold">Grounded via OMNIA RAG</span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
+                  <span className="text-neutral-950 dark:text-white font-semibold">Grounded via OMNIA RAG</span>
                 </div>
-                <span className="text-neutral-600">•</span>
-                <span className="text-neutral-400">{message.grounding.sourcesUsed} Sources</span>
-                <span className="text-neutral-600">•</span>
-                <span className="text-emerald-400 font-semibold">{message.grounding.groundingScore}% Confidence</span>
+                <span className="text-neutral-400 dark:text-neutral-600">•</span>
+                <span className="text-neutral-600 dark:text-neutral-400">{message.grounding.sourcesUsed} Sources</span>
+                <span className="text-neutral-400 dark:text-neutral-600">•</span>
+                <span className="text-emerald-700 dark:text-emerald-400 font-semibold">{message.grounding.groundingScore}% Confidence</span>
                 {message.grounding.retrievalLatencyMs && (
                   <>
-                    <span className="text-neutral-600">•</span>
+                    <span className="text-neutral-400 dark:text-neutral-600">•</span>
                     <span className="text-neutral-500">{message.grounding.retrievalLatencyMs}ms</span>
                   </>
                 )}
@@ -365,15 +365,15 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
 
             {/* Collapsible Thought Steps (Think Mode) */}
             {message.thoughtProcess && message.thoughtProcess.length > 0 && (
-              <div className="border border-neutral-800/80 rounded-xl bg-neutral-950/60 overflow-hidden text-xs">
+              <div className="border border-neutral-200 bg-white dark:border-neutral-800/80 rounded-xl dark:bg-neutral-950/60 overflow-hidden text-xs">
                 <button
                   type="button"
                   onClick={() => setShowThoughts(!showThoughts)}
-                  className="w-full px-3.5 py-2 flex items-center justify-between text-neutral-400 hover:text-white transition-colors cursor-pointer bg-neutral-900/30"
+                  className="w-full px-3.5 py-2 flex items-center justify-between text-neutral-600 hover:text-neutral-950 bg-neutral-50 dark:text-neutral-400 dark:hover:text-white transition-colors cursor-pointer dark:bg-neutral-900/30"
                 >
                   <div className="flex items-center gap-2">
                     <Brain size={14} className="text-[#eb3b2d]" />
-                    <span className="font-semibold text-neutral-300">
+                    <span className="font-semibold text-neutral-800 dark:text-neutral-300">
                       Reasoning Process ({message.thoughtProcess.length} steps evaluated)
                     </span>
                   </div>
@@ -384,14 +384,14 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                 </button>
 
                 {showThoughts && (
-                  <div className="p-3.5 space-y-2.5 border-t border-neutral-900 text-[11px] font-mono">
+                  <div className="p-3.5 space-y-2.5 border-t border-neutral-200 dark:border-neutral-900 text-[11px] font-mono">
                     {message.thoughtProcess.map((step) => (
                       <div key={step.step} className="space-y-0.5">
-                        <div className="text-neutral-300 font-semibold flex items-center gap-1.5">
+                        <div className="text-neutral-800 dark:text-neutral-300 font-semibold flex items-center gap-1.5">
                           <span className="w-1.5 h-1.5 rounded-full bg-[#eb3b2d]" />
                           <span>Step {step.step}: {step.title}</span>
                         </div>
-                        <p className="text-neutral-500 pl-3 leading-relaxed">
+                        <p className="text-neutral-600 dark:text-neutral-500 pl-3 leading-relaxed">
                           {step.detail}
                         </p>
                       </div>
@@ -443,15 +443,15 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                         key="omnia-error-block"
                         initial={{ opacity: 0, y: 4 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="p-4 rounded-xl bg-red-950/25 border border-red-900/50 text-sm text-red-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                        className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-900 dark:bg-red-950/25 dark:border-red-900/50 text-sm dark:text-red-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                         role="alert"
                       >
                         <div className="flex items-start gap-2.5">
                           <AlertTriangle size={16} className="text-[#eb3b2d] shrink-0 mt-0.5" />
                           <div className="space-y-0.5">
-                            <div className="font-medium text-white">{displayContent}</div>
+                            <div className="font-medium text-red-950 dark:text-white">{displayContent}</div>
                             {(message.errorCategory || message.retryAfterSec) && (
-                              <div className="text-[11px] font-mono text-neutral-400">
+                              <div className="text-[11px] font-mono text-red-700 dark:text-neutral-400">
                                 {message.errorCategory ? message.errorCategory.replace(/_/g, ' ') : 'TEMPORARY UNAVAILABILITY'}
                                 {message.retryAfterSec ? ` · Suggested wait ~${message.retryAfterSec}s` : ''}
                               </div>
@@ -462,7 +462,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                           <button
                             type="button"
                             onClick={onRegenerate}
-                            className="px-3 py-1.5 rounded-lg bg-white text-black font-semibold text-xs hover:bg-neutral-200 transition-colors inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+                            className="px-3 py-1.5 rounded-lg bg-neutral-950 text-white hover:bg-neutral-800 dark:bg-white dark:text-black font-semibold text-xs dark:hover:bg-neutral-200 transition-colors inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
                           >
                             <RotateCw size={12} />
                             <span>Retry</span>
@@ -475,7 +475,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                        className="text-neutral-200"
+                        className="text-neutral-900 dark:text-neutral-200"
                       >
                         <StreamingText
                           content={displayContent}
@@ -521,16 +521,16 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
 
             {/* Create Project Callout Banner */}
             {message.canCreateProject && onCreateProject && (
-              <div className="p-3.5 rounded-xl bg-neutral-950 border border-[#eb3b2d]/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-lg">
+              <div className="p-3.5 rounded-xl bg-white dark:bg-neutral-950 border border-[#eb3b2d]/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-lg">
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-lg bg-[#eb3b2d]/10 border border-[#eb3b2d]/30 flex items-center justify-center text-[#eb3b2d] shrink-0">
                     <Layers size={16} />
                   </div>
                   <div>
-                    <div className="font-semibold text-xs text-white">
+                    <div className="font-semibold text-xs text-neutral-950 dark:text-white">
                       Turn this into an interactive Project?
                     </div>
-                    <div className="text-[11px] text-neutral-400">
+                    <div className="text-[11px] text-neutral-600 dark:text-neutral-400">
                       Unlocks 10-stage production plan, project memory, tasks, and asset export.
                     </div>
                   </div>
@@ -539,7 +539,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                 <button
                   type="button"
                   onClick={() => onCreateProject(message.projectDraft)}
-                  className="px-3.5 py-2 rounded-xl bg-white text-black font-semibold text-xs hover:bg-neutral-200 transition-colors shrink-0 cursor-pointer shadow-sm flex items-center gap-1.5"
+                  className="px-3.5 py-2 rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 dark:bg-white dark:text-black font-semibold text-xs dark:hover:bg-neutral-200 transition-colors shrink-0 cursor-pointer shadow-sm flex items-center gap-1.5"
                 >
                   <Sparkles size={13} className="text-[#eb3b2d]" />
                   <span>Create Project</span>
@@ -585,12 +585,12 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
             {/* Provider & Model Attribution Notice ("Response generated using [Provider] · [Model Name]") */}
             {message.status === 'done' && resolvedAttributionLabel && (
               <div className="pt-1">
-                <div className="inline-flex flex-wrap items-center gap-2 px-2.5 py-1 rounded-lg bg-neutral-950/90 border border-neutral-800/80 text-[11px] font-mono text-neutral-400">
-                  <ShieldCheck size={12} className="text-emerald-400 shrink-0" />
+                <div className="inline-flex flex-wrap items-center gap-2 px-2.5 py-1 rounded-lg bg-white border border-neutral-200 text-neutral-600 dark:bg-neutral-950/90 dark:border-neutral-800/80 text-[11px] font-mono dark:text-neutral-400">
+                  <ShieldCheck size={12} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
                   <span data-testid="message-model-attribution">{resolvedAttributionLabel}</span>
                   {message.reasoningEffort && (
                     <>
-                      <span className="text-neutral-700">·</span>
+                      <span className="text-neutral-400 dark:text-neutral-700">·</span>
                       <span className="text-neutral-500 uppercase">
                         Effort: {message.reasoningEffort}
                       </span>
@@ -600,7 +600,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowModelDetails((prev) => !prev)}
-                      className="ml-1 text-[10px] text-neutral-300 hover:text-white underline decoration-neutral-700 cursor-pointer"
+                      className="ml-1 text-[10px] text-neutral-700 hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white underline decoration-neutral-400 dark:decoration-neutral-700 cursor-pointer"
                     >
                       {showModelDetails ? 'Hide details' : 'Model info'}
                     </button>
@@ -608,27 +608,27 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
                 </div>
 
                 {showModelDetails && (
-                  <div className="mt-1.5 p-2.5 rounded-xl bg-neutral-950 border border-neutral-800/90 text-[11px] font-mono text-neutral-400 space-y-1">
+                  <div className="mt-1.5 p-2.5 rounded-xl bg-white border border-neutral-200 text-neutral-600 dark:bg-neutral-950 dark:border-neutral-800/90 text-[11px] font-mono dark:text-neutral-400 space-y-1">
                     <div>
                       <span className="text-neutral-500">Provider:</span>{' '}
-                      <span className="text-neutral-200">{message.providerLabel || 'Omnia Gateway'}</span>
+                      <span className="text-neutral-900 dark:text-neutral-200">{message.providerLabel || 'Omnia Gateway'}</span>
                     </div>
                     <div>
                       <span className="text-neutral-500">Model ID:</span>{' '}
-                      <span className="text-neutral-200">{message.modelId || 'omnia-1.0'}</span>
+                      <span className="text-neutral-900 dark:text-neutral-200">{message.modelId || 'omnia-1.0'}</span>
                     </div>
                     {message.failoverUsed && message.failoverHistory && message.failoverHistory.length > 0 && (
-                      <div className="pt-1 border-t border-neutral-900 space-y-1">
-                        <div className="text-amber-300 font-semibold">
+                      <div className="pt-1 border-t border-neutral-200 dark:border-neutral-900 space-y-1">
+                        <div className="text-amber-700 dark:text-amber-300 font-semibold">
                           Automatic Failover Log ({message.failoverHistory.length} attempts):
                         </div>
                         {message.failoverHistory.map((att, idx) => (
-                          <div key={`${att.modelId}:${idx}`} className="text-[10px] text-neutral-400">
+                          <div key={`${att.modelId}:${idx}`} className="text-[10px] text-neutral-600 dark:text-neutral-400">
                             #{idx + 1} [{att.provider}] {att.modelName} ({att.modelId}) —{' '}
                             {att.reason ? (
-                              <span className="text-amber-400">Failed ({att.reason})</span>
+                              <span className="text-amber-600 dark:text-amber-400">Failed ({att.reason})</span>
                             ) : (
-                              <span className="text-emerald-400">Succeeded ({att.durationMs}ms)</span>
+                              <span className="text-emerald-600 dark:text-emerald-400">Succeeded ({att.durationMs}ms)</span>
                             )}
                           </div>
                         ))}

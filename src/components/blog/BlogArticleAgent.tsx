@@ -16,7 +16,7 @@ import {
   ArrowUpRight,
   Compass,
 } from 'lucide-react';
-import type { BlogPost } from '../../data/blog/types';
+import type { BlogPost, BlogPostSummary } from '../../data/blog/types';
 import { MarkdownRenderer } from '../ai/MarkdownRenderer';
 import { useCopyToClipboard } from '../../utils/clipboard';
 import { fetchWithRetry, HIGH_TRAFFIC_MESSAGE } from '../../utils/apiErrorHandler';
@@ -48,7 +48,7 @@ interface BlogAgentMessage {
 export interface BlogArticleAgentProps {
   post: BlogPost;
   currentSection?: { id: string; heading: string } | null;
-  allPosts?: BlogPost[];
+  allPosts?: Array<BlogPost | BlogPostSummary>;
 }
 
 export const BlogArticleAgent: React.FC<BlogArticleAgentProps> = ({

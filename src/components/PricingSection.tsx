@@ -83,17 +83,18 @@ const PRICING_TIERS: PricingTier[] = [
       'Centralized workspace administration & usage controls',
       'Enhanced privacy controls for commercial teams',
     ],
-    guestCtaLabel: 'Sign Up',
+    guestCtaLabel: 'Join Waitlist',
     upgradeCtaLabel: 'Upgrade Plan',
   },
 ];
 
 const PLAN_STORAGE_KEY = 'vizra_active_plan_v1';
+const WAITLIST_STORAGE_KEY = 'vizra_waitlist_submissions_v1';
 
 /**
  * Auth-aware Pricing Cards with Monthly/Yearly toggle.
  * Logged-out visitors never see "Current Plan" or "Current Free Tier";
- * signed-in users see their active plan badge and upgrade/manage actions.
+ * Studio & Team opens waitlist enrollment directly for both guests and signed-in users.
  */
 export const PricingSection: React.FC<{ onLaunchOmnia?: () => void }> = ({
   onLaunchOmnia,
@@ -124,6 +125,12 @@ export const PricingSection: React.FC<{ onLaunchOmnia?: () => void }> = ({
         onLaunchOmnia?.();
         return;
       }
+      if (tier.id === 'studio') {
+        setContactEmail('');
+        setWorkspaceName('');
+        setSelectedTierForModal(tier);
+        return;
+      }
       openLoginModal();
       return;
     }
@@ -140,46 +147,89 @@ export const PricingSection: React.FC<{ onLaunchOmnia?: () => void }> = ({
 
   const handleConfirmPlanActivation = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedTierForModal) return;
+    if (!selectedTierForModal || isSubmittingUpgrade) return;
 
-    const emailToUse = (contactEmail || user?.email || '').trim();
-    if (!emailToUse || !emailToUse.includes('@')) {
+    const emailToUse = (contactEmail || user?.email || '').trim().toLowerCase();
+    if (!emailToUse || !emailToUse.includes('@') || !emailToUse.includes('.')) {
       toast({
         title: 'Valid email required',
-        description: 'Please provide your email to register your plan preference.',
+        description: 'Please provide a valid email address to continue.',
         type: 'warning',
       });
       return;
     }
 
-    setIsSubmittingUpgrade(true);
+    const dedupeKey = `${selectedTierForModal.id}:${emailToUse}`;
     try {
-      await fetch('/api/early-access', {
+      const existing = JSON.parse(
+        localStorage.getItem(WAITLIST_STORAGE_KEY) || '[]'
+      ) as string[];
+      if (Array.isArray(existing) && existing.includes(dedupeKey)) {
+        setSelectedTierForModal(null);
+        toast({
+          title: 'Already on the Waitlist',
+          description: `${emailToUse} is already registered for ${selectedTierForModal.name}. We will notify you before studio seats open.`,
+          type: 'info',
+        });
+        return;
+      }
+    } catch {
+      // Ignore parse failure
+    }
+
+    setIsSubmittingUpgrade(true);
+    let backendOk = true;
+    try {
+      const res = await fetch('/api/early-access', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           email: emailToUse,
           role: `${selectedTierForModal.name} (${billing})`,
-          useCase: workspaceName || 'VIZRA Studio Upgrade',
+          useCase: workspaceName.trim() || 'VIZRA Studio Waitlist & Preview',
         }),
       });
+      backendOk = res.ok;
     } catch {
-      // Non-fatal network fallback
+      backendOk = false;
+    }
+
+    if (!backendOk) {
+      setIsSubmittingUpgrade(false);
+      toast({
+        title: 'Could not submit right now',
+        description: 'Please verify your email address and try again in a moment.',
+        type: 'warning',
+      });
+      return;
     }
 
     try {
-      localStorage.setItem(PLAN_STORAGE_KEY, selectedTierForModal.id);
+      const prev = JSON.parse(
+        localStorage.getItem(WAITLIST_STORAGE_KEY) || '[]'
+      ) as string[];
+      const updated = Array.isArray(prev) ? Array.from(new Set([...prev, dedupeKey])) : [dedupeKey];
+      localStorage.setItem(WAITLIST_STORAGE_KEY, JSON.stringify(updated));
+      if (user) {
+        localStorage.setItem(PLAN_STORAGE_KEY, selectedTierForModal.id);
+      }
     } catch {
       // Ignore storage error
     }
 
-    setActivePlan(selectedTierForModal.id);
+    if (user) {
+      setActivePlan(selectedTierForModal.id);
+    }
+    const tierName = selectedTierForModal.name;
+    const isWaitlist = selectedTierForModal.id === 'studio';
     setIsSubmittingUpgrade(false);
     setSelectedTierForModal(null);
 
     toast({
-      title: `${selectedTierForModal.name} Preview Saved`,
-      description: `Preference saved for ${selectedTierForModal.name} (${billing}). No payment card is charged until commercial checkout opens.`,
+      title: isWaitlist ? `Added to ${tierName} Waitlist` : `${tierName} Preview Saved`,
+      description: isWaitlist
+        ? `Confirmation recorded for ${emailToUse} (${billing}). No payment card is collected.`
+        : `Preference saved for ${tierName} (${billing}). No payment card is charged until commercial checkout opens.`,
       type: 'success',
     });
   };
@@ -358,7 +408,7 @@ export const PricingSection: React.FC<{ onLaunchOmnia?: () => void }> = ({
                     <ArrowRight size={14} />
                   </button>
 
-                  {!user && tier.id !== 'starter' && (
+                  {!user && tier.id === 'pro' && (
                     <button
                       type="button"
                       onClick={openLoginModal}
@@ -374,17 +424,29 @@ export const PricingSection: React.FC<{ onLaunchOmnia?: () => void }> = ({
         </div>
       </div>
 
-      {/* Plan Upgrade / Preview Interest Dialog */}
+      {/* Plan Waitlist / Preview Interest Dialog */}
       <Dialog
         isOpen={!!selectedTierForModal}
         onClose={() => setSelectedTierForModal(null)}
         title={
-          selectedTierForModal
+          selectedTierForModal?.id === 'studio'
+            ? `Join ${selectedTierForModal.name} Waitlist`
+            : selectedTierForModal
             ? `Select ${selectedTierForModal.name} (Preview)`
             : 'Select Plan'
         }
-        description="Save your workspace tier preference and join priority studio access. No payment card is collected or charged until commercial billing launches."
-        badge={billing === 'yearly' ? 'Annual · 20% Off Preview' : 'Monthly Preview'}
+        description={
+          selectedTierForModal?.id === 'studio'
+            ? 'Reserve your team spot for VIZRA Studio & Team onboarding. No account or payment card is required to join the waitlist.'
+            : 'Save your workspace tier preference and join priority studio access. No payment card is collected or charged until commercial billing launches.'
+        }
+        badge={
+          selectedTierForModal?.id === 'studio'
+            ? `Team Waitlist · ${billing === 'yearly' ? 'Annual Rate' : 'Monthly Rate'}`
+            : billing === 'yearly'
+            ? 'Annual · 20% Off Preview'
+            : 'Monthly Preview'
+        }
         maxWidth="md"
       >
         {selectedTierForModal && (
@@ -460,11 +522,15 @@ export const PricingSection: React.FC<{ onLaunchOmnia?: () => void }> = ({
               <button
                 type="submit"
                 disabled={isSubmittingUpgrade}
-                className="flex-1 py-2.5 rounded-xl bg-[#DC2626] hover:bg-red-700 text-white text-xs font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                className="flex-1 py-2.5 rounded-xl bg-[#DC2626] hover:bg-red-700 disabled:opacity-60 text-white text-xs font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1.5"
               >
                 <Shield size={13} />
                 <span>
-                  {isSubmittingUpgrade ? 'Saving…' : 'Save Plan Preview'}
+                  {isSubmittingUpgrade
+                    ? 'Submitting…'
+                    : selectedTierForModal.id === 'studio'
+                    ? 'Join Waitlist'
+                    : 'Save Plan Preview'}
                 </span>
               </button>
             </div>

@@ -98,3 +98,28 @@ export interface BlogPost {
   /** Plain-text paragraph summary kept for backwards compatibility with SEO/prerender consumers */
   body: string[];
 }
+
+export interface BlogPostSummary {
+  number: number;
+  slug: string;
+  title: string;
+  seoTitle: string;
+  description: string;
+  excerpt: string;
+  publishedAt: string;
+  updatedAt?: string;
+  status?: 'published' | 'draft';
+  category: string;
+  series: string;
+  author: string;
+  authorRole: string;
+  readTimeMinutes: number;
+  primaryKeyword: string;
+  secondaryKeywords: string[];
+  featuredImage: string;
+  featuredImageAlt: string;
+  featuredImageCaption: string;
+  sourceCount: number;
+  claimsExaminedCount: number;
+  relatedSlugs: string[];
+}

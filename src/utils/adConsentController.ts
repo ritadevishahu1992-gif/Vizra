@@ -5,7 +5,6 @@
  * Google Consent Mode v2 (Basic Consent Mode) signaling, and child-safety ad suppression for:
  *  - Google Tag Manager (GTM-PKHBJKZ2) & optional GA4 measurement ID (VITE_GA4_MEASUREMENT_ID)
  *  - Google AdSense (ca-pub-2808034055890408 — strictly gated behind Advertising consent & route eligibility)
- *  - Monetag (zones 12381117, 12381122, 317777 — paused during AdSense review & strictly consent-gated)
  */
 
 export interface AdConsentSnapshot {
@@ -15,31 +14,8 @@ export interface AdConsentSnapshot {
   marketing?: boolean;
 }
 
-export interface MonetagTagConfig {
-  zoneId: string;
-  src: string;
-  cfAsyncFalse?: boolean;
-}
-
 export const GTM_CONTAINER_ID = 'GTM-PKHBJKZ2';
 export const ADSENSE_CLIENT_ID = 'ca-pub-2808034055890408';
-export const MONETAG_ADSENSE_REVIEW_PAUSED = true;
-
-export const MONETAG_TAG_CONFIGS: readonly MonetagTagConfig[] = [
-  {
-    zoneId: '12381117',
-    src: 'https://al5sm.com/tag.min.js',
-  },
-  {
-    zoneId: '12381122',
-    src: 'https://nap5k.com/tag.min.js',
-  },
-  {
-    zoneId: '317777',
-    src: 'https://quge5.com/88/tag.min.js',
-    cfAsyncFalse: true,
-  },
-] as const;
 
 /**
  * Private workspaces, authentication routes, forms, and legal pages where
@@ -403,65 +379,6 @@ export function removeAdSenseScripts(): number {
   return removed;
 }
 
-/**
- * Injects Monetag scripts strictly once per zone when consent, route, and age checks pass.
- */
-export function ensureMonetagScriptsLoaded(): string[] {
-  if (MONETAG_ADSENSE_REVIEW_PAUSED) return [];
-  if (typeof document === 'undefined') return [];
-  const loadedZones: string[] = [];
-
-  for (const cfg of MONETAG_TAG_CONFIGS) {
-    const existingByAttr = document.querySelector(
-      `script[data-vizra-monetag-zone="${cfg.zoneId}"]`
-    );
-    const existingByZone = document.querySelector(
-      `script[data-zone="${cfg.zoneId}"]`
-    );
-
-    if (existingByAttr || existingByZone) {
-      loadedZones.push(cfg.zoneId);
-      continue;
-    }
-
-    const script = document.createElement('script');
-    script.src = cfg.src;
-    script.async = true;
-    script.dataset.zone = cfg.zoneId;
-    script.setAttribute('data-vizra-monetag-zone', cfg.zoneId);
-    if (cfg.cfAsyncFalse) {
-      script.setAttribute('data-cfasync', 'false');
-    }
-
-    const target = document.head || document.documentElement || document.body;
-    if (target) {
-      target.appendChild(script);
-      loadedZones.push(cfg.zoneId);
-    }
-  }
-
-  return loadedZones;
-}
-
-/**
- * Removes consent-gated Monetag script tags from the DOM when consent is withdrawn,
- * rejected, user enters a private/legal route, user authenticates, or minor/youth restrictions apply.
- */
-export function removeMonetagScripts(): number {
-  if (typeof document === 'undefined') return 0;
-  let removed = 0;
-  for (const cfg of MONETAG_TAG_CONFIGS) {
-    const matches = document.querySelectorAll(
-      `script[data-vizra-monetag-zone="${cfg.zoneId}"], script[data-zone="${cfg.zoneId}"]`
-    );
-    matches.forEach((node) => {
-      node.parentNode?.removeChild(node);
-      removed += 1;
-    });
-  }
-  return removed;
-}
-
 export interface AdSyncResult {
   routeEligible: boolean;
   isMinorOrYouth: boolean;
@@ -470,16 +387,14 @@ export interface AdSyncResult {
   advertisingConsentGranted: boolean;
   gtmActive: boolean;
   ga4Active: boolean;
-  monetagActive: boolean;
   adSenseActive: boolean;
-  activeMonetagZones: string[];
 }
 
 /**
  * Master reconciliation entry point invoked on route change, consent change,
  * and authentication / age-assurance state updates.
  * Enforces Basic Consent Mode: zero optional analytics (GTM/GA4) or advertising
- * (AdSense/Monetag) scripts load before the applicable category consent is granted.
+ * (AdSense) scripts load before the applicable category consent is granted.
  */
 export function syncAdvertisingAndConsentRuntime(params: {
   pathname: string;
@@ -524,30 +439,6 @@ export function syncAdvertisingAndConsentRuntime(params: {
     removeAdSenseScripts();
   }
 
-  // Strictly gate Monetag behind review pause flag + Advertising consent + public route + guest + adult check
-  if (
-    !MONETAG_ADSENSE_REVIEW_PAUSED &&
-    routeEligible &&
-    !isMinorOrYouth &&
-    !isAuthenticated &&
-    advertisingGranted
-  ) {
-    const activeMonetagZones = ensureMonetagScriptsLoaded();
-    return {
-      routeEligible,
-      isMinorOrYouth,
-      isAuthenticated,
-      analyticsConsentGranted: analyticsGranted,
-      advertisingConsentGranted: advertisingGranted,
-      gtmActive,
-      ga4Active,
-      monetagActive: activeMonetagZones.length > 0,
-      adSenseActive,
-      activeMonetagZones,
-    };
-  }
-
-  removeMonetagScripts();
   return {
     routeEligible,
     isMinorOrYouth,
@@ -556,8 +447,6 @@ export function syncAdvertisingAndConsentRuntime(params: {
     advertisingConsentGranted: advertisingGranted,
     gtmActive,
     ga4Active,
-    monetagActive: false,
     adSenseActive,
-    activeMonetagZones: [],
   };
 }

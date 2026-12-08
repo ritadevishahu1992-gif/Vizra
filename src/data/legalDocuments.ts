@@ -101,7 +101,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
     title: 'Privacy Policy',
     seoTitle: 'Privacy Policy & Data Protection — VIZRA AI Creative Studio',
     seoDescription:
-      'VIZRA Privacy Policy covering account authentication, AI processing, Firebase storage, Monetag active advertising, pending Google AdSense, India DPDP Act, GDPR, CCPA/CPRA rights, and data deletion.',
+      'VIZRA Privacy Policy covering account authentication, AI processing, Firebase storage, consent-gated Google AdSense (pending approval), India DPDP Act, GDPR, CCPA/CPRA rights, and data deletion.',
     effectiveDate: LEGAL_EFFECTIVE_DATE,
     lastUpdated: LEGAL_LAST_UPDATED,
     summary:
@@ -119,7 +119,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
         callout: {
           tone: 'notice',
           title: 'Active vs. Pending Services & CMP Transparency',
-          body: 'This policy distinguishes between currently active technologies (Supabase Authentication, Cloud Firestore, server-proxied AI inference via Google Gemini, Groq, and OpenRouter, Vercel hosting, consent-gated Google Tag Manager GTM-PKHBJKZ2 & Vercel Web Analytics, and AgentMail transactional email) and pending or paused services (Google AdSense ca-pub-2808034055890408 is pending approval and strictly gated behind Advertising consent; Monetag tags are temporarily paused during AdSense review). VIZRA’s built-in consent banner is a first-party control and is NOT a Google-certified IAB TCF v2.2 CMP; serving Google AdSense to EEA, UK, or Switzerland visitors requires configuring a Google-certified CMP such as Google Privacy & Messaging (Funding Choices) prior to live ad serving.',
+          body: 'This policy distinguishes between currently active technologies (Supabase Authentication, Cloud Firestore, server-proxied AI inference via Google Gemini, Groq, and OpenRouter, Vercel hosting, consent-gated Google Tag Manager GTM-PKHBJKZ2 & Vercel Web Analytics, and AgentMail transactional email) and pending services (Google AdSense ca-pub-2808034055890408 is pending approval and strictly gated behind Advertising consent). VIZRA’s built-in consent banner is a first-party control and is NOT a Google-certified IAB TCF v2.2 CMP; serving Google AdSense to EEA, UK, or Switzerland visitors requires configuring a Google-certified CMP such as Google Privacy & Messaging (Funding Choices) prior to live ad serving.',
         },
         links: [
           { label: 'Privacy Request Center (/settings)', to: '/settings' },
@@ -175,13 +175,11 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
           'Google Tag Manager (GTM-PKHBJKZ2) & Google Consent Mode v2: Prior to any Google tag execution, VIZRA initializes Google Consent Mode v2 with analytics_storage, ad_storage, ad_user_data, ad_personalization, functionality_storage, and personalization_storage set to denied (with security_storage set to granted). GTM-PKHBJKZ2 (and optional GA4 measurement ID if configured via VITE_GA4_MEASUREMENT_ID) only loads after you explicitly grant Analytics or Advertising consent, and updates immediately if you withdraw consent.',
           'Vercel Web Analytics (@vercel/analytics): Strictly gated behind Analytics consent so zero optional analytics beacons fire before your choice.',
           'Google AdSense (ca-pub-2808034055890408 — Pending Approval): VIZRA publishes /ads.txt and a non-tracking <meta name="google-adsense-account"> tag on eligible public indexable pages for ownership verification. The adsbygoogle.js script does NOT load prior to explicit Advertising consent, and is always excluded from private workspaces (/ai, /workspace, /history, /settings), legal pages, forms, and minor/youth accounts. For visitors in the EEA, UK, or Switzerland, live Google AdSense serving requires external configuration of a Google-certified CMP supporting IAB TCF v2.2.',
-          'Monetag (Temporarily Paused During AdSense Review): Monetag advertising tags (zones 12381117, 12381122, and 317777) and /sw.js imports are currently paused during Google AdSense review. When enabled, Monetag tags are strictly gated behind Advertising consent and excluded from authenticated sessions, private workspaces, legal pages, forms, and minor/youth accounts.',
           'Optional Diagnostics (Sentry): Frontend exception tracking (@sentry/react) only runs if configured via environment variable and automatically scrubs PII fields before sending error reports.',
         ],
         links: [
           { label: 'Read Dedicated Advertising Disclosure', to: '/advertising-disclosure' },
           { label: 'Google Advertising & Privacy', href: 'https://policies.google.com/technologies/ads' },
-          { label: 'Monetag Privacy Policy', href: 'https://monetag.com/privacy-policy/' },
         ],
       },
       {
@@ -229,12 +227,6 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
               'Pending Approval (Consent-Gated)',
               'Verification meta tag on eligible public pages; ad script loads only after Advertising consent',
               'Pending third-party advertising network subject to Google review, Consent Mode v2 & certified CMP for EEA/UK/CH',
-            ],
-            [
-              'Monetag (Zones 12381117, 12381122, 317777)',
-              'Paused During Review (Config Retained)',
-              'None while paused; when enabled, consent-gated ad delivery on eligible public pages',
-              'Third-party advertising partner (temporarily disabled during Google AdSense review)',
             ],
             [
               'AgentMail (and optional Resend fallback)',
@@ -464,7 +456,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
         number: '10',
         title: 'Advertising & Third-Party Services',
         paragraphs: [
-          'VIZRA displays third-party advertisements on eligible public informational pages to support free platform access. Google AdSense (ca-pub-2808034055890408) is pending approval and subject to future activation; Monetag advertising tags and worker scripts are temporarily paused during the Google AdSense review period while retaining configuration.',
+          'VIZRA displays third-party advertisements on eligible public informational pages to support free platform access via Google AdSense (ca-pub-2808034055890408), currently pending approval and strictly gated behind Advertising consent.',
           'VIZRA is not responsible for the products, services, claims, or privacy practices of third-party advertisers or external websites linked from ads or grounded research citations.',
         ],
         links: [{ label: 'Read Advertising & Third-Party Disclosure', to: '/advertising-disclosure' }],
@@ -532,7 +524,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
     title: 'Cookie & Storage Policy',
     seoTitle: 'Cookie & Storage Policy — VIZRA AI Creative Studio',
     seoDescription:
-      'Transparent breakdown of strictly necessary, functional, analytics, and advertising cookies and browser storage on VIZRA, including Google AdSense (pending approval) and Monetag (temporarily paused).',
+      'Transparent breakdown of strictly necessary, functional, analytics, and advertising cookies and browser storage on VIZRA, including Google AdSense (pending approval) and Google Consent Mode v2.',
     effectiveDate: LEGAL_EFFECTIVE_DATE,
     lastUpdated: LEGAL_LAST_UPDATED,
     summary:
@@ -544,7 +536,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
         number: '1',
         title: 'What Cookies & Browser Storage Technologies We Use',
         paragraphs: [
-          'Like modern web applications, VIZRA uses small text files ("cookies") alongside browser storage APIs (localStorage, sessionStorage, IndexedDB) and service workers to maintain secure authentication sessions, remember optional interface preferences, measure aggregate site health, and deliver consent-gated advertising on eligible public pages.',
+          'Like modern web applications, VIZRA uses small text files ("cookies") alongside browser storage APIs (localStorage, sessionStorage, IndexedDB) to maintain secure authentication sessions, remember optional interface preferences, measure aggregate site health, and deliver consent-gated advertising on eligible public pages.',
           'Non-essential categories (Functional, Analytics, and Advertising) are turned OFF by default until you make an explicit choice via our consent banner or Preferences modal.',
         ],
       },
@@ -559,7 +551,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
           '1. Strictly Necessary (Always Active): Required for core security, Firebase Authentication session persistence, CSRF/SSRF defense, API rate-limiting, age-assurance routing, and saving your cookie consent decision and capability proof. Cannot be disabled because the platform cannot operate securely without them.',
           '2. Functional (Opt-In): Remembers optional workspace conveniences across sessions, such as Dark/Light/System theme selection, UI audio cue mute state, Omnia language/response style presets, and local draft/history continuity.',
           '3. Analytics (Opt-In): Controls optional client-side diagnostic telemetry and updates Google Consent Mode analytics_storage signals. Separately, Vercel Web Analytics (@vercel/analytics) operates cookieless without placing cross-site tracking cookies or collecting personal profiles.',
-          '4. Advertising (Opt-In): Controls consent-gated third-party advertising scripts on eligible public informational pages — specifically Google AdSense (ca-pub-2808034055890408, currently pending approval and subject to activation) and Monetag (temporarily paused during AdSense review with configuration retained) — as well as Google Consent Mode v2 ad signaling (ad_storage, ad_user_data, ad_personalization) and first-party VIZRA Engage dismissal caps. Advertising technologies are never enabled on private AI workspaces (/ai, /workspace, /history, /settings), legal pages, forms, or Omnia Youth minor accounts.',
+          '4. Advertising (Opt-In): Controls consent-gated third-party advertising scripts on eligible public informational pages — specifically Google AdSense (ca-pub-2808034055890408, currently pending approval and subject to activation) — as well as Google Consent Mode v2 ad signaling (ad_storage, ad_user_data, ad_personalization) and first-party VIZRA Engage dismissal caps. Advertising technologies are never enabled on private AI workspaces (/ai, /workspace, /history, /settings), legal pages, forms, or Omnia Youth minor accounts.',
         ],
       },
       {
@@ -629,13 +621,6 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
               'Aggregate pageview counts without cross-site identifiers',
             ],
             [
-              'Monetag (zones 12381117, 12381122, 317777 & /sw.js)',
-              'Advertising (Paused During Review)',
-              'Third-Party Script / Service Worker (Inactive)',
-              'No new tags loaded while paused',
-              'Temporarily disabled during Google AdSense review; original configuration retained',
-            ],
-            [
               'Google AdSense (ca-pub-2808034055890408) & Consent Mode v2',
               'Advertising (Pending Approval, Opt-In)',
               'Third-Party Script / Cookies (Only after Advertising consent)',
@@ -655,15 +640,13 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
       {
         id: 'third-party-advertising-notes',
         number: '4',
-        title: 'Monetag & Google Advertising Technologies',
+        title: 'Google Advertising & Consent Mode v2 Technologies',
         paragraphs: [
-          'Monetag (Temporarily Paused During AdSense Review): VIZRA has paused Monetag script injection and /sw.js worker imports while undergoing Google AdSense review so public pages remain free of overlapping third-party ad formats, popunders, or overlays. Original Monetag zone configuration is retained in code for optional future restoration under Advertising consent gating.',
           'Google AdSense (Pending Approval): VIZRA has submitted an application for Google AdSense and includes verification tags and /ads.txt on public indexable pages. Before AdSense loads, VIZRA initializes Google Consent Mode v2 with ad_storage, ad_user_data, ad_personalization, and analytics_storage set to denied and sets requestNonPersonalizedAds = 1. If Google approves and activates AdSense on VIZRA, Google and its certified partners may use cookies or device identifiers in accordance with your consent settings and regional Google Privacy & Messaging controls.',
         ],
         links: [
           { label: 'Read Full Advertising Disclosure', to: '/advertising-disclosure' },
           { label: 'Google Ad Settings', href: 'https://adssettings.google.com/' },
-          { label: 'Monetag Privacy Policy', href: 'https://monetag.com/privacy-policy/' },
         ],
       },
       {
@@ -706,11 +689,11 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
     title: 'Advertising & Third-Party Disclosure',
     seoTitle: 'Advertising & Third-Party Disclosure — VIZRA AI Creative Studio',
     seoDescription:
-      'Transparent disclosure of third-party advertising on VIZRA, including Google AdSense (pending approval), Monetag (temporarily paused during AdSense review), ad consent controls, and ad-free protected surfaces.',
+      'Transparent disclosure of third-party advertising on VIZRA, including Google AdSense (pending approval), ad consent controls, and ad-free protected surfaces.',
     effectiveDate: LEGAL_EFFECTIVE_DATE,
     lastUpdated: LEGAL_LAST_UPDATED,
     summary:
-      'VIZRA prepares public informational pages for sustainable, policy-compliant advertising to help fund free creator tools, documentation, and educational articles. This disclosure explains which ad networks are paused, which are pending review, and how we protect user privacy and child safety.',
+      'VIZRA prepares public informational pages for sustainable, policy-compliant advertising to help fund free creator tools, documentation, and educational articles. This disclosure explains Google AdSense review status and how we protect user privacy and child safety.',
     showConsentControls: true,
     sections: [
       {
@@ -722,21 +705,11 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
         ],
       },
       {
-        id: 'monetag-active',
-        number: '2',
-        title: 'Monetag Integration (Temporarily Paused During AdSense Review)',
-        paragraphs: [
-          'VIZRA previously configured Monetag third-party advertising tags (zones 12381117, 12381122, and 317777, plus service worker /sw.js).',
-          'Temporary Review Pause: While VIZRA is undergoing Google AdSense review, all Monetag ad tag injection and service-worker advertising imports are temporarily disabled across public pages so that navigation, articles, and content remain free of popunders, redirects, or overlapping third-party overlays. The original configuration is preserved cleanly so it can be restored later if appropriate, strictly behind user Advertising consent and child-safety exclusions.',
-        ],
-        links: [{ label: 'Monetag Privacy Policy', href: 'https://monetag.com/privacy-policy/' }],
-      },
-      {
         id: 'adsense-pending',
-        number: '3',
-        title: 'Pending Advertising Partner: Google AdSense',
+        number: '2',
+        title: 'Advertising Partner: Google AdSense',
         paragraphs: [
-          'VIZRA has submitted an application to participate in Google AdSense (publisher ID ca-pub-2808034055890408) and publishes an authorized seller file at /ads.txt alongside verification script tags on public indexable pages.',
+          'VIZRA has submitted an application to participate in Google AdSense (publisher ID ca-pub-2808034055890408) and publishes an authorized seller file at /ads.txt alongside verification meta tags on eligible public indexable pages.',
           'Current Status — Pending Approval: Google AdSense is currently pending Google’s review and approval. VIZRA does not represent that Google AdSense is already approved or actively serving live ads. If approved and activated, Google and its third-party advertising partners may use cookies, web beacons, or device signals to deliver and measure personalized or non-personalized ads.',
           'Before any AdSense script initializes, VIZRA sets Google Consent Mode v2 defaults to denied (ad_storage, ad_user_data, ad_personalization, analytics_storage) and sets non-personalized ad mode (requestNonPersonalizedAds = 1) unless you explicitly grant Advertising consent.',
         ],
@@ -748,7 +721,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
       },
       {
         id: 'protected-ad-free-zones',
-        number: '4',
+        number: '3',
         title: 'Protected Ad-Free Surfaces & Child Safety Exclusion',
         paragraphs: [
           'VIZRA strictly restricts where advertising scripts may load to preserve usability, authentication security, and child safety:',
@@ -761,16 +734,16 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
       },
       {
         id: 'third-party-disclaimer',
-        number: '5',
+        number: '4',
         title: 'Third-Party Advertiser Content & External Links',
         paragraphs: [
-          'Advertisements displayed through Monetag or (if activated) Google AdSense are selected and served by independent third-party networks. Clicking an advertisement may redirect you to an external website not operated by VIZRA.',
+          'Advertisements displayed through Google AdSense (if activated) are selected and served by an independent third-party network. Clicking an advertisement may redirect you to an external website not operated by VIZRA.',
           'VIZRA does not endorse, verify, guarantee, or assume responsibility for any third-party advertiser, advertised product, service, claim, download, or external privacy policy. Any interaction or transaction with an advertiser is strictly between you and that third party.',
         ],
       },
       {
         id: 'opt-out-controls',
-        number: '6',
+        number: '5',
         title: 'Managing Your Advertising Preferences',
         paragraphs: [
           'You may opt out of consent-gated advertising scripts on VIZRA at any time using the "Manage Privacy & Cookie Preferences" button above, the footer "Privacy & Cookie Settings" link, or your browser’s cookie settings. For Google ad personalization preferences across the web, visit Google Ad Settings (https://adssettings.google.com/).',
@@ -1050,7 +1023,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
         ],
         bullets: [
           'Google Gemini API & Cloud Logs: Transient API inference logs and Vercel edge HTTP access logs roll off automatically according to Google Cloud and Vercel standard infrastructure retention schedules.',
-          'Advertising Partner Cookies: Third-party cookies previously set in your browser by Monetag or (if activated) Google AdSense remain in your browser until you clear browser cookies/site data or opt out via browser settings and Google Ad Settings.',
+          'Advertising Partner Cookies: Third-party cookies set in your browser (if Google AdSense is activated and consented) remain in your browser until you clear browser cookies/site data or opt out via browser settings and Google Ad Settings.',
           'Other Devices: Local browser cache (localStorage) on other devices you previously signed into should be cleared manually via your browser settings or "Clear Local Cache".',
         ],
       },
@@ -1120,7 +1093,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
           'For any session or account classified as Omnia Youth or minor-flagged, VIZRA enforces server-side and runtime safety boundaries automatically:',
         ],
         bullets: [
-          'Zero Third-Party Advertising & Analytics Profiling: Google AdSense, Monetag, Google Tag Manager analytics, and ad personalization signals are suppressed automatically regardless of banner toggles.',
+          'Zero Third-Party Advertising & Analytics Profiling: Google AdSense, Google Tag Manager analytics, and ad personalization signals are suppressed automatically regardless of banner toggles.',
           'Zero Behavioral Age Inference: VIZRA never deploys covert behavioral profiling or cross-site tracking to estimate a user’s age.',
           'Server-Enforced Feature Restrictions: Live Voice, unrestricted audio synthesis, external OAuth connectors, commercial Engage placements, and paid upgrades remain blocked on Omnia Youth routes.',
           'Child Conversation Privacy Isolation: Parent-child consent records never grant automatic reading access to a minor’s private AI conversation content.',

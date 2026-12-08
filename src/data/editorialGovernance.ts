@@ -1,5 +1,5 @@
-import type { BlogPost } from './blog/types';
-import { BLOG_POSTS } from './blogPosts';
+import type { BlogPost, BlogPostSummary } from './blog/types';
+import { BLOG_POST_SUMMARIES } from './blogSummaries';
 
 export type HumanApproverId = 'aditya' | 'anish';
 
@@ -332,7 +332,10 @@ const VERIFIED_ARTICLE_AUDIT_PATCHES: Readonly<
   },
 };
 
-function countExaminedBlocks(post: BlogPost): number {
+function countExaminedBlocks(post: BlogPost | BlogPostSummary): number {
+  if ('claimsExaminedCount' in post) {
+    return post.claimsExaminedCount;
+  }
   let count = post.keyTakeaways.length + post.faqs.length;
   for (const section of post.sections) {
     count += section.blocks.length;
@@ -340,13 +343,17 @@ function countExaminedBlocks(post: BlogPost): number {
   return count;
 }
 
-export function computeArticleVersion(post: BlogPost): string {
+function getPostSourcesCount(post: BlogPost | BlogPostSummary): number {
+  return 'sourceCount' in post ? post.sourceCount : post.sources.length;
+}
+
+export function computeArticleVersion(post: BlogPost | BlogPostSummary): string {
   const dateTag = post.updatedAt || post.publishedAt;
-  return `v${post.number}.${dateTag}.${post.sources.length}src`;
+  return `v${post.number}.${dateTag}.${getPostSourcesCount(post)}src`;
 }
 
 export function buildBaselineArticleVerificationRecord(
-  post: BlogPost
+  post: BlogPost | BlogPostSummary
 ): ArticleVerificationRecord {
   const articleId = `article-${String(post.number).padStart(2, '0')}`;
   const patch = VERIFIED_ARTICLE_AUDIT_PATCHES[post.number];
@@ -387,7 +394,7 @@ export function buildBaselineArticleVerificationRecord(
       'Perplexity (pending external integration)',
     ],
     claimsExamined: countExaminedBlocks(post),
-    sourcesChecked: post.sources.length,
+    sourcesChecked: getPostSourcesCount(post),
     confirmedErrors,
     correctionsMade,
     unresolvedIssues,
@@ -403,7 +410,7 @@ export function buildBaselineArticleVerificationRecord(
 }
 
 export const ARTICLE_VERIFICATION_RECORDS: readonly ArticleVerificationRecord[] =
-  BLOG_POSTS.map((post) => buildBaselineArticleVerificationRecord(post));
+  BLOG_POST_SUMMARIES.map((post) => buildBaselineArticleVerificationRecord(post));
 
 const VERIFICATION_BY_SLUG = new Map<string, ArticleVerificationRecord>(
   ARTICLE_VERIFICATION_RECORDS.map((r) => [r.slug, r])

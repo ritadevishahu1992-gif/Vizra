@@ -117,9 +117,9 @@ export const ContactPage: React.FC = () => {
       <section className="py-16 md:py-24 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* Left Column: Direct Studio Inquiry Form */}
-          <div className="lg:col-span-7 rounded-2xl border border-white/[0.08] bg-[#111111] p-6 sm:p-8">
-            <h2 className="typo-card-title mb-1">Direct Studio & Enterprise Inquiry</h2>
-            <p className="text-xs text-neutral-400 mb-6">
+          <div className="lg:col-span-7 rounded-2xl border border-neutral-200 dark:border-white/[0.08] bg-white dark:bg-[#111111] p-6 sm:p-8 shadow-sm dark:shadow-none">
+            <h2 className="typo-card-title text-neutral-950 dark:text-white mb-1">Direct Studio &amp; Enterprise Inquiry</h2>
+            <p className="text-xs text-neutral-600 dark:text-neutral-400 mb-6">
               All fields are validated and routed directly to the appropriate engineering or studio lead.
             </p>
 
@@ -127,14 +127,14 @@ export const ContactPage: React.FC = () => {
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="p-8 rounded-2xl bg-[#090909] border border-white/[0.08] text-center space-y-4"
+                className="p-8 rounded-2xl bg-neutral-50 dark:bg-[#090909] border border-neutral-200 dark:border-white/[0.08] text-center space-y-4"
               >
-                <div className="w-12 h-12 rounded-full bg-[#EB3B2D]/15 text-[#EB3B2D] flex items-center justify-center mx-auto">
+                <div className="w-12 h-12 rounded-full bg-[#EB3B2D]/15 text-[#DC2626] dark:text-[#EB3B2D] flex items-center justify-center mx-auto">
                   <CheckCircle2 size={22} />
                 </div>
-                <h3 className="typo-card-title">Inquiry Received</h3>
-                <p className="text-xs sm:text-sm text-neutral-300 max-w-md mx-auto leading-relaxed">
-                  Thank you, <span className="text-white font-medium">{fullName}</span>. We have logged your inquiry for <span className="text-white font-mono">{email}</span> and will respond within 1 business day.
+                <h3 className="typo-card-title text-neutral-950 dark:text-white">Inquiry Received</h3>
+                <p className="text-xs sm:text-sm text-neutral-700 dark:text-neutral-300 max-w-md mx-auto leading-relaxed">
+                  Thank you, <span className="text-neutral-950 dark:text-white font-medium">{fullName}</span>. We have logged your inquiry for <span className="text-neutral-950 dark:text-white font-mono">{email}</span> and will respond within 1 business day.
                 </p>
                 <button
                   type="button"
@@ -142,7 +142,7 @@ export const ContactPage: React.FC = () => {
                     setSubmitted(false);
                     setMessage('');
                   }}
-                  className="px-4 py-2 rounded-lg bg-[#171717] hover:bg-neutral-800 border border-white/[0.1] text-xs font-medium text-neutral-200 cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-neutral-200 hover:bg-neutral-300 dark:bg-[#171717] dark:hover:bg-neutral-800 border border-neutral-300 dark:border-white/[0.1] text-xs font-medium text-neutral-900 dark:text-neutral-200 cursor-pointer"
                 >
                   Send Another Message
                 </button>
@@ -151,7 +151,7 @@ export const ContactPage: React.FC = () => {
               <form onSubmit={handleSubmit} className="space-y-5" noValidate>
                 {/* Inquiry Type Selector */}
                 <div>
-                  <label className="block text-xs font-medium text-neutral-300 mb-2">
+                  <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-2">
                     Inquiry Category
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -171,8 +171,8 @@ export const ContactPage: React.FC = () => {
                         onClick={() => setInquiryType(item.id)}
                         className={`py-2 px-3 rounded-xl text-xs font-medium border transition-colors cursor-pointer ${
                           inquiryType === item.id
-                            ? 'bg-white text-black border-white font-semibold'
-                            : 'bg-[#090909] text-neutral-400 border-white/[0.08] hover:text-white hover:border-white/[0.16]'
+                            ? 'bg-neutral-950 text-white border-neutral-950 dark:bg-white dark:text-black dark:border-white font-semibold'
+                            : 'bg-neutral-50 text-neutral-700 border-neutral-200 hover:text-neutral-950 hover:border-neutral-400 dark:bg-[#090909] dark:text-neutral-400 dark:border-white/[0.08] dark:hover:text-white dark:hover:border-white/[0.16]'
                         }`}
                       >
                         {item.label}
@@ -185,7 +185,7 @@ export const ContactPage: React.FC = () => {
                   <div>
                     <label
                       htmlFor="contact-name"
-                      className="block text-xs font-medium text-neutral-300 mb-1.5"
+                      className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1.5"
                     >
                       Full Name *
                     </label>
@@ -196,13 +196,13 @@ export const ContactPage: React.FC = () => {
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="Elena Vance"
-                      className="w-full px-4 py-2.5 rounded-xl bg-[#090909] border border-white/[0.1] focus:border-[#EB3B2D] focus:outline-none text-sm text-white placeholder-neutral-500"
+                      className="w-full px-4 py-2.5 rounded-xl bg-neutral-50 dark:bg-[#090909] border border-neutral-300 dark:border-white/[0.1] focus:border-[#DC2626] dark:focus:border-[#EB3B2D] focus:outline-none text-sm text-neutral-950 dark:text-white placeholder-neutral-400 dark:placeholder-neutral-500"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="contact-email"
-                      className="block text-xs font-medium text-neutral-300 mb-1.5"
+                      className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1.5"
                     >
                       Work or Studio Email *
                     </label>
@@ -213,7 +213,7 @@ export const ContactPage: React.FC = () => {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="elena@obsidianstudio.ai"
-                      className="w-full px-4 py-2.5 rounded-xl bg-[#090909] border border-white/[0.1] focus:border-[#EB3B2D] focus:outline-none text-sm text-white placeholder-neutral-500"
+                      className="w-full px-4 py-2.5 rounded-xl bg-neutral-50 dark:bg-[#090909] border border-neutral-300 dark:border-white/[0.1] focus:border-[#DC2626] dark:focus:border-[#EB3B2D] focus:outline-none text-sm text-neutral-950 dark:text-white placeholder-neutral-400 dark:placeholder-neutral-500"
                     />
                   </div>
                 </div>
@@ -221,7 +221,7 @@ export const ContactPage: React.FC = () => {
                 <div>
                   <label
                     htmlFor="contact-org"
-                    className="block text-xs font-medium text-neutral-300 mb-1.5"
+                    className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1.5"
                   >
                     Studio / Organization (Optional)
                   </label>
@@ -231,14 +231,14 @@ export const ContactPage: React.FC = () => {
                     value={organization}
                     onChange={(e) => setOrganization(e.target.value)}
                     placeholder="Obsidian Motion Labs"
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#090909] border border-white/[0.1] focus:border-[#EB3B2D] focus:outline-none text-sm text-white placeholder-neutral-500"
+                    className="w-full px-4 py-2.5 rounded-xl bg-neutral-50 dark:bg-[#090909] border border-neutral-300 dark:border-white/[0.1] focus:border-[#DC2626] dark:focus:border-[#EB3B2D] focus:outline-none text-sm text-neutral-950 dark:text-white placeholder-neutral-400 dark:placeholder-neutral-500"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="contact-message"
-                    className="block text-xs font-medium text-neutral-300 mb-1.5"
+                    className="block text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-1.5"
                   >
                     How can we help? *
                   </label>
@@ -249,12 +249,12 @@ export const ContactPage: React.FC = () => {
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="Tell us about your creative workflow, concurrency needs, or technical question..."
-                    className="w-full px-4 py-3 rounded-xl bg-[#090909] border border-white/[0.1] focus:border-[#EB3B2D] focus:outline-none text-sm text-white placeholder-neutral-500 resize-y"
+                    className="w-full px-4 py-3 rounded-xl bg-neutral-50 dark:bg-[#090909] border border-neutral-300 dark:border-white/[0.1] focus:border-[#DC2626] dark:focus:border-[#EB3B2D] focus:outline-none text-sm text-neutral-950 dark:text-white placeholder-neutral-400 dark:placeholder-neutral-500 resize-y"
                   />
                 </div>
 
                 {error && (
-                  <p className="text-xs text-[#EB3B2D] font-medium">{error}</p>
+                  <p className="text-xs text-[#DC2626] dark:text-[#EB3B2D] font-medium">{error}</p>
                 )}
 
                 <div className="flex items-center justify-between pt-2">
@@ -264,9 +264,9 @@ export const ContactPage: React.FC = () => {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="px-6 py-3 rounded-xl bg-white text-black font-display font-semibold text-xs sm:text-sm hover:bg-neutral-200 transition-colors inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                    className="px-6 py-3 rounded-xl bg-neutral-950 text-white dark:bg-white dark:text-black font-display font-semibold text-xs sm:text-sm hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-colors inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
                   >
-                    <Send size={14} className="text-[#DC2626]" />
+                    <Send size={14} className="text-[#EB3B2D] dark:text-[#DC2626]" />
                     <span>{submitting ? 'Submitting…' : 'Send Inquiry'}</span>
                   </button>
                 </div>
@@ -276,89 +276,89 @@ export const ContactPage: React.FC = () => {
 
           {/* Right Column: SLA Metrics & Self-Service Resources */}
           <div className="lg:col-span-5 space-y-6">
-            <div className="p-6 rounded-2xl bg-[#111111] border border-white/[0.08] space-y-4">
+            <div className="p-6 rounded-2xl bg-white dark:bg-[#111111] border border-neutral-200 dark:border-white/[0.08] space-y-4 shadow-sm dark:shadow-none">
               <div className="flex items-center gap-2.5">
-                <Mail size={18} className="text-[#EB3B2D]" />
-                <h3 className="typo-card-title">Response Targets & Channels</h3>
+                <Mail size={18} className="text-[#DC2626] dark:text-[#EB3B2D]" />
+                <h3 className="typo-card-title text-neutral-950 dark:text-white">Response Targets &amp; Channels</h3>
               </div>
-              <p className="text-xs text-neutral-400 leading-relaxed">
+              <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
                 All studio, technical, privacy erasure, and editorial correction inquiries are processed securely via this validated inquiry desk to protect against automated scraping rather than publishing unverified static email aliases or placeholder office addresses.
               </p>
               <div className="grid grid-cols-2 gap-3 pt-1 tabular-nums">
-                <div className="p-3.5 rounded-xl bg-[#090909] border border-white/[0.06]">
+                <div className="p-3.5 rounded-xl bg-neutral-50 dark:bg-[#090909] border border-neutral-200 dark:border-white/[0.06]">
                   <span className="text-[11px] font-mono text-neutral-500 block">
-                    Studio & Pro SLA
+                    Studio &amp; Pro SLA
                   </span>
-                  <span className="font-display text-lg font-semibold text-white">
+                  <span className="font-display text-lg font-semibold text-neutral-950 dark:text-white">
                     &lt; 4 Hours
                   </span>
                 </div>
-                <div className="p-3.5 rounded-xl bg-[#090909] border border-white/[0.06]">
+                <div className="p-3.5 rounded-xl bg-neutral-50 dark:bg-[#090909] border border-neutral-200 dark:border-white/[0.06]">
                   <span className="text-[11px] font-mono text-neutral-500 block">
                     General Inquiries
                   </span>
-                  <span className="font-display text-lg font-semibold text-white">
+                  <span className="font-display text-lg font-semibold text-neutral-950 dark:text-white">
                     &lt; 24 Hours
                   </span>
                 </div>
               </div>
             </div>
 
-            <div className="p-6 rounded-2xl bg-[#111111] border border-white/[0.08] space-y-4">
-              <h3 className="typo-card-title">Direct Platform Resources</h3>
+            <div className="p-6 rounded-2xl bg-white dark:bg-[#111111] border border-neutral-200 dark:border-white/[0.08] space-y-4 shadow-sm dark:shadow-none">
+              <h3 className="typo-card-title text-neutral-950 dark:text-white">Direct Platform Resources</h3>
               <div className="space-y-2.5">
                 <Link
                   to="/docs"
-                  className="p-3.5 rounded-xl bg-[#090909] border border-white/[0.06] hover:border-white/[0.18] flex items-center justify-between transition-colors group"
+                  className="p-3.5 rounded-xl bg-neutral-50 dark:bg-[#090909] border border-neutral-200 dark:border-white/[0.06] hover:border-neutral-300 dark:hover:border-white/[0.18] flex items-center justify-between transition-colors group"
                 >
                   <div className="flex items-center gap-3">
-                    <BookOpen size={16} className="text-[#EB3B2D]" />
+                    <BookOpen size={16} className="text-[#DC2626] dark:text-[#EB3B2D]" />
                     <div>
-                      <div className="text-xs font-display font-semibold text-white group-hover:text-[#EB3B2D] transition-colors">
+                      <div className="text-xs font-display font-semibold text-neutral-950 dark:text-white group-hover:text-[#DC2626] dark:group-hover:text-[#EB3B2D] transition-colors">
                         Platform Documentation
                       </div>
-                      <div className="text-[11px] text-neutral-400">
+                      <div className="text-[11px] text-neutral-600 dark:text-neutral-400">
                         Getting started, Omnia guides &amp; security
                       </div>
                     </div>
                   </div>
-                  <ArrowUpRight size={14} className="text-neutral-500" />
+                  <ArrowUpRight size={14} className="text-neutral-400 dark:text-neutral-500" />
                 </Link>
 
                 <Link
                   to="/workspace"
-                  className="p-3.5 rounded-xl bg-[#090909] border border-white/[0.06] hover:border-white/[0.18] flex items-center justify-between transition-colors group"
+                  className="p-3.5 rounded-xl bg-neutral-50 dark:bg-[#090909] border border-neutral-200 dark:border-white/[0.06] hover:border-neutral-300 dark:hover:border-white/[0.18] flex items-center justify-between transition-colors group"
                 >
                   <div className="flex items-center gap-3">
-                    <LayoutDashboard size={16} className="text-[#EB3B2D]" />
+                    <LayoutDashboard size={16} className="text-[#DC2626] dark:text-[#EB3B2D]" />
                     <div>
-                      <div className="text-xs font-display font-semibold text-white group-hover:text-[#EB3B2D] transition-colors">
+                      <div className="text-xs font-display font-semibold text-neutral-950 dark:text-white group-hover:text-[#DC2626] dark:group-hover:text-[#EB3B2D] transition-colors">
                         Studio Workspace
                       </div>
-                      <div className="text-[11px] text-neutral-400">
+                      <div className="text-[11px] text-neutral-600 dark:text-neutral-400">
                         Manage saved projects, assets &amp; workspace history
                       </div>
                     </div>
                   </div>
-                  <ArrowUpRight size={14} className="text-neutral-500" />
+                  <ArrowUpRight size={14} className="text-neutral-400 dark:text-neutral-500" />
                 </Link>
 
                 <Link
                   to="/privacy-policy"
-                  className="p-3.5 rounded-xl bg-[#090909] border border-white/[0.06] hover:border-white/[0.18] flex items-center justify-between transition-colors group"
+                  className="p-3.5 rounded-xl bg-neutral-50 dark:bg-[#090909] border border-neutral-200 dark:border-white/[0.06] hover:border-neutral-300 dark:hover:border-white/[0.18] flex items-center justify-between transition-colors group"
                 >
                   <div className="flex items-center gap-3">
-                    <ShieldCheck size={16} className="text-[#EB3B2D]" />
+                    <ShieldCheck size={16} className="text-[#DC2626] dark:text-[#EB3B2D]" />
                     <div>
-                      <div className="text-xs font-display font-semibold text-white group-hover:text-[#EB3B2D] transition-colors">
+                      <div className="text-xs font-display font-semibold text-neutral-950 dark:text-white group-hover:text-[#DC2626] dark:group-hover:text-[#EB3B2D] transition-colors">
                         Privacy &amp; Data Protection Governance
                       </div>
-                      <div className="text-[11px] text-neutral-400">
+                      <div className="text-[11px] text-neutral-600 dark:text-neutral-400">
                         Subprocessors, data retention &amp; erasure rights
                       </div>
                     </div>
                   </div>
-                  <ArrowUpRight size={14} className="text-neutral-500" />
+                  <ArrowUpRight size={14} className="text-neutral-400 dark:text-neutral-500" />
                 </Link>
               </div>
             </div>

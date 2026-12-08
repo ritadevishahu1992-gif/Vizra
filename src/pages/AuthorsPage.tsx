@@ -11,7 +11,7 @@ import {
   Users,
 } from 'lucide-react';
 import { PageLayout } from '../components/PageLayout';
-import { getPublishedBlogPosts } from '../data/blogPosts';
+import { getPublishedBlogSummaries } from '../data/blogSummaries';
 import {
   ARTICLE_VERIFICATION_RECORDS,
   VIZRA_AI_RESEARCH_ASSISTANTS,
@@ -22,7 +22,7 @@ import {
 export const AuthorsPage: React.FC = () => {
   const { authorId } = useParams<{ authorId?: string }>();
   const normalizedId = (authorId || '').trim().toLowerCase() as HumanApproverId | '';
-  const publishedPosts = useMemo(() => getPublishedBlogPosts(), []);
+  const publishedPosts = useMemo(() => getPublishedBlogSummaries(), []);
 
   const selectedEditor =
     normalizedId === 'aditya' || normalizedId === 'anish'

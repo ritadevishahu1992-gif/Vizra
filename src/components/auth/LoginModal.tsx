@@ -23,9 +23,9 @@ import { trackConversionEvent } from '../../services/conversionTracking';
 export type AuthTabMode = 'signin' | 'signup' | 'forgot';
 
 /**
- * Authentication Modal rendered via React Portal into document.body at z-[110]
- * so it always sits above Navbar (z-50), CookieConsent (z-[75]), Dialogs (z-[90]),
- * and article/workspace layouts with proper scroll-locking and focus management.
+ * Authentication Modal rendered via React Portal into document.body at z-[200]
+ * so it always sits above Navbar (z-50), sticky TOC/progress bars, CookieConsent (z-[75]),
+ * Dialogs (z-[90]), and article/workspace layouts with proper scroll-locking and focus trapping.
  */
 export const LoginModal: React.FC = () => {
   const {
@@ -93,6 +93,22 @@ export const LoginModal: React.FC = () => {
       if (e.key === 'Escape') {
         e.preventDefault();
         closeLoginModal();
+        return;
+      }
+      if (e.key === 'Tab' && dialogRef.current) {
+        const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -112,7 +128,7 @@ export const LoginModal: React.FC = () => {
   if (user && !user.emailVerified) {
     return createPortal(
       <div
-        className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/75 dark:bg-black/85 backdrop-blur-md animate-in fade-in duration-200 overflow-y-auto"
+        className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/75 dark:bg-black/85 backdrop-blur-md animate-in fade-in duration-200 overflow-y-auto"
         onClick={(e) => {
           if (e.target === e.currentTarget) closeLoginModal();
         }}
@@ -210,7 +226,7 @@ export const LoginModal: React.FC = () => {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[110] flex items-center justify-center p-3 sm:p-4 bg-black/75 dark:bg-black/85 backdrop-blur-md animate-in fade-in duration-200 overflow-y-auto"
+      className="fixed inset-0 z-[200] flex items-center justify-center p-3 sm:p-4 bg-black/75 dark:bg-black/85 backdrop-blur-md animate-in fade-in duration-200 overflow-y-auto"
       onClick={(e) => {
         if (e.target === e.currentTarget) closeLoginModal();
       }}

@@ -1,12 +1,5 @@
-// Monetag advertising service worker is TEMPORARILY PAUSED during Google AdSense review.
-// Original Monetag configuration preserved below for immediate restoration when needed:
-//
-// self.options = {
-//     "domain": "3nbf4.com",
-//     "zoneId": 12381006
-// }
-// self.lary = ""
-// importScripts('https://3nbf4.com/act/files/service-worker.min.js?r=sw')
+// VIZRA Legacy Service Worker Cleanup & Unregistration Script.
+// Unregisters any previously installed service worker and purges legacy caches.
 
 self.addEventListener('install', function () {
   self.skipWaiting();
@@ -14,11 +7,25 @@ self.addEventListener('install', function () {
 
 self.addEventListener('activate', function (event) {
   event.waitUntil(
-    self.clients.claim().then(function () {
-      if (self.registration && typeof self.registration.unregister === 'function') {
-        return self.registration.unregister().catch(function () {});
-      }
-      return undefined;
-    })
+    Promise.all([
+      self.caches
+        ? self.caches
+            .keys()
+            .then(function (keys) {
+              return Promise.all(
+                keys.map(function (key) {
+                  return self.caches.delete(key);
+                })
+              );
+            })
+            .catch(function () {})
+        : Promise.resolve(),
+      self.clients.claim().then(function () {
+        if (self.registration && typeof self.registration.unregister === 'function') {
+          return self.registration.unregister().catch(function () {});
+        }
+        return undefined;
+      }),
+    ])
   );
 });

@@ -694,7 +694,7 @@ export const CookieConsent: React.FC<{
             aria-label="Restore privacy and cookie preferences banner"
             className={`fixed ${
               isWorkspaceRoute
-                ? 'top-[68px] right-3 sm:right-5'
+                ? 'bottom-[138px] left-3 sm:bottom-[142px] sm:left-4'
                 : isBlogArticleRoute
                   ? 'bottom-16 left-3 sm:bottom-5 sm:left-4'
                   : 'bottom-3 left-3 sm:bottom-4 sm:left-4'
@@ -710,13 +710,13 @@ export const CookieConsent: React.FC<{
             key="cookie-banner-card"
             role="region"
             aria-label="Cookie and privacy consent banner"
-            initial={{ opacity: 0, y: isWorkspaceRoute ? -12 : 16 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: isWorkspaceRoute ? -12 : 16 }}
+            exit={{ opacity: 0, y: 12 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
             className={`fixed ${
               isWorkspaceRoute
-                ? 'top-[68px] left-3 right-3 sm:left-auto sm:right-5 sm:w-[370px]'
+                ? 'bottom-[138px] sm:bottom-[142px] left-3 right-3 sm:right-auto sm:left-4 sm:w-[370px]'
                 : isBlogArticleRoute
                   ? 'bottom-16 sm:bottom-5 left-3 right-3 sm:right-auto sm:left-4 sm:w-[410px]'
                   : 'bottom-3 sm:bottom-4 left-3 right-3 sm:right-auto sm:left-4 sm:w-[410px]'
@@ -800,7 +800,8 @@ export const CookieConsent: React.FC<{
                   setIsCustomizeOpen(true);
                 }}
                 className="py-2 px-2.5 rounded-xl bg-neutral-100 dark:bg-[#1a1a1f] hover:bg-neutral-200 dark:hover:bg-neutral-800 border border-neutral-300 dark:border-white/[0.16] text-neutral-900 dark:text-white font-semibold text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap"
-                aria-label="Customize cookie and privacy preferences"
+                aria-label="Customize Preferences"
+                title="Customize Preferences"
               >
                 <Sliders size={11} className="text-[#EB3B2D]" />
                 <span>Customize</span>
@@ -910,7 +911,7 @@ export const CookieConsent: React.FC<{
                 3. Advertising
               </div>
               <p className="text-[11px] text-neutral-600 dark:text-neutral-400 mt-1 leading-relaxed">
-                Controls consent-gated third-party advertising scripts on eligible public informational pages — Google AdSense (ca-pub-2808034055890408, pending approval), Monetag (currently paused during AdSense review, configuration retained), Google Consent Mode v2 ad signals (ad_storage, ad_user_data, ad_personalization), and VIZRA Engage caps. Never loaded on /ai, /workspace, /settings, /history, legal pages, or Omnia Youth accounts. Manage Google preferences at{' '}
+                Controls consent-gated third-party advertising scripts on eligible public informational pages — Google AdSense (ca-pub-2808034055890408, pending approval), Google Consent Mode v2 ad signals (ad_storage, ad_user_data, ad_personalization), and VIZRA Engage caps. Never loaded on /ai, /workspace, /settings, /history, legal pages, or Omnia Youth accounts. Manage Google preferences at{' '}
                 <a
                   href="https://adssettings.google.com/"
                   target="_blank"

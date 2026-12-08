@@ -135,8 +135,8 @@ export const ModeSelector: React.FC<ModeSelectorProps> = ({
           aria-haspopup="listbox"
           className={`flex items-center gap-1.5 rounded-full border transition-all duration-150 cursor-pointer select-none whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#DC143C] ${
             compact
-              ? 'h-8 px-2.5 bg-[#1B1B21] hover:bg-[#23232A] border-[#27272F] hover:border-[#DC143C]/40 text-xs text-zinc-200'
-              : 'h-9 px-3 bg-[#141418] hover:bg-[#1B1B21] border-[#23232A] hover:border-[#DC143C]/40 text-xs text-white'
+              ? 'h-8 px-2.5 bg-neutral-100 hover:bg-neutral-200 border-neutral-300 text-neutral-900 dark:bg-[#1B1B21] dark:hover:bg-[#23232A] dark:border-[#27272F] hover:border-[#DC143C]/40 text-xs dark:text-zinc-200'
+              : 'h-9 px-3 bg-neutral-100 hover:bg-neutral-200 border-neutral-300 text-neutral-900 dark:bg-[#141418] dark:hover:bg-[#1B1B21] dark:border-[#23232A] hover:border-[#DC143C]/40 text-xs dark:text-white'
           }`}
           aria-label="Switch Omnia AI Mode"
         >
@@ -146,7 +146,7 @@ export const ModeSelector: React.FC<ModeSelectorProps> = ({
           <span className="font-medium">{activeOption.name}</span>
           <ChevronDown
             size={12}
-            className={`text-zinc-400 transition-transform duration-150 ${isOpen ? 'rotate-180 text-[#DC143C]' : ''}`}
+            className={`text-neutral-500 dark:text-zinc-400 transition-transform duration-150 ${isOpen ? 'rotate-180 text-[#DC143C]' : ''}`}
           />
         </button>
       </Tooltip>
@@ -155,11 +155,11 @@ export const ModeSelector: React.FC<ModeSelectorProps> = ({
         <div
           role="listbox"
           aria-label="Omnia capability modes"
-          className={`absolute left-0 w-64 rounded-2xl bg-[#141418] border border-[#23232A] shadow-2xl p-1.5 z-50 ${
+          className={`absolute left-0 w-64 rounded-2xl bg-white dark:bg-[#141418] border border-neutral-200 dark:border-[#23232A] shadow-2xl p-1.5 z-50 ${
             resolvedDirection === 'up' ? 'bottom-full mb-2' : 'top-full mt-2'
           }`}
         >
-          <div className="px-2.5 py-1.5 text-[11px] font-medium text-zinc-400">
+          <div className="px-2.5 py-1.5 text-[11px] font-medium text-neutral-500 dark:text-zinc-400">
             Omnia Modes
           </div>
           <div className="space-y-0.5">
@@ -177,25 +177,25 @@ export const ModeSelector: React.FC<ModeSelectorProps> = ({
                   }}
                   className={`w-full flex items-start gap-2.5 p-2 rounded-xl text-left transition-colors cursor-pointer ${
                     isSelected
-                      ? 'bg-[#DC143C]/14 border border-[#DC143C]/35'
-                      : 'hover:bg-[#1B1B21] border border-transparent'
+                      ? 'bg-[#DC143C]/10 dark:bg-[#DC143C]/14 border border-[#DC143C]/35'
+                      : 'hover:bg-neutral-100 dark:hover:bg-[#1B1B21] border border-transparent'
                   }`}
                 >
-                  <div className={`mt-0.5 ${isSelected ? 'text-[#DC143C]' : 'text-zinc-400'}`}>
+                  <div className={`mt-0.5 ${isSelected ? 'text-[#DC143C]' : 'text-neutral-500 dark:text-zinc-400'}`}>
                     {renderIcon(mode.icon, 14)}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
-                      <span className={`text-xs font-semibold ${isSelected ? 'text-white' : 'text-zinc-200'}`}>
+                      <span className={`text-xs font-semibold ${isSelected ? 'text-neutral-950 dark:text-white' : 'text-neutral-800 dark:text-zinc-200'}`}>
                         {mode.name}
                       </span>
                       {mode.badge && (
-                        <span className="text-[10px] font-medium text-rose-300/90">
+                        <span className="text-[10px] font-medium text-rose-700 dark:text-rose-300/90">
                           {mode.badge}
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px] text-zinc-400 leading-snug line-clamp-1 mt-0.5">
+                    <p className="text-[11px] text-neutral-600 dark:text-zinc-400 leading-snug line-clamp-1 mt-0.5">
                       {mode.description}
                     </p>
                   </div>

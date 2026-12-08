@@ -3,9 +3,9 @@ import path from 'path';
 import {
   PUBLIC_INDEXABLE_ROUTES,
   PRIVATE_OR_UTILITY_ROUTES,
-  resolveRouteSeoPayload,
   injectSeoIntoHtml,
 } from '../src/seo/routeMetadata';
+import { resolveFullPrerenderSeoPayload } from '../src/seo/serverRouteMetadata';
 import { ensurePublicOgImageExists } from '../src/server/seo/ogImageGenerator';
 import {
   BRAND_STATIC_ASSET_FILES,
@@ -65,7 +65,7 @@ function prerenderStaticRoutes() {
 
   let generatedCount = 0;
   for (const route of routesToPrerender) {
-    const payload = resolveRouteSeoPayload(route);
+    const payload = resolveFullPrerenderSeoPayload(route);
     const routeHtml = injectSeoIntoHtml(baseHtml, payload);
 
     if (route === '/') {
@@ -82,7 +82,7 @@ function prerenderStaticRoutes() {
   }
 
   // Generate dedicated static 404.html with noindex, nofollow for edge CDN 404 responses
-  const notFoundPayload = resolveRouteSeoPayload('/__404__');
+  const notFoundPayload = resolveFullPrerenderSeoPayload('/__404__');
   const notFoundHtml = injectSeoIntoHtml(baseHtml, notFoundPayload);
   fs.writeFileSync(path.join(distDir, '404.html'), notFoundHtml, 'utf-8');
 

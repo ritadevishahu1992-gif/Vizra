@@ -34,7 +34,9 @@ export const LandingPage: React.FC = () => {
   const statusMessage = details.reason;
 
   const isServiceInterrupted =
-    availability === 'unavailable' || availability === 'maintenance';
+    availability === 'unavailable' ||
+    availability === 'maintenance' ||
+    availability === 'offline';
 
   const handleNavigateToAI = () => {
     trackConversionEvent('signup_cta_click', {
@@ -281,6 +283,8 @@ export const LandingPage: React.FC = () => {
                 className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${
                   availability === 'operational'
                     ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+                    : availability === 'checking' || availability === 'offline'
+                    ? 'bg-neutral-100 dark:bg-neutral-800/70 border-neutral-300 dark:border-neutral-600/50 text-neutral-700 dark:text-neutral-300'
                     : availability === 'degraded' || availability === 'preview'
                     ? 'bg-amber-50 dark:bg-amber-500/10 border-amber-200 dark:border-amber-500/30 text-amber-800 dark:text-amber-300'
                     : 'bg-red-50 dark:bg-red-500/10 border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300'
@@ -290,6 +294,8 @@ export const LandingPage: React.FC = () => {
                   className={`w-1.5 h-1.5 rounded-full ${
                     availability === 'operational'
                       ? 'bg-emerald-500'
+                      : availability === 'checking' || availability === 'offline'
+                      ? 'bg-neutral-500 dark:bg-neutral-400'
                       : availability === 'degraded' || availability === 'preview'
                       ? 'bg-amber-500'
                       : 'bg-red-500'

@@ -93,15 +93,15 @@ export const AISidebar: React.FC<AISidebarProps> = ({
   };
 
   const content = (
-    <div className="w-[270px] h-full bg-[#0a0a0a] border-r border-neutral-900 flex flex-col justify-between select-none shrink-0 z-40">
+    <div className="w-[270px] h-full bg-white dark:bg-[#0a0a0a] border-r border-neutral-200 dark:border-neutral-900 flex flex-col justify-between select-none shrink-0 z-40">
       {/* Top Area: New Chat & Search */}
       <div className="p-3 space-y-3 shrink-0">
         {/* Mobile close button */}
-        <div className="flex items-center justify-between md:hidden pb-1 border-b border-neutral-900">
-          <span className="text-xs font-semibold text-neutral-400">Workspace</span>
+        <div className="flex items-center justify-between md:hidden pb-1 border-b border-neutral-200 dark:border-neutral-900">
+          <span className="text-xs font-semibold text-neutral-600 dark:text-neutral-400">Workspace</span>
           <button
             onClick={onCloseMobile}
-            className="p-1 rounded text-neutral-400 hover:text-white"
+            className="p-1 rounded text-neutral-500 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white cursor-pointer"
             aria-label="Close sidebar"
           >
             <X size={18} />
@@ -114,9 +114,9 @@ export const AISidebar: React.FC<AISidebarProps> = ({
             onNewChat();
             if (isOpenMobile) onCloseMobile();
           }}
-          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white text-black font-semibold text-sm hover:bg-neutral-200 transition-colors shadow-sm cursor-pointer group"
+          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 dark:bg-white dark:text-black font-semibold text-sm dark:hover:bg-neutral-200 transition-colors shadow-sm cursor-pointer group"
         >
-          <Plus size={16} className="text-black group-hover:scale-110 transition-transform" />
+          <Plus size={16} className="text-white dark:text-black group-hover:scale-110 transition-transform" />
           <span>New chat</span>
         </button>
 
@@ -128,7 +128,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search chats & projects"
-            className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-neutral-900/60 border border-neutral-800 focus:border-neutral-700 focus:outline-none text-xs text-white placeholder-neutral-500 transition-colors font-sans"
+            className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-neutral-100 dark:bg-neutral-900/60 border border-neutral-200 dark:border-neutral-800 focus:border-neutral-400 dark:focus:border-neutral-700 focus:outline-none text-xs text-neutral-950 dark:text-white placeholder-neutral-500 transition-colors font-sans"
           />
         </div>
 
@@ -139,7 +139,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
             onClick={() => {
               if (isOpenMobile) onCloseMobile();
             }}
-            className="flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-neutral-900/50 hover:bg-neutral-900 border border-neutral-800/80 text-xs text-neutral-300 hover:text-white transition-colors"
+            className="flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-neutral-100 hover:bg-neutral-200/70 dark:bg-neutral-900/50 dark:hover:bg-neutral-900 border border-neutral-200 dark:border-neutral-800/80 text-xs text-neutral-800 hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white transition-colors"
           >
             <CreditCard size={13} className="text-[#eb3b2d] shrink-0" />
             <span className="truncate">Plans</span>
@@ -150,7 +150,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
               onOpenPlugins?.();
               if (isOpenMobile) onCloseMobile();
             }}
-            className="flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-neutral-900/50 hover:bg-neutral-900 border border-neutral-800/80 text-xs text-neutral-300 hover:text-white transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-neutral-100 hover:bg-neutral-200/70 dark:bg-neutral-900/50 dark:hover:bg-neutral-900 border border-neutral-200 dark:border-neutral-800/80 text-xs text-neutral-800 hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white transition-colors cursor-pointer"
           >
             <Puzzle size={13} className="text-[#eb3b2d] shrink-0" />
             <span className="truncate">Plugins</span>
@@ -165,7 +165,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
           <div className="flex items-center justify-between px-3 py-1 text-[10px] font-mono uppercase tracking-wider text-neutral-500">
             <button
               onClick={() => setIsProjectsOpen(!isProjectsOpen)}
-              className="flex items-center gap-1.5 hover:text-neutral-300 transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 hover:text-neutral-800 dark:hover:text-neutral-300 transition-colors cursor-pointer"
             >
               {isProjectsOpen ? <ChevronDown size={11} /> : <ChevronRight size={11} />}
               <span>Projects ({projects.length})</span>
@@ -173,7 +173,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
             {onNewProject && (
               <button
                 onClick={onNewProject}
-                className="hover:text-white transition-colors cursor-pointer p-0.5"
+                className="hover:text-neutral-950 dark:hover:text-white transition-colors cursor-pointer p-0.5"
                 title="Create a new creative project"
               >
                 <Plus size={12} />
@@ -195,8 +195,8 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                     }}
                     className={`flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer transition-colors ${
                       isProjectActive
-                        ? 'bg-neutral-900 text-white font-medium border border-neutral-700'
-                        : 'text-neutral-400 hover:text-white hover:bg-neutral-900/50'
+                        ? 'bg-neutral-200/80 text-neutral-950 font-medium border border-neutral-300 dark:bg-neutral-900 dark:text-white dark:border-neutral-700'
+                        : 'text-neutral-600 hover:text-neutral-950 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:text-white dark:hover:bg-neutral-900/50'
                     }`}
                   >
                     <div className="flex items-center gap-2 truncate pr-1">
@@ -222,7 +222,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
           )}
         </div>
 
-        <div className="h-px bg-neutral-900 mx-2" />
+        <div className="h-px bg-neutral-200 dark:bg-neutral-900 mx-2" />
 
         {/* Section 2: Conversations Grouped by Time */}
         {groups.map((group) => {
@@ -259,7 +259,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                           value={editingTitle}
                           onChange={(e) => setEditingTitle(e.target.value)}
                           onBlur={() => handleSaveRename(conv.id)}
-                          className="w-full px-2 py-1 rounded bg-neutral-900 border border-[#eb3b2d] text-xs text-white focus:outline-none"
+                          className="w-full px-2 py-1 rounded bg-white dark:bg-neutral-900 border border-[#eb3b2d] text-xs text-neutral-950 dark:text-white focus:outline-none"
                         />
                       </form>
                     ) : (
@@ -270,8 +270,8 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                         }}
                         className={`flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer transition-colors ${
                           isActive
-                            ? 'bg-neutral-900 text-white font-medium'
-                            : 'text-neutral-400 hover:text-white hover:bg-neutral-900/50'
+                            ? 'bg-neutral-200/80 text-neutral-950 font-medium dark:bg-neutral-900 dark:text-white'
+                            : 'text-neutral-600 hover:text-neutral-950 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:text-white dark:hover:bg-neutral-900/50'
                         }`}
                       >
                         <div className="flex items-center gap-2.5 truncate pr-2">
@@ -289,7 +289,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                             e.stopPropagation();
                             setMenuOpenId(isMenuOpen ? null : conv.id);
                           }}
-                          className={`p-1 rounded text-neutral-500 hover:text-white hover:bg-neutral-800 transition-opacity ${
+                          className={`p-1 rounded text-neutral-500 hover:text-neutral-950 hover:bg-neutral-200 dark:hover:text-white dark:hover:bg-neutral-800 transition-opacity ${
                             isMenuOpen ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
                           }`}
                           aria-label="Conversation options"
@@ -303,11 +303,11 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                     {isMenuOpen && (
                       <div
                         onClick={(e) => e.stopPropagation()}
-                        className="absolute right-2 top-full mt-1 w-36 rounded-lg bg-neutral-950 border border-neutral-800 shadow-xl p-1 z-50 animate-in fade-in zoom-in-95 duration-75"
+                        className="absolute right-2 top-full mt-1 w-36 rounded-lg bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 shadow-xl p-1 z-50 animate-in fade-in zoom-in-95 duration-75"
                       >
                         <button
                           onClick={() => handleStartRename(conv)}
-                          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded hover:bg-neutral-900 text-left text-[11px] text-neutral-300 hover:text-white transition-colors"
+                          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded hover:bg-neutral-100 dark:hover:bg-neutral-900 text-left text-[11px] text-neutral-700 hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white transition-colors"
                         >
                           <Edit2 size={12} />
                           <span>Rename</span>
@@ -317,7 +317,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                             onArchiveConversation(conv.id);
                             setMenuOpenId(null);
                           }}
-                          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded hover:bg-neutral-900 text-left text-[11px] text-neutral-300 hover:text-white transition-colors"
+                          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded hover:bg-neutral-100 dark:hover:bg-neutral-900 text-left text-[11px] text-neutral-700 hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white transition-colors"
                         >
                           <Archive size={12} />
                           <span>Archive</span>
@@ -327,7 +327,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
                             setDeleteConfirmId(conv.id);
                             setMenuOpenId(null);
                           }}
-                          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded hover:bg-red-950/40 text-left text-[11px] text-[#eb3b2d] transition-colors"
+                          className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded hover:bg-red-50 dark:hover:bg-red-950/40 text-left text-[11px] text-[#eb3b2d] transition-colors"
                         >
                           <Trash2 size={12} />
                           <span>Delete</span>
@@ -350,22 +350,22 @@ export const AISidebar: React.FC<AISidebarProps> = ({
 
       {/* Delete Confirmation Dialog */}
       {deleteConfirmId && (
-        <div className="p-3 bg-neutral-950 border-t border-neutral-900 text-xs shrink-0">
-          <p className="text-neutral-300 font-medium mb-1">Delete conversation?</p>
-          <p className="text-[11px] text-neutral-500 mb-2">This action cannot be undone.</p>
+        <div className="p-3 bg-neutral-50 dark:bg-neutral-950 border-t border-neutral-200 dark:border-neutral-900 text-xs shrink-0">
+          <p className="text-neutral-900 dark:text-neutral-300 font-medium mb-1">Delete conversation?</p>
+          <p className="text-[11px] text-neutral-600 dark:text-neutral-500 mb-2">This action cannot be undone.</p>
           <div className="flex gap-2">
             <button
               onClick={() => {
                 onDeleteConversation(deleteConfirmId);
                 setDeleteConfirmId(null);
               }}
-              className="flex-1 py-1 rounded bg-[#eb3b2d] text-white font-medium text-[11px] hover:bg-red-600 transition-colors"
+              className="flex-1 py-1 rounded bg-[#eb3b2d] text-white font-medium text-[11px] hover:bg-red-600 transition-colors cursor-pointer"
             >
               Delete
             </button>
             <button
               onClick={() => setDeleteConfirmId(null)}
-              className="flex-1 py-1 rounded bg-neutral-900 border border-neutral-800 text-neutral-400 hover:text-white transition-colors"
+              className="flex-1 py-1 rounded bg-white hover:bg-neutral-100 border border-neutral-300 text-neutral-700 hover:text-neutral-950 dark:bg-neutral-900 dark:border-neutral-800 dark:text-neutral-400 dark:hover:text-white transition-colors cursor-pointer"
             >
               Cancel
             </button>
@@ -420,29 +420,29 @@ export const AISidebar: React.FC<AISidebarProps> = ({
               <Keyboard size={12} className="text-neutral-500 dark:text-neutral-400" />
               <span>Shortcuts</span>
             </div>
-            <kbd className="px-1 py-0.2 text-[9px] font-mono bg-neutral-950 border border-neutral-800 rounded text-neutral-400">
+            <kbd className="px-1 py-0.2 text-[9px] font-mono bg-neutral-100 border border-neutral-200 text-neutral-700 dark:bg-neutral-950 dark:border-neutral-800 rounded dark:text-neutral-400">
               {modKey}/
             </kbd>
           </button>
         )}
 
-        <div className="pt-1.5 border-t border-neutral-900 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10px] text-neutral-300">
-          <Link to="/privacy-policy" className="text-neutral-300 hover:text-white transition-colors">
+        <div className="pt-1.5 border-t border-neutral-200 dark:border-neutral-900 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10px] text-neutral-600 dark:text-neutral-300">
+          <Link to="/privacy-policy" className="text-neutral-600 hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white transition-colors">
             Privacy
           </Link>
-          <Link to="/terms-and-conditions" className="text-neutral-300 hover:text-white transition-colors">
+          <Link to="/terms-and-conditions" className="text-neutral-600 hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white transition-colors">
             Terms
           </Link>
-          <Link to="/ai-disclaimer" className="text-neutral-300 hover:text-white transition-colors">
+          <Link to="/ai-disclaimer" className="text-neutral-600 hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white transition-colors">
             AI Disclaimer
           </Link>
-          <Link to="/data-deletion" className="text-neutral-300 hover:text-white transition-colors">
+          <Link to="/data-deletion" className="text-neutral-600 hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white transition-colors">
             Delete Data
           </Link>
           <button
             type="button"
             onClick={() => openCookiePreferencesModal('Omnia Workspace')}
-            className="text-neutral-200 hover:text-white font-medium underline underline-offset-2 transition-colors cursor-pointer"
+            className="text-neutral-800 hover:text-neutral-950 dark:text-neutral-200 dark:hover:text-white font-medium underline underline-offset-2 transition-colors cursor-pointer"
           >
             Cookie Settings
           </button>
@@ -452,12 +452,12 @@ export const AISidebar: React.FC<AISidebarProps> = ({
   );
 
   const collapsedRail = (
-    <div className="w-[60px] h-full bg-[#0a0a0a] border-r border-neutral-900 flex flex-col items-center justify-between py-3 select-none shrink-0 z-40">
+    <div className="w-[60px] h-full bg-white dark:bg-[#0a0a0a] border-r border-neutral-200 dark:border-neutral-900 flex flex-col items-center justify-between py-3 select-none shrink-0 z-40">
       <div className="flex flex-col items-center gap-3">
         <button
           type="button"
           onClick={onNewChat}
-          className="w-9 h-9 rounded-xl bg-white text-black hover:bg-neutral-200 flex items-center justify-center transition-colors cursor-pointer shadow-sm"
+          className="w-9 h-9 rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 flex items-center justify-center transition-colors cursor-pointer shadow-sm"
           title="New chat"
           aria-label="New chat"
         >
@@ -468,7 +468,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
           <button
             type="button"
             onClick={onNewProject}
-            className="w-9 h-9 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-neutral-300 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-700 hover:text-neutral-950 dark:bg-neutral-900 dark:hover:bg-neutral-800 dark:border-neutral-800 dark:text-neutral-300 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
             title="New 10-Stage Project"
             aria-label="New 10-Stage Project"
           >
@@ -478,7 +478,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
 
         <Link
           to="/workspace"
-          className="w-9 h-9 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-neutral-300 hover:text-white flex items-center justify-center transition-colors"
+          className="w-9 h-9 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-700 hover:text-neutral-950 dark:bg-neutral-900 dark:hover:bg-neutral-800 dark:border-neutral-800 dark:text-neutral-300 dark:hover:text-white flex items-center justify-center transition-colors"
           title="Studio Workspace"
           aria-label="Studio Workspace"
         >
@@ -492,7 +492,7 @@ export const AISidebar: React.FC<AISidebarProps> = ({
           <button
             type="button"
             onClick={onOpenShortcutsHelp}
-            className="w-9 h-9 rounded-xl bg-neutral-900/60 hover:bg-neutral-800 border border-neutral-800 text-neutral-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-700 hover:text-neutral-950 dark:bg-neutral-900/60 dark:hover:bg-neutral-800 dark:border-neutral-800 dark:text-neutral-400 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
             title={`Keyboard Shortcuts (${modKey}/)`}
             aria-label="Keyboard Shortcuts"
           >

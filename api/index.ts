@@ -10,26 +10,37 @@ export default async function handler(req: any, res: any) {
   res.setHeader('X-Vizra-Origin', 'vercel-serverless');
 
   try {
-    // Restore original /api/... path if Vercel rewrite forwarded the path via headers or query
-    const originalHeaderPath =
-      (typeof req.headers?.['x-vercel-original-path'] === 'string' &&
-        req.headers['x-vercel-original-path']) ||
-      (typeof req.headers?.['x-matched-path'] === 'string' &&
-        req.headers['x-matched-path'].startsWith('/api/') &&
-        req.headers['x-matched-path'] !== '/api/index' &&
-        req.headers['x-matched-path'] !== '/api/[...path]'
-          ? req.headers['x-matched-path']
-          : '');
+    // Restore original path forwarded via __vizra_path rewrite or Vercel proxy headers
+    const rawUrlStr = typeof req.url === 'string' ? req.url : '/api/index';
+    const qIdx = rawUrlStr.indexOf('?');
+    const searchStr = qIdx !== -1 ? rawUrlStr.slice(qIdx + 1) : '';
+    const params = new URLSearchParams(searchStr);
+    const rewrittenPath = params.get('__vizra_path');
 
-    if (
-      originalHeaderPath &&
-      (req.url === '/api/index' ||
-        req.url === '/api' ||
-        req.url?.startsWith('/api/index?'))
-    ) {
-      const qIdx = typeof req.url === 'string' ? req.url.indexOf('?') : -1;
-      const querySuffix = qIdx !== -1 ? req.url.slice(qIdx) : '';
-      req.url = `${originalHeaderPath}${querySuffix}`;
+    if (rewrittenPath && rewrittenPath.startsWith('/')) {
+      params.delete('__vizra_path');
+      const remainingQuery = params.toString();
+      req.url = `${rewrittenPath}${remainingQuery ? `?${remainingQuery}` : ''}`;
+    } else {
+      const originalHeaderPath =
+        (typeof req.headers?.['x-vercel-original-path'] === 'string' &&
+          req.headers['x-vercel-original-path']) ||
+        (typeof req.headers?.['x-matched-path'] === 'string' &&
+          req.headers['x-matched-path'].startsWith('/api/') &&
+          req.headers['x-matched-path'] !== '/api/index' &&
+          req.headers['x-matched-path'] !== '/api/[...path]'
+            ? req.headers['x-matched-path']
+            : '');
+
+      if (
+        originalHeaderPath &&
+        (req.url === '/api/index' ||
+          req.url === '/api' ||
+          req.url?.startsWith('/api/index?'))
+      ) {
+        const querySuffix = qIdx !== -1 ? rawUrlStr.slice(qIdx) : '';
+        req.url = `${originalHeaderPath}${querySuffix}`;
+      }
     }
 
     const app = await getVercelApp();

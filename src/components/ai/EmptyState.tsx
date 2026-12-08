@@ -12,10 +12,12 @@ import {
   ShieldAlert,
   Sparkles,
   Wrench,
-  Cpu,
-  Compass,
   Wand2,
-  Lightbulb,
+  Film,
+  Layers,
+  Music,
+  FilePenLine,
+  Megaphone,
 } from 'lucide-react';
 import { AIMode } from '../../types/ai';
 import { Tooltip } from '../ui/Tooltip';
@@ -29,6 +31,12 @@ interface EmptyStateProps {
   onChangeTemporaryTtl?: (minutes: number) => void;
   temporaryInstructions?: string;
   onChangeTemporaryInstructions?: (value: string) => void;
+  onOpenCreateHub?: () => void;
+  onOpenCreationTools?: () => void;
+  onOpenMusicStudio?: () => void;
+  onOpenScienceHub?: () => void;
+  onOpenKnowledgeBase?: () => void;
+  onOpenLiveVoice?: () => void;
 }
 
 const MODE_TOOLTIPS: Record<AIMode, string> = {
@@ -41,65 +49,57 @@ const MODE_TOOLTIPS: Record<AIMode, string> = {
   analyze: 'Inspect uploaded documents, notes, spreadsheets, and images.',
 };
 
-const WORKSPACE_DESTINATIONS = [
+const suggestions: Array<{
+  category: string;
+  icon: React.ComponentType<{ size?: number; className?: string }>;
+  mode?: AIMode;
+  action?: 'tools' | 'music' | 'create_hub';
+  prompt: string;
+  desc: string;
+}> = [
   {
-    label: 'Creative Studio',
-    desc: 'Motion, visual direction & interactive concepts',
-    to: '/studio',
-    icon: Cpu,
-    status: 'Available',
-  },
-  {
-    label: 'AI Tools',
-    desc: 'Writing, design, code & research workflows',
-    to: '/tools',
-    icon: Wrench,
-    status: 'Available',
-  },
-  {
-    label: 'Prompt Optimizer',
-    desc: 'Structure creative prompts with zero sign-up',
-    to: '/free-ai-prompt-optimizer',
-    icon: Wand2,
-    status: 'Available',
-  },
-  {
-    label: '3D Showcase',
-    desc: 'Curated visual inspiration & prompt ideas',
-    to: '/explore',
-    icon: Compass,
-    status: 'Preview',
-  },
-];
-
-const suggestions = [
-  {
-    category: 'Explain a Concept',
-    icon: Lightbulb,
-    mode: 'quick' as AIMode,
-    prompt: 'Explain how modern creative AI workflows combine language models, visual tools, and human art direction.',
-    desc: 'Clear breakdown without jargon',
-  },
-  {
-    category: 'Project Brief',
+    category: 'Motion Graphics',
     icon: Sparkles,
-    mode: 'create' as AIMode,
-    prompt: 'Create a structured creative brief and 5-scene visual storyboard for a 30-second product launch film.',
-    desc: 'Ready-to-use brief, pacing & shot list',
+    mode: 'create',
+    prompt: 'Design a 60fps kinetic motion graphics concept with camera moves, typography timing, and lighting cues for a brand reveal.',
+    desc: 'Motion direction, easing & visual timing',
   },
   {
-    category: 'Creative Coding',
+    category: 'Creative Campaign',
+    icon: Megaphone,
+    mode: 'think',
+    prompt: 'Build a creative campaign idea for a product launch with visual hook, hero storyboard beat sheet, and channel deliverables.',
+    desc: 'Campaign angle, hook & production deliverables',
+  },
+  {
+    category: 'Video Script (Draft)',
+    icon: Film,
+    mode: 'create',
+    prompt: 'Draft a tight 30-second video script with scene-by-scene voiceover, on-screen visual direction, and pacing notes.',
+    desc: 'Scene breakdown, VO & pacing in Draft mode',
+  },
+  {
+    category: 'VFX & Animation Tools',
+    icon: Wand2,
+    action: 'tools',
+    mode: 'create',
+    prompt: 'Explore VFX, keyframe composition, camera motion presets, and animation workflow tools.',
+    desc: 'Launch Creation Tools for palettes, framing & prompts',
+  },
+  {
+    category: 'Music Concept',
+    icon: Music,
+    action: 'music',
+    mode: 'create',
+    prompt: 'Create a custom instrumental soundtrack concept (tempo, instruments, mood arc) and preview it in AI Music Studio.',
+    desc: 'Open AI Music Studio to score original audio',
+  },
+  {
+    category: 'Code & Web Research',
     icon: Code,
-    mode: 'code' as AIMode,
-    prompt: 'Write a clean, accessible React and TypeScript component for an interactive feature comparison table.',
-    desc: 'Production-ready code with clear explanations',
-  },
-  {
-    category: 'Explore & Research',
-    icon: Globe,
-    mode: 'research' as AIMode,
-    prompt: 'Compare the strengths of visual design systems, motion guidelines, and accessible color palettes for web apps.',
-    desc: 'Structured comparison & practical takeaways',
+    mode: 'code',
+    prompt: 'Explain a technical architecture trade-off or generate clean TypeScript/React code with grounded web references.',
+    desc: 'General Q&A, engineering & structured analysis',
   },
 ];
 
@@ -112,6 +112,10 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   onChangeTemporaryTtl,
   temporaryInstructions = '',
   onChangeTemporaryInstructions,
+  onOpenCreateHub,
+  onOpenCreationTools,
+  onOpenMusicStudio,
+  onOpenScienceHub,
 }) => {
   if (isTemporaryChat) {
     return (
@@ -209,30 +213,131 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   }
 
   return (
-    <div className="flex-1 flex flex-col items-center justify-center px-4 py-6 sm:p-6 max-w-3xl w-full mx-auto select-none my-auto">
+    <div className="flex-1 flex flex-col items-center justify-center px-4 py-6 sm:p-6 max-w-4xl w-full mx-auto select-none my-auto">
       {/* Brand Symbol & Welcoming First-Time Introduction */}
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-        className="text-center mb-6 flex flex-col items-center"
+        className="text-center mb-5 flex flex-col items-center"
       >
-        <div className="mb-4 w-12 h-12 rounded-2xl bg-white dark:bg-[#141418] border border-neutral-200 dark:border-[#23232A] flex items-center justify-center shadow-sm dark:shadow-[0_0_14px_rgba(220,20,60,0.2)]">
-          <VizraLogo size={26} />
+        <div className="mb-3.5 w-11 h-11 rounded-2xl bg-white dark:bg-[#141418] border border-neutral-200 dark:border-[#23232A] flex items-center justify-center shadow-sm dark:shadow-[0_0_14px_rgba(220,20,60,0.2)]">
+          <VizraLogo size={24} />
         </div>
 
         <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-neutral-950 dark:text-zinc-100 mb-2 [text-wrap:balance]">
           Welcome to Omnia.
         </h1>
 
-        <p className="text-neutral-600 dark:text-zinc-400 text-sm sm:text-[15px] max-w-lg leading-relaxed">
-          Your intelligent workspace for thinking, exploring and creating inside VIZRA. Ask a question below, switch modes, or jump into a creative studio tool.
+        <p className="text-neutral-600 dark:text-zinc-400 text-sm sm:text-[15px] max-w-xl leading-relaxed">
+          Ask any question below, or start faster with guided creative workflows, structured drafting, visual tools, and music synthesis.
         </p>
+      </motion.div>
+
+      {/* Plain-Language Workspace Feature Guide */}
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, delay: 0.04, ease: [0.16, 1, 0.3, 1] }}
+        className="w-full mb-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2"
+      >
+        <button
+          type="button"
+          onClick={() => (onOpenCreateHub ? onOpenCreateHub() : onSelectMode?.('create'))}
+          className="text-left p-2.5 rounded-xl bg-white hover:bg-neutral-50 dark:bg-[#121216] dark:hover:bg-[#18181F] border border-neutral-200 dark:border-[#23232A] hover:border-[#DC143C]/45 transition-colors cursor-pointer group"
+        >
+          <div className="flex items-center justify-between gap-1 mb-1">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-950 dark:text-white">
+              <Sparkles size={13} className="text-[#DC143C]" />
+              <span>Create Hub</span>
+            </span>
+            <ArrowUpRight size={11} className="text-neutral-400 group-hover:text-[#DC143C]" />
+          </div>
+          <p className="text-[11px] text-neutral-600 dark:text-zinc-400 leading-snug">
+            Guided templates for videos, campaigns &amp; briefs.
+          </p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => (onOpenScienceHub ? onOpenScienceHub() : onSelectMode?.('research'))}
+          className="text-left p-2.5 rounded-xl bg-white hover:bg-neutral-50 dark:bg-[#121216] dark:hover:bg-[#18181F] border border-neutral-200 dark:border-[#23232A] hover:border-[#DC143C]/45 transition-colors cursor-pointer group"
+        >
+          <div className="flex items-center justify-between gap-1 mb-1">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-950 dark:text-white">
+              <Layers size={13} className="text-[#DC143C]" />
+              <span>Studio Hubs</span>
+            </span>
+            <ArrowUpRight size={11} className="text-neutral-400 group-hover:text-[#DC143C]" />
+          </div>
+          <p className="text-[11px] text-neutral-600 dark:text-zinc-400 leading-snug">
+            Science, Knowledge Base, Audio &amp; Live Voice engines.
+          </p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onSelectMode?.('create')}
+          className="text-left p-2.5 rounded-xl bg-white hover:bg-neutral-50 dark:bg-[#121216] dark:hover:bg-[#18181F] border border-neutral-200 dark:border-[#23232A] hover:border-[#DC143C]/45 transition-colors cursor-pointer group"
+        >
+          <div className="flex items-center justify-between gap-1 mb-1">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-950 dark:text-white">
+              <FilePenLine size={13} className="text-[#DC143C]" />
+              <span>Draft</span>
+            </span>
+            <ArrowUpRight size={11} className="text-neutral-400 group-hover:text-[#DC143C]" />
+          </div>
+          <p className="text-[11px] text-neutral-600 dark:text-zinc-400 leading-snug">
+            Structured scripts, briefs &amp; 10-stage plans.
+          </p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() =>
+            onOpenCreationTools
+              ? onOpenCreationTools()
+              : onSelectPrompt('Help me build a clean color palette and visual direction brief.', 'create')
+          }
+          className="text-left p-2.5 rounded-xl bg-white hover:bg-neutral-50 dark:bg-[#121216] dark:hover:bg-[#18181F] border border-neutral-200 dark:border-[#23232A] hover:border-[#DC143C]/45 transition-colors cursor-pointer group"
+        >
+          <div className="flex items-center justify-between gap-1 mb-1">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-950 dark:text-white">
+              <Wrench size={13} className="text-[#DC143C]" />
+              <span>Tools</span>
+            </span>
+            <ArrowUpRight size={11} className="text-neutral-400 group-hover:text-[#DC143C]" />
+          </div>
+          <p className="text-[11px] text-neutral-600 dark:text-zinc-400 leading-snug">
+            Generators for VFX keyframes, cameras &amp; logos.
+          </p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() =>
+            onOpenMusicStudio
+              ? onOpenMusicStudio()
+              : onSelectPrompt('Compose an instrumental soundtrack concept with tempo and mood notes.', 'create')
+          }
+          className="text-left p-2.5 rounded-xl bg-white hover:bg-neutral-50 dark:bg-[#121216] dark:hover:bg-[#18181F] border border-neutral-200 dark:border-[#23232A] hover:border-[#DC143C]/45 transition-colors cursor-pointer group col-span-2 sm:col-span-1"
+        >
+          <div className="flex items-center justify-between gap-1 mb-1">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-950 dark:text-white">
+              <Music size={13} className="text-[#DC143C]" />
+              <span>Music</span>
+            </span>
+            <ArrowUpRight size={11} className="text-neutral-400 group-hover:text-[#DC143C]" />
+          </div>
+          <p className="text-[11px] text-neutral-600 dark:text-zinc-400 leading-snug">
+            Generate original background tracks in Omnia Audio.
+          </p>
+        </button>
       </motion.div>
 
       {/* Mode Quick Select */}
       {onSelectMode && (
-        <div className="flex flex-wrap items-center justify-center gap-1.5 mb-6 max-w-xl">
+        <div className="flex flex-wrap items-center justify-center gap-1.5 mb-5 max-w-2xl">
           {[
             { id: 'quick' as AIMode, label: 'Quick' },
             { id: 'think' as AIMode, label: 'Think' },
@@ -264,12 +369,12 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
         </div>
       )}
 
-      {/* Starter Prompt Cards */}
+      {/* Creative & General Starter Prompts */}
       <motion.div
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
-        className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full mb-5"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 w-full mb-4"
       >
         {suggestions.map((item, idx) => {
           const Icon = item.icon;
@@ -277,27 +382,37 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
             <button
               key={idx}
               type="button"
-              onClick={() => onSelectPrompt(item.prompt, item.mode)}
-              className="text-left p-4 rounded-2xl bg-white hover:bg-neutral-50 dark:bg-[#141418] dark:hover:bg-[#1B1B21] border border-neutral-200 dark:border-[#23232A] hover:border-[#DC143C]/45 transition-all duration-150 cursor-pointer group flex flex-col justify-between shadow-sm dark:shadow-none"
+              onClick={() => {
+                if (item.action === 'tools' && onOpenCreationTools) {
+                  onOpenCreationTools();
+                  return;
+                }
+                if (item.action === 'music' && onOpenMusicStudio) {
+                  onOpenMusicStudio();
+                  return;
+                }
+                onSelectPrompt(item.prompt, item.mode);
+              }}
+              className="text-left p-3.5 rounded-2xl bg-white hover:bg-neutral-50 dark:bg-[#141418] dark:hover:bg-[#1B1B21] border border-neutral-200 dark:border-[#23232A] hover:border-[#DC143C]/45 transition-all duration-150 cursor-pointer group flex flex-col justify-between shadow-sm dark:shadow-none"
             >
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-2">
-                  <Icon size={14} className="text-[#DC143C]" />
-                  <span className="text-xs font-medium text-neutral-600 dark:text-zinc-400">
+              <div className="flex items-center justify-between mb-1.5">
+                <div className="flex items-center gap-1.5">
+                  <Icon size={13} className="text-[#DC143C]" />
+                  <span className="text-[11px] font-semibold text-neutral-700 dark:text-zinc-300">
                     {item.category}
                   </span>
                 </div>
                 <ArrowUpRight
-                  size={14}
+                  size={13}
                   className="text-neutral-400 dark:text-zinc-500 group-hover:text-[#DC143C] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
                 />
               </div>
 
               <div className="space-y-1">
-                <span className="text-sm font-medium text-neutral-900 dark:text-zinc-100 block group-hover:text-neutral-950 dark:group-hover:text-white transition-colors line-clamp-2 leading-snug">
+                <span className="text-xs sm:text-[13px] font-medium text-neutral-900 dark:text-zinc-100 block group-hover:text-neutral-950 dark:group-hover:text-white transition-colors line-clamp-2 leading-snug">
                   &ldquo;{item.prompt}&rdquo;
                 </span>
-                <span className="text-[11px] text-neutral-500 dark:text-zinc-500 block leading-snug">
+                <span className="text-[11px] text-neutral-500 dark:text-zinc-400 block leading-snug">
                   {item.desc}
                 </span>
               </div>
@@ -306,60 +421,42 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
         })}
       </motion.div>
 
-      {/* VIZRA Ecosystem Discovery Bar */}
-      <motion.div
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
-        className="w-full pt-4 border-t border-neutral-200 dark:border-white/[0.06]"
-      >
-        <div className="flex items-center justify-between mb-2.5 px-0.5">
-          <span className="text-[11px] font-mono uppercase tracking-wider text-neutral-500 dark:text-zinc-500">
-            Explore VIZRA Workspace
-          </span>
+      {/* Compact Ecosystem Footer Links */}
+      <div className="w-full pt-3 border-t border-neutral-200 dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <span className="font-mono uppercase tracking-wider text-neutral-500 dark:text-zinc-500">
+          More VIZRA Destinations
+        </span>
+        <div className="flex flex-wrap items-center gap-3">
           <Link
-            to="/features"
-            className="text-[11px] font-medium text-neutral-600 hover:text-[#DC143C] dark:text-zinc-400 dark:hover:text-white transition-colors inline-flex items-center gap-1"
+            to="/studio"
+            className="text-neutral-700 hover:text-[#DC143C] dark:text-zinc-300 dark:hover:text-white font-medium inline-flex items-center gap-1 transition-colors"
           >
-            <span>All features</span>
+            <span>Creative Studio</span>
             <ArrowUpRight size={11} />
           </Link>
+          <Link
+            to="/tools"
+            className="text-neutral-700 hover:text-[#DC143C] dark:text-zinc-300 dark:hover:text-white font-medium inline-flex items-center gap-1 transition-colors"
+          >
+            <span>AI Tools</span>
+            <ArrowUpRight size={11} />
+          </Link>
+          <Link
+            to="/free-ai-prompt-optimizer"
+            className="text-neutral-700 hover:text-[#DC143C] dark:text-zinc-300 dark:hover:text-white font-medium inline-flex items-center gap-1 transition-colors"
+          >
+            <span>Prompt Optimizer</span>
+            <ArrowUpRight size={11} />
+          </Link>
+          <Link
+            to="/explore"
+            className="text-neutral-700 hover:text-[#DC143C] dark:text-zinc-300 dark:hover:text-white font-medium inline-flex items-center gap-1 transition-colors"
+          >
+            <span>3D Showcase</span>
+            <Globe size={11} />
+          </Link>
         </div>
-
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
-          {WORKSPACE_DESTINATIONS.map((dest) => {
-            const Icon = dest.icon;
-            return (
-              <Link
-                key={dest.to}
-                to={dest.to}
-                className="p-3 rounded-xl bg-white hover:bg-neutral-50 dark:bg-[#111115] dark:hover:bg-[#18181F] border border-neutral-200 dark:border-[#23232A] hover:border-[#DC143C]/40 transition-colors group flex flex-col justify-between gap-1.5"
-              >
-                <div className="flex items-center justify-between gap-1.5">
-                  <Icon size={14} className="text-[#DC143C] shrink-0" />
-                  <span
-                    className={`text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded ${
-                      dest.status === 'Preview'
-                        ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300'
-                        : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
-                    }`}
-                  >
-                    {dest.status}
-                  </span>
-                </div>
-                <div>
-                  <div className="text-xs font-semibold text-neutral-900 dark:text-zinc-100 group-hover:text-[#DC143C] dark:group-hover:text-white transition-colors">
-                    {dest.label}
-                  </div>
-                  <div className="text-[10px] text-neutral-500 dark:text-zinc-400 leading-snug line-clamp-2 mt-0.5">
-                    {dest.desc}
-                  </div>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-      </motion.div>
+      </div>
     </div>
   );
 };

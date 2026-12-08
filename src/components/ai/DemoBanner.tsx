@@ -13,14 +13,20 @@ export const DemoBanner: React.FC<DemoBannerProps> = ({ onOpenSettings }) => {
   const [dismissed, setDismissed] = useState(false);
 
   const isServiceInterrupted =
-    availability === 'unavailable' || availability === 'maintenance' || availability === 'degraded';
+    availability === 'unavailable' ||
+    availability === 'maintenance' ||
+    availability === 'degraded' ||
+    availability === 'offline';
 
-  // Always show an honest status notice if the AI backend is degraded/unavailable;
+  // Always show an honest status notice if the AI backend is degraded/unavailable/offline;
   // otherwise show a subtle guest-sign-in bar only to signed-out visitors.
   if (!isServiceInterrupted && (user || dismissed)) return null;
 
   if (isServiceInterrupted) {
-    const isCritical = availability === 'unavailable' || availability === 'maintenance';
+    const isCritical =
+      availability === 'unavailable' ||
+      availability === 'maintenance' ||
+      availability === 'offline';
     return (
       <div
         role="status"

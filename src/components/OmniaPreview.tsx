@@ -882,7 +882,7 @@ export const OmniaPreview: React.FC<OmniaPreviewProps> = ({
       </motion.div>
 
       {/* Bottom Gradient: Smoothly Blends Hero Visual into Next Section */}
-      <div className="absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-t from-black via-black/80 to-transparent z-30 pointer-events-none" />
+      <div className="absolute bottom-0 left-0 right-0 h-28 bg-gradient-to-t from-[#F8F8FA] via-[#F8F8FA]/80 dark:from-[#050505] dark:via-[#050505]/80 to-transparent z-30 pointer-events-none" />
     </div>
   );
 };

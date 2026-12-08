@@ -72,7 +72,7 @@ const VERIFIED_STATIC_PAGE_LASTMOD: Readonly<Record<string, string>> = {
   '/terms-and-conditions': '2026-12-06', // Policy v2026-12-06 compliance upgrade
   '/privacy-policy': '2026-12-06', // Policy v2026-12-06 compliance upgrade
   '/cookie-policy': '2026-12-06', // Policy v2026-12-06 compliance upgrade
-  '/advertising-disclosure': '2026-12-06', // Consent-gated AdSense + paused Monetag disclosures
+  '/advertising-disclosure': '2026-12-06', // Consent-gated AdSense advertising disclosures
   '/ai-disclaimer': '2026-12-06', // Omnia multi-provider AI disclaimer
   '/acceptable-use-policy': '2026-12-06', // Platform AUP
   '/childrens-privacy': '2026-12-06', // Children's Privacy Policy & Age Eligibility

@@ -5,7 +5,6 @@ import {
   ADSENSE_CLIENT_ID,
   GTM_CONTAINER_ID,
   isAdEligibleRoute,
-  MONETAG_TAG_CONFIGS,
   emitConsentAwarePageView,
   syncAdvertisingAndConsentRuntime,
   type AdConsentSnapshot,
@@ -248,7 +247,8 @@ async function run() {
     const cookieText = JSON.stringify(LEGAL_DOCUMENTS.cookies).toLowerCase();
     assert.ok(cookieText.includes('gtm-pkhbjkz2'), 'Cookie Policy must disclose GTM-PKHBJKZ2');
     assert.ok(cookieText.includes('basic consent mode'), 'Cookie Policy must disclose Basic Consent Mode');
-    assert.ok(cookieText.includes('monetag') && cookieText.includes('google adsense'), 'Cookie Policy must disclose Monetag and Google AdSense');
+    assert.ok(!cookieText.includes('monetag'), 'Cookie Policy must not contain obsolete Monetag references');
+    assert.ok(cookieText.includes('google adsense'), 'Cookie Policy must disclose Google AdSense');
 
     const childrenText = JSON.stringify(LEGAL_DOCUMENTS['childrens-privacy']).toLowerCase();
     assert.ok(childrenText.includes('under 13') && childrenText.includes('omnia youth'), 'Children’s Privacy Policy must disclose under-13 prohibition and Omnia Youth safeguards');
@@ -337,7 +337,6 @@ async function run() {
       const preConsent = syncAdvertisingAndConsentRuntime({ pathname: '/', consent: null, isMinorOrYouth: false });
       assert.equal(preConsent.gtmActive, false);
       assert.equal(preConsent.adSenseActive, false);
-      assert.equal(preConsent.monetagActive, false);
       assert.equal(env.window.adsbygoogle.pauseAdRequests, 1);
       assert.equal(env.document.querySelectorAll('script[src*="googletagmanager.com"]').length, 0);
       assert.equal(env.document.querySelectorAll('script[src*="adsbygoogle.js"]').length, 0);
@@ -350,14 +349,12 @@ async function run() {
       const rejected = syncAdvertisingAndConsentRuntime({ pathname: '/', consent: denied, isMinorOrYouth: false });
       assert.equal(rejected.gtmActive, false);
       assert.equal(rejected.adSenseActive, false);
-      assert.equal(rejected.monetagActive, false);
       assert.equal(env.document.querySelectorAll('script').length, 0);
 
       // C. Customize -> Analytics ON, Advertising OFF
       const anOnly = syncAdvertisingAndConsentRuntime({ pathname: '/', consent: analyticsOnly, isMinorOrYouth: false });
       assert.equal(anOnly.gtmActive, true, 'GTM must load when Analytics consent is granted');
       assert.equal(anOnly.adSenseActive, false, 'AdSense must NOT load when Advertising consent is OFF');
-      assert.equal(anOnly.monetagActive, false);
       assert.equal(env.window.adsbygoogle.pauseAdRequests, 1);
       const gtmScripts1 = env.document.querySelectorAll(`script[src*="${GTM_CONTAINER_ID}"]`);
       assert.equal(gtmScripts1.length, 1, 'Exactly one GTM script must be injected');
@@ -384,7 +381,6 @@ async function run() {
       const adOnly = syncAdvertisingAndConsentRuntime({ pathname: '/', consent: advertisingOnly, isMinorOrYouth: false });
       assert.equal(adOnly.adSenseActive, true, 'AdSense script must load on eligible public route when Advertising consent is ON');
       assert.equal(adOnly.gtmActive, true, 'GTM may load for Advertising consent');
-      assert.equal(adOnly.monetagActive, false, 'Monetag remains paused during AdSense review');
       assert.equal(env.window.adsbygoogle.pauseAdRequests, 0);
       assert.equal(env.document.querySelectorAll(`script[src*="${ADSENSE_CLIENT_ID}"]`).length, 1, 'Exactly one AdSense script must be injected');
 
@@ -415,7 +411,6 @@ async function run() {
       const withdrawn = syncAdvertisingAndConsentRuntime({ pathname: '/', consent: denied, isMinorOrYouth: false });
       assert.equal(withdrawn.gtmActive, false);
       assert.equal(withdrawn.adSenseActive, false);
-      assert.equal(withdrawn.monetagActive, false);
       assert.equal(env.document.querySelectorAll('script').length, 0, 'Withdrawing consent must remove all optional scripts');
       assert.equal(env.window.adsbygoogle.pauseAdRequests, 1);
 
@@ -464,8 +459,8 @@ async function run() {
   // 6. Service Worker, ads.txt, robots.txt, Sitemaps, vercel.json & Firestore Rules
   await check('Compliance static files, sitemaps, vercel.json, and firestore.rules parity are intact', () => {
     const swPublic = fs.readFileSync(path.join(ROOT, 'public', 'sw.js'), 'utf8');
-    assert.ok(swPublic.includes('12381006'), 'public/sw.js must preserve Monetag zoneId 12381006');
-    assert.ok(!/^\s*importScripts\(/m.test(swPublic), 'public/sw.js must remain paused during AdSense review');
+    assert.ok(!/monetag|3nbf4|12381006|al5sm|nap5k|quge5/i.test(swPublic), 'public/sw.js must be completely purged of Monetag references');
+    assert.ok(!/^\s*importScripts\(/m.test(swPublic), 'public/sw.js must not call importScripts');
 
     const adsTxt = fs.readFileSync(path.join(ROOT, 'public', 'ads.txt'), 'utf8');
     assert.ok(adsTxt.includes('pub-2808034055890408'), 'public/ads.txt must contain AdSense publisher entry');
@@ -508,7 +503,6 @@ async function run() {
     assert.equal(isValidConsentAction('WITHDRAW'), true);
     assert.equal(normalizeConsentSource('Privacy Request Center'), 'Privacy Request Center');
     assert.equal(isAdEligibleRoute('/childrens-privacy'), false);
-    assert.equal(MONETAG_TAG_CONFIGS.length, 3);
   });
 
   // 8. Live Dev Server HTTP Verification (Consent Lifecycle, IDOR, Privacy Request Center Auth, Zero App Regressions)

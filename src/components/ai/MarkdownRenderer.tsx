@@ -32,7 +32,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
   const blocks = parseBlocks(content);
 
   return (
-    <div className="space-y-3 text-neutral-200 text-sm md:text-base leading-relaxed break-words">
+    <div className="space-y-3 text-neutral-800 dark:text-neutral-200 text-sm md:text-base leading-relaxed break-words">
       {blocks.map((block, idx) => {
         if (block.type === 'code') {
           return <CodeBlock key={idx} code={block.content} language={block.language} />;
@@ -50,10 +50,10 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
           ) as keyof React.JSX.IntrinsicElements;
 
           const headerClass =
-            block.level === 1 ? 'text-2xl font-bold text-white tracking-tight mt-6 mb-3' :
-            block.level === 2 ? 'text-xl font-semibold text-white tracking-tight mt-5 mb-2' :
-            block.level === 3 ? 'text-lg font-semibold text-white tracking-tight mt-4 mb-2' :
-            'text-sm font-semibold text-neutral-300 uppercase tracking-wider mt-3 mb-1 font-mono';
+            block.level === 1 ? 'text-2xl font-bold text-neutral-950 dark:text-white tracking-tight mt-6 mb-3' :
+            block.level === 2 ? 'text-xl font-semibold text-neutral-950 dark:text-white tracking-tight mt-5 mb-2' :
+            block.level === 3 ? 'text-lg font-semibold text-neutral-950 dark:text-white tracking-tight mt-4 mb-2' :
+            'text-sm font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider mt-3 mb-1 font-mono';
 
           return (
             <Tag key={idx} className={headerClass}>
@@ -81,7 +81,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
                   ) : (
                     <span className="w-1.5 h-1.5 rounded-full bg-[#eb3b2d] mt-2 shrink-0" />
                   )}
-                  <span className="text-neutral-300 flex-1 leading-relaxed">
+                  <span className="text-neutral-800 dark:text-neutral-300 flex-1 leading-relaxed">
                     {renderInline(item.text)}
                   </span>
                 </li>
@@ -92,7 +92,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
 
         // Paragraph
         return (
-          <p key={idx} className="my-1.5 text-neutral-300 leading-relaxed">
+          <p key={idx} className="my-1.5 text-neutral-800 dark:text-neutral-300 leading-relaxed">
             {block.content.split('\n').map((line, lIdx, arr) => (
               <React.Fragment key={lIdx}>
                 {renderInline(line)}
@@ -292,7 +292,7 @@ function renderInline(text: string): React.ReactNode {
       return (
         <code
           key={i}
-          className="px-1.5 py-0.5 rounded bg-neutral-900 border border-neutral-800 font-mono text-xs text-[#eb3b2d]"
+          className="px-1.5 py-0.5 rounded bg-neutral-100 border border-neutral-200 dark:bg-neutral-900 dark:border-neutral-800 font-mono text-xs text-[#dc143c] dark:text-[#eb3b2d]"
         >
           {part.slice(1, -1)}
         </code>
@@ -303,7 +303,7 @@ function renderInline(text: string): React.ReactNode {
     if ((part.startsWith('**') && part.endsWith('**')) || (part.startsWith('__') && part.endsWith('__'))) {
       if (part.length > 4) {
         return (
-          <strong key={i} className="font-semibold text-white">
+          <strong key={i} className="font-semibold text-neutral-950 dark:text-white">
             {part.slice(2, -2)}
           </strong>
         );
@@ -318,7 +318,7 @@ function renderInline(text: string): React.ReactNode {
 
       if (!validatedHref.safe) {
         return (
-          <span key={i} className="text-neutral-300 underline decoration-neutral-700 underline-offset-2">
+          <span key={i} className="text-neutral-700 dark:text-neutral-300 underline decoration-neutral-400 dark:decoration-neutral-700 underline-offset-2">
             {label}
           </span>
         );
@@ -329,7 +329,7 @@ function renderInline(text: string): React.ReactNode {
           <Link
             key={i}
             to={validatedHref.href}
-            className="inline-flex items-center gap-1 text-[#eb3b2d] hover:text-[#ff5242] underline underline-offset-2 transition-colors font-medium"
+            className="inline-flex items-center gap-1 text-[#dc143c] dark:text-[#eb3b2d] hover:text-[#b91c1c] dark:hover:text-[#ff5242] underline underline-offset-2 transition-colors font-medium"
           >
             <span>{label}</span>
           </Link>
@@ -342,7 +342,7 @@ function renderInline(text: string): React.ReactNode {
           href={validatedHref.href}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-[#eb3b2d] hover:text-[#ff5242] underline underline-offset-2 transition-colors font-medium"
+          className="inline-flex items-center gap-1 text-[#dc143c] dark:text-[#eb3b2d] hover:text-[#b91c1c] dark:hover:text-[#ff5242] underline underline-offset-2 transition-colors font-medium"
         >
           <span>{label}</span>
           <ExternalLink size={11} className="inline shrink-0" />
@@ -354,7 +354,7 @@ function renderInline(text: string): React.ReactNode {
     if ((part.startsWith('*') && part.endsWith('*')) || (part.startsWith('_') && part.endsWith('_'))) {
       if (part.length > 2) {
         return (
-          <em key={i} className="italic text-neutral-200">
+          <em key={i} className="italic text-neutral-800 dark:text-neutral-200">
             {part.slice(1, -1)}
           </em>
         );
@@ -371,18 +371,18 @@ const BlockquoteBlock: React.FC<{ content: string }> = ({ content }) => {
   });
 
   return (
-    <div className="group relative my-2 rounded-xl border border-neutral-800/80 bg-neutral-900/40 px-4 py-3">
-      <blockquote className="pr-14 text-neutral-300 italic leading-relaxed">
+    <div className="group relative my-2 rounded-xl border border-neutral-200 bg-neutral-100/80 dark:border-neutral-800/80 dark:bg-neutral-900/40 px-4 py-3">
+      <blockquote className="pr-14 text-neutral-700 dark:text-neutral-300 italic leading-relaxed">
         {renderInline(content)}
       </blockquote>
       <button
         type="button"
         onClick={() => copy(content, 'Quoted insight copied to clipboard.')}
-        className="absolute top-2.5 right-2.5 flex items-center gap-1 px-2 py-1 rounded-md bg-neutral-900/90 hover:bg-neutral-800 border border-neutral-800 text-[11px] font-mono text-neutral-400 hover:text-white opacity-80 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 transition-all cursor-pointer"
+        className="absolute top-2.5 right-2.5 flex items-center gap-1 px-2 py-1 rounded-md bg-white hover:bg-neutral-100 border border-neutral-200 text-neutral-600 hover:text-neutral-950 dark:bg-neutral-900/90 dark:hover:bg-neutral-800 dark:border-neutral-800 text-[11px] font-mono dark:text-neutral-400 dark:hover:text-white opacity-80 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 transition-all cursor-pointer"
         title="Copy quote"
         aria-label="Copy quote to clipboard"
       >
-        {copied ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
+        {copied ? <Check size={12} className="text-emerald-500 dark:text-emerald-400" /> : <Copy size={12} />}
         <span>{copied ? 'Copied' : 'Copy'}</span>
       </button>
     </div>
@@ -406,25 +406,25 @@ const TableBlock: React.FC<{ tableData: { headers: string[]; rows: string[][] } 
   };
 
   return (
-    <div className="my-3 overflow-hidden rounded-xl border border-neutral-800 bg-[#0c0c0c]/80">
-      <div className="flex items-center justify-between px-4 py-2 bg-neutral-900/70 border-b border-neutral-800/80 text-xs font-mono text-neutral-400">
+    <div className="my-3 overflow-hidden rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-[#0c0c0c]/80">
+      <div className="flex items-center justify-between px-4 py-2 bg-neutral-100 border-b border-neutral-200 text-neutral-600 dark:bg-neutral-900/70 dark:border-neutral-800/80 text-xs font-mono dark:text-neutral-400">
         <span>
           Table · {tableData.rows.length} {tableData.rows.length === 1 ? 'row' : 'rows'}
         </span>
         <button
           type="button"
           onClick={handleCopyTable}
-          className="flex items-center gap-1.5 px-2 py-1 rounded hover:bg-neutral-800 text-neutral-400 hover:text-white transition-colors cursor-pointer"
+          className="flex items-center gap-1.5 px-2 py-1 rounded hover:bg-neutral-200 text-neutral-600 hover:text-neutral-950 dark:hover:bg-neutral-800 dark:text-neutral-400 dark:hover:text-white transition-colors cursor-pointer"
           title="Copy table to clipboard"
           aria-label="Copy table to clipboard"
         >
-          {copied ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
+          {copied ? <Check size={13} className="text-emerald-500 dark:text-emerald-400" /> : <Copy size={13} />}
           <span>{copied ? 'Copied' : 'Copy Table'}</span>
         </button>
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-xs md:text-sm text-neutral-300">
-          <thead className="bg-neutral-900/60 text-white font-semibold border-b border-neutral-800">
+        <table className="w-full text-left text-xs md:text-sm text-neutral-800 dark:text-neutral-300">
+          <thead className="bg-neutral-50 text-neutral-950 border-b border-neutral-200 dark:bg-neutral-900/60 dark:text-white font-semibold dark:border-neutral-800">
             <tr>
               {tableData.headers.map((h, idx) => (
                 <th key={idx} className="px-4 py-2.5 font-mono text-xs uppercase tracking-wider">
@@ -433,9 +433,9 @@ const TableBlock: React.FC<{ tableData: { headers: string[]; rows: string[][] } 
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-neutral-800/60 font-sans">
+          <tbody className="divide-y divide-neutral-200 dark:divide-neutral-800/60 font-sans">
             {tableData.rows.map((row, rIdx) => (
-              <tr key={rIdx} className="hover:bg-neutral-900/40 transition-colors">
+              <tr key={rIdx} className="hover:bg-neutral-50 dark:hover:bg-neutral-900/40 transition-colors">
                 {row.map((cell, cIdx) => (
                   <td key={cIdx} className="px-4 py-2 leading-relaxed">
                     {renderInline(cell)}

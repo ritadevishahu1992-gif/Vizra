@@ -3149,13 +3149,13 @@ function cronAuthMiddleware(req, res, next) {
 }
 var PUBLIC_CONTENT_CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://apis.google.com https://www.gstatic.com https://accounts.google.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google https://3nbf4.com https://quge5.com https://al5sm.com https://nap5k.com",
+  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://apis.google.com https://www.gstatic.com https://accounts.google.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob: https:",
   "media-src 'self' data: blob: https:",
-  "connect-src 'self' ws: wss: https://*.supabase.co wss://*.supabase.co https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://*.web.app https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://alphafold.ebi.ac.uk https://pubchem.ncbi.nlm.nih.gov https://eutils.ncbi.nlm.nih.gov https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://*.doubleclick.net https://fundingchoicesmessages.google.com https://*.adtrafficquality.google https://www.google.com https://csi.gstatic.com https://3nbf4.com https://quge5.com https://al5sm.com https://nap5k.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io",
-  "frame-src 'self' https://*.firebaseapp.com https://*.web.app https://accounts.google.com https://apis.google.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://*.doubleclick.net https://fundingchoicesmessages.google.com https://*.adtrafficquality.google https://www.google.com https://quge5.com https://al5sm.com https://nap5k.com",
+  "connect-src 'self' ws: wss: https://*.supabase.co wss://*.supabase.co https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://*.web.app https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://alphafold.ebi.ac.uk https://pubchem.ncbi.nlm.nih.gov https://eutils.ncbi.nlm.nih.gov https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://*.doubleclick.net https://fundingchoicesmessages.google.com https://*.adtrafficquality.google https://www.google.com https://csi.gstatic.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io",
+  "frame-src 'self' https://*.firebaseapp.com https://*.web.app https://accounts.google.com https://apis.google.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://*.doubleclick.net https://fundingchoicesmessages.google.com https://*.adtrafficquality.google https://www.google.com",
   "frame-ancestors 'self' https://*.run.app https://*.google.com https://aistudio.google.com https://*.googleusercontent.com https://*.usercontent.goog",
   "object-src 'none'",
   "base-uri 'self'",
@@ -40898,6 +40898,1126 @@ function getPublishedBlogPost(slug) {
   return BLOG_POSTS.find((post) => post.slug === slug && isBlogPostPublished(post));
 }
 
+// src/data/blogSummaries.ts
+var BLOG_POST_SUMMARIES = [
+  {
+    "number": 1,
+    "slug": "evolution-of-artificial-intelligence-rules-to-generative-ai",
+    "title": "The Evolution of Artificial Intelligence: From Rules to Generative AI",
+    "seoTitle": "The Evolution of Artificial Intelligence: From Rules to Generative AI \u2014 Vizra Blog",
+    "description": "Trace 70 years of artificial intelligence\u2014from Dartmouth 1956, symbolic logic, and AI winters to statistical ML, deep learning, Transformers, and reasoning agents.",
+    "excerpt": "Over seven decades, artificial intelligence has reinvented itself five times\u2014moving from hand-coded logical rules to statistical pattern recognition, deep neural networks, massive Transformer foundation models, and test-time reasoning agents.",
+    "publishedAt": "2026-11-20",
+    "updatedAt": "2026-11-30",
+    "category": "AI Foundations",
+    "series": "Batch 1 \xB7 AI Foundations",
+    "author": "VIZRA Editorial Research",
+    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "readTimeMinutes": 21,
+    "primaryKeyword": "evolution of artificial intelligence",
+    "secondaryKeywords": [
+      "history of AI",
+      "symbolic AI",
+      "expert systems",
+      "AI winters",
+      "deep learning breakthrough",
+      "transformer architecture",
+      "generative AI",
+      "reasoning models"
+    ],
+    "featuredImage": "/images/blog/evolution-of-artificial-intelligence-rules-to-generative-ai.jpg",
+    "featuredImageAlt": "Editorial 3D architectural illustration tracing artificial intelligence from brass logic prisms and silver circuit lattices on the left through luminous glass neural spheres to a crystalline generative light nebula on the right.",
+    "featuredImageCaption": "Five paradigms of machine intelligence: from symbolic rule engines and neural connectivity to modern generative foundation models.",
+    "sourceCount": 31,
+    "claimsExaminedCount": 76,
+    "relatedSlugs": [
+      "what-is-artificial-intelligence-complete-guide",
+      "history-of-computing-and-role-in-artificial-intelligence",
+      "machine-learning-explained-how-machines-learn-from-data",
+      "deep-learning-understanding-modern-ai"
+    ]
+  },
+  {
+    "number": 2,
+    "slug": "what-is-artificial-intelligence-complete-guide",
+    "title": "What Is Artificial Intelligence? A Complete Guide",
+    "seoTitle": "What Is Artificial Intelligence? A Complete Guide (2026) \u2014 Vizra Blog",
+    "description": "A rigorous, source-verified guide to artificial intelligence: official OECD, NIST, and EU AI Act definitions, AI vs. ML vs. Deep Learning, real deployments, risks, and 2026 governance.",
+    "excerpt": "Artificial intelligence is no longer an abstract research term\u2014it is regulated infrastructure embedded in healthcare, finance, software engineering, and public policy. This guide separates precise technical definitions from marketing hype.",
+    "publishedAt": "2026-11-22",
+    "updatedAt": "2026-11-30",
+    "category": "AI Foundations",
+    "series": "Batch 1 \xB7 AI Foundations",
+    "author": "VIZRA Editorial Research",
+    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "readTimeMinutes": 24,
+    "primaryKeyword": "what is artificial intelligence",
+    "secondaryKeywords": [
+      "artificial intelligence definition",
+      "AI vs machine learning vs deep learning",
+      "narrow AI vs AGI",
+      "EU AI Act",
+      "NIST AI RMF",
+      "AI governance 2026"
+    ],
+    "featuredImage": "/images/blog/what-is-artificial-intelligence-complete-guide.jpg",
+    "featuredImageAlt": "Minimalist editorial studio photograph of a dark obsidian crystal prism refracting tungsten gold, crimson, and sapphire optical light lattices on a matte black slate plinth.",
+    "featuredImageCaption": "Artificial intelligence unites mathematical inference, adaptive perception, and goal-directed action across distinct technical disciplines.",
+    "sourceCount": 33,
+    "claimsExaminedCount": 96,
+    "relatedSlugs": [
+      "evolution-of-artificial-intelligence-rules-to-generative-ai",
+      "machine-learning-explained-how-machines-learn-from-data",
+      "how-data-powers-modern-artificial-intelligence",
+      "natural-language-processing-how-machines-understand-human-language"
+    ]
+  },
+  {
+    "number": 3,
+    "slug": "machine-learning-explained-how-machines-learn-from-data",
+    "title": "Machine Learning Explained: How Machines Learn from Data",
+    "seoTitle": "Machine Learning Explained: How Machines Learn from Data \u2014 Vizra Blog",
+    "description": "A technical yet accessible guide to how machine learning works\u2014from loss functions, gradient descent, and bias-variance regularization to classical algorithms, MLOps drift, and TabPFN.",
+    "excerpt": 'Beneath the metaphor of "teaching computers from examples" lies a disciplined machinery of objective functions, calculus, regularization, and statistical validation. Learn how statistical models extract signal and where they break in production.',
+    "publishedAt": "2026-11-24",
+    "updatedAt": "2026-11-30",
+    "category": "AI Foundations",
+    "series": "Batch 1 \xB7 AI Foundations",
+    "author": "VIZRA Editorial Research",
+    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "readTimeMinutes": 21,
+    "primaryKeyword": "machine learning explained",
+    "secondaryKeywords": [
+      "how machine learning works",
+      "loss functions",
+      "gradient descent",
+      "bias-variance tradeoff",
+      "XGBoost",
+      "MLOps data drift",
+      "TabPFN"
+    ],
+    "featuredImage": "/images/blog/machine-learning-explained-how-machines-learn-from-data.jpg",
+    "featuredImageAlt": "Editorial 3D visualization of a dark obsidian topographic loss landscape carved with fine metallic contour lines and glowing crimson light particles flowing down valleys into a central minimum.",
+    "featuredImageCaption": "Optimization over a non-convex loss surface: gradient descent iteratively steers parameters toward lower generalization error.",
+    "sourceCount": 21,
+    "claimsExaminedCount": 84,
+    "relatedSlugs": [
+      "supervised-unsupervised-reinforcement-learning-explained",
+      "deep-learning-understanding-modern-ai",
+      "neural-networks-explained-how-ai-processes-information",
+      "how-data-powers-modern-artificial-intelligence"
+    ]
+  },
+  {
+    "number": 4,
+    "slug": "deep-learning-understanding-modern-ai",
+    "title": "Deep Learning: Understanding the Technology Behind Modern AI",
+    "seoTitle": "Deep Learning: Understanding the Technology Behind Modern AI \u2014 Vizra Blog",
+    "description": "Explore deep learning from hierarchical representation learning, ResNets, and Transformers to Mixture-of-Experts, Mamba-3, LoRA, Chinchilla scaling, and test-time compute.",
+    "excerpt": "Deep learning eliminated hand-engineered feature pipelines by stacking differentiable transformations that learn hierarchical representations directly from raw pixels, waveforms, and text tokens.",
+    "publishedAt": "2026-11-26",
+    "updatedAt": "2026-11-30",
+    "category": "AI Foundations",
+    "series": "Batch 1 \xB7 AI Foundations",
+    "author": "VIZRA Editorial Research",
+    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "readTimeMinutes": 22,
+    "primaryKeyword": "deep learning explained",
+    "secondaryKeywords": [
+      "deep learning architectures",
+      "residual networks",
+      "transformer attention",
+      "Mixture of Experts",
+      "Mamba-3",
+      "LoRA fine-tuning",
+      "test-time compute scaling"
+    ],
+    "featuredImage": "/images/blog/deep-learning-understanding-modern-ai.jpg",
+    "featuredImageAlt": "Architectural macro 3D art of parallel smoked-glass planes receding into obsidian space, where scattered particles on the first plane organize into crisp geometric reliefs connected by crimson optical threads.",
+    "featuredImageCaption": "Hierarchical representation learning: successive nonlinear layers progressively convert raw sensory inputs into structured semantic abstractions.",
+    "sourceCount": 40,
+    "claimsExaminedCount": 72,
+    "relatedSlugs": [
+      "neural-networks-explained-how-ai-processes-information",
+      "machine-learning-explained-how-machines-learn-from-data",
+      "history-of-computing-and-role-in-artificial-intelligence",
+      "computer-vision-how-ai-interprets-images-and-videos"
+    ]
+  },
+  {
+    "number": 5,
+    "slug": "neural-networks-explained-how-ai-processes-information",
+    "title": "Neural Networks Explained: How Artificial Intelligence Processes Information",
+    "seoTitle": "Neural Networks Explained: How AI Processes Information \u2014 Vizra Blog",
+    "description": "Go inside the artificial neuron: linear algebra, activation functions (Sigmoid, Tanh, ReLU, GELU, SwiGLU), backpropagation, vanishing gradients, vector geometry, and mechanistic interpretability.",
+    "excerpt": "Strip away the brain metaphors and an artificial neural network is a high-dimensional geometric machine: sequences of matrix multiplications, nonlinear warps, and chain-rule error propagation sculpting vectors in space.",
+    "publishedAt": "2026-11-28",
+    "updatedAt": "2026-11-30",
+    "category": "AI Foundations",
+    "series": "Batch 1 \xB7 AI Foundations",
+    "author": "VIZRA Editorial Research",
+    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "readTimeMinutes": 23,
+    "primaryKeyword": "neural networks explained",
+    "secondaryKeywords": [
+      "artificial neuron math",
+      "activation functions",
+      "backpropagation chain rule",
+      "vanishing gradients",
+      "Xavier He initialization",
+      "mechanistic interpretability",
+      "sparse autoencoders"
+    ],
+    "featuredImage": "/images/blog/neural-networks-explained-how-ai-processes-information.jpg",
+    "featuredImageAlt": "Editorial studio render of an artificial neural network as a suspended glass-and-titanium sculptural installation of luminous obsidian nodes linked by copper, crimson, and silver optical fibers.",
+    "featuredImageCaption": "Information flow across layered affine transformations and nonlinear activations inside an artificial neural network.",
+    "sourceCount": 30,
+    "claimsExaminedCount": 90,
+    "relatedSlugs": [
+      "deep-learning-understanding-modern-ai",
+      "machine-learning-explained-how-machines-learn-from-data",
+      "natural-language-processing-how-machines-understand-human-language",
+      "computer-vision-how-ai-interprets-images-and-videos"
+    ]
+  },
+  {
+    "number": 6,
+    "slug": "history-of-computing-and-role-in-artificial-intelligence",
+    "title": "The History of Computing and Its Role in Artificial Intelligence",
+    "seoTitle": "The History of Computing and Its Role in AI Hardware \u2014 Vizra Blog",
+    "description": "From Babbage, Turing, and transistors to Lisp machines, CUDA GPUs, Google TPU7x Ironwood, AMD MI355X, NVIDIA Vera Rubin, HBM4 memory walls, and data center energy demand.",
+    "excerpt": "Every major breakthrough in artificial intelligence was unlocked by a shift in physical silicon. Trace the hardware lineage from mechanical gears and vacuum tubes to liquid-cooled exascale AI factories.",
+    "publishedAt": "2026-11-30",
+    "updatedAt": "2026-11-30",
+    "category": "AI Foundations",
+    "series": "Batch 1 \xB7 AI Foundations",
+    "author": "VIZRA Editorial Research",
+    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "readTimeMinutes": 22,
+    "primaryKeyword": "history of computing and AI",
+    "secondaryKeywords": [
+      "AI hardware history",
+      "GPU computing CUDA",
+      "Google TPU Ironwood",
+      "NVIDIA Vera Rubin",
+      "AMD MI355X",
+      "memory wall HBM4",
+      "AI data center electricity IEA"
+    ],
+    "featuredImage": "/images/blog/history-of-computing-and-role-in-artificial-intelligence.jpg",
+    "featuredImageAlt": "Macro editorial studio photograph on dark slate tracing computing hardware from polished brass gears and glowing glass vacuum tubes to iridescent silicon wafers and liquid-cooled anodized AI accelerator heat sinks.",
+    "featuredImageCaption": "Two centuries of computational substrates: mechanical gear trains, thermionic valves, photolithographic silicon, and liquid-cooled tensor accelerators.",
+    "sourceCount": 49,
+    "claimsExaminedCount": 61,
+    "relatedSlugs": [
+      "evolution-of-artificial-intelligence-rules-to-generative-ai",
+      "deep-learning-understanding-modern-ai",
+      "how-data-powers-modern-artificial-intelligence",
+      "what-is-artificial-intelligence-complete-guide"
+    ]
+  },
+  {
+    "number": 7,
+    "slug": "supervised-unsupervised-reinforcement-learning-explained",
+    "title": "Supervised, Unsupervised and Reinforcement Learning Explained",
+    "seoTitle": "Supervised, Unsupervised & Reinforcement Learning Explained \u2014 Vizra Blog",
+    "description": "A rigorous comparison of supervised, unsupervised, reinforcement, self-supervised learning, RLHF, DPO, and RLVR\u2014complete with Bellman equations, PPO math, and engineering decision matrices.",
+    "excerpt": "Every learning algorithm is defined by its supervision signal. Compare the mathematical foundations, strengths, failure modes, and hybrid alignment loops that power both classical enterprise models and 2026 reasoning agents.",
+    "publishedAt": "2026-11-29",
+    "updatedAt": "2026-11-30",
+    "category": "AI Foundations",
+    "series": "Batch 1 \xB7 AI Foundations",
+    "author": "VIZRA Editorial Research",
+    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "readTimeMinutes": 23,
+    "primaryKeyword": "supervised unsupervised reinforcement learning",
+    "secondaryKeywords": [
+      "supervised learning",
+      "unsupervised learning",
+      "reinforcement learning",
+      "Bellman equation",
+      "PPO algorithm",
+      "self-supervised learning",
+      "RLHF vs DPO vs RLVR"
+    ],
+    "featuredImage": "/images/blog/supervised-unsupervised-reinforcement-learning-explained.jpg",
+    "featuredImageAlt": "Minimalist museum-grade 3D triptych on obsidian slate showing orderly paired quartz and crimson blocks on the left, self-organizing amber and silver sphere clusters in the center, and a luminous orb traversing a dark metallic labyrinth on the right.",
+    "featuredImageCaption": "Three foundational learning regimes: labeled prediction, unlabeled structure discovery, and sequential decision-making under delayed reward.",
+    "sourceCount": 29,
+    "claimsExaminedCount": 89,
+    "relatedSlugs": [
+      "machine-learning-explained-how-machines-learn-from-data",
+      "deep-learning-understanding-modern-ai",
+      "how-data-powers-modern-artificial-intelligence",
+      "natural-language-processing-how-machines-understand-human-language"
+    ]
+  },
+  {
+    "number": 8,
+    "slug": "how-data-powers-modern-artificial-intelligence",
+    "title": "How Data Powers Modern Artificial Intelligence",
+    "seoTitle": "How Data Powers Modern Artificial Intelligence (2026) \u2014 Vizra Blog",
+    "description": "Examine the data-centric engine of AI: multimodal data pipelines, deduplication, Common Crawl, synthetic data collapse vs. verification, bias audits, C2PA v2.5, and EU AI Act Article 53.",
+    "excerpt": "Model architectures converge rapidly; training data remains the decisive moat and the primary source of failure. Explore how modern data pipelines curate, filter, verify, and govern trillions of tokens.",
+    "publishedAt": "2026-11-29",
+    "updatedAt": "2026-11-30",
+    "category": "AI Foundations",
+    "series": "Batch 1 \xB7 AI Foundations",
+    "author": "VIZRA Editorial Research",
+    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "readTimeMinutes": 21,
+    "primaryKeyword": "how data powers AI",
+    "secondaryKeywords": [
+      "data-centric AI",
+      "AI data engineering pipeline",
+      "training data deduplication",
+      "synthetic data model collapse",
+      "EU AI Act Article 53",
+      "C2PA Content Credentials",
+      "AI data licensing"
+    ],
+    "featuredImage": "/images/blog/how-data-powers-modern-artificial-intelligence.jpg",
+    "featuredImageAlt": "Editorial 3D architectural render of raw glass shards and dark mineral granules entering a brushed-steel and smoked-glass optical refinery, emerging as radiant parallel ribbons of white, warm gold, and crimson light.",
+    "featuredImageCaption": "Data-centric AI engineering: refining noisy, raw multimodal streams into verified, deduplicated, and governed training signals.",
+    "sourceCount": 40,
+    "claimsExaminedCount": 71,
+    "relatedSlugs": [
+      "machine-learning-explained-how-machines-learn-from-data",
+      "what-is-artificial-intelligence-complete-guide",
+      "supervised-unsupervised-reinforcement-learning-explained",
+      "natural-language-processing-how-machines-understand-human-language"
+    ]
+  },
+  {
+    "number": 9,
+    "slug": "natural-language-processing-how-machines-understand-human-language",
+    "title": "Natural Language Processing: How Machines Understand Human Language",
+    "seoTitle": "Natural Language Processing: How Machines Process Language \u2014 Vizra Blog",
+    "description": "From BPE tokenization and word embeddings to Multi-Head Attention, perplexity, decoding strategies, hallucinations, OWASP LLM security, and 1,600-language Omnilingual MT.",
+    "excerpt": "Human language is ambiguous, compositional, and steeped in unstated pragmatics. Discover how modern NLP converts text into subword geometry, why models still hallucinate, and what 2026 benchmarks reveal.",
+    "publishedAt": "2026-11-30",
+    "updatedAt": "2026-11-30",
+    "category": "AI Foundations",
+    "series": "Batch 1 \xB7 AI Foundations",
+    "author": "VIZRA Editorial Research",
+    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "readTimeMinutes": 23,
+    "primaryKeyword": "natural language processing explained",
+    "secondaryKeywords": [
+      "how NLP works",
+      "tokenization BPE",
+      "word embeddings",
+      "scaled dot-product attention",
+      "perplexity decoding",
+      "LLM hallucinations",
+      "OWASP LLM Top 10",
+      "Omnilingual MT"
+    ],
+    "featuredImage": "/images/blog/natural-language-processing-how-machines-understand-human-language.jpg",
+    "featuredImageAlt": "Sculptural editorial 3D illustration in a dark obsidian chamber showing translucent acoustic wave ribbons dissolving into suspended faceted crystal polyhedra connected by luminous crimson and platinum attention arcs.",
+    "featuredImageCaption": "Semantic geometry in modern NLP: mapping discrete tokens and long-range contextual dependencies across high-dimensional attention manifolds.",
+    "sourceCount": 33,
+    "claimsExaminedCount": 100,
+    "relatedSlugs": [
+      "deep-learning-understanding-modern-ai",
+      "neural-networks-explained-how-ai-processes-information",
+      "how-data-powers-modern-artificial-intelligence",
+      "computer-vision-how-ai-interprets-images-and-videos"
+    ]
+  },
+  {
+    "number": 10,
+    "slug": "computer-vision-how-ai-interprets-images-and-videos",
+    "title": "Computer Vision: How AI Interprets Images and Videos",
+    "seoTitle": "Computer Vision: How AI Interprets Images & Videos (2026) \u2014 Vizra Blog",
+    "description": "Understand computer vision from RGB/LiDAR tensors, 2D convolutions, and IoU/mAP metrics to Vision Transformers, CLIP, SAM 2, DINOv3, 3D Gaussian Splatting, V-JEPA 2, and Cosmos 3.",
+    "excerpt": "To a computer, an HD video frame is just over six million raw integers. Explore how modern vision systems invert 2D light projections into 3D scene understanding, autonomous navigation, and clinical diagnostics.",
+    "publishedAt": "2026-11-30",
+    "updatedAt": "2026-11-30",
+    "category": "AI Foundations",
+    "series": "Batch 1 \xB7 AI Foundations",
+    "author": "VIZRA Editorial Research",
+    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "readTimeMinutes": 21,
+    "primaryKeyword": "computer vision explained",
+    "secondaryKeywords": [
+      "how computer vision works",
+      "2D convolution math",
+      "IoU and mAP",
+      "Vision Transformer ViT",
+      "DINOv3",
+      "SAM 2",
+      "3D Gaussian Splatting",
+      "V-JEPA 2",
+      "NVIDIA Cosmos 3"
+    ],
+    "featuredImage": "/images/blog/computer-vision-how-ai-interprets-images-and-videos.jpg",
+    "featuredImageAlt": "Fine-art macro editorial 3D render of a dark anodized cinema camera lens suspended before a translucent glass grid decomposing an illuminated urban bridge silhouette into geometric depth planes and crimson edge contours.",
+    "featuredImageCaption": "Inverting optical projection: decomposing raw pixel intensity tensors into spatial boundaries, depth geometry, and semantic structure.",
+    "sourceCount": 31,
+    "claimsExaminedCount": 75,
+    "relatedSlugs": [
+      "deep-learning-understanding-modern-ai",
+      "neural-networks-explained-how-ai-processes-information",
+      "natural-language-processing-how-machines-understand-human-language",
+      "evolution-of-artificial-intelligence-rules-to-generative-ai"
+    ]
+  },
+  {
+    "number": 11,
+    "slug": "how-machine-learning-models-are-trained",
+    "title": "How Machine Learning Models Are Trained",
+    "seoTitle": "How Machine Learning Models Are Trained: From Raw Data to Deployed AI \u2014 Vizra Blog",
+    "description": "A technical guide to how machine learning models are trained\u2014covering learning paradigms, data pipelines, loss functions, optimization, distributed hardware, and post-training.",
+    "excerpt": "Every capable AI system begins as a blank grid of random numbers. Here is how modern engineering transforms raw data, mathematical objectives, and clusters of thousands of accelerators into models that fold proteins, write code, and reason through complex problems.",
+    "publishedAt": "2026-11-22",
+    "updatedAt": "2026-11-30",
+    "category": "Machine Learning & Advanced AI",
+    "series": "Batch 2 \xB7 Machine Learning & Advanced AI",
+    "author": "VIZRA Editorial Research",
+    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "readTimeMinutes": 24,
+    "primaryKeyword": "how machine learning models are trained",
+    "secondaryKeywords": [
+      "machine learning training pipeline",
+      "supervised vs self-supervised learning",
+      "neural network optimization",
+      "distributed AI training",
+      "mixed precision FP8 BF16",
+      "RLHF and DPO post-training",
+      "Chinchilla scaling laws"
+    ],
+    "featuredImage": "/images/blog/how-machine-learning-models-are-trained.jpg",
+    "featuredImageAlt": "High-density server racks inside a modern AI supercomputing cluster illuminated by cool blue and amber fiber-optic interconnects, symbolizing large-scale distributed machine learning training.",
+    "featuredImageCaption": "Physical supercomputing clusters and high-dimensional loss landscapes converging inside modern distributed machine learning training.",
+    "sourceCount": 30,
+    "claimsExaminedCount": 111,
+    "relatedSlugs": [
+      "gradient-descent-and-backpropagation-explained",
+      "overfitting-and-underfitting-in-machine-learning",
+      "what-are-foundation-models",
+      "how-data-powers-modern-artificial-intelligence"
+    ]
+  },
+  {
+    "number": 12,
+    "slug": "understanding-algorithms-foundation-of-intelligent-systems",
+    "title": "Understanding Algorithms: The Foundation of Intelligent Systems",
+    "seoTitle": "Understanding Algorithms: The Foundation of Intelligent Systems \u2014 Vizra Blog",
+    "description": "Explore how algorithms evolved from Euclid and Turing to Big-O complexity, classical graph search, deep learning, and AI-discovered code like AlphaDev and AlphaEvolve.",
+    "excerpt": "Every intelligent system rests on a scaffolding of step-by-step procedures\u2014some handwritten by mathematicians over two millennia, others now discovered by artificial intelligence itself. This guide traces the mathematics, paradigms, real-world deployments, and ethical limits of the algorithms shaping modern computing.",
+    "publishedAt": "2026-11-23",
+    "updatedAt": "2026-11-30",
+    "category": "Machine Learning & Advanced AI",
+    "series": "Batch 2 \xB7 Machine Learning & Advanced AI",
+    "author": "VIZRA Editorial Research",
+    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "readTimeMinutes": 21,
+    "primaryKeyword": "understanding algorithms",
+    "secondaryKeywords": [
+      "computational complexity",
+      "Big-O notation",
+      "P vs NP",
+      "classical algorithms",
+      "machine learning algorithms",
+      "AlphaTensor",
+      "AlphaDev",
+      "algorithmic bias",
+      "post-quantum cryptography"
+    ],
+    "featuredImage": "/images/blog/understanding-algorithms-foundation-of-intelligent-systems.jpg",
+    "featuredImageAlt": "Abstract architectural illustration showing geometric logic pathways and graph nodes transitioning seamlessly into glowing neural network connections on a deep slate background.",
+    "featuredImageCaption": "The computational arc from deterministic graph search and classical logic to learned attention pathways and AI-discovered algorithms.",
+    "sourceCount": 32,
+    "claimsExaminedCount": 92,
+    "relatedSlugs": [
+      "how-machine-learning-models-are-trained",
+      "understanding-transformers-architecture-behind-modern-ai",
+      "history-of-computing-and-role-in-artificial-intelligence",
+      "future-of-machine-learning-and-intelligent-computing"
+    ]
+  },
+  {
+    "number": 13,
+    "slug": "gradient-descent-and-backpropagation-explained",
+    "title": "Gradient Descent and Backpropagation Explained",
+    "seoTitle": "Gradient Descent and Backpropagation Explained: The Math Powering Modern AI \u2014 Vizra Blog",
+    "description": "A deep technical guide to gradient descent, reverse-mode automatic differentiation, AdamW, residual connections, and modern alternatives like Forward-Forward and Muon.",
+    "excerpt": "Every modern neural network\u2014from compact vision classifiers to 400-billion-parameter language models\u2014learns through a quiet partnership between two mathematical ideas: gradient descent to choose the direction of improvement, and backpropagation to compute that direction across millions of layered equations. This deep dive traces their 180-year lineage, walks through the calculus and software engineering that make them scale, and examines the challengers trying to replace them.",
+    "publishedAt": "2026-11-24",
+    "updatedAt": "2026-11-30",
+    "category": "Machine Learning & Advanced AI",
+    "series": "Batch 2 \xB7 Machine Learning & Advanced AI",
+    "author": "VIZRA Editorial Research",
+    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "readTimeMinutes": 22,
+    "primaryKeyword": "gradient descent and backpropagation",
+    "secondaryKeywords": [
+      "reverse-mode automatic differentiation",
+      "stochastic gradient descent",
+      "AdamW optimizer",
+      "vanishing gradient problem",
+      "computational graphs",
+      "activation checkpointing",
+      "Forward-Forward algorithm",
+      "Muon optimizer"
+    ],
+    "featuredImage": "/images/blog/gradient-descent-and-backpropagation-explained.jpg",
+    "featuredImageAlt": "Abstract 3D topographic visualization of a glowing non-convex loss landscape with a luminous descent trajectory winding past saddle points toward a wide valley, paired with a translucent computational graph showing forward and backward signal flows.",
+    "featuredImageCaption": "Navigating a non-convex loss surface through a saddle point while reverse-mode automatic differentiation propagates gradients backward.",
+    "sourceCount": 35,
+    "claimsExaminedCount": 108,
+    "relatedSlugs": [
+      "how-machine-learning-models-are-trained",
+      "neural-networks-explained-how-ai-processes-information",
+      "overfitting-and-underfitting-in-machine-learning",
+      "understanding-transformers-architecture-behind-modern-ai"
+    ]
+  },
+  {
+    "number": 14,
+    "slug": "overfitting-and-underfitting-in-machine-learning",
+    "title": "Overfitting and Underfitting in Machine Learning",
+    "seoTitle": "Overfitting and Underfitting in Machine Learning: From Bias\u2013Variance to Double Descent \u2014 Vizra Blog",
+    "description": "A deep technical guide to overfitting, underfitting, and generalization\u2014 from bias\u2013variance theory and regularization to double descent, grokking, and LLM memorization.",
+    "excerpt": "Every machine learning system walks a razor's edge between ignoring the pattern and memorizing the noise. Here is how statistical learning theory framed that tension\u2014and how modern deep networks, double descent, and large language models forced researchers to rewrite the rules.",
+    "publishedAt": "2026-11-25",
+    "updatedAt": "2026-11-30",
+    "category": "Machine Learning & Advanced AI",
+    "series": "Batch 2 \xB7 Machine Learning & Advanced AI",
+    "author": "VIZRA Editorial Research",
+    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "readTimeMinutes": 24,
+    "primaryKeyword": "overfitting and underfitting in machine learning",
+    "secondaryKeywords": [
+      "bias-variance tradeoff",
+      "machine learning generalization",
+      "double descent",
+      "grokking neural networks",
+      "regularization techniques",
+      "cross-validation learning curves",
+      "LLM memorization",
+      "shortcut learning"
+    ],
+    "featuredImage": "/images/blog/overfitting-and-underfitting-in-machine-learning.jpg",
+    "featuredImageAlt": "Editorial technical illustration comparing an underfitted straight line, a balanced smooth curve, and an overfitted jagged curve passing through scattered data points, transitioning into a luminous double-descent risk surface.",
+    "featuredImageCaption": "Underfitting, optimal generalization, and overfitting curves transitioning into the modern overparameterized double-descent risk surface.",
+    "sourceCount": 32,
+    "claimsExaminedCount": 90,
+    "relatedSlugs": [
+      "how-machine-learning-models-are-trained",
+      "gradient-descent-and-backpropagation-explained",
+      "how-ai-models-evaluate-and-generate-predictions",
+      "machine-learning-explained-how-machines-learn-from-data"
+    ]
+  },
+  {
+    "number": 15,
+    "slug": "what-are-foundation-models",
+    "title": "What Are Foundation Models?",
+    "seoTitle": "What Are Foundation Models? Architecture, Modalities, Risks & Governance \u2014 Vizra Blog",
+    "description": "A research-driven guide to foundation models: how Stanford CRFM defined the paradigm, how pretraining and adaptation work across text, vision, biology, and weather, and what systemic risks and regulations shape their future.",
+    "excerpt": "For decades, building a machine learning system meant training a narrow specialist from scratch for every task. Foundation models inverted that equation\u2014replacing bespoke pipelines with massive, self-supervised base models adapted to language, vision, robotics, weather forecasting, and molecular biology. Here is how the paradigm works, where it breaks, and how regulators are trying to govern it.",
+    "publishedAt": "2026-11-26",
+    "updatedAt": "2026-11-30",
+    "category": "Machine Learning & Advanced AI",
+    "series": "Batch 2 \xB7 Machine Learning & Advanced AI",
+    "author": "VIZRA Editorial Research",
+    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "readTimeMinutes": 22,
+    "primaryKeyword": "foundation models",
+    "secondaryKeywords": [
+      "Stanford CRFM foundation models",
+      "emergence and homogenization AI",
+      "pretraining and adaptation",
+      "multimodal foundation models",
+      "open-weight vs proprietary AI models",
+      "LoRA and RAG adaptation",
+      "EU AI Act GPAI"
+    ],
+    "featuredImage": "/images/blog/what-are-foundation-models.jpg",
+    "featuredImageAlt": "Editorial architectural illustration showing a luminous crystalline base structure radiating distinct data streams into text, satellite imagery, folded protein structures, weather systems, and robotic arms on a deep slate background.",
+    "featuredImageCaption": "A unified crystalline foundation model radiating shared representations across language, structural biology, climate dynamics, Earth observation, and robotics.",
+    "sourceCount": 31,
+    "claimsExaminedCount": 88,
+    "relatedSlugs": [
+      "understanding-transformers-architecture-behind-modern-ai",
+      "how-machine-learning-models-are-trained",
+      "narrow-ai-vs-general-ai-vs-superintelligence",
+      "future-of-machine-learning-and-intelligent-computing"
+    ]
+  },
+  {
+    "number": 16,
+    "slug": "understanding-transformers-architecture-behind-modern-ai",
+    "title": "Understanding Transformers: The Architecture Behind Modern AI",
+    "seoTitle": "Understanding Transformers: How Attention Powers Modern AI \u2014 Vizra Blog",
+    "description": "A deep technical and historical guide to the Transformer architecture\u2014 covering self-attention, RoPE, FlashAttention, MoE, Vision and Diffusion Transformers, and Mamba hybrids.",
+    "excerpt": "In June 2017, eight Google researchers stripped recurrence out of neural networks and replaced it with pure attention. Nearly a decade later, that single architectural bet underpins large language models, protein folding, speech recognition, and generative video\u2014even as engineers push against its quadratic limits with hardware-aware kernels, sparse experts, and hybrid state-space designs.",
+    "publishedAt": "2026-11-27",
+    "updatedAt": "2026-11-30",
+    "category": "Machine Learning & Advanced AI",
+    "series": "Batch 2 \xB7 Machine Learning & Advanced AI",
+    "author": "VIZRA Editorial Research",
+    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "readTimeMinutes": 22,
+    "primaryKeyword": "Transformer architecture",
+    "secondaryKeywords": [
+      "self-attention mechanism",
+      "Attention Is All You Need",
+      "multi-head attention",
+      "Rotary Position Embedding",
+      "FlashAttention",
+      "Mixture of Experts",
+      "Vision Transformer",
+      "Diffusion Transformer",
+      "State Space Models"
+    ],
+    "featuredImage": "/images/blog/understanding-transformers-architecture-behind-modern-ai.jpg",
+    "featuredImageAlt": "Architectural visualization of a Transformer neural network showing token embeddings flowing through parallel multi-head self-attention matrices and illuminated connection arcs in a dark technical environment.",
+    "featuredImageCaption": "Parallel Query, Key, and Value projections converging across multi-head attention ribbons and rotary positional geometry inside a Transformer block.",
+    "sourceCount": 38,
+    "claimsExaminedCount": 112,
+    "relatedSlugs": [
+      "what-are-foundation-models",
+      "how-ai-models-evaluate-and-generate-predictions",
+      "natural-language-processing-how-machines-understand-human-language",
+      "gradient-descent-and-backpropagation-explained"
+    ]
+  },
+  {
+    "number": 17,
+    "slug": "how-ai-models-evaluate-and-generate-predictions",
+    "title": "How AI Models Evaluate and Generate Predictions",
+    "seoTitle": "How AI Models Evaluate and Generate Predictions \u2014 Vizra Blog",
+    "description": "Explore the full AI inference and evaluation pipeline\u2014from logits, softmax, and decoding strategies to calibration, test-time compute, benchmarks, and real-world case studies.",
+    "excerpt": "Every prediction an AI system makes\u2014whether flagging a hospital patient for sepsis, approving a loan, or selecting the next word in a sentence\u2014is the product of raw mathematical scores, deliberate decoding rules, and rigorous evaluation. This guide unpacks how modern models turn inputs into outputs and how engineers measure whether those predictions can be trusted.",
+    "publishedAt": "2026-11-28",
+    "updatedAt": "2026-11-30",
+    "category": "Machine Learning & Advanced AI",
+    "series": "Batch 2 \xB7 Machine Learning & Advanced AI",
+    "author": "VIZRA Editorial Research",
+    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "readTimeMinutes": 23,
+    "primaryKeyword": "how AI models generate predictions",
+    "secondaryKeywords": [
+      "AI model evaluation",
+      "inference pipeline",
+      "softmax temperature scaling",
+      "nucleus sampling",
+      "speculative decoding",
+      "model calibration ECE",
+      "test-time compute",
+      "LLM benchmarks",
+      "conformal prediction"
+    ],
+    "featuredImage": "/images/blog/how-ai-models-evaluate-and-generate-predictions.jpg",
+    "featuredImageAlt": "Editorial technical illustration showing a data stream entering a neural network, splitting into weighted probability bars, passing through a temperature-controlled decoding gate, and aligning against a calibration reliability curve.",
+    "featuredImageCaption": "From raw token encodings and unnormalized logits through temperature-scaled probability filtering toward calibrated predictions.",
+    "sourceCount": 33,
+    "claimsExaminedCount": 101,
+    "relatedSlugs": [
+      "overfitting-and-underfitting-in-machine-learning",
+      "understanding-transformers-architecture-behind-modern-ai",
+      "narrow-ai-vs-general-ai-vs-superintelligence",
+      "how-machine-learning-models-are-trained"
+    ]
+  },
+  {
+    "number": 18,
+    "slug": "narrow-ai-vs-general-ai-vs-superintelligence",
+    "title": "The Difference Between Narrow AI, General AI and Superintelligence",
+    "seoTitle": "Narrow AI vs. General AI vs. Superintelligence: A Rigorous Guide \u2014 Vizra Blog",
+    "description": "Explore the technical, scientific, and governance differences between Narrow AI (ANI), Artificial General Intelligence (AGI), and Superintelligence (ASI), grounded in DeepMind, ARC-AGI, Stanford HAI, and global safety research.",
+    "excerpt": "Every modern AI breakthrough\u2014from protein-folding models to frontier reasoning systems\u2014 lives somewhere along a vast spectrum of capability. Drawing on seventy-five years of computer science, formal intelligence theory, and contemporary benchmarks, this guide separates established narrow intelligence from the scientific realities of AGI and the theoretical horizon of superintelligence.",
+    "publishedAt": "2026-11-29",
+    "updatedAt": "2026-11-30",
+    "category": "Machine Learning & Advanced AI",
+    "series": "Batch 2 \xB7 Machine Learning & Advanced AI",
+    "author": "VIZRA Editorial Research",
+    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "readTimeMinutes": 21,
+    "primaryKeyword": "difference between narrow AI general AI and superintelligence",
+    "secondaryKeywords": [
+      "ANI vs AGI vs ASI",
+      "levels of AGI DeepMind",
+      "ARC-AGI benchmark",
+      "artificial general intelligence measurement",
+      "artificial superintelligence intelligence explosion",
+      "AI alignment and governance"
+    ],
+    "featuredImage": "/images/blog/narrow-ai-vs-general-ai-vs-superintelligence.jpg",
+    "featuredImageAlt": "Editorial architectural illustration contrasting a focused beam of light passing through a precision prism (narrow AI), an interconnected multi-domain geometric lattice (general AI), and an expansive radiating horizon grid (superintelligence) on a deep slate background.",
+    "featuredImageCaption": "Narrow precision (ANI), multi-domain polyhedral generality (AGI), and theoretical horizon scale (ASI) contrasted along one analytical spectrum.",
+    "sourceCount": 21,
+    "claimsExaminedCount": 82,
+    "relatedSlugs": [
+      "what-are-foundation-models",
+      "how-ai-models-evaluate-and-generate-predictions",
+      "future-of-machine-learning-and-intelligent-computing",
+      "evolution-of-artificial-intelligence-rules-to-generative-ai"
+    ]
+  },
+  {
+    "number": 19,
+    "slug": "edge-ai-bringing-artificial-intelligence-to-everyday-devices",
+    "title": "Edge AI: Bringing Artificial Intelligence to Everyday Devices",
+    "seoTitle": "Edge AI Explained: Hardware, Model Compression, and On-Device Intelligence \u2014 Vizra Blog",
+    "description": "Explore how Edge AI brings neural networks to smartphones, wearables, vehicles, and microcontrollers\u2014covering NPUs, quantization, TinyML, runtimes, and real-world deployments.",
+    "excerpt": "For a decade, artificial intelligence lived almost exclusively inside warehouse-scale data centers. Today, neural networks run inside hearing aids, wristwatches, factory vibration sensors, and smartphones\u2014often on a few milliwatts of power and without an internet connection. Here is the engineering behind moving intelligence from the cloud to the physical edge.",
+    "publishedAt": "2026-11-30",
+    "updatedAt": "2026-11-30",
+    "category": "Machine Learning & Advanced AI",
+    "series": "Batch 2 \xB7 Machine Learning & Advanced AI",
+    "author": "VIZRA Editorial Research",
+    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "readTimeMinutes": 21,
+    "primaryKeyword": "Edge AI",
+    "secondaryKeywords": [
+      "on-device AI",
+      "TinyML",
+      "neural processing unit",
+      "model quantization",
+      "edge inference",
+      "federated learning",
+      "small language models",
+      "edge-cloud hybrid architecture"
+    ],
+    "featuredImage": "/images/blog/edge-ai-bringing-artificial-intelligence-to-everyday-devices.jpg",
+    "featuredImageAlt": "Cross-sectional editorial illustration of a compact silicon neural processing unit embedded inside an everyday smart device, with glowing low-power data pathways connecting local sensors\u2014camera, microphone, and accelerometer\u2014directly to on-chip memory without a cloud tether.",
+    "featuredImageCaption": "Local intelligence at the sensor edge: unified on-chip memory and NPU systolic arrays operating milliwatts from cameras and acoustic transducers.",
+    "sourceCount": 34,
+    "claimsExaminedCount": 90,
+    "relatedSlugs": [
+      "how-ai-models-evaluate-and-generate-predictions",
+      "what-are-foundation-models",
+      "future-of-machine-learning-and-intelligent-computing",
+      "history-of-computing-and-role-in-artificial-intelligence"
+    ]
+  },
+  {
+    "number": 20,
+    "slug": "future-of-machine-learning-and-intelligent-computing",
+    "title": "The Future of Machine Learning and Intelligent Computing",
+    "seoTitle": "The Future of Machine Learning and Intelligent Computing \u2014 Vizra Blog",
+    "description": "Explore how machine learning is moving past pretraining scale toward test-time reasoning, world models, neuromorphic and photonic hardware, AI-driven science, and global governance.",
+    "excerpt": "For a decade, machine learning advanced along a remarkably simple axis: larger models, larger datasets, and larger clusters. As data ceilings, memory-bandwidth walls, and gigawatt- scale power grids reshape the economics of silicon, the next chapter of intelligent computing is being written in reasoning algorithms, physical world models, non-von Neumann chips, and scientific discovery.",
+    "publishedAt": "2026-11-29",
+    "updatedAt": "2026-11-30",
+    "category": "Machine Learning & Advanced AI",
+    "series": "Batch 2 \xB7 Machine Learning & Advanced AI",
+    "author": "VIZRA Editorial Research",
+    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "readTimeMinutes": 24,
+    "primaryKeyword": "future of machine learning and intelligent computing",
+    "secondaryKeywords": [
+      "AI scaling laws limits",
+      "test-time compute reasoning models",
+      "neuromorphic computing Loihi NorthPole",
+      "analog in-memory computing",
+      "world models JEPA",
+      "AI data center electricity demand",
+      "quantum machine learning barren plateaus",
+      "AI for scientific discovery"
+    ],
+    "featuredImage": "/images/blog/future-of-machine-learning-and-intelligent-computing.jpg",
+    "featuredImageAlt": "Editorial architectural visualization of a next-generation computing substrate where silicon chiplets, optical fiber waveguides, and brain-inspired neuromorphic cores converge under soft amber and cool cyan light.",
+    "featuredImageCaption": "Beyond monolithic scaling: heterogeneous chiplets, stacked HBM towers, co-packaged photonics, and event-driven neuromorphic crossbars.",
+    "sourceCount": 31,
+    "claimsExaminedCount": 92,
+    "relatedSlugs": [
+      "what-are-foundation-models",
+      "edge-ai-bringing-artificial-intelligence-to-everyday-devices",
+      "narrow-ai-vs-general-ai-vs-superintelligence",
+      "understanding-transformers-architecture-behind-modern-ai"
+    ]
+  },
+  {
+    "number": 21,
+    "slug": "what-is-generative-ai-and-how-does-it-work",
+    "title": "What Is Generative AI and How Does It Work?",
+    "seoTitle": "What Is Generative AI & How Does It Work? \u2014 Vizra Blog",
+    "description": "A technical guide to generative AI: how VAEs, GANs, transformers, and diffusion models learn probability distributions, train at scale, and power real systems.",
+    "excerpt": "Generative artificial intelligence marks a structural shift from classifying existing data to synthesizing new text, images, code, and molecular structures from learned probability distributions. This guide unpacks the history, mathematical foundations, training pipelines, real-world evidence, and open challenges behind modern generative models.",
+    "publishedAt": "2026-11-20",
+    "updatedAt": "2026-12-01",
+    "category": "Generative AI & LLMs",
+    "series": "Batch 3 \xB7 Generative AI & LLMs",
+    "author": "VIZRA Editorial Research",
+    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "readTimeMinutes": 21,
+    "primaryKeyword": "what is generative AI",
+    "secondaryKeywords": [
+      "how generative AI works",
+      "generative vs discriminative models",
+      "diffusion models explained",
+      "variational autoencoders",
+      "generative adversarial networks",
+      "foundation models",
+      "RLHF and DPO",
+      "generative AI applications"
+    ],
+    "featuredImage": "/images/blog/what-is-generative-ai-and-how-does-it-work.jpg",
+    "featuredImageAlt": "Abstract architectural visualization showing raw statistical noise converging through luminous geometric layers into structured waveforms, text streams, and molecular lattices against a deep slate background.",
+    "featuredImageCaption": "Generative synthesis transforms unstructured high-dimensional noise into coherent probability manifolds across language, media, and molecular structure.",
+    "sourceCount": 18,
+    "claimsExaminedCount": 89,
+    "relatedSlugs": [
+      "large-language-models-technology-behind-ai-chatbots",
+      "how-ai-image-generation-works",
+      "what-are-foundation-models",
+      "limitations-of-generative-ai-hallucinations-bias-reliability"
+    ]
+  },
+  {
+    "number": 22,
+    "slug": "large-language-models-technology-behind-ai-chatbots",
+    "title": "Large Language Models: Understanding the Technology Behind AI Chatbots",
+    "seoTitle": "Large Language Models Explained: Architecture, Training & Chatbots \u2014 Vizra Blog",
+    "description": "A technical deep dive into large language models (LLMs): Transformer self-attention, RoPE, Mixture of Experts, Chinchilla scaling, RLHF/DPO alignment, KV-cache inference, and test-time reasoning.",
+    "excerpt": "Modern AI chatbots respond with fluent reasoning and code synthesis by scaling decoder-only Transformers across trillions of tokens and aligning them via preference and reasoning optimization. This monograph traces the architecture, training stages, inference bottlenecks, empirical evidence, and open frontiers behind large language models.",
+    "publishedAt": "2026-11-21",
+    "updatedAt": "2026-12-01",
+    "category": "Generative AI & LLMs",
+    "series": "Batch 3 \xB7 Generative AI & LLMs",
+    "author": "VIZRA Editorial Research",
+    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "readTimeMinutes": 20,
+    "primaryKeyword": "large language models",
+    "secondaryKeywords": [
+      "how AI chatbots work",
+      "Transformer architecture",
+      "self-attention mechanism",
+      "RLHF vs DPO",
+      "Mixture of Experts MoE",
+      "KV cache inference",
+      "Chinchilla scaling laws",
+      "test-time compute reasoning"
+    ],
+    "featuredImage": "/images/blog/large-language-models-technology-behind-ai-chatbots.jpg",
+    "featuredImageAlt": "Editorial architectural visualization of a multi-layered Transformer neural network showing glowing token pathways converging through parallel attention blocks and sparse expert routing gates.",
+    "featuredImageCaption": "Parallel self-attention layers, sparse Mixture-of-Experts routing, and autoregressive KV-cache memory converge inside modern LLM inference.",
+    "sourceCount": 18,
+    "claimsExaminedCount": 79,
+    "relatedSlugs": [
+      "what-is-generative-ai-and-how-does-it-work",
+      "understanding-tokens-context-windows-ai-memory",
+      "prompt-engineering-communicating-effectively-with-ai",
+      "fine-tuning-vs-rag-adapting-ai-models"
+    ]
+  },
+  {
+    "number": 23,
+    "slug": "how-ai-image-generation-works",
+    "title": "How AI Image Generation Works",
+    "seoTitle": "How AI Image Generation Works: Diffusion, Flow Matching & Transformers \u2014 Vizra Blog",
+    "description": "A technical guide to how AI image generation works, from VAEs and GANs to latent diffusion, Diffusion Transformers, flow matching, ControlNet, and C2PA provenance.",
+    "excerpt": "Modern AI image generators turn random Gaussian static into photorealistic scenes, architectural concepts, and synthetic training data. This deep dive explains the mathematics, neural architectures, conditioning mechanisms, real-world deployments, and unresolved legal and technical challenges behind contemporary visual synthesis.",
+    "publishedAt": "2026-11-24",
+    "updatedAt": "2026-12-01",
+    "category": "Generative AI & LLMs",
+    "series": "Batch 3 \xB7 Generative AI & LLMs",
+    "author": "VIZRA Editorial Research",
+    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "readTimeMinutes": 24,
+    "primaryKeyword": "how AI image generation works",
+    "secondaryKeywords": [
+      "diffusion models",
+      "latent diffusion",
+      "Diffusion Transformers",
+      "flow matching",
+      "text-to-image AI",
+      "Classifier-Free Guidance",
+      "ControlNet",
+      "AI image provenance"
+    ],
+    "featuredImage": "/images/blog/how-ai-image-generation-works.jpg",
+    "featuredImageAlt": "Horizontal technical visualization showing pure Gaussian noise on the left progressively resolving through translucent latent-space grid layers into a sharply rendered glass architectural pavilion on the right.",
+    "featuredImageCaption": "Reverse diffusion and rectified flow transport unstructured Gaussian noise through latent grids into high-resolution architectural imagery.",
+    "sourceCount": 33,
+    "claimsExaminedCount": 80,
+    "relatedSlugs": [
+      "what-is-generative-ai-and-how-does-it-work",
+      "how-ai-video-generation-is-transforming-digital-media",
+      "understanding-multimodal-artificial-intelligence",
+      "prompt-engineering-communicating-effectively-with-ai"
+    ]
+  },
+  {
+    "number": 24,
+    "slug": "how-ai-video-generation-is-transforming-digital-media",
+    "title": "How AI Video Generation Is Transforming Digital Media",
+    "seoTitle": "How AI Video Generation Works and Reshapes Digital Media \u2014 Vizra Blog",
+    "description": "Explore the architecture behind modern AI video generation\u2014from 3D causal VAEs and Diffusion Transformers to native audio, VFX workflows, physics limits, and C2PA provenance.",
+    "excerpt": "Modern video generation has moved past flickering novelty clips into high-definition, audio-synchronized synthesis powered by 3D causal autoencoders and Diffusion Transformers. This deep dive unpacks the mathematics of spatiotemporal modeling, how studios deploy generative video across pre-visualization and post-production, why physical realism remains an open scientific problem, and how cryptographic provenance is evolving to keep pace.",
+    "publishedAt": "2026-11-26",
+    "updatedAt": "2026-12-01",
+    "category": "Generative AI & LLMs",
+    "series": "Batch 3 \xB7 Generative AI & LLMs",
+    "author": "VIZRA Editorial Research",
+    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "readTimeMinutes": 21,
+    "primaryKeyword": "AI video generation",
+    "secondaryKeywords": [
+      "video diffusion models",
+      "Diffusion Transformers for video",
+      "3D causal VAE",
+      "text-to-video AI",
+      "AI filmmaking workflows",
+      "world simulators",
+      "synthetic video provenance",
+      "C2PA Content Credentials"
+    ],
+    "featuredImage": "/images/blog/how-ai-video-generation-is-transforming-digital-media.jpg",
+    "featuredImageAlt": "Editorial technical illustration of a translucent film strip dissolving into a three-dimensional grid of glowing spacetime video patches and audio waveforms inside a dark studio environment.",
+    "featuredImageCaption": "3D causal spatiotemporal compression and Flow Matching transformers transform static visual latent tokens into coherent cinema and synchronized sound.",
+    "sourceCount": 18,
+    "claimsExaminedCount": 76,
+    "relatedSlugs": [
+      "how-ai-image-generation-works",
+      "understanding-multimodal-artificial-intelligence",
+      "how-ai-voice-and-speech-generation-work",
+      "limitations-of-generative-ai-hallucinations-bias-reliability"
+    ]
+  },
+  {
+    "number": 25,
+    "slug": "understanding-multimodal-artificial-intelligence",
+    "title": "Understanding Multimodal Artificial Intelligence",
+    "seoTitle": "Understanding Multimodal AI: Architectures, Fusion & Use Cases \u2014 Vizra Blog",
+    "description": "Explore how multimodal artificial intelligence unifies text, vision, audio, and robotic action\u2014from CLIP and ViT to LLaVA, Chameleon, Gemini, and GPT-4o.",
+    "excerpt": "Most early machine learning models were confined to a single sensory channel\u2014reading text, classifying pixels, or transcribing sound in isolation. Today's multimodal AI systems map images, audio waveforms, video streams, and language into shared computational spaces, enabling real-time conversational assistants, generalist medical diagnostics, and web-grounded robotic control. This technical guide examines the mathematical foundations, architectural trade-offs, real-world deployments, and persistent failure modes shaping modern multimodal intelligence.",
+    "publishedAt": "2026-11-28",
+    "updatedAt": "2026-12-01",
+    "category": "Generative AI & LLMs",
+    "series": "Batch 3 \xB7 Generative AI & LLMs",
+    "author": "VIZRA Editorial Research",
+    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "readTimeMinutes": 25,
+    "primaryKeyword": "multimodal artificial intelligence",
+    "secondaryKeywords": [
+      "multimodal AI architectures",
+      "vision-language models",
+      "early fusion vs late fusion",
+      "Vision Transformer patch tokenization",
+      "contrastive learning InfoNCE",
+      "vision-language-action models",
+      "cross-modal hallucination"
+    ],
+    "featuredImage": "/images/blog/understanding-multimodal-artificial-intelligence.jpg",
+    "featuredImageAlt": "Abstract editorial visualization showing parallel streams of photographic image patches, acoustic waveforms, and geometric text tokens converging into a luminous unified neural lattice against a deep slate backdrop.",
+    "featuredImageCaption": "Modern multimodal Transformers map visual patches, discrete audio codecs, and language tokens into unified representational geometry.",
+    "sourceCount": 18,
+    "claimsExaminedCount": 84,
+    "relatedSlugs": [
+      "large-language-models-technology-behind-ai-chatbots",
+      "how-ai-image-generation-works",
+      "how-ai-video-generation-is-transforming-digital-media",
+      "how-ai-voice-and-speech-generation-work",
+      "understanding-tokens-context-windows-ai-memory",
+      "limitations-of-generative-ai-hallucinations-bias-reliability"
+    ]
+  },
+  {
+    "number": 26,
+    "slug": "how-ai-voice-and-speech-generation-work",
+    "title": "How AI Voice and Speech Generation Work",
+    "seoTitle": "How AI Voice and Speech Generation Work: Neural TTS to Full-Duplex Speech Models \u2014 Vizra Blog",
+    "description": "Explore how modern AI voice synthesis works\u2014from Mel-spectrograms, HiFi-GAN vocoders, and RVQ neural codecs to zero-shot voice cloning, full-duplex speech agents, and audio watermarking.",
+    "excerpt": "Modern speech synthesis no longer stitches together recorded syllables. By combining neural audio codecs, flow matching, diffusion, and full-duplex speech-text transformers, contemporary voice models replicate human timbre, rhythm, and conversational turn-taking at latencies approaching 200 milliseconds\u2014while raising urgent questions about fraud, consent, and audio provenance.",
+    "publishedAt": "2026-11-30",
+    "updatedAt": "2026-12-01",
+    "category": "Generative AI & LLMs",
+    "series": "Batch 3 \xB7 Generative AI & LLMs",
+    "author": "VIZRA Editorial Research",
+    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "readTimeMinutes": 25,
+    "primaryKeyword": "AI voice generation",
+    "secondaryKeywords": [
+      "neural text-to-speech",
+      "neural audio codecs",
+      "zero-shot voice cloning",
+      "speech-to-speech AI",
+      "neural vocoder",
+      "full-duplex voice agents",
+      "audio watermarking"
+    ],
+    "featuredImage": "/images/blog/how-ai-voice-and-speech-generation-work.jpg",
+    "featuredImageAlt": "Editorial technical illustration showing a sound waveform transforming through a glowing Mel-spectrogram frequency grid and discrete neural codec tokens into a luminous acoustic wave representing synthesized human speech.",
+    "featuredImageCaption": "Neural speech architectures convert continuous air-pressure waves into Mel-spectrograms or hierarchical RVQ codec tokens to synthesize expressive speech in real time.",
+    "sourceCount": 20,
+    "claimsExaminedCount": 100,
+    "relatedSlugs": [
+      "what-is-generative-ai-and-how-does-it-work",
+      "large-language-models-technology-behind-ai-chatbots",
+      "understanding-multimodal-artificial-intelligence",
+      "understanding-tokens-context-windows-ai-memory",
+      "limitations-of-generative-ai-hallucinations-bias-reliability"
+    ]
+  },
+  {
+    "number": 27,
+    "slug": "prompt-engineering-communicating-effectively-with-ai",
+    "title": "Prompt Engineering: Communicating Effectively with AI",
+    "seoTitle": "Prompt Engineering Explained: Techniques, Science & Production Guide \u2014 Vizra Blog",
+    "description": "Learn how prompt engineering works under the hood, compare core techniques from Chain-of-Thought to ReAct, and see how teams build reliable AI systems.",
+    "excerpt": "Prompt engineering began as an informal craft of coaxing useful text out of autocomplete engines. Today, it sits at the intersection of probability theory, software architecture, and security\u2014evolving from hand-tuned phrasing into systematic evaluation, programmatic optimization, and context engineering.",
+    "publishedAt": "2026-12-01",
+    "updatedAt": "2026-12-01",
+    "category": "Generative AI & LLMs",
+    "series": "Batch 3 \xB7 Generative AI & LLMs",
+    "author": "VIZRA Editorial Research",
+    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "readTimeMinutes": 23,
+    "primaryKeyword": "prompt engineering",
+    "secondaryKeywords": [
+      "in-context learning",
+      "chain-of-thought prompting",
+      "few-shot prompting",
+      "prompt injection",
+      "context engineering",
+      "structured outputs",
+      "DSPy",
+      "reasoning models"
+    ],
+    "featuredImage": "/images/blog/prompt-engineering-communicating-effectively-with-ai.jpg",
+    "featuredImageAlt": "Editorial technical illustration showing structured text blocks, XML-style tags, and branching reasoning pathways converging into a glowing geometric prism that emits clean, structured output streams on a dark slate background.",
+    "featuredImageCaption": "Prompt and context engineering act as probability-narrowing interfaces\u2014shaping unstructured inputs into verifiable, structured model execution paths.",
+    "sourceCount": 18,
+    "claimsExaminedCount": 84,
+    "relatedSlugs": [
+      "large-language-models-technology-behind-ai-chatbots",
+      "understanding-multimodal-artificial-intelligence",
+      "understanding-tokens-context-windows-ai-memory",
+      "fine-tuning-vs-rag-adapting-ai-models",
+      "limitations-of-generative-ai-hallucinations-bias-reliability"
+    ]
+  },
+  {
+    "number": 28,
+    "slug": "understanding-tokens-context-windows-ai-memory",
+    "title": "Understanding Tokens, Context Windows and AI Memory",
+    "seoTitle": "Understanding Tokens, Context Windows, and AI Memory Explained \u2014 Vizra Blog",
+    "description": "Learn how AI tokenization, context windows, KV-cache math, prompt caching, and persistent memory architectures shape modern large language models.",
+    "excerpt": "Every interaction with a large language model begins with slicing language into tokens, fitting them inside a finite working memory, and managing the hardware costs of attention. This deep dive explains how tokenization, long-context engineering, and external memory systems work\u2014and where their real-world limits lie.",
+    "publishedAt": "2026-12-01",
+    "updatedAt": "2026-12-01",
+    "category": "Generative AI & LLMs",
+    "series": "Batch 3 \xB7 Generative AI & LLMs",
+    "author": "VIZRA Editorial Research",
+    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "readTimeMinutes": 24,
+    "primaryKeyword": "AI tokens context windows and memory",
+    "secondaryKeywords": [
+      "subword tokenization BPE",
+      "LLM context window",
+      "KV cache memory",
+      "prompt caching economics",
+      "Lost in the Middle",
+      "RULER benchmark",
+      "MemGPT AI memory"
+    ],
+    "featuredImage": "/images/blog/understanding-tokens-context-windows-ai-memory.jpg",
+    "featuredImageAlt": "Abstract architectural visualization of glowing geometric token shards entering a calibrated translucent context window corridor above a structured persistent memory archive lattice.",
+    "featuredImageCaption": "Subword tokenization, GPU KV-cache budgets, and tiered external memory determine how much information an AI system can actively hold and recall.",
+    "sourceCount": 18,
+    "claimsExaminedCount": 85,
+    "relatedSlugs": [
+      "large-language-models-technology-behind-ai-chatbots",
+      "understanding-multimodal-artificial-intelligence",
+      "prompt-engineering-communicating-effectively-with-ai",
+      "fine-tuning-vs-rag-adapting-ai-models",
+      "limitations-of-generative-ai-hallucinations-bias-reliability"
+    ]
+  },
+  {
+    "number": 29,
+    "slug": "fine-tuning-vs-rag-adapting-ai-models",
+    "title": "Fine-Tuning vs RAG: Different Ways to Adapt AI Models",
+    "seoTitle": "Fine-Tuning vs RAG: How to Adapt AI Models for Real-World Use \u2014 Vizra Blog",
+    "description": "Compare fine-tuning and Retrieval-Augmented Generation (RAG) across architecture, cost, latency, data freshness, and security to choose the right AI adaptation strategy.",
+    "excerpt": "Pre-trained language models know a great deal about the public internet and almost nothing about your organization. Adapting them comes down to two fundamentally different engineering philosophies: rewriting internal weights through fine-tuning or attaching external memory through Retrieval-Augmented Generation. Increasingly, production systems combine both.",
+    "publishedAt": "2026-12-01",
+    "updatedAt": "2026-12-02",
+    "category": "Generative AI & LLMs",
+    "series": "Batch 3 \xB7 Generative AI & LLMs",
+    "author": "VIZRA Editorial Research",
+    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "readTimeMinutes": 25,
+    "primaryKeyword": "fine-tuning vs RAG",
+    "secondaryKeywords": [
+      "retrieval-augmented generation",
+      "LoRA fine-tuning",
+      "QLoRA",
+      "RAFT",
+      "GraphRAG",
+      "hybrid AI architecture",
+      "LLM adaptation",
+      "contextual retrieval",
+      "reinforcement fine-tuning"
+    ],
+    "featuredImage": "/images/blog/fine-tuning-vs-rag-adapting-ai-models.jpg",
+    "featuredImageAlt": "Editorial architectural illustration contrasting a glowing neural network weight matrix with a modular external document index feeding into a central language model core.",
+    "featuredImageCaption": "Two complementary model adaptation pathways: parametric weight specialization via fine-tuning versus non-parametric external retrieval via RAG.",
+    "sourceCount": 18,
+    "claimsExaminedCount": 80,
+    "relatedSlugs": [
+      "large-language-models-technology-behind-ai-chatbots",
+      "prompt-engineering-communicating-effectively-with-ai",
+      "understanding-tokens-context-windows-ai-memory",
+      "limitations-of-generative-ai-hallucinations-bias-reliability"
+    ]
+  },
+  {
+    "number": 30,
+    "slug": "limitations-of-generative-ai-hallucinations-bias-reliability",
+    "title": "The Limitations of Generative AI: Hallucinations, Bias and Reliability",
+    "seoTitle": "Limitations of Generative AI: Hallucinations, Bias & Reliability \u2014 Vizra Blog",
+    "description": "Explore the technical roots of AI hallucinations, algorithmic bias, and reliability failures in LLMs and image models, backed by peer-reviewed research and case studies.",
+    "excerpt": "Modern generative models produce fluent prose, code, and imagery at scale, yet fluency is not truth. This deep dive examines the mathematical, statistical, and structural causes of hallucinations, demographic bias, sycophancy, and non-determinism\u2014alongside documented legal, clinical, and enterprise failures and the engineering and regulatory frameworks built to contain them.",
+    "publishedAt": "2026-12-02",
+    "updatedAt": "2026-12-02",
+    "category": "Generative AI & LLMs",
+    "series": "Batch 3 \xB7 Generative AI & LLMs",
+    "author": "VIZRA Editorial Research",
+    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "readTimeMinutes": 24,
+    "primaryKeyword": "limitations of generative AI",
+    "secondaryKeywords": [
+      "AI hallucinations",
+      "algorithmic bias in LLMs",
+      "generative AI reliability",
+      "LLM sycophancy",
+      "model collapse",
+      "NIST AI 600-1",
+      "RAG limitations"
+    ],
+    "featuredImage": "/images/blog/limitations-of-generative-ai-hallucinations-bias-reliability.jpg",
+    "featuredImageAlt": "Editorial illustration of a glass prism refracting a beam of structured text and data into fractured, overlapping geometric light patterns representing generative AI hallucinations and statistical uncertainty.",
+    "featuredImageCaption": "Probabilistic generation decouples linguistic fluency from ground truth, producing structured outputs that can drift off-axis under long-tail uncertainty.",
+    "sourceCount": 19,
+    "claimsExaminedCount": 65,
+    "relatedSlugs": [
+      "what-is-generative-ai-and-how-does-it-work",
+      "large-language-models-technology-behind-ai-chatbots",
+      "how-ai-image-generation-works",
+      "prompt-engineering-communicating-effectively-with-ai",
+      "understanding-tokens-context-windows-ai-memory",
+      "fine-tuning-vs-rag-adapting-ai-models"
+    ]
+  }
+];
+function isBlogPostSummaryPublished(post) {
+  return post.status !== "draft";
+}
+function getPublishedBlogSummaries() {
+  return BLOG_POST_SUMMARIES.filter(isBlogPostSummaryPublished);
+}
+function getPublishedBlogSummary(slug) {
+  if (!slug) return void 0;
+  return BLOG_POST_SUMMARIES.find((post) => post.slug === slug && isBlogPostSummaryPublished(post));
+}
+
 // src/data/editorialGovernance.ts
 var VIZRA_HUMAN_EDITORS = {
   aditya: {
@@ -41087,15 +42207,21 @@ var VERIFIED_ARTICLE_AUDIT_PATCHES = {
   }
 };
 function countExaminedBlocks(post) {
+  if ("claimsExaminedCount" in post) {
+    return post.claimsExaminedCount;
+  }
   let count = post.keyTakeaways.length + post.faqs.length;
   for (const section of post.sections) {
     count += section.blocks.length;
   }
   return count;
 }
+function getPostSourcesCount(post) {
+  return "sourceCount" in post ? post.sourceCount : post.sources.length;
+}
 function computeArticleVersion(post) {
   const dateTag = post.updatedAt || post.publishedAt;
-  return `v${post.number}.${dateTag}.${post.sources.length}src`;
+  return `v${post.number}.${dateTag}.${getPostSourcesCount(post)}src`;
 }
 function buildBaselineArticleVerificationRecord(post) {
   const articleId = `article-${String(post.number).padStart(2, "0")}`;
@@ -41130,7 +42256,7 @@ function buildBaselineArticleVerificationRecord(post) {
       "Perplexity (pending external integration)"
     ],
     claimsExamined: countExaminedBlocks(post),
-    sourcesChecked: post.sources.length,
+    sourcesChecked: getPostSourcesCount(post),
     confirmedErrors,
     correctionsMade,
     unresolvedIssues,
@@ -41142,7 +42268,7 @@ function buildBaselineArticleVerificationRecord(post) {
     legacyPublishedNote: "Existing article published prior to the dual-approval editorial ledger; deterministic structure, math, citation anchors, and verified broken links audited on 2026-12-03 while human sign-offs remain unrecorded rather than fabricated."
   };
 }
-var ARTICLE_VERIFICATION_RECORDS = BLOG_POSTS.map((post) => buildBaselineArticleVerificationRecord(post));
+var ARTICLE_VERIFICATION_RECORDS = BLOG_POST_SUMMARIES.map((post) => buildBaselineArticleVerificationRecord(post));
 var VERIFICATION_BY_SLUG = new Map(
   ARTICLE_VERIFICATION_RECORDS.map((r) => [r.slug, r])
 );
@@ -48998,7 +50124,7 @@ var PUBLIC_INDEXABLE_ROUTES = [
   "/vizra-vs-krea-ai",
   "/free-ai-prompt-optimizer",
   "/blog",
-  ...getPublishedBlogPosts().map((post) => `/blog/${post.slug}`),
+  ...getPublishedBlogSummaries().map((post) => `/blog/${post.slug}`),
   "/terms-and-conditions",
   "/privacy-policy",
   "/cookie-policy",
@@ -49013,6 +50139,7 @@ var PRIVATE_OR_UTILITY_ROUTES = [
   "/history",
   "/settings",
   "/workspace",
+  "/parental-consent",
   "/seo-diagnostics",
   "/admin/translations",
   "/admin/knowledge",
@@ -49906,7 +51033,7 @@ var ROUTE_DEFINITIONS = {
         publisher: {
           "@id": `${SITE_ORIGIN}/#organization`
         },
-        blogPost: BLOG_POSTS.map((post) => ({
+        blogPost: BLOG_POST_SUMMARIES.map((post) => ({
           "@type": "BlogPosting",
           headline: post.title,
           url: `${SITE_ORIGIN}/blog/${post.slug}`,
@@ -49924,7 +51051,7 @@ var ROUTE_DEFINITIONS = {
         {
           heading: "Published Articles \u2014 Batch 1 (AI Foundations, Articles 01\u201310), Batch 2 (Machine Learning & Advanced AI, Articles 11\u201320) & Batch 3 (Generative AI & LLMs, Articles 21\u201330)",
           body: "Each monograph includes KaTeX-rendered mathematical formulations, bespoke technical diagrams, structured comparison tables, FAQs, and primary verified HTTPS references:",
-          bullets: BLOG_POSTS.map(
+          bullets: BLOG_POST_SUMMARIES.map(
             (post) => `Article ${String(post.number).padStart(2, "0")}: ${post.title} (/blog/${post.slug}) \u2014 ${post.description}`
           )
         }
@@ -49950,7 +51077,7 @@ var ROUTE_DEFINITIONS = {
     prehydration: {
       eyebrow: "PLATFORM AGREEMENT & RULES OF USE \xB7 POLICY V2026-12-06",
       h1: "Terms & Conditions",
-      lead: "Effective Date: November 11, 2026 \xB7 Updated: December 6, 2026. Official Terms and Conditions governing access to VIZRA AI Creative Studio, Omnia AI, consent-gated advertising governance (Monetag temporarily paused during AdSense review), and Google AdSense review integration.",
+      lead: "Effective Date: November 11, 2026 \xB7 Updated: December 6, 2026. Official Terms and Conditions governing access to VIZRA AI Creative Studio, Omnia AI, and consent-gated Google AdSense governance.",
       sections: [
         {
           heading: "1. VIZRA Age Assurance & Parental Consent Framework",
@@ -49967,7 +51094,7 @@ var ROUTE_DEFINITIONS = {
         },
         {
           heading: "3. Acceptable Use, API Limits, AI Provenance & Third-Party Advertising",
-          body: "Requests must respect the 50,000-character prompt limit (25,000 for Youth), 15MB payload cap, and safety prohibitions against CSAM/CSAE, self-harm, CBRN, and non-consensual synthetic media. Exported visuals and audio include machine-readable AI provenance aligned with EU AI Act Article 50(2). Creator Free ($0/month) is active today while upcoming paid tiers remain early-access inquiries with no live billing active. Monetag ad scripts are temporarily paused during Google AdSense (`ca-pub-2808034055890408`) review, with zero targeted advertising for Youth accounts."
+          body: "Requests must respect the 50,000-character prompt limit (25,000 for Youth), 15MB payload cap, and safety prohibitions against CSAM/CSAE, self-harm, CBRN, and non-consensual synthetic media. Exported visuals and audio include machine-readable AI provenance aligned with EU AI Act Article 50(2). Creator Free ($0/month) is active today while upcoming paid tiers remain early-access inquiries with no live billing active. Google AdSense (`ca-pub-2808034055890408`) is strictly consent-gated on eligible public pages, with zero targeted advertising for Youth accounts."
         }
       ]
     }
@@ -49996,7 +51123,7 @@ var ROUTE_DEFINITIONS = {
   "/privacy-policy": {
     canonicalPath: "/privacy-policy",
     title: "Privacy Policy & Data Protection \u2014 VIZRA AI Creative Studio",
-    description: "VIZRA Privacy Policy detailing account authentication, AI processing, Firebase storage, advertising consent (Monetag paused during AdSense review), India DPDP Act, GDPR, CCPA/CPRA rights, and data deletion.",
+    description: "VIZRA Privacy Policy detailing account authentication, AI processing, Firebase storage, advertising consent (Google AdSense pending approval), India DPDP Act, GDPR, CCPA/CPRA rights, and data deletion.",
     isIndexable: true,
     robots: "index, follow",
     ogType: "website",
@@ -50005,14 +51132,14 @@ var ROUTE_DEFINITIONS = {
       buildBreadcrumbSchema("Privacy Policy", "/privacy-policy"),
       buildWebPageSchema(
         "Privacy Policy & Data Protection \u2014 VIZRA AI Creative Studio",
-        "VIZRA Privacy Policy detailing account authentication, AI processing, Firebase storage, advertising consent (Monetag paused during AdSense review), India DPDP Act, GDPR, CCPA/CPRA rights, and data deletion.",
+        "VIZRA Privacy Policy detailing account authentication, AI processing, Firebase storage, advertising consent (Google AdSense pending approval), India DPDP Act, GDPR, CCPA/CPRA rights, and data deletion.",
         "/privacy-policy"
       )
     ],
     prehydration: {
       eyebrow: "DATA PROTECTION & PRIVACY NOTICE \xB7 POLICY V2026-12-06",
       h1: "Privacy Policy",
-      lead: "Effective Date: November 11, 2026 \xB7 Updated: December 6, 2026. How VIZRA AI Creative Studio collects, processes, protects, and deletes personal data across Supabase Auth, Cloud Firestore, Omnia multi-provider AI, Google Tag Manager Basic Consent Mode, Google AdSense (pending review), and Monetag (temporarily paused).",
+      lead: "Effective Date: November 11, 2026 \xB7 Updated: December 6, 2026. How VIZRA AI Creative Studio collects, processes, protects, and deletes personal data across Supabase Auth, Cloud Firestore, Omnia multi-provider AI, Google Tag Manager Basic Consent Mode, and Google AdSense (pending review).",
       sections: [
         {
           heading: "1. Data Collected & Legal Bases",
@@ -50025,12 +51152,12 @@ var ROUTE_DEFINITIONS = {
           ]
         },
         {
-          heading: "2. Advertising & Analytics Gating: GTM Basic Consent Mode, Google AdSense (Pending Review) & Monetag (Paused)",
-          body: "Google Consent Mode v2 initializes all optional storage signals to denied before any Google tag executes. Google Tag Manager (`GTM-PKHBJKZ2`) and Google AdSense (`ca-pub-2808034055890408`, pending review) only execute after explicit user consent. Monetag ad formats (zones 12381117, 12381122, 317777 and service worker) are temporarily paused during AdSense review with original configuration retained. Private AI workspaces (`/ai`, `/workspace`, `/history`, `/settings`), legal pages, `/contact`, and Omnia Youth minor accounts are strictly excluded from all advertising scripts."
+          heading: "2. Advertising & Analytics Gating: GTM Basic Consent Mode & Google AdSense (Pending Review)",
+          body: "Google Consent Mode v2 initializes all optional storage signals to denied before any Google tag executes. Google Tag Manager (`GTM-PKHBJKZ2`) and Google AdSense (`ca-pub-2808034055890408`, pending review) only execute after explicit user consent. Private AI workspaces (`/ai`, `/workspace`, `/history`, `/settings`), legal pages, `/contact`, and Omnia Youth minor accounts are strictly excluded from all advertising scripts."
         },
         {
           heading: "3. Subprocessors & Privacy Request Center",
-          body: "Active and optional subprocessors include Supabase (Auth), Google Cloud & Firebase (Firestore), Google Gemini API & Lyria, Groq, OpenRouter, Vercel Inc. (hosting & consent-gated Web Analytics), Google Tag Manager & Google AdSense (consent-gated / pending approval), Monetag (retained config, currently paused), AgentMail (and optional Resend), EMBL-EBI AlphaFold DB & NCBI PubChem/PubMed (Science Hub), and optional Sentry/Upstash Redis. Authenticated users can manage consent, export JSON data, request data correction, or permanently erase account records via the Privacy Request Center on /settings (detailed at /data-deletion)."
+          body: "Active and optional subprocessors include Supabase (Auth), Google Cloud & Firebase (Firestore), Google Gemini API & Lyria, Groq, OpenRouter, Vercel Inc. (hosting & consent-gated Web Analytics), Google Tag Manager & Google AdSense (consent-gated / pending approval), AgentMail (and optional Resend), EMBL-EBI AlphaFold DB & NCBI PubChem/PubMed (Science Hub), and optional Sentry/Upstash Redis. Authenticated users can manage consent, export JSON data, request data correction, or permanently erase account records via the Privacy Request Center on /settings (detailed at /data-deletion)."
         }
       ]
     }
@@ -50038,7 +51165,7 @@ var ROUTE_DEFINITIONS = {
   "/cookie-policy": {
     canonicalPath: "/cookie-policy",
     title: "Cookie & Storage Policy \u2014 VIZRA AI Creative Studio",
-    description: "Cookie and browser storage policy explaining strictly necessary, functional, analytics, and advertising technologies (Google AdSense pending approval; Monetag temporarily paused) and consent controls.",
+    description: "Cookie and browser storage policy explaining strictly necessary, functional, analytics, and advertising technologies (Google AdSense pending approval) and consent controls.",
     isIndexable: true,
     robots: "index, follow",
     ogType: "website",
@@ -50047,18 +51174,18 @@ var ROUTE_DEFINITIONS = {
       buildBreadcrumbSchema("Cookie Policy", "/cookie-policy"),
       buildWebPageSchema(
         "Cookie & Storage Policy \u2014 VIZRA AI Creative Studio",
-        "Cookie and browser storage policy explaining strictly necessary, functional, analytics, and advertising technologies (Google AdSense pending approval; Monetag temporarily paused) and consent controls.",
+        "Cookie and browser storage policy explaining strictly necessary, functional, analytics, and advertising technologies (Google AdSense pending approval) and consent controls.",
         "/cookie-policy"
       )
     ],
     prehydration: {
       eyebrow: "CONSENT & BROWSER STORAGE GOVERNANCE \xB7 POLICY V2026-12-06",
       h1: "Cookie & Storage Policy",
-      lead: "Effective Date: November 11, 2026 \xB7 Updated: December 6, 2026. Transparent disclosure of browser localStorage, IndexedDB, HttpOnly capability cookies, consent-gated Google Tag Manager & Vercel Web Analytics, pending Google AdSense, paused Monetag configuration, and consent withdrawal controls.",
+      lead: "Effective Date: November 11, 2026 \xB7 Updated: December 6, 2026. Transparent disclosure of browser localStorage, IndexedDB, HttpOnly capability cookies, consent-gated Google Tag Manager & Vercel Web Analytics, pending Google AdSense, and consent withdrawal controls.",
       sections: [
         {
           heading: "1. Consent Categories, Basic Consent Mode & Advertising Gating",
-          body: "VIZRA non-essential categories (Analytics, Advertising, and Functional) default to OFF until explicit opt-in via our Consent Management banner or modal (Schema v2.0). Google Tag Manager (`GTM-PKHBJKZ2`), `@vercel/analytics`, and Google AdSense (`ca-pub-2808034055890408`, pending approval) do not execute prior to explicit consent under Google Consent Mode v2 (Basic Consent Mode). Monetag tags are currently paused during AdSense review."
+          body: "VIZRA non-essential categories (Analytics, Advertising, and Functional) default to OFF until explicit opt-in via our Consent Management banner or modal (Schema v2.0). Google Tag Manager (`GTM-PKHBJKZ2`), `@vercel/analytics`, and Google AdSense (`ca-pub-2808034055890408`, pending approval) do not execute prior to explicit consent under Google Consent Mode v2 (Basic Consent Mode)."
         },
         {
           heading: "2. Browser Storage & Technology Inventory",
@@ -50073,7 +51200,6 @@ var ROUTE_DEFINITIONS = {
               ["Google Tag Manager (GTM-PKHBJKZ2) & @vercel/analytics", "Analytics (Consent-Gated)", "Script / Beacon", "Deferred until explicit Analytics consent (Basic Consent Mode)"],
               ["vizra_theme_mode_v1", "Functional", "localStorage", "Remembers Dark/Light/System UI theme across reloads"],
               ["omnia_conversations_v1", "Functional", "localStorage", "Local Omnia chat threads for /history and /ai"],
-              ["Monetag (zones 12381117, 12381122, 317777 & /sw.js)", "Advertising (Temporarily Paused)", "Third-Party Script / SW (Disabled)", "Original configuration preserved while all active Monetag ad formats are paused during AdSense review"],
               ["Google AdSense (ca-pub-2808034055890408)", "Advertising (Pending Approval, Consent-Gated)", "Third-Party Script / Cookies", "Pending approval; blocked until explicit Advertising consent; EEA/UK/CH serving requires Google-certified IAB TCF v2.2 CMP"]
             ]
           }
@@ -50084,7 +51210,7 @@ var ROUTE_DEFINITIONS = {
   "/advertising-disclosure": {
     canonicalPath: "/advertising-disclosure",
     title: "Advertising & Third-Party Disclosure \u2014 VIZRA AI Creative Studio",
-    description: "Transparent disclosure of advertising on VIZRA, covering Google AdSense application status, temporary pause of Monetag ad formats during review, ad consent controls, and ad-free protected surfaces.",
+    description: "Transparent disclosure of advertising on VIZRA, covering Google AdSense application status, ad consent controls, and ad-free protected surfaces.",
     isIndexable: true,
     robots: "index, follow",
     ogType: "website",
@@ -50093,18 +51219,18 @@ var ROUTE_DEFINITIONS = {
       buildBreadcrumbSchema("Advertising Disclosure", "/advertising-disclosure"),
       buildWebPageSchema(
         "Advertising & Third-Party Disclosure \u2014 VIZRA AI Creative Studio",
-        "Transparent disclosure of advertising on VIZRA, covering Google AdSense application status, temporary pause of Monetag ad formats during review, ad consent controls, and ad-free protected surfaces.",
+        "Transparent disclosure of advertising on VIZRA, covering Google AdSense application status, ad consent controls, and ad-free protected surfaces.",
         "/advertising-disclosure"
       )
     ],
     prehydration: {
       eyebrow: "MONETIZATION & AD PARTNER TRANSPARENCY \xB7 POLICY V2026-12-06",
       h1: "Advertising & Third-Party Disclosure",
-      lead: "Effective Date: November 11, 2026 \xB7 Updated: December 6, 2026. How VIZRA governs Google AdSense (pending approval, consent-gated) and Monetag (temporarily paused during review) on eligible public pages while keeping AI workspaces, legal pages, contact forms, and minor accounts ad-free.",
+      lead: "Effective Date: November 11, 2026 \xB7 Updated: December 6, 2026. How VIZRA governs Google AdSense (pending approval, consent-gated) on eligible public pages while keeping AI workspaces, legal pages, contact forms, and minor accounts ad-free.",
       sections: [
         {
-          heading: "1. Google AdSense (Pending Approval) & Monetag (Temporarily Paused)",
-          body: "VIZRA has applied for Google AdSense (ca-pub-2808034055890408, currently pending approval and subject to activation). Active Monetag advertising tags (zones 12381117, 12381122, 317777) and service worker execution are temporarily paused during AdSense review while preserving the underlying configuration. Google Consent Mode v2 defaults to denied until explicit consent is granted."
+          heading: "1. Google AdSense (Pending Approval)",
+          body: "VIZRA has applied for Google AdSense (ca-pub-2808034055890408, currently pending approval and subject to activation). Google Consent Mode v2 defaults to denied until explicit consent is granted."
         },
         {
           heading: "2. Protected Ad-Free Surfaces & Third-Party Disclaimer",
@@ -50325,17 +51451,10 @@ var ROUTE_DEFINITIONS = {
     }
   },
   ...Object.fromEntries(
-    BLOG_POSTS.map((post) => {
+    BLOG_POST_SUMMARIES.map((post) => {
       const canonicalPath = `/blog/${post.slug}`;
       const canonicalUrl = `${SITE_ORIGIN}${canonicalPath}`;
       const resolvedTitle = post.seoTitle || `${post.title} \u2014 Vizra Blog`;
-      const prehydrationSections = post.sections.filter((sec) => sec.level === 2).slice(0, 10).map((sec) => {
-        const firstParagraph = sec.blocks.find((b) => b.type === "paragraph");
-        return {
-          heading: sec.heading,
-          body: firstParagraph && firstParagraph.type === "paragraph" ? firstParagraph.text : post.excerpt
-        };
-      });
       return [
         canonicalPath,
         {
@@ -50358,10 +51477,15 @@ var ROUTE_DEFINITIONS = {
             }
           ],
           prehydration: {
-            eyebrow: `VIZRA BLOG \xB7 ${post.series} \xB7 ARTICLE ${String(post.number).padStart(2, "0")} OF ${BLOG_POSTS.length}`,
+            eyebrow: `VIZRA BLOG \xB7 ${post.series} \xB7 ARTICLE ${String(post.number).padStart(2, "0")} OF ${BLOG_POST_SUMMARIES.length}`,
             h1: post.title,
             lead: post.excerpt,
-            sections: prehydrationSections
+            sections: [
+              {
+                heading: post.category,
+                body: post.description
+              }
+            ]
           }
         }
       ];
@@ -50947,15 +52071,19 @@ function buildLocalizedBlogArticleSeoPayload(params) {
       ogLocaleAlternates.push(meta.ogLocale);
     }
   }
+  const keyTakeaways = "keyTakeaways" in post ? post.keyTakeaways : [];
+  const sections = "sections" in post ? post.sections : [];
+  const faqs = "faqs" in post ? post.faqs : [];
+  const sources = "sources" in post ? post.sources : [];
   const prehydrationSections = [];
-  if (post.keyTakeaways.length > 0) {
+  if (keyTakeaways.length > 0) {
     prehydrationSections.push({
       heading: "Key Takeaways",
       body: "",
-      bullets: post.keyTakeaways
+      bullets: keyTakeaways
     });
   }
-  for (const sec of post.sections) {
+  for (const sec of sections) {
     prehydrationSections.push({
       heading: sec.heading,
       body: "",
@@ -50963,18 +52091,18 @@ function buildLocalizedBlogArticleSeoPayload(params) {
       blocks: sec.blocks
     });
   }
-  if (post.faqs.length > 0) {
+  if (faqs.length > 0) {
     prehydrationSections.push({
       heading: "Frequently Asked Questions",
       body: "",
-      faqs: post.faqs.map((f) => ({ q: f.question, a: f.answer }))
+      faqs: faqs.map((f) => ({ q: f.question, a: f.answer }))
     });
   }
-  if (post.sources.length > 0) {
+  if (sources.length > 0) {
     prehydrationSections.push({
       heading: "Primary Sources",
       body: "",
-      sourceLinks: post.sources.map((s) => ({
+      sourceLinks: sources.map((s) => ({
         id: s.id,
         label: `[${s.id}] ${s.title}${s.venue ? ` \u2014 ${s.venue}` : ""}`,
         url: s.url
@@ -51028,12 +52156,12 @@ function buildLocalizedBlogArticleSeoPayload(params) {
       }
     }
   ];
-  if (post.faqs.length > 0) {
+  if (faqs.length > 0) {
     articleJsonLd.push({
       "@context": "https://schema.org",
       "@type": "FAQPage",
       inLanguage: isIndexable ? langMeta.bcp47 : "en",
-      mainEntity: post.faqs.map((faq) => ({
+      mainEntity: faqs.map((faq) => ({
         "@type": "Question",
         name: faq.question,
         acceptedAnswer: { "@type": "Answer", text: faq.answer }
@@ -51194,7 +52322,7 @@ function resolveRouteSeoPayload(rawPathname, overrides) {
       }
     }
     if (parsedBlog.isBlogRoute && parsedBlog.slug) {
-      const publishedPost = getPublishedBlogPost(parsedBlog.slug);
+      const publishedPost = getPublishedBlogSummary(parsedBlog.slug);
       if (publishedPost) {
         const isDefault = parsedBlog.languageCode === DEFAULT_BLOG_LANGUAGE;
         const basePayload = buildLocalizedBlogArticleSeoPayload({
@@ -56965,7 +58093,7 @@ var VERIFIED_STATIC_PAGE_LASTMOD = {
   "/cookie-policy": "2026-12-06",
   // Policy v2026-12-06 compliance upgrade
   "/advertising-disclosure": "2026-12-06",
-  // Consent-gated AdSense + paused Monetag disclosures
+  // Consent-gated AdSense advertising disclosures
   "/ai-disclaimer": "2026-12-06",
   // Omnia multi-provider AI disclaimer
   "/acceptable-use-policy": "2026-12-06",
@@ -61776,20 +62904,41 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
     const highConcurrency = queueSnap.maxConcurrent > 0 && queueSnap.activeCount >= Math.max(1, Math.ceil(queueSnap.maxConcurrent * 0.8));
     const hasGroq = Boolean(getGroqApiKey());
     const hasOpenRouter = Boolean(getOpenRouterApiKey());
-    const hasAnyAiProvider = Boolean(ai || hasGroq || hasOpenRouter);
     const providerHealth = getProviderHealthSnapshot({ geminiConfigured: !!ai });
+    const configuredProviders = Object.values(providerHealth).filter(
+      (p) => p.status !== "unconfigured"
+    );
+    const healthyProviders = configuredProviders.filter((p) => p.status === "healthy");
+    const degradedProviders = configuredProviders.filter((p) => p.status === "degraded");
+    const failoverHealthy = providerHealth.groq.status === "healthy" || providerHealth.openrouter.status === "healthy";
+    const hasAnyHealthyProvider = healthyProviders.length > 0;
+    const hasAnyUsableProvider = hasAnyHealthyProvider || degradedProviders.length > 0;
+    const hasAnyAiProvider = Boolean(ai || hasGroq || hasOpenRouter) && hasAnyUsableProvider;
     let serviceState = "normal";
-    if (!hasAnyAiProvider || allModelsDegraded && !hasGroq && !hasOpenRouter || queueSaturated) {
+    if (!hasAnyAiProvider || !hasAnyUsableProvider || allModelsDegraded && !failoverHealthy || queueSaturated) {
       serviceState = "limited_access";
-    } else if (queueSnap.queuedCount > 0 || highConcurrency || degradedModelsCount > 0 || queueSnap.avgQueueWaitMs >= 1500) {
+    } else if (degradedProviders.length > 0 || configuredProviders.some((p) => p.status === "auth_error" || p.status === "billing_error") || queueSnap.queuedCount > 0 || highConcurrency || degradedModelsCount > 0 || queueSnap.avgQueueWaitMs >= 1500) {
       serviceState = "heavy_traffic";
     }
+    const aiEngineStatus = serviceState === "limited_access" ? "unavailable" : serviceState === "heavy_traffic" ? "degraded" : "operational";
     res.json({
       status: "ok",
       serviceState,
       service: "Vizra AI Creative Studio",
       engine: "Omnia 1.0",
       runtime: process.env.VERCEL ? "vercel-serverless" : "node-server",
+      gateway: {
+        status: "online",
+        reachable: true,
+        runtime: process.env.VERCEL ? "vercel-serverless" : "node-server"
+      },
+      aiEngine: {
+        status: aiEngineStatus,
+        healthyProviders: healthyProviders.map((p) => p.provider),
+        degradedProviders: degradedProviders.map((p) => p.provider),
+        configuredProviders: configuredProviders.map((p) => p.provider),
+        hasAutomaticFailover: configuredProviders.length > 1
+      },
       hasGemini: !!ai,
       hasGroq,
       hasOpenRouter,
@@ -61805,6 +62954,7 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
         p95QueueWaitMs: Math.round(queueSnap.p95QueueWaitMs || 0),
         avgResponseLatencyMs: Math.round(obsMetrics.averageLatencyMs || 0),
         p95ResponseLatencyMs: Math.round(obsMetrics.p95LatencyMs || 0),
+        modelHealth: detailedModelHealth,
         durableQueueBackend: durableSnap.backend,
         idempotentReplays: durableSnap.idempotentReplays,
         failedAiRequests: obsMetrics.reliability.failedAiRequests,
@@ -63536,6 +64686,11 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
     res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
     res.sendFile(targetPath);
   });
+  app.get("/service-worker.js", (_req, res) => {
+    res.setHeader("X-Robots-Tag", "noindex, nofollow");
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+    res.status(404).type("text/plain; charset=utf-8").send("Not Found");
+  });
   app.get("/ads.txt", (_req, res) => {
     res.setHeader("Content-Type", "text/plain; charset=utf-8");
     res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=86400");
@@ -63695,7 +64850,54 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
     }
     return resolveRouteSeoPayload(reqPath);
   }
+  function buildMinimalHtmlDocumentShell() {
+    return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- VIZRA_SEO_HEAD_START -->
+    <title>404 Page Not Found \u2014 Vizra AI Creative Studio</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <!-- VIZRA_SEO_HEAD_END -->
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>`;
+  }
+  function resolveHtmlTemplateForStatus(httpStatus) {
+    const candidates = httpStatus === 404 ? [
+      path19.resolve(__dirname2, "dist", "404.html"),
+      path19.resolve(__dirname2, "dist", "index.html"),
+      path19.resolve(__dirname2, "index.html")
+    ] : [
+      path19.resolve(__dirname2, "dist", "index.html"),
+      path19.resolve(__dirname2, "index.html")
+    ];
+    for (const candidate of candidates) {
+      if (fs19.existsSync(candidate)) {
+        return fs19.readFileSync(candidate, "utf-8");
+      }
+    }
+    return buildMinimalHtmlDocumentShell();
+  }
   if (options?.attachFrontendMiddleware === false) {
+    app.get("*", (req, res, next) => {
+      const reqPath = req.path || "/";
+      if (reqPath.startsWith("/api/") || reqPath === "/ai-information" || reqPath.startsWith("/ai-information/") || reqPath === "/live") {
+        return next();
+      }
+      const seoPayload = resolveServerRouteSeoPayload(reqPath);
+      const rawHtml = resolveHtmlTemplateForStatus(seoPayload.httpStatus);
+      const finalHtml = injectSeoIntoHtml(rawHtml, seoPayload);
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      res.setHeader("X-Robots-Tag", seoPayload.xRobotsTag);
+      if (seoPayload.httpStatus === 404) {
+        res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+      }
+      res.status(seoPayload.httpStatus).send(finalHtml);
+    });
     return { app, port };
   }
   const server = http2.createServer(app);
@@ -63734,12 +64936,13 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
     app.use(express.static(path19.resolve(__dirname2, "dist"), { index: false, dotfiles: "deny" }));
     app.get("*", (req, res) => {
       const seoPayload = resolveServerRouteSeoPayload(req.path);
-      const distIndex = path19.resolve(__dirname2, "dist", "index.html");
-      const fallbackIndex = path19.resolve(__dirname2, "index.html");
-      const rawHtml = fs19.existsSync(distIndex) ? fs19.readFileSync(distIndex, "utf-8") : fs19.readFileSync(fallbackIndex, "utf-8");
+      const rawHtml = resolveHtmlTemplateForStatus(seoPayload.httpStatus);
       const finalHtml = injectSeoIntoHtml(rawHtml, seoPayload);
       res.setHeader("Content-Type", "text/html; charset=utf-8");
       res.setHeader("X-Robots-Tag", seoPayload.xRobotsTag);
+      if (seoPayload.httpStatus === 404) {
+        res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+      }
       res.status(seoPayload.httpStatus).send(finalHtml);
     });
   }

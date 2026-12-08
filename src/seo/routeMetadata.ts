@@ -1,9 +1,9 @@
 import {
-  BLOG_POSTS,
-  getPublishedBlogPost,
-  getPublishedBlogPosts,
-} from '../data/blogPosts';
-import type { BlogBlock, BlogPost } from '../data/blog/types';
+  BLOG_POST_SUMMARIES,
+  getPublishedBlogSummary,
+  getPublishedBlogSummaries,
+} from '../data/blogSummaries';
+import type { BlogBlock, BlogPost, BlogPostSummary } from '../data/blog/types';
 import {
   DEFAULT_BLOG_LANGUAGE,
   getBlogLanguage,
@@ -83,7 +83,7 @@ export const PUBLIC_INDEXABLE_ROUTES: readonly string[] = [
   '/vizra-vs-krea-ai',
   '/free-ai-prompt-optimizer',
   '/blog',
-  ...getPublishedBlogPosts().map((post) => `/blog/${post.slug}`),
+  ...getPublishedBlogSummaries().map((post) => `/blog/${post.slug}`),
   '/terms-and-conditions',
   '/privacy-policy',
   '/cookie-policy',
@@ -99,6 +99,7 @@ export const PRIVATE_OR_UTILITY_ROUTES = [
   '/history',
   '/settings',
   '/workspace',
+  '/parental-consent',
   '/seo-diagnostics',
   '/admin/translations',
   '/admin/knowledge',
@@ -1117,7 +1118,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
         publisher: {
           '@id': `${SITE_ORIGIN}/#organization`,
         },
-        blogPost: BLOG_POSTS.map((post) => ({
+        blogPost: BLOG_POST_SUMMARIES.map((post) => ({
           '@type': 'BlogPosting',
           headline: post.title,
           url: `${SITE_ORIGIN}/blog/${post.slug}`,
@@ -1135,7 +1136,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
         {
           heading: 'Published Articles — Batch 1 (AI Foundations, Articles 01–10), Batch 2 (Machine Learning & Advanced AI, Articles 11–20) & Batch 3 (Generative AI & LLMs, Articles 21–30)',
           body: 'Each monograph includes KaTeX-rendered mathematical formulations, bespoke technical diagrams, structured comparison tables, FAQs, and primary verified HTTPS references:',
-          bullets: BLOG_POSTS.map(
+          bullets: BLOG_POST_SUMMARIES.map(
             (post) =>
               `Article ${String(post.number).padStart(2, '0')}: ${post.title} (/blog/${post.slug}) — ${post.description}`
           ),
@@ -1163,7 +1164,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     prehydration: {
       eyebrow: 'PLATFORM AGREEMENT & RULES OF USE · POLICY V2026-12-06',
       h1: 'Terms & Conditions',
-      lead: 'Effective Date: November 11, 2026 · Updated: December 6, 2026. Official Terms and Conditions governing access to VIZRA AI Creative Studio, Omnia AI, consent-gated advertising governance (Monetag temporarily paused during AdSense review), and Google AdSense review integration.',
+      lead: 'Effective Date: November 11, 2026 · Updated: December 6, 2026. Official Terms and Conditions governing access to VIZRA AI Creative Studio, Omnia AI, and consent-gated Google AdSense governance.',
       sections: [
         {
           heading: '1. VIZRA Age Assurance & Parental Consent Framework',
@@ -1180,7 +1181,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
         },
         {
           heading: '3. Acceptable Use, API Limits, AI Provenance & Third-Party Advertising',
-          body: 'Requests must respect the 50,000-character prompt limit (25,000 for Youth), 15MB payload cap, and safety prohibitions against CSAM/CSAE, self-harm, CBRN, and non-consensual synthetic media. Exported visuals and audio include machine-readable AI provenance aligned with EU AI Act Article 50(2). Creator Free ($0/month) is active today while upcoming paid tiers remain early-access inquiries with no live billing active. Monetag ad scripts are temporarily paused during Google AdSense (`ca-pub-2808034055890408`) review, with zero targeted advertising for Youth accounts.',
+          body: 'Requests must respect the 50,000-character prompt limit (25,000 for Youth), 15MB payload cap, and safety prohibitions against CSAM/CSAE, self-harm, CBRN, and non-consensual synthetic media. Exported visuals and audio include machine-readable AI provenance aligned with EU AI Act Article 50(2). Creator Free ($0/month) is active today while upcoming paid tiers remain early-access inquiries with no live billing active. Google AdSense (`ca-pub-2808034055890408`) is strictly consent-gated on eligible public pages, with zero targeted advertising for Youth accounts.',
         },
       ],
     },
@@ -1211,7 +1212,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     canonicalPath: '/privacy-policy',
     title: 'Privacy Policy & Data Protection — VIZRA AI Creative Studio',
     description:
-      'VIZRA Privacy Policy detailing account authentication, AI processing, Firebase storage, advertising consent (Monetag paused during AdSense review), India DPDP Act, GDPR, CCPA/CPRA rights, and data deletion.',
+      'VIZRA Privacy Policy detailing account authentication, AI processing, Firebase storage, advertising consent (Google AdSense pending approval), India DPDP Act, GDPR, CCPA/CPRA rights, and data deletion.',
     isIndexable: true,
     robots: 'index, follow',
     ogType: 'website',
@@ -1220,14 +1221,14 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
       buildBreadcrumbSchema('Privacy Policy', '/privacy-policy'),
       buildWebPageSchema(
         'Privacy Policy & Data Protection — VIZRA AI Creative Studio',
-        'VIZRA Privacy Policy detailing account authentication, AI processing, Firebase storage, advertising consent (Monetag paused during AdSense review), India DPDP Act, GDPR, CCPA/CPRA rights, and data deletion.',
+        'VIZRA Privacy Policy detailing account authentication, AI processing, Firebase storage, advertising consent (Google AdSense pending approval), India DPDP Act, GDPR, CCPA/CPRA rights, and data deletion.',
         '/privacy-policy'
       ),
     ],
     prehydration: {
       eyebrow: 'DATA PROTECTION & PRIVACY NOTICE · POLICY V2026-12-06',
       h1: 'Privacy Policy',
-      lead: 'Effective Date: November 11, 2026 · Updated: December 6, 2026. How VIZRA AI Creative Studio collects, processes, protects, and deletes personal data across Supabase Auth, Cloud Firestore, Omnia multi-provider AI, Google Tag Manager Basic Consent Mode, Google AdSense (pending review), and Monetag (temporarily paused).',
+      lead: 'Effective Date: November 11, 2026 · Updated: December 6, 2026. How VIZRA AI Creative Studio collects, processes, protects, and deletes personal data across Supabase Auth, Cloud Firestore, Omnia multi-provider AI, Google Tag Manager Basic Consent Mode, and Google AdSense (pending review).',
       sections: [
         {
           heading: '1. Data Collected & Legal Bases',
@@ -1240,12 +1241,12 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
           ],
         },
         {
-          heading: '2. Advertising & Analytics Gating: GTM Basic Consent Mode, Google AdSense (Pending Review) & Monetag (Paused)',
-          body: 'Google Consent Mode v2 initializes all optional storage signals to denied before any Google tag executes. Google Tag Manager (`GTM-PKHBJKZ2`) and Google AdSense (`ca-pub-2808034055890408`, pending review) only execute after explicit user consent. Monetag ad formats (zones 12381117, 12381122, 317777 and service worker) are temporarily paused during AdSense review with original configuration retained. Private AI workspaces (`/ai`, `/workspace`, `/history`, `/settings`), legal pages, `/contact`, and Omnia Youth minor accounts are strictly excluded from all advertising scripts.',
+          heading: '2. Advertising & Analytics Gating: GTM Basic Consent Mode & Google AdSense (Pending Review)',
+          body: 'Google Consent Mode v2 initializes all optional storage signals to denied before any Google tag executes. Google Tag Manager (`GTM-PKHBJKZ2`) and Google AdSense (`ca-pub-2808034055890408`, pending review) only execute after explicit user consent. Private AI workspaces (`/ai`, `/workspace`, `/history`, `/settings`), legal pages, `/contact`, and Omnia Youth minor accounts are strictly excluded from all advertising scripts.',
         },
         {
           heading: '3. Subprocessors & Privacy Request Center',
-          body: 'Active and optional subprocessors include Supabase (Auth), Google Cloud & Firebase (Firestore), Google Gemini API & Lyria, Groq, OpenRouter, Vercel Inc. (hosting & consent-gated Web Analytics), Google Tag Manager & Google AdSense (consent-gated / pending approval), Monetag (retained config, currently paused), AgentMail (and optional Resend), EMBL-EBI AlphaFold DB & NCBI PubChem/PubMed (Science Hub), and optional Sentry/Upstash Redis. Authenticated users can manage consent, export JSON data, request data correction, or permanently erase account records via the Privacy Request Center on /settings (detailed at /data-deletion).',
+          body: 'Active and optional subprocessors include Supabase (Auth), Google Cloud & Firebase (Firestore), Google Gemini API & Lyria, Groq, OpenRouter, Vercel Inc. (hosting & consent-gated Web Analytics), Google Tag Manager & Google AdSense (consent-gated / pending approval), AgentMail (and optional Resend), EMBL-EBI AlphaFold DB & NCBI PubChem/PubMed (Science Hub), and optional Sentry/Upstash Redis. Authenticated users can manage consent, export JSON data, request data correction, or permanently erase account records via the Privacy Request Center on /settings (detailed at /data-deletion).',
         },
       ],
     },
@@ -1254,7 +1255,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     canonicalPath: '/cookie-policy',
     title: 'Cookie & Storage Policy — VIZRA AI Creative Studio',
     description:
-      'Cookie and browser storage policy explaining strictly necessary, functional, analytics, and advertising technologies (Google AdSense pending approval; Monetag temporarily paused) and consent controls.',
+      'Cookie and browser storage policy explaining strictly necessary, functional, analytics, and advertising technologies (Google AdSense pending approval) and consent controls.',
     isIndexable: true,
     robots: 'index, follow',
     ogType: 'website',
@@ -1263,18 +1264,18 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
       buildBreadcrumbSchema('Cookie Policy', '/cookie-policy'),
       buildWebPageSchema(
         'Cookie & Storage Policy — VIZRA AI Creative Studio',
-        'Cookie and browser storage policy explaining strictly necessary, functional, analytics, and advertising technologies (Google AdSense pending approval; Monetag temporarily paused) and consent controls.',
+        'Cookie and browser storage policy explaining strictly necessary, functional, analytics, and advertising technologies (Google AdSense pending approval) and consent controls.',
         '/cookie-policy'
       ),
     ],
     prehydration: {
       eyebrow: 'CONSENT & BROWSER STORAGE GOVERNANCE · POLICY V2026-12-06',
       h1: 'Cookie & Storage Policy',
-      lead: 'Effective Date: November 11, 2026 · Updated: December 6, 2026. Transparent disclosure of browser localStorage, IndexedDB, HttpOnly capability cookies, consent-gated Google Tag Manager & Vercel Web Analytics, pending Google AdSense, paused Monetag configuration, and consent withdrawal controls.',
+      lead: 'Effective Date: November 11, 2026 · Updated: December 6, 2026. Transparent disclosure of browser localStorage, IndexedDB, HttpOnly capability cookies, consent-gated Google Tag Manager & Vercel Web Analytics, pending Google AdSense, and consent withdrawal controls.',
       sections: [
         {
           heading: '1. Consent Categories, Basic Consent Mode & Advertising Gating',
-          body: 'VIZRA non-essential categories (Analytics, Advertising, and Functional) default to OFF until explicit opt-in via our Consent Management banner or modal (Schema v2.0). Google Tag Manager (`GTM-PKHBJKZ2`), `@vercel/analytics`, and Google AdSense (`ca-pub-2808034055890408`, pending approval) do not execute prior to explicit consent under Google Consent Mode v2 (Basic Consent Mode). Monetag tags are currently paused during AdSense review.',
+          body: 'VIZRA non-essential categories (Analytics, Advertising, and Functional) default to OFF until explicit opt-in via our Consent Management banner or modal (Schema v2.0). Google Tag Manager (`GTM-PKHBJKZ2`), `@vercel/analytics`, and Google AdSense (`ca-pub-2808034055890408`, pending approval) do not execute prior to explicit consent under Google Consent Mode v2 (Basic Consent Mode).',
         },
         {
           heading: '2. Browser Storage & Technology Inventory',
@@ -1289,7 +1290,6 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
               ['Google Tag Manager (GTM-PKHBJKZ2) & @vercel/analytics', 'Analytics (Consent-Gated)', 'Script / Beacon', 'Deferred until explicit Analytics consent (Basic Consent Mode)'],
               ['vizra_theme_mode_v1', 'Functional', 'localStorage', 'Remembers Dark/Light/System UI theme across reloads'],
               ['omnia_conversations_v1', 'Functional', 'localStorage', 'Local Omnia chat threads for /history and /ai'],
-              ['Monetag (zones 12381117, 12381122, 317777 & /sw.js)', 'Advertising (Temporarily Paused)', 'Third-Party Script / SW (Disabled)', 'Original configuration preserved while all active Monetag ad formats are paused during AdSense review'],
               ['Google AdSense (ca-pub-2808034055890408)', 'Advertising (Pending Approval, Consent-Gated)', 'Third-Party Script / Cookies', 'Pending approval; blocked until explicit Advertising consent; EEA/UK/CH serving requires Google-certified IAB TCF v2.2 CMP'],
             ],
           },
@@ -1301,7 +1301,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     canonicalPath: '/advertising-disclosure',
     title: 'Advertising & Third-Party Disclosure — VIZRA AI Creative Studio',
     description:
-      'Transparent disclosure of advertising on VIZRA, covering Google AdSense application status, temporary pause of Monetag ad formats during review, ad consent controls, and ad-free protected surfaces.',
+      'Transparent disclosure of advertising on VIZRA, covering Google AdSense application status, ad consent controls, and ad-free protected surfaces.',
     isIndexable: true,
     robots: 'index, follow',
     ogType: 'website',
@@ -1310,18 +1310,18 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
       buildBreadcrumbSchema('Advertising Disclosure', '/advertising-disclosure'),
       buildWebPageSchema(
         'Advertising & Third-Party Disclosure — VIZRA AI Creative Studio',
-        'Transparent disclosure of advertising on VIZRA, covering Google AdSense application status, temporary pause of Monetag ad formats during review, ad consent controls, and ad-free protected surfaces.',
+        'Transparent disclosure of advertising on VIZRA, covering Google AdSense application status, ad consent controls, and ad-free protected surfaces.',
         '/advertising-disclosure'
       ),
     ],
     prehydration: {
       eyebrow: 'MONETIZATION & AD PARTNER TRANSPARENCY · POLICY V2026-12-06',
       h1: 'Advertising & Third-Party Disclosure',
-      lead: 'Effective Date: November 11, 2026 · Updated: December 6, 2026. How VIZRA governs Google AdSense (pending approval, consent-gated) and Monetag (temporarily paused during review) on eligible public pages while keeping AI workspaces, legal pages, contact forms, and minor accounts ad-free.',
+      lead: 'Effective Date: November 11, 2026 · Updated: December 6, 2026. How VIZRA governs Google AdSense (pending approval, consent-gated) on eligible public pages while keeping AI workspaces, legal pages, contact forms, and minor accounts ad-free.',
       sections: [
         {
-          heading: '1. Google AdSense (Pending Approval) & Monetag (Temporarily Paused)',
-          body: 'VIZRA has applied for Google AdSense (ca-pub-2808034055890408, currently pending approval and subject to activation). Active Monetag advertising tags (zones 12381117, 12381122, 317777) and service worker execution are temporarily paused during AdSense review while preserving the underlying configuration. Google Consent Mode v2 defaults to denied until explicit consent is granted.',
+          heading: '1. Google AdSense (Pending Approval)',
+          body: 'VIZRA has applied for Google AdSense (ca-pub-2808034055890408, currently pending approval and subject to activation). Google Consent Mode v2 defaults to denied until explicit consent is granted.',
         },
         {
           heading: '2. Protected Ad-Free Surfaces & Third-Party Disclaimer',
@@ -1552,23 +1552,10 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     },
   },
   ...Object.fromEntries(
-    BLOG_POSTS.map((post) => {
+    BLOG_POST_SUMMARIES.map((post) => {
       const canonicalPath = `/blog/${post.slug}`;
       const canonicalUrl = `${SITE_ORIGIN}${canonicalPath}`;
       const resolvedTitle = post.seoTitle || `${post.title} — Vizra Blog`;
-      const prehydrationSections: RoutePrehydrationSection[] = post.sections
-        .filter((sec) => sec.level === 2)
-        .slice(0, 10)
-        .map((sec) => {
-          const firstParagraph = sec.blocks.find((b) => b.type === 'paragraph');
-          return {
-            heading: sec.heading,
-            body:
-              firstParagraph && firstParagraph.type === 'paragraph'
-                ? firstParagraph.text
-                : post.excerpt,
-          };
-        });
       return [
         canonicalPath,
         {
@@ -1591,10 +1578,15 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
             },
           ],
           prehydration: {
-            eyebrow: `VIZRA BLOG · ${post.series} · ARTICLE ${String(post.number).padStart(2, '0')} OF ${BLOG_POSTS.length}`,
+            eyebrow: `VIZRA BLOG · ${post.series} · ARTICLE ${String(post.number).padStart(2, '0')} OF ${BLOG_POST_SUMMARIES.length}`,
             h1: post.title,
             lead: post.excerpt,
-            sections: prehydrationSections,
+            sections: [
+              {
+                heading: post.category,
+                body: post.description,
+              },
+            ],
           },
         } satisfies RouteSeoDefinition,
       ];
@@ -2190,7 +2182,7 @@ export interface SeoOverrides {
  * JSON-LD inLanguage, and automatic `noindex, follow` if the translation is incomplete/fallback.
  */
 export function buildLocalizedBlogArticleSeoPayload(params: {
-  post: BlogPost;
+  post: BlogPost | BlogPostSummary;
   requestedLanguageCode: string;
   isTranslatedAndPublished: boolean;
   publishedLanguageCodes: string[];
@@ -2230,15 +2222,20 @@ export function buildLocalizedBlogArticleSeoPayload(params: {
     }
   }
 
+  const keyTakeaways = 'keyTakeaways' in post ? post.keyTakeaways : [];
+  const sections = 'sections' in post ? post.sections : [];
+  const faqs = 'faqs' in post ? post.faqs : [];
+  const sources = 'sources' in post ? post.sources : [];
+
   const prehydrationSections: RoutePrehydrationSection[] = [];
-  if (post.keyTakeaways.length > 0) {
+  if (keyTakeaways.length > 0) {
     prehydrationSections.push({
       heading: 'Key Takeaways',
       body: '',
-      bullets: post.keyTakeaways,
+      bullets: keyTakeaways,
     });
   }
-  for (const sec of post.sections) {
+  for (const sec of sections) {
     prehydrationSections.push({
       heading: sec.heading,
       body: '',
@@ -2246,18 +2243,18 @@ export function buildLocalizedBlogArticleSeoPayload(params: {
       blocks: sec.blocks,
     });
   }
-  if (post.faqs.length > 0) {
+  if (faqs.length > 0) {
     prehydrationSections.push({
       heading: 'Frequently Asked Questions',
       body: '',
-      faqs: post.faqs.map((f) => ({ q: f.question, a: f.answer })),
+      faqs: faqs.map((f) => ({ q: f.question, a: f.answer })),
     });
   }
-  if (post.sources.length > 0) {
+  if (sources.length > 0) {
     prehydrationSections.push({
       heading: 'Primary Sources',
       body: '',
-      sourceLinks: post.sources.map((s) => ({
+      sourceLinks: sources.map((s) => ({
         id: s.id,
         label: `[${s.id}] ${s.title}${s.venue ? ` — ${s.venue}` : ''}`,
         url: s.url,
@@ -2313,12 +2310,12 @@ export function buildLocalizedBlogArticleSeoPayload(params: {
     },
   ];
 
-  if (post.faqs.length > 0) {
+  if (faqs.length > 0) {
     articleJsonLd.push({
       '@context': 'https://schema.org',
       '@type': 'FAQPage',
       inLanguage: isIndexable ? langMeta.bcp47 : 'en',
-      mainEntity: post.faqs.map((faq) => ({
+      mainEntity: faqs.map((faq) => ({
         '@type': 'Question',
         name: faq.question,
         acceptedAnswer: { '@type': 'Answer', text: faq.answer },
@@ -2513,7 +2510,7 @@ export function resolveRouteSeoPayload(
 
     // 2. English or localized article: /blog/:slug or /blog/:lang/:slug
     if (parsedBlog.isBlogRoute && parsedBlog.slug) {
-      const publishedPost = getPublishedBlogPost(parsedBlog.slug);
+      const publishedPost = getPublishedBlogSummary(parsedBlog.slug);
       if (publishedPost) {
         const isDefault = parsedBlog.languageCode === DEFAULT_BLOG_LANGUAGE;
         const basePayload = buildLocalizedBlogArticleSeoPayload({

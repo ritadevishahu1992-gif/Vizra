@@ -31,15 +31,35 @@ import {
   applySeoToDocument,
 } from './seo/routeMetadata';
 import { LandingPage } from './pages/LandingPage';
-import { FeaturesPage } from './pages/FeaturesPage';
-import { ToolsPage } from './pages/ToolsPage';
-import { StudioPage } from './pages/StudioPage';
-import { PricingPage } from './pages/PricingPage';
-import { AboutPage } from './pages/AboutPage';
-import { ContactPage } from './pages/ContactPage';
-import { LegalPage } from './pages/LegalPage';
-import { NotFoundPage } from './pages/NotFoundPage';
-import { AIPage } from './pages/AIPage';
+
+// Route-level code splitting for heavy application, studio, marketing, and diagnostic views
+const AIPage = lazy(() =>
+  import('./pages/AIPage').then((m) => ({ default: m.AIPage }))
+);
+const FeaturesPage = lazy(() =>
+  import('./pages/FeaturesPage').then((m) => ({ default: m.FeaturesPage }))
+);
+const ToolsPage = lazy(() =>
+  import('./pages/ToolsPage').then((m) => ({ default: m.ToolsPage }))
+);
+const StudioPage = lazy(() =>
+  import('./pages/StudioPage').then((m) => ({ default: m.StudioPage }))
+);
+const PricingPage = lazy(() =>
+  import('./pages/PricingPage').then((m) => ({ default: m.PricingPage }))
+);
+const AboutPage = lazy(() =>
+  import('./pages/AboutPage').then((m) => ({ default: m.AboutPage }))
+);
+const ContactPage = lazy(() =>
+  import('./pages/ContactPage').then((m) => ({ default: m.ContactPage }))
+);
+const LegalPage = lazy(() =>
+  import('./pages/LegalPage').then((m) => ({ default: m.LegalPage }))
+);
+const NotFoundPage = lazy(() =>
+  import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage }))
+);
 
 // Route-level code splitting for heavy secondary and diagnostic views
 const ExplorePage = lazy(() =>
@@ -210,11 +230,11 @@ const RedirectAlias: React.FC<{ to: string }> = ({ to }) => {
 
 const RouteLoadingFallback: React.FC = () => (
   <div
-    className="min-h-screen bg-[#090909] text-white flex items-center justify-center"
+    className="min-h-screen bg-neutral-50 dark:bg-[#090909] text-neutral-900 dark:text-white flex items-center justify-center"
     role="status"
     aria-live="polite"
   >
-    <div className="flex items-center gap-3 text-xs font-mono text-neutral-400">
+    <div className="flex items-center gap-3 text-xs font-mono text-neutral-600 dark:text-neutral-400">
       <span className="w-2 h-2 rounded-full bg-[#EB3B2D] animate-ping" />
       <span>Loading Vizra Studio...</span>
     </div>

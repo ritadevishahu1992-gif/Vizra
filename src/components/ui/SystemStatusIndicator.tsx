@@ -25,6 +25,13 @@ interface AvailabilityVisualStyle {
 }
 
 const AVAILABILITY_STYLES: Record<AvailabilityState, AvailabilityVisualStyle> = {
+  checking: {
+    dotClass: 'bg-neutral-500 dark:bg-neutral-400',
+    ringClass: 'bg-neutral-400/50',
+    textClass: 'text-neutral-700 dark:text-neutral-300',
+    badgeBgClass: 'bg-neutral-100 dark:bg-neutral-800/70',
+    badgeBorderClass: 'border-neutral-300 dark:border-neutral-600/50',
+  },
   operational: {
     dotClass: 'bg-emerald-500',
     ringClass: 'bg-emerald-400/50',
@@ -45,6 +52,13 @@ const AVAILABILITY_STYLES: Record<AvailabilityState, AvailabilityVisualStyle> = 
     textClass: 'text-red-700 dark:text-red-400',
     badgeBgClass: 'bg-red-50 dark:bg-red-950/30',
     badgeBorderClass: 'border-red-200 dark:border-red-500/35',
+  },
+  offline: {
+    dotClass: 'bg-neutral-500 dark:bg-neutral-400',
+    ringClass: 'bg-neutral-400/40',
+    textClass: 'text-neutral-700 dark:text-neutral-300',
+    badgeBgClass: 'bg-neutral-100 dark:bg-neutral-800/70',
+    badgeBorderClass: 'border-neutral-300 dark:border-neutral-600/50',
   },
   maintenance: {
     dotClass: 'bg-amber-500',
@@ -129,6 +143,26 @@ export const SystemStatusIndicator: React.FC<SystemStatusIndicatorProps> = ({
     latencyMs !== null ? ` (${latencyMs} ms)` : ''
   }`;
 
+  const gatewayStatusLabel =
+    availability === 'checking'
+      ? 'Checking...'
+      : availability === 'offline'
+      ? 'Offline'
+      : details.apiReachable
+      ? 'Online'
+      : 'Unreachable';
+
+  const aiEngineLabel =
+    availability === 'checking'
+      ? 'Checking...'
+      : availability === 'offline'
+      ? 'Offline'
+      : !details.aiServiceReady
+      ? 'Temporarily Unavailable'
+      : details.degradedModels.length > 0 || availability === 'degraded'
+      ? 'Failover Active'
+      : 'Operational';
+
   // Full-width row layout for mobile drawers & workspace menus
   if (variant === 'row') {
     return (
@@ -156,7 +190,11 @@ export const SystemStatusIndicator: React.FC<SystemStatusIndicatorProps> = ({
               </span>
             </div>
             <p className="text-[10px] text-neutral-500 dark:text-neutral-400 truncate">
-              {latencyMs !== null ? `Latency ${latencyMs} ms` : 'Checking connection'}
+              {availability === 'offline'
+                ? 'Browser offline'
+                : latencyMs !== null
+                ? `Latency ${latencyMs} ms`
+                : 'Checking connection'}
               {details.queuedRequests > 0 ? ` · ${details.queuedRequests} queued` : ''}
             </p>
           </div>
@@ -239,7 +277,13 @@ export const SystemStatusIndicator: React.FC<SystemStatusIndicatorProps> = ({
                 Latency
               </div>
               <div className="mt-0.5 text-xs font-semibold font-mono text-neutral-950 dark:text-white">
-                {latencyMs !== null ? `${latencyMs} ms` : 'Unavailable'}
+                {availability === 'checking'
+                  ? 'Checking...'
+                  : availability === 'offline'
+                  ? 'Offline'
+                  : latencyMs !== null
+                  ? `${latencyMs} ms`
+                  : 'Unavailable'}
               </div>
             </div>
 
@@ -259,32 +303,40 @@ export const SystemStatusIndicator: React.FC<SystemStatusIndicatorProps> = ({
               <span className="text-neutral-600 dark:text-neutral-400">API Gateway</span>
               <span
                 className={
-                  details.apiReachable
+                  availability === 'checking' || availability === 'offline'
+                    ? 'text-neutral-700 dark:text-neutral-300 font-medium'
+                    : details.apiReachable
                     ? 'text-emerald-700 dark:text-emerald-400 font-medium'
                     : 'text-red-700 dark:text-red-400 font-medium'
                 }
               >
-                {details.apiReachable ? 'Online' : 'Unreachable'}
+                {gatewayStatusLabel}
               </span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-neutral-600 dark:text-neutral-400">Omnia AI Engine</span>
               <span
                 className={
-                  !details.aiServiceReady
+                  availability === 'checking' || availability === 'offline'
+                    ? 'text-neutral-700 dark:text-neutral-300 font-medium'
+                    : !details.aiServiceReady
                     ? 'text-red-700 dark:text-red-400 font-medium'
-                    : details.degradedModels.length > 0
+                    : details.degradedModels.length > 0 || availability === 'degraded'
                     ? 'text-amber-700 dark:text-amber-400 font-medium'
                     : 'text-emerald-700 dark:text-emerald-400 font-medium'
                 }
               >
-                {!details.aiServiceReady
-                  ? 'Temporarily Unavailable'
-                  : details.degradedModels.length > 0
-                  ? 'Fallback Active'
-                  : 'Operational'}
+                {aiEngineLabel}
               </span>
             </div>
+            {details.activeProviders.length > 0 && (
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-neutral-600 dark:text-neutral-400">Providers</span>
+                <span className="text-neutral-800 dark:text-neutral-200 font-medium truncate">
+                  {details.activeProviders.join(' · ')}
+                </span>
+              </div>
+            )}
             {details.queuedRequests > 0 && (
               <div className="flex items-center justify-between">
                 <span className="text-neutral-600 dark:text-neutral-400">Traffic Queue</span>
@@ -295,10 +347,10 @@ export const SystemStatusIndicator: React.FC<SystemStatusIndicatorProps> = ({
             )}
           </div>
 
-          {/* Footer: Last Checked & Manual Refresh */}
+          {/* Footer: Last Checked & Manual Retry */}
           <div className="mt-3 pt-2 border-t border-neutral-200 dark:border-white/[0.08] flex items-center justify-between gap-2">
             <span className="text-[10px] text-neutral-500">
-              Updated {formatLastChecked(lastCheckedAt)}
+              {lastCheckedAt ? `Updated ${formatLastChecked(lastCheckedAt)}` : 'Checking...'}
             </span>
             <button
               type="button"
@@ -307,7 +359,13 @@ export const SystemStatusIndicator: React.FC<SystemStatusIndicatorProps> = ({
               className="inline-flex items-center gap-1 text-[11px] font-medium text-neutral-700 hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white transition-colors cursor-pointer disabled:opacity-50"
             >
               <RefreshCw size={11} className={isChecking ? 'animate-spin' : ''} />
-              <span>{isChecking ? 'Checking' : 'Refresh'}</span>
+              <span>
+                {isChecking
+                  ? 'Checking'
+                  : availability === 'unavailable' || availability === 'offline'
+                  ? 'Retry'
+                  : 'Refresh'}
+              </span>
             </button>
           </div>
         </div>

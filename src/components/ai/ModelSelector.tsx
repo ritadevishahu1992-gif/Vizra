@@ -294,12 +294,12 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
         <div
           role="listbox"
           aria-label="Multi-Provider AI Model Selector"
-          className={`absolute ${popoverPositionClasses} w-[min(24rem,calc(100vw-1.75rem))] sm:w-[25.5rem] rounded-2xl bg-[#111115]/98 backdrop-blur-xl border border-white/[0.1] shadow-[0_24px_64px_rgba(0,0,0,0.85)] z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150`}
+          className={`absolute ${popoverPositionClasses} w-[min(24rem,calc(100vw-1.75rem))] sm:w-[25.5rem] rounded-2xl bg-white/98 dark:bg-[#111115]/98 backdrop-blur-xl border border-neutral-200 dark:border-white/[0.1] shadow-[0_24px_64px_rgba(17,17,20,0.18)] dark:shadow-[0_24px_64px_rgba(0,0,0,0.85)] z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150`}
         >
           {/* Top Search & Live Refresh Bar */}
-          <div className="p-2.5 border-b border-white/[0.07] bg-[#15151B]">
-            <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-[#0B0B0E] border border-white/[0.08] focus-within:border-[#DC143C]/60 transition-colors">
-              <Search size={13} className="text-zinc-400 shrink-0" />
+          <div className="p-2.5 border-b border-neutral-200 dark:border-white/[0.07] bg-neutral-50 dark:bg-[#15151B]">
+            <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#0B0B0E] border border-neutral-300 dark:border-white/[0.08] focus-within:border-[#DC143C]/60 transition-colors">
+              <Search size={13} className="text-neutral-500 dark:text-zinc-400 shrink-0" />
               <input
                 ref={searchInputRef}
                 type="text"
@@ -308,14 +308,14 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
                 placeholder="Search models by name or ID (e.g. llama, qwen, :free)…"
                 aria-label="Search models by name or ID"
                 data-testid="model-selector-search-input"
-                className="w-full bg-transparent text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none font-sans"
+                className="w-full bg-transparent text-xs text-neutral-950 dark:text-zinc-100 placeholder-neutral-500 dark:placeholder-zinc-500 focus:outline-none font-sans"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
                   aria-label="Clear model search"
-                  className="text-zinc-500 hover:text-white p-0.5 cursor-pointer"
+                  className="text-neutral-500 hover:text-neutral-950 dark:text-zinc-500 dark:hover:text-white p-0.5 cursor-pointer"
                 >
                   <X size={12} />
                 </button>
@@ -325,7 +325,7 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
                 onClick={handleRefreshCatalog}
                 title="Refresh live models from Groq & OpenRouter"
                 aria-label="Refresh live model list"
-                className="text-zinc-400 hover:text-white p-1 rounded-lg hover:bg-white/[0.06] transition-colors cursor-pointer shrink-0"
+                className="text-neutral-500 hover:text-neutral-950 dark:text-zinc-400 dark:hover:text-white p-1 rounded-lg hover:bg-neutral-200/70 dark:hover:bg-white/[0.06] transition-colors cursor-pointer shrink-0"
               >
                 <RefreshCw size={12} className={isRefreshing ? 'animate-spin text-[#DC143C]' : ''} />
               </button>
@@ -338,8 +338,8 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
                 onClick={() => handleProviderTabClick('all')}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
                   providerFilter === 'all'
-                    ? 'bg-white text-black font-semibold'
-                    : 'bg-white/[0.04] hover:bg-white/[0.08] text-zinc-400 hover:text-white'
+                    ? 'bg-neutral-950 text-white dark:bg-white dark:text-black font-semibold'
+                    : 'bg-neutral-200/70 hover:bg-neutral-300/70 text-neutral-700 hover:text-neutral-950 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] dark:text-zinc-400 dark:hover:text-white'
                 }`}
               >
                 All Providers
@@ -349,8 +349,8 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
                 onClick={() => handleProviderTabClick('gemini')}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                   providerFilter === 'gemini'
-                    ? 'bg-[#DC143C]/20 border border-[#DC143C]/50 text-white'
-                    : 'bg-white/[0.04] hover:bg-white/[0.08] text-zinc-400 hover:text-white'
+                    ? 'bg-[#DC143C]/15 border border-[#DC143C]/45 text-neutral-950 dark:bg-[#DC143C]/20 dark:border-[#DC143C]/50 dark:text-white'
+                    : 'bg-neutral-200/70 hover:bg-neutral-300/70 text-neutral-700 hover:text-neutral-950 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] dark:text-zinc-400 dark:hover:text-white'
                 }`}
               >
                 <ProviderGlyph provider="gemini" size={11} />
@@ -361,8 +361,8 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
                 onClick={() => handleProviderTabClick('groq')}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                   providerFilter === 'groq'
-                    ? 'bg-orange-500/20 border border-orange-500/50 text-white'
-                    : 'bg-white/[0.04] hover:bg-white/[0.08] text-zinc-400 hover:text-white'
+                    ? 'bg-orange-500/15 border border-orange-500/45 text-neutral-950 dark:bg-orange-500/20 dark:border-orange-500/50 dark:text-white'
+                    : 'bg-neutral-200/70 hover:bg-neutral-300/70 text-neutral-700 hover:text-neutral-950 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] dark:text-zinc-400 dark:hover:text-white'
                 }`}
               >
                 <ProviderGlyph provider="groq" size={11} />
@@ -373,8 +373,8 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
                 onClick={() => handleProviderTabClick('openrouter')}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                   providerFilter === 'openrouter'
-                    ? 'bg-sky-500/20 border border-sky-500/50 text-white'
-                    : 'bg-white/[0.04] hover:bg-white/[0.08] text-zinc-400 hover:text-white'
+                    ? 'bg-sky-500/15 border border-sky-500/45 text-neutral-950 dark:bg-sky-500/20 dark:border-sky-500/50 dark:text-white'
+                    : 'bg-neutral-200/70 hover:bg-neutral-300/70 text-neutral-700 hover:text-neutral-950 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] dark:text-zinc-400 dark:hover:text-white'
                 }`}
               >
                 <ProviderGlyph provider="openrouter" size={11} />
@@ -384,17 +384,17 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
           </div>
 
           {/* Grouped Provider Sections */}
-          <div className="max-h-[21rem] overflow-y-auto p-2 space-y-3 divide-y divide-white/[0.05]">
+          <div className="max-h-[21rem] overflow-y-auto p-2 space-y-3 divide-y divide-neutral-200 dark:divide-white/[0.05]">
             {filteredProviders.length === 0 ? (
               <div
                 className="py-8 px-4 text-center space-y-2"
                 data-testid="model-selector-empty-state"
               >
-                <Cpu size={20} className="mx-auto text-zinc-500" />
-                <div className="text-xs font-medium text-zinc-300">
+                <Cpu size={20} className="mx-auto text-neutral-400 dark:text-zinc-500" />
+                <div className="text-xs font-medium text-neutral-800 dark:text-zinc-300">
                   No models match &ldquo;{searchQuery}&rdquo;
                 </div>
-                <p className="text-[11px] text-zinc-500">
+                <p className="text-[11px] text-neutral-500 dark:text-zinc-500">
                   Try searching by model family (Llama, Qwen, DeepSeek, Gemma, Omnia) or clear the filter.
                 </p>
                 {searchQuery && (
@@ -404,7 +404,7 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
                       setSearchQuery('');
                       setProviderFilter('all');
                     }}
-                    className="mt-1 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.1] text-[11px] text-zinc-200 cursor-pointer"
+                    className="mt-1 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-neutral-200 hover:bg-neutral-300 text-neutral-800 dark:bg-white/[0.06] dark:hover:bg-white/[0.1] text-[11px] dark:text-zinc-200 cursor-pointer"
                   >
                     Reset search
                   </button>
@@ -413,12 +413,12 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
             ) : (
               filteredProviders.map((section, idx) => (
                 <div key={section.provider} className={idx > 0 ? 'pt-2.5' : ''}>
-                  <div className="px-2.5 pb-1.5 flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-zinc-400">
-                    <span className="flex items-center gap-1.5 font-semibold text-zinc-300">
+                  <div className="px-2.5 pb-1.5 flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-neutral-500 dark:text-zinc-400">
+                    <span className="flex items-center gap-1.5 font-semibold text-neutral-800 dark:text-zinc-300">
                       <ProviderGlyph provider={section.provider} size={12} />
                       <span>{section.provider === 'gemini' ? 'Omnia Core' : section.label}</span>
                     </span>
-                    <span className="text-zinc-500">
+                    <span className="text-neutral-500 dark:text-zinc-500">
                       {section.models.length} {section.models.length === 1 ? 'model' : 'models'}
                     </span>
                   </div>
@@ -438,34 +438,34 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
                           }}
                           className={`w-full text-left px-2.5 py-2 rounded-xl transition-all flex items-start justify-between gap-2.5 group cursor-pointer ${
                             isSelected
-                              ? 'bg-white/[0.09] border border-white/[0.14] text-white shadow-sm'
-                              : 'hover:bg-white/[0.05] border border-transparent text-zinc-300'
+                              ? 'bg-neutral-100 border border-neutral-300 text-neutral-950 dark:bg-white/[0.09] dark:border-white/[0.14] dark:text-white shadow-sm'
+                              : 'hover:bg-neutral-100/70 dark:hover:bg-white/[0.05] border border-transparent text-neutral-700 dark:text-zinc-300'
                           }`}
                         >
                           <div className="flex items-start gap-2.5 min-w-0 flex-1">
-                            <div className="mt-0.5 p-1.5 rounded-lg bg-[#18181F] border border-white/[0.06] shrink-0">
+                            <div className="mt-0.5 p-1.5 rounded-lg bg-neutral-100 dark:bg-[#18181F] border border-neutral-200 dark:border-white/[0.06] shrink-0">
                               <ProviderGlyph provider={model.provider} size={13} />
                             </div>
                             <div className="min-w-0 flex-1 space-y-0.5">
                               <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className="text-xs font-semibold text-white truncate max-w-[195px]">
+                                <span className="text-xs font-semibold text-neutral-950 dark:text-white truncate max-w-[195px]">
                                   {model.name}
                                 </span>
                                 {model.isFree && (
-                                  <span className="px-1.5 py-0.2 rounded bg-emerald-500/15 border border-emerald-500/35 text-[9px] font-mono font-semibold text-emerald-300 uppercase tracking-wider shrink-0">
+                                  <span className="px-1.5 py-0.2 rounded bg-emerald-500/15 border border-emerald-500/35 text-[9px] font-mono font-semibold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider shrink-0">
                                     FREE
                                   </span>
                                 )}
                                 {model.badge && !model.isFree && (
-                                  <span className="px-1.5 py-0.2 rounded bg-white/[0.06] border border-white/[0.08] text-[9px] font-mono text-zinc-300 shrink-0">
+                                  <span className="px-1.5 py-0.2 rounded bg-neutral-100 border border-neutral-200 text-neutral-700 dark:bg-white/[0.06] dark:border-white/[0.08] text-[9px] font-mono dark:text-zinc-300 shrink-0">
                                     {model.badge}
                                   </span>
                                 )}
                               </div>
-                              <div className="flex items-center gap-1.5 text-[10px] font-mono text-zinc-400 truncate">
-                                <span className="text-zinc-400">{model.providerLabel}</span>
-                                <span className="text-zinc-600">·</span>
-                                <span className="text-zinc-400 truncate">{model.id}</span>
+                              <div className="flex items-center gap-1.5 text-[10px] font-mono text-neutral-500 dark:text-zinc-400 truncate">
+                                <span className="text-neutral-600 dark:text-zinc-400">{model.providerLabel}</span>
+                                <span className="text-neutral-400 dark:text-zinc-600">·</span>
+                                <span className="text-neutral-500 dark:text-zinc-400 truncate">{model.id}</span>
                               </div>
                             </div>
                           </div>
@@ -483,12 +483,12 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
           </div>
 
           {/* Automatic Failover Status Footer */}
-          <div className="px-3 py-2 border-t border-white/[0.07] bg-[#0D0D11] flex items-center justify-between gap-2 text-[10px] text-zinc-400">
+          <div className="px-3 py-2 border-t border-neutral-200 dark:border-white/[0.07] bg-neutral-50 dark:bg-[#0D0D11] flex items-center justify-between gap-2 text-[10px] text-neutral-600 dark:text-zinc-400">
             <span className="flex items-center gap-1.5 truncate">
-              <ShieldCheck size={12} className="text-emerald-400 shrink-0" />
+              <ShieldCheck size={12} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span className="truncate">Omnia Gateway · Automatic multi-model failover active</span>
             </span>
-            <span className="font-mono text-zinc-500 shrink-0">{totalVisibleModels} listed</span>
+            <span className="font-mono text-neutral-500 shrink-0">{totalVisibleModels} listed</span>
           </div>
         </div>
       )}

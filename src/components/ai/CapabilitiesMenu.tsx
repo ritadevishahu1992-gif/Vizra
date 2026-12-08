@@ -33,7 +33,7 @@ export const CapabilitiesMenu: React.FC = () => {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-neutral-400 hover:text-white hover:bg-neutral-900 border border-transparent hover:border-neutral-800 transition-colors cursor-pointer select-none whitespace-nowrap shrink-0"
+        className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100 border border-transparent hover:border-neutral-200 dark:text-neutral-400 dark:hover:text-white dark:hover:bg-neutral-900 dark:hover:border-neutral-800 transition-colors cursor-pointer select-none whitespace-nowrap shrink-0"
         aria-label="View Omnia Capabilities"
       >
         <Sparkles size={13} className="text-[#eb3b2d] shrink-0" />
@@ -42,8 +42,8 @@ export const CapabilitiesMenu: React.FC = () => {
       </button>
 
       {isOpen && (
-        <div className="absolute top-full mt-2 left-0 w-72 rounded-xl bg-neutral-950 border border-neutral-800 shadow-2xl p-2 z-50 animate-in fade-in zoom-in-95 duration-100">
-          <div className="px-2.5 py-1.5 text-[11px] font-mono uppercase tracking-wider text-neutral-500 border-b border-neutral-900 mb-1.5 flex items-center justify-between">
+        <div className="absolute top-full mt-2 left-0 w-72 rounded-xl bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 shadow-2xl p-2 z-50 animate-in fade-in zoom-in-95 duration-100">
+          <div className="px-2.5 py-1.5 text-[11px] font-mono uppercase tracking-wider text-neutral-500 dark:text-neutral-400 border-b border-neutral-200 dark:border-neutral-900 mb-1.5 flex items-center justify-between">
             <span>Omnia 1.0 Capabilities</span>
             <span className="text-[10px] text-[#eb3b2d]">Live Matrix</span>
           </div>
@@ -52,19 +52,19 @@ export const CapabilitiesMenu: React.FC = () => {
             {capabilities.map((cap) => (
               <div
                 key={cap.name}
-                className="p-2 rounded-lg hover:bg-neutral-900/60 transition-colors flex items-start justify-between text-xs"
+                className="p-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-900/60 transition-colors flex items-start justify-between text-xs"
               >
                 <div>
-                  <span className="font-medium text-white block">{cap.name}</span>
-                  <span className="text-[11px] text-neutral-400 block">{cap.description}</span>
+                  <span className="font-medium text-neutral-950 dark:text-white block">{cap.name}</span>
+                  <span className="text-[11px] text-neutral-600 dark:text-neutral-400 block">{cap.description}</span>
                 </div>
                 {cap.status === 'available' ? (
-                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono bg-neutral-900 text-neutral-300 border border-neutral-800 shrink-0 mt-0.5">
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono bg-neutral-100 text-neutral-700 border border-neutral-200 dark:bg-neutral-900 dark:text-neutral-300 dark:border-neutral-800 shrink-0 mt-0.5">
                     <span className="w-1 h-1 rounded-full bg-[#eb3b2d]" />
                     Active
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono bg-neutral-900/40 text-neutral-500 border border-neutral-900 shrink-0 mt-0.5">
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono bg-neutral-100 text-neutral-500 border border-neutral-200 dark:bg-neutral-900/40 dark:text-neutral-500 dark:border-neutral-900 shrink-0 mt-0.5">
                     <Clock size={10} />
                     Planned
                   </span>

@@ -165,8 +165,16 @@
       "destination": "/api/index"
     },
     {
-      "source": "/(features|tools|studio|explore|pricing|compare|achievements|knowledge|docs|blog|about|editorial-policy|authors|contact|terms-and-conditions|privacy-policy|cookie-policy|advertising-disclosure|ai-disclaimer|acceptable-use-policy|childrens-privacy|data-deletion|ai-creative-studio|ai-workspace-for-creators|ai-tools-for-motion-designers|ai-assistant-for-creative-work|alternatives|vizra-vs-canva|vizra-vs-runway|vizra-vs-krea-ai|free-ai-prompt-optimizer|ai|workspace|history|settings|seo-diagnostics)",
+      "source": "/(features|tools|studio|explore|pricing|compare|achievements|knowledge|docs|blog|about|editorial-policy|authors|contact|terms-and-conditions|privacy-policy|cookie-policy|advertising-disclosure|ai-disclaimer|acceptable-use-policy|childrens-privacy|data-deletion|ai-creative-studio|ai-workspace-for-creators|ai-tools-for-motion-designers|ai-assistant-for-creative-work|alternatives|vizra-vs-canva|vizra-vs-runway|vizra-vs-krea-ai|free-ai-prompt-optimizer|ai|workspace|history|settings|seo-diagnostics|parental-consent)",
       "destination": "/$1/index.html"
+    },
+    {
+      "source": "/admin/(translations|knowledge)",
+      "destination": "/admin/$1/index.html"
+    },
+    {
+      "source": "/auth/action",
+      "destination": "/auth/action/index.html"
     },
     {
       "source": "/knowledge/(about-vizra|omnia|ai-models|groq-models|openrouter-models|creative-tools|features|pricing|technical-specifications|security|governance|achievements|faq)",
@@ -177,20 +185,20 @@
       "destination": "/authors/$1/index.html"
     },
     {
-      "source": "/blog/(zh-hans|zh-hant|[a-z]{2,3})",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/blog/(zh-hans|zh-hant|[a-z]{2,3})/([a-z0-9-]+)",
-      "destination": "/index.html"
-    },
-    {
       "source": "/blog/([a-z0-9-]+)",
-      "destination": "/blog/$1/index.html"
+      "destination": "/api/index?__vizra_path=/blog/$1"
+    },
+    {
+      "source": "/blog/([a-z0-9-]+)/([a-z0-9-]+)",
+      "destination": "/api/index?__vizra_path=/blog/$1/$2"
+    },
+    {
+      "source": "/service-worker.js",
+      "destination": "/api/index?__vizra_path=/service-worker.js"
     },
     {
       "source": "/((?!api(?:/.*)?|ai-information(?:/.*)?|assets/.*|ads\\.txt|sw\\.js|sitemap\\.xml|sitemaps/.*|robots\\.txt|llms\\.txt|llms-full\\.txt|googlef66bb3a90d865a89\\.html|googlee265bfc7c69fa8d5\\.html|BingSiteAuth\\.xml|5ca94201a0d04f8ea805259202bffce5\\.txt|og-image\\.png|favicon\\.ico|favicon\\.svg|favicon-32x32\\.png|favicon-48x48\\.png|favicon-96x96\\.png|apple-touch-icon\\.png|icon-192\\.png|icon-512\\.png|manifest\\.json).*)",
-      "destination": "/index.html"
+      "destination": "/api/index?__vizra_path=/$1"
     }
   ],
   "headers": [
@@ -204,7 +212,7 @@
         { "key": "Permissions-Policy", "value": "camera=(), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=(), accelerometer=(), microphone=(self)" },
         { "key": "X-Permitted-Cross-Domain-Policies", "value": "none" },
         { "key": "Cross-Origin-Opener-Policy", "value": "same-origin-allow-popups" },
-        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://apis.google.com https://www.gstatic.com https://accounts.google.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google https://3nbf4.com https://quge5.com https://al5sm.com https://nap5k.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' ws: wss: https://*.supabase.co wss://*.supabase.co https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://*.web.app https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://alphafold.ebi.ac.uk https://pubchem.ncbi.nlm.nih.gov https://eutils.ncbi.nlm.nih.gov https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://*.doubleclick.net https://fundingchoicesmessages.google.com https://*.adtrafficquality.google https://www.google.com https://csi.gstatic.com https://3nbf4.com https://quge5.com https://al5sm.com https://nap5k.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io; frame-src 'self' https://*.firebaseapp.com https://*.web.app https://accounts.google.com https://apis.google.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://*.doubleclick.net https://fundingchoicesmessages.google.com https://*.adtrafficquality.google https://www.google.com https://quge5.com https://al5sm.com https://nap5k.com; frame-ancestors 'self' https://*.run.app https://*.google.com https://aistudio.google.com; object-src 'none'; base-uri 'self'; form-action 'self'" }
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://apis.google.com https://www.gstatic.com https://accounts.google.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' ws: wss: https://*.supabase.co wss://*.supabase.co https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://*.web.app https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://alphafold.ebi.ac.uk https://pubchem.ncbi.nlm.nih.gov https://eutils.ncbi.nlm.nih.gov https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://*.doubleclick.net https://fundingchoicesmessages.google.com https://*.adtrafficquality.google https://www.google.com https://csi.gstatic.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io; frame-src 'self' https://*.firebaseapp.com https://*.web.app https://accounts.google.com https://apis.google.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://*.doubleclick.net https://fundingchoicesmessages.google.com https://*.adtrafficquality.google https://www.google.com; frame-ancestors 'self' https://*.run.app https://*.google.com https://aistudio.google.com; object-src 'none'; base-uri 'self'; form-action 'self'" }
       ]
     },
     {

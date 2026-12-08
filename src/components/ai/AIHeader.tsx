@@ -214,7 +214,7 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
           <button
             type="button"
             onClick={onToggleSidebar}
-            className="w-10 h-10 rounded-full bg-[#141418] hover:bg-[#1B1B21] border border-[#23232A] hover:border-[#DC143C]/45 flex items-center justify-center text-zinc-200 hover:text-white transition-all active:scale-95 cursor-pointer shrink-0 touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DC143C]"
+            className="w-10 h-10 rounded-full bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-700 hover:text-neutral-950 dark:bg-[#141418] dark:hover:bg-[#1B1B21] dark:border-[#23232A] hover:border-[#DC143C]/45 flex items-center justify-center dark:text-zinc-200 dark:hover:text-white transition-all active:scale-95 cursor-pointer shrink-0 touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DC143C]"
             aria-label="Toggle Conversation Sidebar"
             title="Toggle Sidebar"
           >
@@ -241,18 +241,18 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
             <VizraLogo size={22} className="shrink-0" />
             <div className="flex flex-col min-w-0 leading-tight">
               <div className="flex items-center gap-1.5 min-w-0">
-                <span className="font-display text-[15px] font-semibold tracking-tight text-white group-hover:opacity-90 transition-opacity truncate">
+                <span className="font-display text-[15px] font-semibold tracking-tight text-neutral-950 dark:text-white group-hover:opacity-90 transition-opacity truncate">
                   OMNIA
                 </span>
-                <span className="text-[9px] font-mono uppercase tracking-wider text-zinc-500 shrink-0">
+                <span className="text-[9px] font-mono uppercase tracking-wider text-neutral-500 dark:text-zinc-500 shrink-0">
                   VIZRA
                 </span>
               </div>
-              <span className="text-[10px] font-medium tracking-tight truncate flex items-center gap-1 text-zinc-400">
+              <span className="text-[10px] font-medium tracking-tight truncate flex items-center gap-1 text-neutral-600 dark:text-zinc-400">
                 {isTemporaryChat ? (
                   <>
                     <span className="w-1.5 h-1.5 rounded-full bg-[#DC143C] shrink-0" />
-                    <span className="text-rose-300 truncate">
+                    <span className="text-rose-700 dark:text-rose-300 truncate">
                       Temp{temporaryRemainingLabel ? ` · ${temporaryRemainingLabel}` : ''}
                     </span>
                   </>
@@ -270,7 +270,7 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
           <button
             type="button"
             onClick={onNewChat}
-            className="w-10 h-10 rounded-full bg-[#141418] hover:bg-[#1B1B21] border border-[#23232A] hover:border-[#DC143C]/50 flex items-center justify-center text-zinc-100 hover:text-white transition-all active:scale-95 cursor-pointer shrink-0 touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DC143C]"
+            className="w-10 h-10 rounded-full bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-800 hover:text-neutral-950 dark:bg-[#141418] dark:hover:bg-[#1B1B21] dark:border-[#23232A] hover:border-[#DC143C]/50 flex items-center justify-center dark:text-zinc-100 dark:hover:text-white transition-all active:scale-95 cursor-pointer shrink-0 touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DC143C]"
             aria-label="Start new chat"
             title="New Chat"
           >
@@ -284,8 +284,8 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               className={`relative w-10 h-10 rounded-full border flex items-center justify-center transition-all active:scale-95 cursor-pointer shrink-0 touch-manipulation focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DC143C] ${
                 mobileMenuOpen
-                  ? 'bg-[#1B1B21] border-[#DC143C]/60 text-white'
-                  : 'bg-[#141418] hover:bg-[#1B1B21] border-[#23232A] text-zinc-200 hover:text-white'
+                  ? 'bg-neutral-200 border-[#DC143C]/60 text-neutral-950 dark:bg-[#1B1B21] dark:border-[#DC143C]/60 dark:text-white'
+                  : 'bg-neutral-100 hover:bg-neutral-200 border-neutral-200 text-neutral-700 hover:text-neutral-950 dark:bg-[#141418] dark:hover:bg-[#1B1B21] dark:border-[#23232A] dark:text-zinc-200 dark:hover:text-white'
               }`}
               aria-haspopup="menu"
               aria-expanded={mobileMenuOpen}
@@ -295,7 +295,7 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
               {mobileMenuOpen ? <X size={17} /> : <MoreVertical size={17} />}
               {isTemporaryChat && !mobileMenuOpen && (
                 <span
-                  className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#DC143C] ring-2 ring-[#141418]"
+                  className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#DC143C] ring-2 ring-white dark:ring-[#141418]"
                   aria-hidden="true"
                 />
               )}
@@ -306,14 +306,14 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
                 ref={mobileMenuRef}
                 role="menu"
                 aria-label="Omnia workspace controls"
-                className="fixed right-3 top-[64px] w-[min(19.5rem,calc(100vw-1.5rem))] max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-2xl bg-[#111114] border border-[#23232A] shadow-2xl p-3 z-50 text-white space-y-3"
+                className="fixed right-3 top-[64px] w-[min(19.5rem,calc(100vw-1.5rem))] max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-2xl bg-white dark:bg-[#111114] border border-neutral-200 dark:border-[#23232A] shadow-2xl p-3 z-50 text-neutral-950 dark:text-white space-y-3"
               >
                 {/* Live System Status */}
                 <SystemStatusIndicator variant="row" />
 
                 {/* Section 1: Model Switcher */}
                 <div className="space-y-1">
-                  <div className="px-1.5 text-[10px] font-mono uppercase tracking-wider text-zinc-500">
+                  <div className="px-1.5 text-[10px] font-mono uppercase tracking-wider text-neutral-500 dark:text-zinc-500">
                     Active Model
                   </div>
                   <div className="space-y-1">
@@ -331,13 +331,13 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
                           }}
                           className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-left text-xs transition-colors cursor-pointer touch-manipulation ${
                             isActive
-                              ? 'bg-[#DC143C]/15 border border-[#DC143C]/40 text-white'
-                              : 'bg-transparent hover:bg-white/[0.05] border border-transparent text-zinc-300'
+                              ? 'bg-[#DC143C]/10 dark:bg-[#DC143C]/15 border border-[#DC143C]/40 text-neutral-950 dark:text-white'
+                              : 'bg-transparent hover:bg-neutral-100 dark:hover:bg-white/[0.05] border border-transparent text-neutral-700 dark:text-zinc-300'
                           }`}
                         >
                           <div className="flex items-center gap-2 min-w-0">
                             <span className="font-medium truncate">{option.name}</span>
-                            <span className="text-[10px] font-mono text-zinc-400 shrink-0">
+                            <span className="text-[10px] font-mono text-neutral-500 dark:text-zinc-400 shrink-0">
                               {option.tag}
                             </span>
                           </div>
@@ -349,25 +349,25 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
                 </div>
 
                 {/* Section 2: Plans & Credits */}
-                <div className="pt-2.5 border-t border-white/[0.07] space-y-2">
+                <div className="pt-2.5 border-t border-neutral-200 dark:border-white/[0.07] space-y-2">
                   <Link
                     to="/pricing"
                     role="menuitem"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="w-full h-10 px-3 rounded-xl bg-[#141418] hover:bg-[#DC143C]/15 border border-[#23232A] hover:border-[#DC143C]/50 flex items-center justify-between text-xs font-medium text-zinc-100 transition-colors"
+                    className="w-full h-10 px-3 rounded-xl bg-neutral-100 hover:bg-[#DC143C]/10 dark:bg-[#141418] dark:hover:bg-[#DC143C]/15 border border-neutral-200 dark:border-[#23232A] hover:border-[#DC143C]/50 flex items-center justify-between text-xs font-medium text-neutral-900 dark:text-zinc-100 transition-colors"
                   >
                     <span className="flex items-center gap-2">
                       <Sparkles size={14} className="text-[#DC143C]" />
                       <span className="font-display font-semibold">Plans & Upgrade</span>
                     </span>
-                    <ArrowUpRight size={14} className="text-zinc-400" />
+                    <ArrowUpRight size={14} className="text-neutral-500 dark:text-zinc-400" />
                   </Link>
                   <CreditUsageIndicator variant="sidebar" />
                 </div>
 
                 {/* Section 3: Chat Controls & Preferences */}
-                <div className="pt-2.5 border-t border-white/[0.07] space-y-1">
-                  <div className="px-1.5 text-[10px] font-mono uppercase tracking-wider text-zinc-500">
+                <div className="pt-2.5 border-t border-neutral-200 dark:border-white/[0.07] space-y-1">
+                  <div className="px-1.5 text-[10px] font-mono uppercase tracking-wider text-neutral-500 dark:text-zinc-500">
                     Controls
                   </div>
 
@@ -379,7 +379,7 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
                       className={`w-full h-10 px-2.5 rounded-xl flex items-center justify-between text-xs font-medium transition-colors cursor-pointer touch-manipulation ${
                         isTemporaryChat
                           ? 'bg-[#DC143C] text-white'
-                          : 'hover:bg-white/[0.05] text-zinc-200'
+                          : 'hover:bg-neutral-100 dark:hover:bg-white/[0.05] text-neutral-800 dark:text-zinc-200'
                       }`}
                     >
                       <span className="flex items-center gap-2">
@@ -399,13 +399,13 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
                       type="button"
                       role="menuitem"
                       onClick={() => runMobileAction(onOpenCommandPalette)}
-                      className="w-full h-10 px-2.5 rounded-xl hover:bg-white/[0.05] flex items-center justify-between text-xs font-medium text-zinc-200 transition-colors cursor-pointer touch-manipulation"
+                      className="w-full h-10 px-2.5 rounded-xl hover:bg-neutral-100 dark:hover:bg-white/[0.05] flex items-center justify-between text-xs font-medium text-neutral-800 dark:text-zinc-200 transition-colors cursor-pointer touch-manipulation"
                     >
                       <span className="flex items-center gap-2">
-                        <Search size={14} className="text-zinc-400" />
+                        <Search size={14} className="text-neutral-500 dark:text-zinc-400" />
                         <span>Command Palette</span>
                       </span>
-                      <kbd className="px-1.5 py-0.5 text-[10px] font-mono text-zinc-400 bg-[#0A0A0C] border border-[#23232A] rounded">
+                      <kbd className="px-1.5 py-0.5 text-[10px] font-mono text-neutral-600 dark:text-zinc-400 bg-neutral-100 dark:bg-[#0A0A0C] border border-neutral-200 dark:border-[#23232A] rounded">
                         {modKey}K
                       </kbd>
                     </button>
@@ -415,22 +415,22 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
                     type="button"
                     role="menuitem"
                     onClick={() => runMobileAction(onOpenSettings)}
-                    className="w-full h-10 px-2.5 rounded-xl hover:bg-white/[0.05] flex items-center gap-2 text-xs font-medium text-zinc-200 transition-colors cursor-pointer touch-manipulation"
+                    className="w-full h-10 px-2.5 rounded-xl hover:bg-neutral-100 dark:hover:bg-white/[0.05] flex items-center gap-2 text-xs font-medium text-neutral-800 dark:text-zinc-200 transition-colors cursor-pointer touch-manipulation"
                   >
-                    <Settings size={14} className="text-zinc-400" />
+                    <Settings size={14} className="text-neutral-500 dark:text-zinc-400" />
                     <span>Preferences & Memory</span>
                   </button>
 
-                  <div className="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-white/[0.02] border border-white/[0.05]">
-                    <span className="text-xs text-zinc-300">Appearance</span>
+                  <div className="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-neutral-50 dark:bg-white/[0.02] border border-neutral-200 dark:border-white/[0.05]">
+                    <span className="text-xs text-neutral-700 dark:text-zinc-300">Appearance</span>
                     <LiquidGlassToggle size="sm" />
                   </div>
                 </div>
 
                 {/* Section 4: Studio Tools */}
                 {hasStudioTools && (
-                  <div className="pt-2.5 border-t border-white/[0.07] space-y-1.5">
-                    <div className="px-1.5 text-[10px] font-mono uppercase tracking-wider text-zinc-500">
+                  <div className="pt-2.5 border-t border-neutral-200 dark:border-white/[0.07] space-y-1.5">
+                    <div className="px-1.5 text-[10px] font-mono uppercase tracking-wider text-neutral-500 dark:text-zinc-500">
                       Studio Tools
                     </div>
                     <div className="grid grid-cols-2 gap-1.5">
@@ -439,7 +439,7 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
                           type="button"
                           role="menuitem"
                           onClick={() => runMobileAction(onOpenCreateHub)}
-                          className="h-9 px-2.5 rounded-xl bg-[#141418] hover:bg-[#1B1B21] border border-[#23232A] flex items-center gap-1.5 text-xs font-medium text-zinc-200 transition-colors cursor-pointer touch-manipulation"
+                          className="h-9 px-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 dark:bg-[#141418] dark:hover:bg-[#1B1B21] border border-neutral-200 dark:border-[#23232A] flex items-center gap-1.5 text-xs font-medium text-neutral-800 dark:text-zinc-200 transition-colors cursor-pointer touch-manipulation"
                         >
                           <Sparkles size={13} className="text-[#DC143C] shrink-0" />
                           <span className="truncate">Create Hub</span>
@@ -450,7 +450,7 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
                           type="button"
                           role="menuitem"
                           onClick={() => runMobileAction(onOpenScienceHub)}
-                          className="h-9 px-2.5 rounded-xl bg-[#141418] hover:bg-[#1B1B21] border border-[#23232A] flex items-center gap-1.5 text-xs font-medium text-zinc-200 transition-colors cursor-pointer touch-manipulation"
+                          className="h-9 px-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 dark:bg-[#141418] dark:hover:bg-[#1B1B21] border border-neutral-200 dark:border-[#23232A] flex items-center gap-1.5 text-xs font-medium text-neutral-800 dark:text-zinc-200 transition-colors cursor-pointer touch-manipulation"
                         >
                           <Atom size={13} className="text-[#DC143C] shrink-0" />
                           <span className="truncate">Science</span>
@@ -461,7 +461,7 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
                           type="button"
                           role="menuitem"
                           onClick={() => runMobileAction(onOpenKnowledgeBase)}
-                          className="h-9 px-2.5 rounded-xl bg-[#141418] hover:bg-[#1B1B21] border border-[#23232A] flex items-center gap-1.5 text-xs font-medium text-zinc-200 transition-colors cursor-pointer touch-manipulation"
+                          className="h-9 px-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 dark:bg-[#141418] dark:hover:bg-[#1B1B21] border border-neutral-200 dark:border-[#23232A] flex items-center gap-1.5 text-xs font-medium text-neutral-800 dark:text-zinc-200 transition-colors cursor-pointer touch-manipulation"
                         >
                           <Database size={13} className="text-[#DC143C] shrink-0" />
                           <span className="truncate">Knowledge</span>
@@ -472,7 +472,7 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
                           type="button"
                           role="menuitem"
                           onClick={() => runMobileAction(onOpenMusicStudio)}
-                          className="h-9 px-2.5 rounded-xl bg-[#141418] hover:bg-[#1B1B21] border border-[#23232A] flex items-center gap-1.5 text-xs font-medium text-zinc-200 transition-colors cursor-pointer touch-manipulation"
+                          className="h-9 px-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 dark:bg-[#141418] dark:hover:bg-[#1B1B21] border border-neutral-200 dark:border-[#23232A] flex items-center gap-1.5 text-xs font-medium text-neutral-800 dark:text-zinc-200 transition-colors cursor-pointer touch-manipulation"
                         >
                           <Music size={13} className="text-[#DC143C] shrink-0" />
                           <span className="truncate">Music</span>
@@ -483,7 +483,7 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
                           type="button"
                           role="menuitem"
                           onClick={() => runMobileAction(onOpenLiveVoice)}
-                          className="h-9 px-2.5 rounded-xl bg-[#141418] hover:bg-[#1B1B21] border border-[#23232A] flex items-center gap-1.5 text-xs font-medium text-zinc-200 transition-colors cursor-pointer touch-manipulation"
+                          className="h-9 px-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 dark:bg-[#141418] dark:hover:bg-[#1B1B21] border border-neutral-200 dark:border-[#23232A] flex items-center gap-1.5 text-xs font-medium text-neutral-800 dark:text-zinc-200 transition-colors cursor-pointer touch-manipulation"
                         >
                           <Radio size={13} className="text-[#DC143C] shrink-0" />
                           <span className="truncate">Voice</span>
@@ -494,7 +494,7 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
                           type="button"
                           role="menuitem"
                           onClick={() => runMobileAction(onOpenEngageAdmin)}
-                          className="h-9 px-2.5 rounded-xl bg-[#141418] hover:bg-[#1B1B21] border border-[#23232A] flex items-center gap-1.5 text-xs font-medium text-zinc-200 transition-colors cursor-pointer touch-manipulation"
+                          className="h-9 px-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 dark:bg-[#141418] dark:hover:bg-[#1B1B21] border border-neutral-200 dark:border-[#23232A] flex items-center gap-1.5 text-xs font-medium text-neutral-800 dark:text-zinc-200 transition-colors cursor-pointer touch-manipulation"
                         >
                           <BarChart3 size={13} className="text-[#DC143C] shrink-0" />
                           <span className="truncate">Engage</span>
@@ -548,15 +548,15 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
             <span className="font-display text-base font-semibold tracking-tight text-neutral-950 dark:text-white group-hover:opacity-90 transition-opacity whitespace-nowrap">
               OMNIA
             </span>
-            <span className="hidden xl:inline text-[10px] font-mono uppercase tracking-wider text-neutral-500 dark:text-zinc-500 whitespace-nowrap">
+            <span className="hidden 2xl:inline text-[10px] font-mono uppercase tracking-wider text-neutral-500 dark:text-zinc-500 whitespace-nowrap">
               VIZRA
             </span>
           </Link>
 
-          <div className="hidden lg:block h-4 w-px bg-neutral-200 dark:bg-[#23232A] shrink-0" />
+          <div className="hidden 2xl:block h-4 w-px bg-neutral-200 dark:bg-[#23232A] shrink-0" />
 
-          <div className="hidden lg:flex items-center gap-2 min-w-0">
-            <span className="text-xs font-medium text-neutral-700 dark:text-zinc-300 tracking-tight truncate whitespace-nowrap max-w-[110px] xl:max-w-[160px]">
+          <div className="hidden 2xl:flex items-center gap-2 min-w-0">
+            <span className="text-xs font-medium text-neutral-700 dark:text-zinc-300 tracking-tight truncate whitespace-nowrap max-w-[140px]">
               {isTemporaryChat
                 ? 'Temporary Chat'
                 : conversationTitle || 'Omnia Studio'}
@@ -573,7 +573,7 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
           <Link
             to="/pricing"
             aria-label="View Vizra Plans"
-            className="h-9 px-2.5 lg:px-3 rounded-full bg-neutral-100 hover:bg-[#DC143C]/10 dark:bg-[#141418] dark:hover:bg-[#DC143C]/14 border border-neutral-200 dark:border-[#23232A] hover:border-[#DC143C]/50 inline-flex items-center gap-1.5 text-xs font-medium text-neutral-800 hover:text-neutral-950 dark:text-zinc-200 dark:hover:text-white transition-all active:scale-95 whitespace-nowrap shrink-0"
+            className="h-9 px-2.5 rounded-full bg-neutral-100 hover:bg-[#DC143C]/10 dark:bg-[#141418] dark:hover:bg-[#DC143C]/14 border border-neutral-200 dark:border-[#23232A] hover:border-[#DC143C]/50 inline-flex items-center gap-1.5 text-xs font-medium text-neutral-800 hover:text-neutral-950 dark:text-zinc-200 dark:hover:text-white transition-all active:scale-95 whitespace-nowrap shrink-0"
           >
             <Sparkles size={13} className="text-[#DC143C] shrink-0" />
             <span className="font-display font-semibold tracking-wide">Plans</span>
@@ -581,7 +581,7 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
         </div>
 
         {/* Center: Model Selector, Capabilities, Create Hub & Consolidated Studio Hubs Switcher */}
-        <div className="hidden xl:flex items-center gap-2 shrink-0">
+        <div className="hidden xl:flex items-center gap-1.5 2xl:gap-2 min-w-0 shrink-0">
           <ModelSelector
             currentModel={currentModel}
             currentProvider={currentProvider}
@@ -598,7 +598,7 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
               <button
                 type="button"
                 onClick={onOpenCreateHub}
-                className="flex items-center gap-1.5 h-8 px-2.5 rounded-full bg-[#141418] hover:bg-[#1B1B21] border border-[#23232A] hover:border-[#DC143C]/40 text-xs font-medium text-zinc-200 hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="flex items-center gap-1.5 h-8 px-2.5 rounded-full bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-800 hover:text-neutral-950 dark:bg-[#141418] dark:hover:bg-[#1B1B21] dark:border-[#23232A] hover:border-[#DC143C]/40 text-xs font-medium dark:text-zinc-200 dark:hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 aria-label="Open Create Hub"
               >
                 <Sparkles size={13} className="text-[#DC143C] shrink-0" />
@@ -620,13 +620,13 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
                 aria-expanded={studioHubsOpen}
                 aria-haspopup="menu"
                 aria-label="Open Studio Hubs switcher"
-                className="flex items-center gap-1.5 h-8 px-3 rounded-full bg-[#141418] hover:bg-[#1B1B21] border border-[#23232A] hover:border-[#DC143C]/40 text-xs font-medium text-zinc-200 hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DC143C]"
+                className="flex items-center gap-1.5 h-8 px-2.5 rounded-full bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-800 hover:text-neutral-950 dark:bg-[#141418] dark:hover:bg-[#1B1B21] dark:border-[#23232A] hover:border-[#DC143C]/40 text-xs font-medium dark:text-zinc-200 dark:hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DC143C]"
               >
                 <Layers size={13} className="text-[#DC143C] shrink-0" />
                 <span className="whitespace-nowrap">Studio Hubs</span>
                 <ChevronDown
                   size={12}
-                  className={`text-zinc-400 shrink-0 transition-transform duration-150 ${
+                  className={`text-neutral-500 dark:text-zinc-400 shrink-0 transition-transform duration-150 ${
                     studioHubsOpen ? 'rotate-180 text-[#DC143C]' : ''
                   }`}
                 />
@@ -636,9 +636,9 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
                 <div
                   role="menu"
                   aria-label="Specialized Studio Hubs"
-                  className="absolute left-0 top-full mt-2 w-72 rounded-xl bg-[#111114] border border-[#23232A] shadow-2xl p-1.5 z-50 space-y-0.5"
+                  className="absolute left-0 top-full mt-2 w-72 rounded-xl bg-white dark:bg-[#111114] border border-neutral-200 dark:border-[#23232A] shadow-2xl p-1.5 z-50 space-y-0.5"
                 >
-                  <div className="px-2.5 py-1.5 text-[10px] font-mono uppercase tracking-wider text-zinc-400 border-b border-white/[0.06] mb-1 flex items-center justify-between">
+                  <div className="px-2.5 py-1.5 text-[10px] font-mono uppercase tracking-wider text-neutral-500 dark:text-zinc-400 border-b border-neutral-200 dark:border-white/[0.06] mb-1 flex items-center justify-between">
                     <span>Omnia Studio Hubs</span>
                     <span className="text-[#EB3B2D]">5 Engines</span>
                   </div>
@@ -651,14 +651,14 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
                         setStudioHubsOpen(false);
                         onOpenScienceHub();
                       }}
-                      className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-white/[0.06] flex items-start gap-2.5 transition-colors cursor-pointer"
+                      className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-white/[0.06] flex items-start gap-2.5 transition-colors cursor-pointer"
                     >
                       <Atom size={14} className="text-[#DC143C] shrink-0 mt-0.5" />
                       <div className="min-w-0">
-                        <span className="text-xs font-semibold text-white block">
+                        <span className="text-xs font-semibold text-neutral-950 dark:text-white block">
                           Science Hub
                         </span>
-                        <span className="text-[11px] text-zinc-400 block leading-snug">
+                        <span className="text-[11px] text-neutral-600 dark:text-zinc-400 block leading-snug">
                           AlphaFold 3D structures, PubChem &amp; PubMed research
                         </span>
                       </div>
@@ -673,14 +673,14 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
                         setStudioHubsOpen(false);
                         onOpenKnowledgeBase();
                       }}
-                      className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-white/[0.06] flex items-start gap-2.5 transition-colors cursor-pointer"
+                      className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-white/[0.06] flex items-start gap-2.5 transition-colors cursor-pointer"
                     >
                       <Database size={14} className="text-[#DC143C] shrink-0 mt-0.5" />
                       <div className="min-w-0">
-                        <span className="text-xs font-semibold text-white block">
+                        <span className="text-xs font-semibold text-neutral-950 dark:text-white block">
                           Knowledge Base
                         </span>
-                        <span className="text-[11px] text-zinc-400 block leading-snug">
+                        <span className="text-[11px] text-neutral-600 dark:text-zinc-400 block leading-snug">
                           Verified documents, project specs &amp; grounded citations
                         </span>
                       </div>
@@ -695,14 +695,14 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
                         setStudioHubsOpen(false);
                         onOpenMusicStudio();
                       }}
-                      className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-white/[0.06] flex items-start gap-2.5 transition-colors cursor-pointer"
+                      className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-white/[0.06] flex items-start gap-2.5 transition-colors cursor-pointer"
                     >
                       <Music size={14} className="text-[#DC143C] shrink-0 mt-0.5" />
                       <div className="min-w-0">
-                        <span className="text-xs font-semibold text-white block">
+                        <span className="text-xs font-semibold text-neutral-950 dark:text-white block">
                           AI Music Studio
                         </span>
-                        <span className="text-[11px] text-zinc-400 block leading-snug">
+                        <span className="text-[11px] text-neutral-600 dark:text-zinc-400 block leading-snug">
                           Instrumental soundtracks &amp; Omnia Audio synthesis
                         </span>
                       </div>
@@ -717,14 +717,14 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
                         setStudioHubsOpen(false);
                         onOpenLiveVoice();
                       }}
-                      className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-white/[0.06] flex items-start gap-2.5 transition-colors cursor-pointer"
+                      className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-white/[0.06] flex items-start gap-2.5 transition-colors cursor-pointer"
                     >
                       <Radio size={14} className="text-[#DC143C] shrink-0 mt-0.5" />
                       <div className="min-w-0">
-                        <span className="text-xs font-semibold text-white block">
+                        <span className="text-xs font-semibold text-neutral-950 dark:text-white block">
                           Live Voice Studio
                         </span>
-                        <span className="text-[11px] text-zinc-400 block leading-snug">
+                        <span className="text-[11px] text-neutral-600 dark:text-zinc-400 block leading-snug">
                           Real-time voice conversation &amp; creative direction
                         </span>
                       </div>
@@ -739,14 +739,14 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
                         setStudioHubsOpen(false);
                         onOpenEngageAdmin();
                       }}
-                      className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-white/[0.06] flex items-start gap-2.5 transition-colors cursor-pointer"
+                      className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-white/[0.06] flex items-start gap-2.5 transition-colors cursor-pointer"
                     >
                       <BarChart3 size={14} className="text-[#DC143C] shrink-0 mt-0.5" />
                       <div className="min-w-0">
-                        <span className="text-xs font-semibold text-white block">
+                        <span className="text-xs font-semibold text-neutral-950 dark:text-white block">
                           Vizra Engage Studio
                         </span>
-                        <span className="text-[11px] text-zinc-400 block leading-snug">
+                        <span className="text-[11px] text-neutral-600 dark:text-zinc-400 block leading-snug">
                           Interactive learning cards &amp; creative tips
                         </span>
                       </div>
@@ -758,13 +758,13 @@ export const AIHeader: React.FC<AIHeaderProps> = ({
           )}
         </div>
 
-        {/* Right: Actions (Responsive priority prevents clipping at 768px-1280px including 1000px) */}
-        <div className="flex items-center gap-1.5 lg:gap-2 shrink-0">
+        {/* Right: Actions (Responsive priority prevents clipping at 768px-1920px including 1280px) */}
+        <div className="flex items-center gap-1 lg:gap-1.5 2xl:gap-2 shrink-0">
           <div className="hidden 2xl:flex">
             <StudioPresenceIndicator variant="header" />
           </div>
           <SystemStatusIndicator shape="pill" labelClassName="hidden 2xl:inline" />
-          <div className="hidden lg:block">
+          <div className="hidden 2xl:block">
             <CreditUsageIndicator variant="header" />
           </div>
 

@@ -1136,7 +1136,7 @@ export const AIPage: React.FC = () => {
   }
 
   return (
-    <div className="h-[100dvh] w-screen bg-[#0A0A0C] text-zinc-100 flex flex-col overflow-hidden font-inter selection:bg-[#DC143C] selection:text-white">
+    <div className="h-[100dvh] w-screen bg-[#F6F6F9] dark:bg-[#0A0A0C] text-neutral-950 dark:text-zinc-100 flex flex-col overflow-hidden font-inter selection:bg-[#DC143C] selection:text-white">
       {/* Demo Transparent Notification Bar */}
       <DemoBanner onOpenSettings={() => setIsSettingsOpen(true)} />
 
@@ -1198,7 +1198,7 @@ export const AIPage: React.FC = () => {
             />
           ) : (
             /* Main Omnia Chat Thread */
-            <div className="flex-1 min-w-0 min-h-0 flex flex-col justify-between bg-[#0A0A0C] relative overflow-hidden">
+            <div className="flex-1 min-w-0 min-h-0 flex flex-col justify-between bg-[#F6F6F9] dark:bg-[#0A0A0C] relative overflow-hidden">
               {/* Subtle Ambient Crimson Top Glow */}
               <div
                 aria-hidden="true"
@@ -1207,18 +1207,18 @@ export const AIPage: React.FC = () => {
 
               {/* Temporary Chat Active Banner */}
               {isTemporaryChat && (
-                <div className="relative px-4 py-2 bg-[#DC143C]/12 border-b border-[#DC143C]/35 text-xs flex items-center justify-between gap-3 z-10 shrink-0">
+                <div className="relative px-4 py-2 bg-[#DC143C]/10 dark:bg-[#DC143C]/12 border-b border-[#DC143C]/30 text-xs flex items-center justify-between gap-3 z-10 shrink-0">
                   <div className="flex items-center gap-2 min-w-0">
                     <EyeOff size={13} className="text-[#DC143C] shrink-0" />
-                    <span className="font-display font-semibold text-white shrink-0">Temporary Chat</span>
-                    <span className="text-zinc-300 truncate hidden sm:inline">
+                    <span className="font-display font-semibold text-neutral-950 dark:text-white shrink-0">Temporary Chat</span>
+                    <span className="text-neutral-700 dark:text-zinc-300 truncate hidden sm:inline">
                       Not saved to VIZRA history or personal memory · Auto-wipes in {tempRemainingLabel || `${tempTtlMinutes}m`}
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={handleToggleTemporaryChat}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#141418] hover:bg-[#1B1B21] border border-[#27272F] text-[11px] font-medium text-zinc-200 hover:text-white transition-colors shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white hover:bg-neutral-100 border border-neutral-300 text-neutral-800 hover:text-neutral-950 dark:bg-[#141418] dark:hover:bg-[#1B1B21] dark:border-[#27272F] text-[11px] font-medium dark:text-zinc-200 dark:hover:text-white transition-colors shrink-0 cursor-pointer"
                   >
                     <Trash2 size={11} className="text-[#DC143C]" />
                     <span>Wipe &amp; Exit</span>
@@ -1228,18 +1228,18 @@ export const AIPage: React.FC = () => {
 
               {/* Active Project Context Banner if project is loaded in background */}
               {!isTemporaryChat && activeProject && (
-                <div className="relative px-4 py-2 bg-[#141418]/90 border-b border-[#23232A] text-xs flex items-center justify-between z-10 shrink-0">
+                <div className="relative px-4 py-2 bg-white/90 dark:bg-[#141418]/90 border-b border-neutral-200 dark:border-[#23232A] text-xs flex items-center justify-between z-10 shrink-0">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-zinc-400 shrink-0">Project Context ·</span>
-                    <span className="font-semibold text-white truncate">{activeProject.title}</span>
-                    <span className="text-[11px] font-mono tabular-nums text-zinc-400 shrink-0">
+                    <span className="text-neutral-500 dark:text-zinc-400 shrink-0">Project Context ·</span>
+                    <span className="font-semibold text-neutral-950 dark:text-white truncate">{activeProject.title}</span>
+                    <span className="text-[11px] font-mono tabular-nums text-neutral-500 dark:text-zinc-400 shrink-0">
                       ({activeProject.stages.length} stages)
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={() => setActiveProjectId(activeProject.id)}
-                    className="text-xs font-medium text-[#DC143C] hover:text-rose-300 flex items-center gap-1 transition-colors shrink-0 cursor-pointer"
+                    className="text-xs font-medium text-[#DC143C] hover:text-rose-700 dark:hover:text-rose-300 flex items-center gap-1 transition-colors shrink-0 cursor-pointer"
                   >
                     <span>Open Workspace</span>
                     <ExternalLink size={11} />
@@ -1265,6 +1265,12 @@ export const AIPage: React.FC = () => {
                     onChangeTemporaryTtl={handleChangeTemporaryTtl}
                     temporaryInstructions={tempInstructions}
                     onChangeTemporaryInstructions={handleChangeTemporaryInstructions}
+                    onOpenCreateHub={() => setIsCreateHubOpen(true)}
+                    onOpenCreationTools={() => setIsCreationToolsOpen(true)}
+                    onOpenMusicStudio={() => setIsMusicStudioOpen(true)}
+                    onOpenScienceHub={() => setIsScienceHubOpen(true)}
+                    onOpenKnowledgeBase={() => setIsKnowledgeBaseOpen(true)}
+                    onOpenLiveVoice={() => setIsLiveVoiceOpen(true)}
                   />
                 ) : (
                   <div className={`w-full ${threadWidthClass} mx-auto py-4 space-y-5 transition-all duration-200`}>
@@ -1297,7 +1303,7 @@ export const AIPage: React.FC = () => {
                           <div className="w-full max-w-[92%] md:max-w-[85%] mr-auto space-y-2">
                             <div className="flex items-center gap-2">
                               <VizraLogo size={18} />
-                              <span className="text-xs font-semibold text-white tracking-tight">
+                              <span className="text-xs font-semibold text-neutral-950 dark:text-white tracking-tight">
                                 Omnia 1.0
                               </span>
                             </div>
@@ -1320,7 +1326,7 @@ export const AIPage: React.FC = () => {
                     type="button"
                     onClick={() => scrollToBottom('smooth')}
                     aria-label="Scroll to latest message"
-                    className="pointer-events-auto h-9 px-3.5 rounded-full bg-[#141418]/95 hover:bg-[#1B1B21] border border-[#27272F] hover:border-[#DC143C]/50 text-xs font-medium text-zinc-200 hover:text-white shadow-xl flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer"
+                    className="pointer-events-auto h-9 px-3.5 rounded-full bg-white/95 hover:bg-neutral-100 border border-neutral-300 text-neutral-800 hover:text-neutral-950 dark:bg-[#141418]/95 dark:hover:bg-[#1B1B21] dark:border-[#27272F] hover:border-[#DC143C]/50 text-xs font-medium dark:text-zinc-200 dark:hover:text-white shadow-xl flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer"
                   >
                     <ArrowDown size={13} className="text-[#DC143C]" />
                     <span>Latest</span>
@@ -1329,7 +1335,7 @@ export const AIPage: React.FC = () => {
               )}
 
               {/* Fixed-Bottom Prompt Composer */}
-              <div className="relative z-20 shrink-0 pt-2 pb-[env(safe-area-inset-bottom)] bg-gradient-to-t from-[#0A0A0C] via-[#0A0A0C]/95 to-transparent">
+              <div className="relative z-20 shrink-0 pt-2 pb-[env(safe-area-inset-bottom)] bg-gradient-to-t from-[#F6F6F9] via-[#F6F6F9]/95 dark:from-[#0A0A0C] dark:via-[#0A0A0C]/95 to-transparent">
                 <PromptComposer
                   onSendMessage={handleSendMessage}
                   isStreaming={isStreaming}
