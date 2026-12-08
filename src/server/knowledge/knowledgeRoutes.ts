@@ -119,7 +119,7 @@ export function registerKnowledgeInfrastructureRoutes(
       'Cache-Control',
       'public, max-age=300, s-maxage=900, stale-while-revalidate=3600'
     );
-    res.setHeader('X-Robots-Tag', 'index, follow');
+    res.setHeader('X-Robots-Tag', 'noindex, follow');
 
     if (wantsJsonResponse(req)) {
       const payload = buildAiInformationJsonPayload(sectionKey);

@@ -42032,16 +42032,19 @@ var VIZRA_HUMAN_EDITORS = {
       "Human Final Editorial Approver"
     ],
     finalAuthorityNote: "Aditya holds joint final human editorial approval authority alongside Anish. Neither role alone grants full approval under the VIZRA dual-approval workflow.",
-    bio: "Aditya is an AI enthusiast, developer, and creator working at the intersection of artificial intelligence, software engineering, and creative technology. He leads VIZRA's product vision, architecture, AI development, and overall engineering direction, and serves as AI Research Editor and joint Human Final Editorial Approver.",
+    bio: "Aditya is the Founder of VIZRA AI Creative Studio\u2014an AI developer, product architect, and creator working at the intersection of artificial intelligence, full-stack software engineering, and creative technology. Since launching VIZRA on November 11, 2026, he has led the platform's overall product vision, Omnia 1.0 multi-provider routing architecture (Google Gemini, Groq LPU, and OpenRouter), interactive workspace design, 10-stage project memory system, and security/privacy engineering. Within VIZRA's publishing desk, Aditya serves as AI Research Editor and joint Human Final Editorial Approver alongside Co-Founder Anish.",
     contributionAreas: [
-      "Product vision, Omnia architecture, and AI engineering direction",
-      "Editorial framing, mathematical clarity, and software systems documentation",
-      "Multi-source reference standards and AI limitation disclosures",
-      "Joint human editorial approval prior to final monograph sign-off"
+      "Product vision, Omnia 1.0 multi-provider AI architecture, and server-side proxy routing",
+      "Full-stack React, TypeScript, WebGL/GLSL shader tooling, and 10-stage creative workspace memory",
+      "Editorial framing, mathematical clarity, and software systems documentation across VIZRA",
+      "Primary-source citation standards, capability honesty labeling, and AI limitation disclosures",
+      "Joint human editorial approval prior to final monograph sign-off on /blog"
     ],
     publicProfiles: [
       { label: "The People Behind VIZRA", href: "/about#developers" },
-      { label: "VIZRA Editorial Policy", href: "/editorial-policy" }
+      { label: "VIZRA Editorial Policy", href: "/editorial-policy" },
+      { label: "VIZRA Public Knowledge Base", href: "/knowledge" },
+      { label: "VIZRA AI Research Blog", href: "/blog" }
     ]
   },
   anish: {
@@ -42056,16 +42059,18 @@ var VIZRA_HUMAN_EDITORS = {
       "Human Final Editorial Approver"
     ],
     finalAuthorityNote: "Anish holds joint final human editorial approval authority alongside Aditya. Articles reach the Fully Approved state only after both Aditya and Anish sign off.",
-    bio: "Anish is the Co-Founder of VIZRA and contributes to the platform's development through technical collaboration, identifying and reporting bugs, testing features, technical accuracy review, and serving alongside Aditya as Human Final Editorial Approver.",
+    bio: "Anish is the Co-Founder of VIZRA AI Creative Studio and collaborates closely on platform engineering, quality assurance, and technical reliability. His work focuses on identifying and reproducing bugs across interactive workflows, testing new Omnia 1.0 and studio features before release, auditing documentation against actual live code behavior, and verifying citations and factual claims across VIZRA's technical publications. Within VIZRA's publishing desk, Anish serves as Technical Accuracy Reviewer and joint Human Final Editorial Approver alongside Founder Aditya.",
     contributionAreas: [
-      "Technical accuracy auditing and edge-case verification",
-      "Feature testing, troubleshooting, and reproducible documentation checks",
-      "Citation consistency, link integrity, and claim review",
-      "Joint human final editorial approval prior to sign-off"
+      "Technical accuracy auditing, factual claim verification, and edge-case testing across Omnia 1.0",
+      "Bug discovery, root-cause reporting, and cross-device QA validation across studio workflows",
+      "Development collaboration on feature implementation, light/dark UI contrast, and reliability fixes",
+      "Citation consistency, external link integrity, and live-vs-staging documentation accuracy checks",
+      "Joint human final editorial approval prior to publication sign-off on /blog"
     ],
     publicProfiles: [
       { label: "The People Behind VIZRA", href: "/about#developers" },
       { label: "VIZRA Editorial Policy", href: "/editorial-policy" },
+      { label: "VIZRA AI Research Blog", href: "/blog" },
       {
         label: "Instagram",
         href: "https://www.instagram.com/__anish._exe?bqrl=MWl5MnIyd3YxbmRzaQ==",
@@ -49320,27 +49325,12 @@ var AD_ELIGIBLE_EXACT_PATHS = /* @__PURE__ */ new Set([
   "/features",
   "/tools",
   "/studio",
-  "/explore",
   "/pricing",
-  "/compare",
-  "/achievements",
-  "/knowledge",
   "/about",
-  "/editorial-policy",
-  "/authors",
-  "/authors/aditya",
-  "/authors/anish",
   "/docs",
-  "/blog",
-  "/ai-creative-studio",
-  "/ai-workspace-for-creators",
-  "/ai-tools-for-motion-designers",
-  "/ai-assistant-for-creative-work",
-  "/alternatives",
-  "/vizra-vs-canva",
-  "/vizra-vs-runway",
-  "/vizra-vs-krea-ai",
-  "/free-ai-prompt-optimizer"
+  "/knowledge",
+  "/free-ai-prompt-optimizer",
+  "/blog"
 ]);
 function normalizeRoutePath(pathname) {
   const clean = (pathname || "/").split("?")[0].split("#")[0].replace(/\/+$/, "");
@@ -49357,9 +49347,6 @@ function isAdEligibleRoute(pathname) {
     return true;
   }
   if (normalized.startsWith("/blog/") && normalized.length > "/blog/".length) {
-    return true;
-  }
-  if (normalized.startsWith("/knowledge/") && normalized.length > "/knowledge/".length) {
     return true;
   }
   return false;
@@ -50091,6 +50078,217 @@ var KNOWLEDGE_PAGES = [
   }
 ];
 
+// src/data/promptOptimizerGuide.ts
+var PROMPT_OPTIMIZER_RUBRIC_GUIDE = [
+  {
+    step: "01",
+    id: "subject",
+    title: "Subject & Core Objective",
+    whatItChecks: 'Verifies that the raw draft states a concrete creative goal with enough specificity (at least six substantive words) rather than a fragment like "make a cool shader".',
+    whyItMatters: "Without a clear subject and end goal, language models default to broad textbook summaries instead of producing an actionable creative or technical artifact.",
+    autoFillBehavior: "Frames your draft inside an explicit ROLE + OBJECTIVE header anchored to the selected creative discipline so the downstream model immediately adopts the right studio craft vocabulary."
+  },
+  {
+    step: "02",
+    id: "context",
+    title: "Audience & Context",
+    whatItChecks: "Detects whether you specified who will view, review, or ship the output (such as a client pitch, indie studio team, product launch page, or motion director).",
+    whyItMatters: "Audience cues calibrate terminology density, visual restraint, and tone\u2014preventing consumer hype copy from leaking into technical architecture specs or vice versa.",
+    autoFillBehavior: "When omitted, injects a Target Audience & Context directive aligned with professional studio handoff standards rather than generic beginner commentary."
+  },
+  {
+    step: "03",
+    id: "specs",
+    title: "Visual or Technical Specifications",
+    whatItChecks: "Scans for measurable parameters such as duration in seconds, target frame rate (60fps), tempo (BPM), lighting temperature, aspect ratio, color hierarchy, or WebGL/React constraints.",
+    whyItMatters: "Concrete physical and engineering parameters dramatically reduce revision loops because the model cannot guess ambiguous aesthetics or skip performance limits.",
+    autoFillBehavior: "Appends discipline-specific Creative & Technical Directives tailored to your chosen preset and Detail Depth (Concise, Production, or Exhaustive)."
+  },
+  {
+    step: "04",
+    id: "format",
+    title: "Deliverable Format",
+    whatItChecks: "Checks whether the draft locks down an explicit output skeleton\u2014such as a beat-by-beat timeline table, two-column AV script, typed JSON schema, or modular GLSL uniform contract.",
+    whyItMatters: "Unconstrained prompts produce dense walls of prose that have to be rewritten manually before a designer, engineer, or producer can use them.",
+    autoFillBehavior: "Attaches a numbered Deliverable Format & Tone section with a mandatory section checklist so every response arrives ready for studio review."
+  },
+  {
+    step: "05",
+    id: "constraints",
+    title: "Negative Constraints & Guardrails",
+    whatItChecks: "Looks for explicit boundaries stating what the model must avoid\u2014such as clich\xE9 visual tropes, unverified statistics, deprecated browser APIs, or vocal tracks in instrumental music.",
+    whyItMatters: "Negative constraints remove predictable failure modes before generation starts, cutting down wasted iterations and preventing fabricated benchmarks or citations.",
+    autoFillBehavior: "Isolates your custom exclusions inside a dedicated Constraints & Guardrails block alongside baseline zero-fabrication and anti-fluff rules."
+  },
+  {
+    step: "06",
+    id: "criteria",
+    title: "Quality & Verification Criteria",
+    whatItChecks: "Identifies explicit acceptance criteria such as 60fps performance budgets, WCAG AA contrast targets, loopable audio tails, or primary-source HTTPS verification.",
+    whyItMatters: "Giving the model an explicit finish line lets you audit the resulting draft objectively\u2014and unlocks an automatic Final Self-Check block in Exhaustive mode.",
+    autoFillBehavior: "Supplies clear craft and verification requirements matched to the selected discipline so outputs are immediately testable."
+  }
+];
+var PROMPT_OPTIMIZER_PRESET_GUIDES = [
+  {
+    presetId: "motion-design",
+    name: "Motion Design & Kinetic Concept",
+    bestFor: "Product reveals, title sequences, UI choreography, and kinetic typography reels where timing beats, cubic-bezier easing, lighting contrast, and rhythm cues matter.",
+    deliverableShape: "Shot-by-shot motion treatment with exact timestamps, lighting/material response, typography choreography, and sound sync notes.",
+    recommendedMode: "Omnia Think Mode"
+  },
+  {
+    presetId: "visual-direction",
+    name: "Visual & Art Direction",
+    bestFor: "Styleframes, architectural moodboards, editorial photography concepts, and key art briefs that require lens feel, depth planes, color ratios, and tactile lighting physics.",
+    deliverableShape: "Structured visual direction prompt separating Subject & Composition, Lighting & Atmosphere, Materials/Lens Specs, and Negative Constraints.",
+    recommendedMode: "Omnia Think Mode"
+  },
+  {
+    presetId: "creative-code",
+    name: "WebGL / GLSL Shader & Creative Code",
+    bestFor: "Interactive fragment shaders, Three.js canvases, procedural visual studies, and high-craft React/TypeScript UI modules that must hold 60fps and clean up GPU memory.",
+    deliverableShape: "Modular implementation prompt specifying the uniform/state contract, complete code structure, devicePixelRatio caps, reduced-motion handling, and disposal rules.",
+    recommendedMode: "Omnia Code Mode"
+  },
+  {
+    presetId: "storyboard-script",
+    name: "Scriptwriting & Storyboard",
+    bestFor: "Launch films, product walkthroughs, and short-form commercials where every spoken line must map cleanly to a readable visual frame at ~2.2 words per second.",
+    deliverableShape: "Two-column Audio/Visual script with a 3-second opening hook, proof moment, pacing notes, and closing call-to-action options.",
+    recommendedMode: "Omnia Think Mode"
+  },
+  {
+    presetId: "brand-system",
+    name: "Brand Identity & Design System",
+    bestFor: "Typography pairings, dark/light surface hierarchies, WCAG AA contrast tokens, and editorial voice guidelines for studios, software products, and creative agencies.",
+    deliverableShape: "Actionable design system specification with color/surface token tables, spacing scales, and concrete UI & copy anti-patterns.",
+    recommendedMode: "Omnia Think Mode"
+  },
+  {
+    presetId: "research-brief",
+    name: "Grounded Research & Technical Brief",
+    bestFor: "Architecture comparisons, browser capability audits, and technical literature reviews where verified primary HTTPS sources and explicit unknowns are mandatory.",
+    deliverableShape: "Evidence-backed brief containing an executive summary, structured tradeoff matrix, clickable source citations, and open verification steps.",
+    recommendedMode: "Omnia Research Mode"
+  },
+  {
+    presetId: "music-audio",
+    name: "AI Music & Audio Direction (Lyria 3)",
+    bestFor: "Instrumental background beds, sonic logos, and demo soundtracks generated inside VIZRA Lyria 3 Audio Studio (Adult 18+) or external audio tools.",
+    deliverableShape: "Single-paragraph instrumental prompt plus BPM, key, instrumentation, stereo/reverb space, dynamic arc, and clean loop/fade constraints.",
+    recommendedMode: "Omnia Quick Mode / Audio Studio"
+  }
+];
+var PROMPT_OPTIMIZER_EXAMPLES = [
+  {
+    id: "motion-design-example",
+    discipline: "Motion Design",
+    presetName: "Motion Design & Kinetic Concept",
+    beforePrompt: "Make a cool 12 second product reveal animation for a black synth.",
+    afterSummary: "Transforms an 11-word rough request into a director-grade motion brief with material contrast, timestamped pacing, easing curves, and explicit clich\xE9 exclusions.",
+    afterPrompt: `ROLE
+Act as a Senior Motion Director and Kinetic Typography Specialist.
+
+OBJECTIVE
+Create a 12-second product reveal motion concept for a matte obsidian hardware synthesizer with crimson LED indicators and Swiss kinetic typography for a flagship launch teaser.
+
+CREATIVE & TECHNICAL DIRECTIVES
+- Break the reveal into four exact beats (0.0\u20132.5s silhouette rim reveal, 2.5\u20136.0s macro knob/LED sweep, 6.0\u20139.5s isometric hardware lockup, 9.5\u201312.0s end-card hold) using cubic-bezier(0.16, 1, 0.3, 1) deceleration.
+- Define matte anodized aluminum absorption versus crisp specular rim highlights and subtle crimson LED bloom.
+- Keep hero typography static during peak macro camera moves so legibility stays razor-sharp.
+
+DELIVERABLE FORMAT & TONE
+- Shot-by-shot motion treatment table with timestamps, lens notes, easing profiles, and percussion sync cues.
+
+CONSTRAINTS & GUARDRAILS
+- Explicitly avoid neon cyberpunk clich\xE9s, handheld camera shake, and lens flare spam.`,
+    keyUpgrades: [
+      "Locked exact 4-beat timestamp breakdown across the 12-second runtime.",
+      "Specified surface reflectance (matte obsidian vs specular rim) and cubic-bezier easing.",
+      "Removed generic cyberpunk tropes via explicit negative constraints."
+    ]
+  },
+  {
+    id: "webgl-shader-example",
+    discipline: "WebGL / GLSL Shader",
+    presetName: "WebGL / GLSL Shader & Creative Code",
+    beforePrompt: "Write a WebGL ripple shader that reacts to the mouse.",
+    afterSummary: "Converts a 10-word snippet into an engineering specification covering uniforms, 60fps performance budgets, high-DPI caps, accessibility, and GPU cleanup.",
+    afterPrompt: `ROLE
+Act as a Staff Creative Technologist specializing in WebGL, GLSL, React, and TypeScript.
+
+OBJECTIVE
+Build a smooth interactive WebGL fragment shader producing velocity-weighted ripple distortion with subtle chromatic dispersion that responds to pointer movement at 60fps.
+
+CREATIVE & TECHNICAL DIRECTIVES
+- Define explicit uniforms (uTime, uResolution, uPointer, uPointerVelocity, uDispersionStrength) and cap devicePixelRatio at 2.0 for thermal stability on laptops and mobile GPUs.
+- Respect prefers-reduced-motion by freezing ripple propagation to a clean static frame when enabled.
+- Implement deterministic cleanup for WebGL programs, buffers, resize observers, and requestAnimationFrame handles on React unmount.
+
+DELIVERABLE FORMAT & TONE
+- Modular TypeScript + GLSL implementation with uniform contract, performance notes, and integration instructions.
+
+CONSTRAINTS & GUARDRAILS
+- No deprecated WebGL helpers, no unthrottled window resize loops, and no heavy external physics libraries.`,
+    keyUpgrades: [
+      "Established a typed GLSL uniform contract (uPointerVelocity, uDispersionStrength).",
+      "Added explicit DPR caps, prefers-reduced-motion fallback, and unmount disposal rules.",
+      "Prevented bloated library imports and resize memory leaks."
+    ]
+  },
+  {
+    id: "research-brief-example",
+    discipline: "Grounded Research Brief",
+    presetName: "Grounded Research & Technical Brief",
+    beforePrompt: "Compare WebGPU support in browsers for web apps in 2026.",
+    afterSummary: "Elevates a broad query into a non-speculative technical audit demanding verified primary sources, mobile fallback tradeoffs, and explicit gap reporting.",
+    afterPrompt: `ROLE
+Act as a Senior Technical Researcher and Strategy Analyst.
+
+OBJECTIVE
+Compare desktop and mobile browser WebGPU adoption, WebGL2 fallback strategies, and shader compilation constraints for production interactive creative web applications in 2026.
+
+CREATIVE & TECHNICAL DIRECTIVES
+- Ground every browser version and API support claim in primary specifications or vendor release notes (W3C, MDN, Chromium, WebKit, Mozilla) with clickable HTTPS URLs.
+- Separate verified production support from behind-flag or experimental status\u2014never fabricate market-share percentages or synthetic benchmarks.
+- Conclude with a concrete feature-detection and graceful-degradation architecture recommendation.
+
+DELIVERABLE FORMAT & TONE
+- Evidence-backed technical brief with Executive Summary, Browser Tradeoff Matrix, Verified Source References, and Open Unknowns.
+
+CONSTRAINTS & GUARDRAILS
+- Do not invent statistics, release dates, or URLs; flag unverified items explicitly.`,
+    keyUpgrades: [
+      "Enforced primary-source HTTPS citation rules (W3C, MDN, browser release notes).",
+      "Separated verified production availability from behind-flag browser support.",
+      "Required an explicit Open Unknowns section to prevent hallucinated benchmarks."
+    ]
+  }
+];
+var PROMPT_OPTIMIZER_FAQS = [
+  {
+    question: "Do I need to sign up or enter an API key to use the AI Prompt Optimizer?",
+    answer: "No. The VIZRA AI Prompt Optimizer runs deterministically inside your browser with zero account registration, zero credit card, and zero external API keys required."
+  },
+  {
+    question: "Which AI models and creative tools work with the generated prompts?",
+    answer: 'Every structured prompt works immediately inside VIZRA Omnia 1.0 (via the one-click "Run in Omnia 1.0" button) as well as external text, code, visual direction, storyboard, and instrumental audio models.'
+  },
+  {
+    question: "Does VIZRA store, log, or publish the draft prompts I type here?",
+    answer: 'No. Prompt parsing and rubric evaluation happen locally inside your browser session. Clicking "Run in Omnia 1.0" hands the optimized text to your own Omnia composer via local browser sessionStorage without publishing it.'
+  },
+  {
+    question: "How does the 6-Point Structural Rubric differ from arbitrary AI prompt scores?",
+    answer: "Instead of returning an opaque 1\u2013100 score, the deterministic rubric checks six verifiable components\u2014Subject & Objective, Audience/Context, Visual or Technical Specs, Deliverable Format, Negative Constraints, and Quality Criteria\u2014and visibly marks which ones were present in your draft versus supplied automatically."
+  },
+  {
+    question: "When should I pick Concise, Production, or Exhaustive detail depth?",
+    answer: "Use Concise for fast single-turn iterations and tight copywriting; Production (default) for ready-to-ship creative briefs, shaders, and storyboards; and Exhaustive when you want full edge-case coverage plus an automatic Final Self-Check verification block."
+  }
+];
+
 // src/seo/routeMetadata.ts
 var REDIRECT_ALIASES = {
   "/roadmap": "/studio",
@@ -50103,42 +50301,51 @@ var REDIRECT_ALIASES = {
   "/runway-alternative": "/vizra-vs-runway"
 };
 var PUBLIC_INDEXABLE_ROUTES = [
+  // Core high-value canonical pages (10)
   "/",
   "/features",
   "/tools",
   "/studio",
-  "/explore",
   "/pricing",
-  "/compare",
-  "/achievements",
-  "/knowledge",
-  ...KNOWLEDGE_PAGES.map((p) => p.path),
   "/about",
-  "/editorial-policy",
-  "/authors",
-  "/authors/aditya",
-  "/authors/anish",
   "/contact",
   "/docs",
+  "/privacy-policy",
+  "/terms-and-conditions",
+  // Upgraded standalone utility page (1)
+  "/free-ai-prompt-optimizer",
+  // Unique technical documentation hub with 400+ words (1)
+  "/knowledge",
+  // Blog hub & all published technical monographs
+  "/blog",
+  ...getPublishedBlogSummaries().map((post) => `/blog/${post.slug}`)
+];
+var PUBLIC_NOINDEX_FOLLOW_ROUTES = [
+  // Thin policy & editorial index pages (8)
+  "/acceptable-use-policy",
+  "/childrens-privacy",
+  "/authors",
+  "/ai-disclaimer",
+  "/advertising-disclosure",
+  "/data-deletion",
+  "/editorial-policy",
+  "/cookie-policy",
+  // Duplicate & sub-400-word /knowledge/* subpages (13)
+  ...KNOWLEDGE_PAGES.map((p) => p.path),
+  // Thin comparison, doorway, and stub pages (13)
+  "/vizra-vs-runway",
+  "/vizra-vs-canva",
+  "/vizra-vs-krea-ai",
+  "/alternatives",
+  "/compare",
   "/ai-creative-studio",
   "/ai-workspace-for-creators",
   "/ai-tools-for-motion-designers",
   "/ai-assistant-for-creative-work",
-  "/alternatives",
-  "/vizra-vs-canva",
-  "/vizra-vs-runway",
-  "/vizra-vs-krea-ai",
-  "/free-ai-prompt-optimizer",
-  "/blog",
-  ...getPublishedBlogSummaries().map((post) => `/blog/${post.slug}`),
-  "/terms-and-conditions",
-  "/privacy-policy",
-  "/cookie-policy",
-  "/advertising-disclosure",
-  "/ai-disclaimer",
-  "/acceptable-use-policy",
-  "/childrens-privacy",
-  "/data-deletion"
+  "/explore",
+  "/achievements",
+  "/authors/aditya",
+  "/authors/anish"
 ];
 var PRIVATE_OR_UTILITY_ROUTES = [
   "/ai",
@@ -50345,22 +50552,31 @@ var ROUTE_DEFINITIONS = {
       lead: "Explore the 4 Core Pillars of Vizra (Think, Create, Build, Explore), our 5-step Idea-to-Finish pipeline, and 10-stage persistent project memory in Omnia 1.0.",
       sections: [
         {
-          heading: "Four Core Pillars",
-          body: "VIZRA organizes multimodal creation across four interconnected operational pillars.",
+          heading: "Four Core Pillars of VIZRA",
+          body: "VIZRA organizes multimodal creation across four interconnected operational pillars so quick questions receive concise answers while multi-week creative builds keep complete engineering and aesthetic context.",
           bullets: [
-            "Think: Multi-step analytical reasoning, live Google Search grounding with verified clickable citations, and cross-session memory.",
-            "Create: Editorial and script writing in English, Hindi, or Hinglish alongside design systems and procedural visual synthesis.",
-            "Build: Production-grade React, TypeScript, WebGL/GLSL shaders, and 10-stage structured project deliverables.",
-            "Explore: Interactive 3D creative universe tunnel, starter prompt library, and scientific retrieval (AlphaFold DB, PubChem, PubMed)."
+            "Think: Multi-step analytical reasoning across Quick, Think, and Deep Think modes, backed by live Google Search grounding with verified clickable HTTPS citations and cross-session memory.",
+            "Create: Editorial and script writing in English, Hindi, or Hinglish alongside accessible dark/light design token systems, brand guidelines, and procedural visual synthesis.",
+            "Build: Production-grade React, TypeScript, CSS, and 60fps WebGL/GLSL fragment shaders integrated directly into 10-stage structured project deliverables.",
+            "Explore: Interactive 3D creative universe tunnel, starter prompt library, browser-local 25 MB document RAG, and scientific retrieval helpers for EMBL-EBI AlphaFold DB, NCBI PubChem, and PubMed."
           ]
         },
         {
-          heading: "5-Step Idea-to-Finish Pipeline & 10-Stage Memory",
-          body: "Structured creative projects preserve shared objectives, style tokens, research sources, and iteration checkpoints across 10 discrete workflow stages synchronized via owner-isolated cloud storage (when signed in) or local browser persistence."
+          heading: "Omnia 1.0 10-Stage Creative Workflow & Persistent Project Memory",
+          body: "Rather than scattering decisions across unrelated chat windows, every project inside /workspace carries shared objectives, uploaded briefs, style tokens, verified research sources, and iteration checkpoints across ten structured workflow stages\u2014from brief intake, audience framing, and grounded research through design tokens, scriptwriting, code prototyping, critique, QA checks, and export packaging. Signed-in accounts synchronize project history inside owner-isolated Cloud Firestore, while guest sessions can experiment locally in browser storage with portable JSON export."
         },
         {
-          heading: "Live vs. Staging Capabilities Transparency",
-          body: "Conversational AI modes, live web grounding, Science Hub, Lyria 3 audio composition, and authenticated Gemini Live Voice are implemented in production routes, while Temporal Video & Scene Synthesis and third-party OAuth cloud drive connectors remain clearly labeled In Staging."
+          heading: "WebGL/GLSL Shaders, Lyria 3 Audio & Multi-Provider Grounded Research",
+          body: "Omnia 1.0 routes requests strictly through protected server-side proxies (/api/*) across Google Gemini (primary), Groq LPU (ultra-low-latency failover), and curated OpenRouter free routing\u2014keeping all API credentials isolated on the server.",
+          bullets: [
+            "Creative Code & Shaders: Generate clean, modular React/TypeScript components and 60fps GLSL fragment shaders with uniform contracts, devicePixelRatio caps, and reduced-motion fallbacks.",
+            "Lyria 3 AI Music Studio (Authenticated Adult 18+ Only): Synthesize 5\u2013120 second instrumental WAV scratch tracks and ambient soundscapes with embedded EU AI Act provenance metadata, alongside WebSocket-backed Gemini Live Voice.",
+            "Multimodal File Inspection & Science Explorer: Upload up to 5 PDFs, CSVs, images, or code files per turn (up to 10 MB/file on Creator Free with server-side magic-byte validation), index up to 25 MB of local reference files in Browser-Local RAG, and query AlphaFold DB, PubChem, and PubMed directly."
+          ]
+        },
+        {
+          heading: "Editorial Review Standards & Live vs. Staging Capability Honesty",
+          body: "VIZRA maintains a strict boundary between capabilities live in production today and staged R&D modules. Conversational Omnia modes, live Google Search grounding, Science Explorer, 10-stage workspaces, procedural visuals, Lyria 3 audio, and the zero-signup Prompt Optimizer (/free-ai-prompt-optimizer) are live today, whereas Temporal Video & Scene Synthesis and third-party OAuth cloud drive connectors (Google Drive, Figma, Notion, GitHub, Canva) remain clearly labeled In Staging. All thirty technical AI & ML monographs published on /blog undergo multi-source verification and dual human editorial review led by Founder Aditya (AI Research Editor) and Co-Founder Anish (Technical Accuracy Reviewer) under VIZRA\u2019s published Editorial Policy (/editorial-policy)."
         }
       ]
     }
@@ -50458,8 +50674,8 @@ var ROUTE_DEFINITIONS = {
     canonicalPath: "/explore",
     title: "Explore 3D Creative Showcase \u2014 Vizra AI Creative Studio",
     description: "Enter the Vizra 3D Creative Universe Showcase. Explore curated AI visuals inside an interactive perspective tunnel, inspect prompts, and launch in Omnia 1.0.",
-    isIndexable: true,
-    robots: "index, follow",
+    isIndexable: false,
+    robots: "noindex, follow",
     ogType: "website",
     breadcrumbLabel: "Explore & Creative Showcase",
     jsonLd: [
@@ -50594,8 +50810,8 @@ var ROUTE_DEFINITIONS = {
     canonicalPath: "/editorial-policy",
     title: "Editorial Policy, Fact Verification & Human Governance \u2014 VIZRA",
     description: "VIZRA Editorial Policy detailing research methodology, primary source selection, AI-assisted verification roles, error corrections, and dual human editorial approval by Aditya and Anish.",
-    isIndexable: true,
-    robots: "index, follow",
+    isIndexable: false,
+    robots: "noindex, follow",
     ogType: "website",
     breadcrumbLabel: "Editorial Policy",
     jsonLd: [
@@ -50630,8 +50846,8 @@ var ROUTE_DEFINITIONS = {
     canonicalPath: "/authors",
     title: "Authors, Editors & Technical Reviewers \u2014 VIZRA",
     description: "Meet Aditya and Anish\u2014VIZRA human editorial leadership, reviewers, and final publishing authorities\u2014alongside VIZRA editorial research and AI verification disclosures.",
-    isIndexable: true,
-    robots: "index, follow",
+    isIndexable: false,
+    robots: "noindex, follow",
     ogType: "website",
     breadcrumbLabel: "Authors & Editors",
     jsonLd: [
@@ -50662,8 +50878,8 @@ var ROUTE_DEFINITIONS = {
     canonicalPath: "/authors/aditya",
     title: "Aditya \u2014 AI Research Editor & Final Editorial Approver \u2014 VIZRA",
     description: "Editorial profile for Aditya, Founder of VIZRA, covering product architecture, AI research editing, and joint final human editorial approval responsibilities.",
-    isIndexable: true,
-    robots: "index, follow",
+    isIndexable: false,
+    robots: "noindex, follow",
     ogType: "website",
     breadcrumbLabel: "Aditya",
     jsonLd: [
@@ -50677,18 +50893,43 @@ var ROUTE_DEFINITIONS = {
           name: "Aditya",
           jobTitle: "Founder \u2014 AI Research Editor & Human Final Editorial Approver",
           worksFor: { "@id": `${SITE_ORIGIN}/#organization` },
-          description: "Aditya is an AI enthusiast, developer, and creator working at the intersection of artificial intelligence, software engineering, and creative technology. He leads VIZRA's product vision, architecture, AI development, and editorial direction."
+          description: "Aditya is the Founder of VIZRA AI Creative Studio\u2014an AI developer, product architect, and creator leading VIZRA's product vision, Omnia 1.0 architecture, full-stack engineering direction, AI research editing, and joint final human editorial approval."
         }
       }
     ],
     prehydration: {
       eyebrow: "FOUNDER \xB7 AI RESEARCH EDITOR & FINAL EDITORIAL APPROVER",
-      h1: "Aditya",
-      lead: "Aditya leads VIZRA's product vision, AI architecture, engineering direction, AI research editing, and joint final human editorial approval alongside Anish.",
+      h1: "Aditya \u2014 Founder & AI Research Editor at VIZRA",
+      lead: "Aditya is the Founder of VIZRA AI Creative Studio\u2014an AI developer, product architect, and creator working at the intersection of artificial intelligence, full-stack software engineering, and creative technology. Since launching VIZRA on November 11, 2026, he has led product vision, Omnia 1.0 multi-provider routing architecture, workspace design, and security engineering.",
       sections: [
         {
-          heading: "Official Editorial Responsibilities",
-          body: "Author/Co-author where direct contribution is recorded, AI Research Editor, and Human Final Editorial Approver."
+          heading: "Official Editorial Responsibilities & Dual Human Approval",
+          body: "Aditya serves as AI Research Editor and joint Human Final Editorial Approver alongside Co-Founder Anish. Under VIZRA\u2019s published Editorial Policy ([/editorial-policy](/editorial-policy)), neither approver alone grants full publication approval; AI research assistants never hold authorship or publishing authority.",
+          bullets: [
+            "Author / Co-author strictly on articles where direct personal contribution is recorded.",
+            "AI Research Editor overseeing mathematical clarity, primary HTTPS citations, and AI limitation disclosures.",
+            "Joint Human Final Editorial Approver alongside Anish across all thirty technical monographs published under VIZRA Editorial Research Desk ([/blog](/blog))."
+          ]
+        },
+        {
+          heading: "Verified Platform & Technical Focus Areas",
+          body: "Core engineering and architectural domains led by Aditya across VIZRA AI Creative Studio:",
+          bullets: [
+            "Product vision, Omnia 1.0 multi-provider AI routing (Google Gemini, Groq LPU, OpenRouter), and server-side proxy isolation.",
+            "Full-stack React, TypeScript, WebGL/GLSL shader tooling, and 10-stage persistent workspace memory.",
+            "Editorial framing, reproducible systems documentation, and transparent live-vs-staging feature labeling."
+          ]
+        },
+        {
+          heading: "Official VIZRA Profiles & Overseen Publications",
+          body: "Explore verified platform pages and selected monographs governed under Aditya and Anish\u2019s joint editorial oversight:",
+          bullets: [
+            "[The People Behind VIZRA](/about#developers) \xB7 [VIZRA Editorial Policy](/editorial-policy) \xB7 [VIZRA Public Knowledge Base](/knowledge)",
+            "[What Is Artificial Intelligence? Complete Guide](/blog/what-is-artificial-intelligence-complete-guide)",
+            "[How Large Language Models Work: Complete Architecture Guide](/blog/how-large-language-models-work)",
+            "[Fine-Tuning vs RAG: Adapting AI Models](/blog/fine-tuning-vs-rag-adapting-ai-models)",
+            "[Limitations of Generative AI: Hallucinations, Bias & Reliability](/blog/limitations-of-generative-ai-hallucinations-bias-reliability)"
+          ]
         }
       ]
     }
@@ -50697,8 +50938,8 @@ var ROUTE_DEFINITIONS = {
     canonicalPath: "/authors/anish",
     title: "Anish \u2014 Technical Accuracy Reviewer & Final Editorial Approver \u2014 VIZRA",
     description: "Editorial profile for Anish, Co-Founder of VIZRA, covering technical accuracy review, QA collaboration, and joint final human editorial approval responsibilities.",
-    isIndexable: true,
-    robots: "index, follow",
+    isIndexable: false,
+    robots: "noindex, follow",
     ogType: "website",
     breadcrumbLabel: "Anish",
     jsonLd: [
@@ -50713,18 +50954,43 @@ var ROUTE_DEFINITIONS = {
           jobTitle: "Co-Founder \u2014 Technical Accuracy Reviewer & Human Final Editorial Approver",
           worksFor: { "@id": `${SITE_ORIGIN}/#organization` },
           sameAs: ["https://www.instagram.com/__anish._exe?bqrl=MWl5MnIyd3YxbmRzaQ=="],
-          description: "Anish is the Co-Founder of VIZRA and contributes to the platform through technical collaboration, bug discovery, feature testing, technical accuracy review, and joint final human editorial approval."
+          description: "Anish is the Co-Founder of VIZRA AI Creative Studio and collaborates on platform engineering, bug discovery, feature testing, technical accuracy auditing, and joint final human editorial approval alongside Founder Aditya."
         }
       }
     ],
     prehydration: {
       eyebrow: "CO-FOUNDER \xB7 TECHNICAL ACCURACY REVIEWER & FINAL APPROVER",
-      h1: "Anish",
-      lead: "Anish contributes technical collaboration, bug discovery, feature testing, technical accuracy review, and joint final human editorial approval alongside Aditya.",
+      h1: "Anish \u2014 Co-Founder & Technical Accuracy Reviewer at VIZRA",
+      lead: "Anish is the Co-Founder of VIZRA AI Creative Studio and collaborates closely on platform engineering, quality assurance, and technical reliability\u2014focusing on bug discovery, feature testing, documentation verification against live code, and factual claim review across VIZRA's publications.",
       sections: [
         {
-          heading: "Official Editorial Responsibilities",
-          body: "Co-author/Technical Reviewer where direct contribution is recorded, Technical Accuracy Reviewer, and Human Final Editorial Approver."
+          heading: "Official Editorial Responsibilities & Dual Human Approval",
+          body: "Anish serves as Technical Accuracy Reviewer and joint Human Final Editorial Approver alongside Founder Aditya. Articles reach the Fully Approved state under VIZRA\u2019s Editorial Policy ([/editorial-policy](/editorial-policy)) only after both Anish and Aditya record independent human sign-off.",
+          bullets: [
+            "Co-author / Technical Reviewer strictly on articles where direct personal contribution is recorded.",
+            "Technical Accuracy Reviewer verifying reproducibility, citation integrity, and edge-case claims.",
+            "Joint Human Final Editorial Approver alongside Aditya across all thirty technical monographs published under VIZRA Editorial Research Desk ([/blog](/blog))."
+          ]
+        },
+        {
+          heading: "Verified Platform & QA Focus Areas",
+          body: "Key engineering, testing, and documentation quality areas maintained by Anish across VIZRA:",
+          bullets: [
+            "Identifying, reproducing, and reporting bugs across Omnia 1.0 chat, studio modules, and responsive light/dark UI surfaces.",
+            "Pre-release feature testing, troubleshooting, and cross-device reliability validation.",
+            "Auditing external citations, link integrity, and live-vs-staging feature accuracy across VIZRA documentation."
+          ]
+        },
+        {
+          heading: "Official Profiles & Overseen Publications",
+          body: "Connect via Anish\u2019s verified public profile or inspect monographs overseen under joint editorial review:",
+          bullets: [
+            "[The People Behind VIZRA](/about#developers) \xB7 [VIZRA Editorial Policy](/editorial-policy) \xB7 [Instagram (@_anish._exe)](https://www.instagram.com/__anish._exe?bqrl=MWl5MnIyd3YxbmRzaQ==)",
+            "[What Is Artificial Intelligence? Complete Guide](/blog/what-is-artificial-intelligence-complete-guide)",
+            "[How Large Language Models Work: Complete Architecture Guide](/blog/how-large-language-models-work)",
+            "[Fine-Tuning vs RAG: Adapting AI Models](/blog/fine-tuning-vs-rag-adapting-ai-models)",
+            "[Limitations of Generative AI: Hallucinations, Bias & Reliability](/blog/limitations-of-generative-ai-hallucinations-bias-reliability)"
+          ]
         }
       ]
     }
@@ -50732,7 +50998,7 @@ var ROUTE_DEFINITIONS = {
   "/contact": {
     canonicalPath: "/contact",
     title: "Contact & Studio Inquiries \u2014 Vizra AI Creative Studio",
-    description: "Contact the Vizra team for enterprise studio onboarding, technical support, partnership inquiries, or private beta early access to upcoming studio engines.",
+    description: "Contact VIZRA AI Creative Studio directly via studio@vizra.ai or our validated inquiry form for technical support, studio onboarding, privacy requests, or editorial corrections.",
     isIndexable: true,
     robots: "index, follow",
     ogType: "website",
@@ -50742,23 +51008,48 @@ var ROUTE_DEFINITIONS = {
       {
         "@context": "https://schema.org",
         "@type": "ContactPage",
-        name: "Contact & Studio Inquiries \u2014 Vizra AI Creative Studio",
+        name: "Contact & Studio Inquiries \u2014 VIZRA AI Creative Studio",
         url: `${SITE_ORIGIN}/contact`,
-        description: "Contact the Vizra team for enterprise studio onboarding, technical support, partnership inquiries, or private beta early access."
+        description: "Contact VIZRA AI Creative Studio via studio@vizra.ai or our studio inquiry desk for technical support, enterprise onboarding, privacy requests, and editorial corrections.",
+        mainEntity: {
+          "@type": "Organization",
+          "@id": `${SITE_ORIGIN}/#organization`,
+          name: "VIZRA AI Creative Studio",
+          email: "studio@vizra.ai",
+          url: `${SITE_ORIGIN}/`,
+          areaServed: "Worldwide",
+          contactPoint: {
+            "@type": "ContactPoint",
+            contactType: "customer support",
+            email: "studio@vizra.ai",
+            url: `${SITE_ORIGIN}/contact`,
+            availableLanguage: ["English", "Hindi"]
+          }
+        }
       }
     ],
     prehydration: {
       eyebrow: "CONTACT & STUDIO ONBOARDING",
-      h1: "Connect with the Vizra team.",
-      lead: "Whether you are scaling a creative studio, exploring team onboarding, or requesting private beta access for upcoming engines, reach our team directly at /contact.",
+      h1: "Connect with the VIZRA team.",
+      lead: "Reach VIZRA AI Creative Studio directly at studio@vizra.ai or via our validated studio inquiry desk at /contact for technical support, team onboarding, privacy/data erasure requests, or editorial corrections.",
       sections: [
         {
-          heading: "Direct Support Channels & Response SLAs",
-          body: "Inquiries submitted via the /contact form are routed via `POST /api/contact` and Early-Access requests are validated with strict payload checks:",
+          heading: "Direct Support Email, Publisher Identity & Jurisdiction",
+          body: "VIZRA AI Creative Studio is operated by Founder Aditya and Co-Founder Anish from India, serving creators, designers, developers, and researchers globally with privacy controls aligned to India\u2019s Digital Personal Data Protection Act, 2023 (DPDP Act) alongside GDPR and COPPA safeguards. Direct email inquiries can be sent anytime to [studio@vizra.ai](mailto:studio@vizra.ai).",
           bullets: [
-            "Enterprise Studio & Pricing: Custom concurrency quotas, team seats, academic grants, and institutional onboarding.",
+            "Direct Support & Editorial Email: [studio@vizra.ai](mailto:studio@vizra.ai)",
+            "Publisher / Studio Name: VIZRA AI Creative Studio (https://vizra.vercel.app/)",
+            "Location & Jurisdiction: India \u2014 Serving Creators Globally (DPDP Act, 2023 aligned privacy governance)",
+            "Leadership Desk: Aditya (Founder & AI Research Editor) and Anish (Co-Founder & Technical Accuracy Reviewer)"
+          ]
+        },
+        {
+          heading: "Validated Studio Inquiry Form & Response SLAs",
+          body: "Inquiries submitted through the interactive /contact form are routed via `POST /api/contact` with strict payload validation and zero-spam governance:",
+          bullets: [
+            "Studio & Team Onboarding: Custom concurrency quotas, team seats, academic grants, and institutional onboarding.",
             "Platform & Technical Support: Troubleshooting for Omnia 1.0 workspace tools, 10-stage workflows, account controls, and security questions.",
-            "Private Beta Early Access: Waitlist requests for Temporal Video & Scene Synthesis, Omnia Spatial Director, Harmonix, Chronos, and Syndicate.",
+            "Editorial Corrections & Privacy Requests: Factual corrections for /blog monographs, data access/correction requests, or manual account erasure (also available self-service via /settings and documented at /data-deletion).",
             "Response SLA \u2014 Studio & Pro Priority Support: Under 4 Hours.",
             "Response SLA \u2014 General Inquiries: Under 24 Hours."
           ]
@@ -50832,8 +51123,8 @@ var ROUTE_DEFINITIONS = {
     canonicalPath: "/compare",
     title: "VIZRA vs Traditional AI Tools \u2014 Unified AI Creative Workspace",
     description: "Neutral, factual comparison showing how VIZRA and Omnia 1.0 compare with fragmented AI chat, writing, design, coding, and motion workflows.",
-    isIndexable: true,
-    robots: "index, follow",
+    isIndexable: false,
+    robots: "noindex, follow",
     ogType: "website",
     breadcrumbLabel: "VIZRA vs Traditional AI Tools",
     jsonLd: [
@@ -50889,8 +51180,8 @@ var ROUTE_DEFINITIONS = {
     canonicalPath: "/achievements",
     title: "Public Milestones & Platform History \u2014 VIZRA AI Creative Studio",
     description: "Verified timeline of VIZRA releases, Omnia 1.0 updates, multi-provider AI integrations, and transparently sourced early traffic metrics.",
-    isIndexable: true,
-    robots: "index, follow",
+    isIndexable: false,
+    robots: "noindex, follow",
     ogType: "website",
     breadcrumbLabel: "Achievements & Milestones",
     jsonLd: [
@@ -50991,8 +51282,8 @@ var ROUTE_DEFINITIONS = {
           canonicalPath: page.path,
           title: page.metaTitle,
           description: page.description,
-          isIndexable: true,
-          robots: "index, follow",
+          isIndexable: false,
+          robots: "noindex, follow",
           ogType: "article",
           breadcrumbLabel: page.navLabel,
           jsonLd: jsonLdBlocks,
@@ -51172,8 +51463,8 @@ var ROUTE_DEFINITIONS = {
     canonicalPath: "/cookie-policy",
     title: "Cookie & Storage Policy \u2014 VIZRA AI Creative Studio",
     description: "Cookie and browser storage policy explaining strictly necessary, functional, analytics, and advertising technologies (Google AdSense pending approval) and consent controls.",
-    isIndexable: true,
-    robots: "index, follow",
+    isIndexable: false,
+    robots: "noindex, follow",
     ogType: "website",
     breadcrumbLabel: "Cookie Policy",
     jsonLd: [
@@ -51217,8 +51508,8 @@ var ROUTE_DEFINITIONS = {
     canonicalPath: "/advertising-disclosure",
     title: "Advertising & Third-Party Disclosure \u2014 VIZRA AI Creative Studio",
     description: "Transparent disclosure of advertising on VIZRA, covering Google AdSense application status, ad consent controls, and ad-free protected surfaces.",
-    isIndexable: true,
-    robots: "index, follow",
+    isIndexable: false,
+    robots: "noindex, follow",
     ogType: "website",
     breadcrumbLabel: "Advertising Disclosure",
     jsonLd: [
@@ -51249,8 +51540,8 @@ var ROUTE_DEFINITIONS = {
     canonicalPath: "/ai-disclaimer",
     title: "AI Content Disclaimer \u2014 Omnia 1.0 & VIZRA AI Creative Studio",
     description: "AI disclaimer explaining probabilistic Omnia 1.0 outputs, independent verification requirements, no medical/legal/financial advice, user responsibility, and AI provenance.",
-    isIndexable: true,
-    robots: "index, follow",
+    isIndexable: false,
+    robots: "noindex, follow",
     ogType: "website",
     breadcrumbLabel: "AI Disclaimer",
     jsonLd: [
@@ -51281,8 +51572,8 @@ var ROUTE_DEFINITIONS = {
     canonicalPath: "/acceptable-use-policy",
     title: "Acceptable Use Policy \u2014 VIZRA AI Creative Studio",
     description: "Platform safety standards and Acceptable Use Policy for VIZRA and Omnia 1.0, prohibiting illegal content, AI abuse, security exploitation, spam, IP infringement, and safety bypasses.",
-    isIndexable: true,
-    robots: "index, follow",
+    isIndexable: false,
+    robots: "noindex, follow",
     ogType: "website",
     breadcrumbLabel: "Acceptable Use Policy",
     jsonLd: [
@@ -51309,8 +51600,8 @@ var ROUTE_DEFINITIONS = {
     canonicalPath: "/childrens-privacy",
     title: "Children's Privacy Policy & Age Eligibility \u2014 VIZRA AI Creative Studio",
     description: "VIZRA Children\u2019s Privacy Policy detailing under-13 prohibition, Omnia Youth safeguards, zero behavioral profiling or targeted advertising for minors, and verifiable parental consent boundaries.",
-    isIndexable: true,
-    robots: "index, follow",
+    isIndexable: false,
+    robots: "noindex, follow",
     ogType: "website",
     breadcrumbLabel: "Children's Privacy",
     jsonLd: [
@@ -51337,8 +51628,8 @@ var ROUTE_DEFINITIONS = {
     canonicalPath: "/data-deletion",
     title: "Account & Data Deletion Guide \u2014 VIZRA AI Creative Studio",
     description: "Step-by-step guide to permanently delete your VIZRA account and workspace data via self-service Settings or manual request, including exact deleted stores and retention limits.",
-    isIndexable: true,
-    robots: "index, follow",
+    isIndexable: false,
+    robots: "noindex, follow",
     ogType: "website",
     breadcrumbLabel: "Data Deletion",
     jsonLd: [
@@ -51501,8 +51792,8 @@ var ROUTE_DEFINITIONS = {
     canonicalPath: "/ai-creative-studio",
     title: "AI Creative Studio for Modern Workflows \u2014 VIZRA",
     description: "Discover VIZRA, a browser-based AI creative studio uniting Omnia 1.0 chat, verified citations, React/GLSL shaders, visual synthesis, Lyria 3 audio, and 10-stage workflows.",
-    isIndexable: true,
-    robots: "index, follow",
+    isIndexable: false,
+    robots: "noindex, follow",
     ogType: "website",
     breadcrumbLabel: "AI Creative Studio",
     jsonLd: [
@@ -51570,8 +51861,8 @@ var ROUTE_DEFINITIONS = {
     canonicalPath: "/ai-workspace-for-creators",
     title: "AI Workspace for Creators & Multi-Stage Projects \u2014 VIZRA",
     description: "Replace scattered AI chats with VIZRA\u2019s unified AI workspace for creators: 10-stage project pipelines, 5-file brief audits, 25 MB local RAG, and verified search citations.",
-    isIndexable: true,
-    robots: "index, follow",
+    isIndexable: false,
+    robots: "noindex, follow",
     ogType: "website",
     breadcrumbLabel: "AI Workspace for Creators",
     jsonLd: [
@@ -51626,8 +51917,8 @@ var ROUTE_DEFINITIONS = {
     canonicalPath: "/ai-tools-for-motion-designers",
     title: "AI Tools for Motion Designers & Creative Coders \u2014 VIZRA",
     description: "Prototype WebGL/GLSL shaders, write beat-synced storyboards, and generate 5\u2013120s WAV scratch soundtracks in VIZRA. Honest staging disclosure on generative video.",
-    isIndexable: true,
-    robots: "index, follow",
+    isIndexable: false,
+    robots: "noindex, follow",
     ogType: "website",
     breadcrumbLabel: "AI Tools for Motion Designers",
     jsonLd: [
@@ -51682,8 +51973,8 @@ var ROUTE_DEFINITIONS = {
     canonicalPath: "/ai-assistant-for-creative-work",
     title: "AI Assistant for Creative Work \u2014 Omnia 1.0 by VIZRA",
     description: "Meet Omnia 1.0, an AI assistant for creative and technical work with Quick, Think, Research, Code, and Analyze modes, verified HTTPS citations, and EN/HI/Hinglish fluency.",
-    isIndexable: true,
-    robots: "index, follow",
+    isIndexable: false,
+    robots: "noindex, follow",
     ogType: "website",
     breadcrumbLabel: "AI Assistant for Creative Work",
     jsonLd: [
@@ -51738,8 +52029,8 @@ var ROUTE_DEFINITIONS = {
     canonicalPath: "/alternatives",
     title: "VIZRA Alternatives & Creative AI Comparisons (2026)",
     description: "Honest, verified 2026 comparisons of VIZRA vs Canva, Runway, Krea AI, and Adobe Express. See pricing, live capabilities, tradeoffs, and which platform fits your workflow.",
-    isIndexable: true,
-    robots: "index, follow",
+    isIndexable: false,
+    robots: "noindex, follow",
     ogType: "website",
     breadcrumbLabel: "Alternatives & Comparisons",
     jsonLd: [
@@ -51772,8 +52063,8 @@ var ROUTE_DEFINITIONS = {
     canonicalPath: "/vizra-vs-canva",
     title: "VIZRA vs Canva (2026): AI Creative Studio vs Templates",
     description: "Honest VIZRA vs Canva comparison with verified 2026 pricing ($0 Free, $18/mo Canva Pro), features, tradeoffs, and guidance on when to pick each platform.",
-    isIndexable: true,
-    robots: "index, follow",
+    isIndexable: false,
+    robots: "noindex, follow",
     ogType: "website",
     breadcrumbLabel: "VIZRA vs Canva",
     jsonLd: [
@@ -51830,8 +52121,8 @@ var ROUTE_DEFINITIONS = {
     canonicalPath: "/vizra-vs-runway",
     title: "VIZRA vs Runway (2026): Creative Studio vs AI Video",
     description: "Transparent VIZRA vs Runway comparison (verified Nov 2026): Runway leads in live Gen-4.5 AI video ($15\u2013$95/mo), while VIZRA leads in unified reasoning, shaders, research & audio.",
-    isIndexable: true,
-    robots: "index, follow",
+    isIndexable: false,
+    robots: "noindex, follow",
     ogType: "website",
     breadcrumbLabel: "VIZRA vs Runway",
     jsonLd: [
@@ -51888,8 +52179,8 @@ var ROUTE_DEFINITIONS = {
     canonicalPath: "/vizra-vs-krea-ai",
     title: "VIZRA vs Krea AI (2026): Workspace vs Real-Time Canvas",
     description: "Compare VIZRA vs Krea AI with verified 2026 pricing (~$9\u2013$105/mo Krea compute units) and honest tradeoffs between real-time LoRA painting and VIZRA\u2019s multimodal creative studio.",
-    isIndexable: true,
-    robots: "index, follow",
+    isIndexable: false,
+    robots: "noindex, follow",
     ogType: "website",
     breadcrumbLabel: "VIZRA vs Krea AI",
     jsonLd: [
@@ -51988,43 +52279,59 @@ var ROUTE_DEFINITIONS = {
       {
         "@context": "https://schema.org",
         "@type": "FAQPage",
-        mainEntity: [
-          {
-            "@type": "Question",
-            name: "Do I need to sign up or enter an API key to use the AI Prompt Optimizer?",
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: "No. The VIZRA AI Prompt Optimizer runs entirely in your browser with zero registration, zero credit card, and zero external API keys required."
-            }
-          },
-          {
-            "@type": "Question",
-            name: "Does this tool store or publish the prompts I type?",
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: "No. Your draft prompt is processed deterministically inside your local browser session and is not published or stored on external servers."
-            }
+        mainEntity: PROMPT_OPTIMIZER_FAQS.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: faq.answer
           }
-        ]
+        }))
       }
     ],
     prehydration: {
       eyebrow: "FREE CREATIVE UTILITY \xB7 NO REGISTRATION REQUIRED",
       h1: "Free AI Prompt Optimizer for Creative Workflows",
-      lead: "Turn rough creative ideas into structured, production-ready prompts for motion design, art direction, WebGL/GLSL shaders, storyboards, brand systems, grounded research, and AI music \u2014 directly in your browser.",
+      lead: "Turn rough creative ideas into structured, production-ready prompts for motion design, art direction, WebGL/GLSL shaders, storyboards, brand systems, grounded research, and AI music \u2014 directly in your browser with zero registration or API keys.",
       sections: [
         {
-          heading: "7 Specialized Creative Presets & 6-Point Rubric Audit",
-          body: "Audit raw drafts across Subject, Audience/Context, Visual/Technical Specs, Deliverable Format, Negative Constraints, and Quality Criteria.",
-          bullets: [
-            "Motion Design & Kinetic Concept",
-            "Visual & Art Direction",
-            "WebGL / GLSL Shader & Creative Code",
-            "Scriptwriting & Storyboard",
-            "Brand Identity & Design System",
-            "Grounded Research & Technical Brief",
-            "AI Music & Audio Direction (Lyria 3)"
+          heading: "How the 6-Point Structural Rubric Works",
+          body: "Vague single-line prompts force AI models to guess your aesthetic direction, technical boundaries, and deliverable layout. Whenever you optimize a draft, the browser-local VIZRA engine audits six verifiable prompt components and supplies any missing blocks deterministically:",
+          bullets: PROMPT_OPTIMIZER_RUBRIC_GUIDE.map(
+            (item) => `**${item.step}. ${item.title}**: ${item.whatItChecks} ${item.whyItMatters} Auto-fill behavior: ${item.autoFillBehavior}`
+          )
+        },
+        {
+          heading: "When to Use Each of the 7 Creative Presets",
+          body: "Choose the creative discipline that matches your output so the optimizer anchors domain terminology, unit specs, and deliverable checklists accurately:",
+          table: {
+            caption: "VIZRA Prompt Optimizer \u2014 7 Discipline Presets & Deliverable Shapes",
+            headers: ["Preset", "Best Used For", "Deliverable Structure", "Suggested Mode"],
+            rows: PROMPT_OPTIMIZER_PRESET_GUIDES.map((g) => [
+              g.name,
+              g.bestFor,
+              g.deliverableShape,
+              g.recommendedMode
+            ])
+          }
+        },
+        ...PROMPT_OPTIMIZER_EXAMPLES.map((ex, idx) => ({
+          heading: `Example ${idx + 1}: ${ex.discipline} (${ex.presetName})`,
+          body: `${ex.afterSummary} **Before (Rough One-Liner):** "${ex.beforePrompt}"`,
+          bullets: ex.keyUpgrades.slice(),
+          blocks: [
+            {
+              type: "code",
+              language: "text",
+              code: ex.afterPrompt,
+              caption: `After \u2014 Structured ${ex.discipline} prompt generated with the VIZRA 6-Point Rubric`
+            }
           ]
+        })),
+        {
+          heading: "Frequently Asked Questions About the AI Prompt Optimizer",
+          body: "Practical answers on privacy, compatibility, detail depths, and deterministic rubric scoring:",
+          faqs: PROMPT_OPTIMIZER_FAQS.map((f) => ({ q: f.question, a: f.answer }))
         }
       ]
     }
@@ -52405,10 +52712,11 @@ function resolveRouteSeoPayload(rawPathname, overrides) {
   const title = overrides?.title || matchedDef.title;
   const description = overrides?.description || matchedDef.description;
   const isIndexable = overrides?.noindex === true ? false : matchedDef.isIndexable;
-  const robots = isIndexable ? "index, follow" : "noindex, nofollow";
+  const robots = overrides?.robotsOverride || (overrides?.noindex === true ? matchedDef.robots === "noindex, follow" ? "noindex, follow" : "noindex, nofollow" : matchedDef.robots);
   const resolvedCanonicalPath = overrides?.canonicalPath === null ? null : overrides?.canonicalPath || matchedDef.canonicalPath;
   const canonicalUrl = resolvedCanonicalPath !== null ? `${SITE_ORIGIN}${resolvedCanonicalPath === "/" ? "/" : resolvedCanonicalPath}` : null;
-  const includeSocialPreview = isIndexable && canonicalUrl !== null;
+  const isPrivateOrUtility = robots === "noindex, nofollow";
+  const includeSocialPreview = !isPrivateOrUtility && canonicalUrl !== null;
   return {
     requestedPath: normalizedPath,
     canonicalPath: resolvedCanonicalPath,
@@ -52436,7 +52744,7 @@ function resolveRouteSeoPayload(rawPathname, overrides) {
     twitterDescription: includeSocialPreview ? description : null,
     twitterImage: includeSocialPreview ? DEFAULT_OG_IMAGE : null,
     twitterImageAlt: includeSocialPreview ? OG_IMAGE_ALT : null,
-    jsonLd: isIndexable ? matchedDef.jsonLd : [],
+    jsonLd: !isPrivateOrUtility ? matchedDef.jsonLd : [],
     prehydration: matchedDef.prehydration
   };
 }
@@ -52447,7 +52755,7 @@ function escapeHtmlText(str) {
   return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 function renderPrehydrationInlineHtml(input) {
-  const pattern = /(?<!\\)\$([^$\n]+?)(?<!\\)\$|`([^`\n]+?)`|\*\*\*([^*\n]+?)\*\*\*|\*\*([^*\n]+?)\*\*|\*([^*\n]+?)\*/g;
+  const pattern = /\[([^\]\n]+)\]\(((?:mailto:|https:\/\/|\/)[^)\s]+)\)|(?<!\\)\$(?!\s)([^$\n]+?)(?<![\\\s(])\$(?![0-9])|`([^`\n]+?)`|\*\*\*([^*\n]+?)\*\*\*|\*\*([^*\n]+?)\*\*|\*([^*\n]+?)\*/g;
   let out = "";
   let lastIndex = 0;
   let match;
@@ -52455,16 +52763,20 @@ function renderPrehydrationInlineHtml(input) {
     if (match.index > lastIndex) {
       out += escapeHtmlText(input.slice(lastIndex, match.index).replace(/\\\$/g, "$"));
     }
-    if (match[1] !== void 0) {
-      out += `<span style="font-family:monospace;color:#f5f5f5;">${escapeHtmlText(match[1])}</span>`;
-    } else if (match[2] !== void 0) {
-      out += `<code style="font-family:monospace;background:#1a1a1a;padding:1px 4px;border-radius:4px;">${escapeHtmlText(match[2])}</code>`;
+    if (match[1] !== void 0 && match[2] !== void 0) {
+      const href = match[2];
+      const relAttr = href.startsWith("https://") ? ' rel="noopener noreferrer"' : "";
+      out += `<a href="${escapeHtmlAttr(href)}"${relAttr} style="color:#eb3b2d;text-decoration:underline;">${escapeHtmlText(match[1])}</a>`;
     } else if (match[3] !== void 0) {
-      out += `<strong><em>${renderPrehydrationInlineHtml(match[3])}</em></strong>`;
+      out += `<span style="font-family:monospace;color:#f5f5f5;">${escapeHtmlText(match[3])}</span>`;
     } else if (match[4] !== void 0) {
-      out += `<strong>${renderPrehydrationInlineHtml(match[4])}</strong>`;
+      out += `<code style="font-family:monospace;background:#1a1a1a;padding:1px 4px;border-radius:4px;">${escapeHtmlText(match[4])}</code>`;
     } else if (match[5] !== void 0) {
-      out += `<em>${escapeHtmlText(match[5].replace(/\\\$/g, "$"))}</em>`;
+      out += `<strong><em>${renderPrehydrationInlineHtml(match[5])}</em></strong>`;
+    } else if (match[6] !== void 0) {
+      out += `<strong>${renderPrehydrationInlineHtml(match[6])}</strong>`;
+    } else if (match[7] !== void 0) {
+      out += `<em>${escapeHtmlText(match[7].replace(/\\\$/g, "$"))}</em>`;
     }
     lastIndex = pattern.lastIndex;
   }
@@ -52501,7 +52813,7 @@ function renderPrehydrationBlogBlockHtml(block) {
   }
 }
 function buildPrehydrationRootHtml(payload) {
-  if (!payload.isIndexable) {
+  if (payload.httpStatus !== 200 || payload.robots === "noindex, nofollow") {
     return `<!-- VIZRA_PRERENDER_START -->
       <main style="background:#050505;color:#e5e5e5;font-family:Inter,system-ui,sans-serif;max-width:48rem;margin:4rem auto;padding:2rem;">
         <p style="font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:#eb3b2d;margin:0 0 0.75rem;">${escapeHtmlText(payload.prehydration.eyebrow)}</p>
@@ -52643,9 +52955,9 @@ function injectSeoIntoHtml(rawHtml, payload) {
     return `<html lang="${targetHtmlLang}" dir="${targetHtmlDir}"${nextAttrs}>`;
   });
   if (markerPattern.test(html)) {
-    html = html.replace(markerPattern, headBlock);
+    html = html.replace(markerPattern, () => headBlock);
   } else if (fallbackPattern.test(html)) {
-    html = html.replace(fallbackPattern, headBlock);
+    html = html.replace(fallbackPattern, () => headBlock);
   }
   const reqPath = (payload.requestedPath || payload.canonicalPath || "/").toLowerCase();
   const allowAdSenseHead = payload.httpStatus === 200 && payload.isIndexable && isAdEligibleRoute(reqPath);
@@ -52654,7 +52966,7 @@ function injectSeoIntoHtml(rawHtml, payload) {
     <!-- VIZRA_ADSENSE_HEAD_END -->` : "<!-- VIZRA_ADSENSE_HEAD_START --><!-- VIZRA_ADSENSE_HEAD_END -->";
   const adSenseMarkerPattern = /<!--\s*VIZRA_ADSENSE_HEAD_START\s*-->[\s\S]*?<!--\s*VIZRA_ADSENSE_HEAD_END\s*-->/i;
   if (adSenseMarkerPattern.test(html)) {
-    html = html.replace(adSenseMarkerPattern, adSenseTag);
+    html = html.replace(adSenseMarkerPattern, () => adSenseTag);
   }
   html = html.replace(
     /<script[^>]+pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js[^>]*>\s*<\/script>/gi,
@@ -52665,13 +52977,16 @@ function injectSeoIntoHtml(rawHtml, payload) {
   const mainPattern = /<main\b[^>]*>[\s\S]*?<\/main>/i;
   const rootEmptyPattern = /(<div\b[^>]*id=["']root["'][^>]*>)[\s\S]*?(<\/div>)/i;
   if (prerenderMarkerPattern.test(html)) {
-    html = html.replace(prerenderMarkerPattern, prerenderHtml);
+    html = html.replace(prerenderMarkerPattern, () => prerenderHtml);
   } else if (mainPattern.test(html)) {
-    html = html.replace(mainPattern, prerenderHtml);
+    html = html.replace(mainPattern, () => prerenderHtml);
   } else if (rootEmptyPattern.test(html)) {
-    html = html.replace(rootEmptyPattern, `$1
+    html = html.replace(
+      rootEmptyPattern,
+      (_match, openTag, closeTag) => `${openTag}
       ${prerenderHtml}
-    $2`);
+    ${closeTag}`
+    );
   }
   return html;
 }
@@ -53384,8 +53699,8 @@ function renderAiInformationHtml(section) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${escHtml(meta.title)}</title>
     <meta name="description" content="${escHtml(meta.description)}" />
-    <meta name="robots" content="index, follow" />
-    <meta name="googlebot" content="index, follow" />
+    <meta name="robots" content="noindex, follow" />
+    <meta name="googlebot" content="noindex, follow" />
     <link rel="canonical" href="${escHtml(canonicalUrl)}" />
     <link rel="alternate" type="application/json" href="${escHtml(jsonUrl)}" title="JSON Representation" />
     <meta property="og:title" content="${escHtml(meta.title)}" />
@@ -53496,7 +53811,7 @@ function registerKnowledgeInfrastructureRoutes(app, deps = {}) {
       "Cache-Control",
       "public, max-age=300, s-maxage=900, stale-while-revalidate=3600"
     );
-    res.setHeader("X-Robots-Tag", "index, follow");
+    res.setHeader("X-Robots-Tag", "noindex, follow");
     if (wantsJsonResponse(req)) {
       const payload = buildAiInformationJsonPayload(sectionKey);
       res.status(200).json(payload);
@@ -58129,10 +58444,12 @@ var VERIFIED_STATIC_PAGE_LASTMOD = {
   "/knowledge/governance": "2026-12-07",
   "/knowledge/achievements": "2026-12-07",
   "/knowledge/faq": "2026-12-07",
+  "/features": "2026-12-07",
+  "/contact": "2026-12-07",
   "/vizra-vs-canva": "2026-11-28",
-  "/vizra-vs-runway": "2026-11-28",
+  "/vizra-vs-runway": "2026-12-07",
   "/vizra-vs-krea-ai": "2026-11-28",
-  "/free-ai-prompt-optimizer": "2026-11-28"
+  "/free-ai-prompt-optimizer": "2026-12-07"
 };
 function escapeXml(value) {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
@@ -58283,20 +58600,6 @@ function buildSitemapBundle(overridePosts) {
     globalSeen.add(loc);
     const lastmod = normalizeIsoDate(VERIFIED_STATIC_PAGE_LASTMOD[routePath]);
     pageEntries.push(lastmod ? { loc, lastmod } : { loc });
-  }
-  try {
-    const knowledgeView = getPublicApprovedKnowledgeView();
-    const knowledgeLastMod = normalizeIsoDate(
-      knowledgeView.lastSyncAt || knowledgeView.generatedAt
-    );
-    for (const sec of AI_INFORMATION_SECTIONS) {
-      const loc = toCanonicalUrl(sec.path);
-      if (globalSeen.has(loc)) continue;
-      globalSeen.add(loc);
-      pageEntries.push(knowledgeLastMod ? { loc, lastmod: knowledgeLastMod } : { loc });
-    }
-  } catch (err) {
-    console.warn("[Sitemap] Knowledge discovery routes skipped:", err);
   }
   const blogEntries = [];
   const blogHubSeo = resolveRouteSeoPayload("/blog");

@@ -845,8 +845,8 @@ export function renderAiInformationHtml(section: AiInformationSectionKey): strin
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${escHtml(meta.title)}</title>
     <meta name="description" content="${escHtml(meta.description)}" />
-    <meta name="robots" content="index, follow" />
-    <meta name="googlebot" content="index, follow" />
+    <meta name="robots" content="noindex, follow" />
+    <meta name="googlebot" content="noindex, follow" />
     <link rel="canonical" href="${escHtml(canonicalUrl)}" />
     <link rel="alternate" type="application/json" href="${escHtml(jsonUrl)}" title="JSON Representation" />
     <meta property="og:title" content="${escHtml(meta.title)}" />

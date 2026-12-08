@@ -96,8 +96,8 @@ export const ContactPage: React.FC = () => {
 
   return (
     <PageLayout
-      title="Contact & Studio Inquiries — VIZRA AI Creative Studio"
-      description="Contact the VIZRA team for studio onboarding, technical support, partnership inquiries, or early access updates on upcoming creative tools."
+      title="Contact & Studio Inquiries — Vizra AI Creative Studio"
+      description="Contact VIZRA AI Creative Studio directly via studio@vizra.ai or our validated inquiry form for technical support, studio onboarding, privacy requests, or editorial corrections."
       canonicalPath="/contact"
     >
       {/* Page Header */}
@@ -279,11 +279,42 @@ export const ContactPage: React.FC = () => {
             <div className="p-6 rounded-2xl bg-white dark:bg-[#111111] border border-neutral-200 dark:border-white/[0.08] space-y-4 shadow-sm dark:shadow-none">
               <div className="flex items-center gap-2.5">
                 <Mail size={18} className="text-[#DC2626] dark:text-[#EB3B2D]" />
-                <h3 className="typo-card-title text-neutral-950 dark:text-white">Response Targets &amp; Channels</h3>
+                <h3 className="typo-card-title text-neutral-950 dark:text-white">Direct Email, Publisher &amp; Response SLAs</h3>
               </div>
               <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                All studio, technical, privacy erasure, and editorial correction inquiries are processed securely via this validated inquiry desk to protect against automated scraping rather than publishing unverified static email aliases or placeholder office addresses.
+                Reach the VIZRA team directly by email or through the validated studio inquiry form for technical support, editorial corrections, privacy/data erasure requests, or team onboarding.
               </p>
+
+              <div className="p-4 rounded-xl bg-neutral-50 dark:bg-[#090909] border border-neutral-200 dark:border-white/[0.06] space-y-2.5 text-xs">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-mono text-neutral-500">Direct Support Email</span>
+                  <a
+                    href="mailto:studio@vizra.ai"
+                    className="font-mono font-semibold text-[#DC2626] dark:text-[#EB3B2D] hover:underline"
+                  >
+                    studio@vizra.ai
+                  </a>
+                </div>
+                <div className="flex items-center justify-between gap-3 pt-2 border-t border-neutral-200 dark:border-white/[0.06]">
+                  <span className="font-mono text-neutral-500">Publisher / Studio</span>
+                  <span className="font-medium text-neutral-950 dark:text-white text-right">
+                    VIZRA AI Creative Studio
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3 pt-2 border-t border-neutral-200 dark:border-white/[0.06]">
+                  <span className="font-mono text-neutral-500">Location &amp; Jurisdiction</span>
+                  <span className="text-neutral-700 dark:text-neutral-300 text-right">
+                    India · Serving Creators Globally (DPDP Act, 2023 aligned)
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3 pt-2 border-t border-neutral-200 dark:border-white/[0.06]">
+                  <span className="font-mono text-neutral-500">Leadership Desk</span>
+                  <span className="text-neutral-700 dark:text-neutral-300 text-right">
+                    Aditya (Founder) &amp; Anish (Co-Founder)
+                  </span>
+                </div>
+              </div>
+
               <div className="grid grid-cols-2 gap-3 pt-1 tabular-nums">
                 <div className="p-3.5 rounded-xl bg-neutral-50 dark:bg-[#090909] border border-neutral-200 dark:border-white/[0.06]">
                   <span className="text-[11px] font-mono text-neutral-500 block">

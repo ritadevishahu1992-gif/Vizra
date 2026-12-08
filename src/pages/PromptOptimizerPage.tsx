@@ -28,29 +28,12 @@ import {
 } from '../utils/promptOptimizerEngine';
 import { trackConversionEvent } from '../services/conversionTracking';
 import { OPTIMIZER_DRAFT_STORAGE_KEY } from '../components/studio/StudioQuickActionsMenu';
-
-const TOOL_FAQS = [
-  {
-    question: 'Do I need to sign up or enter an API key to use the AI Prompt Optimizer?',
-    answer:
-      'No. The VIZRA AI Prompt Optimizer runs entirely in your browser with zero registration, zero credit card, and zero external API keys required.',
-  },
-  {
-    question: 'Which AI tools work with the prompts generated here?',
-    answer:
-      'The structured output works directly inside VIZRA Omnia 1.0 (via the one-click "Run in Omnia 1.0" button) as well as any modern text, code, visual direction, or audio AI workflow.',
-  },
-  {
-    question: 'Does this tool store or publish the prompts I type?',
-    answer:
-      'No. Your draft prompt is processed deterministically inside your local browser session. If you click "Run in Omnia 1.0", it passes your optimized text into your own Omnia composer via browser sessionStorage.',
-  },
-  {
-    question: 'How does the structural rubric evaluate my raw prompt?',
-    answer:
-      'Rather than inventing an arbitrary AI quality score, the optimizer checks six concrete structural elements: Subject & Objective, Audience/Context, Visual or Technical Specs, Deliverable Format, Negative Constraints, and Verification Criteria — then automatically supplies any missing blocks.',
-  },
-];
+import {
+  PROMPT_OPTIMIZER_EXAMPLES,
+  PROMPT_OPTIMIZER_FAQS,
+  PROMPT_OPTIMIZER_PRESET_GUIDES,
+  PROMPT_OPTIMIZER_RUBRIC_GUIDE,
+} from '../data/promptOptimizerGuide';
 
 export const PromptOptimizerPage: React.FC = () => {
   const navigate = useNavigate();
@@ -622,48 +605,157 @@ export const PromptOptimizerPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Educational Section: Why Structured Prompts Outperform One-Liners */}
+      {/* Educational Guide 1: How the 6-Point Rubric Works */}
       <section className="py-16 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto border-b border-white/[0.06]">
         <div className="max-w-3xl mb-10 space-y-2">
-          <div className="typo-eyebrow">Prompt Engineering Guide</div>
+          <div className="typo-eyebrow">Deterministic Prompt Audit · 6-Point Rubric</div>
           <h2 className="typo-section-title">
-            Why Structured Prompts Cut Creative Iteration Time
+            How the 6-Point Structural Rubric Works
           </h2>
           <p className="text-sm sm:text-base text-neutral-400 leading-relaxed">
-            Vague one-line prompts force AI models to guess your aesthetic, technical constraints, and deliverable structure. Separating role, objective, concrete specifications, format, and exclusions consistently yields cleaner first drafts.
+            Vague one-line prompts force AI models to guess your aesthetic, engineering constraints, and deliverable structure. Every time you click Optimize Prompt, VIZRA inspects your raw draft locally across six verifiable dimensions and automatically fills in any missing blocks.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <article className="rounded-2xl border border-white/[0.08] bg-[#111111] p-6 space-y-2.5">
-            <div className="text-xs font-mono text-[#EB3B2D]">01 · Role &amp; Objective</div>
-            <h3 className="font-display text-base font-semibold text-white">
-              Anchor Domain Vocabulary
-            </h3>
-            <p className="text-sm text-neutral-300 leading-relaxed">
-              Naming the creative craft (e.g., Motion Director vs Staff WebGL Engineer) shifts the model away from generic explanations toward production-grade specs, units, and timing language.
-            </p>
-          </article>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {PROMPT_OPTIMIZER_RUBRIC_GUIDE.map((item) => (
+            <article
+              key={item.id}
+              className="rounded-2xl border border-white/[0.08] bg-[#111111] p-6 space-y-3"
+            >
+              <div className="text-xs font-mono text-[#EB3B2D]">
+                {item.step} · Structural Check
+              </div>
+              <h3 className="font-display text-base font-semibold text-white">
+                {item.title}
+              </h3>
+              <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
+                <strong className="text-white">What it checks:</strong> {item.whatItChecks}
+              </p>
+              <p className="text-xs text-neutral-400 leading-relaxed">
+                <strong className="text-neutral-200">Why it matters:</strong> {item.whyItMatters}
+              </p>
+              <p className="text-xs text-neutral-400 leading-relaxed pt-2 border-t border-white/[0.06]">
+                <strong className="text-neutral-200">Automatic fill:</strong> {item.autoFillBehavior}
+              </p>
+            </article>
+          ))}
+        </div>
+      </section>
 
-          <article className="rounded-2xl border border-white/[0.08] bg-[#111111] p-6 space-y-2.5">
-            <div className="text-xs font-mono text-[#EB3B2D]">02 · Explicit Deliverable Format</div>
-            <h3 className="font-display text-base font-semibold text-white">
-              Prevent Wall-of-Text Responses
-            </h3>
-            <p className="text-sm text-neutral-300 leading-relaxed">
-              Defining an exact section outline — such as a beat-by-beat timeline, uniform contract, or two-column AV script — makes outputs immediately usable in real studio handoffs.
-            </p>
-          </article>
+      {/* Educational Guide 2: When to Use Each of the 7 Creative Presets */}
+      <section className="py-16 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto border-b border-white/[0.06]">
+        <div className="max-w-3xl mb-10 space-y-2">
+          <div className="typo-eyebrow">Discipline Presets · Studio Reference</div>
+          <h2 className="typo-section-title">
+            When to Use Each of the 7 Creative Presets
+          </h2>
+          <p className="text-sm sm:text-base text-neutral-400 leading-relaxed">
+            Each preset injects domain-accurate role framing, technical directives, and a structured output checklist tailored to a distinct stage of creative production.
+          </p>
+        </div>
 
-          <article className="rounded-2xl border border-white/[0.08] bg-[#111111] p-6 space-y-2.5">
-            <div className="text-xs font-mono text-[#EB3B2D]">03 · Negative Constraints</div>
-            <h3 className="font-display text-base font-semibold text-white">
-              Eliminate Clichés &amp; Hallucinations
-            </h3>
-            <p className="text-sm text-neutral-300 leading-relaxed">
-              Explicit exclusions stop generic filler, unwanted visual tropes, and fabricated statistics before the model generates them.
-            </p>
-          </article>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {PROMPT_OPTIMIZER_PRESET_GUIDES.map((guide, index) => (
+            <article
+              key={guide.presetId}
+              className="rounded-2xl border border-white/[0.08] bg-[#111111] p-6 space-y-3"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-xs font-mono text-[#EB3B2D] tabular-nums">
+                  Preset 0{index + 1}
+                </span>
+                <span className="text-[11px] font-mono text-neutral-400">
+                  {guide.recommendedMode}
+                </span>
+              </div>
+              <h3 className="font-display text-base font-semibold text-white">
+                {guide.name}
+              </h3>
+              <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
+                <strong className="text-white">Best for:</strong> {guide.bestFor}
+              </p>
+              <p className="text-xs text-neutral-400 leading-relaxed">
+                <strong className="text-neutral-200">Deliverable shape:</strong> {guide.deliverableShape}
+              </p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* Educational Guide 3: 3 Concrete Before/After Prompt Optimization Examples */}
+      <section className="py-16 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto border-b border-white/[0.06]">
+        <div className="max-w-3xl mb-10 space-y-2">
+          <div className="typo-eyebrow">Practical Walkthroughs · Before &amp; After</div>
+          <h2 className="typo-section-title">
+            Three Concrete Prompt Optimization Examples
+          </h2>
+          <p className="text-sm sm:text-base text-neutral-400 leading-relaxed">
+            Compare typical single-line inputs against structured studio prompts across Motion Design, WebGL/GLSL Shader engineering, and Grounded Technical Research.
+          </p>
+        </div>
+
+        <div className="space-y-8">
+          {PROMPT_OPTIMIZER_EXAMPLES.map((example, idx) => (
+            <article
+              key={example.id}
+              className="rounded-2xl border border-white/[0.08] bg-[#111111] p-6 sm:p-7 space-y-5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div className="text-xs font-mono text-[#EB3B2D] mb-1">
+                    Example 0{idx + 1} · {example.discipline}
+                  </div>
+                  <h3 className="font-display text-lg font-semibold text-white">
+                    {example.presetName}
+                  </h3>
+                </div>
+                <p className="text-xs text-neutral-400 max-w-xl leading-relaxed">
+                  {example.afterSummary}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div className="lg:col-span-4 rounded-xl bg-[#090909] border border-white/[0.08] p-4 space-y-2.5">
+                  <div className="text-[11px] font-mono uppercase tracking-wider text-amber-400">
+                    Before (Rough One-Liner)
+                  </div>
+                  <p className="text-xs sm:text-sm font-mono text-neutral-200 leading-relaxed">
+                    “{example.beforePrompt}”
+                  </p>
+                  <div className="pt-3 border-t border-white/[0.06] space-y-1.5">
+                    <div className="text-[11px] font-mono uppercase tracking-wider text-neutral-400">
+                      Key Upgrades Applied
+                    </div>
+                    <ul className="space-y-1.5">
+                      {example.keyUpgrades.map((upg) => (
+                        <li
+                          key={upg}
+                          className="flex items-start gap-2 text-xs text-neutral-300 leading-relaxed"
+                        >
+                          <CheckCircle2
+                            size={12}
+                            className="text-[#EB3B2D] shrink-0 mt-0.5"
+                            aria-hidden="true"
+                          />
+                          <span>{upg}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-8 rounded-xl bg-[#090909] border border-white/[0.08] p-4 space-y-2">
+                  <div className="text-[11px] font-mono uppercase tracking-wider text-emerald-400">
+                    After (Structured Production Prompt)
+                  </div>
+                  <pre className="text-xs font-mono text-neutral-200 whitespace-pre-wrap leading-relaxed">
+                    {example.afterPrompt}
+                  </pre>
+                </div>
+              </div>
+            </article>
+          ))}
         </div>
       </section>
 
@@ -675,7 +767,7 @@ export const PromptOptimizerPage: React.FC = () => {
         </div>
 
         <div className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
-          {TOOL_FAQS.map((faq, idx) => {
+          {PROMPT_OPTIMIZER_FAQS.map((faq, idx) => {
             const isOpen = openFaqIndex === idx;
             return (
               <div key={faq.question} className="py-4">

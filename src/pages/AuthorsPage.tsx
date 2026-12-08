@@ -201,13 +201,13 @@ export const AuthorsPage: React.FC = () => {
                 ))}
               </div>
             ) : (
-              <div className="space-y-2.5 text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed">
+              <div className="space-y-4 text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed">
                 <p>
                   No existing VIZRA Blog monograph is retroactively assigned to {selectedEditor.name}’s personal solo byline unless directly recorded. The {publishedPosts.length} published monographs currently carry attribution under{' '}
                   <strong className="text-neutral-900 dark:text-white">
                     VIZRA Editorial Research Desk
                   </strong>{' '}
-                  and are queued in the{' '}
+                  and are governed under the{' '}
                   <Link
                     to="/editorial-policy"
                     className="text-[#EB3B2D] underline underline-offset-2"
@@ -217,6 +217,25 @@ export const AuthorsPage: React.FC = () => {
                   , where {selectedEditor.name} serves as one of the two required human final approvers alongside{' '}
                   {selectedEditor.id === 'aditya' ? 'Anish' : 'Aditya'}.
                 </p>
+                <div className="pt-3 border-t border-neutral-200 dark:border-white/[0.06] space-y-2">
+                  <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-500">
+                    Selected VIZRA Monographs Under Joint Editorial Oversight
+                  </div>
+                  <div className="divide-y divide-neutral-200 dark:divide-white/[0.06]">
+                    {publishedPosts.slice(0, 6).map((post) => (
+                      <Link
+                        key={post.slug}
+                        to={`/blog/${post.slug}`}
+                        className="py-2.5 flex items-center justify-between gap-4 hover:text-[#EB3B2D] transition-colors"
+                      >
+                        <span className="text-xs sm:text-sm font-medium text-neutral-900 dark:text-neutral-100">
+                          {post.title}
+                        </span>
+                        <ArrowRight size={13} className="shrink-0 text-neutral-500" />
+                      </Link>
+                    ))}
+                  </div>
+                </div>
               </div>
             )}
           </div>

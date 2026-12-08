@@ -136,7 +136,7 @@
 
 ### 4.3 OpenRouter — Verified Free Models (Two-Dataset Separation)
 - **Dataset A — VIZRA Integrated OpenRouter Free Models (1)**:
-  - `openrouter/free` — Free Models Router | Status: `integrated_pending_credentials` | Context: 200000 | Capabilities: chat, streaming, vision, multimodal, tool_use, long_context | Restrictions: Subject to upstream OpenRouter free-tier rate limits, fair-use quotas, and upstream model availability; not unlimited or permanent.
+  - `openrouter/free` — Free Models Router | Status: `integrated_live` | Context: 200000 | Capabilities: chat, streaming, vision, multimodal, tool_use, long_context | Restrictions: Subject to upstream OpenRouter free-tier rate limits, fair-use quotas, and upstream model availability; not unlimited or permanent.
 - **Dataset B — OpenRouter Provider Catalog Free Models (12 total tracked)**:
   - `openrouter/free` (openrouter) | Integrated in VIZRA: YES | Context: 200000 | Modalities: text, image | Capabilities: chat, streaming, vision, multimodal, tool_use, long_context
   - `stealth/tinsel-alpha` (stealth) | Integrated in VIZRA: NO (catalog discovery only) | Context: 1048576 | Modalities: text, image, video, file, audio | Capabilities: chat, streaming, coding, vision, multimodal, tool_use, long_context

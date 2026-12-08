@@ -18,8 +18,6 @@ import {
   getAllPublishedBlogPosts,
   getPublishedSitemapLocalizationSnapshot,
 } from '../blog/translationStore';
-import { AI_INFORMATION_SECTIONS } from '../knowledge/discoveryRenderer';
-import { getPublicApprovedKnowledgeView } from '../knowledge/knowledgeStore';
 
 const SITEMAP_XMLNS = 'http://www.sitemaps.org/schemas/sitemap/0.9';
 const XHTML_XMLNS = 'http://www.w3.org/1999/xhtml';
@@ -98,10 +96,12 @@ const VERIFIED_STATIC_PAGE_LASTMOD: Readonly<Record<string, string>> = {
   '/knowledge/governance': '2026-12-07',
   '/knowledge/achievements': '2026-12-07',
   '/knowledge/faq': '2026-12-07',
+  '/features': '2026-12-07',
+  '/contact': '2026-12-07',
   '/vizra-vs-canva': '2026-11-28',
-  '/vizra-vs-runway': '2026-11-28',
+  '/vizra-vs-runway': '2026-12-07',
   '/vizra-vs-krea-ai': '2026-11-28',
-  '/free-ai-prompt-optimizer': '2026-11-28',
+  '/free-ai-prompt-optimizer': '2026-12-07',
 };
 
 function escapeXml(value: string): string {
@@ -311,21 +311,8 @@ export function buildSitemapBundle(
     pageEntries.push(lastmod ? { loc, lastmod } : { loc });
   }
 
-  // 1b. Public AI Knowledge & Discovery endpoints (/ai-information & /ai-information/*)
-  try {
-    const knowledgeView = getPublicApprovedKnowledgeView();
-    const knowledgeLastMod = normalizeIsoDate(
-      knowledgeView.lastSyncAt || knowledgeView.generatedAt
-    );
-    for (const sec of AI_INFORMATION_SECTIONS) {
-      const loc = toCanonicalUrl(sec.path);
-      if (globalSeen.has(loc)) continue;
-      globalSeen.add(loc);
-      pageEntries.push(knowledgeLastMod ? { loc, lastmod: knowledgeLastMod } : { loc });
-    }
-  } catch (err) {
-    console.warn('[Sitemap] Knowledge discovery routes skipped:', err);
-  }
+  // Note: /ai-information & /ai-information/* remain live at HTTP 200 for /llms.txt and AI
+  // discovery bots with `noindex, follow`, and are intentionally excluded from Google Search sitemaps.
 
   // 2. Published blog hub(s) (/sitemaps/blogs.xml) with hreflang alternates for active localized hubs
   const blogEntries: SitemapUrlEntry[] = [];

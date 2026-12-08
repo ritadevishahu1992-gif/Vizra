@@ -420,6 +420,57 @@ export const FeaturesPage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {/* Section 05: 10-Stage Creative Workflows, Specialized Engines & Editorial Standards */}
+      <section className="py-20 md:py-24 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto border-t border-neutral-200 dark:border-white/[0.06]">
+        <div className="max-w-3xl mb-12 space-y-3">
+          <div className="typo-eyebrow">05. Production Capabilities &amp; Governance</div>
+          <h2 className="typo-section-title text-neutral-950 dark:text-white">
+            10-Stage Creative Workflows, Specialized Engines &amp; Editorial Review
+          </h2>
+          <p className="typo-body text-neutral-600 dark:text-neutral-400">
+            Beyond single-turn chat, VIZRA connects multi-stage project tracking, browser-local reference indexing, procedural shader synthesis, instrumental audio generation, and transparent human editorial governance.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <article className="p-6 sm:p-7 rounded-2xl bg-white dark:bg-[#111111] border border-neutral-200 dark:border-white/[0.08] space-y-3 shadow-sm dark:shadow-none">
+            <div className="text-xs font-mono text-[#DC2626] dark:text-[#EB3B2D]">
+              10-Stage Workspace Pipeline
+            </div>
+            <h3 className="typo-card-title text-neutral-950 dark:text-white">
+              Structured Creative Continuity
+            </h3>
+            <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+              Projects inside <strong>/workspace</strong> progress across ten structured stages—from brief intake, audience definition, grounded research, and brand token architecture through copy drafting, interactive code prototyping, asset critique, QA checks, and export packaging. Signed-in accounts sync project checkpoints in owner-isolated Cloud Firestore, while guest sessions can save and export JSON snapshots locally.
+            </p>
+          </article>
+
+          <article className="p-6 sm:p-7 rounded-2xl bg-white dark:bg-[#111111] border border-neutral-200 dark:border-white/[0.08] space-y-3 shadow-sm dark:shadow-none">
+            <div className="text-xs font-mono text-[#DC2626] dark:text-[#EB3B2D]">
+              Shaders, Audio &amp; Grounded Research
+            </div>
+            <h3 className="typo-card-title text-neutral-950 dark:text-white">
+              Multimodal Engineering Tools
+            </h3>
+            <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+              Omnia 1.0 pairs multi-provider routing (Google Gemini primary plus Groq LPU and OpenRouter failover) with specialized live engines: 60fps WebGL/GLSL fragment shaders and React/TypeScript generation, authenticated Adult (18+) Lyria 3 instrumental WAV previews (5–120 seconds with EU AI Act provenance metadata), live Google Search grounding with HTTPS source cards, 25 MB Browser-Local RAG, and Science Explorer helpers for AlphaFold DB, PubChem, and PubMed.
+            </p>
+          </article>
+
+          <article className="p-6 sm:p-7 rounded-2xl bg-white dark:bg-[#111111] border border-neutral-200 dark:border-white/[0.08] space-y-3 shadow-sm dark:shadow-none">
+            <div className="text-xs font-mono text-[#DC2626] dark:text-[#EB3B2D]">
+              Editorial Review &amp; Honesty Policy
+            </div>
+            <h3 className="typo-card-title text-neutral-950 dark:text-white">
+              Dual Human Sign-Off &amp; Clear Boundaries
+            </h3>
+            <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+              VIZRA separates live production routes from staged R&amp;D modules—explicitly labeling Temporal Video &amp; Scene Synthesis and third-party OAuth cloud drive connectors as In Staging. All technical documentation and thirty AI &amp; ML monographs on <strong>/blog</strong> follow our dual human editorial review led by Founder Aditya (AI Research Editor) and Co-Founder Anish (Technical Accuracy Reviewer), with primary HTTPS citations and zero fabricated claims.
+            </p>
+          </article>
+        </div>
+      </section>
     </PageLayout>
   );
 };

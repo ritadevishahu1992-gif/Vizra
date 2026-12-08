@@ -101,16 +101,19 @@ export const VIZRA_HUMAN_EDITORS: Readonly<Record<HumanApproverId, HumanAuthorPr
     ],
     finalAuthorityNote:
       'Aditya holds joint final human editorial approval authority alongside Anish. Neither role alone grants full approval under the VIZRA dual-approval workflow.',
-    bio: "Aditya is an AI enthusiast, developer, and creator working at the intersection of artificial intelligence, software engineering, and creative technology. He leads VIZRA's product vision, architecture, AI development, and overall engineering direction, and serves as AI Research Editor and joint Human Final Editorial Approver.",
+    bio: "Aditya is the Founder of VIZRA AI Creative Studio—an AI developer, product architect, and creator working at the intersection of artificial intelligence, full-stack software engineering, and creative technology. Since launching VIZRA on November 11, 2026, he has led the platform's overall product vision, Omnia 1.0 multi-provider routing architecture (Google Gemini, Groq LPU, and OpenRouter), interactive workspace design, 10-stage project memory system, and security/privacy engineering. Within VIZRA's publishing desk, Aditya serves as AI Research Editor and joint Human Final Editorial Approver alongside Co-Founder Anish.",
     contributionAreas: [
-      'Product vision, Omnia architecture, and AI engineering direction',
-      'Editorial framing, mathematical clarity, and software systems documentation',
-      'Multi-source reference standards and AI limitation disclosures',
-      'Joint human editorial approval prior to final monograph sign-off',
+      'Product vision, Omnia 1.0 multi-provider AI architecture, and server-side proxy routing',
+      'Full-stack React, TypeScript, WebGL/GLSL shader tooling, and 10-stage creative workspace memory',
+      'Editorial framing, mathematical clarity, and software systems documentation across VIZRA',
+      'Primary-source citation standards, capability honesty labeling, and AI limitation disclosures',
+      'Joint human editorial approval prior to final monograph sign-off on /blog',
     ],
     publicProfiles: [
       { label: 'The People Behind VIZRA', href: '/about#developers' },
       { label: 'VIZRA Editorial Policy', href: '/editorial-policy' },
+      { label: 'VIZRA Public Knowledge Base', href: '/knowledge' },
+      { label: 'VIZRA AI Research Blog', href: '/blog' },
     ],
   },
   anish: {
@@ -126,16 +129,18 @@ export const VIZRA_HUMAN_EDITORS: Readonly<Record<HumanApproverId, HumanAuthorPr
     ],
     finalAuthorityNote:
       'Anish holds joint final human editorial approval authority alongside Aditya. Articles reach the Fully Approved state only after both Aditya and Anish sign off.',
-    bio: "Anish is the Co-Founder of VIZRA and contributes to the platform's development through technical collaboration, identifying and reporting bugs, testing features, technical accuracy review, and serving alongside Aditya as Human Final Editorial Approver.",
+    bio: "Anish is the Co-Founder of VIZRA AI Creative Studio and collaborates closely on platform engineering, quality assurance, and technical reliability. His work focuses on identifying and reproducing bugs across interactive workflows, testing new Omnia 1.0 and studio features before release, auditing documentation against actual live code behavior, and verifying citations and factual claims across VIZRA's technical publications. Within VIZRA's publishing desk, Anish serves as Technical Accuracy Reviewer and joint Human Final Editorial Approver alongside Founder Aditya.",
     contributionAreas: [
-      'Technical accuracy auditing and edge-case verification',
-      'Feature testing, troubleshooting, and reproducible documentation checks',
-      'Citation consistency, link integrity, and claim review',
-      'Joint human final editorial approval prior to sign-off',
+      'Technical accuracy auditing, factual claim verification, and edge-case testing across Omnia 1.0',
+      'Bug discovery, root-cause reporting, and cross-device QA validation across studio workflows',
+      'Development collaboration on feature implementation, light/dark UI contrast, and reliability fixes',
+      'Citation consistency, external link integrity, and live-vs-staging documentation accuracy checks',
+      'Joint human final editorial approval prior to publication sign-off on /blog',
     ],
     publicProfiles: [
       { label: 'The People Behind VIZRA', href: '/about#developers' },
       { label: 'VIZRA Editorial Policy', href: '/editorial-policy' },
+      { label: 'VIZRA AI Research Blog', href: '/blog' },
       {
         label: 'Instagram',
         href: 'https://www.instagram.com/__anish._exe?bqrl=MWl5MnIyd3YxbmRzaQ==',

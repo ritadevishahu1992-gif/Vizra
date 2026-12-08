@@ -469,6 +469,7 @@ async function run() {
     const pagesSitemap = fs.readFileSync(path.join(ROOT, 'public', 'sitemaps', 'pages.xml'), 'utf8');
     const vercelConfig = fs.readFileSync(path.join(ROOT, 'vercel.json'), 'utf8');
 
+    const canonicalSitemapLegalSlugs = new Set(['privacy-policy', 'terms-and-conditions']);
     for (const slug of [
       'privacy-policy',
       'terms-and-conditions',
@@ -480,7 +481,17 @@ async function run() {
       'data-deletion',
     ]) {
       assert.ok(robots.includes(`Allow: /${slug}`), `robots.txt missing Allow: /${slug}`);
-      assert.ok(pagesSitemap.includes(`https://vizra.vercel.app/${slug}</loc>`), `sitemaps/pages.xml missing /${slug}`);
+      if (canonicalSitemapLegalSlugs.has(slug)) {
+        assert.ok(
+          pagesSitemap.includes(`https://vizra.vercel.app/${slug}</loc>`),
+          `sitemaps/pages.xml missing canonical /${slug}`
+        );
+      } else {
+        assert.ok(
+          !pagesSitemap.includes(`https://vizra.vercel.app/${slug}</loc>`),
+          `sitemaps/pages.xml should exclude noindex policy route /${slug}`
+        );
+      }
       assert.ok(vercelConfig.includes(slug), `vercel.json missing config for ${slug}`);
     }
 

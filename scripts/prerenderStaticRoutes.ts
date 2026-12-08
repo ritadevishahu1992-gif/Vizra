@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import {
   PUBLIC_INDEXABLE_ROUTES,
+  PUBLIC_NOINDEX_FOLLOW_ROUTES,
   PRIVATE_OR_UTILITY_ROUTES,
   injectSeoIntoHtml,
 } from '../src/seo/routeMetadata';
@@ -61,7 +62,11 @@ function prerenderStaticRoutes() {
   }
 
   const baseHtml = fs.readFileSync(distIndexPath, 'utf-8');
-  const routesToPrerender = [...PUBLIC_INDEXABLE_ROUTES, ...PRIVATE_OR_UTILITY_ROUTES];
+  const routesToPrerender = [
+    ...PUBLIC_INDEXABLE_ROUTES,
+    ...PUBLIC_NOINDEX_FOLLOW_ROUTES,
+    ...PRIVATE_OR_UTILITY_ROUTES,
+  ];
 
   let generatedCount = 0;
   for (const route of routesToPrerender) {
@@ -85,9 +90,10 @@ function prerenderStaticRoutes() {
   const notFoundPayload = resolveFullPrerenderSeoPayload('/__404__');
   const notFoundHtml = injectSeoIntoHtml(baseHtml, notFoundPayload);
   fs.writeFileSync(path.join(distDir, '404.html'), notFoundHtml, 'utf-8');
+  fs.writeFileSync(path.join(rootDir, 'public', '404.html'), notFoundHtml, 'utf-8');
 
   console.log(
-    `[Prerender] Generated route-specific static HTML for ${generatedCount} routes + 404.html in dist/ (${PUBLIC_INDEXABLE_ROUTES.length} indexable + ${PRIVATE_OR_UTILITY_ROUTES.length} noindex utility/diagnostic).`
+    `[Prerender] Generated route-specific static HTML for ${generatedCount} routes + 404.html in dist/ (${PUBLIC_INDEXABLE_ROUTES.length} indexable + ${PUBLIC_NOINDEX_FOLLOW_ROUTES.length} public noindex,follow + ${PRIVATE_OR_UTILITY_ROUTES.length} private noindex,nofollow).`
   );
 }
 

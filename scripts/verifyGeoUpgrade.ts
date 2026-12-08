@@ -221,9 +221,20 @@ async function runStaticChecks() {
   const sitemapXml = fs.existsSync(sitemapPath) ? fs.readFileSync(sitemapPath, 'utf-8') : '';
   const pagesXml = fs.existsSync(pagesSitemapPath) ? fs.readFileSync(pagesSitemapPath, 'utf-8') : '';
 
-  const allUrlsInSitemap = requiredNewRoutes.every((r) =>
-    pagesXml.includes(`<loc>${SITE_ORIGIN}${r}</loc>`)
-  );
+  const canonicalGeoInSitemap = [
+    `${SITE_ORIGIN}/knowledge`,
+    `${SITE_ORIGIN}/pricing`,
+    `${SITE_ORIGIN}/features`,
+    `${SITE_ORIGIN}/free-ai-prompt-optimizer`,
+  ].every((url) => pagesXml.includes(`<loc>${url}</loc>`));
+  const thinGeoExcludedFromSitemap = [
+    `${SITE_ORIGIN}/compare`,
+    `${SITE_ORIGIN}/achievements`,
+    `${SITE_ORIGIN}/knowledge/about-vizra`,
+    `${SITE_ORIGIN}/knowledge/features`,
+    `${SITE_ORIGIN}/knowledge/pricing`,
+    `${SITE_ORIGIN}/knowledge/faq`,
+  ].every((url) => !pagesXml.includes(`<loc>${url}</loc>`));
   const privateLeakInSitemap = [
     `<loc>${SITE_ORIGIN}/ai</loc>`,
     `<loc>${SITE_ORIGIN}/workspace</loc>`,
@@ -235,9 +246,10 @@ async function runStaticChecks() {
     'Sitemaps XML & Route Coverage',
     sitemapXml.includes('<sitemapindex') &&
       pagesXml.includes('<urlset') &&
-      allUrlsInSitemap &&
+      canonicalGeoInSitemap &&
+      thinGeoExcludedFromSitemap &&
       !privateLeakInSitemap,
-    `Sitemap index + pages.xml contain all ${requiredNewRoutes.length} GEO routes without private route leakage.`
+    `Sitemap index + pages.xml include canonical GEO hubs (/knowledge, /pricing) while excluding thin/duplicate subpages and private routes.`
   );
 
   const llmsTxt = fs.readFileSync(path.resolve(rootDir, 'public', 'llms.txt'), 'utf-8');
@@ -273,7 +285,7 @@ async function runLiveHttpChecks(baseUrl: string) {
   const endpoints = [
     { path: '/robots.txt', expectedType: 'text/plain', mustInclude: 'Allow: /knowledge' },
     { path: '/sitemap.xml', expectedType: 'xml', mustInclude: '<sitemapindex' },
-    { path: '/sitemaps/pages.xml', expectedType: 'xml', mustInclude: '/knowledge/omnia' },
+    { path: '/sitemaps/pages.xml', expectedType: 'xml', mustInclude: '/knowledge</loc>' },
     { path: '/llms.txt', expectedType: 'text/plain', mustInclude: '/compare' },
     { path: '/llms-full.txt', expectedType: 'text/plain', mustInclude: '/knowledge/ai-models' },
     { path: '/compare', expectedType: 'text/html', mustInclude: 'VIZRA vs Traditional AI' },

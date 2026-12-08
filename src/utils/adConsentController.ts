@@ -56,27 +56,12 @@ const AD_ELIGIBLE_EXACT_PATHS = new Set<string>([
   '/features',
   '/tools',
   '/studio',
-  '/explore',
   '/pricing',
-  '/compare',
-  '/achievements',
-  '/knowledge',
   '/about',
-  '/editorial-policy',
-  '/authors',
-  '/authors/aditya',
-  '/authors/anish',
   '/docs',
-  '/blog',
-  '/ai-creative-studio',
-  '/ai-workspace-for-creators',
-  '/ai-tools-for-motion-designers',
-  '/ai-assistant-for-creative-work',
-  '/alternatives',
-  '/vizra-vs-canva',
-  '/vizra-vs-runway',
-  '/vizra-vs-krea-ai',
+  '/knowledge',
   '/free-ai-prompt-optimizer',
+  '/blog',
 ]);
 
 export function normalizeRoutePath(pathname: string): string {
@@ -105,9 +90,6 @@ export function isAdEligibleRoute(pathname: string): boolean {
     return true;
   }
   if (normalized.startsWith('/blog/') && normalized.length > '/blog/'.length) {
-    return true;
-  }
-  if (normalized.startsWith('/knowledge/') && normalized.length > '/knowledge/'.length) {
     return true;
   }
   return false;
