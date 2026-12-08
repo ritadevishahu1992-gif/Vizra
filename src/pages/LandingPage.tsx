@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Layers,
@@ -14,10 +14,57 @@ import {
 } from 'lucide-react';
 import { PageLayout } from '../components/PageLayout';
 import { HeroSection } from '../components/HeroSection';
-import { PricingComparisonTable } from '../components/PricingComparisonTable';
-import { GeoFaqSection } from '../components/GeoFaqSection';
 import { trackConversionEvent } from '../services/conversionTracking';
 import { useSystemStatus } from '../context/SystemStatusContext';
+
+const PricingComparisonTable = lazy(() =>
+  import('../components/PricingComparisonTable').then((m) => ({
+    default: m.PricingComparisonTable,
+  }))
+);
+const GeoFaqSection = lazy(() =>
+  import('../components/GeoFaqSection').then((m) => ({
+    default: m.GeoFaqSection,
+  }))
+);
+
+const DeferredSection: React.FC<{
+  minHeightClass: string;
+  children: React.ReactNode;
+}> = ({ minHeightClass, children }) => {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (visible) return;
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '500px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [visible]);
+
+  return (
+    <div ref={ref} className={`cv-auto ${!visible ? minHeightClass : ''}`}>
+      {visible ? (
+        <Suspense fallback={<div className={minHeightClass} aria-hidden="true" />}>
+          {children}
+        </Suspense>
+      ) : null}
+    </div>
+  );
+};
 
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
@@ -151,7 +198,7 @@ export const LandingPage: React.FC = () => {
       />
 
       {/* Section 02: Platform Ecosystem Bento Grid */}
-      <section className="py-14 md:py-20 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto border-t border-neutral-200 dark:border-white/[0.06]">
+      <section className="cv-auto py-14 md:py-20 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto border-t border-neutral-200 dark:border-white/[0.06]">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 md:mb-12">
           <div className="max-w-2xl space-y-3">
             <div className="typo-eyebrow">01. Inside VIZRA</div>
@@ -257,14 +304,18 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Section 03: Transparent Pricing & Compute Comparison */}
-      <PricingComparisonTable compact showCtaLink />
+      {/* Section 03: Transparent Pricing & Compute Comparison (lazy below-the-fold) */}
+      <DeferredSection minHeightClass="min-h-[480px]">
+        <PricingComparisonTable compact showCtaLink />
+      </DeferredSection>
 
-      {/* Section 04: Key Questions & Answers (GEO FAQ) */}
-      <GeoFaqSection compact />
+      {/* Section 04: Key Questions & Answers (GEO FAQ, lazy below-the-fold) */}
+      <DeferredSection minHeightClass="min-h-[420px]">
+        <GeoFaqSection compact />
+      </DeferredSection>
 
       {/* Section 05: Primary Conversion Callout (Availability-Aware) */}
-      <section className="py-14 md:py-20 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto border-t border-neutral-200 dark:border-white/[0.06]">
+      <section className="cv-auto py-14 md:py-20 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto border-t border-neutral-200 dark:border-white/[0.06]">
         <div className="rounded-3xl bg-white dark:bg-[#111115] border border-neutral-200 dark:border-white/[0.08] p-7 sm:p-12 lg:p-14 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8 shadow-sm dark:shadow-none">
           <div className="max-w-2xl space-y-3">
             <div className="flex items-center gap-2.5 flex-wrap">

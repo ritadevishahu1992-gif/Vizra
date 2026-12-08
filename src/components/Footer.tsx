@@ -117,7 +117,7 @@ export const Footer: React.FC = () => {
       : 'bg-red-500';
 
   return (
-    <footer className="w-full border-t border-neutral-200 dark:border-white/[0.08] bg-neutral-50 dark:bg-[#090909] text-neutral-600 dark:text-neutral-400 pt-16 pb-12 px-6 sm:px-10 lg:px-16 select-none">
+    <footer className="cv-auto w-full border-t border-neutral-200 dark:border-white/[0.08] bg-neutral-50 dark:bg-[#090909] text-neutral-600 dark:text-neutral-400 pt-16 pb-12 px-6 sm:px-10 lg:px-16 select-none">
       <div className="max-w-7xl mx-auto">
         {/* Top Row: Brand Summary + 6 Structured Link Columns */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 pb-14 border-b border-neutral-200 dark:border-white/[0.06]">

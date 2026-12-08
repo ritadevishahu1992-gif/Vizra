@@ -44,6 +44,14 @@ function readStoredPreference(): ThemePreference {
   return 'dark'; // Preserve Dark Mode as default
 }
 
+let lightFallbackLoaded = false;
+
+function ensureLightModeFallbackStyles() {
+  if (lightFallbackLoaded || typeof window === 'undefined') return;
+  lightFallbackLoaded = true;
+  void import('../styles/light-mode-fallback.css');
+}
+
 function applyThemeToDocument(resolved: Theme, preference: ThemePreference) {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
@@ -52,6 +60,9 @@ function applyThemeToDocument(resolved: Theme, preference: ThemePreference) {
   root.dataset.theme = resolved;
   root.dataset.themePreference = preference;
   root.style.colorScheme = resolved;
+  if (resolved === 'light') {
+    ensureLightModeFallbackStyles();
+  }
 }
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {

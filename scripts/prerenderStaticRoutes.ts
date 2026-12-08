@@ -15,6 +15,11 @@ import {
 import { writePublicSitemaps } from '../src/server/seo/sitemapGenerator';
 import { writePublicLlmsFiles } from '../src/server/knowledge/discoveryRenderer';
 import { SITE_ORIGIN, buildRobotsTxt } from '../src/config/siteConfig';
+import {
+  buildCriticalCss,
+  buildSelectiveFontPreloads,
+  applyCriticalDeliveryOptimizations,
+} from './optimizeCriticalDelivery';
 
 /**
  * Post-build static route HTML pre-renderer for Edge CDN.
@@ -61,7 +66,21 @@ function prerenderStaticRoutes() {
     return;
   }
 
-  const baseHtml = fs.readFileSync(distIndexPath, 'utf-8');
+  const rawBaseHtml = fs.readFileSync(distIndexPath, 'utf-8');
+  const criticalBundle = buildCriticalCss(rootDir, distDir);
+  const fontPreloadsHtml = buildSelectiveFontPreloads(distDir);
+  const baseHtml = applyCriticalDeliveryOptimizations(rawBaseHtml, {
+    criticalCss: criticalBundle.criticalCss,
+    mainCssHref: criticalBundle.mainCssHref,
+    fontPreloadsHtml,
+  });
+
+  if (criticalBundle.mainCssHref) {
+    console.log(
+      `[CriticalCSS] Inlined ${(criticalBundle.criticalCssBytes / 1024).toFixed(1)} KB critical CSS (from ${(criticalBundle.fullCssBytes / 1024).toFixed(1)} KB full stylesheet) + deferred ${criticalBundle.mainCssHref} asynchronously.`
+    );
+  }
+
   const routesToPrerender = [
     ...PUBLIC_INDEXABLE_ROUTES,
     ...PUBLIC_NOINDEX_FOLLOW_ROUTES,

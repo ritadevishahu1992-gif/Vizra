@@ -446,19 +446,30 @@ export const SystemStatusProvider: React.FC<{ children: React.ReactNode }> = ({
           })
         : null;
 
+    const scheduleDeferredHealthCheck = () => {
+      if (!mountedRef.current) return;
+      if (idleWin && typeof idleWin.requestIdleCallback === 'function') {
+        initialIdleId = idleWin.requestIdleCallback(
+          () => {
+            if (mountedRef.current) void checkHealth();
+          },
+          { timeout: 2500 }
+        );
+      } else if (typeof window !== 'undefined') {
+        initialTimer = window.setTimeout(() => {
+          if (mountedRef.current) void checkHealth();
+        }, 1500);
+      }
+    };
+
+    let boundLoadListener = false;
     if (isWorkspacePath) {
       void checkHealth();
-    } else if (idleWin && typeof idleWin.requestIdleCallback === 'function') {
-      initialIdleId = idleWin.requestIdleCallback(
-        () => {
-          if (mountedRef.current) void checkHealth();
-        },
-        { timeout: 1500 }
-      );
+    } else if (typeof document !== 'undefined' && document.readyState === 'complete') {
+      scheduleDeferredHealthCheck();
     } else if (typeof window !== 'undefined') {
-      initialTimer = window.setTimeout(() => {
-        if (mountedRef.current) void checkHealth();
-      }, 600);
+      boundLoadListener = true;
+      window.addEventListener('load', scheduleDeferredHealthCheck, { once: true });
     }
 
     const intervalId = window.setInterval(() => {
@@ -545,6 +556,9 @@ export const SystemStatusProvider: React.FC<{ children: React.ReactNode }> = ({
 
     return () => {
       mountedRef.current = false;
+      if (boundLoadListener && typeof window !== 'undefined') {
+        window.removeEventListener('load', scheduleDeferredHealthCheck);
+      }
       if (initialTimer !== null) {
         window.clearTimeout(initialTimer);
       }
