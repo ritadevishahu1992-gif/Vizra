@@ -165,8 +165,12 @@
       "destination": "/api/index"
     },
     {
-      "source": "/(features|tools|studio|explore|pricing|docs|blog|about|editorial-policy|authors|contact|terms-and-conditions|privacy-policy|cookie-policy|advertising-disclosure|ai-disclaimer|acceptable-use-policy|childrens-privacy|data-deletion|ai-creative-studio|ai-workspace-for-creators|ai-tools-for-motion-designers|ai-assistant-for-creative-work|alternatives|vizra-vs-canva|vizra-vs-runway|vizra-vs-krea-ai|free-ai-prompt-optimizer|ai|workspace|history|settings|seo-diagnostics)",
+      "source": "/(features|tools|studio|explore|pricing|compare|achievements|knowledge|docs|blog|about|editorial-policy|authors|contact|terms-and-conditions|privacy-policy|cookie-policy|advertising-disclosure|ai-disclaimer|acceptable-use-policy|childrens-privacy|data-deletion|ai-creative-studio|ai-workspace-for-creators|ai-tools-for-motion-designers|ai-assistant-for-creative-work|alternatives|vizra-vs-canva|vizra-vs-runway|vizra-vs-krea-ai|free-ai-prompt-optimizer|ai|workspace|history|settings|seo-diagnostics)",
       "destination": "/$1/index.html"
+    },
+    {
+      "source": "/knowledge/(about-vizra|omnia|ai-models|groq-models|openrouter-models|creative-tools|features|pricing|technical-specifications|security|governance|achievements|faq)",
+      "destination": "/knowledge/$1/index.html"
     },
     {
       "source": "/authors/(aditya|anish)",

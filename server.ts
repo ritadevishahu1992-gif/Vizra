@@ -173,6 +173,12 @@ import {
   type RouteSeoPayload,
 } from './src/seo/routeMetadata';
 import {
+  SITE_ORIGIN,
+  CANONICAL_DOMAIN_HOST,
+  ENABLE_CANONICAL_DOMAIN_REDIRECT,
+  buildRobotsTxt,
+} from './src/config/siteConfig';
+import {
   ensurePublicOgImageExists,
   generateVizraOgImageBuffer,
 } from './src/server/seo/ogImageGenerator';
@@ -259,6 +265,35 @@ export async function createExpressApp(options?: {
 
   // Trust first-hop reverse proxy (Vercel / Cloud Run) for accurate client IP rate limiting
   app.set('trust proxy', 1);
+
+  // Environment-gated canonical host 301 redirect (disabled by default until custom domain cutover)
+  app.use((req, res, next) => {
+    if (!ENABLE_CANONICAL_DOMAIN_REDIRECT || !CANONICAL_DOMAIN_HOST) {
+      return next();
+    }
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      return next();
+    }
+    if (req.path.startsWith('/api/health')) {
+      return next();
+    }
+    const rawHost = String(req.headers['x-forwarded-host'] || req.headers.host || '')
+      .split(',')[0]
+      .trim()
+      .toLowerCase();
+    const hostWithoutPort = rawHost.split(':')[0];
+    if (
+      !hostWithoutPort ||
+      hostWithoutPort === CANONICAL_DOMAIN_HOST ||
+      hostWithoutPort === 'localhost' ||
+      hostWithoutPort === '127.0.0.1' ||
+      hostWithoutPort.endsWith('.run.app')
+    ) {
+      return next();
+    }
+    const safeUrl = req.originalUrl.startsWith('/') ? req.originalUrl : '/';
+    return res.redirect(301, `https://${CANONICAL_DOMAIN_HOST}${safeUrl}`);
+  });
 
   // Body parser with 15MB limit for multimodal attachments + rawBody capture for webhook HMAC verification
   app.use(
@@ -7556,7 +7591,7 @@ Core Responsibilities:
   app.get('/robots.txt', (_req, res) => {
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=86400');
-    res.sendFile(path.resolve(__dirname, 'public', 'robots.txt'));
+    res.status(200).send(buildRobotsTxt(SITE_ORIGIN));
   });
 
   app.get('/sitemap.xml', (_req, res) => {

@@ -112,6 +112,21 @@ const KnowledgeAdminPage = lazy(() =>
     default: m.KnowledgeAdminPage,
   }))
 );
+const ComparePage = lazy(() =>
+  import('./pages/ComparePage').then((m) => ({
+    default: m.ComparePage,
+  }))
+);
+const AchievementsPage = lazy(() =>
+  import('./pages/AchievementsPage').then((m) => ({
+    default: m.AchievementsPage,
+  }))
+);
+const KnowledgePage = lazy(() =>
+  import('./pages/KnowledgePage').then((m) => ({
+    default: m.KnowledgePage,
+  }))
+);
 
 const RouteMetadataSync: React.FC = () => {
   const location = useLocation();
@@ -252,6 +267,10 @@ export default function App() {
                 <Route path="/ai-tools-for-motion-designers" element={<SeoLandingPage />} />
                 <Route path="/ai-assistant-for-creative-work" element={<SeoLandingPage />} />
                 <Route path="/alternatives" element={<ComparisonPage />} />
+                <Route path="/compare" element={<ComparePage />} />
+                <Route path="/achievements" element={<AchievementsPage />} />
+                <Route path="/knowledge" element={<KnowledgePage />} />
+                <Route path="/knowledge/:topic" element={<KnowledgePage />} />
                 <Route path="/vizra-vs-canva" element={<ComparisonPage />} />
                 <Route path="/vizra-vs-runway" element={<ComparisonPage />} />
                 <Route path="/vizra-vs-krea-ai" element={<ComparisonPage />} />

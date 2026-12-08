@@ -155,6 +155,27 @@ export function registerKnowledgeInfrastructureRoutes(
     res.status(200).json(payload);
   });
 
+  app.get('/api/knowledge/models', publicApiRateLimiter, (_req, res) => {
+    const payload = buildAiInformationJsonPayload('models');
+    const rawModels = Array.isArray((payload.data as { integratedModels?: unknown[] })?.integratedModels)
+      ? ((payload.data as { integratedModels: Array<Record<string, unknown>> }).integratedModels)
+      : [];
+    // Only expose models strictly integrated and enabled in VIZRA routing
+    const integratedOnly = rawModels.filter((m) => Boolean(m.isIntegratedInVizra));
+    res.setHeader(
+      'Cache-Control',
+      'public, max-age=300, s-maxage=900, stale-while-revalidate=3600'
+    );
+    res.setHeader('X-Robots-Tag', 'index, follow');
+    res.status(200).json({
+      integratedOnly: true,
+      generatedAt: payload.generatedAt,
+      lastSyncAt: payload.lastSyncAt,
+      count: integratedOnly.length,
+      models: integratedOnly,
+    });
+  });
+
   // ==========================================================================
   // 2. AUTOMATED SCHEDULED CRON SYNCHRONIZATION (Vercel Cron / Secret Protected)
   // ==========================================================================

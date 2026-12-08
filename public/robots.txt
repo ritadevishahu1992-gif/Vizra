@@ -1,26 +1,18 @@
-# VIZRA AI Creative Studio — Crawler & AI Bot Access Policy
+# VIZRA AI Creative Studio — Crawler & AI Discovery Access Policy
 # Canonical Host: https://vizra.vercel.app
 #
-# Policy Architecture (Strict Separation of Search Indexing vs Model Training):
-#   1. SEARCH INDEXING & LIVE AI RETRIEVAL (ALLOWED):
-#      Traditional search engines and live AI answer/retrieval bots (Googlebot,
-#      Bingbot, OAI-SearchBot, ChatGPT-User, PerplexityBot, Perplexity-User,
-#      Claude-SearchBot, Claude-User, Applebot) are explicitly ALLOWED across
-#      all public marketing, documentation, multilingual blog, /llms.txt,
-#      /llms-full.txt, /ai-information, /ai-information/*, and /sitemap.xml URLs.
-#   2. FOUNDATION MODEL TRAINING CRAWLERS (DISALLOWED BY DEFAULT):
-#      Model-training crawlers (GPTBot, Google-Extended, ClaudeBot, CCBot,
-#      Bytespider) are explicitly separated from search permissions and DISALLOWED
-#      so automated training ingestion is never granted implicitly.
-#   3. PRIVATE / WORKSPACE / ADMIN ROUTES (DISALLOWED FOR ALL BOTS):
-#      /api/, /live, /ai$, /history, /settings, /parental-consent, /auth,
-#      /workspace, /seo-diagnostics, /dashboard, /crawler-audit, and /admin/
-#      use exact end-anchored `$` and `/` rules so public `/ai-*` and
-#      `/ai-information*` routes are never blocked under RFC 9309 prefix matching.
+# Search indexing & live AI retrieval bots are explicitly ALLOWED across
+# public marketing, /compare, /achievements, /knowledge/*, /docs, /blog,
+# /llms.txt, /llms-full.txt, /ai-information/*, and XML sitemaps.
+# Foundation model training crawlers remain explicitly DISALLOWED by default.
+# Private workspace, auth, admin, and API routes remain DISALLOWED for all bots.
 
-# Default Search Crawlers
 User-agent: *
 Allow: /
+Allow: /compare
+Allow: /achievements
+Allow: /knowledge
+Allow: /knowledge/
 Allow: /ai-information
 Allow: /ai-information/
 Allow: /llms.txt
@@ -81,9 +73,12 @@ Disallow: /dashboard/
 Disallow: /crawler-audit$
 Disallow: /crawler-audit/
 
-# Google Search Indexer (Search Only)
 User-agent: Googlebot
 Allow: /
+Allow: /compare
+Allow: /achievements
+Allow: /knowledge
+Allow: /knowledge/
 Allow: /ai-information
 Allow: /ai-information/
 Allow: /llms.txt
@@ -113,9 +108,12 @@ Disallow: /dashboard/
 Disallow: /crawler-audit$
 Disallow: /crawler-audit/
 
-# Microsoft Bing Search & Copilot Indexer (Search Only)
 User-agent: Bingbot
 Allow: /
+Allow: /compare
+Allow: /achievements
+Allow: /knowledge
+Allow: /knowledge/
 Allow: /ai-information
 Allow: /ai-information/
 Allow: /llms.txt
@@ -145,9 +143,12 @@ Disallow: /dashboard/
 Disallow: /crawler-audit$
 Disallow: /crawler-audit/
 
-# OpenAI Live Search & Citation Retrieval (Search Only; Separate from GPTBot Training)
 User-agent: OAI-SearchBot
 Allow: /
+Allow: /compare
+Allow: /achievements
+Allow: /knowledge
+Allow: /knowledge/
 Allow: /ai-information
 Allow: /ai-information/
 Allow: /llms.txt
@@ -179,28 +180,10 @@ Disallow: /crawler-audit/
 
 User-agent: ChatGPT-User
 Allow: /
-Allow: /ai-information
-Allow: /ai-information/
-Allow: /llms.txt
-Allow: /llms-full.txt
-Disallow: /api/
-Disallow: /admin/
-Disallow: /live$
-Disallow: /live/
-Disallow: /ai$
-Disallow: /ai/
-Disallow: /history$
-Disallow: /history/
-Disallow: /settings$
-Disallow: /settings/
-Disallow: /workspace$
-Disallow: /workspace/
-Disallow: /seo-diagnostics$
-Disallow: /seo-diagnostics/
-
-# Perplexity Answer Grounding & Real-Time Search
-User-agent: PerplexityBot
-Allow: /
+Allow: /compare
+Allow: /achievements
+Allow: /knowledge
+Allow: /knowledge/
 Allow: /ai-information
 Allow: /ai-information/
 Allow: /llms.txt
@@ -217,27 +200,60 @@ Disallow: /history$
 Disallow: /history/
 Disallow: /settings$
 Disallow: /settings/
+Disallow: /parental-consent$
+Disallow: /parental-consent/
+Disallow: /auth$
+Disallow: /auth/
 Disallow: /workspace$
 Disallow: /workspace/
 Disallow: /seo-diagnostics$
 Disallow: /seo-diagnostics/
+Disallow: /dashboard$
+Disallow: /dashboard/
+Disallow: /crawler-audit$
+Disallow: /crawler-audit/
+
+User-agent: PerplexityBot
+Allow: /
+Allow: /compare
+Allow: /achievements
+Allow: /knowledge
+Allow: /knowledge/
+Allow: /ai-information
+Allow: /ai-information/
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /sitemap.xml
+Allow: /sitemaps/
+Disallow: /api/
+Disallow: /admin/
+Disallow: /live$
+Disallow: /live/
+Disallow: /ai$
+Disallow: /ai/
+Disallow: /history$
+Disallow: /history/
+Disallow: /settings$
+Disallow: /settings/
+Disallow: /parental-consent$
+Disallow: /parental-consent/
+Disallow: /auth$
+Disallow: /auth/
+Disallow: /workspace$
+Disallow: /workspace/
+Disallow: /seo-diagnostics$
+Disallow: /seo-diagnostics/
+Disallow: /dashboard$
+Disallow: /dashboard/
+Disallow: /crawler-audit$
+Disallow: /crawler-audit/
 
 User-agent: Perplexity-User
 Allow: /
-Allow: /ai-information
-Allow: /ai-information/
-Allow: /llms.txt
-Allow: /llms-full.txt
-Disallow: /api/
-Disallow: /admin/
-Disallow: /ai$
-Disallow: /ai/
-Disallow: /workspace$
-Disallow: /workspace/
-
-# Anthropic Search & User-Initiated Retrieval (Search Only; Separate from ClaudeBot Training)
-User-agent: Claude-SearchBot
-Allow: /
+Allow: /compare
+Allow: /achievements
+Allow: /knowledge
+Allow: /knowledge/
 Allow: /ai-information
 Allow: /ai-information/
 Allow: /llms.txt
@@ -254,32 +270,31 @@ Disallow: /history$
 Disallow: /history/
 Disallow: /settings$
 Disallow: /settings/
+Disallow: /parental-consent$
+Disallow: /parental-consent/
+Disallow: /auth$
+Disallow: /auth/
 Disallow: /workspace$
 Disallow: /workspace/
 Disallow: /seo-diagnostics$
 Disallow: /seo-diagnostics/
+Disallow: /dashboard$
+Disallow: /dashboard/
+Disallow: /crawler-audit$
+Disallow: /crawler-audit/
 
-User-agent: Claude-User
+User-agent: Claude-SearchBot
 Allow: /
-Allow: /ai-information
-Allow: /ai-information/
-Allow: /llms.txt
-Allow: /llms-full.txt
-Disallow: /api/
-Disallow: /admin/
-Disallow: /ai$
-Disallow: /ai/
-Disallow: /workspace$
-Disallow: /workspace/
-
-# Apple Siri & Spotlight Indexer
-User-agent: Applebot
-Allow: /
+Allow: /compare
+Allow: /achievements
+Allow: /knowledge
+Allow: /knowledge/
 Allow: /ai-information
 Allow: /ai-information/
 Allow: /llms.txt
 Allow: /llms-full.txt
 Allow: /sitemap.xml
+Allow: /sitemaps/
 Disallow: /api/
 Disallow: /admin/
 Disallow: /live$
@@ -290,15 +305,90 @@ Disallow: /history$
 Disallow: /history/
 Disallow: /settings$
 Disallow: /settings/
+Disallow: /parental-consent$
+Disallow: /parental-consent/
+Disallow: /auth$
+Disallow: /auth/
 Disallow: /workspace$
 Disallow: /workspace/
 Disallow: /seo-diagnostics$
 Disallow: /seo-diagnostics/
+Disallow: /dashboard$
+Disallow: /dashboard/
+Disallow: /crawler-audit$
+Disallow: /crawler-audit/
 
-# ==============================================================================
+User-agent: Claude-User
+Allow: /
+Allow: /compare
+Allow: /achievements
+Allow: /knowledge
+Allow: /knowledge/
+Allow: /ai-information
+Allow: /ai-information/
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /sitemap.xml
+Allow: /sitemaps/
+Disallow: /api/
+Disallow: /admin/
+Disallow: /live$
+Disallow: /live/
+Disallow: /ai$
+Disallow: /ai/
+Disallow: /history$
+Disallow: /history/
+Disallow: /settings$
+Disallow: /settings/
+Disallow: /parental-consent$
+Disallow: /parental-consent/
+Disallow: /auth$
+Disallow: /auth/
+Disallow: /workspace$
+Disallow: /workspace/
+Disallow: /seo-diagnostics$
+Disallow: /seo-diagnostics/
+Disallow: /dashboard$
+Disallow: /dashboard/
+Disallow: /crawler-audit$
+Disallow: /crawler-audit/
+
+User-agent: Applebot
+Allow: /
+Allow: /compare
+Allow: /achievements
+Allow: /knowledge
+Allow: /knowledge/
+Allow: /ai-information
+Allow: /ai-information/
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /sitemap.xml
+Allow: /sitemaps/
+Disallow: /api/
+Disallow: /admin/
+Disallow: /live$
+Disallow: /live/
+Disallow: /ai$
+Disallow: /ai/
+Disallow: /history$
+Disallow: /history/
+Disallow: /settings$
+Disallow: /settings/
+Disallow: /parental-consent$
+Disallow: /parental-consent/
+Disallow: /auth$
+Disallow: /auth/
+Disallow: /workspace$
+Disallow: /workspace/
+Disallow: /seo-diagnostics$
+Disallow: /seo-diagnostics/
+Disallow: /dashboard$
+Disallow: /dashboard/
+Disallow: /crawler-audit$
+Disallow: /crawler-audit/
+
 # MODEL-TRAINING CRAWLERS — EXPLICITLY SEPARATED & OPTED OUT BY DEFAULT
-# Search & retrieval indexing above does NOT grant automated model training rights.
-# ==============================================================================
 User-agent: GPTBot
 Disallow: /
 
@@ -314,8 +404,8 @@ Disallow: /
 User-agent: Bytespider
 Disallow: /
 
-# Canonical XML Sitemap & AI Knowledge Endpoints
 Sitemap: https://vizra.vercel.app/sitemap.xml
 # LLMs Summary: https://vizra.vercel.app/llms.txt
 # LLMs Full Knowledge: https://vizra.vercel.app/llms-full.txt
+# Public Knowledge Base: https://vizra.vercel.app/knowledge
 # Structured Knowledge Hub: https://vizra.vercel.app/ai-information

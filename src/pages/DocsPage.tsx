@@ -14,6 +14,7 @@ import {
   HelpCircle,
 } from 'lucide-react';
 import { PageLayout } from '../components/PageLayout';
+import { GeoFaqSection } from '../components/GeoFaqSection';
 import {
   ALL_DOC_ARTICLES,
   DOC_SECTION_GROUPS,
@@ -524,6 +525,12 @@ export const DocsPage: React.FC = () => {
                       </div>
                       <div className="flex flex-wrap items-center gap-2.5 shrink-0">
                         <Link
+                          to="/knowledge"
+                          className="px-3.5 py-2 rounded-xl bg-neutral-100 dark:bg-[#090909] border border-neutral-200 dark:border-white/[0.08] text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:border-[#EB3B2D]/60 transition-colors"
+                        >
+                          Knowledge Base
+                        </Link>
+                        <Link
                           to="/privacy-policy"
                           className="px-3.5 py-2 rounded-xl bg-neutral-100 dark:bg-[#090909] border border-neutral-200 dark:border-white/[0.08] text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:border-[#EB3B2D]/60 transition-colors"
                         >
@@ -551,6 +558,8 @@ export const DocsPage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      <GeoFaqSection compact />
     </PageLayout>
   );
 };

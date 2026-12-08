@@ -13,6 +13,7 @@ import {
 } from '../src/server/seo/brandAssetsGenerator';
 import { writePublicSitemaps } from '../src/server/seo/sitemapGenerator';
 import { writePublicLlmsFiles } from '../src/server/knowledge/discoveryRenderer';
+import { SITE_ORIGIN, buildRobotsTxt } from '../src/config/siteConfig';
 
 /**
  * Post-build static route HTML pre-renderer for Edge CDN.
@@ -30,6 +31,11 @@ function prerenderStaticRoutes() {
   const publicOgPath = ensurePublicOgImageExists(rootDir, { force: true });
   ensurePublicBrandAssets(rootDir, { force: true });
   writePublicLlmsFiles(rootDir, fs.existsSync(distDir) ? distDir : undefined);
+  const robotsContent = buildRobotsTxt(SITE_ORIGIN);
+  fs.writeFileSync(path.resolve(rootDir, 'public', 'robots.txt'), robotsContent, 'utf-8');
+  if (fs.existsSync(distDir)) {
+    fs.writeFileSync(path.join(distDir, 'robots.txt'), robotsContent, 'utf-8');
+  }
   const sitemapBundle = writePublicSitemaps(
     rootDir,
     fs.existsSync(distDir) ? distDir : undefined

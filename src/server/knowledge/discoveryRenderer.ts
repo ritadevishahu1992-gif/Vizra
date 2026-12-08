@@ -3,6 +3,8 @@ import path from 'path';
 import type { AiInformationSectionKey } from '../../types/aiKnowledge';
 import { getPublicApprovedKnowledgeView } from './knowledgeStore';
 import { SITE_ORIGIN, BRAND_LOGO_URL, DEFAULT_OG_IMAGE } from '../../seo/routeMetadata';
+import { buildPricingOffersJsonLd, PRICING_COMPARISON_MATRIX } from '../../data/pricingData';
+import { KNOWLEDGE_PAGES } from '../../data/knowledgePagesData';
 
 export const AI_INFORMATION_SECTIONS: ReadonlyArray<{
   key: AiInformationSectionKey;
@@ -159,23 +161,18 @@ export function buildBaseEntitySchemas(): Record<string, Record<string, unknown>
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
     '@id': `${SITE_ORIGIN}/#software`,
-    name: 'VIZRA AI Creative Studio (Omnia 1.0)',
-    applicationCategory: 'DesignApplication',
+    name: 'VIZRA',
+    alternateName: 'VIZRA AI Creative Studio (Omnia 1.0)',
+    applicationCategory: 'MultimediaApplication',
     operatingSystem: 'Web',
     url: `${SITE_ORIGIN}/`,
     image: DEFAULT_OG_IMAGE,
     datePublished: data.company.publicLaunchDate,
     dateModified: data.generatedAt.slice(0, 10),
     description:
-      'Web-based AI creative studio and multi-provider Omnia 1.0 workspace integrating Google Gemini, Groq, and OpenRouter free models.',
+      'Web-based AI creative studio and multi-provider Omnia 1.0 workspace integrating Google Gemini, Groq, and OpenRouter models.',
     creator: { '@id': `${SITE_ORIGIN}/#organization` },
-    offers: {
-      '@type': 'Offer',
-      name: 'Creator Free',
-      price: '0',
-      priceCurrency: 'USD',
-      url: `${SITE_ORIGIN}/pricing`,
-    },
+    offers: buildPricingOffersJsonLd(),
   };
 
   return { org, website, software };
@@ -189,31 +186,51 @@ export function generateLlmsTxt(): string {
   const traffic = data.achievements.find((a) => a.id === 'ach-early-traffic-growth-milestone');
 
   const lines: string[] = [
-    `# VIZRA — AI Creative Studio, Omnia 1.0 & Global AI Knowledge Infrastructure`,
+    `# VIZRA — AI Creative Studio, Omnia 1.0 & Public Knowledge Index`,
     ``,
-    `> VIZRA (\`${SITE_ORIGIN}/\`) is an AI creative studio and multi-provider multimodal workspace powered by Omnia 1.0. Founded by Aditya and Co-Founder Anish (launched November 2026), it unifies conversational reasoning, grounded web search, code/WebGL shader synthesis, AI music generation, science lookups, 10-stage creative project memory, and a 105-language technical AI blog.`,
+    `> VIZRA (\`${SITE_ORIGIN}/\`) is a web-based AI creative studio and multi-provider workspace powered by Omnia 1.0. Founded by Aditya and Co-Founder Anish (launched November 11, 2026), it unifies conversational reasoning, grounded web search, scriptwriting, design systems, React/TypeScript & GLSL shader code synthesis, browser-local RAG, AI music previews (18+), 10-stage creative project memory, and a 105-language technical AI blog.`,
     ``,
     `> Last Knowledge Update: ${data.generatedAt}`,
     `> Last Model Sync: ${data.lastSyncAt || 'On-demand / scheduled every 6 hours'}`,
     ``,
     `## Canonical Public Website Pages`,
     ``,
-    `- [Home — VIZRA AI Creative Studio](${SITE_ORIGIN}/): Platform overview, Omnia 1.0 workspace entry, and ecosystem showcase.`,
-    `- [Features & Pipeline](${SITE_ORIGIN}/features): 4 Core Pillars (Think, Create, Build, Explore), 10-stage workspace memory, and LIVE vs STAGED capability boundaries.`,
+    `- [Home — VIZRA AI Creative Studio](${SITE_ORIGIN}/): Platform overview, Omnia 1.0 workspace entry, pricing matrix, and FAQs.`,
+    `- [VIZRA vs Traditional AI Tools](${SITE_ORIGIN}/compare): Neutral 10-section workspace comparison across research, writing, code, models, and pricing.`,
+    `- [Features & 10-Stage Pipeline](${SITE_ORIGIN}/features): 4 Core Pillars (Think, Create, Build, Explore), 10-stage workspace memory, and LIVE vs STAGED boundaries.`,
     `- [AI Tools Hub](${SITE_ORIGIN}/tools): 8 creative workflows (7 Live + 1 Staged Temporal Video prototype).`,
     `- [Creative Studio & R&D Roadmap](${SITE_ORIGIN}/studio): 4 studio engines and interactive R&D prototypes.`,
-    `- [Pricing & Compute Tiers](${SITE_ORIGIN}/pricing): Creator Free ($0), Omnia Pro, and VIZRA Studio & Team.`,
+    `- [Pricing & Compute Tiers](${SITE_ORIGIN}/pricing): Creator Free ($0/mo live), Omnia Pro ($19/mo annual preview / $24/mo monthly), VIZRA Studio & Team ($64/mo annual waitlist / $79/mo monthly).`,
     `- [Public Documentation Centre](${SITE_ORIGIN}/docs): Complete A–Z documentation (Sections A–H).`,
     `- [VIZRA Technical Editorial Blog (105 Languages)](${SITE_ORIGIN}/blog): 30 audited AI/ML/LLM technical monographs localized across 105 world languages.`,
     `- [About VIZRA & Founders](${SITE_ORIGIN}/about): Mission ("Don't just ask AI. Work with it."), Aditya (Founder), and Anish (Co-Founder).`,
+    `- [Public Milestones & Platform History](${SITE_ORIGIN}/achievements): Verified release history and transparently sourced internal traffic metrics.`,
     ``,
-    `## Structured AI Knowledge Endpoints (GEO & AEO)`,
+    `## Public Knowledge Base (/knowledge)`,
+    ``,
+    `- [VIZRA Public Knowledge Hub](${SITE_ORIGIN}/knowledge): Index of all 13 factual reference guides.`,
+    ...KNOWLEDGE_PAGES.map(
+      (page) => `- [${page.title}](${SITE_ORIGIN}${page.path}): ${page.description}`
+    ),
+    ``,
+    `## Governance, Editorial, Privacy & Legal Policies`,
+    ``,
+    `- [Editorial Policy & Fact Verification](${SITE_ORIGIN}/editorial-policy): Source standards, AI assistance disclosure, and dual human approval.`,
+    `- [Authors & Technical Reviewers](${SITE_ORIGIN}/authors): Profiles of Aditya and Anish.`,
+    `- [AI Content Disclaimer](${SITE_ORIGIN}/ai-disclaimer): Probabilistic output notice and verification guidelines.`,
+    `- [Privacy Policy](${SITE_ORIGIN}/privacy-policy): Data minimization, subprocessor disclosures, and consent controls.`,
+    `- [Terms & Conditions](${SITE_ORIGIN}/terms-and-conditions): Platform terms, age assurance, and IP terms.`,
+    `- [Cookie & Storage Policy](${SITE_ORIGIN}/cookie-policy): Consent Mode v2 and browser storage inventory.`,
+    `- [Account & Data Deletion Guide](${SITE_ORIGIN}/data-deletion): Self-service export and account deletion instructions.`,
+    ``,
+    `## Structured AI Discovery Endpoints (GEO & AEO)`,
     ``,
     ...AI_INFORMATION_SECTIONS.map(
       (s) => `- [${s.title}](${SITE_ORIGIN}${s.path}) (JSON: \`${SITE_ORIGIN}${s.jsonPath}\`): ${s.description}`
     ),
-    `- [Extended Complete AI Reference (/llms-full.txt)](${SITE_ORIGIN}/llms-full.txt): Full factual dump including product catalog, milestones, model registries, and Q&As.`,
-    `- [Live NO POWERS Capability Registry](/api/capabilities): Machine-readable LIVE vs STAGED vs UNAVAILABLE vs RESTRICTED capability inventory.`,
+    `- [Integrated Models JSON Feed](${SITE_ORIGIN}/api/knowledge/models): Read-only JSON feed returning only VIZRA-integrated active models.`,
+    `- [Extended Complete AI Reference (/llms-full.txt)](${SITE_ORIGIN}/llms-full.txt): Complete factual specification covering product catalog, pricing, milestones, integrated models, and Q&As.`,
+    `- [Live Capability Registry](${SITE_ORIGIN}/api/capabilities): Machine-readable LIVE vs STAGED vs UNAVAILABLE vs RESTRICTED capability inventory.`,
     ``,
     `## Product Ecosystem & Factual Availability`,
     ``,
@@ -222,18 +239,18 @@ export function generateLlmsTxt(): string {
         `- **${p.name}** [\`${p.availability.toUpperCase()}\`]: ${p.description} (${p.availabilityDisclosure})`
     ),
     ``,
-    `## AI Model Intelligence Summary`,
+    `## Integrated AI Models Summary (Verified Active Models Only)`,
     ``,
     `- **Google Gemini (Integrated)**: ${data.models.geminiModels.map((m) => m.vizraAliasId ? `${m.vizraAliasId} (${m.exactModelId})` : m.exactModelId).join(', ')}`,
-    `- **Groq LPU Inference**: ${data.models.groq.vizraIntegratedModels.length} VIZRA-integrated models (${data.models.groq.vizraIntegratedModels.map((m) => m.exactModelId).join(', ')}); ${data.models.groq.providerCatalogModels.length} active models tracked in Groq catalog.`,
-    `- **OpenRouter Free Models**: Strictly separates **${data.models.openrouterFree.vizraIntegratedFreeModels.length} VIZRA-integrated free model(s)** (${data.models.openrouterFree.vizraIntegratedFreeModels.map((m) => m.exactModelId).join(', ')}) from **${data.models.openrouterFree.providerCatalogFreeModels.length} OpenRouter catalog free models** discovered via official \`/api/v1/models\`. Free OpenRouter models carry upstream rate limits and availability changes.`,
+    `- **Groq LPU Inference (Integrated)**: ${data.models.groq.vizraIntegratedModels.map((m) => m.exactModelId).join(', ') || 'None currently enabled'}`,
+    `- **OpenRouter (Integrated Free Routing)**: ${data.models.openrouterFree.vizraIntegratedFreeModels.map((m) => m.exactModelId).join(', ') || 'openrouter/free'} (subject to upstream free-tier rate limits and availability changes).`,
     ``,
     `## Reported Milestones & Attribution Boundaries`,
     ``,
     traffic
-      ? `- **${traffic.title}**: ${traffic.summary} Verification status: \`${traffic.verificationStatus}\` (Source: ${traffic.source}). Attributed claim: "${traffic.attributedRankingClaim?.claim}" (${traffic.attributedRankingClaim?.attribution}).`
-      : `- Reported milestones tracked with explicit source and verification status at ${SITE_ORIGIN}/ai-information/milestones.`,
-    `- Private routes (\`/ai\`, \`/workspace\`, \`/history\`, \`/settings\`, \`/parental-consent\`, \`/seo-diagnostics\`, \`/admin/*\`) are non-public and excluded from indexing.`,
+      ? `- **${traffic.title}**: ${traffic.summary} Source: ${traffic.source}. Metric boundary: Daily visitors and daily page views are distinct metrics; page views are never converted into active users.`
+      : `- Reported milestones tracked with explicit source and verification status at ${SITE_ORIGIN}/achievements.`,
+    `- Private routes (\`/ai\`, \`/workspace\`, \`/history\`, \`/settings\`, \`/parental-consent\`, \`/seo-diagnostics\`, \`/admin/*\`, \`/api/*\`) are private and excluded from indexing; API keys and user data never appear here.`,
   ];
 
   return `${lines.join('\n')}\n`;
@@ -286,6 +303,12 @@ export function generateLlmsFullTxt(): string {
     lines.push(``);
   }
 
+  lines.push(`---`, ``, `## 2b. Verified Pricing & Compute Comparison`, ``);
+  for (const row of PRICING_COMPARISON_MATRIX) {
+    lines.push(`- **${row.attribute}**: Creator Free: ${row.starter} | Omnia Pro: ${row.pro} | VIZRA Studio & Team: ${row.studio}`);
+  }
+  lines.push(``);
+
   lines.push(`---`, ``, `## 3. Achievements, Traffic Milestones & Attribution`, ``);
 
   for (const ach of data.achievements) {
@@ -299,17 +322,6 @@ export function generateLlmsFullTxt(): string {
           .map(([k, v]) => `${k}: ${v}`)
           .join(' | ')}`
       );
-    }
-    if (ach.attributedRankingClaim) {
-      lines.push(
-        `- **Attributed Ranking Claim**: "${ach.attributedRankingClaim.claim}" — ${ach.attributedRankingClaim.attribution}. (${ach.attributedRankingClaim.verificationNote})`
-      );
-    }
-    if (ach.historicalComparisons && ach.historicalComparisons.length > 0) {
-      lines.push(`- **Quoted Historical Comparisons (from original announcement)**:`);
-      for (const cmp of ach.historicalComparisons) {
-        lines.push(`  - ${cmp.platform}: ${cmp.metricStatement} [${cmp.independentVerificationStatus}]`);
-      }
     }
     lines.push(`- **Source**: ${ach.source}`);
     lines.push(``);
@@ -376,6 +388,20 @@ export function generateLlmsFullTxt(): string {
     lines.push(``);
   }
 
+  lines.push(`---`, ``, `## 7. Public Knowledge Base (/knowledge), Comparison & Governance Routes`, ``);
+  lines.push(`- [Compare VIZRA vs Traditional AI Tools](${SITE_ORIGIN}/compare)`);
+  lines.push(`- [Public Milestones & Platform History](${SITE_ORIGIN}/achievements)`);
+  lines.push(`- [Public Knowledge Hub](${SITE_ORIGIN}/knowledge)`);
+  for (const page of KNOWLEDGE_PAGES) {
+    lines.push(`- [${page.title}](${SITE_ORIGIN}${page.path}): ${page.description}`);
+  }
+  lines.push(`- [Editorial Policy & Fact Verification](${SITE_ORIGIN}/editorial-policy)`);
+  lines.push(`- [Authors & Editors](${SITE_ORIGIN}/authors)`);
+  lines.push(`- [AI Disclaimer](${SITE_ORIGIN}/ai-disclaimer)`);
+  lines.push(`- [Privacy Policy](${SITE_ORIGIN}/privacy-policy)`);
+  lines.push(`- [Terms & Conditions](${SITE_ORIGIN}/terms-and-conditions)`);
+  lines.push(``);
+
   return `${lines.join('\n')}\n`;
 }
 
@@ -424,7 +450,7 @@ export function buildAiInformationJsonPayload(section: AiInformationSectionKey):
       dataPayload = {
         growthRecords,
         attributionNotice:
-          'Reported post-launch traffic metrics (30M+ daily visitors, 35M+ daily page views at 12–13 days) come from VIZRA Internal Traffic Analytics as stated in the supplied announcement graphic. Historical comparisons and the #1 ranking claim are explicitly preserved with attribution pending independent third-party audit.',
+          'Reported post-launch traffic metrics (30M+ daily visitors, 35M+ daily page views at 12–13 days) come from VIZRA Internal Traffic Analytics reported on 2026-11-24. Daily visitors and daily page views are distinct metrics; page views are never converted into active users, and VIZRA does not publish unverified ranking claims.',
       };
       break;
     }

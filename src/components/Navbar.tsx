@@ -21,6 +21,7 @@ import {
   Scale,
   Users,
   ShieldCheck,
+  Award,
 } from 'lucide-react';
 import { UserMenu } from './auth/UserMenu';
 import { NotificationCenterTrigger } from './ui/Toast';
@@ -214,6 +215,13 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
       tag: 'Free Tool',
     },
     {
+      label: 'VIZRA vs Traditional AI',
+      desc: 'Factual side-by-side workspace comparison across research, writing, code & models.',
+      href: '/compare',
+      icon: Scale,
+      tag: 'Compare',
+    },
+    {
       label: 'Compare Platforms',
       desc: 'Honest 2026 comparisons against Canva, Runway, Krea AI, and Adobe Express.',
       href: '/alternatives',
@@ -228,6 +236,18 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
       desc: 'Studio philosophy, creative creed, and the team behind Omnia 1.0.',
       href: '/about',
       icon: Info,
+    },
+    {
+      label: 'Public Knowledge Base',
+      desc: 'Canonical technical guides, integrated AI models, limits, security & FAQs.',
+      href: '/knowledge',
+      icon: BookOpen,
+    },
+    {
+      label: 'Achievements & Milestones',
+      desc: 'Launch history, verified engineering releases, and attributed traffic reporting.',
+      href: '/achievements',
+      icon: Award,
     },
     {
       label: 'Authors & Editors',

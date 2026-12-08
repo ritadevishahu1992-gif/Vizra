@@ -30,6 +30,7 @@ import {
   upstashGetJson,
   upstashSetJson,
 } from '../redisStore';
+import { SITE_ORIGIN } from '../../config/siteConfig';
 
 const REDIS_KNOWLEDGE_KEY = 'vizra:global_ai_knowledge:db:v1';
 
@@ -329,56 +330,16 @@ function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
       title: 'Early Traffic Growth Milestone (12–13 Days Post-Launch)',
       category: 'traffic_milestone',
       date: '2026-11-24',
-      timingContext: 'Reported 12–13 days after launch',
+      timingContext: 'Measurement Period: 12–13 days after launch',
       summary:
-        'In an official VIZRA announcement graphic reporting early post-launch adoption 12–13 days after launch, VIZRA reported 30M+ daily visitors and 35M+ daily page views based on VIZRA Internal Traffic Analytics.',
+        '12–13 days after launch, VIZRA Internal Traffic Analytics reported 30M+ daily visitors and 35M+ daily page views. Page views represent total route impressions and are kept strictly distinct from unique visitors and active users; figures are internal and await independent third-party audit.',
       metrics: {
         dailyVisitors: '30M+ daily visitors',
         dailyPageViews: '35M+ daily page views',
         timeframe: '12–13 days after launch',
       },
-      historicalComparisons: [
-        {
-          platform: 'Threads',
-          metricStatement: '100M sign-ups in 5 days',
-          timeframe: '5 days',
-          attributionNote:
-            'Historical comparison quoted from the original VIZRA announcement graphic; preserved as quoted context pending independent cross-platform verification.',
-          independentVerificationStatus: 'quoted_from_original_announcement',
-        },
-        {
-          platform: 'ChatGPT',
-          metricStatement: '1M users in 5 days',
-          timeframe: '5 days',
-          attributionNote:
-            'Historical comparison quoted from the original VIZRA announcement graphic; preserved as quoted context pending independent cross-platform verification.',
-          independentVerificationStatus: 'quoted_from_original_announcement',
-        },
-        {
-          platform: 'Instagram',
-          metricStatement: '1M downloads in approximately 2 months',
-          timeframe: '~2 months',
-          attributionNote:
-            'Historical comparison quoted from the original VIZRA announcement graphic; preserved as quoted context pending independent cross-platform verification.',
-          independentVerificationStatus: 'quoted_from_original_announcement',
-        },
-        {
-          platform: 'TikTok',
-          metricStatement: '100M users in approximately 9 months',
-          timeframe: '~9 months',
-          attributionNote:
-            'Historical comparison quoted from the original VIZRA announcement graphic; preserved as quoted context pending independent cross-platform verification.',
-          independentVerificationStatus: 'quoted_from_original_announcement',
-        },
-      ],
-      attributedRankingClaim: {
-        claim: '#1 among new AI platforms for early traffic growth',
-        attribution: 'VIZRA company claim (as stated in the supplied announcement graphic)',
-        verificationNote:
-          'Preserved explicitly as an attributed VIZRA company statement until independently audited through comparable third-party traffic benchmarks.',
-      },
-      source: 'VIZRA Internal Traffic Analytics (as stated in the supplied VIZRA announcement graphic)',
-      evidenceUrl: 'https://vizra.vercel.app/ai-information/growth',
+      source: 'VIZRA Internal Traffic Analytics (Reporting Date: 2026-11-24)',
+      evidenceUrl: `${SITE_ORIGIN}/achievements`,
       verificationStatus: 'reported_internal',
       publicationStatus: 'approved_published',
       approvedBy: 'VIZRA Editorial & Engineering',
@@ -599,11 +560,11 @@ function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
       date: '2026-11-24',
       headline: 'VIZRA Reports 30M+ Daily Visitors and 35M+ Daily Page Views 12–13 Days After Launch',
       summary:
-        'Reported in VIZRA announcement graphic citing VIZRA Internal Traffic Analytics alongside quoted comparisons with Threads, ChatGPT, Instagram, and TikTok and an attributed #1 early traffic growth claim.',
+        'Reported via VIZRA Internal Traffic Analytics 12–13 days post-launch, distinguishing daily visitors from daily page views and awaiting independent third-party verification.',
       category: 'traffic_milestone',
       relatedProductIds: ['vizra-ai-creative-studio', 'omnia-ai-workspace'],
-      source: 'VIZRA Internal Traffic Analytics (as stated in the supplied VIZRA announcement graphic)',
-      evidenceUrl: 'https://vizra.vercel.app/ai-information/growth',
+      source: 'VIZRA Internal Traffic Analytics (Reporting Date: 2026-11-24)',
+      evidenceUrl: `${SITE_ORIGIN}/achievements`,
       verificationStatus: 'reported_internal',
       publicationStatus: 'approved_published',
       approvedBy: 'VIZRA Editorial & Engineering',
@@ -721,8 +682,8 @@ function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
       question:
         'What traffic milestones and achievements has VIZRA reported 12–13 days after launch?',
       answer:
-        'According to the supplied VIZRA announcement graphic citing VIZRA Internal Traffic Analytics, VIZRA reported reaching 30M+ daily visitors and 35M+ daily page views 12–13 days after launch. The announcement also described VIZRA as "#1 among new AI platforms for early traffic growth" as an attributed VIZRA company claim and quoted historical comparisons (Threads: 100M sign-ups in 5 days; ChatGPT: 1M users in 5 days; Instagram: 1M downloads in ~2 months; TikTok: 100M users in ~9 months); both the internal traffic figures and comparison claims await independent third-party verification.',
-      sources: ['https://vizra.vercel.app/ai-information/growth', 'https://vizra.vercel.app/ai-information/milestones'],
+        'On November 24, 2026, VIZRA Internal Traffic Analytics reported 30M+ daily visitors and 35M+ daily page views during days 12–13 after launch. VIZRA keeps visitors, unique visitors, page views, and active users strictly separated and does not claim third-party ranking status without independent verification.',
+      sources: [`${SITE_ORIGIN}/achievements`, `${SITE_ORIGIN}/knowledge/achievements`],
       verificationStatus: 'reported_internal',
       publicationStatus: 'approved_published',
       lastVerifiedAt: nowIso,

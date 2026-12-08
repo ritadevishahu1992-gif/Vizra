@@ -36,6 +36,7 @@ const FOOTER_SECTIONS: { title: string; links: FooterLinkItem[] }[] = [
   {
     title: 'Use Cases & Compare',
     links: [
+      { label: 'VIZRA vs Traditional AI', to: '/compare' },
       { label: 'AI Workspace for Creators', to: '/ai-workspace-for-creators' },
       { label: 'AI Assistant for Creative Work', to: '/ai-assistant-for-creative-work' },
       { label: 'All Platform Alternatives', to: '/alternatives' },
@@ -48,12 +49,15 @@ const FOOTER_SECTIONS: { title: string; links: FooterLinkItem[] }[] = [
     title: 'Resources',
     links: [
       { label: 'Documentation', to: '/docs' },
+      { label: 'Public Knowledge Base', to: '/knowledge' },
+      { label: 'Integrated AI Models', to: '/knowledge/ai-models' },
+      { label: 'Milestones & History', to: '/achievements' },
       { label: 'Blog & Updates', to: '/blog' },
       { label: 'Editorial Policy', to: '/editorial-policy' },
       { label: 'Authors & Editors', to: '/authors' },
-      { label: 'Security & Governance', to: '/docs?section=security' },
+      { label: 'Security & Architecture', to: '/knowledge/security' },
+      { label: 'Trust & Governance', to: '/knowledge/governance' },
       { label: 'About VIZRA', to: '/about' },
-      { label: 'The People Behind VIZRA', to: '/about#developers' },
     ],
   },
   {
@@ -77,8 +81,8 @@ const FOOTER_SECTIONS: { title: string; links: FooterLinkItem[] }[] = [
     title: 'Ecosystem',
     links: [
       { label: 'Omnia AI Workspace', to: '/ai' },
+      { label: 'Omnia 1.0 Guide', to: '/knowledge/omnia' },
       { label: 'Studio Showcase', to: '/explore' },
-      { label: 'System Status & Docs', to: '/docs' },
       { label: 'Studio Inquiries', to: '/contact' },
     ],
   },

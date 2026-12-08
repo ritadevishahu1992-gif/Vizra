@@ -15,6 +15,8 @@ import {
 } from 'lucide-react';
 import { PageLayout } from '../components/PageLayout';
 import { HeroSection } from '../components/HeroSection';
+import { PricingComparisonTable } from '../components/PricingComparisonTable';
+import { GeoFaqSection } from '../components/GeoFaqSection';
 import { trackConversionEvent } from '../services/conversionTracking';
 import { useSystemStatus } from '../context/SystemStatusContext';
 
@@ -263,7 +265,13 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Section 03: Primary Conversion Callout (Availability-Aware) */}
+      {/* Section 03: Transparent Pricing & Compute Comparison */}
+      <PricingComparisonTable compact showCtaLink />
+
+      {/* Section 04: Key Questions & Answers (GEO FAQ) */}
+      <GeoFaqSection compact />
+
+      {/* Section 05: Primary Conversion Callout (Availability-Aware) */}
       <section className="py-14 md:py-20 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto border-t border-neutral-200 dark:border-white/[0.06]">
         <div className="rounded-3xl bg-white dark:bg-[#111115] border border-neutral-200 dark:border-white/[0.08] p-7 sm:p-12 lg:p-14 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8 shadow-sm dark:shadow-none">
           <div className="max-w-2xl space-y-3">
