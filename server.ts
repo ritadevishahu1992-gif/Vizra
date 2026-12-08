@@ -104,6 +104,11 @@ import {
 import { setupOperatorComplianceRoutes } from './src/server/compliance/operatorConfig';
 import { registerEditorialRoutes } from './src/server/editorial/editorialRoutes';
 import { registerBlogLocalizationRoutes } from './src/server/blog/translationRoutes';
+import { registerKnowledgeInfrastructureRoutes } from './src/server/knowledge/knowledgeRoutes';
+import {
+  generateLlmsFullTxt,
+  generateLlmsTxt,
+} from './src/server/knowledge/discoveryRenderer';
 import {
   getLocalizedBlogArticle,
   getLocalizedBlogListing,
@@ -7589,14 +7594,16 @@ Core Responsibilities:
 
   app.get('/llms.txt', (_req, res) => {
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=86400');
-    res.sendFile(path.resolve(__dirname, 'public', 'llms.txt'));
+    res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=900, stale-while-revalidate=3600');
+    res.setHeader('X-Robots-Tag', 'index, follow');
+    res.status(200).send(generateLlmsTxt());
   });
 
   app.get('/llms-full.txt', (_req, res) => {
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=86400');
-    res.sendFile(path.resolve(__dirname, 'public', 'llms-full.txt'));
+    res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=900, stale-while-revalidate=3600');
+    res.setHeader('X-Robots-Tag', 'index, follow');
+    res.status(200).send(generateLlmsFullTxt());
   });
 
   app.get('/og-image.png', (_req, res) => {
@@ -7651,6 +7658,8 @@ Core Responsibilities:
     const p = req.path || '/';
     if (
       p.startsWith('/api/') ||
+      p === '/ai-information' ||
+      p.startsWith('/ai-information/') ||
       p === '/live' ||
       p.startsWith('/@') ||
       p.startsWith('/src/') ||
@@ -7677,6 +7686,17 @@ Core Responsibilities:
         writePublicSitemaps(process.cwd());
       } catch (err) {
         console.warn('[Sitemaps] Live sitemap disk sync skipped:', err);
+      }
+    },
+  });
+
+  registerKnowledgeInfrastructureRoutes(app, {
+    disableBackgroundScheduler: options?.attachFrontendMiddleware === false,
+    onSitemapsRefresh: () => {
+      try {
+        writePublicSitemaps(process.cwd());
+      } catch (err) {
+        console.warn('[Sitemaps] Live knowledge sitemap disk sync skipped:', err);
       }
     },
   });

@@ -77,6 +77,7 @@ export const PRIVATE_OR_UTILITY_ROUTES = [
   '/workspace',
   '/seo-diagnostics',
   '/admin/translations',
+  '/admin/knowledge',
   '/auth/action',
 ] as const;
 
@@ -2173,11 +2174,18 @@ export function resolveRouteSeoPayload(
   const redirectTarget = REDIRECT_ALIASES[normalizedPath];
   const effectivePath = redirectTarget || normalizedPath;
 
-  if (effectivePath === '/admin/translations') {
-    const title = overrides?.title || 'Multilingual Blog Publishing Dashboard — VIZRA Admin';
+  if (effectivePath === '/admin/translations' || effectivePath === '/admin/knowledge') {
+    const isKnowledgeAdmin = effectivePath === '/admin/knowledge';
+    const title =
+      overrides?.title ||
+      (isKnowledgeAdmin
+        ? 'AI Knowledge & Model Intelligence Console — VIZRA Admin'
+        : 'Multilingual Blog Publishing Dashboard — VIZRA Admin');
     const description =
       overrides?.description ||
-      'Internal multilingual blog translation queue, editorial governance, and 105-language publishing console.';
+      (isKnowledgeAdmin
+        ? 'Internal VIZRA knowledge database, AI model catalog synchronization, achievement governance, and AEO/GEO publishing console.'
+        : 'Internal multilingual blog translation queue, editorial governance, and 105-language publishing console.');
     return {
       requestedPath: normalizedPath,
       canonicalPath: null,
@@ -2208,9 +2216,15 @@ export function resolveRouteSeoPayload(
       twitterImageAlt: null,
       jsonLd: [],
       prehydration: {
-        eyebrow: 'VIZRA ADMIN · MULTILINGUAL PUBLISHING',
-        h1: 'Multilingual Blog Translation Dashboard',
-        lead: 'Administrator authentication is required to manage the 105-language translation pipeline.',
+        eyebrow: isKnowledgeAdmin
+          ? 'VIZRA ADMIN · AI KNOWLEDGE INFRASTRUCTURE'
+          : 'VIZRA ADMIN · MULTILINGUAL PUBLISHING',
+        h1: isKnowledgeAdmin
+          ? 'Global AI Knowledge & Model Intelligence Console'
+          : 'Multilingual Blog Translation Dashboard',
+        lead: isKnowledgeAdmin
+          ? 'Administrator authentication is required to manage VIZRA knowledge records, milestones, and AI model catalogs.'
+          : 'Administrator authentication is required to manage the 105-language translation pipeline.',
         sections: [],
       },
     };

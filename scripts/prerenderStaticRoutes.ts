@@ -12,6 +12,7 @@ import {
   ensurePublicBrandAssets,
 } from '../src/server/seo/brandAssetsGenerator';
 import { writePublicSitemaps } from '../src/server/seo/sitemapGenerator';
+import { writePublicLlmsFiles } from '../src/server/knowledge/discoveryRenderer';
 
 /**
  * Post-build static route HTML pre-renderer for Edge CDN.
@@ -28,6 +29,7 @@ function prerenderStaticRoutes() {
 
   const publicOgPath = ensurePublicOgImageExists(rootDir, { force: true });
   ensurePublicBrandAssets(rootDir, { force: true });
+  writePublicLlmsFiles(rootDir, fs.existsSync(distDir) ? distDir : undefined);
   const sitemapBundle = writePublicSitemaps(
     rootDir,
     fs.existsSync(distDir) ? distDir : undefined

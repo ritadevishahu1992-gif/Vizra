@@ -435,6 +435,12 @@ export const BlogTranslationsAdminPage: React.FC = () => {
             >
               SEO Diagnostics
             </Link>
+            <Link
+              to="/admin/knowledge"
+              className="hidden sm:inline-flex px-3 py-1.5 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 text-xs text-neutral-200 transition-colors"
+            >
+              AI Knowledge
+            </Link>
             {isAuthenticated && (
               <button
                 type="button"

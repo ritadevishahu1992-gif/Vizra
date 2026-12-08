@@ -107,6 +107,11 @@ const BlogTranslationsAdminPage = lazy(() =>
     default: m.BlogTranslationsAdminPage,
   }))
 );
+const KnowledgeAdminPage = lazy(() =>
+  import('./pages/KnowledgeAdminPage').then((m) => ({
+    default: m.KnowledgeAdminPage,
+  }))
+);
 
 const RouteMetadataSync: React.FC = () => {
   const location = useLocation();
@@ -298,6 +303,7 @@ export default function App() {
                 />
                 <Route path="/seo-diagnostics" element={<SeoDiagnosticPage />} />
                 <Route path="/admin/translations" element={<BlogTranslationsAdminPage />} />
+                <Route path="/admin/knowledge" element={<KnowledgeAdminPage />} />
                 <Route
                   path="/crawler-audit"
                   element={<RedirectAlias to="/seo-diagnostics" />}

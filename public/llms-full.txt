@@ -1,150 +1,190 @@
-# VIZRA — Complete AI Assistant & Crawler Reference (`llms-full.txt`)
+# VIZRA — Complete AI Knowledge & Model Intelligence Specification (llms-full.txt)
 
-> Canonical Origin: `https://vizra.vercel.app/`
-> AI System Name: **Omnia 1.0**
-> Document Purpose: Grounded, plain-text Markdown reference for search engines, AI retrieval assistants, and website extraction agents. All claims below reflect implemented behavior and explicit UI disclosures in the VIZRA codebase.
-
----
-
-## 1. Platform Overview & Philosophy
-
-**VIZRA** (`https://vizra.vercel.app/`) is a web-based AI creative studio powered by **Omnia 1.0**, engineered to unify creative ideation, grounded research, design systems, interactive engineering, and 10-stage project continuity inside a single dark-mode studio interface.
-
-Core Operating Principles (from `/about`):
-1. **Response Proportionality**: Brief conversational greetings receive direct concise replies; complex technical, research, or creative requests unlock deep structured analysis.
-2. **Zero Fabricated Citations**: When real-time web grounding fails to verify a claim, or when queried about unannounced products, Omnia explicitly communicates uncertainty instead of fabricating URLs or facts.
-3. **Persistent Studio Context**: Work organized in 10-stage projects synchronizes across sessions via owner-isolated cloud storage (when signed in) or local browser storage (when exploring as a guest).
-4. **Architectural Honesty**: Live production tools are clearly separated in UI and public documentation (`AVAILABLE`, `LIMITED`, `UNAVAILABLE`, `COMING SOON`) from staging prototypes and future R&D concepts.
+> Official Website: https://vizra.vercel.app/
+> Schema Updated At: 2026-12-08T04:32:37.816Z
+> Last Provider Sync At: 2026-12-08T04:32:36.736Z
+> Data Integrity Verified At: 2026-12-08T04:32:37.816Z
+> Governance Rule: Only approved_published public entries appear in this document. Unreleased products (e.g., Trade AI) and staged studio engines are explicitly labeled IN_DEVELOPMENT / STAGED and never represented as live.
 
 ---
 
-## 2. Public Pages & Sitemap Index (56 Canonical URLs)
+## 1. Company Identity & Founders
 
-1. `/` — Home: Platform showcase, Omnia 1.0 workspace preview, ecosystem bento navigation.
-2. `/features` — Features & Pipeline: 4 Core Pillars (Think, Create, Build, Explore), 5-Step Idea-to-Finish pipeline, 10-Stage Project Workspace memory, and Live vs. Staging capabilities transparency.
-3. `/tools` — AI Tools & Create Hub: 8 specialized creative workflows (7 Live + 1 In Staging) plus data connector status.
-4. `/studio` — Creative Studio & R&D Roadmap: 4 Studio Engines and 6 Interactive R&D Roadmap Prototypes.
-5. `/explore` — Explore 3D Creative Showcase: Interactive 3D perspective tunnel of curated AI visual prompts and 6 discipline starter profiles.
-6. `/pricing` — Pricing & Compute Tiers: Creator Free, Omnia Pro, VIZRA Studio & Team, full entitlement comparison table, and 4 billing FAQs.
-7. `/docs` — Public Documentation Centre (Sections A–H): 49 topics and 17 dedicated feature guides covering getting started, platform architecture, OMNIA prompting, security/privacy, troubleshooting, and feature availability matrix.
-8. `/blog` — VIZRA Technical Editorial Blog: 30 published, source-verified long-form monographs spanning Batch 1 (AI Foundations, Articles 01–10: evolution of AI, AI complete guide, machine learning, deep learning, neural networks, computing history, learning paradigms, data engineering, NLP, computer vision), Batch 2 (Machine Learning & Advanced AI, Articles 11–20: ML model training, algorithms, gradient descent & backpropagation, overfitting & underfitting, foundation models, transformers, evaluation & inference, ANI vs. AGI vs. ASI, edge AI, and the future of intelligent computing), and Batch 3 (Generative AI & LLMs, Articles 21–30: generative AI foundations, large language models, AI image generation, AI video generation, multimodal AI, AI voice & speech generation, prompt engineering, tokens/context windows/AI memory, fine-tuning vs. RAG, and limitations of generative AI), each published at `/blog/<slug>`.
-9. `/about` — About VIZRA: Philosophy creed, core engineering principles, and target creator disciplines.
-10. `/contact` — Contact & Studio Inquiries: Direct studio inquiry form, early-access beta request form, and response SLAs.
-11. `/terms-and-conditions` — Legal Terms & Conditions (VIZRA Age Assurance & Parental Consent Framework for Omnia Adult & Omnia Youth, acceptable use, jurisdiction-dependent AI copyrightability disclosure with no guaranteed exclusive ownership, DMCA 17 U.S.C. § 512 procedure, EU AI Act Art. 50(2) provenance, and third-party Google AdSense advertising disclosures).
-12. `/privacy-policy` — Privacy Policy & Data Protection (data minimization, legal bases, retention, subprocessors, Google AdSense advertising cookies & choices, GDPR/CCPA/DPDP rights, `DELETE /api/account/data`).
-13. `/cookie-policy` — Cookie & Storage Policy (storage inventory table, cookieless `@vercel/analytics` separation, Google AdSense advertising cookies & Privacy & Messaging choices, default-off opt-in consent & withdrawal).
+- **Name**: VIZRA (VIZRA AI Creative Studio, Vizra Studio, Vizra Omnia)
+- **Tagline**: Don't just ask AI. Work with it.
+- **Mission**: Build an intelligent, unified AI creative studio and multi-provider workspace that transforms raw curiosity and intuition into verifiable, production-ready work.
+- **Vision**: Unify multi-model AI reasoning, visual and audio synthesis, code generation, live scientific/web research, and structured 10-stage creative project memory inside a transparent, user-respecting ecosystem.
+- **Public Launch Date**: 2026-11-11
+- **Description**: VIZRA (https://vizra.vercel.app/) is an AI creative studio and multimodal workflow ecosystem powered by Omnia AI Workspace (Omnia 1.0). It combines conversational reasoning, live Google Search grounding with HTTPS citation verification, React/TypeScript/GLSL code synthesis, design systems, AI music generation, multimodal document analysis, and persistent 10-stage project workflows, alongside a 30-monograph technical AI blog localized across 105 languages.
+- **Aditya** — Founder — AI Developer, Product Architect, Creator (AI Research Editor & Joint Human Final Editorial Approver): Aditya is an AI enthusiast, developer, and creator working at the intersection of artificial intelligence, software engineering, and creative technology. He leads VIZRA's product vision, architecture, AI development, and engineering direction. [https://vizra.vercel.app/authors/aditya]
+- **Anish** — Co-Founder — Development Collaborator (Technical Accuracy Reviewer & Joint Human Final Editorial Approver): Anish is the Co-Founder of VIZRA and contributes to the platform's development through technical collaboration, bug discovery, QA testing, technical accuracy auditing, and joint final editorial sign-off. [https://vizra.vercel.app/authors/anish]
 
 ---
 
-## 3. Architecture, Capabilities & Verified Safety Posture (`/features`, `/docs`)
+## 2. Products & Availability Matrix
 
-### 3.1 Four Core Pillars
-- **Think**: Multi-step analytical reasoning, live Google Search grounding with clickable verified sources, and cross-session memory continuity.
-- **Create**: Editorial writing, narrative scripts, design tokens, procedural visual synthesis, and interactive HTML/Canvas/SVG artifacts.
-- **Build**: Production React/TypeScript components, GLSL fragment shaders, presentation decks, and structured 10-stage project deliverables.
-- **Explore**: Interactive 3D creative universe gallery (`/explore`), Science Hub lookups (`AlphaFold DB`, `PubChem`, `PubMed`), and prompt remixing.
+### VIZRA AI Creative Studio [LIVE]
+- **Purpose**: Provide creators, animators, motion designers, developers, and researchers a single coherent workspace from initial ideation through finished deliverables.
+- **Description**: Flagship web-based creative studio uniting 7 live creative workflows, 4 studio engines, 10-stage persistent project tracking, a 3D interactive showcase, Free AI Prompt Optimizer, and a 105-language technical editorial blog.
+- **Disclosure**: LIVE in production at https://vizra.vercel.app/
+- **Release Date**: 2026-11-11
+- **Technology**: React + TypeScript + Tailwind CSS + Motion / Three.js WebGL2 · Express + Node.js / Vercel Serverless SSR & Pre-rendering · Google Gemini SDK, Groq LPU Inference, OpenRouter Free Catalog Router · Supabase Auth + Cloud Firestore + Upstash Redis Caching
+- **Features**: 10-Stage Persistent Project Workspace (/workspace); 8 Creative Workflows (7 Live + 1 Staged Temporal Video prototype); Explore 3D Creative Showcase (/explore); Free AI Prompt Optimizer (/free-ai-prompt-optimizer) with zero signup required; 30 Source-Verified Technical AI Monographs localized into 105 world languages (/blog)
+- **Latest Updates (2026-12-07)**: Launched 105-language Global Blog Localization engine with RTL support and multilingual XML sitemaps (2026-12-07). | Deployed Global AI Knowledge, GEO/AEO Discovery & Model Intelligence Infrastructure (2026-12-07). | Completed Privacy, Cookie Consent & Age Assurance Governance Upgrade v1.0 (2026-12-06).
 
-### 3.2 Omnia 1.0 Capabilities & Security Controls
-- **Conversational & Reasoning Modes**: Adapts dynamically between concise Quick replies, deep analytical Think reasoning, grounded web Research, Writing, Design, Code, and Multimodal File Analysis.
-- **Live Voice Mode** (`LIMITED`): Authenticated **Omnia Adult (18+)** real-time voice conversations inside `/ai` (requires signed-in adult account and microphone permission; disabled for Omnia Youth).
-- **AI Music Studio** (`AVAILABLE`): Original 5–120 second instrumental WAV compositions generated server-side with provenance metadata (Omnia Adult only; unrestricted synthesis disabled for Omnia Youth).
-- **NO POWERS Capability Registry** (`AVAILABLE`): Centralized machine-readable source of truth at `GET /api/capabilities` separating `LIVE`, `STAGED`, `UNAVAILABLE`, and `RESTRICTED` capabilities.
-- **Science Hub** (`AVAILABLE`): Educational scientific retrieval referencing EMBL-EBI AlphaFold DB, NCBI PubChem, and NCBI PubMed.
-- **Deterministic URL & SSRF Verification**: Web URL inspection endpoints validate HTTP/HTTPS protocols, perform DNS resolution, and block RFC1918 private subnets (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`), loopback (`127.0.0.1`, `::1`), and cloud metadata IPs (`169.254.169.254`).
+### Omnia AI Workspace (Omnia 1.0) [LIVE]
+- **Purpose**: Deliver accurate, resilient, multi-provider AI intelligence with transparent capability boundaries and automatic circuit-breaking failover across Google Gemini, Groq, and OpenRouter free models.
+- **Description**: Core conversational and multimodal AI workspace powering VIZRA (/ai), combining adaptive reasoning modes, live Google Search grounding, code & shader generation, Science Explorer, Browser-Local RAG, AI Music Studio, and Live Voice Mode.
+- **Disclosure**: LIVE in production at /ai with server-enforced Omnia Adult (18+) and Omnia Youth safeguards.
+- **Release Date**: 2026-11-11
+- **Technology**: Primary Gemini Engine (gemini-4-hydrogen, gemini-3.1-flash-lite, gemini-4-live, gemini-embedding-2, lyria-3) · Groq LPU Inference API with dynamic model catalog discovery · OpenRouter Free-Tier Routing with automatic model-level failover · SSRF Protection, Magic-Byte Attachment Validation & Age Assurance Enforcement
+- **Features**: Adaptive Reasoning Modes (Quick, Think, Deep Think, Research, Writing, Design, Code); Live Google Search Grounding with validated HTTPS citations; Multimodal File & Code Analysis (up to 5 files / 10 MB Adult; 2 files / 5 MB Youth); Science Explorer integrating EMBL-EBI AlphaFold DB, NCBI PubChem, and PubMed; Browser-Local RAG Knowledge Base (up to 25 MB document indexing); AI Music Studio (5–120s WAV synthesis with EU AI Act Art. 50(2) provenance, Adult 18+ only); Authenticated Live Voice Mode via WebSocket (/live, Adult 18+ only)
+- **Latest Updates (2026-12-06)**: Added real-time Groq LPU & OpenRouter Free multi-provider failover queue and diagnostic probes. | Deployed NO POWERS capability registry (/api/capabilities) enforcing strict LIVE vs STAGED boundaries.
 
----
+### VIZRA Trade AI [IN_DEVELOPMENT]
+- **Purpose**: Document ecosystem product scope transparently while preventing false claims about unreleased trading or financial AI functionality.
+- **Description**: Trade AI is an announced/planned product track within the broader VIZRA AI ecosystem focused on structured analytical workflows. It is NOT yet publicly released or deployed as a live production endpoint on https://vizra.vercel.app/.
+- **Disclosure**: IN DEVELOPMENT / NOT RELEASED: VIZRA Trade AI is not live in production and must not be represented as an available trading tool.
+- **Release Date**: Unreleased / Pending
+- **Technology**: Planned integration on VIZRA multi-provider AI infrastructure (architecture in development)
+- **Features**: Ecosystem roadmap product track currently in development / pre-release planning
+- **Latest Updates (2026-12-07)**: Cataloged in the VIZRA Central Knowledge Database as an in-development product track pending formal public release.
 
-## 4. Eight AI Creative Tools & Connector Status (`/tools`)
-
-Live Creative Tools (7):
-1. **Editorial & Script Writing** — Long-form articles, film scripts, pitch decks, and multilingual natural tone in English, Hindi, or Hinglish.
-2. **Design System & Token Architect** — Typographic hierarchies, Obsidian color tokens, Tailwind component blueprints, and accessibility contrast audits.
-3. **Visual & Procedural Canvas Synthesis** — High-contrast concept art, SVG compositions, procedural graphics, and AI visual ideation.
-4. **React, TypeScript & GLSL Code** — Clean modular components, 60fps WebGL shaders, state logic, and security audits.
-5. **Executive Presentation Builder** — Structured slide outlines, data narrative flow, and clean deck copy.
-6. **Grounded Live Web Research** — Real-time web verification returning clickable citation chips with source domain validation.
-7. **Multimodal File & Code Audit** — Upload code files, PDFs, screenshots, CSVs, or logs for structural analysis inside the prompt bar (binary video files are not analyzed in chat).
-
-In Staging / Roadmap Tool (1):
-8. **Temporal Video & Scene Synthesis** (`COMING SOON` / In Staging) — Storyboard sequencing and motion prompt choreography currently undergoing internal development before public activation.
-
-Data & Connector Disclosures:
-- **Local Multimodal File Upload**: `LIMITED` / Live (up to `5` files per turn, `10 MB` max per file).
-- **Knowledge Base Explorer**: `LIMITED` / Live in local browser session index (up to `25 MB` upload).
-- **Google Drive / Docs / Sheets**, **GitHub Repositories**, **Figma Design Files**, **Canva**, **YouTube**, **Notion**, **Dropbox**: `UNAVAILABLE` / In Staging — require production OAuth client credentials and external provider approval before user connections are enabled.
-
----
-
-## 5. Studio Engines & Future R&D Roadmap (`/studio`)
-
-### 5.1 Four Core Studio Engines
-1. **Temporal Motion Synthesis** (Kinetic Physics — `60 FPS · Zero Drift · Bezier Output`): Fluid motion paths, camera trajectories, and organic physics from natural language prompts.
-2. **Omnia Neural Direction** (Creative Control — `Multi-layer · PBR Lighting · 4K`): Cinematic lighting vectors, depth-of-field focal stops, and Obsidian color grading.
-3. **Procedural Shader Synthesis** (Code & WebGL — `GLSL · WebGL2 · Pure Math`): GLSL fragment shaders, raymarching volumetric effects, and WebGL/Three.js-ready math.
-4. **Kinetic Spatial Typography** (Editorial Motion — `Variable Axes · Audio Reactive · SVG`): Variable font harmonization, procedural kerning, and dimensional text kinetics.
-
-### 5.2 Six Future R&D Concept Prototypes (Interactive Previews, Not Live Production Endpoints)
-1. **Omnia Spatial Director (`PROJECT AETHER`)** — Status: *In Development* — 3D virtual camera blocking & spline trajectories.
-2. **Neural Audio Stem Decomposer (`PROJECT HARMONIX`)** — Status: *In Development* — 6-stem adaptive audio synthesis synchronized to video beats.
-3. **Kinetic Consistency Engine (`PROJECT CHRONOS`)** — Status: *Coming Soon* — Cross-shot character, wardrobe, and lighting persistence.
-4. **Vizra Team Production Canvas (`PROJECT SYNDICATE`)** — Status: *Coming Soon* — Multiplayer CRDT timeline with branching takes.
-5. **Edge Omnia Local Runtime (`PROJECT SILICON`)** — Status: *Planned* — Quantized local offline inference on Apple Silicon & RTX hardware.
-6. **Tactile Cinematic Jog Controller (`PROJECT TACTILE`)** — Status: *Planned* — USB-C WebHID weighted rotary wheel for frame scrubbing.
+### VIZRA Staged R&D Studio Engines (Temporal Video, Aether, Harmonix, Chronos, Syndicate) [STAGED]
+- **Purpose**: Communicate VIZRA R&D direction openly while distinguishing staged concepts from live production features.
+- **Description**: Interactive R&D concept prototypes showcased in /studio (Temporal Video & Scene Synthesis, Omnia Spatial Director / Project Aether, Harmonix, Chronos, Syndicate, Project Silicon, Project Tactile). Currently STAGED / PLANNED and not yet live production endpoints.
+- **Disclosure**: STAGED / IN DEVELOPMENT: Interactive concept previews only; never advertised as live production endpoints.
+- **Release Date**: Unreleased / Pending
+- **Technology**: WebGL2 / GLSL shaders, interactive R&D simulation previews
+- **Features**: Temporal Video & Scene Synthesis (STAGED — not live in production); Omnia Spatial Director / Project Aether (STAGED); Harmonix 6-Stem Audio R&D (STAGED); Chronos Consistency Engine (STAGED); Syndicate Multi-Studio Canvas (STAGED)
+- **Latest Updates (2026-11-28)**: Publicly documented in /studio and /api/capabilities with explicit STAGED status.
 
 ---
 
-## 6. Pricing Plans, Quotas & Billing FAQs (`/pricing`)
+## 3. Achievements, Traffic Milestones & Attribution
 
-*Commercial Notice*: Paid tiers currently configure preview/waitlist tier preferences inside the workspace without collecting payment card details until live commercial checkout is activated.
+### 105-Language Global Blog Localization & Multilingual SEO Infrastructure (2026-12-07) [verified]
+- **Category**: technology_upgrade
+- **Summary**: Upgraded the VIZRA Blog to support 105 world languages with RTL typography, chunked AI translation pipelines, hreflang alternates, self-referencing canonicals, and dynamic multilingual XML sitemaps.
+- **Metrics**: supportedLanguages: 105 languages (9 RTL + 96 LTR)
+- **Source**: VIZRA Multilingual Publishing Engine
 
-- **Creator Free** (`$0 / forever`):
-  - Omnia 1.0 Quick, Think & Research modes
-  - Grounded Google Search web citations
-  - Up to 3 active 10-stage creative projects
-  - Standard request rate quota (`60 requests / min`)
-  - Multimodal file analysis (`10 MB max`)
-  - Local history persistence & JSON export
-- **Omnia Pro** (`$19 / mo` billed yearly — Save 20%, or `$24 / mo` monthly):
-  - Unlimited 10-stage creative workspaces
-  - High-priority quota (`240 requests / min`)
-  - Expanded studio workflows, AI Music Studio & Gemini Live Voice
-  - DeepMind Science Hub (`AlphaFold`, `PubChem`, `PubMed`)
-  - Cross-device cloud project & history sync
-  - Custom brand tone & personal memory bank
-- **VIZRA Studio & Team** (`$64 / mo` billed yearly — Save 20%, or `$79 / mo` monthly):
-  - Dedicated enterprise compute & custom concurrency SLA
-  - Shared team workspaces & role-based permissions
-  - Private RAG corpus indexing & custom vector search
-  - VIZRA Engage & workspace governance controls
-  - Dedicated studio onboarding & priority SLA support
+### Privacy, Cookie Consent & Age Assurance Governance Upgrade v1.0 (2026-12-06) [verified]
+- **Category**: technology_upgrade
+- **Summary**: Implemented Google Consent Mode v2 (default-denied optional tags), Age Assurance & Verifiable Parental Consent workflows (Omnia Adult & Omnia Youth), and self-service account deletion.
+- **Source**: VIZRA Privacy & Compliance Infrastructure
 
-Frequently Asked Questions (verbatim summary):
-- **Credit Calculation**: Quick and Think turns consume 1 credit per turn; Deep Web Research, high-resolution synthesis, and audio generation consume compute-proportional credits tracked in the header Credit Usage Indicator.
-- **Billing Switching**: Monthly and Annual toggles apply immediately; annual billing discounts Omnia Pro and VIZRA Studio by 20%.
-- **Downgrading**: Existing project histories, files, and research notes are preserved (never deleted); up to 3 projects remain actively editable on Creator Free while extra projects switch to read-only mode.
-- **Enterprise & Academic Grants**: Custom concurrency and onboarding requests are accepted through `/contact`.
+### Multi-Provider AI Routing Across Google Gemini, Groq & OpenRouter Free Models (2026-12-06) [verified]
+- **Category**: ai_model_integration
+- **Summary**: Deployed automated multi-provider AI orchestration combining Google Gemini, Groq LPU inference, and OpenRouter free-tier models with circuit-breaking health tracking and streaming reliability.
+- **Metrics**: integratedProviders: 3 AI providers (Google Gemini, Groq, OpenRouter)
+- **Source**: VIZRA AI Infrastructure Architecture (/src/server/ai/multiProviderRouter.ts)
 
----
+### Publication of 30 Fact-Checked AI Technical Monographs (2026-11-30) [verified]
+- **Category**: major_release
+- **Summary**: Published three comprehensive monograph batches (Articles 01–30) spanning AI Foundations, Machine Learning & Transformers, and Generative AI & LLMs with KaTeX math, structured tables, and verified primary HTTPS sources.
+- **Metrics**: publishedArticles: 30 technical monographs | batches: 3 editorial batches (Articles 01–30)
+- **Source**: VIZRA Editorial Blog Catalog (/blog)
 
-## 7. Operational Limits & Private Boundaries (`/docs`)
+### Early Traffic Growth Milestone (12–13 Days Post-Launch) (2026-11-24) [reported_internal]
+- **Category**: traffic_milestone
+- **Timing**: Reported 12–13 days after launch
+- **Summary**: In an official VIZRA announcement graphic reporting early post-launch adoption 12–13 days after launch, VIZRA reported 30M+ daily visitors and 35M+ daily page views based on VIZRA Internal Traffic Analytics.
+- **Metrics**: dailyVisitors: 30M+ daily visitors | dailyPageViews: 35M+ daily page views | timeframe: 12–13 days after launch
+- **Attributed Ranking Claim**: "#1 among new AI platforms for early traffic growth" — VIZRA company claim (as stated in the supplied announcement graphic). (Preserved explicitly as an attributed VIZRA company statement until independently audited through comparable third-party traffic benchmarks.)
+- **Quoted Historical Comparisons (from original announcement)**:
+  - Threads: 100M sign-ups in 5 days [quoted_from_original_announcement]
+  - ChatGPT: 1M users in 5 days [quoted_from_original_announcement]
+  - Instagram: 1M downloads in approximately 2 months [quoted_from_original_announcement]
+  - TikTok: 100M users in approximately 9 months [quoted_from_original_announcement]
+- **Source**: VIZRA Internal Traffic Analytics (as stated in the supplied VIZRA announcement graphic)
 
-- **Web-First Studio Delivery**: Interactive creation, grounded research, and 10-stage project workflows operate directly inside the VIZRA web workspace (`/ai` and `/workspace`).
-- **Prompt Character Cap**: Maximum `50,000` characters per prompt (`25,000` for Omnia Youth).
-- **Multimodal Attachments**: Adult: up to `5` files per prompt turn (`10 MB` max per file; binary video uploads are not supported in chat). Omnia Youth: up to `2` files per turn (`5 MB` max; audio uploads blocked). Knowledge Base Explorer local index accepts up to `25 MB`.
-- **Interactive Abuse Protection & Age Assurance**: Sliding-window rate limiting across server endpoints, plus server-enforced Age Assurance & Parental Consent Framework separating Omnia Adult (18+) and Omnia Youth (verified parental consent, fail-closed external VPC verification, zero behavioral profiling, zero targeted ads, child conversations isolated from parents) and concurrency caps (`max 2` concurrent sessions, `10-minute` session cap) on Live Voice Mode.
-- **Non-Public / Authenticated Routes (Excluded from Crawling & Indexing)**:
-  - `/ai` (Interactive Omnia Workspace)
-  - `/history` (Saved Conversation Threads)
-  - `/settings` (User Preferences & Self-Service Deletion)
-  - `/parental-consent` (Age Assurance & Parental Consent Workflow Portal)
-  - `/workspace` (Workspace & Project Manager)
-  - `/seo-diagnostics` (Restricted Admin Diagnostic Console)
-  - `/api/*` and `/live`
+### Public Launch of VIZRA AI Creative Studio & Omnia 1.0 (2026-11-11) [verified]
+- **Category**: product_launch
+- **Timing**: Initial Platform Launch
+- **Summary**: Launched VIZRA AI Creative Studio and Omnia 1.0 web workspace featuring adaptive reasoning, grounded search citations, 10-stage creative project memory, Science Explorer, and AI Music Studio.
+- **Metrics**: creativeWorkflows: 7 live + 1 staged | projectStages: 10 persistent workflow stages
+- **Source**: VIZRA Official Release History & Terms Effective Date
 
 ---
 
-## 8. Contact & Support Channels (`/contact`)
+## 4. AI Model Intelligence Database
 
-- **Enterprise Studio & Pricing** & **Technical Support**: Submit via interactive contact form at `https://vizra.vercel.app/contact`.
-- **Early-Access Private Beta Requests**: Submit via `/contact` for upcoming engines (`Spatial Director`, `Harmonix`, `Chronos`, `Syndicate`).
-- **Response SLAs**: Studio & Pro Priority Support `< 4 Hours`; General Inquiries `< 24 Hours`.
+> Critical Accuracy Rule: VIZRA strictly distinguishes between (A) models discovered in external provider catalogs (OpenRouter / Groq) and (B) models actually integrated and vetted for production use inside VIZRA.
+
+### 4.1 Google Gemini (Integrated in VIZRA)
+- `gemini-4-hydrogen` (alias `omnia-1.0`) — Omnia 1.0 (backed by Gemini 4 Hydrogen) | Status: `integrated_pending_credentials` | Context: 1048576 | Capabilities: chat, reasoning, coding, vision, multimodal, web_search, long_context, streaming | Restrictions: Served via protected /api/chat & /api/research proxies with rate limiting and Omnia Adult/Youth safety checks.
+- `gemini-4-hydrogen` — Gemini 4 Hydrogen | Status: `integrated_pending_credentials` | Context: 1048576 | Capabilities: chat, reasoning, coding, vision, multimodal, web_search, long_context, streaming | Restrictions: Server-side API proxy only.
+- `gemini-3.1-flash-lite` — Gemini 3.1 Flash Lite | Status: `integrated_pending_credentials` | Context: 1048576 | Capabilities: chat, reasoning, coding, vision, multimodal, web_search, long_context, streaming | Restrictions: Server-side API proxy only.
+- `gemini-4-hydrogen` (alias `omnia-creative`) — Omnia Creative | Status: `integrated_pending_credentials` | Context: 1048576 | Capabilities: chat, reasoning, coding, vision, multimodal, web_search, streaming | Restrictions: Served via /api/chat.
+- `gemini-3.1-flash-lite` (alias `omnia-fast`) — Omnia Fast | Status: `integrated_pending_credentials` | Context: 1048576 | Capabilities: chat, coding, vision, web_search, streaming | Restrictions: Served via /api/chat.
+- `gemini-4-live` (alias `omnia-live-voice`) — Gemini 4 Live Voice | Status: `integrated_pending_credentials` | Context: 128000 | Capabilities: live_voice, multimodal, streaming | Restrictions: Omnia Adult (18+) authenticated accounts only; max 2 concurrent sessions / 10-minute session cap.
+- `gemini-embedding-2` — Gemini Embedding 2 | Status: `integrated_pending_credentials` | Context: 8192 | Capabilities: embeddings | Restrictions: Protected server embedding proxy with age-assurance checks.
+- `lyria-3-clip-preview` — Lyria 3 Clip Preview | Status: `integrated_pending_credentials` | Context: N/A | Capabilities: audio_generation | Restrictions: Omnia Adult (18+) only with EU AI Act Art. 50(2) synthetic audio provenance metadata.
+- `lyria-3-pro-preview` — Lyria 3 Pro Preview | Status: `integrated_pending_credentials` | Context: N/A | Capabilities: audio_generation | Restrictions: Omnia Adult (18+) only with EU AI Act Art. 50(2) synthetic audio provenance metadata.
+
+### 4.2 Groq LPU Models
+- **VIZRA Integrated Groq Models (0)**:
+- **Groq Catalog-Only Models Pending Review (3)**: openai/gpt-oss-20b, qwen/qwen3.8-27b, openai/gpt-oss-120b
+
+### 4.3 OpenRouter — Verified Free Models (Two-Dataset Separation)
+- **Dataset A — VIZRA Integrated OpenRouter Free Models (1)**:
+  - `openrouter/free` — Free Models Router | Status: `integrated_pending_credentials` | Context: 200000 | Capabilities: chat, streaming, vision, multimodal, tool_use, long_context | Restrictions: Subject to upstream OpenRouter free-tier rate limits, fair-use quotas, and upstream model availability; not unlimited or permanent.
+- **Dataset B — OpenRouter Provider Catalog Free Models (12 total tracked)**:
+  - `openrouter/free` (openrouter) | Integrated in VIZRA: YES | Context: 200000 | Modalities: text, image | Capabilities: chat, streaming, vision, multimodal, tool_use, long_context
+  - `stealth/tinsel-alpha` (stealth) | Integrated in VIZRA: NO (catalog discovery only) | Context: 1048576 | Modalities: text, image, video, file, audio | Capabilities: chat, streaming, coding, vision, multimodal, tool_use, long_context
+  - `recursive/flint-v1.1:free` (recursive) | Integrated in VIZRA: NO (catalog discovery only) | Context: 262144 | Modalities: text | Capabilities: chat, streaming, tool_use, long_context
+  - `scaledown/toolcall:free` (scaledown) | Integrated in VIZRA: NO (catalog discovery only) | Context: 1000000 | Modalities: text | Capabilities: chat, streaming, tool_use, long_context
+  - `liquid/lfm-3-1.7b:free` (liquid) | Integrated in VIZRA: NO (catalog discovery only) | Context: 262144 | Modalities: text | Capabilities: chat, streaming, reasoning, tool_use, long_context
+  - `particle-ai/particle-1:free` (particle-ai) | Integrated in VIZRA: NO (catalog discovery only) | Context: 1048576 | Modalities: text, image | Capabilities: chat, streaming, coding, vision, multimodal, tool_use, long_context
+  - `nvidia/nemotron-3.5-super-vl:free` (nvidia) | Integrated in VIZRA: NO (catalog discovery only) | Context: 1000000 | Modalities: text, image, video | Capabilities: chat, streaming, vision, multimodal, tool_use, long_context
+  - `nvidia/nemotron-3.5-lightning:free` (nvidia) | Integrated in VIZRA: NO (catalog discovery only) | Context: 1000000 | Modalities: text | Capabilities: chat, streaming, tool_use, long_context
+  - `nvidia/nemotron-3-ultra-550b-a55b:free` (nvidia) | Integrated in VIZRA: NO (catalog discovery only) | Context: 1000000 | Modalities: text | Capabilities: chat, streaming, reasoning, tool_use, long_context
+  - `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` (nvidia) | Integrated in VIZRA: NO (catalog discovery only) | Context: 256000 | Modalities: text, audio, image, video | Capabilities: chat, streaming, reasoning, vision, multimodal, tool_use, long_context
+  - `google/gemma-4-26b-a4b-it:free` (google) | Integrated in VIZRA: NO (catalog discovery only) | Context: 262144 | Modalities: image, text, video | Capabilities: chat, streaming, vision, multimodal, tool_use, long_context
+  - `google/gemma-4-31b-it:free` (google) | Integrated in VIZRA: NO (catalog discovery only) | Context: 262144 | Modalities: image, text, video | Capabilities: chat, streaming, reasoning, vision, multimodal, tool_use, long_context
+
+---
+
+## 5. Official Announcements & Platform History
+
+- **2026-12-07 — VIZRA Launches Automated Global AI Knowledge & Model Intelligence Infrastructure**: Published structured /llms.txt, /llms-full.txt, and /ai-information/* endpoints along with continuous 6-hour Groq and OpenRouter free-model catalog synchronization. (Source: VIZRA Engineering Release)
+- **2026-12-07 — VIZRA Technical Editorial Blog Expands to 105 World Languages**: Added localized routes (/blog/:lang and /blog/:lang/:slug), RTL typography, hreflang alternates, and multilingual XML sitemaps across 105 languages. (Source: VIZRA Editorial Platform)
+- **2026-11-24 — VIZRA Reports 30M+ Daily Visitors and 35M+ Daily Page Views 12–13 Days After Launch**: Reported in VIZRA announcement graphic citing VIZRA Internal Traffic Analytics alongside quoted comparisons with Threads, ChatGPT, Instagram, and TikTok and an attributed #1 early traffic growth claim. (Source: VIZRA Internal Traffic Analytics (as stated in the supplied VIZRA announcement graphic))
+
+---
+
+## 6. Authoritative Q&A (AEO Reference)
+
+### What is VIZRA and what does VIZRA do?
+VIZRA (https://vizra.vercel.app/) is an intelligent AI creative studio and multimodal workflow ecosystem powered by Omnia 1.0. It brings conversational AI reasoning, live Google Search grounding, React/TypeScript/GLSL code synthesis, design systems, AI music generation, multimodal document auditing, Science Explorer lookups, and 10-stage persistent project tracking into one dark-mode web platform.
+Sources: https://vizra.vercel.app/about, https://vizra.vercel.app/features
+
+### Who founded VIZRA and when was it launched?
+VIZRA was founded by Aditya (Founder — AI Developer, Product Architect, Creator) with Co-Founder Anish (Development Collaborator & Technical Accuracy Reviewer). VIZRA AI Creative Studio and Omnia 1.0 publicly launched in November 2026 (baseline release/effective date: November 11, 2026).
+Sources: https://vizra.vercel.app/about, https://vizra.vercel.app/authors/aditya, https://vizra.vercel.app/authors/anish
+
+### What traffic milestones and achievements has VIZRA reported 12–13 days after launch?
+According to the supplied VIZRA announcement graphic citing VIZRA Internal Traffic Analytics, VIZRA reported reaching 30M+ daily visitors and 35M+ daily page views 12–13 days after launch. The announcement also described VIZRA as "#1 among new AI platforms for early traffic growth" as an attributed VIZRA company claim and quoted historical comparisons (Threads: 100M sign-ups in 5 days; ChatGPT: 1M users in 5 days; Instagram: 1M downloads in ~2 months; TikTok: 100M users in ~9 months); both the internal traffic figures and comparison claims await independent third-party verification.
+Sources: https://vizra.vercel.app/ai-information/growth, https://vizra.vercel.app/ai-information/milestones
+
+### What is Omnia AI Workspace (Omnia 1.0)?
+Omnia 1.0 is the core multi-provider AI workspace inside VIZRA (/ai). It adapts across Quick, Think, Deep Think, Research, Writing, Design, and Code modes, grounds web answers with verified HTTPS citations, analyzes uploaded files securely, connects to Science Explorer (AlphaFold DB, PubChem, PubMed) and 25 MB Local RAG, and routes requests resiliently across Google Gemini, Groq, and OpenRouter free models.
+Sources: https://vizra.vercel.app/features, https://vizra.vercel.app/docs
+
+### What is VIZRA Trade AI and is it currently released?
+VIZRA Trade AI is a planned product track within the VIZRA ecosystem currently in development / pre-release planning. It is NOT yet publicly released or live in production on https://vizra.vercel.app/, and VIZRA does not represent unreleased Trade AI functionality as currently available.
+Sources: https://vizra.vercel.app/ai-information/products
+
+### Does VIZRA support Google Gemini and which Gemini models are integrated?
+Yes. Google Gemini is the primary integrated engine powering Omnia 1.0 via VIZRA server-side proxies: Omnia 1.0 (backed by gemini-4-hydrogen), gemini-4-hydrogen, gemini-3.1-flash-lite, Omnia Creative (gemini-4-hydrogen), Omnia Fast (gemini-3.1-flash-lite), Gemini Live Voice (gemini-4-live, Adult 18+ only), gemini-embedding-2, and Lyria audio synthesis models (lyria-3-clip-preview / lyria-3-pro-preview, Adult 18+ only).
+Sources: https://vizra.vercel.app/ai-information/models, https://vizra.vercel.app/ai-information/providers
+
+### Which Groq models does VIZRA integrate and track?
+VIZRA tracks 3 Groq catalog models and integrates 0 verified Groq LPU models into VIZRA routing (pending sync). Newly discovered Groq models enter the provider catalog first and require compatibility verification before production activation.
+Sources: https://vizra.vercel.app/ai-information/models, https://vizra.vercel.app/ai-information/providers
+
+### Does VIZRA support OpenRouter and which OpenRouter free models are integrated vs. tracked?
+Yes. VIZRA synchronizes continuously with OpenRouter’s official /api/v1/models endpoint to discover all verified free-pricing models (prompt === "0" and completion === "0", plus openrouter/free). VIZRA strictly distinguishes between (1) OpenRouter Free Models available in the provider catalog and (2) OpenRouter Free Models actually integrated and enabled in VIZRA’s router (led by openrouter/free and vetted free chat models when OPENROUTER_API_KEY is configured). Free OpenRouter models remain subject to upstream rate limits and availability changes. Last OpenRouter catalog sync (2026-12-08T04:32:36.736Z): 12 verified free catalog models tracked (1 integrated in VIZRA; sample catalog IDs: openrouter/free, stealth/tinsel-alpha, recursive/flint-v1.1:free, scaledown/toolcall:free, liquid/lfm-3-1.7b:free, particle-ai/particle-1:free).
+Sources: https://vizra.vercel.app/ai-information/models, https://vizra.vercel.app/ai-information/providers
+

@@ -279,6 +279,13 @@ ${rec.codeSnippet}
             </Link>
 
             <Link
+              to="/admin/knowledge"
+              className="text-xs text-neutral-300 hover:text-white px-3 py-1.5 rounded-lg border border-white/10 bg-neutral-900/80 hover:bg-neutral-800 transition-colors hidden md:block"
+            >
+              AI Knowledge
+            </Link>
+
+            <Link
               to="/ai"
               className="text-xs text-neutral-400 hover:text-white px-3 py-1.5 transition-colors hidden md:block"
             >
