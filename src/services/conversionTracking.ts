@@ -7,7 +7,18 @@ export type ConversionEventName =
   | 'registration_started'
   | 'registration_completed'
   | 'free_tool_used'
-  | 'article_to_product_click';
+  | 'article_to_product_click'
+  | 'first_visit_activated'
+  | 'onboarding_started'
+  | 'onboarding_step_viewed'
+  | 'onboarding_completed'
+  | 'onboarding_skipped'
+  | 'onboarding_revisited'
+  | 'first_task_started'
+  | 'first_task_completed'
+  | 'capability_discovered'
+  | 'first_session_exit'
+  | 'beginner_comprehension_feedback';
 
 export interface ConversionEventPayload {
   page?: string;
@@ -22,6 +33,14 @@ export interface ConversionEventPayload {
   articleSlug?: string;
   placement?: string;
   referrerHost?: string;
+  step?: number;
+  goal?: string;
+  capabilityId?: string;
+  availability?: 'Available' | 'Coming Soon' | 'External Tool';
+  durationSec?: number;
+  isFirstVisit?: boolean;
+  clear?: boolean;
+  mode?: string;
 }
 
 export interface LoggedConversionEvent {
@@ -62,10 +81,22 @@ const ALLOWED_KEYS = new Set([
   'articleSlug',
   'placement',
   'referrerHost',
+  'step',
+  'goal',
+  'capabilityId',
+  'availability',
+  'durationSec',
+  'isFirstVisit',
+  'clear',
+  'mode',
 ]);
 
 const MAX_LOG_ENTRIES = 100;
 const conversionEventLog: LoggedConversionEvent[] = [];
+
+const FIRST_TASK_STARTED_KEY = 'vizra_first_task_started_at_v1';
+const FIRST_TASK_DONE_KEY = 'vizra_first_task_completed_v1';
+const FIRST_VISIT_SEEN_KEY = 'vizra_first_visit_seen_v1';
 
 function sanitizeConversionPayload(
   raw: Record<string, unknown> = {}
@@ -147,6 +178,77 @@ export function trackConversionEvent(
   }
 
   return entry;
+}
+
+/**
+ * Marks the start of a user's first workspace task so we can compute
+ * aggregate, consent-gated time-to-first-successful-task without any PII.
+ */
+export function markFirstTaskStarted(source: string, goal?: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (localStorage.getItem(FIRST_TASK_DONE_KEY) === '1') return;
+    if (!sessionStorage.getItem(FIRST_TASK_STARTED_KEY)) {
+      sessionStorage.setItem(FIRST_TASK_STARTED_KEY, String(Date.now()));
+    }
+    trackConversionEvent('first_task_started', { source, goal });
+  } catch {
+    // Ignore storage restrictions
+  }
+}
+
+/**
+ * Records a user's first successful AI or tool task completion once per browser.
+ */
+export function recordFirstTaskCompleted(mode: string, source = '/ai'): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (localStorage.getItem(FIRST_TASK_DONE_KEY) === '1') return;
+    localStorage.setItem(FIRST_TASK_DONE_KEY, '1');
+    const startedRaw = sessionStorage.getItem(FIRST_TASK_STARTED_KEY);
+    const startedAt = startedRaw ? Number(startedRaw) : NaN;
+    const durationSec =
+      Number.isFinite(startedAt) && startedAt > 0
+        ? Math.max(1, Math.min(3600, Math.round((Date.now() - startedAt) / 1000)))
+        : undefined;
+    trackConversionEvent('first_task_completed', {
+      mode,
+      source,
+      durationSec,
+    });
+  } catch {
+    // Ignore storage restrictions
+  }
+}
+
+/**
+ * Tracks first-visit activation once per browser and detects whether this is a first visit.
+ */
+export function trackFirstVisitActivation(page: string): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    const alreadySeen = localStorage.getItem(FIRST_VISIT_SEEN_KEY) === '1';
+    if (!alreadySeen) {
+      localStorage.setItem(FIRST_VISIT_SEEN_KEY, '1');
+      trackConversionEvent('first_visit_activated', {
+        page,
+        isFirstVisit: true,
+      });
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+export function hasCompletedFirstTask(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return localStorage.getItem(FIRST_TASK_DONE_KEY) === '1';
+  } catch {
+    return false;
+  }
 }
 
 export function getLoggedConversionEvents(): LoggedConversionEvent[] {

@@ -109,6 +109,51 @@ export const PRICING_FAQS: GeoFaqItem[] = [
   },
 ];
 
+export const HOMEPAGE_BEGINNER_FAQS: GeoFaqItem[] = [
+  {
+    id: 'home-what-is-vizra',
+    q: 'What is VIZRA?',
+    a: 'VIZRA is an all-in-one AI workspace where you can ask questions, research topics with real sources, review files, write drafts, design visual concepts, and write code—all in one place.',
+    linkPath: '/about',
+    linkLabel: 'Learn more about VIZRA',
+  },
+  {
+    id: 'home-what-is-omnia',
+    q: 'What is Omnia, and how is it different from VIZRA?',
+    a: 'VIZRA is the overall workspace platform, and Omnia is the AI assistant built inside it. When you open the workspace, Omnia helps you answer questions, research with citations, write, analyze files, and build ideas—and experienced users can also open advanced model controls whenever they want.',
+    linkPath: '/ai',
+    linkLabel: 'Open Omnia in VIZRA',
+  },
+  {
+    id: 'home-beginner-friendly',
+    q: 'Do I need technical AI knowledge to get started?',
+    a: 'Not at all. You can type in plain, everyday language just like messaging a teammate. If you are completely new to AI, you can take our optional 60-second beginner guide or try the Free Prompt Optimizer to see helpful examples right away.',
+    linkPath: '/free-ai-prompt-optimizer',
+    linkLabel: 'Try the Free Prompt Optimizer',
+  },
+  {
+    id: 'home-availability',
+    q: 'Which features are available today vs. coming soon?',
+    a: 'Available today: Omnia conversations (Quick, Think, Research, Create, Code, and Analyze modes), live web search citations, document and image uploads, Creative Studio visual modules, and the Free Prompt Optimizer. Video & Scene Direction and direct third-party cloud connectors (like Google Drive, Notion, and Figma sync) are clearly labeled Coming Soon on our Product Roadmap.',
+    linkPath: '/roadmap',
+    linkLabel: 'View the Product Roadmap',
+  },
+  {
+    id: 'home-pricing',
+    q: 'Can I use VIZRA for free?',
+    a: 'Yes. Creator Free ($0 forever, no credit card required) is live today with Omnia modes, verified web research, file uploads, up to 3 active projects, and the Free Prompt Optimizer. Paid tiers are currently in preview/waitlist and do not charge cards yet.',
+    linkPath: '/pricing',
+    linkLabel: 'Compare plans',
+  },
+  {
+    id: 'home-advanced-models',
+    q: 'Can experienced users choose specific AI models?',
+    a: 'Yes. Beginners never have to worry about model names—Omnia picks a balanced default automatically. Power users and developers can open the model selector inside Omnia anytime to switch between available models and adjust reasoning depth.',
+    linkPath: '/knowledge/ai-models',
+    linkLabel: 'View supported models',
+  },
+];
+
 export function buildFaqPageSchema(items: GeoFaqItem[]): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',

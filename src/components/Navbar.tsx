@@ -27,6 +27,7 @@ import { NotificationCenterTrigger } from './ui/Toast';
 import { LiquidGlassToggle } from './ui/LiquidGlassToggle';
 import { SystemStatusIndicator } from './ui/SystemStatusIndicator';
 import { useCommandPalette } from '../context/CommandPaletteContext';
+import { useOnboarding } from '../context/OnboardingContext';
 import { openCookiePreferencesModal } from './ui/CookieConsent';
 
 export interface NavbarProps {
@@ -45,6 +46,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { openPalette } = useCommandPalette();
+  const { openOnboarding } = useOnboarding();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<OpenDropdown>(null);
@@ -389,6 +391,25 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
                         );
                       })}
                     </div>
+                    <div className="mt-1.5 pt-1.5 border-t border-neutral-200 dark:border-white/[0.06]">
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          closeDropdownsImmediately();
+                          openOnboarding('navbar_platform_menu');
+                        }}
+                        className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-medium text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100/80 dark:text-neutral-300 dark:hover:text-white dark:hover:bg-white/[0.04] transition-colors cursor-pointer"
+                      >
+                        <span className="inline-flex items-center gap-2">
+                          <Compass size={13} className="text-[#C81E1E] dark:text-[#FF6B5E]" aria-hidden="true" />
+                          <span>Beginner Quick Guide (60s)</span>
+                        </span>
+                        <span className="text-[10px] font-mono text-neutral-500 dark:text-neutral-400">
+                          Optional
+                        </span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               )}
@@ -642,6 +663,20 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
                 </Link>
               );
             })}
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                openOnboarding('mobile_drawer');
+              }}
+              className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100/70 dark:text-neutral-300 dark:hover:text-white dark:hover:bg-white/[0.04] transition-colors cursor-pointer"
+            >
+              <span className="flex items-center gap-2.5">
+                <Compass size={15} className="text-[#C81E1E] dark:text-[#FF6B5E]" aria-hidden="true" />
+                <span>Beginner Quick Guide</span>
+              </span>
+              <span className="text-[10px] font-mono text-neutral-500 dark:text-neutral-400">60s</span>
+            </button>
           </div>
 
           {/* Resources Group */}

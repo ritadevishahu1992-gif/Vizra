@@ -23,6 +23,7 @@ import {
   useCommandPalette,
 } from './context/CommandPaletteContext';
 import { StudioPresenceProvider } from './context/StudioPresenceContext';
+import { OnboardingProvider, useOnboarding } from './context/OnboardingContext';
 import { ToastProvider } from './components/ui/Toast';
 import {
   CookieConsent,
@@ -46,6 +47,11 @@ const StudioPresenceOverlay = lazy(() =>
 const LoginModal = lazy(() =>
   import('./components/auth/LoginModal').then((m) => ({
     default: m.LoginModal,
+  }))
+);
+const BeginnerOnboardingModal = lazy(() =>
+  import('./components/onboarding/BeginnerOnboardingModal').then((m) => ({
+    default: m.BeginnerOnboardingModal,
   }))
 );
 
@@ -224,6 +230,7 @@ const RouteMetadataSync: React.FC = () => {
 const DeferredOverlays: React.FC = () => {
   const { isOpen } = useCommandPalette();
   const { isLoginModalOpen } = useAuth();
+  const { isOpen: isOnboardingOpen } = useOnboarding();
   const location = useLocation();
   const isStudioRoute = /^\/(ai|studio|workspace)(\/|$)/.test(location.pathname);
 
@@ -232,6 +239,7 @@ const DeferredOverlays: React.FC = () => {
       {isStudioRoute && <StudioPresenceOverlay />}
       {isOpen && <GlobalCommandPalette />}
       {isLoginModalOpen && <LoginModal />}
+      {isOnboardingOpen && <BeginnerOnboardingModal />}
     </Suspense>
   );
 };
@@ -327,6 +335,7 @@ export default function App() {
         <AuthProvider>
           <ToastProvider>
             <BrowserRouter>
+              <OnboardingProvider>
               <StudioPresenceProvider>
               <CommandPaletteProvider>
                 <RouteMetadataSync />
@@ -432,6 +441,7 @@ export default function App() {
             {allowOptionalAnalytics && <SpeedInsights />}
               </CommandPaletteProvider>
               </StudioPresenceProvider>
+              </OnboardingProvider>
             </BrowserRouter>
           </ToastProvider>
       </AuthProvider>

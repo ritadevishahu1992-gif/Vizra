@@ -32,6 +32,7 @@ import {
 } from '../seo/routeMetadata';
 import { sendMessage } from '../services/aiService';
 import { logSafeInteractionEvent } from '../services/engageEventLogger';
+import { recordFirstTaskCompleted } from '../services/conversionTracking';
 import { requestCreditBalanceRefresh } from '../components/ui/CreditUsageIndicator';
 import { useAuth } from '../context/AuthContext';
 import { VerificationPendingScreen } from '../components/auth/VerificationPendingScreen';
@@ -983,6 +984,7 @@ export const AIPage: React.FC = () => {
           model: currentModel,
           durationMs: Date.now() - turnStartedAt,
         });
+        recordFirstTaskCompleted(currentMode, '/ai');
 
         // If user is authenticated, persist conversation messages to Firestore (NEVER in Temporary Chat)
         if (user?.uid && targetConvId) {

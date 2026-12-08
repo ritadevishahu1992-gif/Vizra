@@ -1,9 +1,9 @@
 # VIZRA — Complete AI Knowledge & Model Intelligence Specification (llms-full.txt)
 
 > Official Website: https://vizra.vercel.app/
-> Schema Updated At: 2026-12-08T12:37:20.839Z
-> Last Provider Sync At: 2026-12-08T12:37:19.777Z
-> Data Integrity Verified At: 2026-12-08T12:37:20.839Z
+> Schema Updated At: 2026-12-08T14:32:08.621Z
+> Last Provider Sync At: 2026-12-08T14:32:08.202Z
+> Data Integrity Verified At: 2026-12-08T14:32:08.621Z
 > Governance Rule: Only approved_published public entries appear in this document. Unreleased products (e.g., Trade AI) and staged studio engines are explicitly labeled IN_DEVELOPMENT / STAGED and never represented as live.
 
 ---
@@ -192,7 +192,7 @@ VIZRA tracks 3 Groq catalog models and integrates 0 verified Groq LPU models int
 Sources: https://vizra.vercel.app/ai-information/models, https://vizra.vercel.app/ai-information/providers
 
 ### Does VIZRA support OpenRouter and which OpenRouter free models are integrated vs. tracked?
-Yes. VIZRA synchronizes continuously with OpenRouter’s official /api/v1/models endpoint to discover all verified free-pricing models (prompt === "0" and completion === "0", plus openrouter/free). VIZRA strictly distinguishes between (1) OpenRouter Free Models available in the provider catalog and (2) OpenRouter Free Models actually integrated and enabled in VIZRA’s router (led by openrouter/free and vetted free chat models when OPENROUTER_API_KEY is configured). Free OpenRouter models remain subject to upstream rate limits and availability changes. Last OpenRouter catalog sync (2026-12-08T12:37:19.777Z): 12 verified free catalog models tracked (1 integrated in VIZRA; sample catalog IDs: openrouter/free, stealth/tinsel-alpha, recursive/flint-v1.1:free, scaledown/toolcall:free, liquid/lfm-3-1.7b:free, particle-ai/particle-1:free).
+Yes. VIZRA synchronizes continuously with OpenRouter’s official /api/v1/models endpoint to discover all verified free-pricing models (prompt === "0" and completion === "0", plus openrouter/free). VIZRA strictly distinguishes between (1) OpenRouter Free Models available in the provider catalog and (2) OpenRouter Free Models actually integrated and enabled in VIZRA’s router (led by openrouter/free and vetted free chat models when OPENROUTER_API_KEY is configured). Free OpenRouter models remain subject to upstream rate limits and availability changes. Last OpenRouter catalog sync (2026-12-08T14:32:08.202Z): 12 verified free catalog models tracked (1 integrated in VIZRA; sample catalog IDs: openrouter/free, stealth/tinsel-alpha, recursive/flint-v1.1:free, scaledown/toolcall:free, liquid/lfm-3-1.7b:free, particle-ai/particle-1:free).
 Sources: https://vizra.vercel.app/ai-information/models, https://vizra.vercel.app/ai-information/providers
 
 ---

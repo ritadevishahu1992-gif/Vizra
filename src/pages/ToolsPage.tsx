@@ -1,360 +1,331 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'motion/react';
 import {
   FileText,
   Palette,
-  Layout,
-  Video,
-  Code,
-  Presentation,
-  Search,
-  Sliders,
   ArrowUpRight,
   ArrowRight,
   CheckCircle2,
+  Clock,
+  ExternalLink,
   HardDrive,
   FileSpreadsheet,
   Github,
   Figma,
   Youtube,
   FileCheck,
+  Compass,
 } from 'lucide-react';
 import { PageLayout } from '../components/PageLayout';
+import {
+  CAPABILITY_GOAL_TABS,
+  WORKSPACE_CAPABILITIES,
+  type CapabilityAvailability,
+  type CapabilityGoalCategory,
+  type WorkspaceCapability,
+} from '../data/capabilitiesCatalog';
+import { useOnboarding } from '../context/OnboardingContext';
+import {
+  markFirstTaskStarted,
+  trackConversionEvent,
+} from '../services/conversionTracking';
 
-type ToolCategoryFilter = 'all' | 'writing' | 'visual' | 'code' | 'research';
-
-interface CreativeToolItem {
-  id: string;
-  name: string;
-  category: ToolCategoryFilter;
-  desc: string;
-  status: 'available' | 'coming_soon';
-  icon: React.ComponentType<{ size?: number; className?: string }>;
-  prompt: string;
-  outputFormat: string;
-}
-
-const TOOLS_LIST: CreativeToolItem[] = [
-  {
-    id: 'write',
-    name: 'Editorial & Script Writing',
-    category: 'writing',
-    desc: 'Cinematic scripts, brand manifestos, technical documentation, and multilingual narrative treatments.',
-    status: 'available',
-    icon: FileText,
-    prompt: 'Write a compelling cinematic script for a short motion reel about obsidian minimalism.',
-    outputFormat: 'Markdown · Screenplay · Structured Copy',
-  },
-  {
-    id: 'design',
-    name: 'Design System & Token Architect',
-    category: 'visual',
-    desc: 'Visual design tokens, WCAG AA contrast scales, typography hierarchies, and layout grids.',
-    status: 'available',
-    icon: Palette,
-    prompt: 'Design a clean dark-mode visual identity palette with crimson accent tokens and Space Grotesk typography.',
-    outputFormat: 'CSS Variables · JSON Tokens · Spec Sheet',
-  },
-  {
-    id: 'image',
-    name: 'Visual & Procedural Canvas Synthesis',
-    category: 'visual',
-    desc: 'High-contrast procedural studio frames, architectural concepts, storyboard compositions, and PNG exports with embedded AI provenance.',
-    status: 'available',
-    icon: Layout,
-    prompt: 'Generate an aesthetic architectural render of an obsidian monolith sanctuary with crimson horizon light.',
-    outputFormat: 'PNG (with Provenance) · Multi-Aspect Ratio',
-  },
-  {
-    id: 'code',
-    name: 'React, TypeScript & Visual Code',
-    category: 'code',
-    desc: 'Generate clean React components, interactive animations, WebGL effects, and full-stack application logic.',
-    status: 'available',
-    icon: Code,
-    prompt: 'Write a smooth animated typography banner component in React and TypeScript.',
-    outputFormat: 'TypeScript · TSX · WebGL Shaders',
-  },
-  {
-    id: 'presentation',
-    name: 'Presentation & Pitch Builder',
-    category: 'writing',
-    desc: 'Structured pitch decks, product launch outlines, and clear speaker notes ready for slides.',
-    status: 'available',
-    icon: Presentation,
-    prompt: 'Create a 6-slide presentation outline for our AI creative workspace product launch.',
-    outputFormat: 'Slide Deck Outline · Speaker Notes',
-  },
-  {
-    id: 'research',
-    name: 'Web-Backed Research',
-    category: 'research',
-    desc: 'Live web research with real clickable sources so you can verify facts quickly.',
-    status: 'available',
-    icon: Search,
-    prompt: 'Research recent breakthroughs in solid-state battery energy density with verified sources.',
-    outputFormat: 'Cited Sources · Research Brief',
-  },
-  {
-    id: 'analyze',
-    name: 'File, Image & Code Review',
-    category: 'research',
-    desc: 'Upload PDFs, spreadsheets, images, or code files for clear summaries and actionable feedback.',
-    status: 'available',
-    icon: Sliders,
-    prompt: 'Analyze this system architecture and identify opportunities to improve speed and accessibility.',
-    outputFormat: 'Summary Report · Action Items',
-  },
-  {
-    id: 'video',
-    name: 'Video & Scene Direction',
-    category: 'visual',
-    desc: 'Multi-camera scene blocking, storyboard pacing, and motion direction — tracked on our dedicated Product Roadmap.',
-    status: 'coming_soon',
-    icon: Video,
-    prompt: 'Plan a short cinematic motion sequence with camera direction notes.',
-    outputFormat: 'Planned · Product Roadmap',
-  },
-];
+const AvailabilityBadge: React.FC<{ status: CapabilityAvailability }> = ({ status }) => {
+  if (status === 'Available') {
+    return (
+      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+        <CheckCircle2 size={13} aria-hidden="true" />
+        <span>Available</span>
+      </span>
+    );
+  }
+  if (status === 'Coming Soon') {
+    return (
+      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-700 dark:text-amber-400">
+        <Clock size={13} aria-hidden="true" />
+        <span>Coming Soon</span>
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-700 dark:text-neutral-300">
+      <ExternalLink size={13} aria-hidden="true" />
+      <span>External Tool</span>
+    </span>
+  );
+};
 
 export const ToolsPage: React.FC = () => {
   const navigate = useNavigate();
-  const [activeFilter, setActiveFilter] = useState<ToolCategoryFilter>('all');
-  const [stagingNotice, setStagingNotice] = useState<string | null>(null);
+  const { openOnboarding } = useOnboarding();
+  const [activeFilter, setActiveFilter] = useState<'all' | CapabilityGoalCategory>('all');
 
-  const filteredTools =
-    activeFilter === 'all'
-      ? TOOLS_LIST
-      : TOOLS_LIST.filter((t) => t.category === activeFilter);
+  const filteredTools = useMemo(() => {
+    if (activeFilter === 'all') return WORKSPACE_CAPABILITIES;
+    return WORKSPACE_CAPABILITIES.filter((item) => item.goalCategory === activeFilter);
+  }, [activeFilter]);
 
-  const handleLaunchTool = (tool: CreativeToolItem) => {
-    if (tool.status === 'coming_soon') {
-      setStagingNotice(
-        `${tool.name} is currently in staging on the Studio Roadmap. Redirecting you to inspect the interactive prototype...`
-      );
-      setTimeout(() => {
-        setStagingNotice(null);
-      }, 4000);
-      return;
+  const handleLaunchCapability = (cap: WorkspaceCapability) => {
+    trackConversionEvent('capability_discovered', {
+      source: '/tools',
+      capabilityId: cap.id,
+      goal: cap.goalCategory,
+      availability: cap.availability,
+      target: cap.to,
+    });
+
+    if (cap.availability === 'Available' && cap.to.startsWith('/ai')) {
+      try {
+        sessionStorage.setItem('vizra_initial_prompt', cap.starterPrompt);
+      } catch {
+        // Ignore storage errors
+      }
+      markFirstTaskStarted('tools_page', cap.id);
     }
-    sessionStorage.setItem('vizra_initial_prompt', tool.prompt);
-    navigate('/ai');
+
+    if (cap.to === '/tools#integrations') {
+      const el = document.getElementById('integrations');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+    }
+
+    navigate(cap.to);
   };
 
   return (
     <PageLayout
-      title="AI Tools & Create Hub — Vizra AI Creative Studio"
-      description="Launch 8 specialized AI creative tools in Omnia 1.0 for scriptwriting, design systems, visual synthesis, React and GLSL shaders, presentations, and research."
+      title="AI Tools & Capabilities — VIZRA All-in-One AI Workspace"
+      description="Explore what you can do inside VIZRA organized by your goals: ask questions, research with sources, write drafts, review files, design visuals, and write code with Omnia."
       canonicalPath="/tools"
     >
-      {/* Staging Toast Notice */}
-      <AnimatePresence>
-        {stagingNotice && (
-          <motion.div
-            initial={{ opacity: 0, y: -16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -16 }}
-            className="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-[#141414] border border-white/[0.15] shadow-2xl text-xs text-white flex items-center gap-3"
-          >
-            <span className="text-[#EB3B2D] font-mono uppercase">Planned</span>
-            <span>{stagingNotice}</span>
-            <Link
-              to="/roadmap"
-              className="text-[#EB3B2D] hover:underline font-medium whitespace-nowrap"
-            >
-              View Roadmap →
-            </Link>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {/* Page Header */}
       <section className="pt-28 md:pt-36 pb-14 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto border-b border-neutral-200 dark:border-white/[0.06]">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
           <div className="max-w-3xl space-y-4">
-            <div className="typo-eyebrow">Create Hub · Specialized Disciplines</div>
-            <h1 className="typo-page-title text-neutral-950 dark:text-white">
-              One intelligence. Every creative discipline.
+            <div className="typo-eyebrow">VIZRA Capabilities · Organized by Goal</div>
+            <h1 className="typo-page-title text-neutral-950 dark:text-white text-balance">
+              Find the right tool for what you want to accomplish.
             </h1>
             <p className="typo-body-lg text-neutral-600 dark:text-neutral-400">
-              Select any specialized tool below to pre-configure Omnia 1.0 with the appropriate model routing, output schema, and workspace controls.
+              Every capability below is written in plain language and clearly marked as{' '}
+              <strong className="font-semibold text-neutral-900 dark:text-white">Available</strong>,{' '}
+              <strong className="font-semibold text-neutral-900 dark:text-white">Coming Soon</strong>, or{' '}
+              <strong className="font-semibold text-neutral-900 dark:text-white">External Tool</strong>.
             </p>
           </div>
 
-          {/* Interactive Discipline Filter Bar */}
-          <div className="inline-flex flex-wrap items-center gap-1 p-1.5 rounded-xl bg-neutral-100 dark:bg-[#111111] border border-neutral-200 dark:border-white/[0.08] self-start">
-            {[
-              { id: 'all' as const, label: 'All Tools (8)' },
-              { id: 'writing' as const, label: 'Writing & Decks' },
-              { id: 'visual' as const, label: 'Visual & Design' },
-              { id: 'code' as const, label: 'Code & Shaders' },
-              { id: 'research' as const, label: 'Research & Audit' },
-            ].map((tab) => (
+          <button
+            type="button"
+            onClick={() => openOnboarding('tools_header')}
+            className="px-4 py-2.5 rounded-xl bg-white hover:bg-neutral-100 dark:bg-[#141418] dark:hover:bg-[#1B1B21] border border-neutral-300 dark:border-white/[0.12] text-xs font-display font-semibold text-neutral-900 dark:text-white inline-flex items-center gap-2 self-start lg:self-auto transition-colors cursor-pointer shrink-0"
+          >
+            <Compass size={14} className="text-[#C81E1E] dark:text-[#FF6B5E]" aria-hidden="true" />
+            <span>Not sure where to start? Take 60s guide</span>
+          </button>
+        </div>
+
+        {/* Interactive Goal Filter Bar */}
+        <div
+          role="tablist"
+          aria-label="Filter tools by user goal"
+          className="mt-8 flex flex-wrap items-center gap-1.5"
+        >
+          {CAPABILITY_GOAL_TABS.map((tab) => {
+            const active = activeFilter === tab.id;
+            return (
               <button
                 key={tab.id}
                 type="button"
+                role="tab"
+                aria-selected={active}
                 onClick={() => setActiveFilter(tab.id)}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                  activeFilter === tab.id
-                    ? 'bg-neutral-950 text-white dark:bg-white dark:text-black font-semibold shadow-sm'
-                    : 'text-neutral-700 hover:text-neutral-950 hover:bg-white/80 dark:text-neutral-200 dark:hover:text-white dark:hover:bg-white/[0.08]'
+                className={`px-3.5 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer whitespace-nowrap border ${
+                  active
+                    ? 'bg-neutral-950 text-white border-neutral-950 dark:bg-white dark:text-neutral-950 dark:border-white font-semibold'
+                    : 'bg-white dark:bg-[#111115] text-neutral-700 dark:text-neutral-300 border-neutral-200 dark:border-white/[0.08] hover:border-neutral-400 dark:hover:border-white/[0.22]'
                 }`}
               >
                 {tab.label}
               </button>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Section 01: Create Hub Interactive Tool Grid */}
-      <section className="py-16 md:py-24 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {filteredTools.map((tool) => {
-            const Icon = tool.icon;
-            return (
-              <motion.div
-                key={tool.id}
-                whileHover={{ scale: 1.02, y: -2 }}
-                whileTap={{ scale: 0.99 }}
-                transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                className="p-6 rounded-2xl bg-white dark:bg-[#111111] border border-neutral-200 dark:border-white/[0.08] hover:border-[#DC2626]/60 transition-colors flex flex-col justify-between group shadow-sm dark:shadow-none"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="p-2.5 rounded-xl bg-neutral-100 dark:bg-[#171717] border border-neutral-200 dark:border-white/[0.08] text-[#DC2626] dark:text-[#EB3B2D]">
-                      <Icon size={18} />
-                    </div>
-                    <span
-                      className={`text-[11px] font-mono ${
-                        tool.status === 'available'
-                          ? 'text-emerald-700 dark:text-emerald-400'
-                          : 'text-amber-700 dark:text-amber-400'
-                      }`}
-                    >
-                      {tool.status === 'available' ? 'Live' : 'Planned'}
-                    </span>
-                  </div>
-
-                  <h2 className="typo-card-title text-neutral-950 dark:text-white mb-2 group-hover:text-[#DC2626] dark:group-hover:text-[#EB3B2D] transition-colors">
-                    {tool.name}
-                  </h2>
-                  <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed mb-4">
-                    {tool.desc}
-                  </p>
-
-                  <div className="p-3 rounded-xl bg-neutral-50 dark:bg-[#090909] border border-neutral-200 dark:border-white/[0.06] mb-5">
-                    <span className="text-[10px] font-mono uppercase text-neutral-500 block mb-1">
-                      Starter Prompt
-                    </span>
-                    <p className="text-xs text-neutral-700 dark:text-neutral-300 font-mono line-clamp-2">
-                      “{tool.prompt}”
-                    </p>
-                  </div>
-                </div>
-
-                <div className="pt-4 border-t border-neutral-200 dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[11px] font-mono text-neutral-600 dark:text-neutral-300 leading-snug break-words">
-                    {tool.outputFormat}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => handleLaunchTool(tool)}
-                    className="px-3.5 py-1.5 rounded-lg bg-[#DC2626] hover:bg-[#B91C1C] text-white border border-white/15 text-xs font-display font-semibold shadow-sm transition-colors inline-flex items-center gap-1 cursor-pointer shrink-0"
-                  >
-                    <span>{tool.status === 'available' ? 'Launch' : 'Preview'}</span>
-                    <ArrowUpRight size={13} />
-                  </button>
-                </div>
-              </motion.div>
             );
           })}
         </div>
       </section>
 
-      {/* Section 02: Omnia Workspace Overview */}
-      <section className="py-16 md:py-24 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto border-t border-neutral-200 dark:border-white/[0.06]">
-        <div className="max-w-3xl mb-12 space-y-3">
-          <div className="typo-eyebrow">Workspace Interface</div>
+      {/* Section 01: Goal-Based Capability Grid */}
+      <section className="py-14 md:py-20 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {filteredTools.map((tool) => (
+            <div
+              key={tool.id}
+              className="p-6 sm:p-7 rounded-2xl bg-white dark:bg-[#111115] border border-neutral-200 dark:border-white/[0.08] hover:border-neutral-300 dark:hover:border-white/[0.18] transition-colors flex flex-col justify-between gap-6 shadow-sm dark:shadow-none"
+            >
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-3 flex-wrap">
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+                    {tool.goalLabel}
+                  </span>
+                  <AvailabilityBadge status={tool.availability} />
+                </div>
+
+                <h2 className="typo-card-title text-lg sm:text-xl text-neutral-950 dark:text-white">
+                  {tool.title}
+                </h2>
+
+                <dl className="space-y-2.5 text-xs sm:text-sm leading-relaxed">
+                  <div>
+                    <dt className="font-semibold text-neutral-900 dark:text-neutral-100 inline">
+                      What it does:{' '}
+                    </dt>
+                    <dd className="text-neutral-600 dark:text-neutral-400 inline">
+                      {tool.whatItDoes}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="font-semibold text-neutral-900 dark:text-neutral-100 inline">
+                      What you can accomplish:{' '}
+                    </dt>
+                    <dd className="text-neutral-600 dark:text-neutral-400 inline">
+                      {tool.whatYouAccomplish}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="font-semibold text-neutral-900 dark:text-neutral-100 inline">
+                      How to get started:{' '}
+                    </dt>
+                    <dd className="text-neutral-600 dark:text-neutral-400 inline">
+                      {tool.howToGetStarted}
+                    </dd>
+                  </div>
+                </dl>
+
+                {tool.availability === 'Available' && (
+                  <div className="p-3.5 rounded-xl bg-neutral-50 dark:bg-[#0B0B0F] border border-neutral-200 dark:border-white/[0.06]">
+                    <span className="text-[10px] font-mono uppercase text-neutral-500 dark:text-neutral-400 block mb-1">
+                      Example starter prompt
+                    </span>
+                    <p className="text-xs text-neutral-700 dark:text-neutral-300 leading-relaxed">
+                      “{tool.starterPrompt}”
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              <div className="pt-4 border-t border-neutral-200 dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-3">
+                <span className="text-xs text-neutral-500 dark:text-neutral-400">
+                  {tool.availability === 'Available'
+                    ? 'Ready inside VIZRA today'
+                    : tool.availability === 'Coming Soon'
+                    ? 'Tracked on the Product Roadmap'
+                    : 'Works alongside external services'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleLaunchCapability(tool)}
+                  className={`px-4 py-2 rounded-xl text-xs font-display font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer shrink-0 ${
+                    tool.availability === 'Available'
+                      ? 'bg-[#DC2626] hover:bg-[#B91C1C] text-white'
+                      : 'bg-neutral-100 hover:bg-neutral-200 dark:bg-[#19191F] dark:hover:bg-[#23232C] text-neutral-900 dark:text-white border border-neutral-200 dark:border-white/[0.1]'
+                  }`}
+                >
+                  <span>{tool.ctaLabel}</span>
+                  <ArrowUpRight size={13} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Section 02: Inside the Omnia Workspace */}
+      <section className="py-14 md:py-20 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto border-t border-neutral-200 dark:border-white/[0.06]">
+        <div className="max-w-3xl mb-10 space-y-3">
+          <div className="typo-eyebrow">Omnia Inside VIZRA</div>
           <h2 className="typo-section-title text-neutral-950 dark:text-white">
-            Inside the Omnia Workspace
+            One calm workspace — simple for beginners, flexible for pros.
           </h2>
           <p className="typo-body text-neutral-600 dark:text-neutral-400">
-            One calm workspace for your searchable conversations, uploaded files, experimental audio tools, and saved creative projects.
+            Start typing in plain English right away. Advanced model selection and reasoning controls remain tucked cleanly in the header whenever experienced users want them.
           </p>
         </div>
 
         <div className="rounded-2xl border border-neutral-200 dark:border-white/[0.08] bg-white dark:bg-[#111115] p-6 sm:p-8 shadow-sm dark:shadow-none">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-            <div className="lg:col-span-4 space-y-3 flex flex-col justify-between">
+            <div className="lg:col-span-5 space-y-3 flex flex-col justify-between">
               {[
                 {
                   title: 'Searchable Conversation History',
-                  desc: 'Find past ideas quickly with clean markdown export and archiving.',
+                  desc: 'Find past answers quickly, export clean Markdown, or use Temporary Chat when you prefer a private session.',
                 },
                 {
-                  title: 'Flexible Omnia Modes',
-                  desc: 'Switch between Quick, Think, Research, Visuals, and Audio Preview.',
+                  title: 'Goal-Based Modes',
+                  desc: 'Switch between Quick, Think, Research, Create, Code, and Analyze—or let Omnia help automatically.',
                 },
                 {
-                  title: 'Easy File Uploads',
-                  desc: 'Drop PDFs, spreadsheets, images, and code directly into your prompt.',
+                  title: 'Easy File & Image Uploads',
+                  desc: 'Drop PDFs, spreadsheets, text notes, code, or images directly into your conversation.',
                 },
                 {
-                  title: 'Saved Project Context',
-                  desc: 'Keep reference files, citations, and creative milestones together.',
+                  title: 'Optional Advanced Model Controls',
+                  desc: 'Beginners never have to configure models; power users can choose available models anytime.',
                 },
               ].map((feat) => (
                 <div
                   key={feat.title}
-                  className="p-4 rounded-xl bg-neutral-50 dark:bg-[#090909] border border-neutral-200 dark:border-white/[0.06]"
+                  className="p-4 rounded-xl bg-neutral-50 dark:bg-[#0B0B0F] border border-neutral-200 dark:border-white/[0.06]"
                 >
                   <h3 className="font-display text-sm font-semibold text-neutral-950 dark:text-white mb-1">
                     {feat.title}
                   </h3>
-                  <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">{feat.desc}</p>
+                  <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                    {feat.desc}
+                  </p>
                 </div>
               ))}
             </div>
 
-            <div className="lg:col-span-8 rounded-xl bg-neutral-50 dark:bg-[#090909] border border-neutral-200 dark:border-white/[0.08] p-6 flex flex-col justify-between space-y-6">
+            <div className="lg:col-span-7 rounded-xl bg-neutral-50 dark:bg-[#0B0B0F] border border-neutral-200 dark:border-white/[0.08] p-6 flex flex-col justify-between space-y-6">
               <div className="space-y-4">
                 <div className="flex items-center justify-between text-xs text-neutral-600 dark:text-neutral-400 pb-3 border-b border-neutral-200 dark:border-white/[0.06]">
-                  <span className="font-mono">Omnia 1.0 Active Session</span>
-                  <span className="font-mono text-[#DC2626] dark:text-[#EB3B2D]">Multimodal Core Ready</span>
+                  <span className="font-mono">Omnia · AI Assistant inside VIZRA</span>
+                  <AvailabilityBadge status="Available" />
                 </div>
-                <div className="p-5 rounded-xl bg-white dark:bg-[#111111] border border-neutral-200 dark:border-white/[0.06] text-xs sm:text-sm text-neutral-800 dark:text-neutral-200 leading-relaxed">
-                  “Hey! I can answer questions across science, history, coding, and general knowledge, synthesize visual concepts, or help you build 10-stage creative projects whenever you're ready. What are you working on today?”
+                <div className="p-5 rounded-xl bg-white dark:bg-[#141418] border border-neutral-200 dark:border-white/[0.06] text-xs sm:text-sm text-neutral-800 dark:text-neutral-200 leading-relaxed">
+                  “Hi! I’m Omnia, your AI assistant inside VIZRA. You can ask everyday questions, research topics with real web links, review uploaded files, draft scripts or presentations, or write code. What would you like to start with?”
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl bg-white dark:bg-[#141414] border border-neutral-200 dark:border-white/[0.08] space-y-3">
-                <div className="text-xs text-neutral-600 dark:text-neutral-400 font-mono">
-                  Ask anything, attach files, or launch a specialized creation mode…
+              <div className="p-4 rounded-xl bg-white dark:bg-[#141418] border border-neutral-200 dark:border-white/[0.08] space-y-3">
+                <div className="text-xs text-neutral-600 dark:text-neutral-400">
+                  Type naturally, attach a file, or try a beginner starter prompt…
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-neutral-200 dark:border-white/[0.06]">
-                  <div className="flex items-center gap-2 text-xs text-neutral-600 dark:text-neutral-400 font-mono">
+                  <div className="flex items-center gap-2 text-xs text-neutral-600 dark:text-neutral-400">
                     <span>Attach Files</span>
                     <span aria-hidden="true">·</span>
-                    <span>Web Grounding</span>
+                    <span>Verified Sources</span>
                     <span aria-hidden="true">·</span>
-                    <span>Project Memory</span>
+                    <span>Saved Projects</span>
                   </div>
                   <div className="flex items-center gap-2.5">
                     <Link
-                      to="/workspace"
-                      className="px-3.5 py-2 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-900 dark:bg-[#1c1c1c] dark:hover:bg-neutral-800 dark:text-neutral-200 text-xs font-medium transition-colors"
+                      to="/free-ai-prompt-optimizer"
+                      className="px-3.5 py-2 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-900 dark:bg-[#1C1C22] dark:hover:bg-neutral-800 dark:text-neutral-200 text-xs font-medium transition-colors"
                     >
-                      Dashboard Console
+                      Prompt Optimizer
                     </Link>
                     <button
                       type="button"
-                      onClick={() => navigate('/ai')}
-                      className="px-4 py-2 rounded-lg bg-neutral-950 text-white hover:bg-neutral-800 dark:bg-white dark:text-black dark:hover:bg-neutral-200 font-display font-semibold text-xs transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+                      onClick={() => {
+                        markFirstTaskStarted('tools_omnia_preview');
+                        navigate('/ai');
+                      }}
+                      className="px-4 py-2 rounded-lg bg-[#DC2626] hover:bg-[#B91C1C] text-white font-display font-semibold text-xs transition-colors inline-flex items-center gap-1.5 cursor-pointer"
                     >
-                      <span>Open Omnia AI</span>
-                      <ArrowRight size={13} />
+                      <span>Open Omnia</span>
+                      <ArrowRight size={13} aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -364,73 +335,83 @@ export const ToolsPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Section 03: Ecosystem & Integrations */}
+      {/* Section 03: Transparent Integrations & External Tools */}
       <section
         id="integrations"
-        className="py-20 md:py-28 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto border-t border-neutral-200 dark:border-white/[0.06]"
+        className="py-14 md:py-20 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto border-t border-neutral-200 dark:border-white/[0.06] scroll-mt-20"
       >
-        <div className="max-w-3xl mb-12 space-y-3">
-          <div className="typo-eyebrow">Ecosystem & Connectors</div>
-          <h2 className="typo-section-title text-neutral-950 dark:text-white">Connect Your Workflow Tools</h2>
+        <div className="max-w-3xl mb-10 space-y-3">
+          <div className="typo-eyebrow">Integrations &amp; External Tools</div>
+          <h2 className="typo-section-title text-neutral-950 dark:text-white">
+            Transparent separation between live tools, external services, and upcoming connectors.
+          </h2>
           <p className="typo-body text-neutral-600 dark:text-neutral-400">
-            Clear separation between capabilities that are live in production today and third-party workspace connectors currently in staging.
+            We never present planned connectors or third-party external websites as built-in native integrations.
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Available Now */}
-          <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-[#111111] border border-neutral-200 dark:border-white/[0.08] space-y-5 shadow-sm dark:shadow-none">
+          {/* Available Now & External Tool Handoffs */}
+          <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-[#111115] border border-neutral-200 dark:border-white/[0.08] space-y-5 shadow-sm dark:shadow-none">
             <div className="flex items-center justify-between pb-4 border-b border-neutral-200 dark:border-white/[0.06]">
-              <h3 className="typo-card-title text-neutral-950 dark:text-white">Available Now in Production</h3>
-              <span className="text-xs font-mono text-emerald-700 dark:text-emerald-400">Live</span>
+              <h3 className="typo-card-title text-neutral-950 dark:text-white">
+                Working Today
+              </h3>
+              <AvailabilityBadge status="Available" />
             </div>
 
             <div className="space-y-3">
               {[
                 {
-                  name: 'Local Multimodal File Ingestion',
-                  desc: 'Instant parsing for PDF, DOC, TXT, CSV, TypeScript/JS code, and high-res images.',
+                  name: 'Direct File & Image Uploads',
+                  status: 'Available' as const,
+                  desc: 'Upload PDFs, text documents, CSV spreadsheets, code files, and images directly into Omnia.',
                 },
                 {
-                  name: 'Live Google Search Grounding',
-                  desc: 'Real-time factual synthesis with verified HTTPS source citations.',
+                  name: 'Live Web Search Citations',
+                  status: 'Available' as const,
+                  desc: 'Real-time research with clickable HTTPS source links to external websites.',
                 },
                 {
-                  name: 'Interactive 60fps WebGL & Shader Canvas',
-                  desc: 'Procedural animations, D3 usage telemetry charts, and GLSL code synthesis.',
+                  name: 'GitHub Account Sign-In',
+                  status: 'External Tool' as const,
+                  desc: 'Sign in with your external GitHub account via Supabase OAuth in Account Settings.',
                 },
                 {
-                  name: 'Full-Stack Code & Markdown Export',
-                  desc: 'Clean TypeScript, React, Tailwind CSS, and structured document exports.',
+                  name: 'Markdown, Design Token & Code Export',
+                  status: 'External Tool' as const,
+                  desc: 'Copy clean Markdown, CSS tokens, or TypeScript/React code to use in external apps like Notion, Figma, or GitHub.',
                 },
               ].map((item) => (
                 <div
                   key={item.name}
-                  className="p-4 rounded-xl bg-neutral-50 dark:bg-[#090909] border border-neutral-200 dark:border-white/[0.06] flex items-start gap-3"
+                  className="p-4 rounded-xl bg-neutral-50 dark:bg-[#0B0B0F] border border-neutral-200 dark:border-white/[0.06] space-y-1.5"
                 >
-                  <CheckCircle2 size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-                  <div>
-                    <strong className="font-display text-sm font-semibold text-neutral-950 dark:text-white block">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <strong className="font-display text-sm font-semibold text-neutral-950 dark:text-white">
                       {item.name}
                     </strong>
-                    <span className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                      {item.desc}
-                    </span>
+                    <AvailabilityBadge status={item.status} />
                   </div>
+                  <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                    {item.desc}
+                  </p>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Coming Soon Connectors */}
-          <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-[#111111] border border-neutral-200 dark:border-white/[0.08] space-y-5 flex flex-col justify-between shadow-sm dark:shadow-none">
+          {/* Coming Soon Direct Third-Party Connectors */}
+          <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-[#111115] border border-neutral-200 dark:border-white/[0.08] space-y-5 flex flex-col justify-between shadow-sm dark:shadow-none">
             <div>
               <div className="flex items-center justify-between pb-4 border-b border-neutral-200 dark:border-white/[0.06] mb-5">
-                <h3 className="typo-card-title text-neutral-950 dark:text-white">Third-Party Connectors in Staging</h3>
-                <span className="text-xs font-mono text-[#DC2626] dark:text-[#EB3B2D]">Roadmap</span>
+                <h3 className="typo-card-title text-neutral-950 dark:text-white">
+                  Direct Third-Party Sync Connectors
+                </h3>
+                <AvailabilityBadge status="Coming Soon" />
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {[
                   { name: 'Google Drive', icon: HardDrive },
                   { name: 'Google Docs', icon: FileText },
@@ -446,14 +427,14 @@ export const ToolsPage: React.FC = () => {
                   return (
                     <div
                       key={item.name}
-                      className="p-3.5 rounded-xl bg-neutral-50 dark:bg-[#090909] border border-neutral-200 dark:border-white/[0.06] text-center space-y-1.5"
+                      className="p-3.5 rounded-xl bg-neutral-50 dark:bg-[#0B0B0F] border border-neutral-200 dark:border-white/[0.06] text-center space-y-1.5"
                     >
-                      <Icon size={17} className="text-neutral-500 dark:text-neutral-400 mx-auto" />
+                      <Icon size={17} className="text-neutral-500 dark:text-neutral-400 mx-auto" aria-hidden="true" />
                       <div className="text-xs font-medium text-neutral-800 dark:text-neutral-200 truncate">
                         {item.name}
                       </div>
-                      <span className="text-[10px] font-mono text-neutral-500 block">
-                        In Staging
+                      <span className="text-[10px] font-medium text-amber-700 dark:text-amber-400 block">
+                        Coming Soon
                       </span>
                     </div>
                   );
@@ -461,14 +442,14 @@ export const ToolsPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="pt-4 border-t border-neutral-200 dark:border-white/[0.06] flex items-center justify-between text-xs text-neutral-600 dark:text-neutral-400">
-              <span>Want updates when external workspace integrations launch?</span>
+            <div className="pt-4 border-t border-neutral-200 dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-600 dark:text-neutral-400">
+              <span>Track release updates on our public roadmap.</span>
               <Link
-                to="/contact"
-                className="text-neutral-950 dark:text-white hover:text-[#DC2626] dark:hover:text-[#EB3B2D] font-medium inline-flex items-center gap-1"
+                to="/roadmap"
+                className="text-neutral-950 dark:text-white hover:text-[#DC2626] dark:hover:text-[#FF6B5E] font-medium inline-flex items-center gap-1"
               >
-                <span>Join Waitlist</span>
-                <ArrowRight size={13} />
+                <span>View Product Roadmap</span>
+                <ArrowRight size={13} aria-hidden="true" />
               </Link>
             </div>
           </div>

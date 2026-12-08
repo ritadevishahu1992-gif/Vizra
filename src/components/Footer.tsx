@@ -4,6 +4,7 @@ import { VizraLogo } from './VizraLogo';
 import { ArrowUpRight, Sliders } from 'lucide-react';
 import { openCookiePreferencesModal } from './ui/CookieConsent';
 import { useSystemStatus } from '../context/SystemStatusContext';
+import { useOnboarding } from '../context/OnboardingContext';
 
 interface FooterLinkItem {
   label: string;
@@ -91,6 +92,7 @@ const FOOTER_SECTIONS: { title: string; links: FooterLinkItem[] }[] = [
 export const Footer: React.FC = () => {
   const location = useLocation();
   const { availability, availabilityLabel } = useSystemStatus();
+  const { openOnboarding } = useOnboarding();
   const legalEntityDisplay =
     (import.meta as any).env?.VITE_LEGAL_ENTITY_NAME || 'VIZRA AI Creative Studio';
 
@@ -133,8 +135,15 @@ export const Footer: React.FC = () => {
               </span>
             </Link>
             <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-xs">
-              VIZRA — AI Creative Studio. Think, explore, and create with intelligent conversations, creative tools, and visual workflows powered by Omnia.
+              VIZRA is an all-in-one AI workspace. Explore AI, get answers, research ideas, and create with Omnia in one accessible place.
             </p>
+            <button
+              type="button"
+              onClick={() => openOnboarding('footer_brand_column')}
+              className="text-xs font-medium text-[#C81E1E] dark:text-[#FF6B5E] hover:underline underline-offset-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] rounded-sm"
+            >
+              Take or revisit the 60-second beginner guide →
+            </button>
             <div className="pt-1 flex items-center gap-2 text-[11px] font-mono text-neutral-600 dark:text-neutral-400">
               <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotToneClass}`} aria-hidden="true" />
               <span>Omnia</span>
@@ -265,7 +274,7 @@ export const Footer: React.FC = () => {
           </div>
 
           <div className="font-mono text-[11px] text-neutral-600 dark:text-neutral-400">
-            VIZRA — AI Creative Studio
+            VIZRA — All-in-One AI Workspace
           </div>
         </div>
       </div>

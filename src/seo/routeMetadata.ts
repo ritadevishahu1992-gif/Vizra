@@ -350,9 +350,9 @@ const CORE_GEO_FAQ_SCHEMA: Record<string, unknown> = buildFaqPageSchema(CORE_GEO
 export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
   '/': {
     canonicalPath: '/',
-    title: 'Vizra — AI Creative Studio & Omnia 1.0 Workspace',
+    title: 'VIZRA — All-in-One AI Workspace powered by Omnia',
     description:
-      'A modern AI creative studio powered by Omnia 1.0. Generate, design, write, research, and build across 10-stage creative workflows in one unified workspace.',
+      'Everything you need to work with AI. All in one workspace. Explore AI, get answers, research ideas and create with Omnia inside VIZRA.',
     isIndexable: true,
     robots: 'index, follow',
     ogType: 'website',
@@ -361,26 +361,27 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
       WEBSITE_SCHEMA,
       SOFTWARE_APPLICATION_SCHEMA,
       buildWebPageSchema(
-        'Vizra — AI Creative Studio & Omnia 1.0 Workspace',
-        'A modern AI creative studio powered by Omnia 1.0. Generate, design, write, research, and build across 10-stage creative workflows in one unified workspace.',
+        'VIZRA — All-in-One AI Workspace powered by Omnia',
+        'Everything you need to work with AI. All in one workspace. Explore AI, get answers, research ideas and create with Omnia inside VIZRA.',
         '/'
       ),
       CORE_GEO_FAQ_SCHEMA,
     ],
     prehydration: {
-      eyebrow: 'VIZRA AI CREATIVE STUDIO · OMNIA 1.0',
-      h1: 'An intelligent creative workspace. Powered by Omnia 1.0.',
-      lead: 'Think, explore, and create with AI. VIZRA brings intelligent conversations, creative tools and visual workflows together in one workspace, powered by Omnia.',
+      eyebrow: 'VIZRA · ALL-IN-ONE AI WORKSPACE',
+      h1: 'Everything you need to work with AI. All in one workspace.',
+      lead: 'Explore AI, get answers, research ideas and create — all within one accessible workspace, with Omnia as your AI assistant inside VIZRA.',
       sections: [
         {
-          heading: 'Navigate the Vizra Ecosystem',
-          body: 'Every capability in Vizra has a dedicated workspace uniting conversational reasoning, grounded research, specialized tools, 60fps studio engines, and 3D showcase exploration.',
+          heading: 'What You Can Do With VIZRA',
+          body: 'VIZRA is an all-in-one AI workspace organized around real goals for complete beginners, students, creators, designers, developers, and professionals. Omnia is the AI assistant inside VIZRA—simple by default, with advanced model controls available when you want them.',
           bullets: [
-            'Features & Pipeline (/features): Explore the 4 Core Pillars (Think, Create, Build, Explore), 5-Step Idea-to-Finish pipeline, and 10-stage persistent project memory.',
-            'AI Tools & Create Hub (/tools): Launch specialized workflows for scriptwriting, design systems, visual canvas synthesis, React & GLSL code, presentations, and grounded research.',
-            'Creative Studio (/studio): Inspect 4 live creative studio engines (Temporal Motion Synthesis, Omnia Neural Direction, Procedural Shader Synthesis, Kinetic Spatial Typography), with planned R&D concepts separated on /roadmap.',
-            '3D Creative Universe Showcase (/explore): Fly through the 3D perspective tunnel featuring curated AI artworks, inspect synthesis prompts, and launch directly inside Omnia 1.0.',
-            'Compare VIZRA (/compare) & Public Knowledge Base (/knowledge): Inspect factual platform comparisons, verified integrated AI models, technical specifications, and milestones (/achievements).',
+            'Ask Questions & Learn Clearly (Available): Talk with Omnia in plain language inside /ai for explanations, study plans, and step-by-step reasoning.',
+            'Research Topics with Verified Sources (Available): Run live web search with verified clickable HTTPS citations inside Omnia Research mode.',
+            'Write Drafts, Scripts & Presentations (Available): Structure articles, outlines, scripts, and 10-stage creative projects in /tools and /ai.',
+            'Review Documents, Notes & Images (Available): Upload PDFs, CSVs, text files, code, and images directly into Omnia Analyze mode.',
+            'Visual Concepts, Creative Studio & Code (Available): Explore interactive visual modules in /studio, generate React and TypeScript code, or refine prompts without signing in at /free-ai-prompt-optimizer.',
+            'Video & Scene Direction and Direct Cloud Sync (Coming Soon): Transparently separated and tracked on /roadmap, while external tools like GitHub sign-in and Markdown/code hand-off are labeled External Tool.',
           ],
         },
         {
@@ -394,7 +395,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
         },
         {
           heading: 'Frequently Asked Questions About VIZRA',
-          body: 'Verified factual answers on VIZRA, Omnia 1.0, integrated AI models (Google Gemini, Groq, OpenRouter), free access, technical boundaries, and documentation.',
+          body: 'Plain-language answers covering VIZRA, Omnia, availability states, integrated AI providers, free access, technical boundaries, and documentation.',
           faqs: CORE_GEO_FAQS.map((f) => ({ q: f.q, a: f.a })),
         },
       ],

@@ -17,10 +17,14 @@ import {
   Layers,
   Music,
   FilePenLine,
-  Megaphone,
+  MessageSquare,
+  Search,
+  FileText,
+  Compass,
 } from 'lucide-react';
 import { AIMode } from '../../types/ai';
 import { Tooltip } from '../ui/Tooltip';
+import { useOnboarding } from '../../context/OnboardingContext';
 
 interface EmptyStateProps {
   onSelectPrompt: (prompt: string, mode?: AIMode) => void;
@@ -58,48 +62,47 @@ const suggestions: Array<{
   desc: string;
 }> = [
   {
-    category: 'Motion Graphics',
-    icon: Sparkles,
+    category: 'Ask & Learn',
+    icon: MessageSquare,
+    mode: 'quick',
+    prompt: 'Explain how artificial intelligence workspaces work in simple everyday language, with 3 practical examples I can try today.',
+    desc: 'Plain-English answers and step-by-step explanations',
+  },
+  {
+    category: 'Research with Sources',
+    icon: Search,
+    mode: 'research',
+    prompt: 'Compare the most effective evidence-based study methods for retaining new concepts, and include clickable sources.',
+    desc: 'Live web search with verified HTTPS references',
+  },
+  {
+    category: 'Write & Plan',
+    icon: FilePenLine,
     mode: 'create',
-    prompt: 'Design a 60fps kinetic motion graphics concept with camera moves, typography timing, and lighting cues for a brand reveal.',
-    desc: 'Motion direction, easing & visual timing',
+    prompt: 'Help me turn a rough idea into a clear 5-slide presentation outline with talking points for each slide.',
+    desc: 'Draft scripts, articles, outlines & structured plans',
   },
   {
-    category: 'Creative Campaign',
-    icon: Megaphone,
-    mode: 'think',
-    prompt: 'Build a creative campaign idea for a product launch with visual hook, hero storyboard beat sheet, and channel deliverables.',
-    desc: 'Campaign angle, hook & production deliverables',
+    category: 'Review Files & Notes',
+    icon: FileText,
+    mode: 'analyze',
+    prompt: 'Summarize the key points from my notes, highlight unclear sections, and suggest 3 simple next steps.',
+    desc: 'Inspect uploaded PDFs, docs, CSVs & images',
   },
   {
-    category: 'Video Script (Draft)',
-    icon: Film,
-    mode: 'create',
-    prompt: 'Draft a tight 30-second video script with scene-by-scene voiceover, on-screen visual direction, and pacing notes.',
-    desc: 'Scene breakdown, VO & pacing in Draft mode',
-  },
-  {
-    category: 'VFX & Animation Tools',
+    category: 'Creative & Visual Tools',
     icon: Wand2,
     action: 'tools',
     mode: 'create',
-    prompt: 'Explore VFX, keyframe composition, camera motion presets, and animation workflow tools.',
-    desc: 'Launch Creation Tools for palettes, framing & prompts',
+    prompt: 'Explore color palettes, visual framing, storyboards, and creative direction tools.',
+    desc: 'Open Creation Tools for palettes, framing & prompts',
   },
   {
-    category: 'Music Concept',
-    icon: Music,
-    action: 'music',
-    mode: 'create',
-    prompt: 'Create a custom instrumental soundtrack concept (tempo, instruments, mood arc) and preview it in AI Music Studio.',
-    desc: 'Open AI Music Studio to score original audio',
-  },
-  {
-    category: 'Code & Web Research',
+    category: 'Write & Explain Code',
     icon: Code,
     mode: 'code',
-    prompt: 'Explain a technical architecture trade-off or generate clean TypeScript/React code with grounded web references.',
-    desc: 'General Q&A, engineering & structured analysis',
+    prompt: 'Build a clean, accessible React FAQ accordion component in TypeScript and explain how each section works.',
+    desc: 'Generate, explain & debug clean web code',
   },
 ];
 
@@ -117,6 +120,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   onOpenMusicStudio,
   onOpenScienceHub,
 }) => {
+  const { openOnboarding } = useOnboarding();
   if (isTemporaryChat) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center p-6 max-w-2xl mx-auto my-auto">
@@ -225,13 +229,26 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
           <VizraLogo size={24} />
         </div>
 
+        <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#C81E1E] dark:text-[#FF6B5E] mb-1.5">
+          Omnia · Your AI Assistant inside VIZRA
+        </div>
+
         <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-neutral-950 dark:text-zinc-100 mb-2 [text-wrap:balance]">
-          Welcome to Omnia.
+          What would you like to work on today?
         </h1>
 
         <p className="text-neutral-600 dark:text-zinc-400 text-sm sm:text-[15px] max-w-xl leading-relaxed">
-          Ask any question below, or start faster with guided creative workflows, structured drafting, visual tools, and music synthesis.
+          Type in plain language below to get answers, research with real sources, review files, or draft ideas. No technical setup required—and advanced model controls stay available in the top bar anytime.
         </p>
+
+        <button
+          type="button"
+          onClick={() => openOnboarding('omnia_empty_state')}
+          className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-neutral-700 hover:text-[#C81E1E] dark:text-zinc-300 dark:hover:text-[#FF6B5E] transition-colors cursor-pointer"
+        >
+          <Compass size={13} aria-hidden="true" />
+          <span>New to VIZRA? Open the 60-second beginner guide</span>
+        </button>
       </motion.div>
 
       {/* Plain-Language Workspace Feature Guide */}
