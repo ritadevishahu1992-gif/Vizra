@@ -49322,6 +49322,9 @@ var AD_ELIGIBLE_EXACT_PATHS = /* @__PURE__ */ new Set([
   "/studio",
   "/explore",
   "/pricing",
+  "/compare",
+  "/achievements",
+  "/knowledge",
   "/about",
   "/editorial-policy",
   "/authors",
@@ -49354,6 +49357,9 @@ function isAdEligibleRoute(pathname) {
     return true;
   }
   if (normalized.startsWith("/blog/") && normalized.length > "/blog/".length) {
+    return true;
+  }
+  if (normalized.startsWith("/knowledge/") && normalized.length > "/knowledge/".length) {
     return true;
   }
   return false;

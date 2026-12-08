@@ -58,6 +58,9 @@ const AD_ELIGIBLE_EXACT_PATHS = new Set<string>([
   '/studio',
   '/explore',
   '/pricing',
+  '/compare',
+  '/achievements',
+  '/knowledge',
   '/about',
   '/editorial-policy',
   '/authors',
@@ -102,6 +105,9 @@ export function isAdEligibleRoute(pathname: string): boolean {
     return true;
   }
   if (normalized.startsWith('/blog/') && normalized.length > '/blog/'.length) {
+    return true;
+  }
+  if (normalized.startsWith('/knowledge/') && normalized.length > '/knowledge/'.length) {
     return true;
   }
   return false;

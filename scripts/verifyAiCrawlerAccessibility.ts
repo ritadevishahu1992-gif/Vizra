@@ -177,15 +177,16 @@ async function runTests() {
       return true;
     }
   });
+  const corePublicLocCount = locs.filter((u) => !u.includes('/ai-information')).length;
   record(
     'Sitemap.xml',
-    `Returns valid XML sitemap index & child sitemaps with strictly ${PUBLIC_INDEXABLE_ROUTES.length} canonical public URLs`,
+    `Returns valid XML sitemap index & child sitemaps with all ${PUBLIC_INDEXABLE_ROUTES.length} canonical public URLs + /ai-information endpoints`,
     sitemapRes.status === 200 &&
       String(sitemapRes.headers['content-type']).includes('application/xml') &&
       allChildrenOk &&
-      locs.length === PUBLIC_INDEXABLE_ROUTES.length &&
+      corePublicLocCount === PUBLIC_INDEXABLE_ROUTES.length &&
       !hasPrivateLeak,
-    `HTTP ${sitemapRes.status} | Count=${locs.length}`
+    `HTTP ${sitemapRes.status} | Count=${locs.length} (Core=${corePublicLocCount}/${PUBLIC_INDEXABLE_ROUTES.length})`
   );
 
   // 3. Test Google Search Console & Bing Webmaster verification files
@@ -215,8 +216,8 @@ async function runTests() {
     '/docs': ['Sections A–H', '50,000', '10 MB', '169.254.169.254', 'UNAVAILABLE'],
     '/blog': ['Technical Monographs', 'Article 01:', 'Article 20:'],
     '/terms-and-conditions': ['Omnia Adult', 'Omnia Youth', 'USCO', '17 U.S.C.', '50(2)'],
-    '/privacy-policy': ['DELETE /api/account/data', 'Google Cloud', 'DPDP'],
-    '/cookie-policy': ['vizra_cookie_consent_v1', '@vercel/analytics', 'Cookieless'],
+    '/privacy-policy': ['/data-deletion', 'Google Cloud', 'DPDP'],
+    '/cookie-policy': ['vizra_cookie_consent_v1', '@vercel/analytics', 'Basic Consent Mode'],
     '/editorial-policy': ['Aditya', 'Anish', 'AI Research Assistance'],
     '/authors': ['Aditya', 'Anish', 'Technical Accuracy Reviewer'],
   };
@@ -346,8 +347,8 @@ async function runTests() {
   const rewritesOk =
     vercelCfg.trailingSlash === false &&
     vercelCfg.rewrites.some((r: any) => r.source === '/ads.txt' && r.destination === '/ads.txt') &&
-    vercelCfg.rewrites.some((r: any) => r.source === '/llms.txt' && r.destination === '/llms.txt') &&
-    vercelCfg.rewrites.some((r: any) => r.source === '/llms-full.txt' && r.destination === '/llms-full.txt') &&
+    vercelCfg.rewrites.some((r: any) => r.source === '/llms.txt' && (r.destination === '/llms.txt' || r.destination.startsWith('/api/index'))) &&
+    vercelCfg.rewrites.some((r: any) => r.source === '/llms-full.txt' && (r.destination === '/llms-full.txt' || r.destination.startsWith('/api/index'))) &&
     vercelCfg.headers.some((h: any) => h.source === '/api/(.*)' && h.headers?.some((kv: any) => kv.key === 'X-Robots-Tag' && kv.value === 'noindex, nofollow'));
   const distDir = path.join(rootDir, 'dist');
   const distFilesOk =

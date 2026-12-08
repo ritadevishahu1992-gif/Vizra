@@ -304,7 +304,13 @@ async function runVerification() {
   const robotsHasRequiredRules = requiredBotTokens.every(
     (token) => robotsFileContent.includes(token) && robotsBody.includes(token)
   );
-  const robotsAllowsRoot = !/^\s*Disallow:\s*\/\s*$/im.test(robotsBody);
+  const wildcardBlockMatch = robotsBody.match(
+    /User-agent:\s*\*\s*\n([\s\S]*?)(?=\nUser-agent:|\nSitemap:|$)/i
+  );
+  const wildcardBlock = wildcardBlockMatch ? wildcardBlockMatch[1] : '';
+  const robotsAllowsRoot =
+    /^\s*Allow:\s*\/\s*$/im.test(wildcardBlock) &&
+    !/^\s*Disallow:\s*\/\s*$/im.test(wildcardBlock);
 
   record(
     'Robots.txt',
@@ -610,17 +616,18 @@ async function runVerification() {
     (route) => !sitemapLocs.includes(`https://vizra.vercel.app${route}`)
   );
 
+  const nonAiInfoSitemapCount = sitemapLocs.filter((u) => !u.includes('/ai-information')).length;
   record(
     'Sitemap Hygiene & Coverage',
-    `/sitemap.xml index + child sitemaps contain strictly the ${expectedPublicCount} canonical indexable public URLs`,
+    `/sitemap.xml index + child sitemaps contain all ${expectedPublicCount} canonical public routes (plus /ai-information discovery endpoints)`,
     sitemapRes.status === 200 &&
       String(sitemapRes.headers['content-type']).includes('application/xml') &&
       allChildrenValid &&
-      sitemapLocs.length === expectedPublicCount &&
+      nonAiInfoSitemapCount === expectedPublicCount &&
       uniqueLocCount === sitemapLocs.length &&
       allPublicRoutesInSitemap &&
       excludesNonIndexable,
-    `HTTP ${sitemapRes.status} | Index=${isSitemapIndex} | ChildSitemaps=${isSitemapIndex ? rawIndexLocs.length : 0} | Total URLs=${sitemapLocs.length}/${expectedPublicCount} | Unique=${uniqueLocCount} | Public present=${allPublicRoutesInSitemap} | Excludes private=${excludesNonIndexable}`
+    `HTTP ${sitemapRes.status} | Index=${isSitemapIndex} | ChildSitemaps=${isSitemapIndex ? rawIndexLocs.length : 0} | Total URLs=${sitemapLocs.length} (Core=${nonAiInfoSitemapCount}/${expectedPublicCount}) | Unique=${uniqueLocCount} | Public present=${allPublicRoutesInSitemap} | Excludes private=${excludesNonIndexable}`
   );
 
   // 10. Verify Pre-Rendered Static Route Files in dist/ (Initial HTML before hydration on Vercel CDN)

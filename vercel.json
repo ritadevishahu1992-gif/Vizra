@@ -102,19 +102,19 @@
     },
     {
       "source": "/llms.txt",
-      "destination": "/api/index"
+      "destination": "/api/index?__vizra_path=/llms.txt"
     },
     {
       "source": "/llms-full.txt",
-      "destination": "/api/index"
+      "destination": "/api/index?__vizra_path=/llms-full.txt"
     },
     {
       "source": "/ai-information",
-      "destination": "/api/index"
+      "destination": "/api/index?__vizra_path=/ai-information"
     },
     {
       "source": "/ai-information/(.*)",
-      "destination": "/api/index"
+      "destination": "/api/index?__vizra_path=/ai-information/$1"
     },
     {
       "source": "/og-image.png",
