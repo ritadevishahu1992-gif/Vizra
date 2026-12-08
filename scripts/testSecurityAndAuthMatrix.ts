@@ -564,7 +564,7 @@ async function runMatrix() {
     const authContextHardened =
       !authContextSrc.includes('loadPersistedAuthSessionSnapshot') &&
       authContextSrc.includes('onAuthStateChange') &&
-      authContextSrc.includes('supabaseLoginWithGoogle') &&
+      authContextSrc.includes('supabaseLoginWithGitHub') &&
       authContextSrc.includes('purgeUserSessionStorage');
     const cspAllowsGoogleApis =
       securitySrc.includes('https://apis.google.com') &&

@@ -123,12 +123,12 @@ interface AuthContextType {
   openLoginModal: () => void;
   closeLoginModal: () => void;
   clearAuthMessages: () => void;
-  signInWithGoogle: () => Promise<void>;
+  signInWithGitHub: () => Promise<void>;
   signInWithEmail: (email: string, password: string) => Promise<boolean>;
   signUpWithEmail: (name: string, email: string, password: string) => Promise<boolean>;
   resetPassword: (email: string) => Promise<boolean>;
   signOutUser: () => Promise<void>;
-  linkGoogleProvider: () => Promise<{ ok: boolean; message: string }>;
+  linkGitHubProvider: () => Promise<{ ok: boolean; message: string }>;
   linkEmailPasswordProvider: (email: string, password: string) => Promise<{ ok: boolean; message: string }>;
   unlinkAuthProvider: (providerId: string) => Promise<{ ok: boolean; message: string }>;
   resendVerificationEmail: () => Promise<{
@@ -157,12 +157,12 @@ const AuthContext = createContext<AuthContextType>({
   openLoginModal: () => {},
   closeLoginModal: () => {},
   clearAuthMessages: () => {},
-  signInWithGoogle: async () => {},
+  signInWithGitHub: async () => {},
   signInWithEmail: async () => false,
   signUpWithEmail: async () => false,
   resetPassword: async () => false,
   signOutUser: async () => {},
-  linkGoogleProvider: async () => ({ ok: false, message: 'Not signed in.' }),
+  linkGitHubProvider: async () => ({ ok: false, message: 'Not signed in.' }),
   linkEmailPasswordProvider: async () => ({ ok: false, message: 'Not signed in.' }),
   unlinkAuthProvider: async () => ({ ok: false, message: 'Not signed in.' }),
   resendVerificationEmail: async () => ({ ok: false, message: 'Not signed in.' }),
@@ -461,7 +461,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const openSupabaseGoogleOAuthPopup = async (
+  const openSupabaseGitHubOAuthPopup = async (
     mod: SupabaseModule,
     authorizeUrl: string,
     mode: 'signin' | 'link'
@@ -479,21 +479,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const popup = window.open(
       authorizeUrl,
-      'vizra_supabase_google_oauth',
+      'vizra_supabase_github_oauth',
       `width=${width},height=${height},left=${left},top=${top},popup=yes,resizable=yes,scrollbars=yes`
     );
 
     if (!popup) {
       const msg =
-        'Your browser blocked the Google Sign-In popup. Please allow popups for this site or open VIZRA in a full browser tab.';
+        'Your browser blocked the GitHub Sign-In popup. Please allow popups for this site or open VIZRA in a full browser tab.';
       setError(msg);
       return { ok: false, message: msg };
     }
 
     setStatusMessage(
       mode === 'link'
-        ? 'Complete Google account linking in the popup window…'
-        : 'Complete Google Sign-In in the popup window…'
+        ? 'Complete GitHub account linking in the popup window…'
+        : 'Complete GitHub Sign-In in the popup window…'
     );
 
     return new Promise((resolve) => {
@@ -542,7 +542,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
         const code = typeof payload.code === 'string' ? payload.code.trim() : '';
         if (!code) {
-          const msg = 'Google Sign-In did not return an authorization code. Please try again.';
+          const msg = 'GitHub Sign-In did not return an authorization code. Please try again.';
           if (mountedRef.current) {
             setStatusMessage(null);
             setError(msg);
@@ -555,7 +555,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           const { data, error: exchangeErr } = await mod.exchangeSupabaseOAuthCode(code);
           if (exchangeErr || !data.session || !data.user) {
             const msg = mod.formatSupabaseAuthError(
-              exchangeErr || 'Failed to finalize Google Sign-In session.'
+              exchangeErr || 'Failed to finalize GitHub Sign-In session.'
             );
             if (mountedRef.current) {
               setStatusMessage(null);
@@ -572,8 +572,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             setError(null);
             setStatusMessage(
               mode === 'link'
-                ? 'Google account linked successfully.'
-                : 'Signed in with Google.'
+                ? 'GitHub account linked successfully.'
+                : 'Signed in with GitHub.'
             );
             setIsLoginModalOpen(false);
           }
@@ -583,8 +583,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             ok: true,
             message:
               mode === 'link'
-                ? 'Google account linked successfully.'
-                : 'Signed in with Google.',
+                ? 'GitHub account linked successfully.'
+                : 'Signed in with GitHub.',
           });
         } catch (err) {
           const msg = mod.formatSupabaseAuthError(err);
@@ -603,7 +603,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           if (mountedRef.current) {
             setStatusMessage(null);
           }
-          finish({ ok: false, message: 'Google Sign-In window was closed before completion.' });
+          finish({ ok: false, message: 'GitHub Sign-In window was closed before completion.' });
         }
       }, 500);
 
@@ -613,7 +613,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         } catch {
           // Ignore cross-origin close restrictions
         }
-        const msg = 'Google Sign-In timed out. Please try again.';
+        const msg = 'GitHub Sign-In timed out. Please try again.';
         if (mountedRef.current) {
           setStatusMessage(null);
           setError(msg);
@@ -623,7 +623,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
   };
 
-  const signInWithGoogle = async () => {
+  const signInWithGitHub = async () => {
     clearAuthMessages();
     const mod = await ensureSupabaseInitialized();
     if (!mod?.isSupabaseConfigured || !mod.supabase) {
@@ -636,7 +636,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const embedded = isEmbeddedIframe();
 
       if (embedded) {
-        const { data, error: oauthErr } = await mod.supabaseLoginWithGoogle({
+        const { data, error: oauthErr } = await mod.supabaseLoginWithGitHub({
           skipBrowserRedirect: true,
           redirectTo: mod.getOAuthPopupCallbackUrl(),
         });
@@ -645,14 +645,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           return;
         }
         if (!data?.url) {
-          setError('Supabase did not return a Google OAuth authorization URL.');
+          setError('Supabase did not return a GitHub OAuth authorization URL.');
           return;
         }
-        await openSupabaseGoogleOAuthPopup(mod, data.url, 'signin');
+        await openSupabaseGitHubOAuthPopup(mod, data.url, 'signin');
         return;
       }
 
-      const { error: oauthErr } = await mod.supabaseLoginWithGoogle({
+      const { error: oauthErr } = await mod.supabaseLoginWithGitHub({
         skipBrowserRedirect: false,
         redirectTo: mod.getAuthActionRedirectUrl('oauth'),
       });
@@ -660,7 +660,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setError(mod.formatSupabaseAuthError(oauthErr));
       }
     } catch (err) {
-      console.error('Google Sign-in failed:', err);
+      console.error('GitHub Sign-in failed:', err);
       setError(mod.formatSupabaseAuthError(err));
     }
   };
@@ -804,10 +804,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const linkGoogleProvider = async (): Promise<{ ok: boolean; message: string }> => {
+  const linkGitHubProvider = async (): Promise<{ ok: boolean; message: string }> => {
     const mod = await ensureSupabaseInitialized();
     if (!mod?.supabase || !supabaseUser) {
-      return { ok: false, message: 'Sign in first to link Google to your account.' };
+      return { ok: false, message: 'Sign in first to link GitHub to your account.' };
     }
     try {
       clearAuthMessages();
@@ -815,7 +815,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const embedded = isEmbeddedIframe();
 
       if (embedded) {
-        const { data, error: linkErr } = await mod.supabaseLinkGoogleIdentity({
+        const { data, error: linkErr } = await mod.supabaseLinkGitHubIdentity({
           skipBrowserRedirect: true,
           redirectTo: mod.getOAuthPopupCallbackUrl(),
         });
@@ -825,14 +825,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           return { ok: false, message: msg };
         }
         if (!data?.url) {
-          const msg = 'Supabase did not return a Google OAuth linking URL.';
+          const msg = 'Supabase did not return a GitHub OAuth linking URL.';
           setError(msg);
           return { ok: false, message: msg };
         }
-        return await openSupabaseGoogleOAuthPopup(mod, data.url, 'link');
+        return await openSupabaseGitHubOAuthPopup(mod, data.url, 'link');
       }
 
-      const { error: linkErr } = await mod.supabaseLinkGoogleIdentity({
+      const { error: linkErr } = await mod.supabaseLinkGitHubIdentity({
         skipBrowserRedirect: false,
         redirectTo: mod.getAuthActionRedirectUrl('oauth'),
       });
@@ -841,7 +841,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setError(msg);
         return { ok: false, message: msg };
       }
-      return { ok: true, message: 'Redirecting to Google to complete account linking…' };
+      return { ok: true, message: 'Redirecting to GitHub to complete account linking…' };
     } catch (err) {
       const msg = mod.formatSupabaseAuthError(err);
       setError(msg);
@@ -913,7 +913,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         };
       }
       const targetProvider =
-        providerId === 'google.com' ? 'google' : providerId === 'password' ? 'email' : providerId;
+        providerId === 'github.com'
+          ? 'github'
+          : providerId === 'google.com'
+          ? 'google'
+          : providerId === 'password'
+          ? 'email'
+          : providerId;
       const targetIdentity = identities.find((id) => id.provider === targetProvider);
       if (!targetIdentity) {
         return {
@@ -1081,12 +1087,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         openLoginModal,
         closeLoginModal,
         clearAuthMessages,
-        signInWithGoogle,
+        signInWithGitHub,
         signInWithEmail,
         signUpWithEmail,
         resetPassword,
         signOutUser,
-        linkGoogleProvider,
+        linkGitHubProvider,
         linkEmailPasswordProvider,
         unlinkAuthProvider,
         resendVerificationEmail,

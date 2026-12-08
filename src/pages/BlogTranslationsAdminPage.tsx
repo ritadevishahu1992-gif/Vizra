@@ -72,7 +72,7 @@ interface ArticleMatrixPayload {
 }
 
 export const BlogTranslationsAdminPage: React.FC = () => {
-  const { user, signInWithGoogle, signOutUser } = useAuth();
+  const { user, signInWithGitHub, signOutUser } = useAuth();
   const [adminPasskey, setAdminPasskey] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -501,10 +501,10 @@ export const BlogTranslationsAdminPage: React.FC = () => {
             <div className="pt-3 border-t border-white/10">
               <button
                 type="button"
-                onClick={() => signInWithGoogle()}
+                onClick={() => signInWithGitHub()}
                 className="w-full py-2.5 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 text-xs text-neutral-200 transition-colors"
               >
-                Or Sign In with Allowlisted Admin Account
+                Or Sign In with Allowlisted GitHub Admin Account
               </button>
             </div>
           </div>

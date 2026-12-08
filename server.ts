@@ -7686,7 +7686,7 @@ Core Responsibilities:
     res.status(200).send(generateLlmsFullTxt());
   });
 
-  // Lightweight OAuth callback bridge for Supabase Google Sign-In popups (embedded iframe & standalone safe).
+  // Lightweight OAuth callback bridge for Supabase GitHub Sign-In popups (embedded iframe & standalone safe).
   // Returns a minimal HTML page that relays the PKCE code/error to the same-origin opener via postMessage
   // and closes the popup, or safely redirects to /auth/action when opened in a top-level tab.
   app.get(['/auth/callback', '/auth/callback/'], (req, res) => {
@@ -7738,7 +7738,7 @@ Core Responsibilities:
 </head>
 <body>
   <div class="card">
-    <h1>Completing Google Sign-In</h1>
+    <h1>Completing GitHub Sign-In</h1>
     <p id="status">Returning you securely to VIZRA…</p>
   </div>
   <script>

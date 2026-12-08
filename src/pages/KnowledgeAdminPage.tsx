@@ -67,7 +67,7 @@ interface DashboardPayload {
 type AdminTab = 'overview' | 'achievements' | 'models' | 'products' | 'faqs_logs';
 
 export const KnowledgeAdminPage: React.FC = () => {
-  const { user, signInWithGoogle, signOutUser } = useAuth();
+  const { user, signInWithGitHub, signOutUser } = useAuth();
   const [adminPasskey, setAdminPasskey] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -580,10 +580,10 @@ export const KnowledgeAdminPage: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => signInWithGoogle()}
+              onClick={() => signInWithGitHub()}
               className="w-full py-2.5 px-4 rounded-xl bg-white text-black text-sm font-medium hover:bg-neutral-200 transition-colors cursor-pointer"
             >
-              Sign in with Admin Google Account
+              Sign in with Admin GitHub Account
             </button>
 
             <div className="relative flex py-1 items-center">

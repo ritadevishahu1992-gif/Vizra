@@ -93,7 +93,7 @@ export const SettingsPage: React.FC = () => {
     openLoginModal,
     signOutUser,
     resetPassword,
-    linkGoogleProvider,
+    linkGitHubProvider,
     linkEmailPasswordProvider,
     unlinkAuthProvider,
     resendVerificationEmail,
@@ -383,7 +383,7 @@ export const SettingsPage: React.FC = () => {
   };
 
   const linkedProviders = user?.providerData || [];
-  const hasGoogleLinked = linkedProviders.some((p) => p.providerId === 'google.com');
+  const hasGitHubLinked = linkedProviders.some((p) => p.providerId === 'github.com');
   const hasPasswordLinked = linkedProviders.some((p) => p.providerId === 'password');
 
   const handleSavePreferences = () => {
@@ -417,12 +417,12 @@ export const SettingsPage: React.FC = () => {
     setTimeout(() => setClearedNotice(false), 2400);
   };
 
-  const handleLinkGoogle = async () => {
+  const handleLinkGitHub = async () => {
     setIsLinkingProvider(true);
-    const res = await linkGoogleProvider();
+    const res = await linkGitHubProvider();
     setIsLinkingProvider(false);
     toast({
-      title: res.ok ? 'Google linked' : 'Could not link Google',
+      title: res.ok ? 'GitHub linked' : 'Could not link GitHub',
       description: res.message,
       type: res.ok ? 'success' : 'error',
     });
@@ -774,7 +774,7 @@ export const SettingsPage: React.FC = () => {
                   <span>Linked Sign-In Methods</span>
                 </div>
                 <p className="text-[11px] text-neutral-500 dark:text-neutral-400">
-                  Link both Google and Email/Password under one verified UID. Accounts are never silently merged without proof of control.
+                  Link both GitHub and Email/Password under one verified UID. Accounts are never silently merged without proof of control.
                 </p>
                 {!user.emailVerified && (
                   <p className="text-[11px] text-amber-500 dark:text-amber-400 font-medium">
@@ -783,25 +783,25 @@ export const SettingsPage: React.FC = () => {
                 )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                  {/* Google Provider Card */}
+                  {/* GitHub Provider Card */}
                   <div className="p-3.5 rounded-xl bg-neutral-100 dark:bg-neutral-950/80 border border-neutral-200 dark:border-white/10 flex items-center justify-between gap-2">
                     <div>
                       <div className="text-xs font-semibold text-neutral-900 dark:text-white">
-                        Google OAuth
+                        GitHub OAuth
                       </div>
                       <div className="text-[11px] text-neutral-500">
-                        {hasGoogleLinked ? 'Linked to this account' : 'Not linked'}
+                        {hasGitHubLinked ? 'Linked to this account' : 'Not linked'}
                       </div>
                     </div>
-                    {hasGoogleLinked ? (
+                    {hasGitHubLinked ? (
                       <button
                         type="button"
                         disabled={isLinkingProvider || linkedProviders.length <= 1}
-                        onClick={() => handleUnlinkProvider('google.com')}
+                        onClick={() => handleUnlinkProvider('github.com')}
                         title={
                           linkedProviders.length <= 1
-                            ? 'Link another method before unlinking Google'
-                            : 'Unlink Google sign-in'
+                            ? 'Link another method before unlinking GitHub'
+                            : 'Unlink GitHub sign-in'
                         }
                         className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-neutral-200 dark:bg-neutral-800 hover:bg-neutral-300 dark:hover:bg-neutral-700 text-[11px] text-neutral-700 dark:text-neutral-300 disabled:opacity-40 cursor-pointer transition-colors"
                       >
@@ -812,11 +812,11 @@ export const SettingsPage: React.FC = () => {
                       <button
                         type="button"
                         disabled={isLinkingProvider || !user.emailVerified}
-                        onClick={handleLinkGoogle}
+                        onClick={handleLinkGitHub}
                         className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#eb3b2d] hover:bg-[#dc2626] text-white text-[11px] font-medium disabled:opacity-50 cursor-pointer transition-colors"
                       >
                         <Link2 size={11} />
-                        <span>Link Google</span>
+                        <span>Link GitHub</span>
                       </button>
                     )}
                   </div>
@@ -838,7 +838,7 @@ export const SettingsPage: React.FC = () => {
                         onClick={() => handleUnlinkProvider('password')}
                         title={
                           linkedProviders.length <= 1
-                            ? 'Link Google before unlinking Email & Password'
+                            ? 'Link GitHub before unlinking Email & Password'
                             : 'Unlink Email & Password'
                         }
                         className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-neutral-200 dark:bg-neutral-800 hover:bg-neutral-300 dark:hover:bg-neutral-700 text-[11px] text-neutral-700 dark:text-neutral-300 disabled:opacity-40 cursor-pointer transition-colors"

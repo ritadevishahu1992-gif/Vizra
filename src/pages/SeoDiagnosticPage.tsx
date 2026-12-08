@@ -31,7 +31,7 @@ import {
 } from '../seo/routeMetadata';
 
 export const SeoDiagnosticPage: React.FC = () => {
-  const { user, signInWithGoogle, signOutUser, openLoginModal } = useAuth();
+  const { user, signInWithGitHub, signOutUser, openLoginModal } = useAuth();
   const [report, setReport] = useState<SeoAuditReport | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [scanning, setScanning] = useState<boolean>(false);
@@ -318,13 +318,13 @@ ${rec.codeSnippet}
               </p>
 
               <div className="mt-6 space-y-4 text-left">
-                {/* Firebase Google Auth Button */}
+                {/* GitHub Admin OAuth Button */}
                 <button
-                  onClick={signInWithGoogle}
+                  onClick={signInWithGitHub}
                   className="w-full py-2.5 px-4 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-white/10 text-white font-medium text-xs flex items-center justify-center gap-2.5 transition-all shadow-sm cursor-pointer"
                 >
                   <Globe size={16} className="text-[#dc2626]" />
-                  <span>Sign in with Google (Firebase Admin)</span>
+                  <span>Sign in with GitHub (Admin)</span>
                 </button>
 
                 <div className="flex items-center gap-3 my-2 text-neutral-600 text-[11px] font-mono">

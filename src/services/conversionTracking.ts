@@ -15,7 +15,7 @@ export interface ConversionEventPayload {
   source?: string;
   location?: string;
   target?: string;
-  method?: 'google' | 'email';
+  method?: 'github' | 'google' | 'email';
   tool?: string;
   action?: string;
   preset?: string;

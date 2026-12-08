@@ -54,8 +54,9 @@ function createCorrelationId(prefix: string): string {
 
 export function formatAuthProviderLabel(provider?: string): string {
   const normalized = (provider || '').toLowerCase();
+  if (normalized.includes('github')) return 'GitHub Sign-In';
   if (normalized.includes('google')) return 'Google Sign-In';
-  if (normalized.includes('password')) return 'Email & Password';
+  if (normalized.includes('password') || normalized === 'email') return 'Email & Password';
   return provider || 'Supabase Authentication';
 }
 

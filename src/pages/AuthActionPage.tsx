@@ -69,11 +69,11 @@ export const AuthActionPage: React.FC = () => {
 
   const [phase, setPhase] = useState<ActionPhase>('validating');
   const [statusTitle, setStatusTitle] = useState(
-    mode === 'oauth' ? 'Completing Google Sign-In…' : 'Validating security link…'
+    mode === 'oauth' ? 'Completing GitHub Sign-In…' : 'Validating security link…'
   );
   const [statusDetail, setStatusDetail] = useState(
     mode === 'oauth'
-      ? 'Finalizing your verified Google session with VIZRA.'
+      ? 'Finalizing your verified GitHub session with VIZRA.'
       : 'Verifying your authentication link with VIZRA servers.'
   );
   const [targetEmail, setTargetEmail] = useState<string | null>(null);
@@ -142,7 +142,7 @@ export const AuthActionPage: React.FC = () => {
         if (cancelled) return;
         setPhase('error');
         setStatusTitle(
-          mode === 'oauth' ? 'Google Sign-In could not be completed' : 'Verification or reset link expired'
+          mode === 'oauth' ? 'GitHub Sign-In could not be completed' : 'Verification or reset link expired'
         );
         setStatusDetail(formatSupabaseAuthError(hashError || queryError));
         return;
@@ -279,7 +279,7 @@ export const AuthActionPage: React.FC = () => {
         if (cancelled) return;
         setPhase('error');
         setStatusTitle(
-          mode === 'oauth' ? 'Google Sign-In could not be completed' : 'Action could not be completed'
+          mode === 'oauth' ? 'GitHub Sign-In could not be completed' : 'Action could not be completed'
         );
         setStatusDetail(formatSupabaseAuthError(err));
       }

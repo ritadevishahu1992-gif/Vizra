@@ -338,7 +338,7 @@ export const VoiceLiveModal: React.FC<VoiceLiveModalProps> = ({ isOpen, onClose 
           <p className="text-sm font-medium text-white">{statusText}</p>
           <p className="text-xs text-neutral-400 mt-1">
             {isAuthRequired
-              ? 'Sign in with Google or your VIZRA email account to authorize real-time voice audio.'
+              ? 'Sign in with GitHub or your VIZRA email account to authorize real-time voice audio.'
               : isConnected
               ? isSpeaking
                 ? 'Omnia is speaking...'

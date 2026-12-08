@@ -204,7 +204,7 @@ export function renderUserLoginEmailHtml(params: UserLoginNotificationParams): s
                 <tr>
                   <td>
                     <p style="margin: 0; color: #731e17; font-size: 13px; line-height: 1.5;">
-                      <strong>Don't recognize this sign-in?</strong> If you did not sign in recently, someone else may have gained access to your Google account. Please immediately review your account activity and change your credentials.
+                      <strong>Don't recognize this sign-in?</strong> If you did not sign in recently, someone else may have gained access to your VIZRA or linked GitHub account. Please immediately review your account activity and change your credentials.
                     </p>
                   </td>
                 </tr>

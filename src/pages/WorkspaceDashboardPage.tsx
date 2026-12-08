@@ -1090,7 +1090,7 @@ export const WorkspaceDashboardPage: React.FC = () => {
                 <p className="text-[11px] text-neutral-400 leading-relaxed">
                   {user
                     ? `Signed in as ${user.email}. Firestore synchronization and ID token verification are active.`
-                    : 'Sign in with Google or Email to enable persistent Firestore cloud storage.'}
+                    : 'Sign in with GitHub or Email to enable persistent Firestore cloud storage.'}
                 </p>
               </div>
 

@@ -245,7 +245,7 @@ export async function exchangeSupabaseOAuthCode(code: string): Promise<{
 
       return {
         data: { user: null, session: null },
-        error: error ? new Error(error.message) : new Error('Could not complete Google sign-in.'),
+        error: error ? new Error(error.message) : new Error('Could not complete GitHub sign-in.'),
       };
     } catch (err) {
       const fallback = await client.auth.getSession().catch(() => ({ data: { session: null } }));
@@ -348,16 +348,16 @@ export function formatSupabaseAuthError(err: unknown): string {
     return 'New password must be different from your current password.';
   }
   if (lower.includes('provider is not enabled') || lower.includes('unsupported provider')) {
-    return 'Google Sign-In is not yet enabled in Supabase Authentication → Providers → Google.';
+    return 'GitHub Sign-In is not yet enabled in Supabase Authentication → Providers → GitHub.';
   }
   if (lower.includes('access_denied') || lower.includes('cancelled') || lower.includes('canceled')) {
-    return 'Google Sign-In was cancelled before completion. You can try again anytime.';
+    return 'GitHub Sign-In was cancelled before completion. You can try again anytime.';
   }
   if (lower.includes('redirect_uri_mismatch')) {
-    return 'Google OAuth redirect URI mismatch. Verify https://vuhgmnqwlysoeesuecfg.supabase.co/auth/v1/callback is added in Google Cloud Console.';
+    return 'GitHub OAuth callback URL mismatch. Verify https://vuhgmnqwlysoeesuecfg.supabase.co/auth/v1/callback is configured in your GitHub OAuth App.';
   }
   if (lower.includes('bad_oauth_state') || lower.includes('code verifier') || lower.includes('invalid flow state')) {
-    return 'Your Google Sign-In session expired or was opened in a different window. Please try signing in again.';
+    return 'Your GitHub Sign-In session expired or was opened in a different window. Please try signing in again.';
   }
   if (lower.includes('manual linking') || lower.includes('identity')) {
     return message;
@@ -411,6 +411,8 @@ export function mapSupabaseUserToVizraUser(
     (typeof meta.full_name === 'string' && meta.full_name.trim()) ||
     (typeof meta.display_name === 'string' && meta.display_name.trim()) ||
     (typeof meta.name === 'string' && meta.name.trim()) ||
+    (typeof meta.user_name === 'string' && meta.user_name.trim()) ||
+    (typeof meta.preferred_username === 'string' && meta.preferred_username.trim()) ||
     null;
   const photoURL =
     (typeof meta.avatar_url === 'string' && meta.avatar_url.trim()) ||
@@ -424,6 +426,8 @@ export function mapSupabaseUserToVizraUser(
           providerId:
             identity.provider === 'email'
               ? 'password'
+              : identity.provider === 'github'
+              ? 'github.com'
               : identity.provider === 'google'
               ? 'google.com'
               : identity.provider,
@@ -436,7 +440,11 @@ export function mapSupabaseUserToVizraUser(
       : [
           {
             providerId:
-              sbUser.app_metadata?.provider === 'google' ? 'google.com' : 'password',
+              sbUser.app_metadata?.provider === 'github'
+                ? 'github.com'
+                : sbUser.app_metadata?.provider === 'google'
+                ? 'google.com'
+                : 'password',
             uid: sbUser.id,
             displayName,
             email: sbUser.email ?? null,
@@ -498,24 +506,20 @@ export async function supabaseLoginWithEmail(email: string, password: string) {
   });
 }
 
-export interface GoogleOAuthOptions {
+export interface GitHubOAuthOptions {
   skipBrowserRedirect?: boolean;
   redirectTo?: string;
 }
 
-export async function supabaseLoginWithGoogle(options?: GoogleOAuthOptions) {
+export async function supabaseLoginWithGitHub(options?: GitHubOAuthOptions) {
   const client = getSupabaseClient();
   const redirectTo = options?.redirectTo || getAuthActionRedirectUrl('oauth');
   return client.auth.signInWithOAuth({
-    provider: 'google',
+    provider: 'github',
     options: {
       redirectTo,
       skipBrowserRedirect: Boolean(options?.skipBrowserRedirect),
-      scopes: 'openid email profile',
-      queryParams: {
-        access_type: 'offline',
-        prompt: 'select_account',
-      },
+      scopes: 'read:user user:email',
     },
   });
 }
@@ -563,18 +567,15 @@ export async function supabaseGetUserIdentities(): Promise<UserIdentity[]> {
   return data.identities;
 }
 
-export async function supabaseLinkGoogleIdentity(options?: GoogleOAuthOptions) {
+export async function supabaseLinkGitHubIdentity(options?: GitHubOAuthOptions) {
   const client = getSupabaseClient();
   const redirectTo = options?.redirectTo || getAuthActionRedirectUrl('oauth');
   return client.auth.linkIdentity({
-    provider: 'google',
+    provider: 'github',
     options: {
       redirectTo,
       skipBrowserRedirect: Boolean(options?.skipBrowserRedirect),
-      scopes: 'openid email profile',
-      queryParams: {
-        prompt: 'select_account',
-      },
+      scopes: 'read:user user:email',
     },
   });
 }
