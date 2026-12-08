@@ -46,10 +46,8 @@ function readPublicEnv(key: string): string {
   return '';
 }
 
-export const SUPABASE_URL: string =
-  readPublicEnv('VITE_SUPABASE_URL') ||
-  readPublicEnv('NEXT_PUBLIC_SUPABASE_URL') ||
-  readPublicEnv('SUPABASE_URL');
+export const DEFAULT_SUPABASE_PROJECT_URL = 'https://vuhgmnqwlysoeesuecfg.supabase.co';
+export const SUPABASE_OAUTH_CALLBACK_PATH = '/auth/v1/callback';
 
 export const SUPABASE_PUBLISHABLE_KEY: string =
   readPublicEnv('VITE_SUPABASE_PUBLISHABLE_KEY') ||
@@ -59,6 +57,14 @@ export const SUPABASE_PUBLISHABLE_KEY: string =
   readPublicEnv('SUPABASE_PUBLISHABLE_KEY') ||
   readPublicEnv('SUPABASE_ANON_KEY');
 
+const CONFIGURED_SUPABASE_URL: string =
+  readPublicEnv('VITE_SUPABASE_URL') ||
+  readPublicEnv('NEXT_PUBLIC_SUPABASE_URL') ||
+  readPublicEnv('SUPABASE_URL');
+
+export const SUPABASE_URL: string =
+  CONFIGURED_SUPABASE_URL || (SUPABASE_PUBLISHABLE_KEY ? DEFAULT_SUPABASE_PROJECT_URL : '');
+
 export const isSupabaseConfigured: boolean = Boolean(
   SUPABASE_URL &&
     SUPABASE_PUBLISHABLE_KEY &&
@@ -66,8 +72,17 @@ export const isSupabaseConfigured: boolean = Boolean(
 );
 
 export const SUPABASE_AUTH_STORAGE_KEY = 'vizra_supabase_auth_session_v1';
+export const OAUTH_RETURN_PATH_STORAGE_KEY = 'vizra_oauth_return_path_v1';
+export const OAUTH_POPUP_MESSAGE_TYPE = 'VIZRA_SUPABASE_OAUTH_CALLBACK';
 
 let singletonClient: SupabaseClient | null = null;
+const inflightPkceExchanges = new Map<
+  string,
+  Promise<{
+    data: { user: SupabaseUser | null; session: Session | null };
+    error: Error | null;
+  }>
+>();
 
 function createCentralizedSupabaseClient(): SupabaseClient | null {
   if (!isSupabaseConfigured) {
@@ -103,6 +118,11 @@ export function getSupabaseClient(): SupabaseClient {
   return supabase;
 }
 
+export function getSupabaseOAuthCallbackUrl(): string {
+  const baseUrl = (SUPABASE_URL || DEFAULT_SUPABASE_PROJECT_URL).replace(/\/+$/, '');
+  return `${baseUrl}${SUPABASE_OAUTH_CALLBACK_PATH}`;
+}
+
 export function getAuthActionRedirectUrl(
   mode?: 'signup' | 'recovery' | 'oauth' | 'email_change'
 ): string | undefined {
@@ -114,6 +134,143 @@ export function getAuthActionRedirectUrl(
     params.set('mode', mode);
   }
   return `${window.location.origin}/auth/action?${params.toString()}`;
+}
+
+export function getOAuthPopupCallbackUrl(): string | undefined {
+  if (typeof window === 'undefined' || !window.location?.origin) {
+    return undefined;
+  }
+  return `${window.location.origin}/auth/callback`;
+}
+
+export function isTrustedSupabaseAuthorizeUrl(candidateUrl: string): boolean {
+  try {
+    const parsed = new URL(candidateUrl);
+    if (parsed.protocol !== 'https:') return false;
+    const expectedOrigin = new URL(SUPABASE_URL || DEFAULT_SUPABASE_PROJECT_URL).origin;
+    return parsed.origin === expectedOrigin;
+  } catch {
+    return false;
+  }
+}
+
+export function savePostOAuthReturnPath(pathname?: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const raw =
+      typeof pathname === 'string' && pathname.trim()
+        ? pathname.trim()
+        : `${window.location.pathname || '/ai'}${window.location.search || ''}`;
+    if (raw.startsWith('/') && !raw.startsWith('//') && !raw.startsWith('/auth/')) {
+      sessionStorage.setItem(OAUTH_RETURN_PATH_STORAGE_KEY, raw);
+    }
+  } catch {
+    // Ignore sessionStorage restrictions
+  }
+}
+
+export function consumePostOAuthReturnPath(fallback = '/ai'): string {
+  if (typeof window === 'undefined') return fallback;
+  try {
+    const stored = sessionStorage.getItem(OAUTH_RETURN_PATH_STORAGE_KEY);
+    sessionStorage.removeItem(OAUTH_RETURN_PATH_STORAGE_KEY);
+    if (stored && stored.startsWith('/') && !stored.startsWith('//') && !stored.startsWith('/auth/')) {
+      return stored;
+    }
+  } catch {
+    // Ignore sessionStorage restrictions
+  }
+  return fallback;
+}
+
+/**
+ * Race-safe, single-flight PKCE authorization code exchange.
+ * Handles React StrictMode double-mounts and avoids conflicts when Supabase's
+ * built-in `detectSessionInUrl` already consumed the single-use PKCE verifier.
+ */
+export async function exchangeSupabaseOAuthCode(code: string): Promise<{
+  data: { user: SupabaseUser | null; session: Session | null };
+  error: Error | null;
+}> {
+  const client = getSupabaseClient();
+  const cleanCode = code.trim();
+  if (!cleanCode) {
+    return {
+      data: { user: null, session: null },
+      error: new Error('Missing OAuth authorization code.'),
+    };
+  }
+
+  const existingPromise = inflightPkceExchanges.get(cleanCode);
+  if (existingPromise) {
+    return existingPromise;
+  }
+
+  const promise = (async () => {
+    try {
+      // If Supabase detectSessionInUrl already established a session, reuse it
+      const existing = await client.auth.getSession();
+      if (existing.data.session?.user) {
+        return {
+          data: {
+            user: existing.data.session.user,
+            session: existing.data.session,
+          },
+          error: null,
+        };
+      }
+
+      const { data, error } = await client.auth.exchangeCodeForSession(cleanCode);
+      if (!error && data.session) {
+        return {
+          data: {
+            user: data.user ?? data.session.user ?? null,
+            session: data.session,
+          },
+          error: null,
+        };
+      }
+
+      // If detectSessionInUrl raced ahead and consumed the verifier, confirm session now
+      const fallback = await client.auth.getSession();
+      if (fallback.data.session?.user) {
+        return {
+          data: {
+            user: fallback.data.session.user,
+            session: fallback.data.session,
+          },
+          error: null,
+        };
+      }
+
+      return {
+        data: { user: null, session: null },
+        error: error ? new Error(error.message) : new Error('Could not complete Google sign-in.'),
+      };
+    } catch (err) {
+      const fallback = await client.auth.getSession().catch(() => ({ data: { session: null } }));
+      if (fallback.data.session?.user) {
+        return {
+          data: {
+            user: fallback.data.session.user,
+            session: fallback.data.session,
+          },
+          error: null,
+        };
+      }
+      return {
+        data: { user: null, session: null },
+        error: err instanceof Error ? err : new Error(String(err || 'OAuth code exchange failed.')),
+      };
+    } finally {
+      setTimeout(() => {
+        inflightPkceExchanges.delete(cleanCode);
+      }, 5000);
+    }
+  })();
+
+  inflightPkceExchanges.set(cleanCode, promise);
+  return promise;
 }
 
 export async function getActiveSupabaseAccessToken(
@@ -191,7 +348,16 @@ export function formatSupabaseAuthError(err: unknown): string {
     return 'New password must be different from your current password.';
   }
   if (lower.includes('provider is not enabled') || lower.includes('unsupported provider')) {
-    return 'Google sign-in provider is not yet enabled in Supabase Authentication → Providers.';
+    return 'Google Sign-In is not yet enabled in Supabase Authentication → Providers → Google.';
+  }
+  if (lower.includes('access_denied') || lower.includes('cancelled') || lower.includes('canceled')) {
+    return 'Google Sign-In was cancelled before completion. You can try again anytime.';
+  }
+  if (lower.includes('redirect_uri_mismatch')) {
+    return 'Google OAuth redirect URI mismatch. Verify https://vuhgmnqwlysoeesuecfg.supabase.co/auth/v1/callback is added in Google Cloud Console.';
+  }
+  if (lower.includes('bad_oauth_state') || lower.includes('code verifier') || lower.includes('invalid flow state')) {
+    return 'Your Google Sign-In session expired or was opened in a different window. Please try signing in again.';
   }
   if (lower.includes('manual linking') || lower.includes('identity')) {
     return message;
@@ -200,7 +366,7 @@ export function formatSupabaseAuthError(err: unknown): string {
     return 'Network error while communicating with authentication servers. Check your connection and try again.';
   }
   if (lower.includes('signups not allowed')) {
-    return 'Email registrations are currently disabled in Supabase Auth settings.';
+    return 'Registrations are currently disabled in Supabase Auth settings.';
   }
 
   return message || 'Authentication failed. Please try again.';
@@ -332,12 +498,20 @@ export async function supabaseLoginWithEmail(email: string, password: string) {
   });
 }
 
-export async function supabaseLoginWithGoogle() {
+export interface GoogleOAuthOptions {
+  skipBrowserRedirect?: boolean;
+  redirectTo?: string;
+}
+
+export async function supabaseLoginWithGoogle(options?: GoogleOAuthOptions) {
   const client = getSupabaseClient();
+  const redirectTo = options?.redirectTo || getAuthActionRedirectUrl('oauth');
   return client.auth.signInWithOAuth({
     provider: 'google',
     options: {
-      redirectTo: getAuthActionRedirectUrl('oauth'),
+      redirectTo,
+      skipBrowserRedirect: Boolean(options?.skipBrowserRedirect),
+      scopes: 'openid email profile',
       queryParams: {
         access_type: 'offline',
         prompt: 'select_account',
@@ -389,12 +563,15 @@ export async function supabaseGetUserIdentities(): Promise<UserIdentity[]> {
   return data.identities;
 }
 
-export async function supabaseLinkGoogleIdentity() {
+export async function supabaseLinkGoogleIdentity(options?: GoogleOAuthOptions) {
   const client = getSupabaseClient();
+  const redirectTo = options?.redirectTo || getAuthActionRedirectUrl('oauth');
   return client.auth.linkIdentity({
     provider: 'google',
     options: {
-      redirectTo: getAuthActionRedirectUrl('oauth'),
+      redirectTo,
+      skipBrowserRedirect: Boolean(options?.skipBrowserRedirect),
+      scopes: 'openid email profile',
       queryParams: {
         prompt: 'select_account',
       },

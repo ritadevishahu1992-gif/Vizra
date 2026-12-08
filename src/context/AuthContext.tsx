@@ -25,10 +25,7 @@ function readPublicEnvFast(key: string): string {
   return '';
 }
 
-const FAST_SUPABASE_URL =
-  readPublicEnvFast('VITE_SUPABASE_URL') ||
-  readPublicEnvFast('NEXT_PUBLIC_SUPABASE_URL') ||
-  readPublicEnvFast('SUPABASE_URL');
+const DEFAULT_SUPABASE_PROJECT_URL = 'https://vuhgmnqwlysoeesuecfg.supabase.co';
 const FAST_SUPABASE_KEY =
   readPublicEnvFast('VITE_SUPABASE_PUBLISHABLE_KEY') ||
   readPublicEnvFast('VITE_SUPABASE_ANON_KEY') ||
@@ -36,6 +33,11 @@ const FAST_SUPABASE_KEY =
   readPublicEnvFast('NEXT_PUBLIC_SUPABASE_ANON_KEY') ||
   readPublicEnvFast('SUPABASE_PUBLISHABLE_KEY') ||
   readPublicEnvFast('SUPABASE_ANON_KEY');
+const FAST_SUPABASE_URL =
+  readPublicEnvFast('VITE_SUPABASE_URL') ||
+  readPublicEnvFast('NEXT_PUBLIC_SUPABASE_URL') ||
+  readPublicEnvFast('SUPABASE_URL') ||
+  (FAST_SUPABASE_KEY ? DEFAULT_SUPABASE_PROJECT_URL : '');
 
 const isSupabaseConfiguredFast = Boolean(
   FAST_SUPABASE_URL &&
@@ -262,6 +264,27 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             setIsPasswordRecovery(true);
           } else if (event === 'SIGNED_OUT') {
             setIsPasswordRecovery(false);
+          } else if (event === 'SIGNED_IN' && nextSession?.user) {
+            setIsLoginModalOpen(false);
+            // Scrub any stray OAuth code query parameter when returning to site root
+            try {
+              if (
+                typeof window !== 'undefined' &&
+                window.location.pathname !== '/auth/action' &&
+                window.location.search.includes('code=') &&
+                window.history?.replaceState
+              ) {
+                const cleanUrl = new URL(window.location.href);
+                cleanUrl.searchParams.delete('code');
+                window.history.replaceState(
+                  {},
+                  document.title,
+                  `${cleanUrl.pathname}${cleanUrl.search}${cleanUrl.hash}`
+                );
+              }
+            } catch {
+              // Ignore history errors
+            }
           }
 
           const nextUser = nextSession?.user ?? null;
@@ -438,6 +461,168 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const openSupabaseGoogleOAuthPopup = async (
+    mod: SupabaseModule,
+    authorizeUrl: string,
+    mode: 'signin' | 'link'
+  ): Promise<{ ok: boolean; message: string }> => {
+    if (!mod.isTrustedSupabaseAuthorizeUrl(authorizeUrl)) {
+      const msg = 'Blocked untrusted OAuth redirect URL.';
+      setError(msg);
+      return { ok: false, message: msg };
+    }
+
+    const width = 520;
+    const height = 680;
+    const left = Math.max(0, Math.round(window.screenX + (window.outerWidth - width) / 2));
+    const top = Math.max(0, Math.round(window.screenY + (window.outerHeight - height) / 2));
+
+    const popup = window.open(
+      authorizeUrl,
+      'vizra_supabase_google_oauth',
+      `width=${width},height=${height},left=${left},top=${top},popup=yes,resizable=yes,scrollbars=yes`
+    );
+
+    if (!popup) {
+      const msg =
+        'Your browser blocked the Google Sign-In popup. Please allow popups for this site or open VIZRA in a full browser tab.';
+      setError(msg);
+      return { ok: false, message: msg };
+    }
+
+    setStatusMessage(
+      mode === 'link'
+        ? 'Complete Google account linking in the popup window…'
+        : 'Complete Google Sign-In in the popup window…'
+    );
+
+    return new Promise((resolve) => {
+      let settled = false;
+
+      const cleanup = () => {
+        window.removeEventListener('message', handleMessage);
+        window.clearInterval(closedPoll);
+        window.clearTimeout(timeoutId);
+      };
+
+      const finish = (result: { ok: boolean; message: string }) => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        resolve(result);
+      };
+
+      const handleMessage = async (event: MessageEvent) => {
+        if (event.origin !== window.location.origin) return;
+        const payload = event.data as {
+          type?: unknown;
+          code?: unknown;
+          error?: unknown;
+          errorDescription?: unknown;
+        } | null;
+
+        if (!payload || payload.type !== mod.OAUTH_POPUP_MESSAGE_TYPE) return;
+
+        const oauthError =
+          typeof payload.errorDescription === 'string' && payload.errorDescription.trim()
+            ? payload.errorDescription.trim()
+            : typeof payload.error === 'string' && payload.error.trim()
+            ? payload.error.trim()
+            : '';
+
+        if (oauthError) {
+          const msg = mod.formatSupabaseAuthError(oauthError);
+          if (mountedRef.current) {
+            setStatusMessage(null);
+            setError(msg);
+          }
+          finish({ ok: false, message: msg });
+          return;
+        }
+
+        const code = typeof payload.code === 'string' ? payload.code.trim() : '';
+        if (!code) {
+          const msg = 'Google Sign-In did not return an authorization code. Please try again.';
+          if (mountedRef.current) {
+            setStatusMessage(null);
+            setError(msg);
+          }
+          finish({ ok: false, message: msg });
+          return;
+        }
+
+        try {
+          const { data, error: exchangeErr } = await mod.exchangeSupabaseOAuthCode(code);
+          if (exchangeErr || !data.session || !data.user) {
+            const msg = mod.formatSupabaseAuthError(
+              exchangeErr || 'Failed to finalize Google Sign-In session.'
+            );
+            if (mountedRef.current) {
+              setStatusMessage(null);
+              setError(msg);
+            }
+            finish({ ok: false, message: msg });
+            return;
+          }
+
+          if (mountedRef.current) {
+            recordActiveUserUid(data.user.id);
+            applySupabaseState(mod, data.user, data.session);
+            setSessionRevision((n) => n + 1);
+            setError(null);
+            setStatusMessage(
+              mode === 'link'
+                ? 'Google account linked successfully.'
+                : 'Signed in with Google.'
+            );
+            setIsLoginModalOpen(false);
+          }
+
+          await dispatchServerLoginNotification(data.session.access_token, { isNewUser: false });
+          finish({
+            ok: true,
+            message:
+              mode === 'link'
+                ? 'Google account linked successfully.'
+                : 'Signed in with Google.',
+          });
+        } catch (err) {
+          const msg = mod.formatSupabaseAuthError(err);
+          if (mountedRef.current) {
+            setStatusMessage(null);
+            setError(msg);
+          }
+          finish({ ok: false, message: msg });
+        }
+      };
+
+      window.addEventListener('message', handleMessage);
+
+      const closedPoll = window.setInterval(() => {
+        if (popup.closed) {
+          if (mountedRef.current) {
+            setStatusMessage(null);
+          }
+          finish({ ok: false, message: 'Google Sign-In window was closed before completion.' });
+        }
+      }, 500);
+
+      const timeoutId = window.setTimeout(() => {
+        try {
+          if (!popup.closed) popup.close();
+        } catch {
+          // Ignore cross-origin close restrictions
+        }
+        const msg = 'Google Sign-In timed out. Please try again.';
+        if (mountedRef.current) {
+          setStatusMessage(null);
+          setError(msg);
+        }
+        finish({ ok: false, message: msg });
+      }, 3 * 60 * 1000);
+    });
+  };
+
   const signInWithGoogle = async () => {
     clearAuthMessages();
     const mod = await ensureSupabaseInitialized();
@@ -447,15 +632,32 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     try {
-      const { data, error: oauthErr } = await mod.supabaseLoginWithGoogle();
-      if (oauthErr) {
-        setError(mod.formatSupabaseAuthError(oauthErr));
+      mod.savePostOAuthReturnPath();
+      const embedded = isEmbeddedIframe();
+
+      if (embedded) {
+        const { data, error: oauthErr } = await mod.supabaseLoginWithGoogle({
+          skipBrowserRedirect: true,
+          redirectTo: mod.getOAuthPopupCallbackUrl(),
+        });
+        if (oauthErr) {
+          setError(mod.formatSupabaseAuthError(oauthErr));
+          return;
+        }
+        if (!data?.url) {
+          setError('Supabase did not return a Google OAuth authorization URL.');
+          return;
+        }
+        await openSupabaseGoogleOAuthPopup(mod, data.url, 'signin');
         return;
       }
-      if (data?.url && isEmbeddedIframe()) {
-        setStatusMessage(
-          'Redirecting to Google Sign-In. If your browser blocks sign-in inside an embedded preview, open VIZRA in a full browser tab.'
-        );
+
+      const { error: oauthErr } = await mod.supabaseLoginWithGoogle({
+        skipBrowserRedirect: false,
+        redirectTo: mod.getAuthActionRedirectUrl('oauth'),
+      });
+      if (oauthErr) {
+        setError(mod.formatSupabaseAuthError(oauthErr));
       }
     } catch (err) {
       console.error('Google Sign-in failed:', err);
@@ -609,7 +811,31 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
     try {
       clearAuthMessages();
-      const { error: linkErr } = await mod.supabaseLinkGoogleIdentity();
+      mod.savePostOAuthReturnPath('/settings');
+      const embedded = isEmbeddedIframe();
+
+      if (embedded) {
+        const { data, error: linkErr } = await mod.supabaseLinkGoogleIdentity({
+          skipBrowserRedirect: true,
+          redirectTo: mod.getOAuthPopupCallbackUrl(),
+        });
+        if (linkErr) {
+          const msg = mod.formatSupabaseAuthError(linkErr);
+          setError(msg);
+          return { ok: false, message: msg };
+        }
+        if (!data?.url) {
+          const msg = 'Supabase did not return a Google OAuth linking URL.';
+          setError(msg);
+          return { ok: false, message: msg };
+        }
+        return await openSupabaseGoogleOAuthPopup(mod, data.url, 'link');
+      }
+
+      const { error: linkErr } = await mod.supabaseLinkGoogleIdentity({
+        skipBrowserRedirect: false,
+        redirectTo: mod.getAuthActionRedirectUrl('oauth'),
+      });
       if (linkErr) {
         const msg = mod.formatSupabaseAuthError(linkErr);
         setError(msg);

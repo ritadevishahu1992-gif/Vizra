@@ -7686,6 +7686,94 @@ Core Responsibilities:
     res.status(200).send(generateLlmsFullTxt());
   });
 
+  // Lightweight OAuth callback bridge for Supabase Google Sign-In popups (embedded iframe & standalone safe).
+  // Returns a minimal HTML page that relays the PKCE code/error to the same-origin opener via postMessage
+  // and closes the popup, or safely redirects to /auth/action when opened in a top-level tab.
+  app.get(['/auth/callback', '/auth/callback/'], (req, res) => {
+    const readQueryStr = (val: unknown): string => {
+      if (typeof val === 'string') return val.trim().slice(0, 512);
+      if (Array.isArray(val) && typeof val[0] === 'string') return val[0].trim().slice(0, 512);
+      return '';
+    };
+
+    const payload = {
+      type: 'VIZRA_SUPABASE_OAUTH_CALLBACK',
+      code: readQueryStr(req.query.code),
+      error: readQueryStr(req.query.error),
+      errorCode: readQueryStr(req.query.error_code),
+      errorDescription: readQueryStr(req.query.error_description),
+    };
+
+    const safePayloadJson = JSON.stringify(payload)
+      .replace(/</g, '\\u003c')
+      .replace(/>/g, '\\u003e')
+      .replace(/&/g, '\\u0026')
+      .replace(/\u2028/g, '\\u2028')
+      .replace(/\u2029/g, '\\u2029');
+
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+    res.setHeader(
+      'Content-Security-Policy',
+      "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    );
+
+    const html = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>Completing VIZRA Sign-In</title>
+  <style>
+    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#09090b;color:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-align:center;padding:24px}
+    .card{max-width:360px;padding:24px 28px;border-radius:16px;background:#111114;border:1px solid rgba(255,255,255,.1)}
+    h1{font-size:16px;font-weight:600;margin:0 0 8px}
+    p{font-size:13px;color:#a1a1aa;margin:0;line-height:1.5}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Completing Google Sign-In</h1>
+    <p id="status">Returning you securely to VIZRA…</p>
+  </div>
+  <script>
+    (function () {
+      var payload = ${safePayloadJson};
+      try {
+        if (window.opener && !window.opener.closed) {
+          window.opener.postMessage(payload, window.location.origin);
+          window.close();
+          setTimeout(function () {
+            var el = document.getElementById('status');
+            if (el) el.textContent = 'Sign-in complete. You may close this window.';
+          }, 800);
+          return;
+        }
+      } catch (e) {
+        // Opener unavailable or cross-origin; fall through to top-level auth action redirect
+      }
+
+      var params = new URLSearchParams();
+      params.set('provider', 'supabase');
+      params.set('mode', 'oauth');
+      if (payload.code) params.set('code', payload.code);
+      if (payload.error) params.set('error', payload.error);
+      if (payload.errorCode) params.set('error_code', payload.errorCode);
+      if (payload.errorDescription) params.set('error_description', payload.errorDescription);
+      window.location.replace('/auth/action?' + params.toString());
+    })();
+  </script>
+</body>
+</html>`;
+
+    res.status(200).send(html);
+  });
+
   app.get('/og-image.png', (_req, res) => {
     res.setHeader('Content-Type', 'image/png');
     res.setHeader('Cache-Control', 'public, max-age=604800, s-maxage=604800');

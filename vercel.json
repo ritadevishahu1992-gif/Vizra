@@ -172,6 +172,10 @@
       "destination": "/auth/action/index.html"
     },
     {
+      "source": "/auth/callback",
+      "destination": "/api/index?__vizra_path=/auth/callback"
+    },
+    {
       "source": "/knowledge/(about-vizra|omnia|ai-models|groq-models|openrouter-models|creative-tools|features|pricing|technical-specifications|security|governance|achievements|faq)",
       "destination": "/knowledge/$1/index.html"
     },

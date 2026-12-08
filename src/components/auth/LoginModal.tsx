@@ -392,6 +392,12 @@ export const LoginModal: React.FC = () => {
                   disabled={isSubmitting}
                   onClick={async () => {
                     if (isSubmitting) return;
+                    if (mode === 'signup' && !ageAndTermsConfirmed) {
+                      setLocalValidationError(
+                        'Please confirm that you are at least 18 years old and agree to the Terms & Conditions and Privacy Policy before creating an account.'
+                      );
+                      return;
+                    }
                     setLocalValidationError(null);
                     setIsSubmitting(true);
                     try {

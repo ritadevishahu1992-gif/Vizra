@@ -14,6 +14,9 @@ import {
 import { VizraLogo } from '../components/VizraLogo';
 import {
   supabase,
+  OAUTH_POPUP_MESSAGE_TYPE,
+  consumePostOAuthReturnPath,
+  exchangeSupabaseOAuthCode,
   formatSupabaseAuthError,
   getActiveSupabaseAccessToken,
   supabaseUpdatePassword,
@@ -32,11 +35,15 @@ function resolveSafeInternalContinuePath(rawContinueUrl: string | null): string 
   if (!rawContinueUrl) return '/ai';
   try {
     const trimmed = rawContinueUrl.trim();
-    if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
+    if (trimmed.startsWith('/') && !trimmed.startsWith('//') && !trimmed.startsWith('/auth/')) {
       return trimmed;
     }
     const parsed = new URL(trimmed);
-    if (typeof window !== 'undefined' && parsed.origin === window.location.origin) {
+    if (
+      typeof window !== 'undefined' &&
+      parsed.origin === window.location.origin &&
+      !parsed.pathname.startsWith('/auth/')
+    ) {
       return `${parsed.pathname}${parsed.search}${parsed.hash}` || '/ai';
     }
   } catch {
@@ -54,15 +61,20 @@ export const AuthActionPage: React.FC = () => {
   const supabaseCode = searchParams.get('code') || '';
   const supabaseTokenHash = searchParams.get('token_hash') || '';
   const supabaseType = searchParams.get('type') || '';
+  const rawContinueUrl = searchParams.get('continueUrl');
   const safeContinuePath = useMemo(
-    () => resolveSafeInternalContinuePath(searchParams.get('continueUrl')),
-    [searchParams]
+    () => resolveSafeInternalContinuePath(rawContinueUrl),
+    [rawContinueUrl]
   );
 
   const [phase, setPhase] = useState<ActionPhase>('validating');
-  const [statusTitle, setStatusTitle] = useState('Validating security link…');
+  const [statusTitle, setStatusTitle] = useState(
+    mode === 'oauth' ? 'Completing Google Sign-In…' : 'Validating security link…'
+  );
   const [statusDetail, setStatusDetail] = useState(
-    'Verifying your authentication link with VIZRA servers.'
+    mode === 'oauth'
+      ? 'Finalizing your verified Google session with VIZRA.'
+      : 'Verifying your authentication link with VIZRA servers.'
   );
   const [targetEmail, setTargetEmail] = useState<string | null>(null);
   const [newPassword, setNewPassword] = useState('');
@@ -91,6 +103,32 @@ export const AuthActionPage: React.FC = () => {
       const hashType = hashParams?.get('type') || '';
       const hashError = hashParams?.get('error_description') || hashParams?.get('error') || '';
       const queryError = searchParams.get('error_description') || searchParams.get('error') || '';
+      const queryErrorCode = searchParams.get('error_code') || hashParams?.get('error_code') || '';
+
+      // If opened inside an OAuth popup whose opener is same-origin, relay code/error to opener and close.
+      if (
+        typeof window !== 'undefined' &&
+        window.opener &&
+        !window.opener.closed &&
+        (supabaseCode || queryError || hashError)
+      ) {
+        try {
+          window.opener.postMessage(
+            {
+              type: OAUTH_POPUP_MESSAGE_TYPE,
+              code: supabaseCode || '',
+              error: queryError || hashError || '',
+              errorCode: queryErrorCode || '',
+              errorDescription: queryError || hashError || '',
+            },
+            window.location.origin
+          );
+          window.close();
+          return;
+        } catch {
+          // Fall through to normal in-page processing if opener is cross-origin
+        }
+      }
 
       if (!supabase) {
         if (cancelled) return;
@@ -103,7 +141,9 @@ export const AuthActionPage: React.FC = () => {
       if (hashError || queryError) {
         if (cancelled) return;
         setPhase('error');
-        setStatusTitle('Verification or reset link expired');
+        setStatusTitle(
+          mode === 'oauth' ? 'Google Sign-In could not be completed' : 'Verification or reset link expired'
+        );
         setStatusDetail(formatSupabaseAuthError(hashError || queryError));
         return;
       }
@@ -112,13 +152,26 @@ export const AuthActionPage: React.FC = () => {
         let activeUserEmail: string | null = null;
         let resolvedSessionActive = false;
         let accessToken: string | null = null;
+        let resolvedProvider: string | null = null;
 
         if (supabaseCode) {
-          const { data, error } = await supabase.auth.exchangeCodeForSession(supabaseCode);
+          const { data, error } = await exchangeSupabaseOAuthCode(supabaseCode);
           if (error) throw error;
           activeUserEmail = data.user?.email ?? data.session?.user?.email ?? null;
           resolvedSessionActive = Boolean(data.session);
           accessToken = data.session?.access_token ?? null;
+          const appMeta = (data.user?.app_metadata || data.session?.user?.app_metadata || {}) as Record<
+            string,
+            unknown
+          >;
+          resolvedProvider = typeof appMeta.provider === 'string' ? appMeta.provider : null;
+
+          // Scrub single-use authorization code from browser address bar & history
+          if (typeof window !== 'undefined' && window.history?.replaceState) {
+            const cleanUrl = new URL(window.location.href);
+            cleanUrl.searchParams.delete('code');
+            window.history.replaceState({}, document.title, `${cleanUrl.pathname}${cleanUrl.search}`);
+          }
         } else if (supabaseTokenHash && supabaseType) {
           const validOtpType =
             supabaseType === 'recovery' ||
@@ -141,6 +194,8 @@ export const AuthActionPage: React.FC = () => {
           activeUserEmail = data.session?.user?.email ?? null;
           resolvedSessionActive = Boolean(data.session);
           accessToken = data.session?.access_token ?? null;
+          const appMeta = (data.session?.user?.app_metadata || {}) as Record<string, unknown>;
+          resolvedProvider = typeof appMeta.provider === 'string' ? appMeta.provider : null;
         }
 
         if (cancelled) return;
@@ -173,7 +228,14 @@ export const AuthActionPage: React.FC = () => {
           return;
         }
 
-        if (mode === 'oauth' && resolvedSessionActive) {
+        const isOAuthFlow =
+          mode === 'oauth' ||
+          (Boolean(supabaseCode) &&
+            !supabaseTokenHash &&
+            resolvedProvider !== null &&
+            resolvedProvider !== 'email');
+
+        if (isOAuthFlow && resolvedSessionActive) {
           if (accessToken) {
             fetch('/api/auth/login-notification', {
               method: 'POST',
@@ -184,7 +246,10 @@ export const AuthActionPage: React.FC = () => {
               body: JSON.stringify({ isNewUser: false }),
             }).catch(() => {});
           }
-          navigate(safeContinuePath, { replace: true });
+          const destination = rawContinueUrl
+            ? safeContinuePath
+            : consumePostOAuthReturnPath('/ai');
+          navigate(destination, { replace: true });
           return;
         }
 
@@ -213,7 +278,9 @@ export const AuthActionPage: React.FC = () => {
       } catch (err) {
         if (cancelled) return;
         setPhase('error');
-        setStatusTitle('Action could not be completed');
+        setStatusTitle(
+          mode === 'oauth' ? 'Google Sign-In could not be completed' : 'Action could not be completed'
+        );
         setStatusDetail(formatSupabaseAuthError(err));
       }
     };
