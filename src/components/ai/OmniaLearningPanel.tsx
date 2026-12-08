@@ -357,7 +357,7 @@ export const OmniaLearningPanel: React.FC = () => {
           <span>Last Successful Training: <strong className="text-neutral-200">{formatDate(metrics.lastSuccessfulTrainingTime)}</strong></span>
         </div>
         <div className="text-[11px] text-neutral-500">
-          Automated Sync: <span className="text-[#eb3b2d]">0 */6 * * *</span> (24/7 Automated Sync)
+          Automated Sync: <span className="text-[#eb3b2d]">0 0 * * *</span> (Daily Automated Sync)
         </div>
       </div>
 

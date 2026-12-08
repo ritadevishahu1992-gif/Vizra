@@ -18,11 +18,11 @@
     },
     {
       "path": "/api/cron/ai-intelligence-sync",
-      "schedule": "0 */6 * * *"
+      "schedule": "0 2 * * *"
     },
     {
       "path": "/api/cron/blog-translations",
-      "schedule": "0 */6 * * *"
+      "schedule": "0 4 * * *"
     }
   ],
   "redirects": [
