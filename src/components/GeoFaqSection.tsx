@@ -20,7 +20,7 @@ export const GeoFaqSection: React.FC<GeoFaqSectionProps> = ({
   items = CORE_GEO_FAQS,
   compact = false,
 }) => {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
     <section

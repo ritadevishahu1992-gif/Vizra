@@ -86,7 +86,7 @@ export const WORKSPACE_CAPABILITIES: WorkspaceCapability[] = [
   {
     id: 'research-with-sources',
     goalCategory: 'research',
-    goalLabel: 'Research & Files',
+    goalLabel: 'Web Research',
     title: 'Research Topics with Verified Sources',
     availability: 'Available',
     whatItDoes:
@@ -241,7 +241,7 @@ export const WORKSPACE_CAPABILITIES: WorkspaceCapability[] = [
     whatItDoes:
       'Pairs with external platforms you already use—such as GitHub sign-in, external reference websites, and third-party design or doc apps like Figma, Canva, or Notion.',
     whatYouAccomplish:
-      'Sign in securely with GitHub and export clean Markdown, design tokens, or code from VIZRA to paste directly into external tools.',
+      'Log in securely with GitHub and export clean Markdown, design tokens, or code from VIZRA to paste directly into external tools.',
     howToGetStarted:
       'Export any Omnia conversation or code block in one click, or manage GitHub sign-in in Account Settings.',
     starterPrompt:

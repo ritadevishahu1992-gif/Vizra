@@ -40,10 +40,10 @@ export const HeroCTA: React.FC<HeroCTAProps> = ({
         type="button"
         onClick={onStartCreating}
         onKeyDown={(e) => handleTriggerKey(e, onStartCreating)}
-        aria-label="Get Started in VIZRA workspace with Omnia"
+        aria-label="Get Started Free in VIZRA workspace with Omnia"
         className="group relative w-full sm:w-auto h-12 inline-flex items-center justify-center gap-2.5 bg-[#DC2626] hover:bg-[#B91C1C] hover:-translate-y-0.5 active:scale-[0.98] text-white rounded-xl px-7 text-sm sm:text-[15px] font-display font-semibold shadow-md dark:shadow-[0_8px_28px_rgba(220,38,38,0.28)] transition-all duration-150 cursor-pointer select-none whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F8F8FA] dark:focus-visible:ring-offset-[#050505]"
       >
-        <span>Get Started</span>
+        <span>Get Started Free</span>
         <ArrowRight
           size={15}
           className="transition-transform duration-150 group-hover:translate-x-0.5 shrink-0"

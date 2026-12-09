@@ -98,7 +98,7 @@ const AvailabilityLabel: React.FC<{ status: CapabilityAvailability }> = ({ statu
   return (
     <span className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-700 dark:text-neutral-300">
       <ExternalLink size={13} aria-hidden="true" />
-      <span>External Tool</span>
+      <span>Available via Integration</span>
     </span>
   );
 };
@@ -587,7 +587,7 @@ export const LandingPage: React.FC = () => {
                 Not sure what to type first? Pick an example or take the 60-second guide.
               </h2>
               <p className="typo-body text-neutral-600 dark:text-neutral-400">
-                Click any beginner-friendly example below to pre-fill Omnia, or launch our optional walkthrough whenever you want a refresher.
+                Clicking any beginner-friendly example below opens it pre-filled in Omnia, or launch our optional walkthrough whenever you want a refresher.
               </p>
             </div>
 
@@ -639,9 +639,6 @@ export const LandingPage: React.FC = () => {
                     “{starter.prompt}”
                   </p>
                 </div>
-                <span className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
-                  Opens pre-filled in Omnia
-                </span>
               </button>
             ))}
           </div>
@@ -700,7 +697,7 @@ export const LandingPage: React.FC = () => {
             </button>
             <Link
               to="/pricing"
-              className="px-6 py-3.5 rounded-xl bg-neutral-100 dark:bg-[#17171C] hover:bg-neutral-200 dark:hover:bg-neutral-800 border border-neutral-300 dark:border-white/[0.1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] text-neutral-950 dark:text-white font-display font-medium text-sm transition-colors inline-flex items-center gap-2"
+              className="px-6 py-3.5 rounded-xl bg-neutral-100 dark:bg-white/[0.05] hover:bg-neutral-200 dark:hover:bg-white/[0.1] border border-neutral-300 dark:border-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] text-neutral-950 dark:text-white font-display font-medium text-sm transition-colors inline-flex items-center gap-2"
             >
               <span>View Pricing</span>
               <ArrowUpRight size={15} aria-hidden="true" />
