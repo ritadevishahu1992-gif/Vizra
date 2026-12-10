@@ -58,16 +58,18 @@ export const REDIRECT_ALIASES: Record<string, string> = {
   '/crawler-audit': '/seo-diagnostics',
   '/canva-alternative': '/vizra-vs-canva',
   '/runway-alternative': '/vizra-vs-runway',
+  '/collabs': '/collaborations',
 };
 
 export const PUBLIC_INDEXABLE_ROUTES: readonly string[] = [
-  // Core high-value canonical pages (10)
+  // Core high-value canonical pages (11)
   '/',
   '/features',
   '/tools',
   '/studio',
   '/pricing',
   '/about',
+  '/collaborations',
   '/contact',
   '/docs',
   '/privacy-policy',
@@ -1132,6 +1134,43 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
             '2026-12-06: Privacy, Cookie Consent Mode v2, Age Assurance, and Gemini + Groq + OpenRouter routing.',
             '2026-12-07: 105-language blog localization, /knowledge base, /compare, and /achievements launch.',
           ],
+        },
+      ],
+    },
+  },
+  '/collaborations': {
+    canonicalPath: '/collaborations',
+    title: 'Collaborations & Running Partnerships — VIZRA AI Creative Studio',
+    description:
+      'Explore VIZRA’s running collaborations including VIZRA × ChatGPT, with transparent breakdowns of the features users get and the strategic features VIZRA gets in every partnership.',
+    isIndexable: true,
+    robots: 'index, follow',
+    ogType: 'website',
+    breadcrumbLabel: 'Collaborations',
+    jsonLd: [
+      buildBreadcrumbSchema('Collaborations', '/collaborations'),
+      buildWebPageSchema(
+        'Collaborations & Running Partnerships — VIZRA AI Creative Studio',
+        'Explore VIZRA’s running collaborations including VIZRA × ChatGPT, with transparent breakdowns of the features users get and the strategic features VIZRA gets in every partnership.',
+        '/collaborations'
+      ),
+    ],
+    prehydration: {
+      eyebrow: 'VIZRA COLLABORATIONS & ACTIVE ECOSYSTEM PROGRAMS',
+      h1: 'Where VIZRA’s Running Collaborations Create Shared Value',
+      lead: 'Every VIZRA collaboration—starting with our flagship running workflow collaboration with ChatGPT—openly details both sides of the partnership: the features users get and the capabilities VIZRA gets in return.',
+      sections: [
+        {
+          heading: 'Flagship Running Collaboration: VIZRA × ChatGPT',
+          body: 'Aligning ChatGPT’s conversational drafting and prompt ideation with VIZRA Omnia 1.0’s persistent 10-stage creative studio.',
+          bullets: [
+            'What Users Get: Direct ChatGPT-to-VIZRA context handoff, production-ready prompt optimization, 8 unified multimodal studio disciplines, grounded citation verification, shared workflow templates, and zero switching friction.',
+            'What VIZRA Gets: High-intent creator discovery, co-positioned ecosystem credibility, real-world workflow demand signals, agency and team workspace expansion, community template co-creation, and higher multi-session studio retention.',
+          ],
+        },
+        {
+          heading: 'Active Ecosystem Integrations & Open Partner Programs',
+          body: 'Explore VIZRA’s collaborations across Google Gemini & Lyria, Groq & OpenRouter model networks, and independent motion and design studios, or submit a new collaboration proposal directly on /collaborations.',
         },
       ],
     },
@@ -3099,6 +3138,7 @@ export function buildPrehydrationRootHtml(payload: RouteSeoPayload): string {
     { href: '/docs', label: 'Docs' },
     { href: '/blog', label: 'Blog' },
     { href: '/about', label: 'About' },
+    { href: '/collaborations', label: 'Collaborations' },
     { href: '/contact', label: 'Contact' },
   ];
 
@@ -3206,6 +3246,7 @@ export function buildPrehydrationRootHtml(payload: RouteSeoPayload): string {
           <a href="/knowledge" style="color:#d4d4d4;text-decoration:none;">Knowledge Base</a>
           <a href="/knowledge/ai-models" style="color:#d4d4d4;text-decoration:none;">Integrated AI Models</a>
           <a href="/achievements" style="color:#d4d4d4;text-decoration:none;">Milestones</a>
+          <a href="/collaborations" style="color:#d4d4d4;text-decoration:none;">Collaborations</a>
           <a href="/roadmap" style="color:#d4d4d4;text-decoration:none;">Product Roadmap</a>
           <a href="/editorial-policy" style="color:#d4d4d4;text-decoration:none;">Editorial Policy</a>
           <a href="/authors" style="color:#d4d4d4;text-decoration:none;">Authors &amp; Editors</a>

@@ -81,6 +81,7 @@ const FOOTER_SECTIONS: { title: string; links: FooterLinkItem[] }[] = [
   {
     title: 'Ecosystem',
     links: [
+      { label: 'Collaborations', to: '/collaborations' },
       { label: 'Omnia AI Workspace', to: '/ai' },
       { label: 'Omnia 1.0 Guide', to: '/knowledge/omnia' },
       { label: 'Studio Showcase', to: '/explore' },

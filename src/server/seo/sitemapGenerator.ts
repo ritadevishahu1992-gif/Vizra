@@ -102,6 +102,7 @@ const VERIFIED_STATIC_PAGE_LASTMOD: Readonly<Record<string, string>> = {
   '/vizra-vs-runway': '2026-12-07',
   '/vizra-vs-krea-ai': '2026-11-28',
   '/free-ai-prompt-optimizer': '2026-12-07',
+  '/collaborations': '2026-12-10',
 };
 
 function escapeXml(value: string): string {

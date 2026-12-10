@@ -173,6 +173,11 @@ const KnowledgePage = lazy(() =>
     default: m.KnowledgePage,
   }))
 );
+const CollaborationsPage = lazy(() =>
+  import('./pages/CollaborationsPage').then((m) => ({
+    default: m.CollaborationsPage,
+  }))
+);
 
 function doesPrerenderedCanonicalMatch(pathname: string): boolean {
   if (typeof document === 'undefined') return false;
@@ -352,6 +357,11 @@ export default function App() {
                 <Route path="/explore" element={<ExplorePage />} />
                 <Route path="/pricing" element={<PricingPage />} />
                 <Route path="/about" element={<AboutPage />} />
+                <Route path="/collaborations" element={<CollaborationsPage />} />
+                <Route
+                  path="/collabs"
+                  element={<RedirectAlias to="/collaborations" />}
+                />
                 <Route path="/editorial-policy" element={<EditorialPolicyPage />} />
                 <Route path="/authors" element={<AuthorsPage />} />
                 <Route path="/authors/:authorId" element={<AuthorsPage />} />

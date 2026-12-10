@@ -21,6 +21,7 @@ import {
   Users,
   ShieldCheck,
   Award,
+  Handshake,
 } from 'lucide-react';
 import { UserMenu } from './auth/UserMenu';
 import { NotificationCenterTrigger } from './ui/Toast';
@@ -223,6 +224,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
       desc: 'Studio philosophy, creative creed, and the team behind Omnia 1.0.',
       href: '/about',
       icon: Info,
+    },
+    {
+      label: 'Collaborations',
+      desc: 'Running collabs like VIZRA × ChatGPT with clear user & platform benefits.',
+      href: '/collaborations',
+      icon: Handshake,
     },
     {
       label: 'Public Knowledge Base',
