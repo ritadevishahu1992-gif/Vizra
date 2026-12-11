@@ -218,7 +218,7 @@ function runClientNavigationSimulation(): { passed: boolean; details: string } {
         }
         if (
           ogTitleEls[0].getAttribute('content') !== payload.ogTitle ||
-          ogImageEls[0].getAttribute('content') !== 'https://vizra.vercel.app/og-image.png' ||
+          ogImageEls[0].getAttribute('content') !== payload.ogImage ||
           canonicalEls[0].getAttribute('href') !== payload.canonicalUrl
         ) {
           return {

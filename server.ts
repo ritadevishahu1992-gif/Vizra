@@ -181,7 +181,13 @@ import {
 import {
   ensurePublicOgImageExists,
   generateVizraOgImageBuffer,
+  generateDynamicOgFallbackBuffer,
 } from './src/server/seo/ogImageGenerator';
+import {
+  getPageOgSpecByOgPath,
+  sanitizeOgSlug,
+} from './src/seo/ogCatalog';
+import { getPublishedBlogSummary } from './src/data/blogSummaries';
 import {
   BRAND_STATIC_ASSET_FILES,
   ensurePublicBrandAssets,
@@ -7777,14 +7783,93 @@ Core Responsibilities:
   app.get('/og-image.png', (_req, res) => {
     res.setHeader('Content-Type', 'image/png');
     res.setHeader('Cache-Control', 'public, max-age=604800, s-maxage=604800');
-    const diskPath = path.resolve(__dirname, 'public', 'og-image.png');
-    if (fs.existsSync(diskPath)) {
-      res.sendFile(diskPath);
+    const homeOgDiskPath = path.resolve(__dirname, 'public', 'og', 'home.png');
+    const legacyDiskPath = path.resolve(__dirname, 'public', 'og-image.png');
+    if (fs.existsSync(homeOgDiskPath)) {
+      res.sendFile(homeOgDiskPath);
+    } else if (fs.existsSync(legacyDiskPath)) {
+      res.sendFile(legacyDiskPath);
     } else if (ogImageBufferCache) {
       res.status(200).send(ogImageBufferCache);
     } else {
       res.status(404).end();
     }
+  });
+
+  // Page-specific and dynamic article-specific 1200x630 Open Graph PNG delivery
+  app.get('/og/articles/:slug.png', (req, res) => {
+    const safeSlug = sanitizeOgSlug(String(req.params.slug || ''));
+    if (!safeSlug) {
+      res.status(404).end();
+      return;
+    }
+    res.setHeader('Content-Type', 'image/png');
+    res.setHeader('Cache-Control', 'public, max-age=604800, s-maxage=604800');
+
+    const candidatePaths = [
+      path.resolve(__dirname, 'public', 'og', 'articles', `${safeSlug}.png`),
+      path.resolve(__dirname, 'dist', 'og', 'articles', `${safeSlug}.png`),
+    ];
+    for (const candidate of candidatePaths) {
+      if (fs.existsSync(candidate)) {
+        res.sendFile(candidate);
+        return;
+      }
+    }
+
+    // Dynamic branded fallback for any new or future blog article without a pre-rendered PNG on disk
+    const post = getPublishedBlogSummary(safeSlug);
+    const fallbackTitle = post
+      ? post.title
+      : safeSlug
+          .split('-')
+          .filter(Boolean)
+          .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+          .join(' ');
+    const fallbackSubtitle = post
+      ? `${post.category} · ${post.publishedAt} · ${post.author}`
+      : 'VIZRA EDITORIAL JOURNAL · AI RESEARCH & INSIGHTS';
+    const fallbackBuf = generateDynamicOgFallbackBuffer(
+      fallbackTitle,
+      fallbackSubtitle,
+      post ? `VIZRA BLOG · ${post.category.toUpperCase()}` : 'VIZRA BLOG · MONOGRAPH'
+    );
+    res.status(200).send(fallbackBuf);
+  });
+
+  app.get('/og/:fileName.png', (req, res) => {
+    const safeName = sanitizeOgSlug(String(req.params.fileName || ''));
+    if (!safeName) {
+      res.status(404).end();
+      return;
+    }
+    const candidatePaths = [
+      path.resolve(__dirname, 'public', 'og', `${safeName}.png`),
+      path.resolve(__dirname, 'dist', 'og', `${safeName}.png`),
+    ];
+    for (const candidate of candidatePaths) {
+      if (fs.existsSync(candidate)) {
+        res.setHeader('Content-Type', 'image/png');
+        res.setHeader('Cache-Control', 'public, max-age=604800, s-maxage=604800');
+        res.sendFile(candidate);
+        return;
+      }
+    }
+
+    const catalogSpec = getPageOgSpecByOgPath(`/og/${safeName}.png`);
+    if (catalogSpec) {
+      res.setHeader('Content-Type', 'image/png');
+      res.setHeader('Cache-Control', 'public, max-age=604800, s-maxage=604800');
+      const fallbackBuf = generateDynamicOgFallbackBuffer(
+        catalogSpec.headline,
+        catalogSpec.subheadline,
+        catalogSpec.eyebrow
+      );
+      res.status(200).send(fallbackBuf);
+      return;
+    }
+
+    res.status(404).end();
   });
 
   // Explicit official VIZRA favicon, Apple Touch Icon, PWA icon & Web Manifest handlers
@@ -7832,7 +7917,8 @@ Core Responsibilities:
       p.startsWith('/@') ||
       p.startsWith('/src/') ||
       p.startsWith('/node_modules/') ||
-      p.startsWith('/assets/')
+      p.startsWith('/assets/') ||
+      p.startsWith('/og/')
     ) {
       return false;
     }

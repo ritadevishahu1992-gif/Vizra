@@ -35,6 +35,15 @@ const GLYPHS: Record<string, string[]> = {
   Z: ['11111', '00001', '00010', '00100', '01000', '10000', '11111'],
   '0': ['01110', '10001', '10011', '10101', '11001', '10001', '01110'],
   '1': ['00100', '01100', '00100', '00100', '00100', '00100', '01110'],
+  '2': ['01110', '10001', '00001', '00110', '01000', '10000', '11111'],
+  '3': ['11110', '00001', '00001', '01110', '00001', '00001', '11110'],
+  '4': ['00010', '00110', '01010', '10010', '11111', '00010', '00010'],
+  '5': ['11111', '10000', '11110', '00001', '00001', '10001', '01110'],
+  '6': ['01110', '10000', '11110', '10001', '10001', '10001', '01110'],
+  '7': ['11111', '00001', '00010', '00100', '01000', '01000', '01000'],
+  '8': ['01110', '10001', '10001', '01110', '10001', '10001', '01110'],
+  '9': ['01110', '10001', '10001', '01111', '00001', '00010', '01100'],
+  ':': ['00000', '00100', '00100', '00000', '00100', '00100', '00000'],
   '.': ['00000', '00000', '00000', '00000', '00000', '01100', '01100'],
   '·': ['00000', '00000', '00000', '00100', '00000', '00000', '00000'],
   '-': ['00000', '00000', '00000', '11111', '00000', '00000', '00000'],
@@ -354,4 +363,149 @@ export function ensurePublicOgImageExists(
   const pngBuffer = generateVizraOgImageBuffer();
   fs.writeFileSync(targetPath, pngBuffer);
   return targetPath;
+}
+
+function wrapFallbackLines(text: string, maxChars: number, maxLines: number): string[] {
+  const cleaned = text
+    .replace(/[^a-zA-Z0-9\s.:/-]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!cleaned) return ['VIZRA'];
+  const words = cleaned.split(' ');
+  const lines: string[] = [];
+  let current = '';
+  for (const word of words) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (candidate.length <= maxChars) {
+      current = candidate;
+    } else {
+      if (current) lines.push(current);
+      current = word.slice(0, maxChars);
+      if (lines.length === maxLines - 1) break;
+    }
+  }
+  if (current && lines.length < maxLines) {
+    lines.push(current);
+  }
+  return lines.slice(0, maxLines);
+}
+
+/**
+ * Pure-Node (zero native bindings) branded 1200x630 PNG fallback generator.
+ * Used at runtime when a dynamic blog article or new route does not yet have a pre-rendered PNG on disk.
+ */
+export function generateDynamicOgFallbackBuffer(
+  headline: string,
+  subtitle = 'VIZRA JOURNAL · AI RESEARCH & CREATIVE STUDIO',
+  eyebrow = 'VIZRA · TECHNICAL MONOGRAPH'
+): Buffer {
+  const rgb = new Uint8Array(WIDTH * HEIGHT * 3);
+  const centerX = 940;
+  const centerY = 260;
+
+  for (let y = 0; y < HEIGHT; y++) {
+    for (let x = 0; x < WIDTH; x++) {
+      const idx = (y * WIDTH + x) * 3;
+      const dx = x - centerX;
+      const dy = y - centerY;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      const glow = Math.max(0, 1 - dist / 480);
+      const glowSq = glow * glow;
+      const isGrid = x % 60 === 0 || y % 60 === 0;
+      const gridBoost = isGrid ? 4 : 0;
+
+      rgb[idx] = Math.min(255, Math.round(9 + glowSq * 72 + gridBoost));
+      rgb[idx + 1] = Math.min(255, Math.round(9 + glowSq * 12 + gridBoost));
+      rgb[idx + 2] = Math.min(255, Math.round(11 + glowSq * 11 + gridBoost));
+    }
+  }
+
+  // Architectural frame & crimson bar
+  fillRect(rgb, 44, 44, 1112, 2, 255, 255, 255, 0.11);
+  fillRect(rgb, 44, 584, 1112, 2, 255, 255, 255, 0.11);
+  fillRect(rgb, 44, 44, 2, 542, 255, 255, 255, 0.11);
+  fillRect(rgb, 1154, 44, 2, 542, 255, 255, 255, 0.11);
+  fillRect(rgb, 84, 44, 220, 4, 235, 59, 45, 1);
+
+  // Right-hand Official VIZRA Geometric Emblem (3x3 supersampled)
+  const logoLeft = 840;
+  const logoTop = 185;
+  const logoSize = 250;
+  const samples = 3;
+  const sampleCount = samples * samples;
+  for (let y = logoTop; y < logoTop + logoSize; y++) {
+    for (let x = logoLeft; x < logoLeft + logoSize; x++) {
+      let whiteHits = 0;
+      let redHits = 0;
+      for (let sy = 0; sy < samples; sy++) {
+        const vy = ((y - logoTop + (sy + 0.5) / samples) / logoSize) * 32;
+        for (let sx = 0; sx < samples; sx++) {
+          const vx = ((x - logoLeft + (sx + 0.5) / samples) / logoSize) * 32;
+          const dx = vx - 16;
+          const dy = vy - 7;
+          if (
+            pointInPolygon(vx, vy, OFFICIAL_INNER_DIAMOND) ||
+            dx * dx + dy * dy <= 1.5 * 1.5
+          ) {
+            redHits++;
+          } else if (pointInPolygon(vx, vy, OFFICIAL_OUTER_V)) {
+            whiteHits++;
+          }
+        }
+      }
+      if (whiteHits > 0) {
+        blendPixel(rgb, x, y, 255, 255, 255, (whiteHits / sampleCount) * 0.92);
+      }
+      if (redHits > 0) {
+        blendPixel(rgb, x, y, 235, 59, 45, redHits / sampleCount);
+      }
+    }
+  }
+
+  // Top-left VIZRA brand header & eyebrow
+  drawText(rgb, 'VIZRA', 84, 96, 4, 8, 255, 255, 255, 1);
+  drawText(rgb, eyebrow.slice(0, 36), 84, 158, 2, 4, 235, 59, 45, 1);
+
+  // Dynamic wrapped headline (up to 3 lines)
+  const headlineLines = wrapFallbackLines(headline, 22, 3);
+  headlineLines.forEach((line, idx) => {
+    drawText(rgb, line, 84, 214 + idx * 54, 5, 6, 255, 255, 255, 1);
+  });
+
+  // Supporting subtitle
+  const subLines = wrapFallbackLines(subtitle, 36, 2);
+  const subStartY = 214 + headlineLines.length * 54 + 28;
+  subLines.forEach((line, idx) => {
+    drawText(rgb, line, 84, subStartY + idx * 28, 2, 4, 175, 175, 185, 1);
+  });
+
+  // Bottom divider & canonical domain stamp
+  fillRect(rgb, 84, 504, 680, 1, 255, 255, 255, 0.11);
+  drawText(rgb, 'VIZRA.VERCEL.APP/BLOG', 84, 530, 2, 4, 200, 200, 210, 1);
+
+  const rawData = Buffer.alloc(HEIGHT * (1 + WIDTH * 3));
+  for (let y = 0; y < HEIGHT; y++) {
+    const rowStart = y * (1 + WIDTH * 3);
+    rawData[rowStart] = 0;
+    const srcStart = y * WIDTH * 3;
+    Buffer.from(rgb.buffer, srcStart, WIDTH * 3).copy(rawData, rowStart + 1);
+  }
+
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(WIDTH, 0);
+  ihdr.writeUInt32BE(HEIGHT, 4);
+  ihdr[8] = 8;
+  ihdr[9] = 2;
+  ihdr[10] = 0;
+  ihdr[11] = 0;
+  ihdr[12] = 0;
+
+  const idatData = zlib.deflateSync(rawData, { level: 6 });
+  const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+  return Buffer.concat([
+    signature,
+    makeChunk('IHDR', ihdr),
+    makeChunk('IDAT', idatData),
+    makeChunk('IEND', Buffer.alloc(0)),
+  ]);
 }

@@ -7,7 +7,7 @@ import {
   injectSeoIntoHtml,
 } from '../src/seo/routeMetadata';
 import { resolveFullPrerenderSeoPayload } from '../src/seo/serverRouteMetadata';
-import { ensurePublicOgImageExists } from '../src/server/seo/ogImageGenerator';
+import { generateAllPageSpecificOgImages } from './generateOgImages';
 import {
   BRAND_STATIC_ASSET_FILES,
   ensurePublicBrandAssets,
@@ -34,7 +34,13 @@ function prerenderStaticRoutes() {
   const distDir = path.resolve(rootDir, 'dist');
   const distIndexPath = path.join(distDir, 'index.html');
 
-  const publicOgPath = ensurePublicOgImageExists(rootDir, { force: true });
+  const ogSummary = generateAllPageSpecificOgImages(
+    rootDir,
+    fs.existsSync(distDir) ? distDir : undefined
+  );
+  console.log(
+    `[OG Images] Generated & synced ${ogSummary.totalCount} unique 1200x630 PNG social cards (${ogSummary.staticCount} static/knowledge + ${ogSummary.articleCount} blog articles).`
+  );
   ensurePublicBrandAssets(rootDir, { force: true });
   writePublicLlmsFiles(rootDir, fs.existsSync(distDir) ? distDir : undefined);
   const robotsContent = buildRobotsTxt(SITE_ORIGIN);
@@ -48,7 +54,6 @@ function prerenderStaticRoutes() {
   );
 
   if (fs.existsSync(distDir)) {
-    fs.copyFileSync(publicOgPath, path.join(distDir, 'og-image.png'));
     for (const asset of BRAND_STATIC_ASSET_FILES) {
       const srcPath = path.resolve(rootDir, 'public', asset.fileName);
       if (fs.existsSync(srcPath)) {

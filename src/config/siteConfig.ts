@@ -71,11 +71,11 @@ export const ENABLE_CANONICAL_DOMAIN_REDIRECT =
 export const SITE_NAME = 'VIZRA';
 export const SITE_FULL_NAME = 'VIZRA AI Creative Studio';
 export const BRAND_LOGO_URL = `${SITE_ORIGIN}/icon-512.png`;
-export const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/og-image.png`;
+export const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/og/home.png`;
 export const OG_IMAGE_WIDTH = '1200';
 export const OG_IMAGE_HEIGHT = '630';
 export const OG_IMAGE_ALT =
-  'VIZRA — AI Creative Studio & Omnia 1.0 Multimodal Workspace';
+  'VIZRA Homepage — Your Ideas. One Intelligent Workspace.';
 
 export function buildCanonicalUrl(routePath: string): string {
   if (!routePath || routePath === '/') return `${SITE_ORIGIN}/`;
@@ -97,6 +97,7 @@ export function buildRobotsTxt(origin: string = SITE_ORIGIN): string {
     'Allow: /llms-full.txt',
     'Allow: /sitemap.xml',
     'Allow: /sitemaps/',
+    'Allow: /og/',
     'Allow: /og-image.png',
     'Allow: /ads.txt',
     'Allow: /features',
@@ -105,6 +106,7 @@ export function buildRobotsTxt(origin: string = SITE_ORIGIN): string {
     'Allow: /explore',
     'Allow: /pricing',
     'Allow: /about',
+    'Allow: /collaborations',
     'Allow: /contact',
     'Allow: /docs',
     'Allow: /blog',
@@ -203,6 +205,7 @@ export function buildRobotsTxt(origin: string = SITE_ORIGIN): string {
         'Allow: /ai-information/',
         'Allow: /llms.txt',
         'Allow: /llms-full.txt',
+        'Allow: /og/',
         'Allow: /sitemap.xml',
         'Allow: /sitemaps/'
       );

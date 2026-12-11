@@ -1,9 +1,9 @@
 # VIZRA — Complete AI Knowledge & Model Intelligence Specification (llms-full.txt)
 
 > Official Website: https://vizra.vercel.app/
-> Schema Updated At: 2026-12-08T14:32:08.621Z
-> Last Provider Sync At: 2026-12-08T14:32:08.202Z
-> Data Integrity Verified At: 2026-12-08T14:32:08.621Z
+> Schema Updated At: 2026-12-11T11:26:09.992Z
+> Last Provider Sync At: 2026-12-11T11:26:08.988Z
+> Data Integrity Verified At: 2026-12-11T11:26:09.992Z
 > Governance Rule: Only approved_published public entries appear in this document. Unreleased products (e.g., Trade AI) and staged studio engines are explicitly labeled IN_DEVELOPMENT / STAGED and never represented as live.
 
 ---
@@ -120,15 +120,15 @@
 > Critical Accuracy Rule: VIZRA strictly distinguishes between (A) models discovered in external provider catalogs (OpenRouter / Groq) and (B) models actually integrated and vetted for production use inside VIZRA.
 
 ### 4.1 Google Gemini (Integrated in VIZRA)
-- `gemini-4-hydrogen` (alias `omnia-1.0`) — Omnia 1.0 (backed by Gemini 4 Hydrogen) | Status: `integrated_pending_credentials` | Context: 1048576 | Capabilities: chat, reasoning, coding, vision, multimodal, web_search, long_context, streaming | Restrictions: Served via protected /api/chat & /api/research proxies with rate limiting and Omnia Adult/Youth safety checks.
-- `gemini-4-hydrogen` — Gemini 4 Hydrogen | Status: `integrated_pending_credentials` | Context: 1048576 | Capabilities: chat, reasoning, coding, vision, multimodal, web_search, long_context, streaming | Restrictions: Server-side API proxy only.
-- `gemini-3.1-flash-lite` — Gemini 3.1 Flash Lite | Status: `integrated_pending_credentials` | Context: 1048576 | Capabilities: chat, reasoning, coding, vision, multimodal, web_search, long_context, streaming | Restrictions: Server-side API proxy only.
-- `gemini-4-hydrogen` (alias `omnia-creative`) — Omnia Creative | Status: `integrated_pending_credentials` | Context: 1048576 | Capabilities: chat, reasoning, coding, vision, multimodal, web_search, streaming | Restrictions: Served via /api/chat.
-- `gemini-3.1-flash-lite` (alias `omnia-fast`) — Omnia Fast | Status: `integrated_pending_credentials` | Context: 1048576 | Capabilities: chat, coding, vision, web_search, streaming | Restrictions: Served via /api/chat.
-- `gemini-4-live` (alias `omnia-live-voice`) — Gemini 4 Live Voice | Status: `integrated_pending_credentials` | Context: 128000 | Capabilities: live_voice, multimodal, streaming | Restrictions: Omnia Adult (18+) authenticated accounts only; max 2 concurrent sessions / 10-minute session cap.
-- `gemini-embedding-2` — Gemini Embedding 2 | Status: `integrated_pending_credentials` | Context: 8192 | Capabilities: embeddings | Restrictions: Protected server embedding proxy with age-assurance checks.
-- `lyria-3-clip-preview` — Lyria 3 Clip Preview | Status: `integrated_pending_credentials` | Context: N/A | Capabilities: audio_generation | Restrictions: Omnia Adult (18+) only with EU AI Act Art. 50(2) synthetic audio provenance metadata.
-- `lyria-3-pro-preview` — Lyria 3 Pro Preview | Status: `integrated_pending_credentials` | Context: N/A | Capabilities: audio_generation | Restrictions: Omnia Adult (18+) only with EU AI Act Art. 50(2) synthetic audio provenance metadata.
+- `gemini-4-hydrogen` (alias `omnia-1.0`) — Omnia 1.0 (backed by Gemini 4 Hydrogen) | Status: `integrated_live` | Context: 1048576 | Capabilities: chat, reasoning, coding, vision, multimodal, web_search, long_context, streaming | Restrictions: Served via protected /api/chat & /api/research proxies with rate limiting and Omnia Adult/Youth safety checks.
+- `gemini-4-hydrogen` — Gemini 4 Hydrogen | Status: `integrated_live` | Context: 1048576 | Capabilities: chat, reasoning, coding, vision, multimodal, web_search, long_context, streaming | Restrictions: Server-side API proxy only.
+- `gemini-3.1-flash-lite` — Gemini 3.1 Flash Lite | Status: `integrated_live` | Context: 1048576 | Capabilities: chat, reasoning, coding, vision, multimodal, web_search, long_context, streaming | Restrictions: Server-side API proxy only.
+- `gemini-4-hydrogen` (alias `omnia-creative`) — Omnia Creative | Status: `integrated_live` | Context: 1048576 | Capabilities: chat, reasoning, coding, vision, multimodal, web_search, streaming | Restrictions: Served via /api/chat.
+- `gemini-3.1-flash-lite` (alias `omnia-fast`) — Omnia Fast | Status: `integrated_live` | Context: 1048576 | Capabilities: chat, coding, vision, web_search, streaming | Restrictions: Served via /api/chat.
+- `gemini-4-live` (alias `omnia-live-voice`) — Gemini 4 Live Voice | Status: `integrated_live` | Context: 128000 | Capabilities: live_voice, multimodal, streaming | Restrictions: Omnia Adult (18+) authenticated accounts only; max 2 concurrent sessions / 10-minute session cap.
+- `gemini-embedding-2` — Gemini Embedding 2 | Status: `integrated_live` | Context: 8192 | Capabilities: embeddings | Restrictions: Protected server embedding proxy with age-assurance checks.
+- `lyria-3-clip-preview` — Lyria 3 Clip Preview | Status: `integrated_live` | Context: N/A | Capabilities: audio_generation | Restrictions: Omnia Adult (18+) only with EU AI Act Art. 50(2) synthetic audio provenance metadata.
+- `lyria-3-pro-preview` — Lyria 3 Pro Preview | Status: `integrated_live` | Context: N/A | Capabilities: audio_generation | Restrictions: Omnia Adult (18+) only with EU AI Act Art. 50(2) synthetic audio provenance metadata.
 
 ### 4.2 Groq LPU Models
 - **VIZRA Integrated Groq Models (0)**:
@@ -137,19 +137,18 @@
 ### 4.3 OpenRouter — Verified Free Models (Two-Dataset Separation)
 - **Dataset A — VIZRA Integrated OpenRouter Free Models (1)**:
   - `openrouter/free` — Free Models Router | Status: `integrated_pending_credentials` | Context: 200000 | Capabilities: chat, streaming, vision, multimodal, tool_use, long_context | Restrictions: Subject to upstream OpenRouter free-tier rate limits, fair-use quotas, and upstream model availability; not unlimited or permanent.
-- **Dataset B — OpenRouter Provider Catalog Free Models (12 total tracked)**:
+- **Dataset B — OpenRouter Provider Catalog Free Models (11 total tracked)**:
   - `openrouter/free` (openrouter) | Integrated in VIZRA: YES | Context: 200000 | Modalities: text, image | Capabilities: chat, streaming, vision, multimodal, tool_use, long_context
-  - `stealth/tinsel-alpha` (stealth) | Integrated in VIZRA: NO (catalog discovery only) | Context: 1048576 | Modalities: text, image, video, file, audio | Capabilities: chat, streaming, coding, vision, multimodal, tool_use, long_context
   - `recursive/flint-v1.1:free` (recursive) | Integrated in VIZRA: NO (catalog discovery only) | Context: 262144 | Modalities: text | Capabilities: chat, streaming, tool_use, long_context
   - `scaledown/toolcall:free` (scaledown) | Integrated in VIZRA: NO (catalog discovery only) | Context: 1000000 | Modalities: text | Capabilities: chat, streaming, tool_use, long_context
   - `liquid/lfm-3-1.7b:free` (liquid) | Integrated in VIZRA: NO (catalog discovery only) | Context: 262144 | Modalities: text | Capabilities: chat, streaming, reasoning, tool_use, long_context
-  - `particle-ai/particle-1:free` (particle-ai) | Integrated in VIZRA: NO (catalog discovery only) | Context: 1048576 | Modalities: text, image | Capabilities: chat, streaming, coding, vision, multimodal, tool_use, long_context
   - `nvidia/nemotron-3.5-super-vl:free` (nvidia) | Integrated in VIZRA: NO (catalog discovery only) | Context: 1000000 | Modalities: text, image, video | Capabilities: chat, streaming, vision, multimodal, tool_use, long_context
   - `nvidia/nemotron-3.5-lightning:free` (nvidia) | Integrated in VIZRA: NO (catalog discovery only) | Context: 1000000 | Modalities: text | Capabilities: chat, streaming, tool_use, long_context
   - `nvidia/nemotron-3-ultra-550b-a55b:free` (nvidia) | Integrated in VIZRA: NO (catalog discovery only) | Context: 1000000 | Modalities: text | Capabilities: chat, streaming, reasoning, tool_use, long_context
   - `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` (nvidia) | Integrated in VIZRA: NO (catalog discovery only) | Context: 256000 | Modalities: text, audio, image, video | Capabilities: chat, streaming, reasoning, vision, multimodal, tool_use, long_context
   - `google/gemma-4-26b-a4b-it:free` (google) | Integrated in VIZRA: NO (catalog discovery only) | Context: 262144 | Modalities: image, text, video | Capabilities: chat, streaming, vision, multimodal, tool_use, long_context
   - `google/gemma-4-31b-it:free` (google) | Integrated in VIZRA: NO (catalog discovery only) | Context: 262144 | Modalities: image, text, video | Capabilities: chat, streaming, reasoning, vision, multimodal, tool_use, long_context
+  - `meta/muse-ember-1.1:free` (meta) | Integrated in VIZRA: NO (catalog discovery only) | Context: 1048576 | Modalities: text, image, video, file, audio | Capabilities: chat, streaming, vision, multimodal, tool_use, long_context
 
 ---
 
@@ -192,7 +191,7 @@ VIZRA tracks 3 Groq catalog models and integrates 0 verified Groq LPU models int
 Sources: https://vizra.vercel.app/ai-information/models, https://vizra.vercel.app/ai-information/providers
 
 ### Does VIZRA support OpenRouter and which OpenRouter free models are integrated vs. tracked?
-Yes. VIZRA synchronizes continuously with OpenRouter’s official /api/v1/models endpoint to discover all verified free-pricing models (prompt === "0" and completion === "0", plus openrouter/free). VIZRA strictly distinguishes between (1) OpenRouter Free Models available in the provider catalog and (2) OpenRouter Free Models actually integrated and enabled in VIZRA’s router (led by openrouter/free and vetted free chat models when OPENROUTER_API_KEY is configured). Free OpenRouter models remain subject to upstream rate limits and availability changes. Last OpenRouter catalog sync (2026-12-08T14:32:08.202Z): 12 verified free catalog models tracked (1 integrated in VIZRA; sample catalog IDs: openrouter/free, stealth/tinsel-alpha, recursive/flint-v1.1:free, scaledown/toolcall:free, liquid/lfm-3-1.7b:free, particle-ai/particle-1:free).
+Yes. VIZRA synchronizes continuously with OpenRouter’s official /api/v1/models endpoint to discover all verified free-pricing models (prompt === "0" and completion === "0", plus openrouter/free). VIZRA strictly distinguishes between (1) OpenRouter Free Models available in the provider catalog and (2) OpenRouter Free Models actually integrated and enabled in VIZRA’s router (led by openrouter/free and vetted free chat models when OPENROUTER_API_KEY is configured). Free OpenRouter models remain subject to upstream rate limits and availability changes. Last OpenRouter catalog sync (2026-12-11T11:26:08.988Z): 11 verified free catalog models tracked (1 integrated in VIZRA; sample catalog IDs: openrouter/free, recursive/flint-v1.1:free, scaledown/toolcall:free, liquid/lfm-3-1.7b:free, nvidia/nemotron-3.5-super-vl:free, nvidia/nemotron-3.5-lightning:free).
 Sources: https://vizra.vercel.app/ai-information/models, https://vizra.vercel.app/ai-information/providers
 
 ---

@@ -21,6 +21,10 @@ import {
   OG_IMAGE_ALT,
 } from '../config/siteConfig';
 import {
+  resolveRouteOgImage,
+  resolveBlogArticleOgImage,
+} from './ogCatalog';
+import {
   PRICING_COMPARISON_MATRIX,
   buildPricingOffersJsonLd,
 } from '../data/pricingData';
@@ -196,6 +200,10 @@ export interface RouteSeoPayload {
   ogImageAlt: string | null;
   ogSiteName: string | null;
   ogLocale: string | null;
+  articlePublishedTime?: string | null;
+  articleModifiedTime?: string | null;
+  articleAuthor?: string | null;
+  articleSection?: string | null;
   twitterCard: 'summary_large_image' | null;
   twitterTitle: string | null;
   twitterDescription: string | null;
@@ -2384,9 +2392,8 @@ export function buildLocalizedBlogArticleSeoPayload(params: {
   const routePath = getLocalizedBlogPath(langMeta.code, post.slug);
   const defaultArticleUrl = `${SITE_ORIGIN}/blog/${post.slug}`;
   const canonicalUrl = `${SITE_ORIGIN}${routePath}`;
-  const articleOgImage = post.featuredImage.startsWith('http')
-    ? post.featuredImage
-    : `${SITE_ORIGIN}${post.featuredImage}`;
+  const articleOg = resolveBlogArticleOgImage(post);
+  const articleOgImage = articleOg.url;
   const resolvedTitle = post.seoTitle || `${post.title} — Vizra Blog`;
 
   const isIndexable = isDefaultLang || isTranslatedAndPublished;
@@ -2533,17 +2540,21 @@ export function buildLocalizedBlogArticleSeoPayload(params: {
     ogDescription: post.description,
     ogType: 'article',
     ogUrl: isIndexable ? canonicalUrl : defaultArticleUrl,
-    ogImage: articleOgImage,
-    ogImageWidth: '1280',
-    ogImageHeight: '720',
-    ogImageAlt: post.featuredImageAlt,
+    ogImage: articleOg.url,
+    ogImageWidth: articleOg.width,
+    ogImageHeight: articleOg.height,
+    ogImageAlt: articleOg.alt,
     ogSiteName: SITE_NAME,
     ogLocale: isIndexable ? langMeta.ogLocale : 'en_US',
+    articlePublishedTime: post.publishedAt || null,
+    articleModifiedTime: post.updatedAt || post.publishedAt || null,
+    articleAuthor: post.author || null,
+    articleSection: post.category || null,
     twitterCard: 'summary_large_image',
     twitterTitle: resolvedTitle,
     twitterDescription: post.description,
-    twitterImage: articleOgImage,
-    twitterImageAlt: post.featuredImageAlt,
+    twitterImage: articleOg.url,
+    twitterImageAlt: articleOg.alt,
     jsonLd: articleJsonLd,
     prehydration: {
       eyebrow: `VIZRA BLOG · ${langMeta.nativeName} (${langMeta.bcp47}) · ${post.series}`,
@@ -2643,6 +2654,8 @@ export function resolveRouteSeoPayload(
         const isIndexable = overrides?.noindex === true ? false : true;
         const robots = overrides?.robotsOverride || (isIndexable ? 'index, follow' : 'noindex, follow');
 
+        const blogIndexOg = resolveRouteOgImage('/blog', title);
+
         return {
           requestedPath: normalizedPath,
           canonicalPath,
@@ -2666,17 +2679,21 @@ export function resolveRouteSeoPayload(
           ogDescription: description,
           ogType: 'website',
           ogUrl: canonicalUrl,
-          ogImage: DEFAULT_OG_IMAGE,
-          ogImageWidth: OG_IMAGE_WIDTH,
-          ogImageHeight: OG_IMAGE_HEIGHT,
-          ogImageAlt: OG_IMAGE_ALT,
+          ogImage: blogIndexOg.url,
+          ogImageWidth: blogIndexOg.width,
+          ogImageHeight: blogIndexOg.height,
+          ogImageAlt: blogIndexOg.alt,
           ogSiteName: SITE_NAME,
           ogLocale: overrides?.ogLocale || langMeta.ogLocale,
+          articlePublishedTime: null,
+          articleModifiedTime: null,
+          articleAuthor: null,
+          articleSection: null,
           twitterCard: 'summary_large_image',
           twitterTitle: title,
           twitterDescription: description,
-          twitterImage: DEFAULT_OG_IMAGE,
-          twitterImageAlt: OG_IMAGE_ALT,
+          twitterImage: blogIndexOg.url,
+          twitterImageAlt: blogIndexOg.alt,
           jsonLd: [
             buildBreadcrumbSchema(`Blog (${langMeta.nativeName})`, canonicalPath),
             {
@@ -2818,6 +2835,9 @@ export function resolveRouteSeoPayload(
   // while keeping social previews and JSON-LD intact for live public `noindex, follow` pages.
   const isPrivateOrUtility = robots === 'noindex, nofollow';
   const includeSocialPreview = !isPrivateOrUtility && canonicalUrl !== null;
+  const pageOg = includeSocialPreview
+    ? resolveRouteOgImage(resolvedCanonicalPath || effectivePath, title)
+    : null;
 
   return {
     requestedPath: normalizedPath,
@@ -2835,17 +2855,21 @@ export function resolveRouteSeoPayload(
     ogDescription: includeSocialPreview ? description : null,
     ogType: includeSocialPreview ? matchedDef.ogType : null,
     ogUrl: includeSocialPreview ? canonicalUrl : null,
-    ogImage: includeSocialPreview ? DEFAULT_OG_IMAGE : null,
-    ogImageWidth: includeSocialPreview ? OG_IMAGE_WIDTH : null,
-    ogImageHeight: includeSocialPreview ? OG_IMAGE_HEIGHT : null,
-    ogImageAlt: includeSocialPreview ? OG_IMAGE_ALT : null,
+    ogImage: pageOg ? pageOg.url : null,
+    ogImageWidth: pageOg ? pageOg.width : null,
+    ogImageHeight: pageOg ? pageOg.height : null,
+    ogImageAlt: pageOg ? pageOg.alt : null,
     ogSiteName: includeSocialPreview ? SITE_NAME : null,
     ogLocale: includeSocialPreview ? 'en_US' : null,
+    articlePublishedTime: null,
+    articleModifiedTime: null,
+    articleAuthor: null,
+    articleSection: null,
     twitterCard: includeSocialPreview ? 'summary_large_image' : null,
     twitterTitle: includeSocialPreview ? title : null,
     twitterDescription: includeSocialPreview ? description : null,
-    twitterImage: includeSocialPreview ? DEFAULT_OG_IMAGE : null,
-    twitterImageAlt: includeSocialPreview ? OG_IMAGE_ALT : null,
+    twitterImage: pageOg ? pageOg.url : null,
+    twitterImageAlt: pageOg ? pageOg.alt : null,
     jsonLd: !isPrivateOrUtility ? matchedDef.jsonLd : [],
     prehydration: matchedDef.prehydration,
   };
@@ -2905,6 +2929,29 @@ export function applySeoToDocument(payload: RouteSeoPayload): void {
   upsertMeta('property', 'og:image:alt', payload.ogImageAlt);
   upsertMeta('property', 'og:site_name', payload.ogSiteName);
   upsertMeta('property', 'og:locale', payload.ogLocale);
+
+  // Sync article:* Open Graph tags cleanly (emit only for article routes; strip on all other routes)
+  const isArticleOg = payload.includeSocialPreview && payload.ogType === 'article';
+  upsertMeta(
+    'property',
+    'article:published_time',
+    isArticleOg ? payload.articlePublishedTime ?? null : null
+  );
+  upsertMeta(
+    'property',
+    'article:modified_time',
+    isArticleOg ? payload.articleModifiedTime ?? null : null
+  );
+  upsertMeta(
+    'property',
+    'article:author',
+    isArticleOg ? payload.articleAuthor ?? null : null
+  );
+  upsertMeta(
+    'property',
+    'article:section',
+    isArticleOg ? payload.articleSection ?? null : null
+  );
 
   // Sync og:locale:alternate tags cleanly
   Array.from(document.head.querySelectorAll('meta[property="og:locale:alternate"]')).forEach(
@@ -3301,6 +3348,24 @@ export function injectSeoIntoHtml(
           .join('')
       : '';
 
+  const articleMetaTags =
+    payload.includeSocialPreview && payload.ogType === 'article'
+      ? [
+          payload.articlePublishedTime
+            ? `\n    <meta property="article:published_time" content="${escapeHtmlAttr(payload.articlePublishedTime)}" />`
+            : '',
+          payload.articleModifiedTime
+            ? `\n    <meta property="article:modified_time" content="${escapeHtmlAttr(payload.articleModifiedTime)}" />`
+            : '',
+          payload.articleAuthor
+            ? `\n    <meta property="article:author" content="${escapeHtmlAttr(payload.articleAuthor)}" />`
+            : '',
+          payload.articleSection
+            ? `\n    <meta property="article:section" content="${escapeHtmlAttr(payload.articleSection)}" />`
+            : '',
+        ].join('')
+      : '';
+
   const socialTagsBlock =
     payload.includeSocialPreview &&
     payload.ogTitle &&
@@ -3327,7 +3392,7 @@ export function injectSeoIntoHtml(
     <meta property="og:image:height" content="${escapeHtmlAttr(payload.ogImageHeight)}" />
     <meta property="og:image:alt" content="${escapeHtmlAttr(payload.ogImageAlt)}" />
     <meta property="og:site_name" content="${escapeHtmlAttr(payload.ogSiteName)}" />
-    <meta property="og:locale" content="${escapeHtmlAttr(payload.ogLocale)}" />${ogLocaleAlternatesTags}
+    <meta property="og:locale" content="${escapeHtmlAttr(payload.ogLocale)}" />${ogLocaleAlternatesTags}${articleMetaTags}
     <meta name="twitter:card" content="${escapeHtmlAttr(payload.twitterCard)}" />
     <meta name="twitter:title" content="${escapeHtmlAttr(payload.twitterTitle)}" />
     <meta name="twitter:description" content="${escapeHtmlAttr(payload.twitterDescription)}" />
