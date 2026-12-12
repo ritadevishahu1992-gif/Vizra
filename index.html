@@ -56,7 +56,8 @@
 
         window.adsbygoogle = window.adsbygoogle || [];
         window.adsbygoogle.requestNonPersonalizedAds = 1;
-        window.adsbygoogle.pauseAdRequests = (!isEditorialAdRoute || inConsentRegion) ? 1 : 0;
+        // Restrict ad-request pausing strictly to consent-required regions (EEA/UK/CH) before a choice is saved.
+        window.adsbygoogle.pauseAdRequests = inConsentRegion ? 1 : 0;
 
         // 3. Synchronously restore saved preferences for returning visitors BEFORE GTM loads
         try {
@@ -83,7 +84,7 @@
               window.__VIZRA_LAST_CONSENT_SIGNAL__ = JSON.stringify(updatePayload);
               var editorialAdsOk = isEditorialAdRoute && advertisingOk;
               window.adsbygoogle.requestNonPersonalizedAds = (editorialAdsOk && personalizationOk) ? 0 : 1;
-              window.adsbygoogle.pauseAdRequests = (!isEditorialAdRoute || (inConsentRegion && !editorialAdsOk)) ? 1 : 0;
+              window.adsbygoogle.pauseAdRequests = (inConsentRegion && !advertisingOk) ? 1 : 0;
             }
           }
         } catch (e) {}

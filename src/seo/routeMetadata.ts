@@ -826,8 +826,18 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
         mainEntity: {
           '@type': 'Person',
           name: 'Aditya',
-          jobTitle: 'Founder — AI Research Editor & Human Final Editorial Approver',
+          url: `${SITE_ORIGIN}/authors/aditya`,
+          email: 'mailto:studio@vizra.ai',
+          jobTitle: 'Founder — AI Systems Architect, Lead Developer & AI Research Editor',
           worksFor: { '@id': `${SITE_ORIGIN}/#organization` },
+          knowsAbout: [
+            'AI Systems Architecture',
+            'Multi-Provider LLM Routing',
+            'Full-Stack TypeScript & React Engineering',
+            'WebGL & Procedural Creative Systems',
+            'Technical AI Research Editing',
+          ],
+          sameAs: [`${SITE_ORIGIN}/authors/aditya`, `${SITE_ORIGIN}/about#developers`],
           description:
             "Aditya is the Founder of VIZRA AI Creative Studio—an AI developer, product architect, and creator leading VIZRA's product vision, Omnia 1.0 architecture, full-stack engineering direction, AI research editing, and joint final human editorial approval.",
         },
@@ -888,9 +898,22 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
         mainEntity: {
           '@type': 'Person',
           name: 'Anish',
-          jobTitle: 'Co-Founder — Technical Accuracy Reviewer & Human Final Editorial Approver',
+          url: `${SITE_ORIGIN}/authors/anish`,
+          email: 'mailto:studio@vizra.ai',
+          jobTitle: 'Co-Founder — QA Lead, Development Collaborator & Technical Accuracy Reviewer',
           worksFor: { '@id': `${SITE_ORIGIN}/#organization` },
-          sameAs: ['https://www.instagram.com/__anish._exe?bqrl=MWl5MnIyd3YxbmRzaQ=='],
+          knowsAbout: [
+            'Software Quality Assurance',
+            'Technical Documentation Verification',
+            'AI & ML Claim Auditing',
+            'Cross-Device Product Reliability',
+            'Editorial Governance',
+          ],
+          sameAs: [
+            `${SITE_ORIGIN}/authors/anish`,
+            `${SITE_ORIGIN}/about#developers`,
+            'https://www.instagram.com/__anish._exe?bqrl=MWl5MnIyd3YxbmRzaQ==',
+          ],
           description:
             'Anish is the Co-Founder of VIZRA AI Creative Studio and collaborates on platform engineering, bug discovery, feature testing, technical accuracy auditing, and joint final human editorial approval alongside Founder Aditya.',
         },

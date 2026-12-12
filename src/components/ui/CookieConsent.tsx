@@ -742,12 +742,43 @@ export const CookieConsent: React.FC<{
   };
 
   const [isMinimized, setIsMinimized] = useState(false);
+  const bannerRef = React.useRef<HTMLElement | null>(null);
 
   const isWorkspaceRoute = /^\/(ai|workspace|settings|history)(\/|$)/.test(
     location.pathname
   );
-  const isBlogArticleRoute =
-    location.pathname.startsWith('/blog/') && location.pathname.length > '/blog/'.length;
+
+  // Reserve matching bottom scroll clearance while the compact bottom bar is visible on public pages
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const rootStyle = document.documentElement.style;
+    const isExpandedBottomBar =
+      isBannerVisible && !isCustomizeOpen && !isMinimized && !isWorkspaceRoute;
+
+    if (!isExpandedBottomBar) {
+      rootStyle.setProperty('--vizra-cookie-bar-offset', '0px');
+      return;
+    }
+
+    const syncHeight = () => {
+      const h = bannerRef.current?.offsetHeight || 88;
+      rootStyle.setProperty('--vizra-cookie-bar-offset', `${h + 12}px`);
+    };
+    syncHeight();
+
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined' && bannerRef.current) {
+      observer = new ResizeObserver(syncHeight);
+      observer.observe(bannerRef.current);
+    }
+    window.addEventListener('resize', syncHeight);
+
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', syncHeight);
+      rootStyle.setProperty('--vizra-cookie-bar-offset', '0px');
+    };
+  }, [isBannerVisible, isCustomizeOpen, isMinimized, isWorkspaceRoute]);
 
   return (
     <>
@@ -758,11 +789,9 @@ export const CookieConsent: React.FC<{
           aria-label="Privacy Choices — restore cookie preferences banner"
           className={`fixed ${
             isWorkspaceRoute
-              ? 'bottom-[138px] left-3 sm:bottom-[142px] sm:left-4'
-              : isBlogArticleRoute
-                ? 'bottom-16 left-3 sm:bottom-5 sm:left-4'
-                : 'bottom-3 left-3 sm:bottom-4 sm:left-4'
-          } z-[75] inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/95 dark:bg-[#141418]/95 backdrop-blur-lg border border-neutral-300 dark:border-white/[0.14] shadow-lg text-[11px] font-semibold text-neutral-900 dark:text-white hover:border-[#C81E1E]/60 transition-all duration-150 cursor-pointer animate-fade-up`}
+              ? 'bottom-[138px] right-3 sm:bottom-[142px] sm:right-4'
+              : 'bottom-3 right-3 sm:bottom-4 sm:right-4'
+          } z-[85] inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/95 dark:bg-[#141418]/95 backdrop-blur-lg border border-neutral-300 dark:border-white/[0.14] shadow-lg text-[11px] font-semibold text-neutral-900 dark:text-white hover:border-[#C81E1E]/60 transition-all duration-150 cursor-pointer animate-fade-up`}
         >
           <Shield size={13} className="text-[#C81E1E] dark:text-[#F25447]" aria-hidden="true" />
           <span>Privacy Choices</span>
@@ -771,37 +800,92 @@ export const CookieConsent: React.FC<{
 
       {isBannerVisible && !isCustomizeOpen && !isMinimized && (
         <aside
+          ref={bannerRef}
           role="region"
           aria-label="Cookie and privacy consent banner"
-          className={`fixed ${
+          className={
             isWorkspaceRoute
-              ? 'bottom-[138px] sm:bottom-[142px] left-3 right-3 sm:right-auto sm:left-4 sm:w-[370px]'
-              : isBlogArticleRoute
-                ? 'bottom-16 sm:bottom-5 left-3 right-3 sm:right-auto sm:left-4 sm:w-[410px]'
-                : 'bottom-3 sm:bottom-4 left-3 right-3 sm:right-auto sm:left-4 sm:w-[410px]'
-          } max-w-[calc(100vw-1.5rem)] z-[75] rounded-2xl bg-white/95 dark:bg-[#111115]/95 backdrop-blur-xl border border-neutral-200 dark:border-white/[0.12] p-3.5 sm:p-4 shadow-2xl text-neutral-900 dark:text-white select-none animate-fade-up`}
+              ? 'fixed bottom-[138px] sm:bottom-[142px] right-3 left-3 sm:left-auto sm:right-4 sm:w-[420px] max-w-[calc(100vw-1.5rem)] z-[85] rounded-2xl bg-white/[0.98] dark:bg-[#0E0E12]/[0.98] backdrop-blur-xl border border-neutral-200 dark:border-white/[0.12] p-3.5 shadow-2xl text-neutral-900 dark:text-white select-none animate-fade-up'
+              : 'fixed bottom-0 left-0 right-0 z-[85] bg-white/[0.98] dark:bg-[#0D0D11]/[0.98] backdrop-blur-xl border-t border-neutral-200 dark:border-white/[0.12] shadow-[0_-10px_32px_rgba(0,0,0,0.16)] dark:shadow-[0_-10px_36px_rgba(0,0,0,0.65)] text-neutral-900 dark:text-white select-none animate-fade-up'
+          }
         >
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
-              <div className="w-7 h-7 rounded-lg bg-[#C81E1E]/10 dark:bg-[#F25447]/15 border border-[#C81E1E]/30 flex items-center justify-center text-[#C81E1E] dark:text-[#F25447] shrink-0">
+          <div
+            className={
+              isWorkspaceRoute
+                ? 'space-y-2.5'
+                : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3'
+            }
+          >
+            <div className="flex items-start gap-2.5 min-w-0 flex-1">
+              <div className="w-7 h-7 rounded-lg bg-[#C81E1E]/10 dark:bg-[#F25447]/15 border border-[#C81E1E]/30 flex items-center justify-center text-[#C81E1E] dark:text-[#F25447] shrink-0 mt-0.5">
                 <Shield size={14} aria-hidden="true" />
               </div>
-              <div className="min-w-0">
-                <h2 className="text-xs font-semibold text-neutral-900 dark:text-white tracking-tight truncate">
-                  Privacy &amp; Cookie Preferences
-                </h2>
-                  <span className="text-[10px] font-mono text-neutral-600 dark:text-neutral-400 block truncate">
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                  <h2 className="text-xs font-semibold text-neutral-900 dark:text-white tracking-tight">
+                    Privacy &amp; Cookie Preferences
+                  </h2>
+                  <span className="text-[10px] font-mono text-neutral-600 dark:text-neutral-400 leading-snug whitespace-normal break-words">
                     Policy v{CURRENT_POLICY_VERSION} · Optional cookies off by default
                   </span>
                 </div>
+                <p className="text-[11px] text-neutral-700 dark:text-neutral-300 leading-relaxed">
+                  Necessary storage keeps sign-in, security, and your consent choice working. Optional Analytics, Advertising, and Personalization cookies remain off unless you accept them.{' '}
+                  <Link
+                    to="/privacy-policy"
+                    className="font-semibold text-neutral-900 dark:text-white underline decoration-[#EB3B2D] underline-offset-4 hover:text-[#DC2626] dark:hover:text-[#EB3B2D] transition-colors whitespace-nowrap"
+                  >
+                    Privacy Policy
+                  </Link>
+                  {' · '}
+                  <Link
+                    to="/cookie-policy"
+                    className="font-semibold text-neutral-900 dark:text-white underline decoration-[#EB3B2D] underline-offset-4 hover:text-[#DC2626] dark:hover:text-[#EB3B2D] transition-colors whitespace-nowrap"
+                  >
+                    Cookie Policy
+                  </Link>
+                  .
+                </p>
               </div>
-              <div className="flex items-center gap-1 shrink-0">
+            </div>
+
+            {/* Three equally prominent, accessible choices + compact minimize/dismiss controls */}
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => handleDecision('ACCEPT_ALL', 'Cookie Banner')}
+                className="py-2 px-3 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-black hover:bg-neutral-800 dark:hover:bg-neutral-200 font-semibold text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer inline-flex items-center justify-center gap-1 whitespace-nowrap"
+              >
+                <Check size={12} />
+                <span>Accept All</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDecision('REJECT_NON_ESSENTIAL', 'Cookie Banner')}
+                className="py-2 px-3 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-black hover:bg-neutral-800 dark:hover:bg-neutral-200 font-semibold text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer inline-flex items-center justify-center gap-1 whitespace-nowrap"
+              >
+                <span>Reject All</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setModalSource('Cookie Banner');
+                  setIsCustomizeOpen(true);
+                }}
+                className="py-2 px-3 rounded-xl bg-neutral-100 dark:bg-[#1a1a1f] hover:bg-neutral-200 dark:hover:bg-neutral-800 border border-neutral-300 dark:border-white/[0.16] text-neutral-900 dark:text-white font-semibold text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer inline-flex items-center justify-center gap-1 whitespace-nowrap"
+                aria-label="Customize Preferences"
+                title="Customize Preferences"
+              >
+                <Sliders size={11} className="text-[#EB3B2D]" />
+                <span>Customize</span>
+              </button>
+              <div className="flex items-center gap-0.5 ml-0.5 pl-1.5 border-l border-neutral-200 dark:border-white/[0.1]">
                 <button
                   type="button"
                   onClick={() => setIsMinimized(true)}
                   aria-label="Minimize cookie banner"
                   title="Minimize banner"
-                  className="px-2 py-1 rounded-lg text-[10px] font-medium text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-200/70 dark:hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer"
+                  className="px-2 py-1.5 rounded-lg text-[10px] font-medium text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-200/70 dark:hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer"
                 >
                   Minimize
                 </button>
@@ -816,58 +900,9 @@ export const CookieConsent: React.FC<{
                 </button>
               </div>
             </div>
-
-            <p className="text-[11px] text-neutral-700 dark:text-neutral-200 mt-2 leading-relaxed">
-              Necessary storage keeps sign-in, security, and your consent choice working. Optional Analytics, Advertising, and Personalization cookies remain off unless you accept them.{' '}
-              <Link
-                to="/privacy-policy"
-                className="font-semibold text-neutral-900 dark:text-white underline decoration-[#EB3B2D] underline-offset-4 hover:text-[#DC2626] dark:hover:text-[#EB3B2D] transition-colors"
-              >
-                Privacy Policy
-              </Link>
-              {' · '}
-              <Link
-                to="/cookie-policy"
-                className="font-semibold text-neutral-900 dark:text-white underline decoration-[#EB3B2D] underline-offset-4 hover:text-[#DC2626] dark:hover:text-[#EB3B2D] transition-colors"
-              >
-                Cookie Policy
-              </Link>
-              .
-            </p>
-
-            {/* Three equally prominent, accessible choices with zero dark patterns */}
-            <div className="mt-3 grid grid-cols-3 gap-1.5 sm:gap-2">
-              <button
-                type="button"
-                onClick={() => handleDecision('ACCEPT_ALL', 'Cookie Banner')}
-                className="py-2 px-2.5 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-black hover:bg-neutral-800 dark:hover:bg-neutral-200 font-semibold text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap"
-              >
-                <Check size={12} />
-                <span>Accept All</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleDecision('REJECT_NON_ESSENTIAL', 'Cookie Banner')}
-                className="py-2 px-2.5 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-black hover:bg-neutral-800 dark:hover:bg-neutral-200 font-semibold text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap"
-              >
-                <span>Reject All</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setModalSource('Cookie Banner');
-                  setIsCustomizeOpen(true);
-                }}
-                className="py-2 px-2.5 rounded-xl bg-neutral-100 dark:bg-[#1a1a1f] hover:bg-neutral-200 dark:hover:bg-neutral-800 border border-neutral-300 dark:border-white/[0.16] text-neutral-900 dark:text-white font-semibold text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap"
-                aria-label="Customize Preferences"
-                title="Customize Preferences"
-              >
-                <Sliders size={11} className="text-[#EB3B2D]" />
-                <span>Customize</span>
-              </button>
-            </div>
-          </aside>
-        )}
+          </div>
+        </aside>
+      )}
 
       {/* Granular Privacy & Cookie Preferences Modal */}
       <Dialog

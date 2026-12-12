@@ -220,8 +220,7 @@ export function applyGoogleConsentModeUpdate(
     const shouldPause =
       isMinor ||
       isChatRoute ||
-      !isEligible ||
-      (consentRequiredRegion && !editorialAdsAllowed);
+      (consentRequiredRegion && !mapped.advertisingGranted);
     adsbygoogle.pauseAdRequests = shouldPause ? 1 : 0;
   } catch {
     // Non-fatal if browser extensions block globals

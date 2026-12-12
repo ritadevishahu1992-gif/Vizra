@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
 import { initFrontendMonitoring } from './lib/monitoring';
+import { preloadInitialRoute } from './routes/preloadInitialRoute';
 
 function cleanupLegacyServiceWorkers(): void {
   if (typeof window === 'undefined' || typeof navigator === 'undefined') return;
@@ -35,8 +36,18 @@ function cleanupLegacyServiceWorkers(): void {
 cleanupLegacyServiceWorkers();
 initFrontendMonitoring();
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+async function mountApp(): Promise<void> {
+  const initialPath = typeof window !== 'undefined' ? window.location.pathname : '/';
+  await preloadInitialRoute(initialPath);
+
+  const rootEl = document.getElementById('root');
+  if (!rootEl) return;
+
+  createRoot(rootEl).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+}
+
+void mountApp();

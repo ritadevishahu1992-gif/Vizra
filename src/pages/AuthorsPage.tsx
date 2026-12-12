@@ -7,6 +7,7 @@ import {
   BookOpen,
   Cpu,
   Instagram,
+  Mail,
   ShieldCheck,
   Users,
 } from 'lucide-react';
@@ -102,15 +103,40 @@ export const AuthorsPage: React.FC = () => {
           {/* Profile Header */}
           <header className="space-y-4 max-w-3xl">
             <div className="typo-eyebrow">
-              {selectedEditor.designation} · {selectedEditor.identity}
+              {selectedEditor.designation} · {selectedEditor.organization} ({selectedEditor.location})
             </div>
             <h1 className="typo-page-title text-neutral-950 dark:text-white">
-              {selectedEditor.name}
+              {selectedEditor.fullTitle}
             </h1>
             <p className="typo-body-lg text-neutral-600 dark:text-neutral-300">
               {selectedEditor.bio}
             </p>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs font-mono text-neutral-600 dark:text-neutral-400">
+              <span>Role: {selectedEditor.identity}</span>
+              <a
+                href={`mailto:${selectedEditor.editorialEmail}`}
+                className="inline-flex items-center gap-1.5 text-neutral-900 dark:text-white hover:text-[#EB3B2D] dark:hover:text-[#FF6B5E] transition-colors"
+              >
+                <Mail size={13} className="text-[#EB3B2D]" />
+                <span>{selectedEditor.editorialEmail}</span>
+              </a>
+            </div>
           </header>
+
+          {/* Verified Domain Expertise */}
+          <div className="p-6 sm:p-7 rounded-2xl border border-neutral-200 dark:border-white/[0.08] bg-white dark:bg-[#111111] space-y-3">
+            <h2 className="font-display text-lg font-semibold text-neutral-950 dark:text-white">
+              Verified Technical &amp; Editorial Credentials
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm text-neutral-700 dark:text-neutral-300">
+              {selectedEditor.expertise.map((cred) => (
+                <div key={cred} className="flex items-start gap-2.5">
+                  <span className="mt-2 h-px w-2.5 bg-[#EB3B2D] shrink-0" />
+                  <span>{cred}</span>
+                </div>
+              ))}
+            </div>
+          </div>
 
           {/* Editorial Roles & Contribution Areas */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -158,6 +184,17 @@ export const AuthorsPage: React.FC = () => {
                         {profile.label} {profile.handle ? `(${profile.handle})` : ''}
                       </span>
                       <ArrowUpRight size={12} />
+                    </a>
+                  ) : profile.href.startsWith('mailto:') ? (
+                    <a
+                      key={profile.label}
+                      href={profile.href}
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:text-[#EB3B2D] transition-colors"
+                    >
+                      <Mail size={13} className="text-[#EB3B2D]" />
+                      <span>
+                        {profile.label} ({profile.handle})
+                      </span>
                     </a>
                   ) : (
                     <Link
@@ -290,6 +327,9 @@ export const AuthorsPage: React.FC = () => {
                 <h2 className="font-display text-2xl sm:text-3xl font-semibold text-neutral-950 dark:text-white">
                   {editor.name}
                 </h2>
+                <p className="text-xs font-mono text-neutral-600 dark:text-neutral-400">
+                  {editor.identity} · {editor.organization} ({editor.location})
+                </p>
                 <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
                   {editor.bio}
                 </p>
@@ -326,7 +366,7 @@ export const AuthorsPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-neutral-200 dark:border-white/[0.06] flex items-center justify-between gap-3">
+              <div className="pt-4 border-t border-neutral-200 dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-3">
                 <Link
                   to={`/authors/${editor.slug}`}
                   className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-display font-semibold text-neutral-950 dark:text-white hover:text-[#EB3B2D] dark:hover:text-[#FF6B5E] transition-colors"
@@ -334,17 +374,26 @@ export const AuthorsPage: React.FC = () => {
                   <span>View {editor.name}’s Full Profile</span>
                   <ArrowRight size={14} />
                 </Link>
-                {editor.publicProfiles.find((p) => p.external) && (
+                <div className="flex flex-wrap items-center gap-3">
                   <a
-                    href={editor.publicProfiles.find((p) => p.external)!.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href={`mailto:${editor.editorialEmail}`}
                     className="inline-flex items-center gap-1 text-xs font-mono text-neutral-600 dark:text-neutral-400 hover:text-[#EB3B2D] dark:hover:text-[#FF6B5E] transition-colors"
                   >
-                    <span>{editor.publicProfiles.find((p) => p.external)!.handle}</span>
-                    <ArrowUpRight size={12} />
+                    <Mail size={12} className="text-[#EB3B2D]" />
+                    <span>{editor.editorialEmail}</span>
                   </a>
-                )}
+                  {editor.publicProfiles.find((p) => p.external) && (
+                    <a
+                      href={editor.publicProfiles.find((p) => p.external)!.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-mono text-neutral-600 dark:text-neutral-400 hover:text-[#EB3B2D] dark:hover:text-[#FF6B5E] transition-colors"
+                    >
+                      <span>{editor.publicProfiles.find((p) => p.external)!.handle}</span>
+                      <ArrowUpRight size={12} />
+                    </a>
+                  )}
+                </div>
               </div>
             </article>
           ))}

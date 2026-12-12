@@ -33,6 +33,7 @@ import {
 import { syncAdvertisingAndConsentRuntime } from './utils/adConsentController';
 import { AppErrorBoundary } from './components/ui/AppErrorBoundary';
 import { LandingPage } from './pages/LandingPage';
+import { createPreloadableRoute } from './routes/preloadInitialRoute';
 
 const GlobalCommandPalette = lazy(() =>
   import('./components/ui/GlobalCommandPalette').then((m) => ({
@@ -59,44 +60,22 @@ const BeginnerOnboardingModal = lazy(() =>
 const AIPage = lazy(() =>
   import('./pages/AIPage').then((m) => ({ default: m.AIPage }))
 );
-const FeaturesPage = lazy(() =>
-  import('./pages/FeaturesPage').then((m) => ({ default: m.FeaturesPage }))
-);
-const ToolsPage = lazy(() =>
-  import('./pages/ToolsPage').then((m) => ({ default: m.ToolsPage }))
-);
-const StudioPage = lazy(() =>
-  import('./pages/StudioPage').then((m) => ({ default: m.StudioPage }))
-);
-const RoadmapPage = lazy(() =>
-  import('./pages/RoadmapPage').then((m) => ({ default: m.RoadmapPage }))
-);
-const PricingPage = lazy(() =>
-  import('./pages/PricingPage').then((m) => ({ default: m.PricingPage }))
-);
-const AboutPage = lazy(() =>
-  import('./pages/AboutPage').then((m) => ({ default: m.AboutPage }))
-);
-const ContactPage = lazy(() =>
-  import('./pages/ContactPage').then((m) => ({ default: m.ContactPage }))
-);
-const LegalPage = lazy(() =>
-  import('./pages/LegalPage').then((m) => ({ default: m.LegalPage }))
-);
+const FeaturesPage = createPreloadableRoute('features');
+const ToolsPage = createPreloadableRoute('tools');
+const StudioPage = createPreloadableRoute('studio');
+const RoadmapPage = createPreloadableRoute('roadmap');
+const PricingPage = createPreloadableRoute('pricing');
+const AboutPage = createPreloadableRoute('about');
+const ContactPage = createPreloadableRoute('contact');
+const LegalPage = createPreloadableRoute('legal');
 const NotFoundPage = lazy(() =>
   import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage }))
 );
 
 // Route-level code splitting for heavy secondary and diagnostic views
-const ExplorePage = lazy(() =>
-  import('./pages/ExplorePage').then((m) => ({ default: m.ExplorePage }))
-);
-const DocsPage = lazy(() =>
-  import('./pages/DocsPage').then((m) => ({ default: m.DocsPage }))
-);
-const BlogPage = lazy(() =>
-  import('./pages/BlogPage').then((m) => ({ default: m.BlogPage }))
-);
+const ExplorePage = createPreloadableRoute('explore');
+const DocsPage = createPreloadableRoute('docs');
+const BlogPage = createPreloadableRoute('blog');
 const HistoryPage = lazy(() =>
   import('./pages/HistoryPage').then((m) => ({ default: m.HistoryPage }))
 );
@@ -113,21 +92,9 @@ const WorkspaceDashboardPage = lazy(() =>
     default: m.WorkspaceDashboardPage,
   }))
 );
-const SeoLandingPage = lazy(() =>
-  import('./pages/SeoLandingPage').then((m) => ({
-    default: m.SeoLandingPage,
-  }))
-);
-const ComparisonPage = lazy(() =>
-  import('./pages/ComparisonPage').then((m) => ({
-    default: m.ComparisonPage,
-  }))
-);
-const PromptOptimizerPage = lazy(() =>
-  import('./pages/PromptOptimizerPage').then((m) => ({
-    default: m.PromptOptimizerPage,
-  }))
-);
+const SeoLandingPage = createPreloadableRoute('seoLanding');
+const ComparisonPage = createPreloadableRoute('comparison');
+const PromptOptimizerPage = createPreloadableRoute('promptOptimizer');
 const ParentalConsentPage = lazy(() =>
   import('./pages/ParentalConsentPage').then((m) => ({
     default: m.ParentalConsentPage,
@@ -138,16 +105,8 @@ const AuthActionPage = lazy(() =>
     default: m.AuthActionPage,
   }))
 );
-const EditorialPolicyPage = lazy(() =>
-  import('./pages/EditorialPolicyPage').then((m) => ({
-    default: m.EditorialPolicyPage,
-  }))
-);
-const AuthorsPage = lazy(() =>
-  import('./pages/AuthorsPage').then((m) => ({
-    default: m.AuthorsPage,
-  }))
-);
+const EditorialPolicyPage = createPreloadableRoute('editorialPolicy');
+const AuthorsPage = createPreloadableRoute('authors');
 const BlogTranslationsAdminPage = lazy(() =>
   import('./pages/BlogTranslationsAdminPage').then((m) => ({
     default: m.BlogTranslationsAdminPage,
@@ -158,26 +117,10 @@ const KnowledgeAdminPage = lazy(() =>
     default: m.KnowledgeAdminPage,
   }))
 );
-const ComparePage = lazy(() =>
-  import('./pages/ComparePage').then((m) => ({
-    default: m.ComparePage,
-  }))
-);
-const AchievementsPage = lazy(() =>
-  import('./pages/AchievementsPage').then((m) => ({
-    default: m.AchievementsPage,
-  }))
-);
-const KnowledgePage = lazy(() =>
-  import('./pages/KnowledgePage').then((m) => ({
-    default: m.KnowledgePage,
-  }))
-);
-const CollaborationsPage = lazy(() =>
-  import('./pages/CollaborationsPage').then((m) => ({
-    default: m.CollaborationsPage,
-  }))
-);
+const ComparePage = createPreloadableRoute('compare');
+const AchievementsPage = createPreloadableRoute('achievements');
+const KnowledgePage = createPreloadableRoute('knowledge');
+const CollaborationsPage = createPreloadableRoute('collaborations');
 
 function doesPrerenderedCanonicalMatch(pathname: string): boolean {
   if (typeof document === 'undefined') return false;
@@ -315,13 +258,14 @@ const RedirectAlias: React.FC<{ to: string }> = ({ to }) => {
 
 const RouteLoadingFallback: React.FC = () => (
   <div
-    className="min-h-screen bg-neutral-50 dark:bg-[#090909] text-neutral-900 dark:text-white flex items-center justify-center"
+    className="min-h-screen bg-[#080808] text-neutral-300 flex items-center justify-center"
     role="status"
     aria-live="polite"
+    aria-label="Opening page"
   >
-    <div className="flex items-center gap-3 text-xs font-mono text-neutral-600 dark:text-neutral-400">
-      <span className="w-2 h-2 rounded-full bg-[#EB3B2D] animate-ping" />
-      <span>Loading Vizra Studio...</span>
+    <div className="flex items-center gap-3 text-xs font-mono text-neutral-400">
+      <span className="w-2 h-2 rounded-full bg-[#EB3B2D] animate-pulse" />
+      <span>Opening VIZRA…</span>
     </div>
   </div>
 );

@@ -670,7 +670,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                       to="/authors/anish"
                       className="text-neutral-900 dark:text-white hover:text-[#EB3B2D] dark:hover:text-[#FF6B5E] transition-colors"
                     >
-                      Anish · Technical Review Lead
+                      Anish — Co-Founder &amp; Technical Accuracy Reviewer
                     </Link>
                   )}
                 </div>
@@ -691,19 +691,19 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                 <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-600 dark:text-neutral-400">
                   Human Editorial Oversight
                 </div>
-                <div className="font-medium text-neutral-900 dark:text-white mt-0.5">
+                <div className="font-medium text-neutral-900 dark:text-white mt-0.5 leading-snug">
                   <Link
                     to="/authors/aditya"
                     className="hover:text-[#EB3B2D] dark:hover:text-[#FF6B5E] underline-offset-2 hover:underline"
                   >
-                    Aditya
-                  </Link>{' '}
-                  &amp;{' '}
+                    Aditya (Founder &amp; AI Research Editor)
+                  </Link>
+                  {' · '}
                   <Link
                     to="/authors/anish"
                     className="hover:text-[#EB3B2D] dark:hover:text-[#FF6B5E] underline-offset-2 hover:underline"
                   >
-                    Anish
+                    Anish (Co-Founder &amp; QA Reviewer)
                   </Link>
                   {typeof window !== 'undefined' &&
                     Boolean(sessionStorage.getItem('vizra_admin_key')) && (
@@ -725,6 +725,12 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                 {post.sources.length} primary sources
               </span>
               <div className="flex flex-wrap items-center gap-3">
+                <a
+                  href="mailto:studio@vizra.ai"
+                  className="text-neutral-800 dark:text-neutral-200 hover:text-[#EB3B2D] dark:hover:text-[#FF6B5E] underline underline-offset-2 transition-colors"
+                >
+                  studio@vizra.ai
+                </a>
                 <Link
                   to="/editorial-policy"
                   className="text-neutral-800 dark:text-neutral-200 hover:text-[#EB3B2D] dark:hover:text-[#FF6B5E] underline underline-offset-2 transition-colors"

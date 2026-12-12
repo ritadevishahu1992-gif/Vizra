@@ -278,10 +278,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-200 select-none ${
+      className={`fixed top-0 left-0 right-0 z-[100] isolate transition-colors duration-200 select-none ${
         isScrolled
-          ? 'bg-white/95 dark:bg-[#080808]/95 backdrop-blur-xl border-b border-neutral-200 dark:border-white/[0.08]'
-          : 'bg-white/85 dark:bg-[#080808]/85 backdrop-blur-md border-b border-neutral-200/70 dark:border-white/[0.06]'
+          ? 'bg-white/[0.98] dark:bg-[#080808]/[0.98] backdrop-blur-xl border-b border-neutral-200 dark:border-white/[0.08] shadow-sm dark:shadow-black/40'
+          : 'bg-white/[0.96] dark:bg-[#080808]/[0.96] backdrop-blur-xl border-b border-neutral-200/80 dark:border-white/[0.07]'
       }`}
     >
       <nav
@@ -348,9 +348,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
               {openDropdown === 'platform' && (
                 <div
                   role="menu"
-                  className="absolute left-0 pt-2 w-[390px] z-50 animate-pop-in"
+                  className="absolute left-0 top-full pt-2 w-[390px] z-[120] isolate"
                 >
-                  <div className="rounded-xl bg-white dark:bg-[#111114] border border-neutral-200 dark:border-white/[0.1] shadow-xl dark:shadow-2xl p-2">
+                  <div className="rounded-xl bg-white dark:bg-[#0E0E12] border border-neutral-200 dark:border-white/[0.14] shadow-[0_24px_64px_rgba(0,0,0,0.22)] dark:shadow-[0_24px_64px_rgba(0,0,0,0.85)] ring-1 ring-black/5 dark:ring-white/[0.06] p-2">
                     <div className="px-3 py-1.5 text-[10px] font-mono uppercase tracking-wider text-neutral-600 dark:text-neutral-400 flex items-center justify-between border-b border-neutral-200 dark:border-white/[0.06] mb-1">
                       <span>Vizra Platform</span>
                       <span className="text-[#C81E1E] dark:text-[#FF6B5E]">Omnia</span>
@@ -489,9 +489,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
               {openDropdown === 'company' && (
                 <div
                   role="menu"
-                  className="absolute left-0 pt-2 w-[290px] z-50 animate-pop-in"
+                  className="absolute left-0 top-full pt-2 w-[290px] z-[120] isolate"
                 >
-                  <div className="rounded-xl bg-white dark:bg-[#111114] border border-neutral-200 dark:border-white/[0.1] shadow-xl dark:shadow-2xl p-2 space-y-0.5">
+                  <div className="rounded-xl bg-white dark:bg-[#0E0E12] border border-neutral-200 dark:border-white/[0.14] shadow-[0_24px_64px_rgba(0,0,0,0.22)] dark:shadow-[0_24px_64px_rgba(0,0,0,0.85)] ring-1 ring-black/5 dark:ring-white/[0.06] p-2 space-y-0.5">
                     {companyDropdownItems.map((item) => {
                       const Icon = item.icon;
                       const active = isRouteActive(item.href);

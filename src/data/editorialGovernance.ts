@@ -73,9 +73,15 @@ export const EDITORIAL_WORKFLOW_STATES: ReadonlyArray<{
 export interface HumanAuthorProfile {
   id: HumanApproverId;
   name: string;
+  fullTitle: string;
+  shortCredential: string;
   slug: string;
   designation: string;
   identity: string;
+  organization: string;
+  location: string;
+  editorialEmail: string;
+  expertise: string[];
   editorialRoles: string[];
   finalAuthorityNote: string;
   bio: string;
@@ -85,6 +91,7 @@ export interface HumanAuthorProfile {
     href: string;
     external?: boolean;
     handle?: string;
+    kind?: 'profile' | 'email' | 'social' | 'policy';
   }>;
 }
 
@@ -92,13 +99,24 @@ export const VIZRA_HUMAN_EDITORS: Readonly<Record<HumanApproverId, HumanAuthorPr
   aditya: {
     id: 'aditya',
     name: 'Aditya',
+    fullTitle: 'Aditya — Founder, Product Architect & AI Research Editor (VIZRA)',
+    shortCredential: 'Founder & AI Research Editor · VIZRA AI Creative Studio',
     slug: 'aditya',
     designation: 'Founder — AI Developer, Product Architect, Creator',
     identity: 'AI Research Editor & Final Editorial Approver',
+    organization: 'VIZRA AI Creative Studio',
+    location: 'India',
+    editorialEmail: 'studio@vizra.ai',
+    expertise: [
+      'Multi-Provider LLM Orchestration (Gemini, Groq, OpenRouter)',
+      'React, TypeScript & Full-Stack Web Architecture',
+      'WebGL / GLSL Creative & Motion Tooling',
+      'AI Technical Documentation & Primary-Source Citation Auditing',
+    ],
     editorialRoles: [
       'Author / Co-author (only on articles where direct contribution is recorded)',
-      'AI Research Editor',
-      'Human Final Editorial Approver',
+      'AI Research Editor — Technical Architecture & Mathematical Clarity',
+      'Joint Human Final Editorial Approver',
     ],
     finalAuthorityNote:
       'Aditya holds joint final human editorial approval authority alongside Anish. Neither role alone grants full approval under the VIZRA dual-approval workflow.',
@@ -111,22 +129,35 @@ export const VIZRA_HUMAN_EDITORS: Readonly<Record<HumanApproverId, HumanAuthorPr
       'Joint human editorial approval prior to final monograph sign-off on /blog',
     ],
     publicProfiles: [
-      { label: 'The People Behind VIZRA', href: '/about#developers' },
-      { label: 'VIZRA Editorial Policy', href: '/editorial-policy' },
-      { label: 'VIZRA Public Knowledge Base', href: '/knowledge' },
-      { label: 'VIZRA AI Research Blog', href: '/blog' },
+      { label: 'Official Editorial Profile', href: '/authors/aditya', kind: 'profile' },
+      { label: 'Editorial Contact', href: 'mailto:studio@vizra.ai', handle: 'studio@vizra.ai', kind: 'email' },
+      { label: 'The People Behind VIZRA', href: '/about#developers', kind: 'profile' },
+      { label: 'VIZRA Editorial Policy', href: '/editorial-policy', kind: 'policy' },
+      { label: 'VIZRA Public Knowledge Base', href: '/knowledge', kind: 'profile' },
+      { label: 'VIZRA AI Research Blog', href: '/blog', kind: 'profile' },
     ],
   },
   anish: {
     id: 'anish',
     name: 'Anish',
+    fullTitle: 'Anish — Co-Founder, QA Engineering Lead & Technical Accuracy Reviewer (VIZRA)',
+    shortCredential: 'Co-Founder & Technical Accuracy Reviewer · VIZRA AI Creative Studio',
     slug: 'anish',
     designation: 'Co-Founder — Development Collaborator',
     identity: 'Technical Accuracy Reviewer & Final Editorial Approver',
+    organization: 'VIZRA AI Creative Studio',
+    location: 'India',
+    editorialEmail: 'studio@vizra.ai',
+    expertise: [
+      'Technical Monograph Fact-Checking & Link Integrity Audits',
+      'Cross-Device QA Testing & Regression Verification',
+      'UI Accessibility, Dark/Light Contrast & Responsive Ergonomics',
+      'Live-vs-Roadmap Capability Honesty Verification',
+    ],
     editorialRoles: [
       'Co-author / Technical Reviewer (only on articles where direct contribution is recorded)',
-      'Technical Accuracy Reviewer',
-      'Human Final Editorial Approver',
+      'Technical Accuracy Reviewer — Citations, Formulas & Edge-Case Verification',
+      'Joint Human Final Editorial Approver',
     ],
     finalAuthorityNote:
       'Anish holds joint final human editorial approval authority alongside Aditya. Articles reach the Fully Approved state only after both Aditya and Anish sign off.',
@@ -139,14 +170,17 @@ export const VIZRA_HUMAN_EDITORS: Readonly<Record<HumanApproverId, HumanAuthorPr
       'Joint human final editorial approval prior to publication sign-off on /blog',
     ],
     publicProfiles: [
-      { label: 'The People Behind VIZRA', href: '/about#developers' },
-      { label: 'VIZRA Editorial Policy', href: '/editorial-policy' },
-      { label: 'VIZRA AI Research Blog', href: '/blog' },
+      { label: 'Official Editorial Profile', href: '/authors/anish', kind: 'profile' },
+      { label: 'Editorial Contact', href: 'mailto:studio@vizra.ai', handle: 'studio@vizra.ai', kind: 'email' },
+      { label: 'The People Behind VIZRA', href: '/about#developers', kind: 'profile' },
+      { label: 'VIZRA Editorial Policy', href: '/editorial-policy', kind: 'policy' },
+      { label: 'VIZRA AI Research Blog', href: '/blog', kind: 'profile' },
       {
         label: 'Instagram',
         href: 'https://www.instagram.com/__anish._exe?bqrl=MWl5MnIyd3YxbmRzaQ==',
         external: true,
         handle: '@_anish._exe',
+        kind: 'social',
       },
     ],
   },
