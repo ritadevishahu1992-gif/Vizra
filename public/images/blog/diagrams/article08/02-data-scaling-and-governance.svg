@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Data Scaling Limits, Synthetic Curation &amp; Governance">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1a2030" stroke-width="0.8" opacity="0.55"/>
+    </pattern>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0e15"/>
+      <stop offset="100%" stop-color="#07090e"/>
+    </linearGradient>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/></marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#EB3B2D"/></marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/></marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/></marker>
+    <marker id="arrViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#A78BFA"/></marker>
+    <marker id="arrMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/></marker>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bgGrad)"/>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1200" height="3" fill="#EB3B2D"/>
+  <text x="48" y="38" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="600" letter-spacing="2" fill="#EB3B2D">FIG 8.2  ·  VIZRA TECHNICAL EDITORIAL</text>
+  <text x="48" y="66" font-family="Inter,system-ui,sans-serif" font-size="22" font-weight="700" fill="#f1f5f9">Data Scaling Limits, Synthetic Curation &amp; Governance</text>
+  <text x="48" y="88" font-family="Inter,system-ui,sans-serif" font-size="14" fill="#94a3b8">Preventing model collapse in synthetic data loops while meeting GDPR, EU AI Act, and provenance requirements</text>
+  <line x1="48" y1="104" x2="1152" y2="104" stroke="#242c3e" stroke-width="1"/>
+  
+      
+      <rect x="48" y="134" width="532" height="466" rx="12" fill="#111520" stroke="#F59E0B" stroke-width="1.4"/>
+      <rect x="48" y="134" width="532" height="34" rx="12" fill="#F59E0B" fill-opacity="0.14"/>
+      <text x="66" y="156" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#F59E0B">SYNTHETIC DATA DISCIPLINE</text>
+      <text x="66" y="192" font-family="Inter,system-ui,sans-serif" font-size="15.5" font-weight="700" fill="#f1f5f9">Avoiding Recursive Model Collapse</text>
+      <text x="66" y="218" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Naive recursion on unverified AI output shrinks tails</text>
+      <text x="66" y="239" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Verified synthetic data filters via compilers &amp; solvers</text>
+      <text x="66" y="260" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Anchor every training mix with authentic human data</text>
+      <rect x="74" y="308" width="480" height="262" rx="10" fill="#0b0e15" stroke="#242c3e"/>
+      <rect x="96" y="336" width="198" height="72" rx="8" fill="#161b28" stroke="#34D399"/>
+      <text x="195" y="366" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" fill="#34D399">VERIFIED SYNTHETIC</text>
+      <text x="195" y="390" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#cbd5e1">Unit tests · Math proof</text>
+      <rect x="334" y="336" width="198" height="72" rx="8" fill="#161b28" stroke="#EB3B2D"/>
+      <text x="433" y="366" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" fill="#EB3B2D">UNFILTERED LOOP</text>
+      <text x="433" y="390" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#cbd5e1">Tail loss · Hallucination</text>
+      <rect x="96" y="438" width="436" height="106" rx="8" fill="#161b28" stroke="#242c3e"/>
+      <text x="116" y="468" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" fill="#F59E0B">VERIFICATION RULE</text>
+      <text x="116" y="496" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Synthetic data adds information only when filtered by an</text>
+      <text x="116" y="518" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">external oracle (execution, formal checker, or stronger judge).</text>
+
+      
+      <rect x="620" y="134" width="532" height="466" rx="12" fill="#111520" stroke="#38BDF8" stroke-width="1.4"/>
+      <rect x="620" y="134" width="532" height="34" rx="12" fill="#38BDF8" fill-opacity="0.14"/>
+      <text x="638" y="156" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#38BDF8">PRIVACY &amp; PROVENANCE STACK</text>
+      <text x="638" y="192" font-family="Inter,system-ui,sans-serif" font-size="15.5" font-weight="700" fill="#f1f5f9">Regulatory &amp; Technical Safeguards</text>
+      <text x="638" y="218" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">GDPR &amp; DPDP: lawful basis, minimization &amp; erasure</text>
+      <text x="638" y="239" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">EU AI Act: training-data summaries &amp; copyright opt-outs</text>
+      <text x="638" y="260" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">NIST AI RMF: dataset cards &amp; bias measurement</text>
+      <rect x="646" y="308" width="480" height="80" rx="8" fill="#0b0e15" stroke="#38BDF8" stroke-opacity="0.5"/>
+      <text x="668" y="340" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" fill="#38BDF8">DIFFERENTIAL PRIVACY (DP-SGD)</text>
+      <text x="668" y="366" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Clips per-example gradients &amp; injects calibrated noise</text>
+      <rect x="646" y="404" width="480" height="80" rx="8" fill="#0b0e15" stroke="#A78BFA" stroke-opacity="0.5"/>
+      <text x="668" y="436" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" fill="#A78BFA">CONTENT PROVENANCE (C2PA)</text>
+      <text x="668" y="462" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Cryptographic manifests recording asset origin &amp; edits</text>
+      <rect x="646" y="500" width="480" height="70" rx="8" fill="#0b0e15" stroke="#34D399" stroke-opacity="0.5"/>
+      <text x="668" y="530" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" fill="#34D399">MACHINE-READABLE OPT-OUTS</text>
+      <text x="668" y="554" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Respects robots.txt, TDM reservations &amp; licensing terms</text>
+    
+  <line x1="48" y1="636" x2="1152" y2="636" stroke="#242c3e" stroke-width="1"/>
+  <text x="48" y="657" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#94a3b8">Fig. 8.2 — Balancing verified synthetic data augmentation with regulatory provenance and privacy safeguards</text>
+  <text x="1152" y="657" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#94a3b8">vizra.vercel.app/blog</text>
+</svg>

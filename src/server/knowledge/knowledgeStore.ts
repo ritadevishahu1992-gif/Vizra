@@ -2,6 +2,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import crypto from 'crypto';
+import { SITE_URL } from '../../config/siteConfig';
 import type {
   AIModelIntelligenceRecord,
   AIProviderMetadata,
@@ -101,7 +102,7 @@ export function sanitizeHttpsUrl(raw: unknown): string | undefined {
   const trimmed = raw.trim();
   if (!trimmed) return undefined;
   if (trimmed.startsWith('/')) {
-    return `https://vizra.vercel.app${trimmed}`;
+    return `${SITE_URL}${trimmed}`;
   }
   try {
     const parsed = new URL(trimmed);
@@ -135,17 +136,17 @@ function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
     name: 'VIZRA',
     alternateNames: ['VIZRA AI Creative Studio', 'Vizra Studio', 'Vizra Omnia'],
     legalName: 'VIZRA AI Creative Studio',
-    officialWebsite: 'https://vizra.vercel.app/',
+    officialWebsite: `${SITE_URL}/`,
     tagline: "Don't just ask AI. Work with it.",
     mission:
       'Build an intelligent, unified AI creative studio and multi-provider workspace that transforms raw curiosity and intuition into verifiable, production-ready work.',
     vision:
       'Unify multi-model AI reasoning, visual and audio synthesis, code generation, live scientific/web research, and structured 10-stage creative project memory inside a transparent, user-respecting ecosystem.',
     description:
-      'VIZRA (https://vizra.vercel.app/) is an AI creative studio and multimodal workflow ecosystem powered by Omnia AI Workspace (Omnia 1.0). It combines conversational reasoning, live Google Search grounding with HTTPS citation verification, React/TypeScript/GLSL code synthesis, design systems, AI music generation, multimodal document analysis, and persistent 10-stage project workflows, alongside a 30-monograph technical AI blog localized across 105 languages.',
+      `VIZRA (${SITE_URL}/) is an AI creative studio and multimodal workflow ecosystem powered by Omnia AI Workspace (Omnia 1.0). It combines conversational reasoning, live Google Search grounding with HTTPS citation verification, React/TypeScript/GLSL code synthesis, design systems, AI music generation, multimodal document analysis, and persistent 10-stage project workflows, alongside a 30-monograph technical AI blog localized across 105 languages.`,
     foundedDate: '2026-11',
     publicLaunchDate: launchDate,
-    headquartersNote: 'Global web-first AI software platform served at https://vizra.vercel.app/',
+    headquartersNote: `Global web-first AI software platform served at ${SITE_URL}/`,
     founders: [
       {
         id: 'aditya',
@@ -153,7 +154,7 @@ function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
         role: 'Founder — AI Developer, Product Architect, Creator',
         editorialRole: 'AI Research Editor & Joint Human Final Editorial Approver',
         bio: "Aditya is an AI enthusiast, developer, and creator working at the intersection of artificial intelligence, software engineering, and creative technology. He leads VIZRA's product vision, architecture, AI development, and engineering direction.",
-        profileUrl: 'https://vizra.vercel.app/authors/aditya',
+        profileUrl: `${SITE_URL}/authors/aditya`,
       },
       {
         id: 'anish',
@@ -161,7 +162,7 @@ function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
         role: 'Co-Founder — Development Collaborator',
         editorialRole: 'Technical Accuracy Reviewer & Joint Human Final Editorial Approver',
         bio: "Anish is the Co-Founder of VIZRA and contributes to the platform's development through technical collaboration, bug discovery, QA testing, technical accuracy auditing, and joint final editorial sign-off.",
-        profileUrl: 'https://vizra.vercel.app/authors/anish',
+        profileUrl: `${SITE_URL}/authors/anish`,
         sameAs: ['https://www.instagram.com/__anish._exe?bqrl=MWl5MnIyd3YxbmRzaQ=='],
       },
     ],
@@ -171,8 +172,8 @@ function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
       'Architectural Honesty (NO POWERS Registry): Strictly separate LIVE production capabilities from STAGED R&D prototypes and IN_DEVELOPMENT products.',
       'Server-Side Security & Privacy: Keep all AI provider credentials strictly on the server and enforce Omnia Adult / Omnia Youth age-assurance safeguards.',
     ],
-    contactUrl: 'https://vizra.vercel.app/contact',
-    editorialPolicyUrl: 'https://vizra.vercel.app/editorial-policy',
+    contactUrl: `${SITE_URL}/contact`,
+    editorialPolicyUrl: `${SITE_URL}/editorial-policy`,
     lastVerifiedAt: nowIso,
     lastUpdatedAt: nowIso,
   };
@@ -201,7 +202,7 @@ function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
         'Supabase Auth + Cloud Firestore + Upstash Redis Caching',
       ],
       availability: 'live',
-      availabilityDisclosure: 'LIVE in production at https://vizra.vercel.app/',
+      availabilityDisclosure: `LIVE in production at ${SITE_URL}/`,
       releaseDate: launchDate,
       latestUpdateDate: '2026-12-07',
       latestUpdates: [
@@ -209,7 +210,7 @@ function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
         'Deployed Global AI Knowledge, GEO/AEO Discovery & Model Intelligence Infrastructure (2026-12-07).',
         'Completed Privacy, Cookie Consent & Age Assurance Governance Upgrade v1.0 (2026-12-06).',
       ],
-      canonicalUrl: 'https://vizra.vercel.app/',
+      canonicalUrl: `${SITE_URL}/`,
       source: 'VIZRA Product Architecture & Capability Registry',
       verificationStatus: 'verified',
       publicationStatus: 'approved_published',
@@ -250,7 +251,7 @@ function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
         'Added real-time Groq LPU & OpenRouter Free multi-provider failover queue and diagnostic probes.',
         'Deployed NO POWERS capability registry (/api/capabilities) enforcing strict LIVE vs STAGED boundaries.',
       ],
-      canonicalUrl: 'https://vizra.vercel.app/features',
+      canonicalUrl: `${SITE_URL}/features`,
       source: 'VIZRA Omnia 1.0 System Architecture & /api/capabilities',
       verificationStatus: 'verified',
       publicationStatus: 'approved_published',
@@ -264,7 +265,7 @@ function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
       name: 'VIZRA Trade AI',
       tagline: 'Planned AI Market & Quantitative Analysis Ecosystem Component',
       description:
-        'Trade AI is an announced/planned product track within the broader VIZRA AI ecosystem focused on structured analytical workflows. It is NOT yet publicly released or deployed as a live production endpoint on https://vizra.vercel.app/.',
+        `Trade AI is an announced/planned product track within the broader VIZRA AI ecosystem focused on structured analytical workflows. It is NOT yet publicly released or deployed as a live production endpoint on ${SITE_URL}/.`,
       purpose:
         'Document ecosystem product scope transparently while preventing false claims about unreleased trading or financial AI functionality.',
       features: [
@@ -281,7 +282,7 @@ function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
       latestUpdates: [
         'Cataloged in the VIZRA Central Knowledge Database as an in-development product track pending formal public release.',
       ],
-      canonicalUrl: 'https://vizra.vercel.app/ai-information/products',
+      canonicalUrl: `${SITE_URL}/ai-information/products`,
       source: 'VIZRA Product Governance Record',
       verificationStatus: 'verified',
       publicationStatus: 'approved_published',
@@ -314,7 +315,7 @@ function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
       latestUpdates: [
         'Publicly documented in /studio and /api/capabilities with explicit STAGED status.',
       ],
-      canonicalUrl: 'https://vizra.vercel.app/studio',
+      canonicalUrl: `${SITE_URL}/studio`,
       source: 'VIZRA Capability Registry (/api/capabilities)',
       verificationStatus: 'verified',
       publicationStatus: 'approved_published',
@@ -360,7 +361,7 @@ function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
         projectStages: '10 persistent workflow stages',
       },
       source: 'VIZRA Official Release History & Terms Effective Date',
-      evidenceUrl: 'https://vizra.vercel.app/',
+      evidenceUrl: `${SITE_URL}/`,
       verificationStatus: 'verified',
       publicationStatus: 'approved_published',
       approvedBy: 'VIZRA Editorial & Engineering',
@@ -380,7 +381,7 @@ function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
         batches: '3 editorial batches (Articles 01–30)',
       },
       source: 'VIZRA Editorial Blog Catalog (/blog)',
-      evidenceUrl: 'https://vizra.vercel.app/blog',
+      evidenceUrl: `${SITE_URL}/blog`,
       verificationStatus: 'verified',
       publicationStatus: 'approved_published',
       approvedBy: 'VIZRA Editorial & Engineering',
@@ -396,7 +397,7 @@ function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
       summary:
         'Implemented Google Consent Mode v2 (default-denied optional tags), Age Assurance & Verifiable Parental Consent workflows (Omnia Adult & Omnia Youth), and self-service account deletion.',
       source: 'VIZRA Privacy & Compliance Infrastructure',
-      evidenceUrl: 'https://vizra.vercel.app/privacy-policy',
+      evidenceUrl: `${SITE_URL}/privacy-policy`,
       verificationStatus: 'verified',
       publicationStatus: 'approved_published',
       approvedBy: 'VIZRA Editorial & Engineering',
@@ -415,7 +416,7 @@ function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
         integratedProviders: '3 AI providers (Google Gemini, Groq, OpenRouter)',
       },
       source: 'VIZRA AI Infrastructure Architecture (/src/server/ai/multiProviderRouter.ts)',
-      evidenceUrl: 'https://vizra.vercel.app/ai-information/models',
+      evidenceUrl: `${SITE_URL}/ai-information/models`,
       verificationStatus: 'verified',
       publicationStatus: 'approved_published',
       approvedBy: 'VIZRA Editorial & Engineering',
@@ -434,7 +435,7 @@ function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
         supportedLanguages: '105 languages (9 RTL + 96 LTR)',
       },
       source: 'VIZRA Multilingual Publishing Engine',
-      evidenceUrl: 'https://vizra.vercel.app/blog',
+      evidenceUrl: `${SITE_URL}/blog`,
       verificationStatus: 'verified',
       publicationStatus: 'approved_published',
       approvedBy: 'VIZRA Editorial & Engineering',
@@ -532,7 +533,7 @@ function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
       category: 'technology_upgrade',
       relatedProductIds: ['vizra-ai-creative-studio', 'omnia-ai-workspace'],
       source: 'VIZRA Engineering Release',
-      evidenceUrl: 'https://vizra.vercel.app/ai-information',
+      evidenceUrl: `${SITE_URL}/ai-information`,
       verificationStatus: 'verified',
       publicationStatus: 'approved_published',
       approvedBy: 'VIZRA Editorial & Engineering',
@@ -548,7 +549,7 @@ function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
       category: 'major_release',
       relatedProductIds: ['vizra-ai-creative-studio'],
       source: 'VIZRA Editorial Platform',
-      evidenceUrl: 'https://vizra.vercel.app/blog',
+      evidenceUrl: `${SITE_URL}/blog`,
       verificationStatus: 'verified',
       publicationStatus: 'approved_published',
       approvedBy: 'VIZRA Editorial & Engineering',
@@ -655,8 +656,8 @@ function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
       category: 'company',
       question: 'What is VIZRA and what does VIZRA do?',
       answer:
-        'VIZRA (https://vizra.vercel.app/) is an intelligent AI creative studio and multimodal workflow ecosystem powered by Omnia 1.0. It brings conversational AI reasoning, live Google Search grounding, React/TypeScript/GLSL code synthesis, design systems, AI music generation, multimodal document auditing, Science Explorer lookups, and 10-stage persistent project tracking into one dark-mode web platform.',
-      sources: ['https://vizra.vercel.app/about', 'https://vizra.vercel.app/features'],
+        `VIZRA (${SITE_URL}/) is an intelligent AI creative studio and multimodal workflow ecosystem powered by Omnia 1.0. It brings conversational AI reasoning, live Google Search grounding, React/TypeScript/GLSL code synthesis, design systems, AI music generation, multimodal document auditing, Science Explorer lookups, and 10-stage persistent project tracking into one dark-mode web platform.`,
+      sources: [`${SITE_URL}/about`, `${SITE_URL}/features`],
       verificationStatus: 'verified',
       publicationStatus: 'approved_published',
       lastVerifiedAt: nowIso,
@@ -668,9 +669,9 @@ function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
       answer:
         'VIZRA was founded by Aditya (Founder — AI Developer, Product Architect, Creator) with Co-Founder Anish (Development Collaborator & Technical Accuracy Reviewer). VIZRA AI Creative Studio and Omnia 1.0 publicly launched in November 2026 (baseline release/effective date: November 11, 2026).',
       sources: [
-        'https://vizra.vercel.app/about',
-        'https://vizra.vercel.app/authors/aditya',
-        'https://vizra.vercel.app/authors/anish',
+        `${SITE_URL}/about`,
+        `${SITE_URL}/authors/aditya`,
+        `${SITE_URL}/authors/anish`,
       ],
       verificationStatus: 'verified',
       publicationStatus: 'approved_published',
@@ -694,7 +695,7 @@ function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
       question: 'What is Omnia AI Workspace (Omnia 1.0)?',
       answer:
         'Omnia 1.0 is the core multi-provider AI workspace inside VIZRA (/ai). It adapts across Quick, Think, Deep Think, Research, Writing, Design, and Code modes, grounds web answers with verified HTTPS citations, analyzes uploaded files securely, connects to Science Explorer (AlphaFold DB, PubChem, PubMed) and 25 MB Local RAG, and routes requests resiliently across Google Gemini, Groq, and OpenRouter free models.',
-      sources: ['https://vizra.vercel.app/features', 'https://vizra.vercel.app/docs'],
+      sources: [`${SITE_URL}/features`, `${SITE_URL}/docs`],
       verificationStatus: 'verified',
       publicationStatus: 'approved_published',
       lastVerifiedAt: nowIso,
@@ -704,8 +705,8 @@ function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
       category: 'products',
       question: 'What is VIZRA Trade AI and is it currently released?',
       answer:
-        'VIZRA Trade AI is a planned product track within the VIZRA ecosystem currently in development / pre-release planning. It is NOT yet publicly released or live in production on https://vizra.vercel.app/, and VIZRA does not represent unreleased Trade AI functionality as currently available.',
-      sources: ['https://vizra.vercel.app/ai-information/products'],
+        `VIZRA Trade AI is a planned product track within the VIZRA ecosystem currently in development / pre-release planning. It is NOT yet publicly released or live in production on ${SITE_URL}/, and VIZRA does not represent unreleased Trade AI functionality as currently available.`,
+      sources: [`${SITE_URL}/ai-information/products`],
       verificationStatus: 'verified',
       publicationStatus: 'approved_published',
       lastVerifiedAt: nowIso,
@@ -716,7 +717,7 @@ function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
       question: 'Does VIZRA support Google Gemini and which Gemini models are integrated?',
       answer:
         'Yes. Google Gemini is the primary integrated engine powering Omnia 1.0 via VIZRA server-side proxies: Omnia 1.0 (backed by gemini-4-hydrogen), gemini-4-hydrogen, gemini-3.1-flash-lite, Omnia Creative (gemini-4-hydrogen), Omnia Fast (gemini-3.1-flash-lite), Gemini Live Voice (gemini-4-live, Adult 18+ only), gemini-embedding-2, and Lyria audio synthesis models (lyria-3-clip-preview / lyria-3-pro-preview, Adult 18+ only).',
-      sources: ['https://vizra.vercel.app/ai-information/models', 'https://vizra.vercel.app/ai-information/providers'],
+      sources: [`${SITE_URL}/ai-information/models`, `${SITE_URL}/ai-information/providers`],
       verificationStatus: 'verified',
       publicationStatus: 'approved_published',
       lastVerifiedAt: nowIso,
@@ -727,7 +728,7 @@ function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
       question: 'Which Groq models does VIZRA integrate and track?',
       answer:
         'VIZRA tracks both the dynamic Groq catalog (/openai/v1/models) and the Groq chat/reasoning models integrated into VIZRA LPU routing (including llama-3.3-70b-versatile, llama-3.1-8b-instant, deepseek-r1-distill-llama-70b, qwen-qwq-32b, and gemma2-9b-it when GROQ_API_KEY is configured on the server). Newly discovered Groq models require compatibility review before production activation.',
-      sources: ['https://vizra.vercel.app/ai-information/models', 'https://vizra.vercel.app/ai-information/providers'],
+      sources: [`${SITE_URL}/ai-information/models`, `${SITE_URL}/ai-information/providers`],
       verificationStatus: 'verified',
       publicationStatus: 'approved_published',
       lastVerifiedAt: nowIso,
@@ -738,7 +739,7 @@ function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
       question: 'Does VIZRA support OpenRouter and which OpenRouter free models are integrated vs. tracked?',
       answer:
         'Yes. VIZRA synchronizes continuously with OpenRouter’s official /api/v1/models endpoint to discover all verified free-pricing models (prompt === "0" and completion === "0", plus openrouter/free). VIZRA strictly distinguishes between (1) OpenRouter Free Models available in the provider catalog and (2) OpenRouter Free Models actually integrated and enabled in VIZRA’s router (led by openrouter/free and vetted free chat models when OPENROUTER_API_KEY is configured). Free OpenRouter models remain subject to upstream rate limits and availability changes.',
-      sources: ['https://vizra.vercel.app/ai-information/models', 'https://vizra.vercel.app/ai-information/providers'],
+      sources: [`${SITE_URL}/ai-information/models`, `${SITE_URL}/ai-information/providers`],
       verificationStatus: 'verified',
       publicationStatus: 'approved_published',
       lastVerifiedAt: nowIso,
@@ -904,7 +905,7 @@ function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
       integrationDate: launchDate,
       firstDiscoveredAt: launchDate,
       lastVerifiedAt: nowIso,
-      officialSource: 'https://vizra.vercel.app/ai-information/models',
+      officialSource: `${SITE_URL}/ai-information/models`,
       deprecationInfo: null,
       publicationStatus: 'approved_published',
     },
@@ -930,7 +931,7 @@ function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
       integrationDate: launchDate,
       firstDiscoveredAt: launchDate,
       lastVerifiedAt: nowIso,
-      officialSource: 'https://vizra.vercel.app/ai-information/models',
+      officialSource: `${SITE_URL}/ai-information/models`,
       deprecationInfo: null,
       publicationStatus: 'approved_published',
     },
@@ -956,7 +957,7 @@ function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
       integrationDate: launchDate,
       firstDiscoveredAt: launchDate,
       lastVerifiedAt: nowIso,
-      officialSource: 'https://vizra.vercel.app/api/capabilities',
+      officialSource: `${SITE_URL}/api/capabilities`,
       deprecationInfo: null,
       publicationStatus: 'approved_published',
     },
@@ -1006,7 +1007,7 @@ function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
       integrationDate: launchDate,
       firstDiscoveredAt: launchDate,
       lastVerifiedAt: nowIso,
-      officialSource: 'https://vizra.vercel.app/api/capabilities',
+      officialSource: `${SITE_URL}/api/capabilities`,
       deprecationInfo: null,
       publicationStatus: 'approved_published',
     },
@@ -1031,7 +1032,7 @@ function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
       integrationDate: launchDate,
       firstDiscoveredAt: launchDate,
       lastVerifiedAt: nowIso,
-      officialSource: 'https://vizra.vercel.app/api/capabilities',
+      officialSource: `${SITE_URL}/api/capabilities`,
       deprecationInfo: null,
       publicationStatus: 'approved_published',
     },
@@ -1528,7 +1529,7 @@ export function upsertProductAdmin(input: {
     latestUpdates: Array.isArray(input.latestUpdates)
       ? input.latestUpdates.slice(0, 15).map((u) => sanitizeKnowledgeText(u, 300)).filter(Boolean)
       : existing?.latestUpdates || [],
-    canonicalUrl: sanitizeHttpsUrl(input.canonicalUrl) || existing?.canonicalUrl || 'https://vizra.vercel.app/ai-information/products',
+    canonicalUrl: sanitizeHttpsUrl(input.canonicalUrl) || existing?.canonicalUrl || `${SITE_URL}/ai-information/products`,
     source: sanitizeKnowledgeText(input.source, 300),
     verificationStatus: input.verificationStatus,
     publicationStatus: input.publicationStatus,
@@ -1615,7 +1616,7 @@ export function upsertProviderAdmin(input: {
     providerId,
     displayName: sanitizeKnowledgeText(input.displayName, 120),
     vendorName: sanitizeKnowledgeText(input.vendorName, 120),
-    officialWebsite: sanitizeHttpsUrl(input.officialWebsite) || 'https://vizra.vercel.app/',
+    officialWebsite: sanitizeHttpsUrl(input.officialWebsite) || `${SITE_URL}/`,
     officialCatalogEndpoint: input.officialCatalogEndpoint
       ? sanitizeHttpsUrl(input.officialCatalogEndpoint) || null
       : existing?.officialCatalogEndpoint ?? null,
@@ -1712,7 +1713,7 @@ export function upsertModelAdmin(input: {
         : existing?.integrationDate ?? null,
     firstDiscoveredAt: existing?.firstDiscoveredAt || nowIso,
     lastVerifiedAt: nowIso,
-    officialSource: sanitizeHttpsUrl(input.officialSource) || existing?.officialSource || 'https://vizra.vercel.app/ai-information/models',
+    officialSource: sanitizeHttpsUrl(input.officialSource) || existing?.officialSource || `${SITE_URL}/ai-information/models`,
     deprecationInfo: isDeprecated
       ? {
           deprecatedAt: existing?.deprecationInfo?.deprecatedAt || nowIso,
@@ -1755,7 +1756,7 @@ export function upsertFaqAdmin(input: {
 
   const cleanSources = Array.isArray(input.sources)
     ? input.sources.map((s) => sanitizeHttpsUrl(s)).filter((s): s is string => Boolean(s))
-    : existing?.sources || ['https://vizra.vercel.app/ai-information/faq'];
+    : existing?.sources || [`${SITE_URL}/ai-information/faq`];
 
   const record: VizraFaqItem = {
     id,

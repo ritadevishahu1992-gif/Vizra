@@ -2,6 +2,7 @@ import type express from 'express';
 import fs from 'fs';
 import path from 'path';
 import type { AiInformationSectionKey } from '../../types/aiKnowledge';
+import { SITE_URL } from '../../config/siteConfig';
 import {
   adminAuthMiddleware,
   adminRateLimiter,
@@ -329,7 +330,7 @@ export function registerKnowledgeInfrastructureRoutes(
       providerId: body.providerId,
       displayName: body.displayName,
       vendorName: typeof body.vendorName === 'string' && body.vendorName.trim() ? body.vendorName : body.displayName,
-      officialWebsite: typeof body.officialWebsite === 'string' ? body.officialWebsite : 'https://vizra.vercel.app/',
+      officialWebsite: typeof body.officialWebsite === 'string' ? body.officialWebsite : `${SITE_URL}/`,
       officialCatalogEndpoint:
         typeof body.officialCatalogEndpoint === 'string' ? body.officialCatalogEndpoint : undefined,
       integrationRole: typeof body.integrationRole === 'string' ? body.integrationRole : 'AI inference provider',
@@ -378,7 +379,7 @@ export function registerKnowledgeInfrastructureRoutes(
       officialSource:
         typeof body.officialSource === 'string' && body.officialSource.trim()
           ? body.officialSource
-          : 'https://vizra.vercel.app/ai-information/models',
+          : `${SITE_URL}/ai-information/models`,
       publicationStatus: body.publicationStatus || 'approved_published',
       deprecationReason: typeof body.deprecationReason === 'string' ? body.deprecationReason : undefined,
       replacementModelId: typeof body.replacementModelId === 'string' ? body.replacementModelId : undefined,

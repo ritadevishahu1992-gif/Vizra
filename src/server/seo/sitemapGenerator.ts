@@ -2,7 +2,9 @@ import fs from 'fs';
 import path from 'path';
 import { getPublishedBlogPosts, type BlogPost } from '../../data/blogPosts';
 import {
+  SITE_URL,
   SITE_ORIGIN,
+  SITEMAP_CORE_PAGE_ROUTES,
   ROUTE_DEFINITIONS,
   PRIVATE_OR_UTILITY_ROUTES,
   REDIRECT_ALIASES,
@@ -292,12 +294,38 @@ export function buildSitemapBundle(
     localizationSnapshot.articles.map((a) => [a.slug, a])
   );
 
-  // 1. Core public pages (/sitemaps/pages.xml)
+  // 1. High-value public pages, blog hub, and core E-E-A-T/trust pages (/sitemaps/pages.xml)
+  // Consolidated strictly to SITEMAP_CORE_PAGE_ROUTES (eliminates redundant single-URL blogs.xml)
   const pageEntries: SitemapUrlEntry[] = [];
-  for (const [routePath, def] of Object.entries(ROUTE_DEFINITIONS)) {
-    if (routePath === '/blog' || routePath.startsWith('/blog/')) continue;
+  const activeHubLanguages = [
+    DEFAULT_BLOG_LANGUAGE,
+    ...localizationSnapshot.languagesWithPublishedTranslations,
+  ];
+  const blogHubAlternates: SitemapAlternateLink[] =
+    activeHubLanguages.length > 1
+      ? [
+          { hreflang: 'x-default', href: `${SITE_URL}/blog` },
+          ...activeHubLanguages
+            .map((code) => {
+              const meta = getBlogLanguage(code);
+              if (!meta) return null;
+              return {
+                hreflang: meta.bcp47,
+                href: `${SITE_URL}${getLocalizedBlogPath(meta.code)}`,
+              };
+            })
+            .filter((x): x is SitemapAlternateLink => Boolean(x)),
+        ]
+      : [];
+
+  const latestArticleMod = getLatestDate(
+    publishedPosts.map((p) => p.updatedAt || p.publishedAt)
+  );
+
+  for (const routePath of SITEMAP_CORE_PAGE_ROUTES) {
     if (isExcludedRoute(routePath)) continue;
-    if (!def.isIndexable || def.robots !== 'index, follow') continue;
+    const def = ROUTE_DEFINITIONS[routePath];
+    if (!def || !def.isIndexable || def.robots !== 'index, follow') continue;
 
     const seo = resolveRouteSeoPayload(routePath);
     if (!seo.isIndexable || seo.httpStatus !== 200 || !seo.canonicalUrl) {
@@ -308,53 +336,21 @@ export function buildSitemapBundle(
     if (globalSeen.has(loc)) continue;
     globalSeen.add(loc);
 
+    if (routePath === '/blog') {
+      pageEntries.push({
+        loc,
+        ...(latestArticleMod ? { lastmod: latestArticleMod } : {}),
+        ...(blogHubAlternates.length > 0 ? { alternates: blogHubAlternates } : {}),
+      });
+      continue;
+    }
+
     const lastmod = normalizeIsoDate(VERIFIED_STATIC_PAGE_LASTMOD[routePath]);
     pageEntries.push(lastmod ? { loc, lastmod } : { loc });
   }
 
-  // Note: /ai-information & /ai-information/* remain live at HTTP 200 for /llms.txt and AI
-  // discovery bots with `noindex, follow`, and are intentionally excluded from Google Search sitemaps.
-
-  // 2. Published blog hub(s) (/sitemaps/blogs.xml) with hreflang alternates for active localized hubs
-  const blogEntries: SitemapUrlEntry[] = [];
-  const blogHubSeo = resolveRouteSeoPayload('/blog');
-  const activeHubLanguages = [
-    DEFAULT_BLOG_LANGUAGE,
-    ...localizationSnapshot.languagesWithPublishedTranslations,
-  ];
-  const blogHubAlternates: SitemapAlternateLink[] =
-    activeHubLanguages.length > 1
-      ? [
-          { hreflang: 'x-default', href: `${SITE_ORIGIN}/blog` },
-          ...activeHubLanguages
-            .map((code) => {
-              const meta = getBlogLanguage(code);
-              if (!meta) return null;
-              return {
-                hreflang: meta.bcp47,
-                href: `${SITE_ORIGIN}${getLocalizedBlogPath(meta.code)}`,
-              };
-            })
-            .filter((x): x is SitemapAlternateLink => Boolean(x)),
-        ]
-      : [];
-
-  if (
-    blogHubSeo.isIndexable &&
-    blogHubSeo.httpStatus === 200 &&
-    blogHubSeo.canonicalUrl &&
-    !globalSeen.has(blogHubSeo.canonicalUrl)
-  ) {
-    globalSeen.add(blogHubSeo.canonicalUrl);
-    const latestArticleMod = getLatestDate(
-      publishedPosts.map((p) => p.updatedAt || p.publishedAt)
-    );
-    blogEntries.push({
-      loc: blogHubSeo.canonicalUrl,
-      ...(latestArticleMod ? { lastmod: latestArticleMod } : {}),
-      ...(blogHubAlternates.length > 0 ? { alternates: blogHubAlternates } : {}),
-    });
-  }
+  // Note: /ai-information, thin comparison pages, and app/utility routes are intentionally
+  // excluded from /sitemaps/pages.xml to maximize crawl budget and AdSense editorial quality.
 
   // 3. Default English articles (/sitemaps/articles.xml) with xhtml:link hreflang annotations
   const baseArticleEntries = collectArticleEntries(
@@ -431,7 +427,6 @@ export function buildSitemapBundle(
 
   const children: SitemapChildRecord[] = [
     ...chunkSitemapEntries('pages', pageEntries),
-    ...chunkSitemapEntries('blogs', blogEntries),
     ...chunkSitemapEntries('articles', articleEntries),
     ...localizedChildren,
   ];
@@ -443,10 +438,10 @@ export function buildSitemapBundle(
     children,
     stats: {
       totalPublicPages: pageEntries.length,
-      totalBlogHubs: blogEntries.length,
+      totalBlogHubs: pageEntries.some((e) => e.loc === `${SITE_ORIGIN}/blog`) ? 1 : 0,
       totalPublishedArticles: articleEntries.length + totalLocalizedUrls,
       totalSitemapUrls:
-        pageEntries.length + blogEntries.length + articleEntries.length + totalLocalizedUrls,
+        pageEntries.length + articleEntries.length + totalLocalizedUrls,
       childSitemapCount: children.length,
     },
   };

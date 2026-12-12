@@ -915,7 +915,7 @@ export const CookieConsent: React.FC<{
                 3. Advertising
               </div>
               <p className="text-[11px] text-neutral-600 dark:text-neutral-400 mt-1 leading-relaxed">
-                Controls consent-gated third-party advertising scripts strictly on eligible public editorial pages (/, /features, /about, /docs, /knowledge, /blog, /blog/*) — Google AdSense (ca-pub-2808034055890408, pending approval) and Google Consent Mode v2 ad signals (ad_storage, ad_user_data, ad_personalization). Strictly excluded on /ai, /studio, /workspace, /tools, /roadmap, /explore, /pricing, /free-ai-prompt-optimizer, /settings, /history, /contact, legal pages, and minor sessions. Manage Google preferences at{' '}
+                Controls consent-gated third-party advertising scripts strictly on content-rich public editorial pages (/docs, /knowledge, /blog, /blog/*) — Google AdSense (ca-pub-2808034055890408) and Google Consent Mode v2 ad signals (ad_storage, ad_user_data, ad_personalization). Strictly excluded on /, /features, /about, /authors, /editorial-policy, /ai, /studio, /workspace, /tools, /roadmap, /explore, /pricing, /collaborations, /free-ai-prompt-optimizer, /settings, /history, /contact, legal pages, and minor sessions. Manage Google preferences at{' '}
                 <a
                   href="https://adssettings.google.com/"
                   target="_blank"

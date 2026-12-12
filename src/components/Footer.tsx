@@ -3,7 +3,6 @@ import { Link, useLocation } from 'react-router-dom';
 import { VizraLogo } from './VizraLogo';
 import { ArrowUpRight, Sliders } from 'lucide-react';
 import { openCookiePreferencesModal } from './ui/CookieConsent';
-import { useSystemStatus } from '../context/SystemStatusContext';
 import { useOnboarding } from '../context/OnboardingContext';
 
 interface FooterLinkItem {
@@ -92,32 +91,9 @@ const FOOTER_SECTIONS: { title: string; links: FooterLinkItem[] }[] = [
 
 export const Footer: React.FC = () => {
   const location = useLocation();
-  const { availability, availabilityLabel } = useSystemStatus();
   const { openOnboarding } = useOnboarding();
   const legalEntityDisplay =
     (import.meta as any).env?.VITE_LEGAL_ENTITY_NAME || 'VIZRA AI Creative Studio';
-
-  const statusToneClass =
-    availability === 'operational'
-      ? 'text-emerald-700 dark:text-emerald-400'
-      : availability === 'checking' || availability === 'offline'
-      ? 'text-neutral-700 dark:text-neutral-300'
-      : availability === 'degraded' || availability === 'maintenance'
-      ? 'text-amber-700 dark:text-amber-400'
-      : availability === 'preview'
-      ? 'text-blue-700 dark:text-blue-400'
-      : 'text-red-700 dark:text-red-400';
-
-  const dotToneClass =
-    availability === 'operational'
-      ? 'bg-emerald-500'
-      : availability === 'checking' || availability === 'offline'
-      ? 'bg-neutral-500 dark:bg-neutral-400'
-      : availability === 'degraded' || availability === 'maintenance'
-      ? 'bg-amber-500'
-      : availability === 'preview'
-      ? 'bg-blue-500'
-      : 'bg-red-500';
 
   return (
     <footer className="cv-auto w-full border-t border-neutral-200 dark:border-white/[0.08] bg-neutral-50 dark:bg-[#090909] text-neutral-600 dark:text-neutral-400 pt-16 pb-12 px-6 sm:px-10 lg:px-16 select-none">
@@ -145,12 +121,6 @@ export const Footer: React.FC = () => {
             >
               Take or revisit the 60-second beginner guide →
             </button>
-            <div className="pt-1 flex items-center gap-2 text-[11px] font-mono text-neutral-600 dark:text-neutral-400">
-              <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotToneClass}`} aria-hidden="true" />
-              <span>Omnia</span>
-              <span aria-hidden="true">·</span>
-              <span className={`font-medium ${statusToneClass}`}>{availabilityLabel}</span>
-            </div>
           </div>
 
           {/* 6 Link Categories Grid */}
@@ -224,7 +194,11 @@ export const Footer: React.FC = () => {
           <div className="flex flex-wrap items-center gap-3">
             <span>&copy; {new Date().getFullYear()} {legalEntityDisplay}. All rights reserved.</span>
             <span aria-hidden="true">·</span>
-            <Link to="/privacy-policy" className="hover:text-neutral-950 dark:hover:text-neutral-300 transition-colors">
+            <Link to="/about" className="hover:text-neutral-950 dark:hover:text-neutral-200 transition-colors">
+              About
+            </Link>
+            <span aria-hidden="true">·</span>
+            <Link to="/privacy-policy" className="hover:text-neutral-950 dark:hover:text-neutral-200 transition-colors">
               Privacy Policy
             </Link>
             <span aria-hidden="true">·</span>

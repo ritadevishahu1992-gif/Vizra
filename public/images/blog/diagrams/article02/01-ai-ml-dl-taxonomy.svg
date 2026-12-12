@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Untangling the AI Stack: Concentric Scope &amp; Architecture">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1a2030" stroke-width="0.8" opacity="0.55"/>
+    </pattern>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0e15"/>
+      <stop offset="100%" stop-color="#07090e"/>
+    </linearGradient>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/></marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#EB3B2D"/></marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/></marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/></marker>
+    <marker id="arrViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#A78BFA"/></marker>
+    <marker id="arrMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/></marker>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bgGrad)"/>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1200" height="3" fill="#EB3B2D"/>
+  <text x="48" y="38" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="600" letter-spacing="2" fill="#EB3B2D">FIG 2.1  ·  VIZRA TECHNICAL EDITORIAL</text>
+  <text x="48" y="66" font-family="Inter,system-ui,sans-serif" font-size="22" font-weight="700" fill="#f1f5f9">Untangling the AI Stack: Concentric Scope &amp; Architecture</text>
+  <text x="48" y="88" font-family="Inter,system-ui,sans-serif" font-size="14" fill="#94a3b8">Precise technical boundaries separating Artificial Intelligence, Machine Learning, Deep Learning, and Generative AI</text>
+  <line x1="48" y1="104" x2="1152" y2="104" stroke="#242c3e" stroke-width="1"/>
+  
+      <rect x="48" y="128" width="660" height="480" rx="18" fill="#111520" stroke="#38BDF8" stroke-width="1.8"/>
+      <text x="74" y="160" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700" fill="#38BDF8">ARTIFICIAL INTELLIGENCE (Broad Discipline)</text>
+      <text x="74" y="182" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#94a3b8">Rule engines, planning, search, robotics, logic &amp; statistical learning</text>
+
+      <rect x="86" y="206" width="584" height="378" rx="16" fill="#0d1320" stroke="#34D399" stroke-width="1.8"/>
+      <text x="112" y="238" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700" fill="#34D399">MACHINE LEARNING (Data-Driven Generalization)</text>
+      <text x="112" y="260" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#94a3b8">Linear models, GBDTs (XGBoost), SVMs, clustering, RL</text>
+
+      <rect x="124" y="284" width="508" height="276" rx="14" fill="#121626" stroke="#A78BFA" stroke-width="1.8"/>
+      <text x="150" y="316" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700" fill="#A78BFA">DEEP LEARNING (Multi-Layer Neural Representations)</text>
+      <text x="150" y="338" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#94a3b8">CNNs, RNNs, Transformers, Graph Neural Nets, Vision Encoders</text>
+
+      <rect x="162" y="366" width="432" height="170" rx="12" fill="#1b1216" stroke="#EB3B2D" stroke-width="2"/>
+      <text x="188" y="398" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700" fill="#EB3B2D">GENERATIVE &amp; AGENTIC AI</text>
+      <text x="188" y="424" font-family="Inter,system-ui,sans-serif" font-size="13" fill="#f1f5f9">LLMs, Diffusion Models, Multimodal Foundation Models</text>
+      <text x="188" y="448" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Synthesizes novel text, code, images, audio &amp; tool plans</text>
+      <text x="188" y="476" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" fill="#fca5a5">Capability Horizon Today: Narrow-to-Broad ANI</text>
+      <text x="188" y="500" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" fill="#94a3b8">(AGI &amp; ASI remain unachieved open research targets)</text>
+
+      
+      <rect x="740" y="128" width="412" height="146" rx="12" fill="#111520" stroke="#38BDF8" stroke-width="1.4"/>
+      <rect x="740" y="128" width="412" height="34" rx="12" fill="#38BDF8" fill-opacity="0.14"/>
+      <text x="758" y="150" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#38BDF8">PARADIGM 01</text>
+      <text x="758" y="186" font-family="Inter,system-ui,sans-serif" font-size="15.5" font-weight="700" fill="#f1f5f9">Symbolic &amp; Rule-Based</text>
+      <text x="758" y="212" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Deterministic logic &amp; constraint solvers</text>
+      <text x="758" y="233" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Auditable, zero hallucinations, rigid domain</text>
+      
+      <rect x="740" y="294" width="412" height="146" rx="12" fill="#111520" stroke="#34D399" stroke-width="1.4"/>
+      <rect x="740" y="294" width="412" height="34" rx="12" fill="#34D399" fill-opacity="0.14"/>
+      <text x="758" y="316" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#34D399">PARADIGM 02</text>
+      <text x="758" y="352" font-family="Inter,system-ui,sans-serif" font-size="15.5" font-weight="700" fill="#f1f5f9">Statistical &amp; Classical ML</text>
+      <text x="758" y="378" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Dominates tabular finance, fraud &amp; forecasting</text>
+      <text x="758" y="399" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Fast inference, interpretable feature weights</text>
+      
+      <rect x="740" y="460" width="412" height="148" rx="12" fill="#111520" stroke="#EB3B2D" stroke-width="1.4"/>
+      <rect x="740" y="460" width="412" height="34" rx="12" fill="#EB3B2D" fill-opacity="0.14"/>
+      <text x="758" y="482" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#EB3B2D">PARADIGM 03</text>
+      <text x="758" y="518" font-family="Inter,system-ui,sans-serif" font-size="15.5" font-weight="700" fill="#f1f5f9">Neural Foundation &amp; Agents</text>
+      <text x="758" y="544" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Unstructured text, vision, audio &amp; code</text>
+      <text x="758" y="565" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">High generality; requires grounding &amp; guardrails</text>
+    
+  <line x1="48" y1="636" x2="1152" y2="636" stroke="#242c3e" stroke-width="1"/>
+  <text x="48" y="657" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#94a3b8">Fig. 2.1 — Nested hierarchy of AI subfields showing core mechanisms and production examples at each layer</text>
+  <text x="1152" y="657" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#94a3b8">vizra.vercel.app/blog</text>
+</svg>

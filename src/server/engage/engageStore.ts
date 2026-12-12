@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { SITE_HOST, SITE_URL } from '../../config/siteConfig';
 import {
   EngageContentItem,
   EngagePartner,
@@ -42,15 +43,15 @@ const DEFAULT_PARTNERS: EngagePartner[] = [
   {
     id: 'partner-vizra-compute',
     name: 'VIZRA Studio Compute',
-    domain: 'vizra.vercel.app',
+    domain: SITE_HOST,
     contactEmail: 'studio@vizra.ai',
     verified: true,
     status: 'active',
     tier: 'ecosystem_partner',
     allowedDestinations: [
-      'https://vizra.vercel.app',
-      'https://vizra.vercel.app/studio',
-      'https://vizra.vercel.app/pricing',
+      SITE_URL,
+      `${SITE_URL}/studio`,
+      `${SITE_URL}/pricing`,
     ],
     createdAt: Date.now() - 86400000 * 14,
     updatedAt: Date.now() - 86400000 * 2,
@@ -70,12 +71,12 @@ const DEFAULT_PARTNERS: EngagePartner[] = [
   {
     id: 'partner-vizra-studio',
     name: 'VIZRA Creative Ecosystem',
-    domain: 'vizra.vercel.app',
+    domain: SITE_HOST,
     contactEmail: 'studio@vizra.ai',
     verified: true,
     status: 'active',
     tier: 'ecosystem_partner',
-    allowedDestinations: ['https://vizra.vercel.app', 'https://vizra.vercel.app/docs'],
+    allowedDestinations: [SITE_URL, `${SITE_URL}/docs`],
     createdAt: Date.now() - 86400000 * 30,
     updatedAt: Date.now(),
   },
@@ -89,7 +90,7 @@ const DEFAULT_CAMPAIGNS: EngageCampaign[] = [
     partnerName: 'VIZRA Studio Compute',
     type: 'house_educational',
     sponsorshipLabel: 'Partner',
-    destinationUrl: 'https://vizra.vercel.app/studio',
+    destinationUrl: `${SITE_URL}/studio`,
     affiliateParams: 'utm_source=vizra_engage&utm_medium=chat_wait',
     status: 'active',
     approvalStatus: 'approved',
@@ -230,7 +231,7 @@ const DEFAULT_CONTENT: EngageContentItem[] = [
     category: 'Studio Ecosystem',
     targetModes: ['code', 'quick', 'think', 'analyze'],
     ctaLabel: 'Open VIZRA Studio',
-    destinationUrl: 'https://vizra.vercel.app/studio',
+    destinationUrl: `${SITE_URL}/studio`,
     sponsorshipLabel: 'Partner',
     disclosureText:
       'VIZRA Ecosystem Spotlight • Independent of Omnia 1.0 reasoning & citations.',

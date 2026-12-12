@@ -9,9 +9,10 @@ import {
   RootCauseFinding,
   FixRecommendation,
 } from '../types/seoDiagnostics';
+import { SITE_HOST, SITE_URL } from '../config/siteConfig';
 
-const TARGET_HOST = 'vizra.vercel.app';
-const TARGET_ORIGIN = `https://${TARGET_HOST}`;
+const TARGET_HOST = SITE_HOST;
+const TARGET_ORIGIN = SITE_URL;
 const TIMEOUT_MS = 12000;
 
 let lastReportCache: SeoAuditReport | null = null;
@@ -489,7 +490,7 @@ export async function runVizraSeoAudit(): Promise<SeoAuditReport> {
     category: 'robots_sitemap',
     confirmed: robotsAnalysis.isHtmlFallback || sitemapAnalysis.isHtmlFallback,
     symptomConnection:
-      'When AI crawlers check https://vizra.vercel.app/robots.txt and sitemap.xml before indexing, they receive an HTML document (Content-Type: text/html) instead of plain text directives or XML. Strict bot parsers treat this as a malformed config.',
+      `When AI crawlers check ${TARGET_ORIGIN}/robots.txt and sitemap.xml before indexing, they receive an HTML document (Content-Type: text/html) instead of plain text directives or XML. Strict bot parsers treat this as a malformed config.`,
     evidence: [
       `GET /robots.txt returned HTTP 200 with Content-Type: "text/html; charset=utf-8" and <!doctype html>.`,
       `GET /sitemap.xml returned HTTP 200 with Content-Type: "text/html; charset=utf-8" instead of "application/xml".`,
@@ -542,15 +543,16 @@ export async function runVizraSeoAudit(): Promise<SeoAuditReport> {
       id: 'fix-1-robots-txt',
       title: '1. Add Native public/robots.txt (Serve Text/Plain)',
       targetFileOrConfig: 'public/robots.txt',
-      affectedUrl: 'https://vizra.vercel.app/robots.txt',
+      affectedUrl: `${TARGET_ORIGIN}/robots.txt`,
       summary:
         'Create a real robots.txt in the public directory so Vercel serves Content-Type: text/plain with clear crawler rules and sitemap declaration.',
       codeLanguage: 'plaintext',
       codeSnippet: `# VIZRA Robots Configuration
 User-agent: *
 Allow: /
-Allow: /explore
-Allow: /ai
+Allow: /blog
+Allow: /docs
+Allow: /knowledge
 
 # Dedicated AI Crawlers
 User-agent: GPTBot
@@ -569,58 +571,58 @@ User-agent: Applebot
 Allow: /
 
 # Sitemap Declaration
-Sitemap: https://vizra.vercel.app/sitemap.xml
+Sitemap: ${TARGET_ORIGIN}/sitemap.xml
 `,
       expectedResult:
-        'GET https://vizra.vercel.app/robots.txt returns HTTP 200 with Content-Type: text/plain and standard directive syntax, eliminating crawler syntax rejections.',
+        `GET ${TARGET_ORIGIN}/robots.txt returns HTTP 200 with Content-Type: text/plain and standard directive syntax, eliminating crawler syntax rejections.`,
       verificationSteps: [
         'Place file in /public/robots.txt',
         'Deploy changes to Vercel',
-        'Run: curl -I https://vizra.vercel.app/robots.txt (Verify Content-Type: text/plain)',
+        `Run: curl -I ${TARGET_ORIGIN}/robots.txt (Verify Content-Type: text/plain)`,
       ],
     },
     {
       id: 'fix-2-sitemap-xml',
       title: '2. Add Valid XML public/sitemap.xml',
       targetFileOrConfig: 'public/sitemap.xml',
-      affectedUrl: 'https://vizra.vercel.app/sitemap.xml',
+      affectedUrl: `${TARGET_ORIGIN}/sitemap.xml`,
       summary:
-        'Provide a standard XML sitemap declaring homepage, explore, and AI routes with change frequencies and priorities.',
+        'Provide a standard XML sitemap declaring indexable public pages and articles with change frequencies and priorities.',
       codeLanguage: 'xml',
       codeSnippet: `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://vizra.vercel.app/</loc>
+    <loc>${TARGET_ORIGIN}/</loc>
     <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://vizra.vercel.app/explore</loc>
+    <loc>${TARGET_ORIGIN}/blog</loc>
     <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vizra.vercel.app/ai</loc>
+    <loc>${TARGET_ORIGIN}/docs</loc>
     <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
 </urlset>
 `,
       expectedResult:
-        'GET https://vizra.vercel.app/sitemap.xml returns valid XML with application/xml MIME type, enabling search engines and AI indexers to discover pages.',
+        `GET ${TARGET_ORIGIN}/sitemap.xml returns valid XML with application/xml MIME type, enabling search engines and AI indexers to discover pages.`,
       verificationSteps: [
         'Place file in /public/sitemap.xml',
-        'Verify with XML validator or browser: https://vizra.vercel.app/sitemap.xml',
+        `Verify with XML validator or browser: ${TARGET_ORIGIN}/sitemap.xml`,
       ],
     },
     {
       id: 'fix-3-vercel-json',
       title: '3. Update vercel.json to Bypass Rewrites for Static Assets',
       targetFileOrConfig: 'vercel.json',
-      affectedUrl: 'https://vizra.vercel.app/(robots.txt|sitemap.xml)',
+      affectedUrl: `${TARGET_ORIGIN}/(robots.txt|sitemap.xml)`,
       summary:
         'Ensure Vercel cleanly routes static robots.txt and sitemap.xml without routing them through the SPA index.html rewrite.',
       codeLanguage: 'json',
@@ -659,7 +661,7 @@ Sitemap: https://vizra.vercel.app/sitemap.xml
       id: 'fix-4-semantic-prerender',
       title: '4. Embed Semantic HTML Fallback in index.html (Solves Empty DOM)',
       targetFileOrConfig: 'index.html',
-      affectedUrl: 'https://vizra.vercel.app/',
+      affectedUrl: `${TARGET_ORIGIN}/`,
       summary:
         'Place semantic fallback content inside <div id="root"> or a <noscript> block in index.html. When React hydrates, it replaces this content immediately for Chrome users, while raw non-JS crawlers immediately read your H1, brand description, features, and links!',
       codeLanguage: 'html',
@@ -686,7 +688,7 @@ Sitemap: https://vizra.vercel.app/sitemap.xml
         'Any external AI fetcher, cURL, or raw HTTP scraper instantly reads 200+ words of structured text, H1, H2, and feature summaries without requiring Chromium headless execution.',
       verificationSteps: [
         'Add fallback HTML into index.html inside <div id="root">',
-        'Run: curl -s https://vizra.vercel.app/ | grep -i "<h1>"',
+        `Run: curl -s ${TARGET_ORIGIN}/ | grep -i "<h1>"`,
         'Verify Chrome renders normally with no flash of unstyled content.',
       ],
     },

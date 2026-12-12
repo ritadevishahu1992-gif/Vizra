@@ -29,6 +29,7 @@ import {
 import { trackConversionEvent } from '../services/conversionTracking';
 import { OPTIMIZER_DRAFT_STORAGE_KEY } from '../components/studio/StudioQuickActionsMenu';
 import {
+  PROMPT_OPTIMIZER_COMMON_MISTAKES,
   PROMPT_OPTIMIZER_EXAMPLES,
   PROMPT_OPTIMIZER_FAQS,
   PROMPT_OPTIMIZER_PRESET_GUIDES,
@@ -753,6 +754,45 @@ export const PromptOptimizerPage: React.FC = () => {
                     {example.afterPrompt}
                   </pre>
                 </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* Common Prompting Mistakes */}
+      <section className="py-16 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto border-b border-white/[0.06]">
+        <div className="max-w-3xl mb-10 space-y-2">
+          <div className="typo-eyebrow">Prompt Engineering Pitfalls</div>
+          <h2 className="typo-section-title">
+            5 Common Prompting Mistakes (And How to Fix Them)
+          </h2>
+          <p className="text-sm text-neutral-300 leading-relaxed">
+            Most disappointing AI outputs come from structural omissions in the brief rather than model limitations. Eliminating these five recurring patterns immediately raises first-pass accuracy across text, design, code, and research workflows.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {PROMPT_OPTIMIZER_COMMON_MISTAKES.map((item, idx) => (
+            <article
+              key={item.id}
+              className="rounded-2xl border border-white/[0.08] bg-[#111111] p-5 space-y-3 flex flex-col justify-between"
+            >
+              <div className="space-y-2.5">
+                <div className="text-xs font-mono text-[#FF6B5E] tabular-nums">
+                  MISTAKE {String(idx + 1).padStart(2, '0')}
+                </div>
+                <h3 className="font-display text-sm sm:text-base font-semibold text-white leading-snug">
+                  {item.mistake}
+                </h3>
+                <p className="text-xs text-neutral-300 leading-relaxed">
+                  <strong className="text-neutral-200">Why it fails:</strong> {item.whyItFails}
+                </p>
+              </div>
+              <div className="pt-3 border-t border-white/[0.06]">
+                <p className="text-xs text-emerald-300 leading-relaxed">
+                  <strong className="text-emerald-200">Better pattern:</strong> {item.betterPattern}
+                </p>
               </div>
             </article>
           ))}

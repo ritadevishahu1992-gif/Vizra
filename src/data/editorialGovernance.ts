@@ -1,5 +1,6 @@
 import type { BlogPost, BlogPostSummary } from './blog/types';
 import { BLOG_POST_SUMMARIES } from './blogSummaries';
+import { SITE_URL } from '../config/siteConfig';
 
 export type HumanApproverId = 'aditya' | 'anish';
 
@@ -101,7 +102,7 @@ export const VIZRA_HUMAN_EDITORS: Readonly<Record<HumanApproverId, HumanAuthorPr
     ],
     finalAuthorityNote:
       'Aditya holds joint final human editorial approval authority alongside Anish. Neither role alone grants full approval under the VIZRA dual-approval workflow.',
-    bio: "Aditya is the Founder of VIZRA AI Creative Studio—an AI developer, product architect, and creator working at the intersection of artificial intelligence, full-stack software engineering, and creative technology. Since launching VIZRA on November 11, 2026, he has led the platform's overall product vision, Omnia 1.0 multi-provider routing architecture (Google Gemini, Groq LPU, and OpenRouter), interactive workspace design, 10-stage project memory system, and security/privacy engineering. Within VIZRA's publishing desk, Aditya serves as AI Research Editor and joint Human Final Editorial Approver alongside Co-Founder Anish.",
+    bio: "Aditya is the Founder of VIZRA AI Creative Studio, an AI developer, product architect, and creative technologist working at the intersection of artificial intelligence, full-stack web engineering, and multimodal creative software. Since launching VIZRA on November 11, 2026 from India, he has architected the platform's overall product vision, Omnia 1.0 multi-provider routing engine across Google Gemini, Groq LPU, and OpenRouter, server-side API isolation, browser-local retrieval systems, and VIZRA's 10-stage persistent creative workspace memory. His engineering focus spans React and TypeScript application architecture, real-time WebGL and GLSL shader workflows, verifiable search-grounded citations, and transparent capability labeling that distinguishes production tools from experimental research modules. Within VIZRA's publishing organization, Aditya serves as AI Research Editor and joint Human Final Editorial Approver alongside Co-Founder Anish. He oversees editorial framing, mathematical notation accuracy, primary-source HTTPS citation standards, and explicit AI limitation disclosures across VIZRA's thirty published AI and machine learning monographs and public technical documentation. Under VIZRA's dual-approval governance standard, no editorial monograph reaches final approval on a single sign-off, and automated AI verification tools never hold author status or publishing authority.",
     contributionAreas: [
       'Product vision, Omnia 1.0 multi-provider AI architecture, and server-side proxy routing',
       'Full-stack React, TypeScript, WebGL/GLSL shader tooling, and 10-stage creative workspace memory',
@@ -129,7 +130,7 @@ export const VIZRA_HUMAN_EDITORS: Readonly<Record<HumanApproverId, HumanAuthorPr
     ],
     finalAuthorityNote:
       'Anish holds joint final human editorial approval authority alongside Aditya. Articles reach the Fully Approved state only after both Aditya and Anish sign off.',
-    bio: "Anish is the Co-Founder of VIZRA AI Creative Studio and collaborates closely on platform engineering, quality assurance, and technical reliability. His work focuses on identifying and reproducing bugs across interactive workflows, testing new Omnia 1.0 and studio features before release, auditing documentation against actual live code behavior, and verifying citations and factual claims across VIZRA's technical publications. Within VIZRA's publishing desk, Anish serves as Technical Accuracy Reviewer and joint Human Final Editorial Approver alongside Founder Aditya.",
+    bio: "Anish is the Co-Founder of VIZRA AI Creative Studio and collaborates closely across platform engineering, quality assurance, technical documentation auditing, and publishing reliability. Operating alongside Founder Aditya from India, his day-to-day technical focus centers on discovering and reproducing edge-case bugs across interactive Omnia 1.0 workflows, validating responsive desktop and mobile usability in both dark and light interfaces, stress-testing new creative studio tools before public release, and ensuring that every public feature description matches verified production code behavior rather than aspirational claims. Within VIZRA's publishing desk, Anish serves as Technical Accuracy Reviewer and joint Human Final Editorial Approver. He audits technical monographs across VIZRA's AI Foundations, Machine Learning, and Generative AI series for logical consistency, reproducible formulas, working primary external links, and clear separation between established scientific consensus and open research questions. He also coordinates reader-submitted factual corrections and link-integrity audits across the thirty published monographs and VIZRA's A–Z documentation hub. Under VIZRA's strict dual-approval editorial workflow, Anish's independent human sign-off is required alongside Aditya's before any publication attains Fully Approved status.",
     contributionAreas: [
       'Technical accuracy auditing, factual claim verification, and edge-case testing across Omnia 1.0',
       'Bug discovery, root-cause reporting, and cross-device QA validation across studio workflows',
@@ -385,7 +386,7 @@ export function buildBaselineArticleVerificationRecord(
     articleId,
     number: post.number,
     slug: post.slug,
-    url: `https://vizra.vercel.app/blog/${post.slug}`,
+    url: `${SITE_URL}/blog/${post.slug}`,
     title: post.title,
     articleVersion: computeArticleVersion(post),
     writtenBy: post.author || 'VIZRA Editorial Research Desk',

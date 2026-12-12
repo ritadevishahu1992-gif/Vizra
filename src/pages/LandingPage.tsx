@@ -8,7 +8,6 @@ import {
   ExternalLink,
   Compass,
   Sparkles,
-  AlertCircle,
   MessageSquare,
   Sliders,
   Layers,
@@ -32,7 +31,6 @@ import {
   trackConversionEvent,
   trackFirstVisitActivation,
 } from '../services/conversionTracking';
-import { useSystemStatus } from '../context/SystemStatusContext';
 
 const GeoFaqSection = lazy(() =>
   import('../components/GeoFaqSection').then((m) => ({
@@ -123,7 +121,6 @@ const BEGINNER_STARTER_PROMPTS = [
 
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
-  const { availability, availabilityLabel, details } = useSystemStatus();
   const {
     isFirstVisitPromptVisible,
     openOnboarding,
@@ -131,12 +128,6 @@ export const LandingPage: React.FC = () => {
     status: onboardingStatus,
   } = useOnboarding();
   const [selectedGoal, setSelectedGoal] = useState<'all' | CapabilityGoalCategory>('all');
-  const statusMessage = details.reason;
-
-  const isServiceInterrupted =
-    availability === 'unavailable' ||
-    availability === 'maintenance' ||
-    availability === 'offline';
 
   // Privacy-safe first-visit activation & first-session abandonment measurement (consent-gated)
   useEffect(() => {
@@ -662,28 +653,15 @@ export const LandingPage: React.FC = () => {
           <div className="max-w-2xl space-y-3">
             <div className="flex items-center gap-3 flex-wrap text-xs">
               <span className="typo-eyebrow">Ready When You Are</span>
-              <span className="text-neutral-500 dark:text-neutral-400 font-mono">
-                Omnia · {availabilityLabel}
-              </span>
             </div>
 
             <h2 className="typo-section-title text-neutral-950 dark:text-white text-balance">
               Everything you need to work with AI, ready in one place.
             </h2>
 
-            {isServiceInterrupted ? (
-              <p className="typo-body text-neutral-700 dark:text-neutral-300 flex items-start gap-2">
-                <AlertCircle size={16} className="text-[#DC2626] shrink-0 mt-1" aria-hidden="true" />
-                <span>
-                  {statusMessage ||
-                    'Live AI generation is temporarily unavailable. You can still explore VIZRA tools, read guides, or use the Free Prompt Optimizer while service recovers.'}
-                </span>
-              </p>
-            ) : (
-              <p className="typo-body text-neutral-600 dark:text-neutral-400">
-                Start free in the Omnia workspace—no credit card or technical setup required—or check transparent plan details on our pricing page.
-              </p>
-            )}
+            <p className="typo-body text-neutral-600 dark:text-neutral-300">
+              Start free in the Omnia workspace—no credit card or technical setup required—or explore our engineering monographs and documentation.
+            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3.5 shrink-0">
@@ -692,7 +670,7 @@ export const LandingPage: React.FC = () => {
               onClick={() => handleGetStarted('landing_bottom_cta')}
               className="px-7 py-3.5 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white font-display font-semibold text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors inline-flex items-center gap-2 cursor-pointer"
             >
-              <span>{isServiceInterrupted ? 'Open Workspace' : 'Get Started Free'}</span>
+              <span>Get Started Free</span>
               <ArrowRight size={15} aria-hidden="true" />
             </button>
             <Link

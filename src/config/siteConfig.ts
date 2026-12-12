@@ -49,13 +49,15 @@ export function normalizeOrigin(rawUrl: string | undefined): string {
   }
 }
 
-export const SITE_ORIGIN = normalizeOrigin(
+export const SITE_URL = normalizeOrigin(
   readEnvVar(['VITE_SITE_URL', 'SITE_URL'])
 );
 
+export const SITE_ORIGIN = SITE_URL;
+
 export const SITE_HOST = (() => {
   try {
-    return new URL(SITE_ORIGIN).host;
+    return new URL(SITE_URL).host;
   } catch {
     return 'vizra.vercel.app';
   }
@@ -70,66 +72,44 @@ export const ENABLE_CANONICAL_DOMAIN_REDIRECT =
 
 export const SITE_NAME = 'VIZRA';
 export const SITE_FULL_NAME = 'VIZRA AI Creative Studio';
-export const BRAND_LOGO_URL = `${SITE_ORIGIN}/icon-512.png`;
-export const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/og/home.png`;
+export const BRAND_LOGO_URL = `${SITE_URL}/icon-512.png`;
+export const DEFAULT_OG_IMAGE = `${SITE_URL}/og/home.png`;
 export const OG_IMAGE_WIDTH = '1200';
 export const OG_IMAGE_HEIGHT = '630';
 export const OG_IMAGE_ALT =
   'VIZRA Homepage — Your Ideas. One Intelligent Workspace.';
 
 export function buildCanonicalUrl(routePath: string): string {
-  if (!routePath || routePath === '/') return `${SITE_ORIGIN}/`;
+  if (!routePath || routePath === '/') return `${SITE_URL}/`;
   const clean = `/${routePath.replace(/^\/+|\/+$/g, '')}`;
-  return `${SITE_ORIGIN}${clean}`;
+  return `${SITE_URL}${clean}`;
 }
 
-export function buildRobotsTxt(origin: string = SITE_ORIGIN): string {
+export function buildRobotsTxt(origin: string = SITE_URL): string {
   const cleanOrigin = normalizeOrigin(origin);
   const sharedAllowRoutes = [
     'Allow: /',
-    'Allow: /compare',
-    'Allow: /achievements',
+    'Allow: /features',
+    'Allow: /about',
+    'Allow: /contact',
+    'Allow: /docs',
     'Allow: /knowledge',
-    'Allow: /knowledge/',
-    'Allow: /ai-information',
-    'Allow: /ai-information/',
-    'Allow: /llms.txt',
-    'Allow: /llms-full.txt',
-    'Allow: /sitemap.xml',
-    'Allow: /sitemaps/',
+    'Allow: /blog',
+    'Allow: /blog/',
+    'Allow: /authors',
+    'Allow: /authors/',
+    'Allow: /editorial-policy',
+    'Allow: /advertising-disclosure',
+    'Allow: /privacy-policy',
+    'Allow: /terms-and-conditions',
+    'Allow: /cookie-policy',
     'Allow: /og/',
     'Allow: /og-image.png',
     'Allow: /ads.txt',
-    'Allow: /features',
-    'Allow: /tools',
-    'Allow: /studio',
-    'Allow: /explore',
-    'Allow: /pricing',
-    'Allow: /about',
-    'Allow: /collaborations',
-    'Allow: /contact',
-    'Allow: /docs',
-    'Allow: /blog',
-    'Allow: /editorial-policy',
-    'Allow: /authors',
-    'Allow: /authors/',
-    'Allow: /ai-creative-studio',
-    'Allow: /ai-workspace-for-creators',
-    'Allow: /ai-tools-for-motion-designers',
-    'Allow: /ai-assistant-for-creative-work',
-    'Allow: /alternatives',
-    'Allow: /vizra-vs-canva',
-    'Allow: /vizra-vs-runway',
-    'Allow: /vizra-vs-krea-ai',
-    'Allow: /free-ai-prompt-optimizer',
-    'Allow: /terms-and-conditions',
-    'Allow: /privacy-policy',
-    'Allow: /cookie-policy',
-    'Allow: /advertising-disclosure',
-    'Allow: /ai-disclaimer',
-    'Allow: /acceptable-use-policy',
-    'Allow: /childrens-privacy',
-    'Allow: /data-deletion',
+    'Allow: /sitemap.xml',
+    'Allow: /sitemaps/',
+    'Allow: /llms.txt',
+    'Allow: /llms-full.txt',
   ];
 
   const sharedDisallowPrivate = [
@@ -179,12 +159,11 @@ export function buildRobotsTxt(origin: string = SITE_ORIGIN): string {
   ];
 
   const lines: string[] = [
-    `# VIZRA AI Creative Studio — Crawler & AI Discovery Access Policy`,
+    `# VIZRA AI Creative Studio — Crawler & Search Discovery Access Policy`,
     `# Canonical Host: ${cleanOrigin}`,
     `#`,
-    `# Search indexing & live AI retrieval bots are explicitly ALLOWED across`,
-    `# public marketing, /compare, /achievements, /knowledge/*, /docs, /blog,`,
-    `# /llms.txt, /llms-full.txt, /ai-information/*, and XML sitemaps.`,
+    `# Search indexing & retrieval bots are explicitly ALLOWED across public`,
+    `# editorial, documentation, E-E-A-T, legal, /blog/*, /ads.txt, /og/*, and XML sitemaps.`,
     `# Foundation model training crawlers remain explicitly DISALLOWED by default.`,
     `# Private workspace, auth, admin, and API routes remain DISALLOWED for all bots.`,
     ``,
@@ -197,15 +176,18 @@ export function buildRobotsTxt(origin: string = SITE_ORIGIN): string {
     } else {
       lines.push(
         'Allow: /',
-        'Allow: /compare',
-        'Allow: /achievements',
+        'Allow: /docs',
         'Allow: /knowledge',
-        'Allow: /knowledge/',
-        'Allow: /ai-information',
-        'Allow: /ai-information/',
+        'Allow: /blog',
+        'Allow: /blog/',
+        'Allow: /authors',
+        'Allow: /authors/',
+        'Allow: /editorial-policy',
+        'Allow: /advertising-disclosure',
         'Allow: /llms.txt',
         'Allow: /llms-full.txt',
         'Allow: /og/',
+        'Allow: /ads.txt',
         'Allow: /sitemap.xml',
         'Allow: /sitemaps/'
       );
@@ -225,7 +207,6 @@ export function buildRobotsTxt(origin: string = SITE_ORIGIN): string {
     `# LLMs Summary: ${cleanOrigin}/llms.txt`,
     `# LLMs Full Knowledge: ${cleanOrigin}/llms-full.txt`,
     `# Public Knowledge Base: ${cleanOrigin}/knowledge`,
-    `# Structured Knowledge Hub: ${cleanOrigin}/ai-information`,
     ``
   );
 

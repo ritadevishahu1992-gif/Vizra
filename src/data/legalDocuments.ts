@@ -7,6 +7,8 @@
  * are explicitly distinguished.
  */
 
+import { SITE_URL } from '../config/siteConfig';
+
 export type LegalDocKey =
   | 'privacy'
   | 'terms'
@@ -113,7 +115,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
         number: '1',
         title: 'Scope, Platform Identity & Operator Information',
         paragraphs: [
-          'This Privacy Policy applies to the VIZRA AI Creative Studio web application hosted at https://vizra.vercel.app/, including public informational pages, documentation, blog articles, interactive tools, and the Omnia 1.0 AI creative workspace.',
+          `This Privacy Policy applies to the VIZRA AI Creative Studio web application hosted at ${SITE_URL}/, including public informational pages, documentation, blog articles, interactive tools, and the Omnia 1.0 AI creative workspace.`,
           'VIZRA is developed and operated by VIZRA AI Creative Studio (founded by Aditya and co-founded by Anish). All privacy inquiries, data access requests, erasure requests, and grievance communications may be submitted through our official Contact & Privacy Request portal.',
         ],
         callout: {
@@ -367,7 +369,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
         number: '1',
         title: 'Acceptance of Terms',
         paragraphs: [
-          'By accessing or using VIZRA (https://vizra.vercel.app/), creating an account, or submitting prompts to Omnia 1.0, you agree to be bound by these Terms & Conditions, our Privacy Policy, Cookie Policy, Acceptable Use Policy, and AI Disclaimer.',
+          `By accessing or using VIZRA (${SITE_URL}/), creating an account, or submitting prompts to Omnia 1.0, you agree to be bound by these Terms & Conditions, our Privacy Policy, Cookie Policy, Acceptable Use Policy, and AI Disclaimer.`,
           'If you do not agree to these Terms, you must discontinue use of VIZRA immediately.',
         ],
       },

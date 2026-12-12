@@ -138,6 +138,14 @@ export const article05: BlogPost = {
         {
           "type": "paragraph",
           "text": "This formulation explains why modern artificial intelligence became inseparable from graphics processing units (GPUs) and specialized tensor accelerators—a hardware trajectory detailed further in The History of Computing and Its Role in Artificial Intelligence. General-purpose CPUs are optimized for branching logic and low-latency sequential instructions. GPUs and Tensor Processing Units (TPUs), by contrast, pack thousands of arithmetic logic units onto a single die specifically to perform fused multiply-accumulate operations on dense matrices in parallel. When an AI model processes a sentence or an image, the physical work happening inside the data center is overwhelmingly a cascade of matrix multiplications interleaved with element-wise nonlinearities."
+        },
+        {
+          "type": "image",
+          "src": "/images/blog/diagrams/article05/01-artificial-neuron-forward-backprop.svg",
+          "alt": "Schematic of an artificial neuron computing weighted linear sum z = Σwᵢxᵢ + b, applying nonlinear activation GELU(z), evaluating loss, and propagating chain-rule gradients backward.",
+          "caption": "Fig. 5.1 — Forward propagation inside an artificial neuron paired with reverse-mode chain-rule backpropagation.",
+          "width": 1200,
+          "height": 675
         }
       ]
     },
@@ -263,6 +271,14 @@ export const article05: BlogPost = {
               "Superior empirical perplexity per FLOP; requires three linear projections instead of two"
             ]
           ]
+        },
+        {
+          "type": "image",
+          "src": "/images/blog/diagrams/article05/02-activation-functions-calibration.svg",
+          "alt": "Dual technical chart comparing ReLU, GELU, and SiLU nonlinear activation curves on the left and post-hoc temperature scaling confidence calibration (T > 1) on the right.",
+          "caption": "Fig. 5.2 — Smooth modern activation curves (ReLU, GELU, SiLU) and post-hoc temperature scaling for restoring calibrated probabilities.",
+          "width": 1200,
+          "height": 675
         }
       ]
     },
@@ -463,7 +479,7 @@ export const article05: BlogPost = {
           "items": [
             "Adversarial Fragility: In December 2014, Ian J. Goodfellow, Jonathon Shlens, and Christian Szegedy demonstrated that adding tiny, carefully crafted perturbations—imperceptible to the human eye—to an image causes neural networks to misclassify it with near-100% confidence [25]. Counterintuitively, Goodfellow et al. showed that the primary culprit is not excessive nonlinearity or overfitting, but the linear nature of neural networks in high-dimensional spaces: thousands of minuscule pixel nudges aligned with a weight vector's sign accumulate into a massive shift in the dot product $w^\\top x$ [25]. Worse, adversarial perturbations often transfer across completely different architectures trained on different datasets [25].",
             "Catastrophic Forgetting: Because knowledge in a standard neural network is distributed across shared weights rather than compartmentalized into isolated memory slots, training a model sequentially on a new task overwrites the weights needed for earlier tasks. In a 2017 PNAS paper, James Kirkpatrick and colleagues at DeepMind showed that selectively slowing down updates on weights mathematically identified as critical to prior tasks—a technique called Elastic Weight Consolidation (EWC)—substantially reduced forgetting across sequential digit classification and Atari games [26]. Even so, continual online learning without degradation remains an unsolved challenge compared to human memory.",
-            "Poor Confidence Calibration: When a weather forecaster says there is a 90% chance of rain, it should rain roughly nine times out of ten. In a 2017 ICML study (\"On Calibration of Modern Neural Networks\"), Chuan Guo, Geoff Pleiss, Yu Sun, and Kilian Q. Weinberger discovered that while older shallow networks were reasonably well calibrated, deeper modern architectures are systematically overconfident—emitting high-probability scores even when they are wrong [27]. Increasing model capacity, depth, and Batch Normalization improved accuracy while degrading calibration, though a simple post-processing adjustment called temperature scaling (dividing output logits by a single learned scalar $$T > 1$$ before applying softmax) proved remarkably effective at restoring honest probability estimates [27]."
+            "Poor Confidence Calibration: When a weather forecaster says there is a 90% chance of rain, it should rain roughly nine times out of ten. In a 2017 ICML study (\"On Calibration of Modern Neural Networks\"), Chuan Guo, Geoff Pleiss, Yu Sun, and Kilian Q. Weinberger discovered that while older shallow networks were reasonably well calibrated, deeper modern architectures are systematically overconfident—emitting high-probability scores even when they are wrong [27]. Increasing model capacity, depth, and Batch Normalization improved accuracy while degrading calibration, though a simple post-processing adjustment called temperature scaling (dividing output logits by a single learned scalar $T > 1$ before applying softmax) proved remarkably effective at restoring honest probability estimates [27]."
           ]
         }
       ]
@@ -887,7 +903,7 @@ export const article05: BlogPost = {
     "Yet the same mathematical properties that make neural networks powerful also produce distinctive, stubborn failure modes that engineers must actively guard against:",
     "• Adversarial Fragility: In December 2014, Ian J. Goodfellow, Jonathon Shlens, and Christian Szegedy demonstrated that adding tiny, carefully crafted perturbations—imperceptible to the human eye—to an image causes neural networks to misclassify it with near-100% confidence [25]. Counterintuitively, Goodfellow et al. showed that the primary culprit is not excessive nonlinearity or overfitting, but the linear nature of neural networks in high-dimensional spaces: thousands of minuscule pixel nudges aligned with a weight vector's sign accumulate into a massive shift in the dot product $w^\\top x$ [25]. Worse, adversarial perturbations often transfer across completely different architectures trained on different datasets [25].",
     "• Catastrophic Forgetting: Because knowledge in a standard neural network is distributed across shared weights rather than compartmentalized into isolated memory slots, training a model sequentially on a new task overwrites the weights needed for earlier tasks. In a 2017 PNAS paper, James Kirkpatrick and colleagues at DeepMind showed that selectively slowing down updates on weights mathematically identified as critical to prior tasks—a technique called Elastic Weight Consolidation (EWC)—substantially reduced forgetting across sequential digit classification and Atari games [26]. Even so, continual online learning without degradation remains an unsolved challenge compared to human memory.",
-    "• Poor Confidence Calibration: When a weather forecaster says there is a 90% chance of rain, it should rain roughly nine times out of ten. In a 2017 ICML study (\"On Calibration of Modern Neural Networks\"), Chuan Guo, Geoff Pleiss, Yu Sun, and Kilian Q. Weinberger discovered that while older shallow networks were reasonably well calibrated, deeper modern architectures are systematically overconfident—emitting high-probability scores even when they are wrong [27]. Increasing model capacity, depth, and Batch Normalization improved accuracy while degrading calibration, though a simple post-processing adjustment called temperature scaling (dividing output logits by a single learned scalar $$T > 1$$ before applying softmax) proved remarkably effective at restoring honest probability estimates [27].",
+    "• Poor Confidence Calibration: When a weather forecaster says there is a 90% chance of rain, it should rain roughly nine times out of ten. In a 2017 ICML study (\"On Calibration of Modern Neural Networks\"), Chuan Guo, Geoff Pleiss, Yu Sun, and Kilian Q. Weinberger discovered that while older shallow networks were reasonably well calibrated, deeper modern architectures are systematically overconfident—emitting high-probability scores even when they are wrong [27]. Increasing model capacity, depth, and Batch Normalization improved accuracy while degrading calibration, though a simple post-processing adjustment called temperature scaling (dividing output logits by a single learned scalar $T > 1$ before applying softmax) proved remarkably effective at restoring honest probability estimates [27].",
     "Current Research Frontiers and Future Outlook",
     "Even as standard Transformer and convolutional networks dominate commercial deployments, researchers are actively questioning the foundational assumptions of the 1986 multilayer perceptron paradigm—asking whether activations belong on edges instead of nodes, whether digital matrix math can give way to event-driven spikes, and whether circuit-level interpretability can become an engineering guarantee.",
     "Established Research Frontiers (2024–2026)",

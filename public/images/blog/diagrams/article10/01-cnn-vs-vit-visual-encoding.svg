@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Visual Encoding Architectures: CNN Pyramid vs. Vision Transformer">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1a2030" stroke-width="0.8" opacity="0.55"/>
+    </pattern>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0e15"/>
+      <stop offset="100%" stop-color="#07090e"/>
+    </linearGradient>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/></marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#EB3B2D"/></marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/></marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/></marker>
+    <marker id="arrViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#A78BFA"/></marker>
+    <marker id="arrMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/></marker>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bgGrad)"/>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1200" height="3" fill="#EB3B2D"/>
+  <text x="48" y="38" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="600" letter-spacing="2" fill="#EB3B2D">FIG 10.1  ·  VIZRA TECHNICAL EDITORIAL</text>
+  <text x="48" y="66" font-family="Inter,system-ui,sans-serif" font-size="22" font-weight="700" fill="#f1f5f9">Visual Encoding Architectures: CNN Pyramid vs. Vision Transformer</text>
+  <text x="48" y="88" font-family="Inter,system-ui,sans-serif" font-size="14" fill="#94a3b8">Comparing local sliding-window convolutional hierarchies with global patch-token self-attention</text>
+  <line x1="48" y1="104" x2="1152" y2="104" stroke="#242c3e" stroke-width="1"/>
+  
+      
+      <rect x="48" y="132" width="532" height="470" rx="12" fill="#111520" stroke="#38BDF8" stroke-width="1.4"/>
+      <rect x="48" y="132" width="532" height="34" rx="12" fill="#38BDF8" fill-opacity="0.14"/>
+      <text x="66" y="154" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#38BDF8">ARCHITECTURE 01 · CNN</text>
+      <text x="66" y="190" font-family="Inter,system-ui,sans-serif" font-size="15.5" font-weight="700" fill="#f1f5f9">Hierarchical Local Feature Pyramid</text>
+      <text x="66" y="216" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Applies shared k×k convolutional kernels across pixels</text>
+      <text x="66" y="237" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Strong built-in locality &amp; translation equivariance</text>
+      <text x="66" y="258" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Receptive field expands gradually via striding/pooling</text>
+      <rect x="74" y="308" width="480" height="266" rx="10" fill="#0b0e15" stroke="#242c3e"/>
+      <rect x="96" y="346" width="84" height="140" rx="6" fill="#38BDF8" fill-opacity="0.18" stroke="#38BDF8"/>
+      <text x="138" y="422" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#f1f5f9">224×224</text>
+      <line x1="180" y1="416" x2="212" y2="416" stroke="#38BDF8" stroke-width="1.8" marker-end="url(#arrCyan)"/>
+      <rect x="218" y="366" width="76" height="100" rx="6" fill="#38BDF8" fill-opacity="0.24" stroke="#38BDF8"/>
+      <text x="256" y="422" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#f1f5f9">56×56</text>
+      <line x1="294" y1="416" x2="326" y2="416" stroke="#38BDF8" stroke-width="1.8" marker-end="url(#arrCyan)"/>
+      <rect x="332" y="384" width="68" height="64" rx="6" fill="#38BDF8" fill-opacity="0.32" stroke="#38BDF8"/>
+      <text x="366" y="421" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#f1f5f9">14×14</text>
+      <line x1="400" y1="416" x2="432" y2="416" stroke="#38BDF8" stroke-width="1.8" marker-end="url(#arrCyan)"/>
+      <rect x="438" y="394" width="96" height="44" rx="6" fill="#161b28" stroke="#34D399"/>
+      <text x="486" y="421" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#34D399">Head / Map</text>
+      <text x="314" y="544" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#94a3b8">Data-efficient &amp; ultra-fast on edge / mobile hardware</text>
+
+      
+      <rect x="620" y="132" width="532" height="470" rx="12" fill="#111520" stroke="#EB3B2D" stroke-width="1.4"/>
+      <rect x="620" y="132" width="532" height="34" rx="12" fill="#EB3B2D" fill-opacity="0.14"/>
+      <text x="638" y="154" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#EB3B2D">ARCHITECTURE 02 · ViT</text>
+      <text x="638" y="190" font-family="Inter,system-ui,sans-serif" font-size="15.5" font-weight="700" fill="#f1f5f9">Global Patch-Token Self-Attention</text>
+      <text x="638" y="216" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Splits image into 14×14 or 16×16 non-overlapping patches</text>
+      <text x="638" y="237" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Projects patches linearly into sequence tokens + 2D pos</text>
+      <text x="638" y="258" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Global self-attention links distant regions from layer 1</text>
+      <rect x="646" y="308" width="480" height="266" rx="10" fill="#0b0e15" stroke="#242c3e"/>
+      <rect x="668" y="360" width="96" height="96" rx="6" fill="#161b28" stroke="#EB3B2D"/>
+      <line x1="700" y1="360" x2="700" y2="456" stroke="#EB3B2D" stroke-opacity="0.6"/>
+      <line x1="732" y1="360" x2="732" y2="456" stroke="#EB3B2D" stroke-opacity="0.6"/>
+      <line x1="668" y1="392" x2="764" y2="392" stroke="#EB3B2D" stroke-opacity="0.6"/>
+      <line x1="668" y1="424" x2="764" y2="424" stroke="#EB3B2D" stroke-opacity="0.6"/>
+      <text x="716" y="478" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" fill="#94a3b8">Patch Grid</text>
+      <line x1="764" y1="408" x2="800" y2="408" stroke="#EB3B2D" stroke-width="1.8" marker-end="url(#arrRed)"/>
+      <rect x="806" y="366" width="128" height="84" rx="8" fill="#161b28" stroke="#A78BFA"/>
+      <text x="870" y="402" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#A78BFA">Patch Tokens</text>
+      <text x="870" y="424" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" fill="#cbd5e1">+ 2D Position</text>
+      <line x1="934" y1="408" x2="968" y2="408" stroke="#A78BFA" stroke-width="1.8" marker-end="url(#arrViolet)"/>
+      <rect x="974" y="366" width="132" height="84" rx="8" fill="#161b28" stroke="#34D399"/>
+      <text x="1040" y="402" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#34D399">Transformer</text>
+      <text x="1040" y="424" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" fill="#cbd5e1">Global / VLM</text>
+      <text x="886" y="544" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#94a3b8">Backbone of CLIP, DINOv2, SAM &amp; Multimodal VLMs</text>
+    
+  <line x1="48" y1="636" x2="1152" y2="636" stroke="#242c3e" stroke-width="1"/>
+  <text x="48" y="657" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#94a3b8">Fig. 10.1 — Architectural contrast between spatial CNN feature pyramids and patchified Vision Transformer (ViT) encoders</text>
+  <text x="1152" y="657" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#94a3b8">vizra.vercel.app/blog</text>
+</svg>

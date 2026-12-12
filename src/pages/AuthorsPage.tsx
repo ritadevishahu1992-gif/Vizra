@@ -180,7 +180,7 @@ export const AuthorsPage: React.FC = () => {
               <h2 className="font-display text-xl font-semibold text-neutral-950 dark:text-white">
                 Attributed Articles &amp; Editorial Oversight Scope
               </h2>
-              <span className="text-xs font-mono text-neutral-500 tabular-nums">
+              <span className="text-xs font-mono text-neutral-600 dark:text-neutral-400 tabular-nums">
                 {directlyAttributedPosts.length} individual bylines recorded
               </span>
             </div>
@@ -218,20 +218,20 @@ export const AuthorsPage: React.FC = () => {
                   {selectedEditor.id === 'aditya' ? 'Anish' : 'Aditya'}.
                 </p>
                 <div className="pt-3 border-t border-neutral-200 dark:border-white/[0.06] space-y-2">
-                  <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-500">
+                  <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-600 dark:text-neutral-400">
                     Selected VIZRA Monographs Under Joint Editorial Oversight
                   </div>
                   <div className="divide-y divide-neutral-200 dark:divide-white/[0.06]">
-                    {publishedPosts.slice(0, 6).map((post) => (
+                    {publishedPosts.slice(0, 8).map((post) => (
                       <Link
                         key={post.slug}
                         to={`/blog/${post.slug}`}
-                        className="py-2.5 flex items-center justify-between gap-4 hover:text-[#EB3B2D] transition-colors"
+                        className="py-2.5 flex items-center justify-between gap-4 hover:text-[#EB3B2D] dark:hover:text-[#FF6B5E] transition-colors"
                       >
                         <span className="text-xs sm:text-sm font-medium text-neutral-900 dark:text-neutral-100">
                           {post.title}
                         </span>
-                        <ArrowRight size={13} className="shrink-0 text-neutral-500" />
+                        <ArrowRight size={13} className="shrink-0 text-neutral-500 dark:text-neutral-400" />
                       </Link>
                     ))}
                   </div>
@@ -294,7 +294,7 @@ export const AuthorsPage: React.FC = () => {
                   {editor.bio}
                 </p>
                 <div className="pt-3 border-t border-neutral-200 dark:border-white/[0.06] space-y-2">
-                  <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-500">
+                  <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-600 dark:text-neutral-400">
                     Editorial Responsibilities
                   </div>
                   <ul className="space-y-1.5 text-xs sm:text-sm text-neutral-700 dark:text-neutral-300">
@@ -306,12 +306,30 @@ export const AuthorsPage: React.FC = () => {
                     ))}
                   </ul>
                 </div>
+                <div className="pt-3 border-t border-neutral-200 dark:border-white/[0.06] space-y-1.5">
+                  <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-600 dark:text-neutral-400">
+                    Recent Monographs Under Oversight
+                  </div>
+                  <ul className="space-y-1 text-xs text-neutral-700 dark:text-neutral-300">
+                    {publishedPosts.slice(idx * 3, idx * 3 + 3).map((post) => (
+                      <li key={post.slug}>
+                        <Link
+                          to={`/blog/${post.slug}`}
+                          className="hover:text-[#EB3B2D] dark:hover:text-[#FF6B5E] transition-colors inline-flex items-center gap-1"
+                        >
+                          <span>{post.title}</span>
+                          <ArrowRight size={11} className="shrink-0" />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
 
               <div className="pt-4 border-t border-neutral-200 dark:border-white/[0.06] flex items-center justify-between gap-3">
                 <Link
                   to={`/authors/${editor.slug}`}
-                  className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-display font-semibold text-neutral-950 dark:text-white hover:text-[#EB3B2D] transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-display font-semibold text-neutral-950 dark:text-white hover:text-[#EB3B2D] dark:hover:text-[#FF6B5E] transition-colors"
                 >
                   <span>View {editor.name}’s Full Profile</span>
                   <ArrowRight size={14} />
@@ -321,7 +339,7 @@ export const AuthorsPage: React.FC = () => {
                     href={editor.publicProfiles.find((p) => p.external)!.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-mono text-neutral-500 hover:text-[#EB3B2D] transition-colors"
+                    className="inline-flex items-center gap-1 text-xs font-mono text-neutral-600 dark:text-neutral-400 hover:text-[#EB3B2D] dark:hover:text-[#FF6B5E] transition-colors"
                   >
                     <span>{editor.publicProfiles.find((p) => p.external)!.handle}</span>
                     <ArrowUpRight size={12} />

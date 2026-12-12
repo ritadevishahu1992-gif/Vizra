@@ -5,6 +5,7 @@ import http from 'http';
 import https from 'https';
 import net from 'net';
 import crypto from 'crypto';
+import { SITE_HOST } from '../config/siteConfig';
 import { verifySupabaseAccessToken } from './authVerification';
 import {
   getConfiguredAdminKey,
@@ -1024,6 +1025,11 @@ const STRICT_CSP_PATH_PREFIXES = [
   '/roadmap',
   '/explore',
   '/pricing',
+  '/collaborations',
+  '/features',
+  '/about',
+  '/authors',
+  '/editorial-policy',
   '/free-ai-prompt-optimizer',
   '/history',
   '/settings',
@@ -1060,6 +1066,7 @@ function shouldApplyStrictPrivateCsp(reqPath: string): boolean {
 }
 
 const EXACT_TRUSTED_HTTPS_HOSTS = new Set<string>([
+  SITE_HOST,
   'vizra.vercel.app',
   'ais-dev-7z3s5yefvrkweoqfe2a3dd-152962723123.asia-southeast1.run.app',
   'ais-pre-7z3s5yefvrkweoqfe2a3dd-152962723123.asia-southeast1.run.app',

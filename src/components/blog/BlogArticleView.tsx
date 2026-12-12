@@ -532,10 +532,10 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
               availableLanguages={availableLanguages}
               compact
             />
-            <span className="hidden md:inline" aria-hidden="true">·</span>
+            <span aria-hidden="true">·</span>
             <Link
               to="/editorial-policy"
-              className="hidden md:inline hover:text-[#EB3B2D] transition-colors"
+              className="hover:text-[#FF6B5E] transition-colors"
             >
               Editorial Policy
             </Link>
@@ -639,29 +639,36 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
 
           {/* Truthful Editorial Byline & Governance Summary */}
           <div className="mt-4 rounded-xl border border-neutral-200 dark:border-white/[0.08] bg-neutral-50/80 dark:bg-[#111111] p-4 sm:p-5 space-y-3 text-xs">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-neutral-600 dark:text-neutral-300">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-neutral-700 dark:text-neutral-300">
               <div>
-                <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-500">
+                <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-600 dark:text-neutral-400">
                   Written / Prepared By
                 </div>
                 <div className="font-medium text-neutral-900 dark:text-white mt-0.5">
                   <Link
                     to="/authors"
-                    className="hover:text-[#EB3B2D] transition-colors"
+                    className="hover:text-[#EB3B2D] dark:hover:text-[#FF6B5E] transition-colors"
                   >
                     {editorialRecord.writtenBy}
                   </Link>
                 </div>
               </div>
               <div>
-                <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-500">
+                <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-600 dark:text-neutral-400">
                   Technical Review
                 </div>
                 <div className="font-medium text-neutral-900 dark:text-white mt-0.5">
-                  {editorialRecord.technicalReviewer || (
+                  {editorialRecord.technicalReviewer ? (
                     <Link
                       to="/authors/anish"
-                      className="text-neutral-900 dark:text-white hover:text-[#EB3B2D] transition-colors"
+                      className="text-neutral-900 dark:text-white hover:text-[#EB3B2D] dark:hover:text-[#FF6B5E] transition-colors"
+                    >
+                      {editorialRecord.technicalReviewer}
+                    </Link>
+                  ) : (
+                    <Link
+                      to="/authors/anish"
+                      className="text-neutral-900 dark:text-white hover:text-[#EB3B2D] dark:hover:text-[#FF6B5E] transition-colors"
                     >
                       Anish · Technical Review Lead
                     </Link>
@@ -669,28 +676,32 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                 </div>
               </div>
               <div>
-                <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-500">
-                  Last Updated
+                <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-600 dark:text-neutral-400">
+                  Published · Last Updated
                 </div>
                 <div className="font-medium text-neutral-900 dark:text-white mt-0.5">
-                  {formatEditorialDate(post.updatedAt || post.publishedAt)}
+                  <time dateTime={post.publishedAt}>{formatEditorialDate(post.publishedAt)}</time>
+                  {' · '}
+                  <time dateTime={post.updatedAt || post.publishedAt}>
+                    {formatEditorialDate(post.updatedAt || post.publishedAt)}
+                  </time>
                 </div>
               </div>
               <div>
-                <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-500">
+                <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-600 dark:text-neutral-400">
                   Human Editorial Oversight
                 </div>
                 <div className="font-medium text-neutral-900 dark:text-white mt-0.5">
                   <Link
                     to="/authors/aditya"
-                    className="hover:text-[#EB3B2D] underline-offset-2 hover:underline"
+                    className="hover:text-[#EB3B2D] dark:hover:text-[#FF6B5E] underline-offset-2 hover:underline"
                   >
                     Aditya
                   </Link>{' '}
                   &amp;{' '}
                   <Link
                     to="/authors/anish"
-                    className="hover:text-[#EB3B2D] underline-offset-2 hover:underline"
+                    className="hover:text-[#EB3B2D] dark:hover:text-[#FF6B5E] underline-offset-2 hover:underline"
                   >
                     Anish
                   </Link>
@@ -704,7 +715,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
               </div>
             </div>
 
-            <div className="pt-2.5 border-t border-neutral-200 dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono text-neutral-500 dark:text-neutral-400">
+            <div className="pt-2.5 border-t border-neutral-200 dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono text-neutral-600 dark:text-neutral-400">
               <span>
                 Verification protocol:{' '}
                 {editorialRecord.aiVerificationUsed.length > 0
@@ -713,11 +724,17 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                 {' · '}
                 {post.sources.length} primary sources
               </span>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <Link
+                  to="/editorial-policy"
+                  className="text-neutral-800 dark:text-neutral-200 hover:text-[#EB3B2D] dark:hover:text-[#FF6B5E] underline underline-offset-2 transition-colors"
+                >
+                  Editorial Policy
+                </Link>
                 <button
                   type="button"
                   onClick={() => setShowVerificationDetails((prev) => !prev)}
-                  className="text-[#EB3B2D] hover:underline cursor-pointer inline-flex items-center gap-1"
+                  className="text-[#C81E1E] dark:text-[#FF6B5E] hover:underline cursor-pointer inline-flex items-center gap-1"
                 >
                   <ShieldCheck size={12} />
                   <span>
@@ -736,8 +753,8 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
             </div>
 
             {showVerificationDetails && (
-              <div className="pt-3 border-t border-neutral-200 dark:border-white/[0.06] space-y-2 text-xs text-neutral-600 dark:text-neutral-300">
-                <div className="font-mono text-[11px] text-neutral-500">
+              <div className="pt-3 border-t border-neutral-200 dark:border-white/[0.06] space-y-2 text-xs text-neutral-700 dark:text-neutral-300">
+                <div className="font-mono text-[11px] text-neutral-600 dark:text-neutral-400">
                   ID: {editorialRecord.articleId.toUpperCase()} · Version:{' '}
                   {editorialRecord.articleVersion} · Audit date:{' '}
                   {editorialRecord.verificationDate} · Examined blocks:{' '}

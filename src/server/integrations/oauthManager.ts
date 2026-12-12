@@ -2,6 +2,7 @@ import express from 'express';
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
+import { SITE_URL } from '../../config/siteConfig';
 import { verifySupabaseAccessToken } from '../authVerification';
 import { generalApiRateLimiter, feedbackRateLimiter, isTrustedOrigin, safeCompare } from '../security';
 import { enforceFeatureAccessForRequest } from '../compliance/ageAssurance';
@@ -450,7 +451,7 @@ function resolveCallbackUrl(providerId: string, req: express.Request): string {
       : candidateOrigin && isTrustedOrigin(candidateOrigin)
         ? candidateOrigin.replace(/\/+$/, '')
         : isProductionEnv()
-          ? 'https://vizra.vercel.app'
+          ? SITE_URL
           : 'http://localhost:3000';
   return `${safeBaseUrl}/api/integrations/${providerId}/callback`;
 }

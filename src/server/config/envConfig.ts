@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
+import { SITE_URL } from '../../config/siteConfig';
 
 export type EnvClassification =
   | 'REQUIRED'
@@ -119,15 +120,18 @@ export function isProductionEnv(): boolean {
   return getNodeEnv() === 'production';
 }
 
-export function getAppUrl(fallbackProtocol = 'https', fallbackHost = 'vizra.vercel.app'): string {
-  const configured = getCleanEnv('APP_URL');
+export function getAppUrl(fallbackProtocol = 'https', fallbackHost?: string): string {
+  const configured =
+    getCleanEnv('APP_URL') ||
+    getCleanEnv('VITE_SITE_URL') ||
+    getCleanEnv('SITE_URL');
   if (configured && /^https?:\/\//i.test(configured)) {
     return configured.replace(/\/+$/, '');
   }
   if (fallbackHost && !fallbackHost.includes('MY_APP_URL')) {
     return `${fallbackProtocol}://${fallbackHost}`.replace(/\/+$/, '');
   }
-  return 'https://vizra.vercel.app';
+  return SITE_URL;
 }
 
 export function getGeminiApiKey(): string | null {

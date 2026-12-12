@@ -321,6 +321,14 @@ export const article02: BlogPost = {
         {
           "type": "paragraph",
           "text": "Understanding these boundaries prevents organizations from misallocating budgets. Many business problems do not need a generative model or an autonomous agent; a deterministic script or a lightweight statistical regression often runs faster, costs a fraction of the energy, and fails far more predictably."
+        },
+        {
+          "type": "image",
+          "src": "/images/blog/diagrams/article02/01-ai-ml-dl-taxonomy.svg",
+          "alt": "Concentric technical taxonomy separating Artificial Intelligence, Machine Learning, Deep Learning, and Generative/Agentic AI alongside symbolic, statistical, and neural paradigms.",
+          "caption": "Fig. 2.1 — Concentric scope and architectural boundaries separating Artificial Intelligence, Machine Learning, Deep Learning, and Generative AI.",
+          "width": 1200,
+          "height": 675
         }
       ]
     },
@@ -332,6 +340,14 @@ export const article02: BlogPost = {
         {
           "type": "paragraph",
           "text": "Beneath the surface diversity of medical imaging models, warehouse robots, and conversational assistants lies a shared functional anatomy. Whether an AI system operates in a purely digital environment or steers a physical machine, its architecture draws from six core technical building blocks."
+        },
+        {
+          "type": "image",
+          "src": "/images/blog/diagrams/article02/02-six-building-blocks-agent-loop.svg",
+          "alt": "Closed-loop architecture diagram connecting the six technical building blocks of a rational AI system: perception, representation, reasoning, planning, actuation, and learning.",
+          "caption": "Fig. 2.2 — Closed-loop interaction across the six core engineering building blocks of modern rational AI systems.",
+          "width": 1200,
+          "height": 675
         }
       ]
     },

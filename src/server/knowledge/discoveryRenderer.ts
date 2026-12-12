@@ -502,7 +502,7 @@ export function buildAiInformationJsonPayload(section: AiInformationSectionKey):
     generatedAt: view.generatedAt,
     lastSyncAt: view.lastSyncAt,
     lastIntegrityCheckAt: view.lastIntegrityCheckAt,
-    attribution: 'Official VIZRA Public AI Knowledge Database (https://vizra.vercel.app/)',
+    attribution: `Official VIZRA Public AI Knowledge Database (${SITE_ORIGIN}/)`,
     data: dataPayload,
   };
 }
@@ -877,7 +877,7 @@ export function renderAiInformationHtml(section: AiInformationSectionKey): strin
     </main>
     <footer style="border-top:1px solid #1f1f1f;padding:20px 24px;font-size:12px;color:#a3a3a3;">
       <div style="max-width:72rem;margin:0 auto;">
-        VIZRA Official Knowledge Infrastructure · <a href="https://vizra.vercel.app/" style="color:#d4d4d4;">https://vizra.vercel.app/</a> · <a href="/sitemap.xml" style="color:#d4d4d4;">Sitemap</a>
+        VIZRA Official Knowledge Infrastructure · <a href="${SITE_ORIGIN}/" style="color:#d4d4d4;">${SITE_ORIGIN}/</a> · <a href="/sitemap.xml" style="color:#d4d4d4;">Sitemap</a>
       </div>
     </footer>
   </body>

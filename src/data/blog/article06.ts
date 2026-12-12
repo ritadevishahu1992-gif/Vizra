@@ -119,6 +119,14 @@ export const article06: BlogPost = {
         {
           "type": "paragraph",
           "text": "For years, using GPUs for non-graphics math required contorting scientific equations into pixel shaders and texture maps. That barrier fell on November 8, 2006, when NVIDIA launched the GeForce 8800 GTX based on its G80 architecture [13]. Replacing separate pixel and vertex pipelines with 128 unified stream processors, the G80 became the first graphics chip designed to support CUDA (Compute Unified Device Architecture), a hardware and software platform allowing programmers to write general-purpose data-parallel code in C-like languages without touching graphics APIs [13]. Because video gamers funded the multi-billion-dollar fabrication costs of each new GPU generation, researchers in physics, finance, and machine learning suddenly gained access to teraflop-scale desktop supercomputers for a few hundred dollars."
+        },
+        {
+          "type": "image",
+          "src": "/images/blog/diagrams/article06/01-ai-hardware-evolution.svg",
+          "alt": "Four-era hardware progression chart from scalar von Neumann CPUs and Lisp workstations to CUDA GPUs, systolic TPUs/Tensor Cores, and rack-scale liquid-cooled AI pods with edge NPUs.",
+          "caption": "Fig. 6.1 — Eight decades of computing hardware transitions driving orders-of-magnitude gains in AI matrix compute.",
+          "width": 1200,
+          "height": 675
         }
       ]
     },
@@ -327,6 +335,14 @@ export const article06: BlogPost = {
         {
           "type": "paragraph",
           "text": "To widen that tube, AI accelerators abandoned conventional planar GDDR memory in favor of High-Bandwidth Memory (HBM): vertical stacks of DRAM dies punctured by thousands of microscopic copper through-silicon vias (TSVs) and mounted directly beside the processor on a silicon interposer. In April 2025, the JEDEC Solid State Technology Association ratified the HBM4 standard (JESD270-4), doubling the interface width per stack from 1,024 bits to 2,048 bits [36]. Operating at up to 8 Gb/s per pin, each HBM4 stack can deliver up to 2 TB/s of bandwidth and scale to 64 GB in capacity, allowing eight-stack accelerators like NVIDIA's Rubin GPU to approach 20 TB/s of aggregate memory bandwidth [36] [28]."
+        },
+        {
+          "type": "image",
+          "src": "/images/blog/diagrams/article06/02-memory-wall-hbm-bottleneck.svg",
+          "alt": "Roofline model schematic illustrating the memory-bound token decoding regime versus compute-bound prefill alongside HBM3e/HBM4 packaging, FlashAttention, and disaggregated serving mitigations.",
+          "caption": "Fig. 6.2 — The AI memory wall: arithmetic intensity roofline and hardware/algorithmic mitigations for HBM bandwidth bottlenecks.",
+          "width": 1200,
+          "height": 675
         }
       ]
     },

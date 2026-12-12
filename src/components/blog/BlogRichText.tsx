@@ -26,7 +26,7 @@ type InlineToken =
 export function tokenizeInline(input: string): InlineToken[] {
   const tokens: InlineToken[] = [];
   const pattern =
-    /(?<!\\)\$([^$\n]+?)(?<!\\)\$|`([^`\n]+?)`|\*\*\*([^*\n]+?)\*\*\*|\*\*([^*\n]+?)\*\*|\[(\d+(?:\s*,\s*\d+)*)\]|\*([^*\n]+?)\*/g;
+    /(?<!\\)\$\$([^$\n]+?)(?<!\\)\$\$|(?<!\\)\$([^$\n]+?)(?<!\\)\$|`([^`\n]+?)`|\*\*\*([^*\n]+?)\*\*\*|\*\*([^*\n]+?)\*\*|\[(\d+(?:\s*,\s*\d+)*)\]|\*([^*\n]+?)\*/g;
 
   let lastIndex = 0;
   let match: RegExpExecArray | null;
@@ -39,19 +39,21 @@ export function tokenizeInline(input: string): InlineToken[] {
     if (match[1] !== undefined) {
       tokens.push({ kind: 'math', value: match[1] });
     } else if (match[2] !== undefined) {
-      tokens.push({ kind: 'code', value: match[2] });
+      tokens.push({ kind: 'math', value: match[2] });
     } else if (match[3] !== undefined) {
-      tokens.push({ kind: 'boldItalic', value: match[3] });
+      tokens.push({ kind: 'code', value: match[3] });
     } else if (match[4] !== undefined) {
-      tokens.push({ kind: 'bold', value: match[4] });
+      tokens.push({ kind: 'boldItalic', value: match[4] });
     } else if (match[5] !== undefined) {
-      const ids = match[5]
+      tokens.push({ kind: 'bold', value: match[5] });
+    } else if (match[6] !== undefined) {
+      const ids = match[6]
         .split(',')
         .map((part) => Number(part.trim()))
         .filter((n) => Number.isFinite(n) && n > 0);
       tokens.push({ kind: 'citation', ids });
-    } else if (match[6] !== undefined) {
-      tokens.push({ kind: 'italic', value: match[6] });
+    } else if (match[7] !== undefined) {
+      tokens.push({ kind: 'italic', value: match[7] });
     }
 
     lastIndex = pattern.lastIndex;

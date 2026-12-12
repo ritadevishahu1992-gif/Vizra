@@ -18,13 +18,10 @@
 export const ADSENSE_CLIENT_ID = 'ca-pub-2808034055890408';
 
 /**
- * Exact public editorial & documentation routes eligible for advertising
- * (subject to explicit adult Advertising consent and non-minor age status).
+ * Exact public editorial & long-form documentation routes eligible for advertising.
+ * Strictly excludes marketing/app/tool/legal/low-content pages.
  */
 export const AD_ELIGIBLE_EDITORIAL_EXACT_PATHS: ReadonlySet<string> = new Set<string>([
-  '/',
-  '/features',
-  '/about',
   '/docs',
   '/knowledge',
   '/blog',
@@ -50,10 +47,25 @@ export const AD_EXCLUDED_PATH_PREFIXES = [
   '/tools',
   '/explore',
   '/free-ai-prompt-optimizer',
-  // Roadmap / upcoming / incomplete R&D surfaces
+  // Collaborations, roadmap, marketing & low-content routes
+  '/collaborations',
   '/roadmap',
-  // Pricing, account, dashboard, settings, history
   '/pricing',
+  '/features',
+  '/about',
+  '/authors',
+  '/editorial-policy',
+  '/compare',
+  '/alternatives',
+  '/achievements',
+  '/vizra-vs-canva',
+  '/vizra-vs-runway',
+  '/vizra-vs-krea-ai',
+  '/ai-creative-studio',
+  '/ai-workspace-for-creators',
+  '/ai-tools-for-motion-designers',
+  '/ai-assistant-for-creative-work',
+  // Account, dashboard, settings, history
   '/history',
   '/settings',
   '/dashboard',
@@ -84,6 +96,37 @@ export const AD_EXCLUDED_PATH_PREFIXES = [
   '/api',
   '/ai-information',
 ] as const;
+
+const EEA_UK_CH_EXTRA_TIMEZONES = new Set<string>([
+  'atlantic/reykjavik',
+  'atlantic/azores',
+  'atlantic/canary',
+  'atlantic/madeira',
+  'atlantic/faroe',
+  'arctic/longyearbyen',
+]);
+
+/**
+ * Lightweight client-side EEA/UK/Switzerland region check using browser IANA timezone.
+ * Used strictly to pause ad requests before explicit consent in EEA/UK/CH regions
+ * without globally pausing ad requests for non-EEA visitors or first-time crawlers.
+ */
+export function isConsentRequiredRegion(timeZoneOverride?: string): boolean {
+  try {
+    const tz = (
+      timeZoneOverride ??
+      (typeof Intl !== 'undefined'
+        ? Intl.DateTimeFormat().resolvedOptions().timeZone
+        : '')
+    )
+      .trim()
+      .toLowerCase();
+    if (!tz) return false;
+    return tz.startsWith('europe/') || EEA_UK_CH_EXTRA_TIMEZONES.has(tz);
+  } catch {
+    return false;
+  }
+}
 
 export function normalizeRoutePath(pathname: string): string {
   const clean = (pathname || '/').split('?')[0].split('#')[0].replace(/\/+$/, '');
@@ -130,6 +173,10 @@ export function isInteractiveAppRoute(pathname: string): boolean {
 export function getAdExclusionReason(pathname: string): string | null {
   const normalized = normalizeRoutePath(pathname);
 
+  if (normalized === '/') {
+    return 'excluded_root_landing';
+  }
+
   for (const prefix of AD_EXCLUDED_PATH_PREFIXES) {
     if (normalized === prefix || normalized.startsWith(`${prefix}/`)) {
       return `excluded_prefix:${prefix}`;
@@ -151,4 +198,14 @@ export function getAdExclusionReason(pathname: string): string | null {
 
 export function isAdEligibleRoute(pathname: string): boolean {
   return getAdExclusionReason(pathname) === null;
+}
+
+/**
+ * Allows the passive `<meta name="google-adsense-account">` site-ownership tag
+ * on the homepage `/` (for AdSense site verification) and on ad-eligible editorial routes,
+ * while never rendering ad units or adsbygoogle.js on `/`.
+ */
+export function isAdSenseVerificationMetaAllowed(pathname: string): boolean {
+  const normalized = normalizeRoutePath(pathname);
+  return normalized === '/' || isAdEligibleRoute(normalized);
 }

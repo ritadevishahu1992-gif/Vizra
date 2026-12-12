@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Four Core Architectural Families of Modern Deep Learning">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1a2030" stroke-width="0.8" opacity="0.55"/>
+    </pattern>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0e15"/>
+      <stop offset="100%" stop-color="#07090e"/>
+    </linearGradient>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/></marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#EB3B2D"/></marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/></marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/></marker>
+    <marker id="arrViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#A78BFA"/></marker>
+    <marker id="arrMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/></marker>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bgGrad)"/>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1200" height="3" fill="#EB3B2D"/>
+  <text x="48" y="38" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="600" letter-spacing="2" fill="#EB3B2D">FIG 4.2  ·  VIZRA TECHNICAL EDITORIAL</text>
+  <text x="48" y="66" font-family="Inter,system-ui,sans-serif" font-size="22" font-weight="700" fill="#f1f5f9">Four Core Architectural Families of Modern Deep Learning</text>
+  <text x="48" y="88" font-family="Inter,system-ui,sans-serif" font-size="14" fill="#94a3b8">Inductive biases, parallelization profiles, and primary production workloads across neural families</text>
+  <line x1="48" y1="104" x2="1152" y2="104" stroke="#242c3e" stroke-width="1"/>
+  
+      
+      <rect x="48" y="132" width="532" height="224" rx="12" fill="#111520" stroke="#38BDF8" stroke-width="1.4"/>
+      <rect x="48" y="132" width="532" height="34" rx="12" fill="#38BDF8" fill-opacity="0.14"/>
+      <text x="66" y="154" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#38BDF8">FAMILY 01 · SPATIAL</text>
+      <text x="66" y="190" font-family="Inter,system-ui,sans-serif" font-size="15.5" font-weight="700" fill="#f1f5f9">CNNs &amp; Residual Networks</text>
+      <text x="66" y="216" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Inductive bias: local translation equivariance</text>
+      <text x="66" y="237" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Skip connections (y = F(x) + x) enable 100+ layers</text>
+      <text x="66" y="258" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Workloads: edge vision, medical imaging, detection</text>
+      <text x="66" y="279" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Cost: linear in spatial pixels; highly cache-friendly</text>
+      
+      <rect x="620" y="132" width="532" height="224" rx="12" fill="#111520" stroke="#F59E0B" stroke-width="1.4"/>
+      <rect x="620" y="132" width="532" height="34" rx="12" fill="#F59E0B" fill-opacity="0.14"/>
+      <text x="638" y="154" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#F59E0B">FAMILY 02 · SEQUENTIAL</text>
+      <text x="638" y="190" font-family="Inter,system-ui,sans-serif" font-size="15.5" font-weight="700" fill="#f1f5f9">RNNs, LSTMs &amp; State Space Models</text>
+      <text x="638" y="216" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Inductive bias: compressed recurrent hidden state</text>
+      <text x="638" y="237" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Modern SSMs (Mamba) achieve O(N) sequence scaling</text>
+      <text x="638" y="258" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Workloads: streaming audio, long telemetry, genomics</text>
+      <text x="638" y="279" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Trade-off: finite state compression vs. exact recall</text>
+      
+      <rect x="48" y="382" width="532" height="224" rx="12" fill="#111520" stroke="#A78BFA" stroke-width="1.4"/>
+      <rect x="48" y="382" width="532" height="34" rx="12" fill="#A78BFA" fill-opacity="0.14"/>
+      <text x="66" y="404" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#A78BFA">FAMILY 03 · LATENT GENERATIVE</text>
+      <text x="66" y="440" font-family="Inter,system-ui,sans-serif" font-size="15.5" font-weight="700" fill="#f1f5f9">VAEs, GANs &amp; Latent Diffusion</text>
+      <text x="66" y="466" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Inductive bias: progressive denoising in latent space</text>
+      <text x="66" y="487" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Matches complex continuous distributions stably</text>
+      <text x="66" y="508" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Workloads: image, video, audio &amp; 3D protein design</text>
+      <text x="66" y="529" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Trade-off: multi-step sampling latency at inference</text>
+      
+      <rect x="620" y="382" width="532" height="224" rx="12" fill="#111520" stroke="#EB3B2D" stroke-width="1.4"/>
+      <rect x="620" y="382" width="532" height="34" rx="12" fill="#EB3B2D" fill-opacity="0.14"/>
+      <text x="638" y="404" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#EB3B2D">FAMILY 04 · ATTENTION &amp; SPARSE</text>
+      <text x="638" y="440" font-family="Inter,system-ui,sans-serif" font-size="15.5" font-weight="700" fill="#f1f5f9">Transformers &amp; Mixture-of-Experts</text>
+      <text x="638" y="466" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Inductive bias: global content-based self-attention</text>
+      <text x="638" y="487" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">MoE activates sparse expert FFNs per token</text>
+      <text x="638" y="508" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Workloads: frontier LLMs, multimodal &amp; code models</text>
+      <text x="638" y="529" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Scaling: highest GPU tensor-core utilization</text>
+    
+  <line x1="48" y1="636" x2="1152" y2="636" stroke="#242c3e" stroke-width="1"/>
+  <text x="48" y="657" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#94a3b8">Fig. 4.2 — Comparing spatial convolution, sequential state spaces, iterative diffusion, and attention/MoE scaling</text>
+  <text x="1152" y="657" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#94a3b8">vizra.vercel.app/blog</text>
+</svg>

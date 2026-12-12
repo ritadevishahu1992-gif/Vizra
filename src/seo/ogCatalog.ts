@@ -1,4 +1,4 @@
-import { SITE_ORIGIN, OG_IMAGE_WIDTH, OG_IMAGE_HEIGHT } from '../config/siteConfig';
+import { SITE_HOST, SITE_ORIGIN, OG_IMAGE_WIDTH, OG_IMAGE_HEIGHT } from '../config/siteConfig';
 import { KNOWLEDGE_PAGES } from '../data/knowledgePagesData';
 
 export type OgCompositionVariant =
@@ -48,7 +48,7 @@ export interface ResolvedOgImage {
   alt: string;
 }
 
-export const STATIC_PAGE_OG_SPECS: readonly PageOgSpec[] = [
+const RAW_STATIC_PAGE_OG_SPECS: readonly PageOgSpec[] = [
   {
     routePath: '/',
     ogPath: '/og/home.png',
@@ -455,10 +455,15 @@ export const STATIC_PAGE_OG_SPECS: readonly PageOgSpec[] = [
     subheadline: kp.summary,
     alt: `${kp.title} — VIZRA Public Knowledge Base`,
     composition: 'knowledge-graph',
-    footerPath: `vizra.vercel.app${kp.path}`,
+    footerPath: `${SITE_HOST}${kp.path}`,
     variantSeed: 40 + idx,
   })),
 ];
+
+export const STATIC_PAGE_OG_SPECS: readonly PageOgSpec[] = RAW_STATIC_PAGE_OG_SPECS.map((spec) => ({
+  ...spec,
+  footerPath: `${SITE_HOST}${spec.routePath === '/' ? '' : spec.routePath}`,
+}));
 
 const STATIC_OG_BY_ROUTE: ReadonlyMap<string, PageOgSpec> = new Map(
   STATIC_PAGE_OG_SPECS.map((spec) => [spec.routePath, spec])

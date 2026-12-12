@@ -23,7 +23,6 @@ import { UserMenu } from '../auth/UserMenu';
 import { NotificationCenterTrigger } from './Toast';
 import { CreditUsageIndicator } from './CreditUsageIndicator';
 import { LiquidGlassToggle } from './LiquidGlassToggle';
-import { SystemStatusIndicator } from './SystemStatusIndicator';
 import { StudioPresenceIndicator } from '../studio/StudioPresenceOverlay';
 import { useCommandPalette } from '../../context/CommandPaletteContext';
 import { useAuth } from '../../context/AuthContext';
@@ -321,7 +320,6 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
 
           <div className="flex items-center gap-2 shrink-0 pr-1">
             <StudioPresenceIndicator variant="header" />
-            <SystemStatusIndicator shape="rounded" labelClassName="hidden xl:inline" />
             <CreditUsageIndicator
               variant="header"
               usedOverride={creditUsed}

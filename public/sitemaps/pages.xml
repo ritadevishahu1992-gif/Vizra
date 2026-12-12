@@ -8,15 +8,6 @@
     <lastmod>2026-12-07</lastmod>
   </url>
   <url>
-    <loc>https://vizra.vercel.app/tools</loc>
-  </url>
-  <url>
-    <loc>https://vizra.vercel.app/studio</loc>
-  </url>
-  <url>
-    <loc>https://vizra.vercel.app/pricing</loc>
-  </url>
-  <url>
     <loc>https://vizra.vercel.app/about</loc>
     <lastmod>2026-11-27</lastmod>
   </url>
@@ -28,15 +19,23 @@
     <loc>https://vizra.vercel.app/docs</loc>
   </url>
   <url>
-    <loc>https://vizra.vercel.app/collaborations</loc>
-    <lastmod>2026-12-10</lastmod>
-  </url>
-  <url>
     <loc>https://vizra.vercel.app/knowledge</loc>
     <lastmod>2026-12-07</lastmod>
   </url>
   <url>
-    <loc>https://vizra.vercel.app/terms-and-conditions</loc>
+    <loc>https://vizra.vercel.app/blog</loc>
+    <lastmod>2026-12-02</lastmod>
+  </url>
+  <url>
+    <loc>https://vizra.vercel.app/authors</loc>
+    <lastmod>2026-12-03</lastmod>
+  </url>
+  <url>
+    <loc>https://vizra.vercel.app/editorial-policy</loc>
+    <lastmod>2026-12-03</lastmod>
+  </url>
+  <url>
+    <loc>https://vizra.vercel.app/advertising-disclosure</loc>
     <lastmod>2026-12-06</lastmod>
   </url>
   <url>
@@ -44,7 +43,11 @@
     <lastmod>2026-12-06</lastmod>
   </url>
   <url>
-    <loc>https://vizra.vercel.app/free-ai-prompt-optimizer</loc>
-    <lastmod>2026-12-07</lastmod>
+    <loc>https://vizra.vercel.app/terms-and-conditions</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vizra.vercel.app/cookie-policy</loc>
+    <lastmod>2026-12-06</lastmod>
   </url>
 </urlset>

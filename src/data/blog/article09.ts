@@ -276,6 +276,14 @@ export const article09: BlogPost = {
         {
           "type": "paragraph",
           "text": "Understanding how modern language models operate does not require memorizing every architectural tweak released each quarter. Beneath the marketing names, nearly every contemporary NLP system relies on five core mathematical and engineering mechanisms: subword tokenization, contextual self-attention, rotary positional encoding, probabilistic decoding, and external grounding through retrieval and tools."
+        },
+        {
+          "type": "image",
+          "src": "/images/blog/diagrams/article09/01-nlp-pipeline-token-to-attention.svg",
+          "alt": "Transformer language processing schematic connecting BPE subword tokenization, embeddings with Rotary Position Encoding (RoPE), scaled dot-product self-attention, and next-token softmax logits.",
+          "caption": "Fig. 9.1 — Modern NLP mechanics from subword tokenization and RoPE to scaled dot-product self-attention and next-token prediction.",
+          "width": 1200,
+          "height": 675
         }
       ]
     },
@@ -450,6 +458,14 @@ export const article09: BlogPost = {
         {
           "type": "paragraph",
           "text": "Finally, tool use and structured outputs bridge free-form language and deterministic software. Through function-calling protocols and grammar-constrained decoding (which masks out invalid tokens at each step so output strictly conforms to a JSON schema or SQL syntax), language models now invoke calculators, query databases, run Python interpreters, and interact with enterprise APIs reliably rather than approximating arithmetic or data lookups in plain text."
+        },
+        {
+          "type": "image",
+          "src": "/images/blog/diagrams/article09/02-rag-and-decoding-pipeline.svg",
+          "alt": "Retrieval-Augmented Generation architecture combining hybrid BM25 and vector retrieval with reranking, calibrated sampling controls (temperature, top-p), and prompt-injection security boundaries.",
+          "caption": "Fig. 9.2 — Grounded Retrieval-Augmented Generation (RAG) architecture with controlled decoding and prompt-injection safeguards.",
+          "width": 1200,
+          "height": 675
         }
       ]
     },

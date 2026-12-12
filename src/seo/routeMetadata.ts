@@ -10,8 +10,12 @@ import {
   getLocalizedBlogPath,
   parseBlogRoutePath,
 } from '../data/blogLanguages';
-import { isAdEligibleRoute } from '../utils/adConsentController';
 import {
+  isAdEligibleRoute,
+  isAdSenseVerificationMetaAllowed,
+} from '../utils/adConsentController';
+import {
+  SITE_URL,
   SITE_ORIGIN,
   SITE_NAME,
   BRAND_LOGO_URL,
@@ -42,6 +46,7 @@ import {
 } from '../data/promptOptimizerGuide';
 
 export {
+  SITE_URL,
   SITE_ORIGIN,
   SITE_NAME,
   BRAND_LOGO_URL,
@@ -65,25 +70,38 @@ export const REDIRECT_ALIASES: Record<string, string> = {
   '/collabs': '/collaborations',
 };
 
-export const PUBLIC_INDEXABLE_ROUTES: readonly string[] = [
-  // Core high-value canonical pages (11)
+/**
+ * Authoritative 13 core high-value & E-E-A-T/trust pages included in /sitemaps/pages.xml
+ */
+export const SITEMAP_CORE_PAGE_ROUTES: readonly string[] = [
   '/',
   '/features',
-  '/tools',
-  '/studio',
-  '/pricing',
   '/about',
-  '/collaborations',
   '/contact',
   '/docs',
+  '/knowledge',
+  '/blog',
+  '/authors',
+  '/editorial-policy',
+  '/advertising-disclosure',
   '/privacy-policy',
   '/terms-and-conditions',
-  // Upgraded standalone utility page (1)
+  '/cookie-policy',
+];
+
+/**
+ * Additional live public indexable routes (author profiles & standalone utility pages)
+ * prerendered statically at HTTP 200 without bloating /sitemaps/pages.xml.
+ */
+export const PUBLIC_EXTRA_PRERENDER_ROUTES: readonly string[] = [
+  '/authors/aditya',
+  '/authors/anish',
   '/free-ai-prompt-optimizer',
-  // Unique technical documentation hub with 400+ words (1)
-  '/knowledge',
-  // Blog hub & all published technical monographs
-  '/blog',
+];
+
+export const PUBLIC_INDEXABLE_ROUTES: readonly string[] = [
+  ...SITEMAP_CORE_PAGE_ROUTES,
+  ...PUBLIC_EXTRA_PRERENDER_ROUTES,
   ...getPublishedBlogSummaries().map((post) => `/blog/${post.slug}`),
 ];
 
@@ -94,20 +112,21 @@ export const PUBLIC_INDEXABLE_ROUTES: readonly string[] = [
  * thin/duplicate content flags.
  */
 export const PUBLIC_NOINDEX_FOLLOW_ROUTES: readonly string[] = [
+  // Interactive app, utility, and commercial surfaces excluded from sitemap
+  '/studio',
+  '/tools',
+  '/pricing',
+  '/collaborations',
   // Dedicated upcoming R&D roadmap (transparently separated from live product pages)
   '/roadmap',
-  // Thin policy & editorial index pages (8)
+  // Supplementary legal policy routes (4)
   '/acceptable-use-policy',
   '/childrens-privacy',
-  '/authors',
   '/ai-disclaimer',
-  '/advertising-disclosure',
   '/data-deletion',
-  '/editorial-policy',
-  '/cookie-policy',
   // Duplicate & sub-400-word /knowledge/* subpages (13)
   ...KNOWLEDGE_PAGES.map((p) => p.path),
-  // Thin comparison, doorway, and stub pages (13)
+  // Thin comparison, doorway, and stub pages (11)
   '/vizra-vs-runway',
   '/vizra-vs-canva',
   '/vizra-vs-krea-ai',
@@ -119,8 +138,6 @@ export const PUBLIC_NOINDEX_FOLLOW_ROUTES: readonly string[] = [
   '/ai-assistant-for-creative-work',
   '/explore',
   '/achievements',
-  '/authors/aditya',
-  '/authors/anish',
 ];
 
 export const PRIVATE_OR_UTILITY_ROUTES = [
@@ -468,8 +485,8 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     title: 'AI Tools & Create Hub — Vizra AI Creative Studio',
     description:
       'Launch 8 specialized AI creative tools in Omnia 1.0 for scriptwriting, design systems, visual synthesis, React and GLSL shaders, presentations, and research.',
-    isIndexable: true,
-    robots: 'index, follow',
+    isIndexable: false,
+    robots: 'noindex, follow',
     ogType: 'website',
     breadcrumbLabel: 'AI Tools & Create Hub',
     jsonLd: [
@@ -512,8 +529,8 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     title: 'Creative Studio Modules — Vizra AI Creative Studio',
     description:
       'Inspect Vizra’s four live interactive studio modules: Temporal Motion Synthesis, Omnia Neural Direction, Procedural Shader Synthesis, and Kinetic Spatial Typography.',
-    isIndexable: true,
-    robots: 'index, follow',
+    isIndexable: false,
+    robots: 'noindex, follow',
     ogType: 'website',
     breadcrumbLabel: 'Creative Studio',
     jsonLd: [
@@ -623,8 +640,8 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     title: 'Pricing & Compute Tiers — Vizra AI Creative Studio',
     description:
       'Compare Vizra’s Creator Free ($0), Omnia Pro ($19/mo), and VIZRA Studio ($64/mo) plans with transparent compute quotas and 10-stage creative workspaces.',
-    isIndexable: true,
-    robots: 'index, follow',
+    isIndexable: false,
+    robots: 'noindex, follow',
     ogType: 'website',
     breadcrumbLabel: 'Pricing & Compute Tiers',
     jsonLd: [
@@ -726,8 +743,8 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     title: 'Editorial Policy, Fact Verification & Human Governance — VIZRA',
     description:
       'VIZRA Editorial Policy detailing research methodology, primary source selection, AI-assisted verification roles, error corrections, and dual human editorial approval by Aditya and Anish.',
-    isIndexable: false,
-    robots: 'noindex, follow',
+    isIndexable: true,
+    robots: 'index, follow',
     ogType: 'website',
     breadcrumbLabel: 'Editorial Policy',
     jsonLd: [
@@ -763,8 +780,8 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     title: 'Authors, Editors & Technical Reviewers — VIZRA',
     description:
       'Meet Aditya and Anish—VIZRA human editorial leadership, reviewers, and final publishing authorities—alongside VIZRA editorial research and AI verification disclosures.',
-    isIndexable: false,
-    robots: 'noindex, follow',
+    isIndexable: true,
+    robots: 'index, follow',
     ogType: 'website',
     breadcrumbLabel: 'Authors & Editors',
     jsonLd: [
@@ -796,8 +813,8 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     title: 'Aditya — AI Research Editor & Final Editorial Approver — VIZRA',
     description:
       'Editorial profile for Aditya, Founder of VIZRA, covering product architecture, AI research editing, and joint final human editorial approval responsibilities.',
-    isIndexable: false,
-    robots: 'noindex, follow',
+    isIndexable: true,
+    robots: 'index, follow',
     ogType: 'website',
     breadcrumbLabel: 'Aditya',
     jsonLd: [
@@ -858,8 +875,8 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     title: 'Anish — Technical Accuracy Reviewer & Final Editorial Approver — VIZRA',
     description:
       'Editorial profile for Anish, Co-Founder of VIZRA, covering technical accuracy review, QA collaboration, and joint final human editorial approval responsibilities.',
-    isIndexable: false,
-    robots: 'noindex, follow',
+    isIndexable: true,
+    robots: 'index, follow',
     ogType: 'website',
     breadcrumbLabel: 'Anish',
     jsonLd: [
@@ -961,7 +978,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
           body: 'VIZRA AI Creative Studio is operated by Founder Aditya and Co-Founder Anish from India, serving creators, designers, developers, and researchers globally with privacy controls aligned to India’s Digital Personal Data Protection Act, 2023 (DPDP Act) alongside GDPR and COPPA safeguards. Direct email inquiries can be sent anytime to [studio@vizra.ai](mailto:studio@vizra.ai).',
           bullets: [
             'Direct Support & Editorial Email: [studio@vizra.ai](mailto:studio@vizra.ai)',
-            'Publisher / Studio Name: VIZRA AI Creative Studio (https://vizra.vercel.app/)',
+            `Publisher / Studio Name: VIZRA AI Creative Studio (${SITE_URL}/)`,
             'Location & Jurisdiction: India — Serving Creators Globally (DPDP Act, 2023 aligned privacy governance)',
             'Leadership Desk: Aditya (Founder & AI Research Editor) and Anish (Co-Founder & Technical Accuracy Reviewer)',
           ],
@@ -1151,8 +1168,8 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     title: 'Collaborations & Running Partnerships — VIZRA AI Creative Studio',
     description:
       'Explore VIZRA’s running collaborations including VIZRA × ChatGPT, with transparent breakdowns of the features users get and the strategic features VIZRA gets in every partnership.',
-    isIndexable: true,
-    robots: 'index, follow',
+    isIndexable: false,
+    robots: 'noindex, follow',
     ogType: 'website',
     breadcrumbLabel: 'Collaborations',
     jsonLd: [
@@ -1438,8 +1455,8 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     title: 'Cookie & Storage Policy — VIZRA AI Creative Studio',
     description:
       'Cookie and browser storage policy explaining strictly necessary, functional, analytics, and advertising technologies (Google AdSense pending approval) and consent controls.',
-    isIndexable: false,
-    robots: 'noindex, follow',
+    isIndexable: true,
+    robots: 'index, follow',
     ogType: 'website',
     breadcrumbLabel: 'Cookie Policy',
     jsonLd: [
@@ -1484,8 +1501,8 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     title: 'Advertising & Third-Party Disclosure — VIZRA AI Creative Studio',
     description:
       'Transparent disclosure of advertising on VIZRA, covering Google AdSense application status, ad consent controls, and ad-free protected surfaces.',
-    isIndexable: false,
-    robots: 'noindex, follow',
+    isIndexable: true,
+    robots: 'index, follow',
     ogType: 'website',
     breadcrumbLabel: 'Advertising Disclosure',
     jsonLd: [
@@ -3289,18 +3306,16 @@ export function buildPrehydrationRootHtml(payload: RouteSeoPayload): string {
       <footer style="background:#050505;border-top:1px solid #1a1a1a;padding:24px;color:#a3a3a3;font-size:12px;">
         <nav aria-label="Footer navigation" style="max-width:68rem;margin:0 auto;display:flex;flex-wrap:wrap;gap:16px;">
           <span>VIZRA — AI Creative Studio &amp; Omnia 1.0</span>
-          <a href="/compare" style="color:#d4d4d4;text-decoration:none;">Compare VIZRA</a>
-          <a href="/knowledge" style="color:#d4d4d4;text-decoration:none;">Knowledge Base</a>
-          <a href="/knowledge/ai-models" style="color:#d4d4d4;text-decoration:none;">Integrated AI Models</a>
-          <a href="/achievements" style="color:#d4d4d4;text-decoration:none;">Milestones</a>
-          <a href="/collaborations" style="color:#d4d4d4;text-decoration:none;">Collaborations</a>
-          <a href="/roadmap" style="color:#d4d4d4;text-decoration:none;">Product Roadmap</a>
-          <a href="/editorial-policy" style="color:#d4d4d4;text-decoration:none;">Editorial Policy</a>
+          <a href="/about" style="color:#d4d4d4;text-decoration:none;">About</a>
+          <a href="/contact" style="color:#d4d4d4;text-decoration:none;">Contact</a>
           <a href="/authors" style="color:#d4d4d4;text-decoration:none;">Authors &amp; Editors</a>
+          <a href="/editorial-policy" style="color:#d4d4d4;text-decoration:none;">Editorial Policy</a>
+          <a href="/advertising-disclosure" style="color:#d4d4d4;text-decoration:none;">Advertising Disclosure</a>
           <a href="/privacy-policy" style="color:#d4d4d4;text-decoration:none;">Privacy Policy</a>
           <a href="/terms-and-conditions" style="color:#d4d4d4;text-decoration:none;">Terms &amp; Conditions</a>
           <a href="/cookie-policy" style="color:#d4d4d4;text-decoration:none;">Cookie Policy</a>
-          <a href="/advertising-disclosure" style="color:#d4d4d4;text-decoration:none;">Advertising Disclosure</a>
+          <a href="/knowledge" style="color:#d4d4d4;text-decoration:none;">Knowledge Base</a>
+          <a href="/collaborations" style="color:#d4d4d4;text-decoration:none;">Collaborations</a>
           <a href="/ai-disclaimer" style="color:#d4d4d4;text-decoration:none;">AI Disclaimer</a>
           <a href="/acceptable-use-policy" style="color:#d4d4d4;text-decoration:none;">Acceptable Use Policy</a>
           <a href="/childrens-privacy" style="color:#d4d4d4;text-decoration:none;">Children&apos;s Privacy</a>
@@ -3435,13 +3450,14 @@ export function injectSeoIntoHtml(
     html = html.replace(fallbackPattern, () => headBlock);
   }
 
-  // Include Google AdSense verification code strictly on ad-eligible indexable public 200 routes
-  // (excludes /ai, /live, /workspace, /history, /settings, legal pages, /contact, noindex pages, and 404s).
+  // Include passive Google AdSense site-ownership verification meta tag on homepage (/)
+  // and content-rich editorial routes (/docs, /knowledge, /blog, /blog/*).
+  // Strictly excluded on /ai, /studio, /tools, /pricing, /contact, /collaborations, legal pages, noindex pages, and 404s.
   const reqPath = (payload.requestedPath || payload.canonicalPath || '/').toLowerCase();
   const allowAdSenseHead =
     payload.httpStatus === 200 &&
     payload.isIndexable &&
-    isAdEligibleRoute(reqPath);
+    (isAdSenseVerificationMetaAllowed(reqPath) || isAdEligibleRoute(reqPath));
 
   const adSenseTag = allowAdSenseHead
     ? `<!-- VIZRA_ADSENSE_HEAD_START -->

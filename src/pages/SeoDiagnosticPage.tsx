@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { SeoAuditReport, RootCauseFinding, FixRecommendation } from '../types/seoDiagnostics';
 import { useAuth } from '../context/AuthContext';
+import { SITE_URL } from '../config/siteConfig';
 import {
   resolveRouteSeoPayload,
   applySeoToDocument,
@@ -427,7 +428,7 @@ ${rec.codeSnippet}
         {loading && (
           <div className="py-24 flex flex-col items-center justify-center text-center">
             <div className="w-10 h-10 border-2 border-neutral-700 border-t-[#dc2626] rounded-full animate-spin mb-4"></div>
-            <h2 className="text-base font-medium text-white">Probing https://vizra.vercel.app/</h2>
+            <h2 className="text-base font-medium text-white">Probing {SITE_URL}/</h2>
             <p className="text-xs text-neutral-500 mt-1">
               Analyzing robots.txt, sitemaps, initial HTML, headers, and 6 AI crawler personas...
             </p>

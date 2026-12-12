@@ -30,6 +30,13 @@ export interface OptimizerFaqItem {
   answer: string;
 }
 
+export interface PromptingMistakeGuide {
+  id: string;
+  mistake: string;
+  whyItFails: string;
+  betterPattern: string;
+}
+
 export const PROMPT_OPTIMIZER_RUBRIC_GUIDE: readonly RubricPointGuide[] = [
   {
     step: '01',
@@ -280,5 +287,48 @@ export const PROMPT_OPTIMIZER_FAQS: readonly OptimizerFaqItem[] = [
     question: 'When should I pick Concise, Production, or Exhaustive detail depth?',
     answer:
       'Use Concise for fast single-turn iterations and tight copywriting; Production (default) for ready-to-ship creative briefs, shaders, and storyboards; and Exhaustive when you want full edge-case coverage plus an automatic Final Self-Check verification block.',
+  },
+] as const;
+
+export const PROMPT_OPTIMIZER_COMMON_MISTAKES: readonly PromptingMistakeGuide[] = [
+  {
+    id: 'vague-aesthetic-adjectives',
+    mistake: 'Relying on vague adjectives like "modern", "epic", or "high-quality"',
+    whyItFails:
+      'Models map generic praise words to average stock patterns—producing generic gradients, boilerplate prose, or mismatched tone that still requires heavy manual editing.',
+    betterPattern:
+      'Replace subjective adjectives with measurable craft parameters: exact focal length, lighting ratio, surface finish (matte anodized aluminum vs brushed steel), target word count, or easing curve.',
+  },
+  {
+    id: 'omitting-deliverable-skeleton',
+    mistake: 'Describing the topic without locking the output format',
+    whyItFails:
+      'When you omit a structural template, models return unbroken multi-paragraph essays instead of a shot list, TypeScript interface, comparison table, or two-column script.',
+    betterPattern:
+      'Specify the exact deliverable skeleton (e.g., "4-row timestamp table with Camera, Lighting, and Audio columns") and enforce explicit section headings.',
+  },
+  {
+    id: 'stacking-contradictory-goals',
+    mistake: 'Combining multiple unrelated objectives into one overloaded prompt',
+    whyItFails:
+      'Asking for brand strategy, full React implementation, SEO copy, and a sound brief in a single turn dilutes attention and causes shallow compromises across every section.',
+    betterPattern:
+      'Isolate one concrete deliverable per prompt, lock acceptance criteria for that artifact, and feed the verified output into the next workflow stage.',
+  },
+  {
+    id: 'skipping-negative-constraints',
+    mistake: 'Forgetting to specify what the output must avoid',
+    whyItFails:
+      'Without negative constraints, models fall back on default clichés—inventing fake benchmark numbers, adding unnecessary dependencies, or inserting generic marketing buzzwords.',
+    betterPattern:
+      'Include a dedicated Constraints & Guardrails section that bans fabricated statistics, deprecated APIs, cliché visual tropes, or unrequested stylistic flourishes.',
+  },
+  {
+    id: 'no-verification-criteria',
+    mistake: 'Shipping prompts with no testable definition of "done"',
+    whyItFails:
+      'If a prompt never defines performance budgets, accessibility contrast rules, or primary-source citation rules, the model cannot self-audit before returning its answer.',
+    betterPattern:
+      'End with concrete acceptance checks—such as 60fps DPR caps, WCAG AA contrast ratios, clean React unmount disposal, or primary HTTPS source verification.',
   },
 ] as const;

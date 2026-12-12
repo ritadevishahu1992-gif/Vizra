@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Six Core Technical Building Blocks of a Rational AI System">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1a2030" stroke-width="0.8" opacity="0.55"/>
+    </pattern>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0e15"/>
+      <stop offset="100%" stop-color="#07090e"/>
+    </linearGradient>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/></marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#EB3B2D"/></marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/></marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/></marker>
+    <marker id="arrViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#A78BFA"/></marker>
+    <marker id="arrMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/></marker>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bgGrad)"/>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1200" height="3" fill="#EB3B2D"/>
+  <text x="48" y="38" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="600" letter-spacing="2" fill="#EB3B2D">FIG 2.2  ·  VIZRA TECHNICAL EDITORIAL</text>
+  <text x="48" y="66" font-family="Inter,system-ui,sans-serif" font-size="22" font-weight="700" fill="#f1f5f9">Six Core Technical Building Blocks of a Rational AI System</text>
+  <text x="48" y="88" font-family="Inter,system-ui,sans-serif" font-size="14" fill="#94a3b8">Closed-loop perception, internal representation, reasoning, planning, actuation, and continuous learning</text>
+  <line x1="48" y1="104" x2="1152" y2="104" stroke="#242c3e" stroke-width="1"/>
+  
+      
+      <rect x="48" y="138" width="336" height="178" rx="12" fill="#111520" stroke="#38BDF8" stroke-width="1.4"/>
+      <rect x="48" y="138" width="336" height="34" rx="12" fill="#38BDF8" fill-opacity="0.14"/>
+      <text x="66" y="160" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#38BDF8">01 · PERCEPTION</text>
+      <text x="66" y="196" font-family="Inter,system-ui,sans-serif" font-size="15.5" font-weight="700" fill="#f1f5f9">Sensing &amp; Tokenization</text>
+      <text x="66" y="222" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Ingests text, vision, audio, or telemetry</text>
+      <text x="66" y="243" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Normalizes noisy inputs into structured tensors</text>
+      
+      <rect x="432" y="138" width="336" height="178" rx="12" fill="#111520" stroke="#A78BFA" stroke-width="1.4"/>
+      <rect x="432" y="138" width="336" height="34" rx="12" fill="#A78BFA" fill-opacity="0.14"/>
+      <text x="450" y="160" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#A78BFA">02 · REPRESENTATION</text>
+      <text x="450" y="196" font-family="Inter,system-ui,sans-serif" font-size="15.5" font-weight="700" fill="#f1f5f9">Latent World &amp; Vector State</text>
+      <text x="450" y="222" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Encodes entities, geometry &amp; semantic relations</text>
+      <text x="450" y="243" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Maintains context window &amp; external memory</text>
+      
+      <rect x="816" y="138" width="336" height="178" rx="12" fill="#111520" stroke="#F59E0B" stroke-width="1.4"/>
+      <rect x="816" y="138" width="336" height="34" rx="12" fill="#F59E0B" fill-opacity="0.14"/>
+      <text x="834" y="160" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#F59E0B">03 · REASONING</text>
+      <text x="834" y="196" font-family="Inter,system-ui,sans-serif" font-size="15.5" font-weight="700" fill="#f1f5f9">Inference &amp; Verification</text>
+      <text x="834" y="222" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Combines probabilistic beliefs &amp; constraints</text>
+      <text x="834" y="243" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Evaluates hypotheses &amp; checks source evidence</text>
+      <line x1="384" y1="227" x2="428" y2="227" stroke="#38BDF8" stroke-width="2.2" marker-end="url(#arrCyan)"/>
+      <line x1="768" y1="227" x2="812" y2="227" stroke="#A78BFA" stroke-width="2.2" marker-end="url(#arrViolet)"/>
+      <line x1="984" y1="316" x2="984" y2="394" stroke="#F59E0B" stroke-width="2.2" marker-end="url(#arrAmber)"/>
+
+      
+      <rect x="816" y="398" width="336" height="178" rx="12" fill="#111520" stroke="#EB3B2D" stroke-width="1.4"/>
+      <rect x="816" y="398" width="336" height="34" rx="12" fill="#EB3B2D" fill-opacity="0.14"/>
+      <text x="834" y="420" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#EB3B2D">04 · PLANNING</text>
+      <text x="834" y="456" font-family="Inter,system-ui,sans-serif" font-size="15.5" font-weight="700" fill="#f1f5f9">Multi-Step Goal Decomposition</text>
+      <text x="834" y="482" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Orders sub-tasks, tool calls &amp; fallback paths</text>
+      <text x="834" y="503" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Balances latency, cost &amp; safety policies</text>
+      
+      <rect x="432" y="398" width="336" height="178" rx="12" fill="#111520" stroke="#34D399" stroke-width="1.4"/>
+      <rect x="432" y="398" width="336" height="34" rx="12" fill="#34D399" fill-opacity="0.14"/>
+      <text x="450" y="420" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#34D399">05 · ACTUATION</text>
+      <text x="450" y="456" font-family="Inter,system-ui,sans-serif" font-size="15.5" font-weight="700" fill="#f1f5f9">Response &amp; Tool Execution</text>
+      <text x="450" y="482" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Emits structured text, code, API calls or controls</text>
+      <text x="450" y="503" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Produces measurable state change in world</text>
+      
+      <rect x="48" y="398" width="336" height="178" rx="12" fill="#111520" stroke="#38BDF8" stroke-width="1.4"/>
+      <rect x="48" y="398" width="336" height="34" rx="12" fill="#38BDF8" fill-opacity="0.14"/>
+      <text x="66" y="420" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#38BDF8">06 · LEARNING</text>
+      <text x="66" y="456" font-family="Inter,system-ui,sans-serif" font-size="15.5" font-weight="700" fill="#f1f5f9">Evaluation &amp; Feedback Update</text>
+      <text x="66" y="482" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Measures error, reward or human preference</text>
+      <text x="66" y="503" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Updates weights, prompts or retrieval indexes</text>
+      <line x1="816" y1="487" x2="772" y2="487" stroke="#EB3B2D" stroke-width="2.2" marker-end="url(#arrRed)"/>
+      <line x1="432" y1="487" x2="388" y2="487" stroke="#34D399" stroke-width="2.2" marker-end="url(#arrGreen)"/>
+      <line x1="216" y1="398" x2="216" y2="320" stroke="#38BDF8" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#arrCyan)"/>
+    
+  <line x1="48" y1="636" x2="1152" y2="636" stroke="#242c3e" stroke-width="1"/>
+  <text x="48" y="657" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#94a3b8">Fig. 2.2 — How modern AI systems sense environment state, plan actions, execute outputs, and update from feedback</text>
+  <text x="1152" y="657" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#94a3b8">vizra.vercel.app/blog</text>
+</svg>

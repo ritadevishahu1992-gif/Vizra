@@ -8,6 +8,7 @@ import {
   type PageOgSpec,
 } from '../src/seo/ogCatalog';
 import { getPublishedBlogSummaries } from '../src/data/blogSummaries';
+import { SITE_HOST } from '../src/config/siteConfig';
 import type { BlogPostSummary } from '../src/data/blog/types';
 
 const WIDTH = 1200;
@@ -587,7 +588,7 @@ function buildBlogArticleOgSvg(post: BlogPostSummary): string {
       <!-- Bottom Divider & Metadata -->
       <line x1="76" y1="528" x2="796" y2="528" stroke="rgba(255,255,255,0.09)" stroke-width="1" />
       <text x="76" y="562" font-family="JetBrains Mono" font-size="13" font-weight="600" fill="#D4D4D8">${esc(metaLine)}</text>
-      <text x="588" y="562" font-family="JetBrains Mono" font-size="12" fill="#71717A">vizra.vercel.app/blog</text>
+      <text x="588" y="562" font-family="JetBrains Mono" font-size="12" fill="#71717A">${esc(`${SITE_HOST}/blog`)}</text>
     </svg>
   `;
 }

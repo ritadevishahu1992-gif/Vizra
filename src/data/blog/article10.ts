@@ -314,6 +314,14 @@ export const article10: BlogPost = {
               "Invoice automation, license-plate reading, archival digitization"
             ]
           ]
+        },
+        {
+          "type": "image",
+          "src": "/images/blog/diagrams/article10/02-core-cv-tasks-and-3d-perception.svg",
+          "alt": "Four-stage progression of computer vision tasks from image classification and bounding-box detection to pixel-level promptable segmentation and 3D Gaussian/NeRF scene reconstruction.",
+          "caption": "Fig. 10.2 — Core computer vision task hierarchy, primary evaluation metrics (Top-1, mAP, mIoU, PSNR), and multimodal VLM alignment.",
+          "width": 1200,
+          "height": 675
         }
       ]
     },
@@ -321,7 +329,16 @@ export const article10: BlogPost = {
       "id": "the-foundation-model-era-vision-transformers-multimodal-alignmen",
       "heading": "The Foundation Model Era: Vision Transformers, Multimodal Alignment, and 3D Scenes",
       "level": 2,
-      "blocks": []
+      "blocks": [
+        {
+          "type": "image",
+          "src": "/images/blog/diagrams/article10/01-cnn-vs-vit-visual-encoding.svg",
+          "alt": "Side-by-side schematic comparing a hierarchical spatial CNN pyramid (224x224 down to 14x14 feature maps) against a patch-based Vision Transformer (ViT) with global self-attention.",
+          "caption": "Fig. 10.1 — Visual representation architectures: local hierarchical CNN feature pyramids versus global patch-token Vision Transformers.",
+          "width": 1200,
+          "height": 675
+        }
+      ]
     },
     {
       "id": "vision-transformers-contrastive-learning-and-self-supervision",

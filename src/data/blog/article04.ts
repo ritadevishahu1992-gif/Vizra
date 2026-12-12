@@ -54,6 +54,14 @@ export const article04: BlogPost = {
         {
           "type": "paragraph",
           "text": "The empirical turning point arrived in 2012, when Alex Krizhevsky, Ilya Sutskever, and Geoffrey Hinton trained a deep convolutional neural network—later known as AlexNet—on graphics processing units for the ImageNet Large Scale Visual Recognition Challenge, a benchmark spanning more than 1.2 million labeled images across 1,000 categories [2]. AlexNet cut the top-5 error rate by more than ten percentage points over the best hand-engineered computer vision pipelines of the era [2]. Within three years, hand-crafted visual descriptors had largely vanished from competitive benchmarks, and the representation-learning paradigm had begun migrating across speech recognition, machine translation, and scientific computing."
+        },
+        {
+          "type": "image",
+          "src": "/images/blog/diagrams/article04/01-hierarchical-feature-learning.svg",
+          "alt": "Multi-layer neural feature hierarchy transforming raw pixels, audio waveforms, or tokens through local primitives and compositional motifs into semantic representations trained via backpropagation.",
+          "caption": "Fig. 4.1 — Hierarchical representation learning across deep layers updated jointly through end-to-end backpropagation.",
+          "width": 1200,
+          "height": 675
         }
       ]
     },
@@ -65,6 +73,14 @@ export const article04: BlogPost = {
         {
           "type": "paragraph",
           "text": "Depth alone is not enough. A raw stack of fully connected layers treats every input coordinate as equally related to every other coordinate, wasting parameters and struggling to generalize. Much of deep learning's progress has come from designing inductive biases—structural priors baked into network wiring —that match the geometry of a problem, and then discovering which priors scale cleanly as datasets and compute grow."
+        },
+        {
+          "type": "image",
+          "src": "/images/blog/diagrams/article04/02-deep-learning-architectures.svg",
+          "alt": "Four-quadrant architectural comparison of CNNs with residual connections, RNNs and state space models, latent diffusion/VAEs, and Transformers with Mixture-of-Experts.",
+          "caption": "Fig. 4.2 — Four foundational deep learning architecture families contrasted by inductive bias, scaling profile, and production workloads.",
+          "width": 1200,
+          "height": 675
         }
       ]
     },

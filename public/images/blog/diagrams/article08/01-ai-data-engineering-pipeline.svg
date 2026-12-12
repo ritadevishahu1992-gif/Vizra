@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Inside the Modern AI Data Engineering Pipeline">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1a2030" stroke-width="0.8" opacity="0.55"/>
+    </pattern>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0e15"/>
+      <stop offset="100%" stop-color="#07090e"/>
+    </linearGradient>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/></marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#EB3B2D"/></marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/></marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/></marker>
+    <marker id="arrViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#A78BFA"/></marker>
+    <marker id="arrMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/></marker>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bgGrad)"/>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1200" height="3" fill="#EB3B2D"/>
+  <text x="48" y="38" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="600" letter-spacing="2" fill="#EB3B2D">FIG 8.1  ·  VIZRA TECHNICAL EDITORIAL</text>
+  <text x="48" y="66" font-family="Inter,system-ui,sans-serif" font-size="22" font-weight="700" fill="#f1f5f9">Inside the Modern AI Data Engineering Pipeline</text>
+  <text x="48" y="88" font-family="Inter,system-ui,sans-serif" font-size="14" fill="#94a3b8">How raw web crawls, code, and domain corpora are filtered, deduplicated, tokenized, and balanced for training</text>
+  <line x1="48" y1="104" x2="1152" y2="104" stroke="#242c3e" stroke-width="1"/>
+  
+      
+      <rect x="48" y="152" width="200" height="270" rx="12" fill="#111520" stroke="#94a3b8" stroke-width="1.4"/>
+      <rect x="48" y="152" width="200" height="34" rx="12" fill="#94a3b8" fill-opacity="0.14"/>
+      <text x="66" y="174" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#94a3b8">STEP 01</text>
+      <text x="66" y="210" font-family="Inter,system-ui,sans-serif" font-size="15.5" font-weight="700" fill="#f1f5f9">Ingestion</text>
+      <text x="66" y="236" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Web crawls, books</text>
+      <text x="66" y="257" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Code &amp; papers</text>
+      <text x="66" y="278" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Multimodal media</text>
+      <text x="66" y="299" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">License metadata</text>
+      
+      <rect x="274" y="152" width="200" height="270" rx="12" fill="#111520" stroke="#38BDF8" stroke-width="1.4"/>
+      <rect x="274" y="152" width="200" height="34" rx="12" fill="#38BDF8" fill-opacity="0.14"/>
+      <text x="292" y="174" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#38BDF8">STEP 02</text>
+      <text x="292" y="210" font-family="Inter,system-ui,sans-serif" font-size="15.5" font-weight="700" fill="#f1f5f9">Filtering</text>
+      <text x="292" y="236" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Language ID</text>
+      <text x="292" y="257" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Heuristic cleaning</text>
+      <text x="292" y="278" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Quality classifiers</text>
+      <text x="292" y="299" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">PII &amp; toxic scrub</text>
+      
+      <rect x="500" y="152" width="200" height="270" rx="12" fill="#111520" stroke="#F59E0B" stroke-width="1.4"/>
+      <rect x="500" y="152" width="200" height="34" rx="12" fill="#F59E0B" fill-opacity="0.14"/>
+      <text x="518" y="174" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#F59E0B">STEP 03</text>
+      <text x="518" y="210" font-family="Inter,system-ui,sans-serif" font-size="15.5" font-weight="700" fill="#f1f5f9">Deduplication</text>
+      <text x="518" y="236" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Exact URL/hash</text>
+      <text x="518" y="257" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">MinHash LSH fuzzy</text>
+      <text x="518" y="278" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Semantic clustering</text>
+      <text x="518" y="299" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Cuts memorization</text>
+      
+      <rect x="726" y="152" width="200" height="270" rx="12" fill="#111520" stroke="#A78BFA" stroke-width="1.4"/>
+      <rect x="726" y="152" width="200" height="34" rx="12" fill="#A78BFA" fill-opacity="0.14"/>
+      <text x="744" y="174" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#A78BFA">STEP 04</text>
+      <text x="744" y="210" font-family="Inter,system-ui,sans-serif" font-size="15.5" font-weight="700" fill="#f1f5f9">Tokenization</text>
+      <text x="744" y="236" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">BPE / SentencePiece</text>
+      <text x="744" y="257" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Document packing</text>
+      <text x="744" y="278" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Domain upweighting</text>
+      <text x="744" y="299" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Sharded Parquet/Bin</text>
+      
+      <rect x="952" y="152" width="200" height="270" rx="12" fill="#111520" stroke="#34D399" stroke-width="1.4"/>
+      <rect x="952" y="152" width="200" height="34" rx="12" fill="#34D399" fill-opacity="0.14"/>
+      <text x="970" y="174" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#34D399">STEP 05</text>
+      <text x="970" y="210" font-family="Inter,system-ui,sans-serif" font-size="15.5" font-weight="700" fill="#f1f5f9">Mixture Audit</text>
+      <text x="970" y="236" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Decontamination</text>
+      <text x="970" y="257" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Bias &amp; balance check</text>
+      <text x="970" y="278" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Lineage manifest</text>
+      <text x="970" y="299" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">Cluster streaming</text>
+      <line x1="248" y1="287" x2="270" y2="287" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrMuted)"/>
+      <line x1="474" y1="287" x2="496" y2="287" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrCyan)"/>
+      <line x1="700" y1="287" x2="722" y2="287" stroke="#F59E0B" stroke-width="2" marker-end="url(#arrAmber)"/>
+      <line x1="926" y1="287" x2="948" y2="287" stroke="#A78BFA" stroke-width="2" marker-end="url(#arrViolet)"/>
+
+      <rect x="48" y="462" width="1104" height="138" rx="12" fill="#111520" stroke="#242c3e"/>
+      <text x="74" y="494" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="700" fill="#EB3B2D">DATA-CENTRIC AI PRINCIPLE</text>
+      <text x="74" y="526" font-family="Inter,system-ui,sans-serif" font-size="13.5" fill="#cbd5e1">Removing near-duplicate documents and low-quality boilerplate often improves downstream accuracy more than doubling parameter count.</text>
+      <text x="74" y="556" font-family="Inter,system-ui,sans-serif" font-size="13" fill="#94a3b8">Benchmark decontamination removes evaluation questions from training corpora so test metrics reflect genuine generalization.</text>
+    
+  <line x1="48" y1="636" x2="1152" y2="636" stroke="#242c3e" stroke-width="1"/>
+  <text x="48" y="657" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#94a3b8">Fig. 8.1 — Multi-stage data curation pipeline transforming noisy raw dumps into high-signal model training mixtures</text>
+  <text x="1152" y="657" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#94a3b8">vizra.vercel.app/blog</text>
+</svg>

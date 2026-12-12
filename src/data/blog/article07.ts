@@ -42,6 +42,14 @@ export const article07: BlogPost = {
         {
           "type": "paragraph",
           "text": "Supervised learning is the workhorse of applied machine learning. In this paradigm, the algorithm is given a training dataset of n paired observations, $\\mathcal{D} = \\{(x_1, y_1), (x_2, y_2), \\dots, (x_n, y_n)\\}$, where each $x_i \\in \\mathcal{X}$ is an input feature vector (such as an image's pixel grid, a patient's electronic health record, or a borrower's financial history) and each $y_i \\in \\mathcal{Y}$ is the corresponding ground-truth label. The goal is to learn a parameterized function $f_\\theta : \\mathcal{X} \\to \\mathcal{Y}$ that accurately predicts y for unseen inputs drawn from the same underlying data distribution P(X, Y) [1]."
+        },
+        {
+          "type": "image",
+          "src": "/images/blog/diagrams/article07/01-three-learning-paradigms.svg",
+          "alt": "Three-column architectural comparison of Supervised Learning (labeled pairs), Unsupervised Learning (intrinsic density and clustering), and Reinforcement Learning (sequential reward trajectories).",
+          "caption": "Fig. 7.1 — Feedback signals, mathematical objectives, and engineering limits across supervised, unsupervised, and reinforcement learning.",
+          "width": 1200,
+          "height": 675
         }
       ]
     },
@@ -455,6 +463,14 @@ export const article07: BlogPost = {
         {
           "type": "paragraph",
           "text": "Two months later, in January 2025, DeepSeek-AI demonstrated the full scale of this paradigm with DeepSeek-R1 [25]. Using GRPO with rule-based accuracy and format rewards—and zero supervised reasoning demonstrations in its experimental DeepSeek-R1-Zero variant—pure reinforcement learning lifted pass@1 accuracy on the AIME 2024 competition math benchmark from 15.6 percent to 71.0 percent (and 86.7 percent with majority voting), spontaneously eliciting emergent behaviors such as self-verification, backtracking, and extended chain-of-thought allocation [25]. Combining cold-start supervised data with multi-stage RLVR and preference alignment, the full DeepSeek-R1 model reached 79.8 percent pass@1 on AIME 2024, 97.3 percent on MA TH-500, and a 2,029 Elo rating on Codeforces— outperforming 96.3 percent of human competitive programmers [25]."
+        },
+        {
+          "type": "image",
+          "src": "/images/blog/diagrams/article07/02-mdp-and-llm-post-training.svg",
+          "alt": "Three-stage hybrid LLM training diagram flowing from web-scale self-supervised pre-training through supervised instruction fine-tuning (SFT) into RLHF, DPO, and verifiable RLVR alignment.",
+          "caption": "Fig. 7.2 — Modern hybrid training pipeline uniting self-supervised pre-training, SFT, and reinforcement-based alignment (RLHF, DPO, RLVR).",
+          "width": 1200,
+          "height": 675
         }
       ]
     },

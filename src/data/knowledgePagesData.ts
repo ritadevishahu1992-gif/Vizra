@@ -1,3 +1,4 @@
+import { SITE_URL } from '../config/siteConfig';
 import { CORE_GEO_FAQS } from './geoFaqs';
 import { PRICING_COMPARISON_MATRIX, VIZRA_PRICING_PLANS } from './pricingData';
 
@@ -55,15 +56,14 @@ export const KNOWLEDGE_PAGES: KnowledgePageRecord[] = [
     description:
       'Verified identity overview of VIZRA AI Creative Studio, founders Aditya and Anish, core engineering principles, and platform mission.',
     lastUpdated: KNOWLEDGE_LAST_UPDATED,
-    summary:
-      'VIZRA (https://vizra.vercel.app/) is a web-first AI creative studio and unified multimodal workspace powered by Omnia 1.0. Launched November 11, 2026 by Founder Aditya and Co-Founder Anish, VIZRA bridges conversational AI with structured 10-stage creative project execution.',
+    summary: `VIZRA (${SITE_URL}/) is a web-first AI creative studio and unified multimodal workspace powered by Omnia 1.0. Launched November 11, 2026 by Founder Aditya and Co-Founder Anish, VIZRA bridges conversational AI with structured 10-stage creative project execution.`,
     sections: [
       {
         heading: 'Official Platform Identity',
         body: 'VIZRA unites research, writing, design systems, code generation, scientific exploration, and project memory inside a single web workspace. Rather than separating chat prompts from finished creative deliverables, VIZRA preserves workspace context across iterations.',
         bullets: [
           'Product Name: VIZRA AI Creative Studio (powered by Omnia 1.0)',
-          'Official Website: https://vizra.vercel.app/',
+          `Official Website: ${SITE_URL}/`,
           'Public Launch Date: November 11, 2026',
           'Leadership: Aditya (Founder — AI Developer, Product Architect, Creator) and Anish (Co-Founder — Development Collaborator & Technical Accuracy Reviewer)',
           'Editorial & Research Output: 30 audited AI & ML technical monographs localized across 105 world languages (/blog)',

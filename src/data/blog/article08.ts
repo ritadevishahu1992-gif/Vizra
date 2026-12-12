@@ -137,6 +137,14 @@ export const article08: BlogPost = {
         {
           "type": "paragraph",
           "text": "Raw data almost never enters a GPU cluster directly. Between the open web or an enterprise database and a model's gradient updates lies a multi-stage data engineering pipeline that frequently consumes as much engineering ingenuity—and a substantial fraction of the compute budget—as model training itself."
+        },
+        {
+          "type": "image",
+          "src": "/images/blog/diagrams/article08/01-ai-data-engineering-pipeline.svg",
+          "alt": "Five-stage AI data engineering pipeline covering ingestion, language/PII quality filtering, MinHash LSH deduplication, BPE tokenization, and benchmark decontamination audits.",
+          "caption": "Fig. 8.1 — End-to-end data curation pipeline converting raw multimodal crawls into decontaminated, high-signal training mixtures.",
+          "width": 1200,
+          "height": 675
         }
       ]
     },
@@ -366,6 +374,14 @@ export const article08: BlogPost = {
         {
           "type": "paragraph",
           "text": "That insight drove one of the defining shifts of 2025 and 2026: verifiable synthetic data paired with Reinforcement Learning with Verifiable Rewards (RLVR). Popularized by DeepSeek-R1 in January 2025 [21] and rapidly adopted across frontier reasoning pipelines, RLVR shifts data generation away from mimicking human prose toward solving problems with objective, programmatic verifiers. In mathematics, formal theorem proving, software engineering, and structured logic, a model can generate thousands of candidate reasoning chains and solutions; an external compiler, unit-test suite, or symbolic solver deterministically checks whether each answer is right or wrong [22]. Only verified reasoning traces reinforce the model or feed subsequent distillation rounds. Because the verifier anchors training to external mathematical or computational truth rather than another model's statistical guesses, verifiable synthetic data bypasses the core mechanism of model collapse and unlocks capability gains even when fresh human text is scarce."
+        },
+        {
+          "type": "image",
+          "src": "/images/blog/diagrams/article08/02-data-scaling-and-governance.svg",
+          "alt": "Two-panel diagram contrasting oracle-verified synthetic data against unfiltered recursive model collapse alongside GDPR, EU AI Act, differential privacy, and C2PA provenance safeguards.",
+          "caption": "Fig. 8.2 — Disciplined synthetic data verification paired with privacy-preserving training and regulatory provenance standards.",
+          "width": 1200,
+          "height": 675
         }
       ]
     },

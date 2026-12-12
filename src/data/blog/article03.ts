@@ -85,6 +85,14 @@ export const article03: BlogPost = {
         {
           "type": "paragraph",
           "text": "The final stages— evaluation, deployment, and continuous monitoring —bridge mathematics and software engineering. A model that passes offline testing against domain-specific metrics is packaged into a serving pipeline, exposed behind a low-latency API or batch job, and monitored continuously for shifting input distributions and decaying predictive accuracy. Because the external world never sits still, deployment is not the finish line; it is the start of an ongoing feedback loop. y y p p"
+        },
+        {
+          "type": "image",
+          "src": "/images/blog/diagrams/article03/01-ml-training-lifecycle.svg",
+          "alt": "Five-stage machine learning lifecycle from leak-free data splits and feature pipelines to regularized empirical risk minimization, cross-validation, and drift-monitored production serving.",
+          "caption": "Fig. 3.1 — End-to-end production machine learning lifecycle highlighting leak-free validation and continuous drift monitoring.",
+          "width": 1200,
+          "height": 675
         }
       ]
     },
@@ -190,6 +198,14 @@ export const article03: BlogPost = {
         {
           "type": "paragraph",
           "text": "In classical machine learning, increasing model complexity pushes bias down while pushing variance up, creating a U-shaped validation error curve. Effective engineering aims for the trough of that curve."
+        },
+        {
+          "type": "image",
+          "src": "/images/blog/diagrams/article03/02-bias-variance-tradeoff.svg",
+          "alt": "Bias-variance generalization curve showing training error declining continuously while validation error reaches a U-shaped minimum between underfitting and overfitting.",
+          "caption": "Fig. 3.2 — The bias–variance trade-off illustrating underfitting, optimal model capacity, and high-variance overfitting.",
+          "width": 1200,
+          "height": 675
         }
       ]
     },

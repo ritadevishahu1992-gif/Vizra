@@ -51,6 +51,14 @@ export const article01: BlogPost = {
         {
           "type": "paragraph",
           "text": "By 2025 and 2026, the frontier shifted once again. Pretraining larger models on more static text began running into economic and data constraints, pushing leading laboratories toward test-time compute, reinforcement learning for multi-step reasoning, and standardized protocols that connect models to live software environments. According to the Stanford Institute for Human-Centered Artificial Intelligence (HAI) 2026 AI Index Report, global corporate AI investment reached \\$581.7 billion in 2025—a 130 percent jump over the prior year—while organizational adoption climbed to 88 percent of surveyed enterprises [25] [26]. Tracing how the field traveled from a summer seminar in New Hampshire to that global footprint clarifies not only how modern AI works, but which structural weaknesses it has never fully escaped."
+        },
+        {
+          "type": "image",
+          "src": "/images/blog/diagrams/article01/01-ai-paradigm-timeline.svg",
+          "alt": "Six-stage architectural timeline tracing artificial intelligence from 1950 symbolic logic and expert systems through statistical ML, deep learning, Transformers, and 2024–2026 reasoning agents.",
+          "caption": "Fig. 1.1 — Seventy-year evolution of AI engineering paradigms showing representation mechanisms and primary bottlenecks.",
+          "width": 1200,
+          "height": 675
         }
       ]
     },
@@ -321,6 +329,14 @@ export const article01: BlogPost = {
         {
           "type": "paragraph",
           "text": "In January 2025, Chinese research lab DeepSeek demonstrated that this reasoning capability could be reproduced and released with open weights. In its technical report for DeepSeek-R1, DeepSeek showed that applying pure reinforcement learning—specifically Group Relative Policy Optimization (GRPO)—to a 671-billion-parameter base model incentivized emergent verification, reflection, and multi-step reasoning behaviors matching frontier proprietary reasoning models at a fraction of expected training budgets [20]. Throughout 2025 and 2026, hybrid reasoning architectures became standard across major labs—from OpenAI's o-series and GPT successors to Google's Gemini 2.0 and 2.5 families and Anthropic's Claude models—giving systems the ability to allocate deeper deliberative compute dynamically when a task demands logic, mathematics, or complex debugging."
+        },
+        {
+          "type": "image",
+          "src": "/images/blog/diagrams/article01/02-pretraining-vs-test-time-scaling.svg",
+          "alt": "Side-by-side comparison of pre-training compute scaling power laws versus test-time reasoning loops combining planning, tool verification, and iterative self-correction.",
+          "caption": "Fig. 1.2 — Dual scaling axes in modern AI: static pre-training compute paired with adaptive test-time reasoning and verification.",
+          "width": 1200,
+          "height": 675
         }
       ]
     },

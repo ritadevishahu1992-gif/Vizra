@@ -15,17 +15,23 @@
           security_storage: 'granted',
           wait_for_update: 500
         });
+        var currentPath = (window.location.pathname || '/').replace(/\/+$/, '').toLowerCase() || '/';
+        var editorialExact = { '/docs': 1, '/knowledge': 1, '/blog': 1 };
+        var isEditorialAdRoute = Boolean(editorialExact[currentPath] || (currentPath.indexOf('/blog/') === 0 && currentPath.length > 6));
+        var inConsentRegion = false;
+        try {
+          var tz = (Intl && Intl.DateTimeFormat && Intl.DateTimeFormat().resolvedOptions().timeZone || '').toLowerCase();
+          var eeaExtra = { 'atlantic/reykjavik': 1, 'atlantic/azores': 1, 'atlantic/canary': 1, 'atlantic/madeira': 1, 'atlantic/faroe': 1, 'arctic/longyearbyen': 1 };
+          inConsentRegion = tz.indexOf('europe/') === 0 || Boolean(eeaExtra[tz]);
+        } catch (e) {}
         window.adsbygoogle = window.adsbygoogle || [];
         window.adsbygoogle.requestNonPersonalizedAds = 1;
-        window.adsbygoogle.pauseAdRequests = 1;
+        window.adsbygoogle.pauseAdRequests = (!isEditorialAdRoute || inConsentRegion) ? 1 : 0;
         try {
           var raw = localStorage.getItem('vizra_cookie_consent_v1');
           if (raw) {
             var saved = JSON.parse(raw);
             if (saved && saved.consentVersion === '2.0' && saved.policyVersion === '2026-12-06') {
-              var currentPath = (window.location.pathname || '/').replace(/\/+$/, '').toLowerCase() || '/';
-              var editorialExact = { '/': 1, '/features': 1, '/about': 1, '/docs': 1, '/knowledge': 1, '/blog': 1 };
-              var isEditorialAdRoute = Boolean(editorialExact[currentPath] || (currentPath.indexOf('/blog/') === 0 && currentPath.length > 6));
               var adsOk = isEditorialAdRoute && Boolean(saved.advertising || saved.marketing);
               var analyticsOk = Boolean(saved.analytics);
               window.gtag('consent', 'update', {
@@ -38,7 +44,7 @@
                 security_storage: 'granted'
               });
               window.adsbygoogle.requestNonPersonalizedAds = adsOk ? 0 : 1;
-              window.adsbygoogle.pauseAdRequests = adsOk ? 0 : 1;
+              window.adsbygoogle.pauseAdRequests = (!isEditorialAdRoute || (inConsentRegion && !adsOk)) ? 1 : 0;
               if ((analyticsOk || adsOk) && !document.querySelector('script[data-vizra-gtm="GTM-PKHBJKZ2"]')) {
                 window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
                 var gtmScript = document.createElement('script');
@@ -147,8 +153,13 @@
       <footer style="background:#050505;border-top:1px solid #1a1a1a;padding:24px;color:#a3a3a3;font-size:12px;">
         <nav aria-label="Footer navigation" style="max-width:68rem;margin:0 auto;display:flex;flex-wrap:wrap;gap:16px;">
           <span>VIZRA — AI Creative Studio &amp; Omnia 1.0</span>
-          <a href="/terms-and-conditions" style="color:#d4d4d4;text-decoration:none;">Terms &amp; Conditions</a>
+          <a href="/about" style="color:#d4d4d4;text-decoration:none;">About</a>
+          <a href="/contact" style="color:#d4d4d4;text-decoration:none;">Contact</a>
+          <a href="/authors" style="color:#d4d4d4;text-decoration:none;">Authors &amp; Editors</a>
+          <a href="/editorial-policy" style="color:#d4d4d4;text-decoration:none;">Editorial Policy</a>
+          <a href="/advertising-disclosure" style="color:#d4d4d4;text-decoration:none;">Advertising Disclosure</a>
           <a href="/privacy-policy" style="color:#d4d4d4;text-decoration:none;">Privacy Policy</a>
+          <a href="/terms-and-conditions" style="color:#d4d4d4;text-decoration:none;">Terms &amp; Conditions</a>
           <a href="/cookie-policy" style="color:#d4d4d4;text-decoration:none;">Cookie Policy</a>
           <a href="/llms.txt" style="color:#d4d4d4;text-decoration:none;">llms.txt</a>
           <a href="/sitemap.xml" style="color:#d4d4d4;text-decoration:none;">Sitemap</a>

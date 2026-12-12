@@ -16,7 +16,9 @@ import {
   AD_EXCLUDED_PATH_PREFIXES,
   getAdExclusionReason,
   isAdEligibleRoute,
+  isAdSenseVerificationMetaAllowed,
   isChatInterfaceRoute,
+  isConsentRequiredRegion,
   isInteractiveAppRoute,
   normalizeRoutePath,
 } from './adEligibility';
@@ -28,7 +30,9 @@ export {
   AD_EXCLUDED_PATH_PREFIXES,
   getAdExclusionReason,
   isAdEligibleRoute,
+  isAdSenseVerificationMetaAllowed,
   isChatInterfaceRoute,
+  isConsentRequiredRegion,
   isInteractiveAppRoute,
   normalizeRoutePath,
 };
@@ -81,11 +85,13 @@ function ensureGtagShim(): void {
 
 /**
  * Updates Google Consent Mode v2 signals and AdSense non-personalized / pause flags.
- * Strictly forces denied storage & paused ads for minors, unconsented sessions, or ineligible routes.
+ * - Keeps Consent Mode v2 storage denied and `requestNonPersonalizedAds = 1` until consent is granted.
+ * - Pauses ad requests ONLY on excluded routes, minor sessions, or unconsented EEA/UK/CH visitors
+ *   so non-EEA visitors and Google's AdSense crawler observe active Consent Mode v2 readiness on editorial pages.
  */
 export function applyGoogleConsentModeUpdate(
   consent: AdConsentSnapshot | null,
-  options: { pathname: string; isMinorOrYouth?: boolean; isAuthenticated?: boolean }
+  options: { pathname: string; isMinorOrYouth?: boolean; isAuthenticated?: boolean; timeZoneOverride?: string }
 ): {
   analyticsGranted: boolean;
   advertisingGranted: boolean;
@@ -101,6 +107,7 @@ export function applyGoogleConsentModeUpdate(
     Boolean(consent?.advertising ?? consent?.marketing);
   const analyticsGranted = !isMinor && Boolean(consent?.analytics);
   const functionalGranted = Boolean(consent?.functional);
+  const consentRequiredRegion = isConsentRequiredRegion(options.timeZoneOverride);
 
   if (typeof window === 'undefined') {
     return { analyticsGranted, advertisingGranted, functionalGranted };
@@ -121,7 +128,12 @@ export function applyGoogleConsentModeUpdate(
 
     const adsbygoogle = (window.adsbygoogle = window.adsbygoogle || []);
     adsbygoogle.requestNonPersonalizedAds = advertisingGranted ? 0 : 1;
-    adsbygoogle.pauseAdRequests = advertisingGranted ? 0 : 1;
+    const shouldPause =
+      isMinor ||
+      isChatRoute ||
+      !isEligible ||
+      (consentRequiredRegion && !advertisingGranted);
+    adsbygoogle.pauseAdRequests = shouldPause ? 1 : 0;
   } catch {
     // Non-fatal if browser extensions block globals
   }
@@ -500,12 +512,15 @@ export function syncAdvertisingAndConsentRuntime(params: {
   consent: AdConsentSnapshot | null;
   isMinorOrYouth?: boolean;
   isAuthenticated?: boolean;
+  timeZoneOverride?: string;
 }): AdSyncResult {
   const isMinorOrYouth = Boolean(params.isMinorOrYouth);
   const isAuthenticated = Boolean(params.isAuthenticated);
   const isChatRoute = isChatInterfaceRoute(params.pathname);
   const exclusionReason = getAdExclusionReason(params.pathname);
   const routeEligible = exclusionReason === null;
+  const allowVerificationMeta = isAdSenseVerificationMetaAllowed(params.pathname);
+  const consentRequiredRegion = isConsentRequiredRegion(params.timeZoneOverride);
 
   const { analyticsGranted, advertisingGranted } = applyGoogleConsentModeUpdate(
     params.consent,
@@ -513,11 +528,12 @@ export function syncAdvertisingAndConsentRuntime(params: {
       pathname: params.pathname,
       isMinorOrYouth,
       isAuthenticated,
+      timeZoneOverride: params.timeZoneOverride,
     }
   );
 
-  // Sync publisher verification meta tag strictly on eligible adult-capable editorial routes
-  syncAdSenseMetaTag(routeEligible && !isChatRoute && !isMinorOrYouth);
+  // Sync passive publisher verification meta tag on homepage (for AdSense ownership check) & eligible editorial routes
+  syncAdSenseMetaTag(allowVerificationMeta && !isChatRoute && !isMinorOrYouth);
 
   // Basic Consent Mode: only load GTM / optional GA4 when Analytics (or eligible Advertising) consent is granted
   let gtmActive = false;
@@ -534,10 +550,18 @@ export function syncAdvertisingAndConsentRuntime(params: {
     removeGoogleAnalyticsTags();
   }
 
-  // Strictly gate Google AdSense script behind explicit Advertising consent + editorial route eligibility + adult check
+  // Strictly restrict Google AdSense ad script to content-rich editorial routes (/blog/*, /blog, /docs, /knowledge).
+  // In EEA/UK/CH, wait for explicit Advertising consent; outside EEA/UK/CH, allow Consent Mode v2 non-personalized readiness
+  // (requestNonPersonalizedAds = 1, ad_storage = 'denied') until explicit consent is granted.
   let adSenseActive = false;
   let purgedAutoAdsNodes = 0;
-  if (routeEligible && !isChatRoute && !isMinorOrYouth && advertisingGranted) {
+  const canServeEditorialAdScript =
+    routeEligible &&
+    !isChatRoute &&
+    !isMinorOrYouth &&
+    (advertisingGranted || !consentRequiredRegion);
+
+  if (canServeEditorialAdScript) {
     disconnectExcludedRouteAutoAdsGuard();
     adSenseActive = ensureAdSenseScriptLoaded();
   } else {

@@ -261,7 +261,7 @@ export const ContactPage: React.FC = () => {
                 )}
 
                 <div className="flex items-center justify-between pt-2">
-                  <span className="text-xs text-neutral-500">
+                  <span className="text-xs text-neutral-600 dark:text-neutral-400">
                     Protected by VIZRA zero-spam governance
                   </span>
                   <button
@@ -281,46 +281,56 @@ export const ContactPage: React.FC = () => {
           <div className="lg:col-span-5 space-y-6">
             <div className="p-6 rounded-2xl bg-white dark:bg-[#111111] border border-neutral-200 dark:border-white/[0.08] space-y-4 shadow-sm dark:shadow-none">
               <div className="flex items-center gap-2.5">
-                <Mail size={18} className="text-[#DC2626] dark:text-[#EB3B2D]" />
+                <Mail size={18} className="text-[#DC2626] dark:text-[#FF6B5E]" />
                 <h3 className="typo-card-title text-neutral-950 dark:text-white">Direct Email, Publisher &amp; Response SLAs</h3>
               </div>
-              <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
+              <p className="text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed">
                 Reach the VIZRA team directly by email or through the validated studio inquiry form for technical support, editorial corrections, privacy/data erasure requests, or team onboarding.
               </p>
 
               <div className="p-4 rounded-xl bg-neutral-50 dark:bg-[#090909] border border-neutral-200 dark:border-white/[0.06] space-y-2.5 text-xs">
                 <div className="flex items-center justify-between gap-3">
-                  <span className="font-mono text-neutral-500">Direct Support Email</span>
+                  <span className="font-mono text-neutral-600 dark:text-neutral-400">Support &amp; Editorial Email</span>
                   <a
                     href="mailto:studio@vizra.ai"
-                    className="font-mono font-semibold text-[#DC2626] dark:text-[#EB3B2D] hover:underline"
+                    className="font-mono font-semibold text-[#C81E1E] dark:text-[#FF6B5E] hover:underline"
                   >
                     studio@vizra.ai
                   </a>
                 </div>
                 <div className="flex items-center justify-between gap-3 pt-2 border-t border-neutral-200 dark:border-white/[0.06]">
-                  <span className="font-mono text-neutral-500">Publisher / Studio</span>
+                  <span className="font-mono text-neutral-600 dark:text-neutral-400">Publisher / Studio</span>
                   <span className="font-medium text-neutral-950 dark:text-white text-right">
                     VIZRA AI Creative Studio
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-3 pt-2 border-t border-neutral-200 dark:border-white/[0.06]">
-                  <span className="font-mono text-neutral-500">Location &amp; Jurisdiction</span>
+                  <span className="font-mono text-neutral-600 dark:text-neutral-400">Location &amp; Jurisdiction</span>
                   <span className="text-neutral-700 dark:text-neutral-300 text-right">
                     India · Serving Creators Globally (DPDP Act, 2023 aligned)
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-3 pt-2 border-t border-neutral-200 dark:border-white/[0.06]">
-                  <span className="font-mono text-neutral-500">Leadership Desk</span>
+                  <span className="font-mono text-neutral-600 dark:text-neutral-400">Leadership Desk</span>
                   <span className="text-neutral-700 dark:text-neutral-300 text-right">
-                    Aditya (Founder) &amp; Anish (Co-Founder)
+                    <Link to="/authors/aditya" className="hover:text-[#FF6B5E] underline-offset-2 hover:underline">Aditya</Link> (Founder) &amp;{' '}
+                    <Link to="/authors/anish" className="hover:text-[#FF6B5E] underline-offset-2 hover:underline">Anish</Link> (Co-Founder)
                   </span>
+                </div>
+                <div className="flex items-center justify-between gap-3 pt-2 border-t border-neutral-200 dark:border-white/[0.06]">
+                  <span className="font-mono text-neutral-600 dark:text-neutral-400">Editorial Corrections</span>
+                  <Link
+                    to="/editorial-policy"
+                    className="font-mono text-[#C81E1E] dark:text-[#FF6B5E] hover:underline text-right"
+                  >
+                    Editorial Policy →
+                  </Link>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3 pt-1 tabular-nums">
                 <div className="p-3.5 rounded-xl bg-neutral-50 dark:bg-[#090909] border border-neutral-200 dark:border-white/[0.06]">
-                  <span className="text-[11px] font-mono text-neutral-500 block">
+                  <span className="text-[11px] font-mono text-neutral-600 dark:text-neutral-400 block">
                     Studio &amp; Pro SLA
                   </span>
                   <span className="font-display text-lg font-semibold text-neutral-950 dark:text-white">
@@ -328,7 +338,7 @@ export const ContactPage: React.FC = () => {
                   </span>
                 </div>
                 <div className="p-3.5 rounded-xl bg-neutral-50 dark:bg-[#090909] border border-neutral-200 dark:border-white/[0.06]">
-                  <span className="text-[11px] font-mono text-neutral-500 block">
+                  <span className="text-[11px] font-mono text-neutral-600 dark:text-neutral-400 block">
                     General Inquiries
                   </span>
                   <span className="font-display text-lg font-semibold text-neutral-950 dark:text-white">
