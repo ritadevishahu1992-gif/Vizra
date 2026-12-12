@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   FileText,
-  ArrowRight,
   BookOpen,
   Layers,
   Cpu,
@@ -14,6 +13,11 @@ import {
 } from 'lucide-react';
 import { PageLayout } from '../components/PageLayout';
 import { BlogArticleView } from '../components/blog/BlogArticleView';
+import { BlogEditorialHero } from '../components/blog/BlogEditorialHero';
+import {
+  EditorialArticleCard,
+  LeadMonographCard,
+} from '../components/blog/BlogEditorialCards';
 import {
   BlogLanguageSelector,
   type LanguageCoverageItem,
@@ -37,16 +41,23 @@ import {
   resolveRouteSeoPayload,
 } from '../seo/routeMetadata';
 
-function formatShortDate(isoDate: string): string {
-  const parsed = new Date(`${isoDate}T00:00:00Z`);
-  if (Number.isNaN(parsed.getTime())) return isoDate;
-  return parsed.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
-}
+const SUGGESTED_SEARCH_TOPICS = [
+  'transformers',
+  'neural networks',
+  'diffusion models',
+  'gradient descent',
+  'RAG',
+  'fine-tuning',
+];
+
+const SERIES_SECTION_DESCRIPTIONS: Record<string, string> = {
+  'Batch 1 · AI Foundations':
+    'Symbolic reasoning, neural architectures, training paradigms, hardware accelerators, data pipelines, natural language processing, and computer vision.',
+  'Batch 2 · Machine Learning & Advanced AI':
+    'Optimization theory, regularization, backpropagation, foundation models, attention mechanisms, evaluation benchmarks, edge inference, and future compute.',
+  'Batch 3 · Generative AI & LLMs':
+    'Large language models, image and video synthesis, multimodal architectures, speech systems, prompt engineering, context windows, RAG, and reliability.',
+};
 
 export const BlogPage: React.FC = () => {
   const params = useParams<{ lang?: string; slug?: string }>();
@@ -94,7 +105,7 @@ export const BlogPage: React.FC = () => {
   const [staticActivePost, setStaticActivePost] = useState<BlogPost | undefined>(undefined);
   const [loadingStaticPost, setLoadingStaticPost] = useState<boolean>(Boolean(activeSlug));
 
-  // Dynamically load individual static article chunk (~100 KB) on demand
+  // Dynamically load individual static article chunk on demand
   useEffect(() => {
     if (!activeSlug || isInvalidLanguageRoute) {
       setStaticActivePost(undefined);
@@ -266,6 +277,15 @@ export const BlogPage: React.FC = () => {
     return ['ALL', ...unique];
   }, [publishedPosts]);
 
+  const seriesCounts = useMemo(() => {
+    const counts: Record<string, number> = { ALL: publishedPosts.length };
+    for (const post of publishedPosts) {
+      counts[post.series] = (counts[post.series] || 0) + 1;
+    }
+    return counts;
+  }, [publishedPosts]);
+
+  // Search across titles, descriptions, excerpts, topics, keywords, series, and numbers
   const filteredPosts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return publishedPosts.filter((post) => {
@@ -273,17 +293,33 @@ export const BlogPage: React.FC = () => {
         return false;
       }
       if (!q) return true;
+      const paddedNumber = String(post.number).padStart(2, '0');
       return (
         post.title.toLowerCase().includes(q) ||
+        post.seoTitle.toLowerCase().includes(q) ||
         post.description.toLowerCase().includes(q) ||
         post.excerpt.toLowerCase().includes(q) ||
         post.primaryKeyword.toLowerCase().includes(q) ||
         post.secondaryKeywords.some((kw) => kw.toLowerCase().includes(q)) ||
         post.category.toLowerCase().includes(q) ||
-        post.series.toLowerCase().includes(q)
+        post.series.toLowerCase().includes(q) ||
+        post.author.toLowerCase().includes(q) ||
+        paddedNumber === q ||
+        `article ${paddedNumber}`.includes(q)
       );
     });
   }, [publishedPosts, searchQuery, selectedSeries]);
+
+  // Group unfiltered posts dynamically by editorial batch/series
+  const groupedUnfilteredSeries = useMemo(() => {
+    const map = new Map<string, BlogPostSummary[]>();
+    for (const post of filteredPosts) {
+      const list = map.get(post.series) || [];
+      list.push(post);
+      map.set(post.series, list);
+    }
+    return Array.from(map.entries());
+  }, [filteredPosts]);
 
   // Build multilingual SEO payload for individual article view
   const articleSeoOverride = useMemo(() => {
@@ -324,6 +360,7 @@ export const BlogPage: React.FC = () => {
         description={activePost.description}
         canonicalPath={getLocalizedBlogPath(activeLanguage, activePost.slug)}
         seoPayloadOverride={articleSeoOverride}
+        className="dark:bg-[#080808]"
       >
         <BlogArticleView
           post={activePost}
@@ -345,15 +382,22 @@ export const BlogPage: React.FC = () => {
     );
   }
 
-  // Non-existent article slug or unsupported language code (wait until lazy chunk + API finish checking)
-  if (activeSlug && !isInvalidLanguageRoute && !activePost && (loadingStaticPost || loadingArticle) && !articleNotFoundRemote) {
+  // Loading state while fetching individual article chunk
+  if (
+    activeSlug &&
+    !isInvalidLanguageRoute &&
+    !activePost &&
+    (loadingStaticPost || loadingArticle) &&
+    !articleNotFoundRemote
+  ) {
     return (
       <PageLayout
         title="Loading Article — Vizra Blog"
         description="Loading VIZRA technical monograph..."
         canonicalPath={getLocalizedBlogPath(activeLanguage, activeSlug)}
+        className="dark:bg-[#080808]"
       >
-        <section className="pt-36 pb-24 px-6 flex items-center justify-center">
+        <section className="pt-32 pb-24 px-6 flex items-center justify-center">
           <div className="flex items-center gap-3 text-xs font-mono text-neutral-600 dark:text-neutral-400">
             <span className="w-2 h-2 rounded-full bg-[#EB3B2D] animate-ping" />
             <span>Loading monograph...</span>
@@ -363,27 +407,32 @@ export const BlogPage: React.FC = () => {
     );
   }
 
-  if (isInvalidLanguageRoute || (activeSlug && !activePost && !loadingStaticPost && (!loadingArticle || articleNotFoundRemote))) {
+  // Not found article or unsupported language route
+  if (
+    isInvalidLanguageRoute ||
+    (activeSlug && !activePost && !loadingStaticPost && (!loadingArticle || articleNotFoundRemote))
+  ) {
     return (
       <PageLayout
         title="Article Not Found — Vizra Blog"
         description="The requested article URL does not match a published VIZRA Blog entry. Browse all verified AI Foundations articles on the Vizra Blog."
         canonicalPath={null}
         noindex={true}
+        className="dark:bg-[#080808]"
       >
-        <section className="pt-28 md:pt-36 pb-24 px-6 sm:px-10 lg:px-16 max-w-4xl mx-auto">
-          <div className="p-8 sm:p-12 rounded-2xl bg-white dark:bg-[#111111] border border-neutral-200 dark:border-white/[0.08] space-y-5 text-center">
-            <div className="w-12 h-12 rounded-2xl bg-neutral-100 dark:bg-[#171717] border border-neutral-200 dark:border-white/[0.1] flex items-center justify-center text-[#EB3B2D] mx-auto">
-              <FileText size={20} />
+        <section className="pt-28 md:pt-36 pb-24 px-5 sm:px-8 lg:px-12 max-w-4xl mx-auto">
+          <div className="p-8 sm:p-12 rounded-2xl bg-white dark:bg-[#111114] border border-neutral-200 dark:border-white/[0.09] space-y-5 text-center">
+            <div className="w-12 h-12 rounded-2xl bg-neutral-100 dark:bg-[#17171B] border border-neutral-200 dark:border-white/[0.1] flex items-center justify-center text-[#EB3B2D] mx-auto">
+              <FileText size={20} aria-hidden="true" />
             </div>
             <div className="space-y-2">
               <div className="typo-eyebrow">VIZRA Editorial · Article Not Found</div>
-              <h1 className="typo-section-title text-neutral-950 dark:text-white">
+              <h1 className="typo-section-title text-neutral-950 dark:text-[#F5F5F5]">
                 Article not found.
               </h1>
               <p className="text-sm text-neutral-600 dark:text-neutral-400 max-w-lg mx-auto">
                 The requested path (
-                <code className="text-neutral-800 dark:text-neutral-300 font-mono text-xs">
+                <code className="text-neutral-800 dark:text-neutral-300 font-mono text-xs break-all">
                   {params.lang ? `/blog/${params.lang}/${params.slug}` : `/blog/${params.slug}`}
                 </code>
                 ) does not match a published article or supported language. Explore our verified AI monographs below.
@@ -392,16 +441,16 @@ export const BlogPage: React.FC = () => {
             <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
               <Link
                 to="/blog"
-                className="px-5 py-2.5 rounded-xl bg-neutral-950 dark:bg-white text-white dark:text-black font-display font-semibold text-xs sm:text-sm hover:opacity-90 transition-opacity inline-flex items-center gap-2"
+                className="px-5 py-2.5 rounded-full bg-[#DC2626] hover:bg-[#B91C1C] text-white font-display font-semibold text-xs sm:text-sm transition-colors inline-flex items-center gap-2"
               >
-                <ArrowLeft size={14} />
+                <ArrowLeft size={14} aria-hidden="true" />
                 <span>Browse All Articles</span>
               </Link>
               <Link
                 to="/docs"
-                className="px-5 py-2.5 rounded-xl bg-neutral-100 dark:bg-[#171717] border border-neutral-200 dark:border-white/[0.1] hover:border-neutral-400 dark:hover:border-white/[0.2] text-xs sm:text-sm font-medium text-neutral-700 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white transition-colors inline-flex items-center gap-2"
+                className="px-5 py-2.5 rounded-full bg-neutral-100 dark:bg-[#17171B] border border-neutral-200 dark:border-white/[0.12] hover:border-neutral-400 dark:hover:border-white/[0.24] text-xs sm:text-sm font-medium text-neutral-800 dark:text-neutral-200 transition-colors inline-flex items-center gap-2"
               >
-                <BookOpen size={14} className="text-[#EB3B2D]" />
+                <BookOpen size={14} className="text-[#EB3B2D]" aria-hidden="true" />
                 <span>Read Documentation</span>
               </Link>
             </div>
@@ -413,13 +462,6 @@ export const BlogPage: React.FC = () => {
 
   const isFiltering = searchQuery.trim().length > 0 || selectedSeries !== 'ALL';
   const leadPost = !isFiltering ? filteredPosts[0] : undefined;
-  const featuredGridPosts = !isFiltering ? filteredPosts.slice(1, 5) : [];
-  const archivePosts = !isFiltering ? filteredPosts.slice(5, 10) : filteredPosts;
-  const batch2FeaturedPosts = !isFiltering ? filteredPosts.slice(10, 14) : [];
-  const batch2ArchivePosts = !isFiltering ? filteredPosts.slice(14, 20) : [];
-  const batch3FeaturedPosts = !isFiltering ? filteredPosts.slice(20, 24) : [];
-  const batch3ArchivePosts = !isFiltering ? filteredPosts.slice(24) : [];
-
   const isNonDefaultLang = activeLanguage !== DEFAULT_BLOG_LANGUAGE;
   const translatedCount = localizedListing?.translatedPublishedCount ?? 0;
 
@@ -434,606 +476,336 @@ export const BlogPage: React.FC = () => {
       description="Thirty independently audited, fact-checked technical monographs on artificial intelligence, machine learning, transformers, LLMs, diffusion models, multimodal AI, RAG, fine-tuning, and AI reliability from VIZRA."
       canonicalPath={getLocalizedBlogPath(activeLanguage)}
       seoPayloadOverride={indexSeoOverride}
+      className="dark:bg-[#080808]"
     >
-      {/* Editorial Masthead */}
-      <section className="pt-28 md:pt-36 pb-12 px-5 sm:px-8 lg:px-12 max-w-[1220px] mx-auto border-b border-neutral-200 dark:border-white/[0.08]">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
-          <div className="max-w-3xl space-y-4">
-            <div className="typo-eyebrow flex flex-wrap items-center gap-2">
-              <span>
-                VIZRA Global Editorial · {TOTAL_BLOG_LANGUAGES} Languages · AI Foundations, ML &amp; Generative AI
-              </span>
-            </div>
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.4rem] font-semibold tracking-[-0.03em] leading-[1.06] text-neutral-950 dark:text-white [text-wrap:balance]">
-              Technical Monographs on Modern Artificial Intelligence
-            </h1>
-            <p className="text-base sm:text-lg leading-relaxed text-neutral-600 dark:text-neutral-300 max-w-[64ch]">
-              Independently audited, source-verified essays examining how modern AI works—from symbolic logic, neural networks, and training pipelines to transformers, foundation models, LLMs, diffusion models, multimodal systems, RAG, fine-tuning, and AI reliability.
-            </p>
-            <div className="pt-1 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-mono uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400 tabular-nums">
-              <span>
-                {publishedPosts.length} Published Monographs · {TOTAL_BLOG_LANGUAGES} World Languages · KaTeX Mathematics
-              </span>
-              <span aria-hidden="true">·</span>
-              <Link
-                to="/editorial-policy"
-                className="text-[#EB3B2D] hover:underline"
-              >
-                Editorial Policy
-              </Link>
-              <span aria-hidden="true">·</span>
-              <Link
-                to="/authors"
-                className="text-neutral-700 dark:text-neutral-200 hover:text-[#EB3B2D] transition-colors"
-              >
-                Editors &amp; Reviewers
-              </Link>
-            </div>
-          </div>
+      {/* Editorial Hero Section */}
+      <BlogEditorialHero
+        totalArticles={publishedPosts.length}
+        totalLanguages={TOTAL_BLOG_LANGUAGES}
+      />
 
-          {/* Language Selector + Clean Editorial Search Input */}
-          <div className="w-full lg:w-80 shrink-0 space-y-3">
-            <div className="flex items-center justify-between lg:justify-end gap-2">
+      {/* Filter, Language & Search Controls */}
+      <section
+        aria-label="Filter and search monographs"
+        className="px-4 sm:px-6 lg:px-10 max-w-[1240px] mx-auto pb-8 sm:pb-10 border-b border-neutral-200 dark:border-white/[0.08]"
+      >
+        <div className="space-y-4">
+          {/* Row 1: Category Filters + 105-Language Selector */}
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+            <div
+              role="tablist"
+              aria-label="Filter blog articles by editorial series"
+              className="flex flex-wrap items-center gap-2 min-w-0"
+            >
+              {seriesOptions.map((series) => {
+                const active = selectedSeries === series;
+                const count = seriesCounts[series] ?? 0;
+                const isAll = series === 'ALL';
+                return (
+                  <button
+                    key={series}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setSelectedSeries(series)}
+                    className={`min-h-[38px] px-3.5 py-2 rounded-full text-xs sm:text-[13px] transition-colors duration-150 cursor-pointer border inline-flex items-center gap-1.5 max-w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] ${
+                      active
+                        ? 'bg-[#DC2626] dark:bg-[#DC2626] border-[#EF4444]/60 text-white font-semibold'
+                        : 'bg-white dark:bg-[#111114] border-neutral-300 dark:border-white/[0.14] text-neutral-700 dark:text-neutral-300 hover:border-neutral-400 dark:hover:border-white/[0.3] hover:text-neutral-950 dark:hover:text-white'
+                    }`}
+                  >
+                    {isAll && (
+                      <FileText
+                        size={13}
+                        className={active ? 'text-white shrink-0' : 'text-neutral-500 dark:text-neutral-400 shrink-0'}
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="truncate">
+                      {isAll ? `All Articles (${count})` : `${series} (${count})`}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex items-center justify-between sm:justify-start lg:justify-end gap-3 shrink-0">
+              <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400 lg:hidden">
+                Reading Language
+              </span>
               <BlogLanguageSelector
                 currentLanguage={activeLanguage}
                 languageCoverage={languageCoverage}
                 totalArticles={publishedPosts.length}
               />
             </div>
+          </div>
+
+          {/* Row 2: Full-Width Editorial Search Bar */}
+          <div className="relative">
             <label htmlFor="vizra-blog-search" className="sr-only">
-              Search VIZRA Blog articles
+              Search VIZRA Blog articles by topic, math, or model
             </label>
-            <div className="relative">
-              <Search
-                size={15}
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500 pointer-events-none"
-              />
-              <input
-                id="vizra-blog-search"
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search topics, math, models..."
-                className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-white dark:bg-[#111111] border border-neutral-200 dark:border-white/[0.1] focus:border-[#EB3B2D] focus:outline-none text-sm text-neutral-900 dark:text-white placeholder:text-neutral-500 transition-colors"
-              />
+            <Search
+              size={16}
+              className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500 dark:text-neutral-400 pointer-events-none"
+              aria-hidden="true"
+            />
+            <input
+              id="vizra-blog-search"
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search topics, math, models..."
+              autoComplete="off"
+              className="w-full h-12 pl-11 pr-24 sm:pr-36 rounded-full bg-white dark:bg-[#111114] border border-neutral-300 dark:border-white/[0.12] hover:border-neutral-400 dark:hover:border-white/[0.22] focus:border-[#C81E1E] dark:focus:border-[#EB3B2D] focus:outline-none focus:ring-2 focus:ring-[#EB3B2D]/20 text-sm text-neutral-950 dark:text-[#F5F5F5] placeholder:text-neutral-500 dark:placeholder:text-neutral-500 transition-colors"
+            />
+            <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-2">
+              {isFiltering && (
+                <span className="hidden sm:inline font-mono text-[11px] text-neutral-500 dark:text-neutral-400 tabular-nums">
+                  {filteredPosts.length}/{publishedPosts.length}
+                </span>
+              )}
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  aria-label="Clear search"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-900 dark:hover:text-white"
+                  aria-label="Clear search query"
+                  className="h-8 w-8 rounded-full inline-flex items-center justify-center text-neutral-500 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
                 >
-                  <X size={14} />
+                  <X size={15} aria-hidden="true" />
                 </button>
               )}
             </div>
           </div>
-        </div>
 
-        {/* Dynamic Series Filter Bar (Scales automatically across batches 1–50) */}
-        <div
-          role="tablist"
-          aria-label="Filter blog articles by editorial series"
-          className="mt-7 flex flex-wrap items-center gap-2"
-        >
-          {seriesOptions.map((series) => {
-            const active = selectedSeries === series;
-            const count =
-              series === 'ALL'
-                ? publishedPosts.length
-                : publishedPosts.filter((p) => p.series === series).length;
-            return (
-              <button
-                key={series}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setSelectedSeries(series)}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-mono transition-colors cursor-pointer border ${
-                  active
-                    ? 'bg-[#EB3B2D] border-[#EB3B2D] text-white font-semibold'
-                    : 'bg-white dark:bg-[#111111] border-neutral-200 dark:border-white/10 text-neutral-600 dark:text-neutral-400 hover:border-[#EB3B2D]/60 hover:text-neutral-950 dark:hover:text-white'
-                }`}
+          {/* Non-English Localized Catalog Banner */}
+          {isNonDefaultLang && (
+            <div className="rounded-xl border border-neutral-200 dark:border-white/[0.1] bg-neutral-100/80 dark:bg-[#111114] px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div className="flex items-center gap-2.5 text-neutral-700 dark:text-neutral-300 min-w-0">
+                {translatedCount > 0 ? (
+                  <Globe size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+                ) : (
+                  <Clock size={15} className="text-amber-500 shrink-0" aria-hidden="true" />
+                )}
+                <span>
+                  Viewing{' '}
+                  <strong className="text-neutral-950 dark:text-[#F5F5F5]">
+                    {langMeta.englishName}
+                  </strong>{' '}
+                  (<span dir={langMeta.dir}>{langMeta.nativeName}</span>):{' '}
+                  <strong className="font-mono tabular-nums">
+                    {translatedCount}/{publishedPosts.length}
+                  </strong>{' '}
+                  monographs published in {langMeta.englishName}.
+                  {translatedCount < publishedPosts.length &&
+                    ' Remaining monographs display English titles until background translation completes.'}
+                </span>
+              </div>
+              <Link
+                to="/blog"
+                className="font-mono text-[11px] text-[#C81E1E] dark:text-[#F25447] hover:underline whitespace-nowrap"
               >
-                {series === 'ALL' ? `All Articles (${count})` : `${series} (${count})`}
-              </button>
-            );
-          })}
-        </div>
-        {/* Non-English Localized Catalog Banner */}
-        {isNonDefaultLang && (
-          <div className="mt-6 rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100/70 dark:bg-[#131313] px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div className="flex items-center gap-2.5 text-neutral-700 dark:text-neutral-300">
-              {translatedCount > 0 ? (
-                <Globe size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-              ) : (
-                <Clock size={15} className="text-amber-500 shrink-0" />
-              )}
-              <span>
-                Viewing <strong className="text-neutral-950 dark:text-white">{langMeta.englishName}</strong>{' '}
-                (<span dir={langMeta.dir}>{langMeta.nativeName}</span>):{' '}
-                <strong className="font-mono">{translatedCount}/{publishedPosts.length}</strong>{' '}
-                monographs published in {langMeta.englishName}.
-                {translatedCount < publishedPosts.length &&
-                  ' Remaining monographs display English titles until background translation completes.'}
-              </span>
+                Switch to English
+              </Link>
             </div>
-            <Link
-              to="/blog"
-              className="font-mono text-[11px] text-[#EB3B2D] hover:underline"
-            >
-              Switch to English
-            </Link>
-          </div>
-        )}
+          )}
+        </div>
       </section>
 
       {/* Main Editorial Catalog */}
-      <section className="py-14 md:py-20 px-5 sm:px-8 lg:px-12 max-w-[1220px] mx-auto space-y-16">
+      <section
+        aria-label="Published monographs catalog"
+        className="py-10 sm:py-14 lg:py-16 px-4 sm:px-6 lg:px-10 max-w-[1240px] mx-auto space-y-14 sm:space-y-16"
+      >
         {filteredPosts.length === 0 ? (
-          <div className="p-10 rounded-2xl bg-white dark:bg-[#111111] border border-neutral-200 dark:border-white/[0.08] text-center space-y-4">
-            <h2 className="font-display text-xl font-semibold text-neutral-950 dark:text-white">
-              No articles matched &ldquo;{searchQuery}&rdquo;.
-            </h2>
-            <p className="text-sm text-neutral-600 dark:text-neutral-400">
-              Try searching for terms such as neural networks, transformers, gradient descent, computer vision, or data pipelines.
-            </p>
-            <button
-              type="button"
-              onClick={() => setSearchQuery('')}
-              className="px-4 py-2 rounded-xl bg-neutral-950 dark:bg-white text-white dark:text-black text-xs font-display font-semibold hover:opacity-90 transition-opacity"
-            >
-              Show All {publishedPosts.length} Articles
-            </button>
+          <div className="p-8 sm:p-12 rounded-2xl bg-white dark:bg-[#111114] border border-neutral-200 dark:border-white/[0.09] text-center space-y-5">
+            <div className="space-y-2">
+              <h2 className="font-display text-xl sm:text-2xl font-semibold text-neutral-950 dark:text-[#F5F5F5]">
+                No monographs matched &ldquo;{searchQuery}&rdquo;
+              </h2>
+              <p className="text-sm text-neutral-600 dark:text-neutral-400 max-w-lg mx-auto">
+                Search across technical concepts, mathematical formulations, model architectures, or select a suggested topic below.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {SUGGESTED_SEARCH_TOPICS.map((topic) => (
+                <button
+                  key={topic}
+                  type="button"
+                  onClick={() => {
+                    setSelectedSeries('ALL');
+                    setSearchQuery(topic);
+                  }}
+                  className="px-3 py-1.5 rounded-full text-xs font-mono bg-neutral-100 dark:bg-[#18181D] border border-neutral-200 dark:border-white/[0.12] text-neutral-700 dark:text-neutral-300 hover:border-[#EB3B2D]/60 hover:text-neutral-950 dark:hover:text-white transition-colors cursor-pointer"
+                >
+                  {topic}
+                </button>
+              ))}
+            </div>
+
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery('');
+                  setSelectedSeries('ALL');
+                }}
+                className="px-5 py-2.5 rounded-full bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs sm:text-sm font-display font-semibold transition-colors cursor-pointer"
+              >
+                Show All {publishedPosts.length} Monographs
+              </button>
+            </div>
+          </div>
+        ) : isFiltering ? (
+          /* Filtered or Search Results View */
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-end justify-between gap-4 border-b border-neutral-200 dark:border-white/[0.08] pb-4">
+              <div className="space-y-1 min-w-0">
+                <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#C81E1E] dark:text-[#F25447]">
+                  {selectedSeries !== 'ALL' ? selectedSeries : 'Search Results'}
+                </p>
+                <h2 className="font-display text-xl sm:text-2xl font-semibold text-neutral-950 dark:text-[#F5F5F5]">
+                  {searchQuery.trim()
+                    ? `Matching "${searchQuery.trim()}"`
+                    : selectedSeries}{' '}
+                  <span className="text-neutral-500 dark:text-neutral-400 font-normal tabular-nums">
+                    ({filteredPosts.length})
+                  </span>
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery('');
+                  setSelectedSeries('ALL');
+                }}
+                className="px-3.5 py-1.5 rounded-full text-xs font-mono border border-neutral-300 dark:border-white/[0.14] text-neutral-700 dark:text-neutral-300 hover:border-[#EB3B2D]/60 hover:text-neutral-950 dark:hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+              >
+                Reset filters
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+              {filteredPosts.map((post) => (
+                <EditorialArticleCard
+                  key={post.slug}
+                  post={post}
+                  activeLanguage={activeLanguage}
+                />
+              ))}
+            </div>
           </div>
         ) : (
+          /* Full Unfiltered Editorial Catalog */
           <>
-            {/* Tier 1: Lead Monograph */}
+            {/* Tier 1: Lead Monograph Spotlight */}
             {leadPost && (
-              <div className="space-y-4">
-                <div className="text-[11px] font-mono uppercase tracking-[0.16em] text-neutral-500 dark:text-neutral-400">
-                  Lead Monograph · Start the Series
-                </div>
-                <Link
-                  to={getLocalizedBlogPath(activeLanguage, leadPost.slug)}
-                  className="group grid grid-cols-1 lg:grid-cols-12 gap-8 items-center rounded-2xl border border-neutral-200 dark:border-white/[0.08] bg-white dark:bg-[#111111] hover:border-[#EB3B2D]/60 transition-colors overflow-hidden p-5 sm:p-7"
-                >
-                  <div
-                    onContextMenu={(e) => e.preventDefault()}
-                    className="lg:col-span-7 aspect-video w-full overflow-hidden rounded-xl bg-[#0c0c0c] select-none"
-                  >
-                    <img
-                      src={leadPost.featuredImage}
-                      alt={leadPost.featuredImageAlt}
-                      width={1280}
-                      height={720}
-                      loading="eager"
-                      draggable={false}
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500 pointer-events-none select-none"
-                    />
-                  </div>
-                  <div className="lg:col-span-5 space-y-4">
-                    <div className="text-[11px] font-mono uppercase tracking-[0.15em] text-[#EB3B2D] tabular-nums">
-                      Article {String(leadPost.number).padStart(2, '0')} ·{' '}
-                      {leadPost.category} · {formatShortDate(leadPost.publishedAt)}
+              <LeadMonographCard post={leadPost} activeLanguage={activeLanguage} />
+            )}
+
+            {/* Structured Editorial Batches (Batch 1, Batch 2, Batch 3, and future batches) */}
+            {groupedUnfilteredSeries.map(([seriesName, seriesPosts], seriesIndex) => {
+              // Exclude leadPost from Batch 1 grid so Article 01 is not duplicated
+              const gridPosts =
+                seriesIndex === 0 && leadPost
+                  ? seriesPosts.filter((p) => p.slug !== leadPost.slug)
+                  : seriesPosts;
+
+              if (gridPosts.length === 0) return null;
+
+              const minNum = Math.min(...gridPosts.map((p) => p.number));
+              const maxNum = Math.max(...gridPosts.map((p) => p.number));
+              const batchDescription = SERIES_SECTION_DESCRIPTIONS[seriesName];
+
+              return (
+                <div key={seriesName} className="space-y-6">
+                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-neutral-200 dark:border-white/[0.08] pb-4">
+                    <div className="space-y-1.5 max-w-2xl">
+                      <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#C81E1E] dark:text-[#F25447]">
+                        Series {String(seriesIndex + 1).padStart(2, '0')} · {seriesPosts.length} Monographs
+                      </p>
+                      <h2 className="font-display text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-neutral-950 dark:text-[#F5F5F5]">
+                        {seriesName}
+                      </h2>
+                      {batchDescription && (
+                        <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                          {batchDescription}
+                        </p>
+                      )}
                     </div>
-                    <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.02em] leading-[1.16] text-neutral-950 dark:text-white group-hover:text-[#EB3B2D] transition-colors [text-wrap:balance]">
-                      {leadPost.title}
-                    </h2>
-                    <p className="text-sm sm:text-[15px] leading-relaxed text-neutral-600 dark:text-neutral-300">
-                      {leadPost.excerpt}
-                    </p>
-                    <div className="pt-2 flex items-center justify-between border-t border-neutral-200 dark:border-white/[0.08] text-xs font-mono text-neutral-500 dark:text-neutral-400 tabular-nums">
-                      <span>
-                        {leadPost.readTimeMinutes} min read · {leadPost.sourceCount} sources
+                    <div className="flex items-center gap-3 shrink-0">
+                      <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400 tabular-nums whitespace-nowrap">
+                        Articles {String(minNum).padStart(2, '0')} – {String(maxNum).padStart(2, '0')}
                       </span>
-                      <span className="inline-flex items-center gap-1.5 text-neutral-950 dark:text-white group-hover:text-[#EB3B2D] transition-colors font-medium">
-                        <span>Read Monograph</span>
-                        <ArrowRight size={13} />
-                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedSeries(seriesName)}
+                        className="font-mono text-[11px] text-[#C81E1E] dark:text-[#F25447] hover:underline underline-offset-4 cursor-pointer whitespace-nowrap"
+                      >
+                        Filter series
+                      </button>
                     </div>
                   </div>
-                </Link>
-              </div>
-            )}
 
-            {/* Tier 2: Core Technical Guides (Articles 02–05) */}
-            {featuredGridPosts.length > 0 && (
-              <div className="space-y-6">
-                <div className="flex items-baseline justify-between border-b border-neutral-200 dark:border-white/[0.08] pb-3">
-                  <h2 className="font-display text-lg sm:text-xl font-semibold text-neutral-950 dark:text-white">
-                    Core Architectural Guides
-                  </h2>
-                  <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-500 tabular-nums">
-                    Articles 02 – 05
-                  </span>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {featuredGridPosts.map((post) => (
-                    <Link
-                      key={post.slug}
-                      to={getLocalizedBlogPath(activeLanguage, post.slug)}
-                      className="group rounded-2xl border border-neutral-200 dark:border-white/[0.08] bg-white dark:bg-[#111111] hover:border-[#EB3B2D]/60 transition-colors overflow-hidden flex flex-col"
-                    >
-                      <div className="aspect-video w-full overflow-hidden bg-[#0c0c0c]">
-                        <img
-                          src={post.featuredImage}
-                          alt={post.featuredImageAlt}
-                          width={1280}
-                          height={720}
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
-                        />
-                      </div>
-                      <div className="p-6 space-y-3 flex-1 flex flex-col justify-between">
-                        <div className="space-y-2.5">
-                          <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#EB3B2D] tabular-nums">
-                            Article {String(post.number).padStart(2, '0')} ·{' '}
-                            {post.readTimeMinutes} min read · {post.sourceCount} sources
-                          </div>
-                          <h3 className="font-display text-xl font-semibold leading-snug text-neutral-950 dark:text-white group-hover:text-[#EB3B2D] transition-colors [text-wrap:balance]">
-                            {post.title}
-                          </h3>
-                          <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
-                            {post.excerpt}
-                          </p>
-                        </div>
-                        <div className="pt-4 mt-2 border-t border-neutral-200/80 dark:border-white/[0.06] flex items-center justify-between text-xs font-mono text-neutral-500">
-                          <span>{formatShortDate(post.publishedAt)}</span>
-                          <span className="inline-flex items-center gap-1 text-neutral-900 dark:text-neutral-200 group-hover:text-[#EB3B2D] transition-colors">
-                            <span>Read</span>
-                            <ArrowRight size={13} />
-                          </span>
-                        </div>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Tier 3: Hardware, Paradigms, Data, NLP & Vision Archive (Articles 06–10 or Search Results) */}
-            {archivePosts.length > 0 && (
-              <div className="space-y-6">
-                <div className="flex items-baseline justify-between border-b border-neutral-200 dark:border-white/[0.08] pb-3">
-                  <h2 className="font-display text-lg sm:text-xl font-semibold text-neutral-950 dark:text-white">
-                    {isFiltering
-                      ? selectedSeries !== 'ALL' && !searchQuery.trim()
-                        ? `${selectedSeries} (${archivePosts.length})`
-                        : `Filtered Articles (${archivePosts.length})`
-                      : 'Systems, Data, Language & Vision'}
-                  </h2>
-                  {!isFiltering && (
-                    <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-500 tabular-nums">
-                      Articles 06 – 10
-                    </span>
-                  )}
-                </div>
-
-                <div className="divide-y divide-neutral-200 dark:divide-white/[0.08] border-b border-neutral-200 dark:border-white/[0.08]">
-                  {archivePosts.map((post) => (
-                    <Link
-                      key={post.slug}
-                      to={getLocalizedBlogPath(activeLanguage, post.slug)}
-                      className="group py-6 grid grid-cols-1 md:grid-cols-12 gap-5 items-center hover:bg-neutral-100/50 dark:hover:bg-white/[0.015] -mx-3 px-3 rounded-xl transition-colors"
-                    >
-                      <div className="md:col-span-3 aspect-video w-full overflow-hidden rounded-xl border border-neutral-200 dark:border-white/[0.08] bg-[#0c0c0c]">
-                        <img
-                          src={post.featuredImage}
-                          alt={post.featuredImageAlt}
-                          width={1280}
-                          height={720}
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
-                        />
-                      </div>
-                      <div className="md:col-span-7 space-y-2">
-                        <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#EB3B2D] tabular-nums">
-                          Article {String(post.number).padStart(2, '0')} ·{' '}
-                          {post.category} · {formatShortDate(post.publishedAt)}
-                        </div>
-                        <h3 className="font-display text-lg sm:text-xl font-semibold leading-snug text-neutral-950 dark:text-white group-hover:text-[#EB3B2D] transition-colors">
-                          {post.title}
-                        </h3>
-                        <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
-                          {post.excerpt}
-                        </p>
-                      </div>
-                      <div className="md:col-span-2 flex md:flex-col md:items-end justify-between gap-2 text-xs font-mono text-neutral-500 tabular-nums">
-                        <span>{post.readTimeMinutes} min read</span>
-                        <span>{post.sourceCount} sources</span>
-                        <span className="inline-flex items-center gap-1 text-neutral-900 dark:text-white group-hover:text-[#EB3B2D] transition-colors">
-                          <span>Read</span>
-                          <ArrowRight size={13} />
-                        </span>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Batch 2 · Tier 2: Training, Optimization & Foundation Architectures (Articles 11–14) */}
-            {batch2FeaturedPosts.length > 0 && (
-              <div className="space-y-6 pt-4">
-                <div className="flex items-baseline justify-between border-b border-neutral-200 dark:border-white/[0.08] pb-3">
-                  <div className="space-y-1">
-                    <div className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#EB3B2D]">
-                      Batch 2 · Machine Learning &amp; Advanced AI
-                    </div>
-                    <h2 className="font-display text-lg sm:text-xl font-semibold text-neutral-950 dark:text-white">
-                      Training, Optimization &amp; Generalization
-                    </h2>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+                    {gridPosts.map((post) => (
+                      <EditorialArticleCard
+                        key={post.slug}
+                        post={post}
+                        activeLanguage={activeLanguage}
+                      />
+                    ))}
                   </div>
-                  <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-500 tabular-nums">
-                    Articles 11 – 14
-                  </span>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {batch2FeaturedPosts.map((post) => (
-                    <Link
-                      key={post.slug}
-                      to={getLocalizedBlogPath(activeLanguage, post.slug)}
-                      className="group rounded-2xl border border-neutral-200 dark:border-white/[0.08] bg-white dark:bg-[#111111] hover:border-[#EB3B2D]/60 transition-colors overflow-hidden flex flex-col"
-                    >
-                      <div className="aspect-video w-full overflow-hidden bg-[#0c0c0c]">
-                        <img
-                          src={post.featuredImage}
-                          alt={post.featuredImageAlt}
-                          width={1280}
-                          height={720}
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
-                        />
-                      </div>
-                      <div className="p-6 space-y-3 flex-1 flex flex-col justify-between">
-                        <div className="space-y-2.5">
-                          <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#EB3B2D] tabular-nums">
-                            Article {String(post.number).padStart(2, '0')} ·{' '}
-                            {post.readTimeMinutes} min read · {post.sourceCount} sources
-                          </div>
-                          <h3 className="font-display text-xl font-semibold leading-snug text-neutral-950 dark:text-white group-hover:text-[#EB3B2D] transition-colors [text-wrap:balance]">
-                            {post.title}
-                          </h3>
-                          <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
-                            {post.excerpt}
-                          </p>
-                        </div>
-                        <div className="pt-4 mt-2 border-t border-neutral-200/80 dark:border-white/[0.06] flex items-center justify-between text-xs font-mono text-neutral-500">
-                          <span>{formatShortDate(post.publishedAt)}</span>
-                          <span className="inline-flex items-center gap-1 text-neutral-900 dark:text-neutral-200 group-hover:text-[#EB3B2D] transition-colors">
-                            <span>Read</span>
-                            <ArrowRight size={13} />
-                          </span>
-                        </div>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Batch 2 · Tier 3: Foundation Models, Transformers, Evaluation, AGI, Edge AI & Future Computing (Articles 15–20) */}
-            {batch2ArchivePosts.length > 0 && (
-              <div className="space-y-6">
-                <div className="flex items-baseline justify-between border-b border-neutral-200 dark:border-white/[0.08] pb-3">
-                  <h2 className="font-display text-lg sm:text-xl font-semibold text-neutral-950 dark:text-white">
-                    Foundation Models, Transformers, Edge AI &amp; Future Computing
-                  </h2>
-                  <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-500 tabular-nums">
-                    Articles 15 – 20
-                  </span>
-                </div>
-
-                <div className="divide-y divide-neutral-200 dark:divide-white/[0.08] border-b border-neutral-200 dark:border-white/[0.08]">
-                  {batch2ArchivePosts.map((post) => (
-                    <Link
-                      key={post.slug}
-                      to={getLocalizedBlogPath(activeLanguage, post.slug)}
-                      className="group py-6 grid grid-cols-1 md:grid-cols-12 gap-5 items-center hover:bg-neutral-100/50 dark:hover:bg-white/[0.015] -mx-3 px-3 rounded-xl transition-colors"
-                    >
-                      <div className="md:col-span-3 aspect-video w-full overflow-hidden rounded-xl border border-neutral-200 dark:border-white/[0.08] bg-[#0c0c0c]">
-                        <img
-                          src={post.featuredImage}
-                          alt={post.featuredImageAlt}
-                          width={1280}
-                          height={720}
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
-                        />
-                      </div>
-                      <div className="md:col-span-7 space-y-2">
-                        <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#EB3B2D] tabular-nums">
-                          Article {String(post.number).padStart(2, '0')} ·{' '}
-                          {post.category} · {formatShortDate(post.publishedAt)}
-                        </div>
-                        <h3 className="font-display text-lg sm:text-xl font-semibold leading-snug text-neutral-950 dark:text-white group-hover:text-[#EB3B2D] transition-colors">
-                          {post.title}
-                        </h3>
-                        <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
-                          {post.excerpt}
-                        </p>
-                      </div>
-                      <div className="md:col-span-2 flex md:flex-col md:items-end justify-between gap-2 text-xs font-mono text-neutral-500 tabular-nums">
-                        <span>{post.readTimeMinutes} min read</span>
-                        <span>{post.sourceCount} sources</span>
-                        <span className="inline-flex items-center gap-1 text-neutral-900 dark:text-white group-hover:text-[#EB3B2D] transition-colors">
-                          <span>Read</span>
-                          <ArrowRight size={13} />
-                        </span>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Batch 3 · Tier 2: Generative AI, LLMs, Image & Video Synthesis (Articles 21–24) */}
-            {batch3FeaturedPosts.length > 0 && (
-              <div className="space-y-6 pt-4">
-                <div className="flex items-baseline justify-between border-b border-neutral-200 dark:border-white/[0.08] pb-3">
-                  <div className="space-y-1">
-                    <div className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#EB3B2D]">
-                      Batch 3 · Generative AI &amp; LLMs
-                    </div>
-                    <h2 className="font-display text-lg sm:text-xl font-semibold text-neutral-950 dark:text-white">
-                      Generative AI, LLMs, Image &amp; Video Synthesis
-                    </h2>
-                  </div>
-                  <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-500 tabular-nums">
-                    Articles 21 – 24
-                  </span>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {batch3FeaturedPosts.map((post) => (
-                    <Link
-                      key={post.slug}
-                      to={getLocalizedBlogPath(activeLanguage, post.slug)}
-                      className="group rounded-2xl border border-neutral-200 dark:border-white/[0.08] bg-white dark:bg-[#111111] hover:border-[#EB3B2D]/60 transition-colors overflow-hidden flex flex-col"
-                    >
-                      <div className="aspect-video w-full overflow-hidden bg-[#0c0c0c]">
-                        <img
-                          src={post.featuredImage}
-                          alt={post.featuredImageAlt}
-                          width={1280}
-                          height={720}
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
-                        />
-                      </div>
-                      <div className="p-6 space-y-3 flex-1 flex flex-col justify-between">
-                        <div className="space-y-2.5">
-                          <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#EB3B2D] tabular-nums">
-                            Article {String(post.number).padStart(2, '0')} ·{' '}
-                            {post.readTimeMinutes} min read · {post.sourceCount} sources
-                          </div>
-                          <h3 className="font-display text-xl font-semibold leading-snug text-neutral-950 dark:text-white group-hover:text-[#EB3B2D] transition-colors [text-wrap:balance]">
-                            {post.title}
-                          </h3>
-                          <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
-                            {post.excerpt}
-                          </p>
-                        </div>
-                        <div className="pt-4 mt-2 border-t border-neutral-200/80 dark:border-white/[0.06] flex items-center justify-between text-xs font-mono text-neutral-500">
-                          <span>{formatShortDate(post.publishedAt)}</span>
-                          <span className="inline-flex items-center gap-1 text-neutral-900 dark:text-neutral-200 group-hover:text-[#EB3B2D] transition-colors">
-                            <span>Read</span>
-                            <ArrowRight size={13} />
-                          </span>
-                        </div>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Batch 3 · Tier 3: Multimodal AI, Speech, Prompting, Context, RAG & Reliability (Articles 25–30) */}
-            {batch3ArchivePosts.length > 0 && (
-              <div className="space-y-6">
-                <div className="flex items-baseline justify-between border-b border-neutral-200 dark:border-white/[0.08] pb-3">
-                  <h2 className="font-display text-lg sm:text-xl font-semibold text-neutral-950 dark:text-white">
-                    Multimodal AI, Speech, Prompting, Context, RAG &amp; Reliability
-                  </h2>
-                  <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-500 tabular-nums">
-                    Articles 25 – 30
-                  </span>
-                </div>
-
-                <div className="divide-y divide-neutral-200 dark:divide-white/[0.08] border-b border-neutral-200 dark:border-white/[0.08]">
-                  {batch3ArchivePosts.map((post) => (
-                    <Link
-                      key={post.slug}
-                      to={getLocalizedBlogPath(activeLanguage, post.slug)}
-                      className="group py-6 grid grid-cols-1 md:grid-cols-12 gap-5 items-center hover:bg-neutral-100/50 dark:hover:bg-white/[0.015] -mx-3 px-3 rounded-xl transition-colors"
-                    >
-                      <div className="md:col-span-3 aspect-video w-full overflow-hidden rounded-xl border border-neutral-200 dark:border-white/[0.08] bg-[#0c0c0c]">
-                        <img
-                          src={post.featuredImage}
-                          alt={post.featuredImageAlt}
-                          width={1280}
-                          height={720}
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
-                        />
-                      </div>
-                      <div className="md:col-span-7 space-y-2">
-                        <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#EB3B2D] tabular-nums">
-                          Article {String(post.number).padStart(2, '0')} ·{' '}
-                          {post.category} · {formatShortDate(post.publishedAt)}
-                        </div>
-                        <h3 className="font-display text-lg sm:text-xl font-semibold leading-snug text-neutral-950 dark:text-white group-hover:text-[#EB3B2D] transition-colors">
-                          {post.title}
-                        </h3>
-                        <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
-                          {post.excerpt}
-                        </p>
-                      </div>
-                      <div className="md:col-span-2 flex md:flex-col md:items-end justify-between gap-2 text-xs font-mono text-neutral-500 tabular-nums">
-                        <span>{post.readTimeMinutes} min read</span>
-                        <span>{post.sourceCount} sources</span>
-                        <span className="inline-flex items-center gap-1 text-neutral-900 dark:text-white group-hover:text-[#EB3B2D] transition-colors">
-                          <span>Read</span>
-                          <ArrowRight size={13} />
-                        </span>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
+              );
+            })}
           </>
         )}
 
-        {/* Cross-Site VIZRA Navigation Footer Strip */}
-        <div className="pt-6 flex flex-wrap items-center justify-between gap-4 border-t border-neutral-200 dark:border-white/[0.08]">
+        {/* Cross-Site VIZRA Platform Resources Strip */}
+        <div className="pt-8 flex flex-col md:flex-row md:items-center justify-between gap-5 border-t border-neutral-200 dark:border-white/[0.08]">
           <div className="space-y-1">
-            <div className="text-[11px] font-mono uppercase tracking-[0.15em] text-neutral-500">
+            <div className="font-mono text-[11px] uppercase tracking-[0.15em] text-neutral-500 dark:text-neutral-400">
               VIZRA Platform Resources
             </div>
             <p className="text-sm text-neutral-600 dark:text-neutral-400">
               Apply these AI foundations directly inside the Omnia 1.0 studio and technical documentation.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             <Link
               to="/editorial-policy"
-              className="px-4 py-2 rounded-xl bg-neutral-100 dark:bg-[#171717] border border-neutral-200 dark:border-white/[0.1] hover:border-[#EB3B2D]/60 text-xs font-medium text-neutral-800 dark:text-neutral-200 transition-colors inline-flex items-center gap-2"
+              className="px-3.5 py-2 rounded-full bg-white dark:bg-[#111114] border border-neutral-300 dark:border-white/[0.12] hover:border-[#EB3B2D]/60 text-xs font-medium text-neutral-800 dark:text-neutral-200 transition-colors inline-flex items-center gap-2 whitespace-nowrap"
             >
               <span>Editorial Policy</span>
             </Link>
             <Link
               to="/authors"
-              className="px-4 py-2 rounded-xl bg-neutral-100 dark:bg-[#171717] border border-neutral-200 dark:border-white/[0.1] hover:border-[#EB3B2D]/60 text-xs font-medium text-neutral-800 dark:text-neutral-200 transition-colors inline-flex items-center gap-2"
+              className="px-3.5 py-2 rounded-full bg-white dark:bg-[#111114] border border-neutral-300 dark:border-white/[0.12] hover:border-[#EB3B2D]/60 text-xs font-medium text-neutral-800 dark:text-neutral-200 transition-colors inline-flex items-center gap-2 whitespace-nowrap"
             >
               <span>Authors &amp; Reviewers</span>
             </Link>
             <Link
               to="/docs"
-              className="px-4 py-2 rounded-xl bg-neutral-100 dark:bg-[#171717] border border-neutral-200 dark:border-white/[0.1] hover:border-[#EB3B2D]/60 text-xs font-medium text-neutral-800 dark:text-neutral-200 transition-colors inline-flex items-center gap-2"
+              className="px-3.5 py-2 rounded-full bg-white dark:bg-[#111114] border border-neutral-300 dark:border-white/[0.12] hover:border-[#EB3B2D]/60 text-xs font-medium text-neutral-800 dark:text-neutral-200 transition-colors inline-flex items-center gap-2 whitespace-nowrap"
             >
-              <BookOpen size={14} className="text-[#EB3B2D]" />
+              <BookOpen size={13} className="text-[#EB3B2D]" aria-hidden="true" />
               <span>Documentation</span>
             </Link>
             <Link
               to="/features"
-              className="px-4 py-2 rounded-xl bg-neutral-100 dark:bg-[#171717] border border-neutral-200 dark:border-white/[0.1] hover:border-[#EB3B2D]/60 text-xs font-medium text-neutral-800 dark:text-neutral-200 transition-colors inline-flex items-center gap-2"
+              className="px-3.5 py-2 rounded-full bg-white dark:bg-[#111114] border border-neutral-300 dark:border-white/[0.12] hover:border-[#EB3B2D]/60 text-xs font-medium text-neutral-800 dark:text-neutral-200 transition-colors inline-flex items-center gap-2 whitespace-nowrap"
             >
-              <Layers size={14} className="text-[#EB3B2D]" />
+              <Layers size={13} className="text-[#EB3B2D]" aria-hidden="true" />
               <span>Platform Features</span>
             </Link>
             <Link
               to="/studio"
-              className="px-4 py-2 rounded-xl bg-neutral-100 dark:bg-[#171717] border border-neutral-200 dark:border-white/[0.1] hover:border-[#EB3B2D]/60 text-xs font-medium text-neutral-800 dark:text-neutral-200 transition-colors inline-flex items-center gap-2"
+              className="px-3.5 py-2 rounded-full bg-white dark:bg-[#111114] border border-neutral-300 dark:border-white/[0.12] hover:border-[#EB3B2D]/60 text-xs font-medium text-neutral-800 dark:text-neutral-200 transition-colors inline-flex items-center gap-2 whitespace-nowrap"
             >
-              <Cpu size={14} className="text-[#EB3B2D]" />
+              <Cpu size={13} className="text-[#EB3B2D]" aria-hidden="true" />
               <span>Creative Studio</span>
             </Link>
           </div>

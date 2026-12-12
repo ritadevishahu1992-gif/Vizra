@@ -245,22 +245,23 @@ export const BlogLanguageSelector: React.FC<BlogLanguageSelectorProps> = ({
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={`Blog language selector. Current language: ${currentMeta.englishName} (${currentMeta.nativeName})`}
-        className={`inline-flex items-center gap-2 rounded-lg border transition-colors ${
+        className={`inline-flex items-center justify-between gap-2 rounded-full border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
           compact
-            ? 'px-3 py-1.5 text-xs'
-            : 'px-3.5 py-2 text-xs sm:text-sm'
-        } border-neutral-200 dark:border-white/15 bg-white dark:bg-[#141414] text-neutral-900 dark:text-white hover:border-[#eb3b2d]/60 focus:outline-none focus:ring-2 focus:ring-[#eb3b2d]/40`}
+            ? 'h-8 px-3 text-xs'
+            : 'h-10 px-3.5 text-xs sm:text-[13px]'
+        } border-neutral-300 dark:border-white/[0.14] bg-white dark:bg-[#111114] text-neutral-900 dark:text-[#F5F5F5] hover:border-[#C81E1E]/60 dark:hover:border-[#EB3B2D]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]`}
       >
-        <Globe size={compact ? 14 : 15} className="text-[#eb3b2d] shrink-0" />
-        <span className="font-medium truncate max-w-[140px]" dir={currentMeta.dir}>
+        <Globe size={compact ? 14 : 15} className="text-[#C81E1E] dark:text-[#EB3B2D] shrink-0" aria-hidden="true" />
+        <span className="font-medium truncate max-w-[135px]" dir={currentMeta.dir}>
           {currentMeta.nativeName}
         </span>
-        <span className="hidden sm:inline font-mono text-[10px] uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+        <span className="font-mono text-[10px] uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
           {currentMeta.bcp47}
         </span>
         <ChevronDown
           size={14}
-          className={`text-neutral-400 transition-transform ${open ? 'rotate-180' : ''}`}
+          className={`text-neutral-500 dark:text-neutral-400 transition-transform shrink-0 ${open ? 'rotate-180' : ''}`}
+          aria-hidden="true"
         />
       </button>
 

@@ -280,22 +280,22 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-200 select-none ${
         isScrolled
-          ? 'bg-white/90 dark:bg-[#09090B]/92 backdrop-blur-xl border-b border-neutral-200 dark:border-white/[0.08]'
-          : 'bg-white/80 dark:bg-[#09090B]/75 backdrop-blur-md border-b border-neutral-200/70 dark:border-white/[0.05]'
+          ? 'bg-white/95 dark:bg-[#080808]/95 backdrop-blur-xl border-b border-neutral-200 dark:border-white/[0.08]'
+          : 'bg-white/85 dark:bg-[#080808]/85 backdrop-blur-md border-b border-neutral-200/70 dark:border-white/[0.06]'
       }`}
     >
       <nav
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-4"
+        className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-10 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4"
         aria-label="Main Navigation"
       >
         {/* Left Zone: Brand Lockup & Consolidated Desktop Navigation */}
-        <div className="flex items-center gap-7 lg:gap-9 min-w-0">
+        <div className="flex items-center gap-6 lg:gap-9 min-w-0">
           <Link
             to="/"
-            className="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] rounded-md shrink-0 transition-transform duration-150 hover:scale-[1.02] active:scale-[0.98]"
+            className="flex items-center gap-2 sm:gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] rounded-md shrink-0 transition-transform duration-150 hover:scale-[1.02] active:scale-[0.98]"
           >
-            <VizraLogo size={23} />
-            <span className="font-display text-[17px] font-bold tracking-tight text-neutral-900 dark:text-white transition-opacity group-hover:opacity-90 whitespace-nowrap">
+            <VizraLogo size={22} />
+            <span className="font-display text-[16px] sm:text-[17px] font-bold tracking-tight text-neutral-900 dark:text-[#F5F5F5] transition-opacity group-hover:opacity-90 whitespace-nowrap">
               Vizra
             </span>
           </Link>
@@ -570,17 +570,17 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
               closeDropdownsImmediately();
               handleLaunch();
             }}
-            className="h-9 px-2.5 sm:px-3.5 text-xs sm:text-[13px] font-display font-medium rounded-lg bg-neutral-950 hover:bg-neutral-800 text-white dark:bg-[#16161B] dark:hover:bg-[#1E1E25] dark:text-white border border-neutral-950 dark:border-white/[0.22] hover:border-[#EB3B2D]/60 transition-colors duration-150 inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
+            className="h-8 sm:h-9 px-2.5 sm:px-4 text-[11px] sm:text-[13px] font-display font-semibold rounded-full bg-[#DC2626] hover:bg-[#B91C1C] dark:bg-[#DC2626] dark:hover:bg-[#EF4444] text-white border border-[#EF4444]/40 transition-colors duration-150 inline-flex items-center gap-1 sm:gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] focus-visible:ring-offset-2 focus-visible:ring-offset-[#080808]"
           >
             <span>Launch Omnia</span>
-            <ArrowUpRight size={14} className="text-[#EB3B2D] shrink-0" />
+            <ArrowUpRight size={13} className="text-white/95 shrink-0" aria-hidden="true" />
           </button>
 
           {/* Mobile Hamburger Toggle */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden h-9 w-9 inline-flex items-center justify-center rounded-lg text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:text-white dark:hover:bg-white/[0.06] border border-transparent hover:border-neutral-200 dark:hover:border-white/[0.08] transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
+            className="lg:hidden h-8 w-8 sm:h-9 sm:w-9 inline-flex items-center justify-center rounded-lg text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:text-white dark:hover:bg-white/[0.06] border border-transparent hover:border-neutral-200 dark:hover:border-white/[0.1] transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
             aria-label="Toggle Navigation Menu"
             aria-expanded={mobileMenuOpen}
           >

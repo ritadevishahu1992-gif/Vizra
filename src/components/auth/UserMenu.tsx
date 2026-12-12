@@ -30,9 +30,9 @@ export const UserMenu: React.FC = () => {
       <button
         type="button"
         onClick={openLoginModal}
-        className="h-9 px-2.5 sm:px-3 rounded-lg text-xs sm:text-[13px] font-medium text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:text-white dark:hover:bg-white/[0.06] border border-transparent hover:border-neutral-200 dark:hover:border-white/[0.08] transition-colors duration-150 cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
+        className="h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-full text-[11px] sm:text-[13px] font-medium text-neutral-800 hover:text-neutral-950 bg-neutral-100/70 hover:bg-neutral-200/80 dark:text-neutral-200 dark:hover:text-white dark:bg-white/[0.03] dark:hover:bg-white/[0.08] border border-neutral-300 dark:border-white/[0.16] hover:border-neutral-400 dark:hover:border-white/[0.28] transition-colors duration-150 cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
       >
-        <User size={14} className="hidden sm:block text-neutral-500 dark:text-neutral-400" />
+        <User size={13} className="hidden md:block text-neutral-500 dark:text-neutral-400" aria-hidden="true" />
         <span>Log in</span>
       </button>
     );
