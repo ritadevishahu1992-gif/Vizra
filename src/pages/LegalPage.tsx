@@ -64,6 +64,7 @@ export const LegalPage: React.FC = () => {
     const updated = commitCookieConsentDecision({
       action: 'WITHDRAW',
       functional: false,
+      personalization: false,
       analytics: false,
       advertising: false,
       marketing: false,
@@ -257,16 +258,16 @@ export const LegalPage: React.FC = () => {
                   </div>
                   <div className="p-2.5 rounded-xl bg-neutral-50 dark:bg-[#090909] border border-neutral-200 dark:border-white/[0.06]">
                     <div className="text-[10px] font-mono uppercase text-neutral-500">
-                      Functional
+                      Personalization
                     </div>
                     <div
                       className={`font-semibold mt-0.5 ${
-                        consentRecord?.functional
+                        consentRecord?.personalization
                           ? 'text-emerald-600 dark:text-emerald-400'
                           : 'text-neutral-500 dark:text-neutral-400'
                       }`}
                     >
-                      {consentRecord?.functional ? 'Enabled' : 'Disabled'}
+                      {consentRecord?.personalization ? 'Enabled' : 'Disabled'}
                     </div>
                   </div>
                 </div>

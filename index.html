@@ -4,8 +4,33 @@
     <script>
       (function () {
         window.dataLayer = window.dataLayer || [];
-        window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
-        window.gtag('consent', 'default', {
+        function gtag() {
+          window.dataLayer.push(arguments);
+        }
+        window.gtag = gtag;
+
+        var eeaUkChRegions = [
+          'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR',
+          'DE', 'GR', 'HU', 'IS', 'IE', 'IT', 'LV', 'LI', 'LT', 'LU',
+          'MT', 'NL', 'NO', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE',
+          'GB', 'CH'
+        ];
+
+        // 1. Region-specific strict defaults (EEA, UK, Switzerland)
+        gtag('consent', 'default', {
+          ad_storage: 'denied',
+          ad_user_data: 'denied',
+          ad_personalization: 'denied',
+          analytics_storage: 'denied',
+          functionality_storage: 'denied',
+          personalization_storage: 'denied',
+          security_storage: 'granted',
+          wait_for_update: 500,
+          region: eeaUkChRegions
+        });
+
+        // 2. Global privacy-first defaults before any Google tag executes
+        gtag('consent', 'default', {
           ad_storage: 'denied',
           ad_user_data: 'denied',
           ad_personalization: 'denied',
@@ -15,6 +40,10 @@
           security_storage: 'granted',
           wait_for_update: 500
         });
+
+        gtag('set', 'ads_data_redaction', true);
+        gtag('set', 'url_passthrough', false);
+
         var currentPath = (window.location.pathname || '/').replace(/\/+$/, '').toLowerCase() || '/';
         var editorialExact = { '/docs': 1, '/knowledge': 1, '/blog': 1 };
         var isEditorialAdRoute = Boolean(editorialExact[currentPath] || (currentPath.indexOf('/blog/') === 0 && currentPath.length > 6));
@@ -24,39 +53,55 @@
           var eeaExtra = { 'atlantic/reykjavik': 1, 'atlantic/azores': 1, 'atlantic/canary': 1, 'atlantic/madeira': 1, 'atlantic/faroe': 1, 'arctic/longyearbyen': 1 };
           inConsentRegion = tz.indexOf('europe/') === 0 || Boolean(eeaExtra[tz]);
         } catch (e) {}
+
         window.adsbygoogle = window.adsbygoogle || [];
         window.adsbygoogle.requestNonPersonalizedAds = 1;
         window.adsbygoogle.pauseAdRequests = (!isEditorialAdRoute || inConsentRegion) ? 1 : 0;
+
+        // 3. Synchronously restore saved preferences for returning visitors BEFORE GTM loads
         try {
           var raw = localStorage.getItem('vizra_cookie_consent_v1');
           if (raw) {
             var saved = JSON.parse(raw);
             if (saved && saved.consentVersion === '2.0' && saved.policyVersion === '2026-12-06') {
-              var adsOk = isEditorialAdRoute && Boolean(saved.advertising || saved.marketing);
               var analyticsOk = Boolean(saved.analytics);
-              window.gtag('consent', 'update', {
-                ad_storage: adsOk ? 'granted' : 'denied',
-                ad_user_data: adsOk ? 'granted' : 'denied',
-                ad_personalization: adsOk ? 'granted' : 'denied',
+              var advertisingOk = Boolean(saved.advertising || saved.marketing);
+              var personalizationOk = typeof saved.personalization === 'boolean'
+                ? saved.personalization
+                : Boolean(saved.functional);
+              var updatePayload = {
+                ad_storage: advertisingOk ? 'granted' : 'denied',
+                ad_user_data: advertisingOk ? 'granted' : 'denied',
+                ad_personalization: personalizationOk ? 'granted' : 'denied',
                 analytics_storage: analyticsOk ? 'granted' : 'denied',
-                functionality_storage: saved.functional ? 'granted' : 'denied',
-                personalization_storage: adsOk ? 'granted' : 'denied',
+                functionality_storage: personalizationOk ? 'granted' : 'denied',
+                personalization_storage: personalizationOk ? 'granted' : 'denied',
                 security_storage: 'granted'
-              });
-              window.adsbygoogle.requestNonPersonalizedAds = adsOk ? 0 : 1;
-              window.adsbygoogle.pauseAdRequests = (!isEditorialAdRoute || (inConsentRegion && !adsOk)) ? 1 : 0;
-              if ((analyticsOk || adsOk) && !document.querySelector('script[data-vizra-gtm="GTM-PKHBJKZ2"]')) {
-                window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
-                var gtmScript = document.createElement('script');
-                gtmScript.async = true;
-                gtmScript.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-PKHBJKZ2';
-                gtmScript.setAttribute('data-vizra-gtm', 'GTM-PKHBJKZ2');
-                document.head.appendChild(gtmScript);
-              }
+              };
+              gtag('consent', 'update', updatePayload);
+              gtag('set', 'ads_data_redaction', !advertisingOk);
+              window.__VIZRA_LAST_CONSENT_SIGNAL__ = JSON.stringify(updatePayload);
+              var editorialAdsOk = isEditorialAdRoute && advertisingOk;
+              window.adsbygoogle.requestNonPersonalizedAds = (editorialAdsOk && personalizationOk) ? 0 : 1;
+              window.adsbygoogle.pauseAdRequests = (!isEditorialAdRoute || (inConsentRegion && !editorialAdsOk)) ? 1 : 0;
             }
           }
         } catch (e) {}
       })();
+    </script>
+    <!-- Google Tag Manager (loads strictly AFTER Consent Mode v2 defaults are initialized) -->
+    <script data-vizra-gtm-loader="GTM-PKHBJKZ2">
+      (function (w, d, s, l, i) {
+        w[l] = w[l] || [];
+        w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+        var f = d.getElementsByTagName(s)[0];
+        var j = d.createElement(s);
+        var dl = l !== 'dataLayer' ? '&l=' + l : '';
+        j.async = true;
+        j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+        j.setAttribute('data-vizra-gtm', i);
+        f.parentNode.insertBefore(j, f);
+      })(window, document, 'script', 'dataLayer', 'GTM-PKHBJKZ2');
     </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
