@@ -4,15 +4,15 @@ export const article11: BlogPost = {
   "number": 11,
   "slug": "how-machine-learning-models-are-trained",
   "title": "How Machine Learning Models Are Trained",
-  "seoTitle": "How Machine Learning Models Are Trained: From Raw Data to Deployed AI — Vizra Blog",
-  "description": "A technical guide to how machine learning models are trained—covering learning paradigms, data pipelines, loss functions, optimization, distributed hardware, and post-training.",
+  "seoTitle": "How Machine Learning Models Are Trained | VIZRA",
+  "description": "Step through the machine learning training lifecycle: data splits, forward passes, loss computation, optimization loops, and distributed scaling.",
   "excerpt": "Every capable AI system begins as a blank grid of random numbers. Here is how modern engineering transforms raw data, mathematical objectives, and clusters of thousands of accelerators into models that fold proteins, write code, and reason through complex problems.",
   "publishedAt": "2026-11-22",
   "updatedAt": "2026-11-30",
-  "category": "Machine Learning & Advanced AI",
+  "category": "Machine Learning & Systems",
   "series": "Batch 2 · Machine Learning & Advanced AI",
-  "author": "VIZRA Editorial Research",
-  "authorRole": "AI Engineering & Technical Editorial Desk",
+  "author": "Anish",
+  "authorRole": "Co-Founder & Technical Accuracy Reviewer · VIZRA",
   "readTimeMinutes": 24,
   "primaryKeyword": "how machine learning models are trained",
   "secondaryKeywords": [
@@ -41,7 +41,7 @@ export const article11: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Conventional software is written by hand. A programmer anticipates the conditions a system will face, encodes explicit rules, and compiles those instructions into deterministic logic. Machine learning flips that workflow on its head. Instead of writing rules to map inputs to outputs, engineers define a flexible mathematical structure—a model—and expose it to vast quantities of data so the system discovers the mapping itself."
+          "text": "Conventional software is written by hand. A programmer anticipates the conditions a system will face, encodes explicit rules, and compiles those instructions into deterministic logic. [Machine learning](/blog/machine-learning-explained-how-machines-learn-from-data) flips that workflow on its head. Instead of writing rules to map inputs to outputs, engineers define a flexible mathematical structure—a model—and expose it to vast quantities of data so the system discovers the mapping itself."
         },
         {
           "type": "paragraph",
@@ -72,11 +72,11 @@ export const article11: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Unlocking multi-layer networks required a reliable way to assign credit—or blame—to intermediate \"hidden\" layers that never directly touch the final output. In October 1986, David Rumelhart, Geoffrey Hinton, and Ronald Williams published a four-page paper in *Nature* demonstrating backpropagation: an application of the multivariable chain rule that propagates output errors backward through a network so every internal weight can be updated systematically [2]. Backpropagation enabled hidden layers to learn internal representations— edges, shapes, syntactic roles—without human engineers designing those features by hand."
+          "text": "Unlocking multi-layer networks required a reliable way to assign credit—or blame—to intermediate \"hidden\" layers that never directly touch the final output. In October 1986, David Rumelhart, Geoffrey Hinton, and Ronald Williams published a four-page paper in *Nature* demonstrating [backpropagation](/blog/gradient-descent-and-backpropagation-explained): an application of the multivariable chain rule that propagates output errors backward through a network so every internal weight can be updated systematically [2]. Backpropagation enabled hidden layers to learn internal representations— edges, shapes, syntactic roles—without human engineers designing those features by hand."
         },
         {
           "type": "paragraph",
-          "text": "For two decades, deep networks still struggled against limited datasets, vanishing gradients, and modest central processing unit (CPU) speeds. That ceiling shattered in 2012. Alex Krizhevsky, Ilya Sutskever, and Geoffrey Hinton trained a deep convolutional neural network— later known as AlexNet —on more than 1.2 million labeled images across 1,000 categories for the ImageNet Large Scale Visual Recognition Challenge [3]. Running across two consumer NVIDIA GTX 580 graphics proce s sing units (GPUs) with 3 GB of memory each, AlexNet achieved a top-5 test error rate of 15.3%, beating the second-place entry's 26.2% by more than ten percentage points [3]. The result established a template that still governs the field: pair deep architectures with large datasets and parallel GPU acceleration."
+          "text": "For two decades, deep networks still struggled against limited datasets, vanishing gradients, and modest central processing unit (CPU) speeds. That ceiling shattered in 2012. Alex Krizhevsky, Ilya Sutskever, and Geoffrey Hinton trained a deep convolutional neural network— later known as AlexNet —on more than 1.2 million labeled images across 1,000 categories for the ImageNet Large Scale Visual Recognition Challenge [3]. Running across two consumer NVIDIA GTX 580 graphics proce s sing units ([GPUs](/blog/history-of-computing-and-role-in-artificial-intelligence)) with 3 GB of memory each, AlexNet achieved a top-5 test error rate of 15.3%, beating the second-place entry's 26.2% by more than ten percentage points [3]. The result established a template that still governs the field: pair deep architectures with large datasets and parallel GPU acceleration."
         },
         {
           "type": "paragraph",
@@ -114,7 +114,7 @@ export const article11: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "In supervised learning, every training example is paired with an explicit ground-truth label—an image labeled \"melanoma,\" a credit transaction labeled \"fraudulent,\" or a house listing paired with its closing price. The model predicts an output from the input, compares its prediction against the label, and adjusts its parameters to shrink the discrepancy. Supervised learning powers high-precision diagnostic classifiers, demand forecasting, and structured tabular modeling. Its primary constraint is economic and logistical: human annotation is slow, expensive, and difficult to scale to billions of examples."
+          "text": "In [supervised learning](/blog/supervised-unsupervised-reinforcement-learning-explained), every training example is paired with an explicit ground-truth label—an image labeled \"melanoma,\" a credit transaction labeled \"fraudulent,\" or a house listing paired with its closing price. The model predicts an output from the input, compares its prediction against the label, and adjusts its parameters to shrink the discrepancy. Supervised learning powers high-precision diagnostic classifiers, demand forecasting, and structured tabular modeling. Its primary constraint is economic and logistical: human annotation is slow, expensive, and difficult to scale to billions of examples."
         }
       ]
     },
@@ -140,7 +140,7 @@ export const article11: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "In natural language processing, two self-supervised formulations reshaped the field. In October 2018, Google researchers introduced BERT (Bidirectional Encoder Representations from Transformers), which randomly masks words inside a sentence and trains the network to reconstruct them using both left and right context [11]. Autoregressive language models—the family behind modern generative assistants—use an even simpler objective: next-token prediction, where every token in a document serves as the target label for all tokens preceding it. In computer vision, contrastive self-supervised frameworks such as SimCLR (published by Ting Chen, Simon Kornblith, Mohammad Norouzi, and Geoffrey Hinton in 2020) create two differently augmented views of the same image—via random cropping and color distortion—and train the network to pull those paired views together in embedding space while pushing views of different images apart [17]. On ImageNet, a linear classifier placed atop SimCLR's self-supervised representations reached 76.5% top-1 accuracy, matching a fully supervised ResNet-50, and fine-tuning on just 1% of labels achieved 85.8% top-5 accuracy [17]."
+          "text": "In natural language processing, two self-supervised formulations reshaped the field. In October 2018, Google researchers introduced BERT (Bidirectional Encoder Representations from Transformers), which randomly masks words inside a sentence and trains the network to reconstruct them using both left and right context [11]. Autoregressive language models—the family behind modern generative assistants—use an even simpler objective: next-token [prediction](/blog/how-ai-models-evaluate-and-generate-predictions), where every token in a document serves as the target label for all tokens preceding it. In computer vision, contrastive self-supervised frameworks such as SimCLR (published by Ting Chen, Simon Kornblith, Mohammad Norouzi, and Geoffrey Hinton in 2020) create two differently augmented views of the same image—via random cropping and color distortion—and train the network to pull those paired views together in embedding space while pushing views of different images apart [17]. On ImageNet, a linear classifier placed atop SimCLR's self-supervised representations reached 76.5% top-1 accuracy, matching a fully supervised ResNet-50, and fine-tuning on just 1% of labels achieved 85.8% top-5 accuracy [17]."
         }
       ]
     },
@@ -273,7 +273,7 @@ export const article11: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "When working with limited datasets, engineers frequently use k -fold cross-validation, rotating the validation fold across k partitions to reduce variance in performance estimates. Critically, splits must respect data structure: time-series forecasting requires chronological splits so future data never leaks into past training windows, and medical imaging requires patient-level splits so scans from the same person never appear in both training and test sets. Data leakage —whether through subtle preprocessing errors like computing normalization statistics across the entire dataset before splitting, or through web-scale benchmark contamination where public evaluation questions accidentally enter a pre-training crawl [26]—silently inflates reported accuracy while leaving production reliability degraded. (For a deeper look at how models balance memorization and generalization, see *Overfitting and Underfitting in Machine Learning*.)"
+          "text": "When working with limited datasets, engineers frequently use k -fold cross-validation, rotating the validation fold across k partitions to reduce variance in performance estimates. Critically, splits must respect data structure: time-series forecasting requires chronological splits so future data never leaks into past training windows, and medical imaging requires patient-level splits so scans from the same person never appear in both training and test sets. Data leakage —whether through subtle preprocessing errors like computing normalization statistics across the entire dataset before splitting, or through web-scale benchmark contamination where public evaluation questions accidentally enter a pre-training crawl [26]—silently inflates reported accuracy while leaving production reliability degraded. (For a deeper look at how models balance memorization and generalization, see *[Overfitting](/blog/overfitting-and-underfitting-in-machine-learning) and Underfitting in Machine Learning*.)"
         }
       ]
     },
@@ -723,7 +723,7 @@ export const article11: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "How should an organization divide a fixed multi-million-dollar compute budget between building a larger model (N parameters) and feeding it more training data (D tokens)? For a dense Transformer, training compute scales approximately as C ≈ 6ND FLOPs [16]. In January 2020, Jared Kaplan and colleagues at OpenAI published empirical power-law scaling laws showing that cross-entropy loss decreases predictably over more than seven orders of magnitude in compute, model size, and dataset size, initially concluding that compute budgets should favor scaling model size much faster than token count [16]."
+          "text": "How should an organization divide a fixed multi-million-dollar compute budget between building a larger model (N parameters) and feeding it more [training data](/blog/how-data-powers-modern-artificial-intelligence) (D tokens)? For a dense Transformer, training compute scales approximately as C ≈ 6ND FLOPs [16]. In January 2020, Jared Kaplan and colleagues at OpenAI published empirical power-law scaling laws showing that cross-entropy loss decreases predictably over more than seven orders of magnitude in compute, model size, and dataset size, initially concluding that compute budgets should favor scaling model size much faster than token count [16]."
         },
         {
           "type": "image",
@@ -1110,21 +1110,31 @@ export const article11: BlogPost = {
     }
   ],
   "relatedSlugs": [
-    "gradient-descent-and-backpropagation-explained",
-    "overfitting-and-underfitting-in-machine-learning",
-    "what-are-foundation-models",
+    "machine-learning-explained-how-machines-learn-from-data",
+    "history-of-computing-and-role-in-artificial-intelligence",
+    "supervised-unsupervised-reinforcement-learning-explained",
     "how-data-powers-modern-artificial-intelligence"
   ],
   "internalLinks": [
     {
-      "label": "Explore Omnia 1.0 Workspace",
-      "href": "/ai",
-      "description": "Test modern post-trained reasoning, grounded citations, and multimodal workflows directly in VIZRA."
+      "label": "Machine Learning Explained: How Machines Learn from Data",
+      "href": "/blog/machine-learning-explained-how-machines-learn-from-data",
+      "description": "Learn how machine learning works from loss functions, gradient descent, and regularization to classical algorithms, production drift, and TabPFN."
     },
     {
-      "label": "VIZRA Public Documentation",
-      "href": "/docs",
-      "description": "Read technical guides on prompting, workspace architecture, and model operating boundaries."
+      "label": "The History of Computing and Its Role in Artificial Intelligence",
+      "href": "/blog/history-of-computing-and-role-in-artificial-intelligence",
+      "description": "From Babbage and transistors to CUDA GPUs, Google TPU v7 (Ironwood), HBM4 memory walls, and liquid-cooled clusters powering modern AI systems."
+    },
+    {
+      "label": "Supervised, Unsupervised and Reinforcement Learning Explained",
+      "href": "/blog/supervised-unsupervised-reinforcement-learning-explained",
+      "description": "Compare supervised, unsupervised, self-supervised, and reinforcement learning paradigms, including objectives, trade-offs, and production use cases."
+    },
+    {
+      "label": "How Data Powers Modern Artificial Intelligence",
+      "href": "/blog/how-data-powers-modern-artificial-intelligence",
+      "description": "See how training data quality, curation, deduplication, labeling, synthetic generation, and data governance shape modern AI model performance."
     }
   ],
   "body": [

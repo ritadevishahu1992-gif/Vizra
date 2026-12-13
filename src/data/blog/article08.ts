@@ -4,15 +4,15 @@ export const article08: BlogPost = {
   "number": 8,
   "slug": "how-data-powers-modern-artificial-intelligence",
   "title": "How Data Powers Modern Artificial Intelligence",
-  "seoTitle": "How Data Powers Modern Artificial Intelligence (2026) — Vizra Blog",
-  "description": "Examine the data-centric engine of AI: multimodal data pipelines, deduplication, Common Crawl, synthetic data collapse vs. verification, bias audits, C2PA v2.5, and EU AI Act Article 53.",
+  "seoTitle": "How Data Powers Modern Artificial Intelligence | VIZRA",
+  "description": "See how training data quality, curation, deduplication, labeling, synthetic generation, and data governance shape modern AI model performance.",
   "excerpt": "Model architectures converge rapidly; training data remains the decisive moat and the primary source of failure. Explore how modern data pipelines curate, filter, verify, and govern trillions of tokens.",
   "publishedAt": "2026-11-29",
   "updatedAt": "2026-11-30",
   "category": "AI Foundations",
   "series": "Batch 1 · AI Foundations",
-  "author": "VIZRA Editorial Research",
-  "authorRole": "AI Engineering & Technical Editorial Desk",
+  "author": "Anish",
+  "authorRole": "Co-Founder & Technical Accuracy Reviewer · VIZRA",
   "readTimeMinutes": 21,
   "primaryKeyword": "how data powers AI",
   "secondaryKeywords": [
@@ -41,11 +41,11 @@ export const article08: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "For much of machine learning's academic history, progress followed a model-centric playbook—even as Google researchers Alon Halevy, Peter Norvig, and Fernando Pereira demonstrated in 2009 that on real-world web tasks, broader data coverage routinely outweighs subtle algorithmic tweaks [1]. Researchers held a benchmark dataset fixed—whether handwritten digits, news wire articles, or curated object photographs—and competed to invent cleverer architectures, loss functions, or optimization tricks to squeeze out an extra percentage point of accuracy. That paradigm delivered extraordinary architectural advances, but it left a blind spot in production engineering, where datasets are rarely static, clean, or complete."
+          "text": "For much of [machine learning](/blog/machine-learning-explained-how-machines-learn-from-data)'s academic history, progress followed a model-centric playbook—even as Google researchers Alon Halevy, Peter Norvig, and Fernando Pereira demonstrated in 2009 that on real-world web tasks, broader data coverage routinely outweighs subtle algorithmic tweaks [1]. Researchers held a benchmark dataset fixed—whether handwritten digits, news wire articles, or curated object photographs—and competed to invent cleverer architectures, loss functions, or optimization tricks to squeeze out an extra percentage point of accuracy. That paradigm delivered extraordinary architectural advances, but it left a blind spot in production engineering, where datasets are rarely static, clean, or complete."
         },
         {
           "type": "paragraph",
-          "text": "In 2021, computer scientist Andrew Ng catalyzed a formal correction through a series of talks and the inaugural NeurIPS Data-Centric AI Workshop, co-organized with researchers including Lora Aroyo, Greg Diamos, Cody Coleman, Vijay Janapa Reddi, and Joaquin Vanschoren [2]. Data-centric AI flips the experimental constant: rather than holding the dataset fixed while iterating endlessly on model code, engineers hold a solid baseline architecture fixed and systematically improve the data—resolving inconsistent labels, closing edge-case coverage gaps, removing corrupted records, and aligning training distributions with real-world deployment conditions [3]. In industrial inspection, medical diagnostics, or document extraction, tightening labeling guidelines across a few thousand ambiguous examples often yields larger reliability gains than swapping in a vastly more expensive neural network."
+          "text": "In 2021, computer scientist Andrew Ng catalyzed a formal correction through a series of talks and the inaugural NeurIPS Data-Centric AI Workshop, co-organized with researchers including Lora Aroyo, Greg Diamos, Cody Coleman, Vijay Janapa Reddi, and Joaquin Vanschoren [2]. Data-centric AI flips the experimental constant: rather than holding the dataset fixed while iterating endlessly on model code, engineers hold a solid baseline architecture fixed and systematically improve the data—resolving inconsistent labels, closing edge-case coverage gaps, removing corrupted records, and aligning training distributions with real-world deployment conditions [3]. In industrial inspection, medical diagnostics, or document extraction, tightening labeling guidelines across a few thousand ambiguous examples often yields larger [reliability](/blog/limitations-of-generative-ai-hallucinations-bias-reliability) gains than swapping in a vastly more expensive neural network."
         },
         {
           "type": "paragraph",
@@ -84,7 +84,7 @@ export const article08: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Human preference and interaction data shapes how pretrained models behave once they leave the lab. As detailed in Supervised, Unsupervised and Reinforcement Learning Explained, raw pretraining teaches a model to predict plausible continuations, not to follow instructions safely or accurately. Post-training relies on curated instruction-response demonstrations for supervised fine-tuning (SFT), pairwise human preference rankings for Reinforcement Learning from Human Feedback (RLHF) or Direct Preference Optimization (DPO), and domain-expert rubrics covering medicine, law, and software engineering [7]. Compared to trillion-token pretraining dumps, preference datasets are tiny—often tens of thousands to a few million examples—yet they exert outsized leverage over helpfulness, refusal calibration, and factual discipline."
+          "text": "Human preference and interaction data shapes how pretrained models behave once they leave the lab. As detailed in Supervised, Unsupervised and [Reinforcement Learning](/blog/supervised-unsupervised-reinforcement-learning-explained) Explained, raw pretraining teaches a model to predict plausible continuations, not to follow instructions safely or accurately. Post-training relies on curated instruction-response demonstrations for supervised [fine-tuning](/blog/fine-tuning-vs-rag-adapting-ai-models) (SFT), pairwise human preference rankings for Reinforcement Learning from Human Feedback (RLHF) or Direct Preference Optimization (DPO), and domain-expert rubrics covering medicine, law, and software engineering [7]. Compared to trillion-token pretraining dumps, preference datasets are tiny—often tens of thousands to a few million examples—yet they exert outsized leverage over helpfulness, refusal calibration, and factual discipline."
         },
         {
           "type": "table",
@@ -136,7 +136,7 @@ export const article08: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Raw data almost never enters a GPU cluster directly. Between the open web or an enterprise database and a model's gradient updates lies a multi-stage data engineering pipeline that frequently consumes as much engineering ingenuity—and a substantial fraction of the compute budget—as model training itself."
+          "text": "Raw data almost never enters a GPU cluster directly. Between the open web or an enterprise database and a model's gradient updates lies a multi-stage data engineering pipeline that frequently consumes as much engineering ingenuity—and a substantial fraction of the compute budget—as [model training](/blog/how-machine-learning-models-are-trained) itself."
         },
         {
           "type": "image",
@@ -269,7 +269,7 @@ export const article08: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "In June 2009, Jia Deng, Wei Dong, Richard Socher, Li-Jia Li, Kai Li, and Fei-Fei Li introduced ImageNet at CVPR—a hierarchical visual database organized around the WordNet semantic tree that grew to contain more than 14 million human-annotated images across tens of thousands of categories [12]. Paired with the annual ImageNet Large Scale Visual Recognition Challenge (ILSVRC), which ran from 2010 through 2017 [13], ImageNet provided the standardized, high-scale proving ground that catalyzed the deep convolutional neural network revolution in 2012. Prior vision datasets were simply too small to reveal the power of deep overparameterized networks without overfitting."
+          "text": "In June 2009, Jia Deng, Wei Dong, Richard Socher, Li-Jia Li, Kai Li, and Fei-Fei Li introduced ImageNet at CVPR—a hierarchical visual database organized around the WordNet semantic tree that grew to contain more than 14 million human-annotated images across tens of thousands of categories [12]. Paired with the annual ImageNet Large Scale Visual Recognition Challenge (ILSVRC), which ran from 2010 through 2017 [13], ImageNet provided the standardized, high-scale proving ground that catalyzed the deep convolutional neural network revolution in 2012. Prior vision datasets were simply too small to reveal the power of deep overparameterized networks without [overfitting](/blog/overfitting-and-underfitting-in-machine-learning)."
         },
         {
           "type": "paragraph",
@@ -546,7 +546,7 @@ export const article08: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Data is neither a passive commodity nor an infinite background resource; it is the active architecture through which modern artificial intelligence encounters the world. From ImageNet's structured taxonomy and Common Crawl's petabyte-scale web archives to FineWeb's classifier-filtered tokens and RLVR's verified reasoning traces, every major leap in machine capability has rested on deliberate choices about what to collect, what to discard, and how to validate truth."
+          "text": "Data is neither a passive commodity nor an infinite background resource; it is the active architecture through which modern [artificial intelligence](/blog/what-is-artificial-intelligence-complete-guide) encounters the world. From ImageNet's structured taxonomy and Common Crawl's petabyte-scale web archives to FineWeb's classifier-filtered tokens and RLVR's verified reasoning traces, every major leap in machine capability has rested on deliberate choices about what to collect, what to discard, and how to validate truth."
         },
         {
           "type": "paragraph",
@@ -833,21 +833,31 @@ export const article08: BlogPost = {
     }
   ],
   "relatedSlugs": [
-    "machine-learning-explained-how-machines-learn-from-data",
     "what-is-artificial-intelligence-complete-guide",
+    "machine-learning-explained-how-machines-learn-from-data",
     "supervised-unsupervised-reinforcement-learning-explained",
-    "natural-language-processing-how-machines-understand-human-language"
+    "how-machine-learning-models-are-trained"
   ],
   "internalLinks": [
     {
-      "label": "Privacy Policy & Data Protection",
-      "href": "/privacy-policy",
-      "description": "Inspect how VIZRA enforces strict data minimization, privacy hashing, and user erasure."
+      "label": "What Is Artificial Intelligence? A Complete Guide",
+      "href": "/blog/what-is-artificial-intelligence-complete-guide",
+      "description": "Explore what artificial intelligence is using OECD, NIST, and EU AI Act definitions, comparing AI, machine learning, deep learning, and AI risks."
     },
     {
-      "label": "VIZRA Public Documentation",
-      "href": "/docs",
-      "description": "Learn about VIZRA’s Knowledge Base RAG Explorer and multimodal attachment boundaries."
+      "label": "Machine Learning Explained: How Machines Learn from Data",
+      "href": "/blog/machine-learning-explained-how-machines-learn-from-data",
+      "description": "Learn how machine learning works from loss functions, gradient descent, and regularization to classical algorithms, production drift, and TabPFN."
+    },
+    {
+      "label": "Supervised, Unsupervised and Reinforcement Learning Explained",
+      "href": "/blog/supervised-unsupervised-reinforcement-learning-explained",
+      "description": "Compare supervised, unsupervised, self-supervised, and reinforcement learning paradigms, including objectives, trade-offs, and production use cases."
+    },
+    {
+      "label": "How Machine Learning Models Are Trained",
+      "href": "/blog/how-machine-learning-models-are-trained",
+      "description": "Step through the machine learning training lifecycle: data splits, forward passes, loss computation, optimization loops, and distributed scaling."
     }
   ],
   "body": [

@@ -4,15 +4,15 @@ export const article02: BlogPost = {
   "number": 2,
   "slug": "what-is-artificial-intelligence-complete-guide",
   "title": "What Is Artificial Intelligence? A Complete Guide",
-  "seoTitle": "What Is Artificial Intelligence? A Complete Guide (2026) — Vizra Blog",
-  "description": "A rigorous, source-verified guide to artificial intelligence: official OECD, NIST, and EU AI Act definitions, AI vs. ML vs. Deep Learning, real deployments, risks, and 2026 governance.",
+  "seoTitle": "What Is Artificial Intelligence? Complete Guide | VIZRA",
+  "description": "Explore what artificial intelligence is using OECD, NIST, and EU AI Act definitions, comparing AI, machine learning, deep learning, and AI risks.",
   "excerpt": "Artificial intelligence is no longer an abstract research term—it is regulated infrastructure embedded in healthcare, finance, software engineering, and public policy. This guide separates precise technical definitions from marketing hype.",
   "publishedAt": "2026-11-22",
   "updatedAt": "2026-11-30",
   "category": "AI Foundations",
   "series": "Batch 1 · AI Foundations",
-  "author": "VIZRA Editorial Research",
-  "authorRole": "AI Engineering & Technical Editorial Desk",
+  "author": "Aditya",
+  "authorRole": "Founder & AI Research Editor · VIZRA",
   "readTimeMinutes": 24,
   "primaryKeyword": "what is artificial intelligence",
   "secondaryKeywords": [
@@ -163,7 +163,7 @@ export const article02: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The most familiar classification divides AI into three tiers: Artificial Narrow Intelligence (ANI), Artificial General Intelligence (AGI), and Artificial Superintelligence (ASI)."
+          "text": "The most familiar classification divides AI into three tiers: Artificial Narrow Intelligence (ANI), [Artificial General Intelligence](/blog/narrow-ai-vs-general-ai-vs-superintelligence) (AGI), and Artificial Superintelligence (ASI)."
         },
         {
           "type": "paragraph",
@@ -190,7 +190,7 @@ export const article02: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Symbolic AI (sometimes called Good Old-Fashioned AI, or GOFAI) encodes human knowledge explicitly as symbols, ontologies, and logical rules. If a medical decision-support system checks drug interactions against a curated knowledge graph using deterministic inference rules, it is operating symbolically. Symbolic systems are transparent, auditable, and strong at formal verification, yet brittle whenever real-world inputs are noisy, ambiguous, or outside the rules engineers anticipated."
+          "text": "[Symbolic AI](/blog/evolution-of-artificial-intelligence-rules-to-generative-ai) (sometimes called Good Old-Fashioned AI, or GOFAI) encodes human knowledge explicitly as symbols, ontologies, and logical rules. If a medical decision-support system checks drug interactions against a curated knowledge graph using deterministic inference rules, it is operating symbolically. Symbolic systems are transparent, auditable, and strong at formal verification, yet brittle whenever real-world inputs are noisy, ambiguous, or outside the rules engineers anticipated."
         },
         {
           "type": "paragraph",
@@ -198,11 +198,11 @@ export const article02: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Generative AI learns the underlying structure of complex data distributions—text, images, audio, video, code, or molecular structures—so that it can synthesize new, coherent outputs conditioned on a prompt. Powered primarily by transformer and diffusion architectures, generative systems unlocked flexible, natural-language interfaces and cross-domain synthesis, though they also introduced probabilistic failure modes such as confabulation (commonly called hallucination) [11]."
+          "text": "[Generative AI](/blog/what-is-generative-ai-and-how-does-it-work) learns the underlying structure of complex data distributions—text, images, audio, video, code, or molecular structures—so that it can synthesize new, coherent outputs conditioned on a prompt. Powered primarily by transformer and diffusion architectures, generative systems unlocked flexible, natural-language interfaces and cross-domain synthesis, though they also introduced probabilistic failure modes such as confabulation (commonly called hallucination) [11]."
         },
         {
           "type": "paragraph",
-          "text": "Agentic AI wraps foundation models—often paired with symbolic tools, memory stores, and external APIs —inside an iterative perception-planning-action loop. Instead of returning a single response to a prompt, an AI agent breaks a high-level goal into sub-tasks, queries databases, runs code, observes errors, revises its plan, and executes actions across digital or physical environments. Agentic systems are the closest practical realization of Russell and Norvig's rational agent model, yet their autonomy also magnifies reliability and security risks whenever an unchecked intermediate error cascades through real-world tools [12]."
+          "text": "Agentic AI wraps foundation models—often paired with symbolic tools, memory stores, and external APIs —inside an iterative perception-planning-action loop. Instead of returning a single response to a prompt, an AI agent breaks a high-level goal into sub-tasks, queries databases, runs code, observes errors, revises its plan, and executes actions across digital or physical environments. Agentic systems are the closest practical realization of Russell and Norvig's rational agent model, yet their autonomy also magnifies [reliability](/blog/limitations-of-generative-ai-hallucinations-bias-reliability) and security risks whenever an unchecked intermediate error cascades through real-world tools [12]."
         },
         {
           "type": "table",
@@ -257,11 +257,11 @@ export const article02: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Few mistakes derail technical discussions faster than treating AI, machine learning, deep learning, data science, and automation as interchangeable. Each occupies a distinct position in the conceptual landscape."
+          "text": "Few mistakes derail technical discussions faster than treating AI, [machine learning](/blog/machine-learning-explained-how-machines-learn-from-data), deep learning, data science, and automation as interchangeable. Each occupies a distinct position in the conceptual landscape."
         },
         {
           "type": "paragraph",
-          "text": "The cleanest relationship is the nested hierarchy linking Artificial Intelligence, Machine Learning, and Deep Learning. Artificial intelligence is the broadest umbrella, encompassing any technique that enables machines to infer decisions or intelligent behavior—including symbolic logic systems that do not learn from data at all. Machine learning (ML) is a major subfield of AI focused on algorithms that improve their performance on a task through statistical exposure to data rather than explicit rule programming (explored in depth in Machine Learning Explained: How Machines Learn from Data). Deep learning (DL) is, in turn, a specialized subset of machine learning that uses multi-layered artificial neural networks to automatically discover hierarchical representations from raw inputs such as pixels, audio waveforms, or text tokens (covered in Deep Learning: Understanding the Technology Behind Modern AI and Neural Networks Explained). Every deep learning system is a machine learning system, and every machine learning system is an AI system, but the reverse does not hold."
+          "text": "The cleanest relationship is the nested hierarchy linking Artificial Intelligence, Machine Learning, and [Deep Learning](/blog/deep-learning-understanding-modern-ai). Artificial intelligence is the broadest umbrella, encompassing any technique that enables machines to infer decisions or intelligent behavior—including symbolic logic systems that do not learn from data at all. Machine learning (ML) is a major subfield of AI focused on algorithms that improve their performance on a task through statistical exposure to data rather than explicit rule programming (explored in depth in Machine Learning Explained: How Machines Learn from Data). Deep learning (DL) is, in turn, a specialized subset of machine learning that uses multi-layered artificial neural networks to automatically discover hierarchical representations from raw inputs such as pixels, audio waveforms, or text tokens (covered in Deep Learning: Understanding the Technology Behind Modern AI and Neural Networks Explained). Every deep learning system is a machine learning system, and every machine learning system is an AI system, but the reverse does not hold."
         },
         {
           "type": "paragraph",
@@ -402,7 +402,7 @@ export const article02: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Learning is the mechanism by which an AI system improves its internal parameters or policies from experience rather than relying exclusively on manual programmer updates. Depending on the problem, learning occurs through supervised training on labeled examples, unsupervised or self-supervised discovery of structure in vast unlabeled corpora, or reinforcement learning from trial-and-error feedback signals (examined in detail in Supervised, Unsupervised and Reinforcement Learning Explained). Importantly, most deployed commercial models do not continuously rewrite their own weights in live production; they are trained offline, audited, frozen for deployment, and updated on controlled release cycles to prevent unpredictable drift."
+          "text": "Learning is the mechanism by which an AI system improves its internal parameters or policies from experience rather than relying exclusively on manual programmer updates. Depending on the problem, learning occurs through supervised training on labeled examples, unsupervised or self-supervised discovery of structure in vast unlabeled corpora, or [reinforcement learning](/blog/supervised-unsupervised-reinforcement-learning-explained) from trial-and-error feedback signals (examined in detail in Supervised, Unsupervised and Reinforcement Learning Explained). Importantly, most deployed commercial models do not continuously rewrite their own weights in live production; they are trained offline, audited, frozen for deployment, and updated on controlled release cycles to prevent unpredictable drift."
         }
       ]
     },
@@ -626,7 +626,7 @@ export const article02: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Auditing such failure modes becomes harder as frontier development grows more secretive. According to the 2026 Stanford AI Index, average scores on the Foundation Model Transparency Index —which tracks disclosure of training data, compute, risks, and usage policies—fell sharply from 58 to 40, with the most capable proprietary models routinely disclosing the least technical detail [2]."
+          "text": "Auditing such failure modes becomes harder as frontier development grows more secretive. According to the 2026 Stanford AI Index, average scores on the Foundation Model Transparency Index —which tracks disclosure of [training data](/blog/how-data-powers-modern-artificial-intelligence), compute, risks, and usage policies—fell sharply from 58 to 40, with the most capable proprietary models routinely disclosing the least technical detail [2]."
         }
       ]
     },
@@ -1047,19 +1047,29 @@ export const article02: BlogPost = {
   "relatedSlugs": [
     "evolution-of-artificial-intelligence-rules-to-generative-ai",
     "machine-learning-explained-how-machines-learn-from-data",
-    "how-data-powers-modern-artificial-intelligence",
-    "natural-language-processing-how-machines-understand-human-language"
+    "deep-learning-understanding-modern-ai",
+    "supervised-unsupervised-reinforcement-learning-explained"
   ],
   "internalLinks": [
     {
-      "label": "Platform Features & Pipeline",
-      "href": "/features",
-      "description": "See how VIZRA structures conversational AI, multimodal tools, and 10-stage creative pipelines."
+      "label": "The Evolution of Artificial Intelligence: From Rules to Generative AI",
+      "href": "/blog/evolution-of-artificial-intelligence-rules-to-generative-ai",
+      "description": "Trace 70 years of artificial intelligence from Dartmouth 1956, symbolic logic, and AI winters to statistical ML, deep learning, and Transformers."
     },
     {
-      "label": "About VIZRA Philosophy",
-      "href": "/about",
-      "description": "Read our engineering principles on architectural honesty, proportionality, and grounded citations."
+      "label": "Machine Learning Explained: How Machines Learn from Data",
+      "href": "/blog/machine-learning-explained-how-machines-learn-from-data",
+      "description": "Learn how machine learning works from loss functions, gradient descent, and regularization to classical algorithms, production drift, and TabPFN."
+    },
+    {
+      "label": "Deep Learning: Understanding the Technology Behind Modern AI",
+      "href": "/blog/deep-learning-understanding-modern-ai",
+      "description": "Understand deep learning architectures, representation learning, backpropagation, residual connections, scaling laws, and modern GPU infrastructure."
+    },
+    {
+      "label": "Supervised, Unsupervised and Reinforcement Learning Explained",
+      "href": "/blog/supervised-unsupervised-reinforcement-learning-explained",
+      "description": "Compare supervised, unsupervised, self-supervised, and reinforcement learning paradigms, including objectives, trade-offs, and production use cases."
     }
   ],
   "body": [

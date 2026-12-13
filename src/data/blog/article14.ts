@@ -4,15 +4,15 @@ export const article14: BlogPost = {
   "number": 14,
   "slug": "overfitting-and-underfitting-in-machine-learning",
   "title": "Overfitting and Underfitting in Machine Learning",
-  "seoTitle": "Overfitting and Underfitting in Machine Learning: From Bias–Variance to Double Descent — Vizra Blog",
-  "description": "A deep technical guide to overfitting, underfitting, and generalization— from bias–variance theory and regularization to double descent, grokking, and LLM memorization.",
+  "seoTitle": "Overfitting vs Underfitting in Machine Learning | VIZRA",
+  "description": "Diagnose overfitting and underfitting with bias-variance analysis, learning curves, L1/L2 regularization, dropout, cross-validation, and double descent.",
   "excerpt": "Every machine learning system walks a razor's edge between ignoring the pattern and memorizing the noise. Here is how statistical learning theory framed that tension—and how modern deep networks, double descent, and large language models forced researchers to rewrite the rules.",
   "publishedAt": "2026-11-25",
   "updatedAt": "2026-11-30",
-  "category": "Machine Learning & Advanced AI",
+  "category": "Machine Learning & Systems",
   "series": "Batch 2 · Machine Learning & Advanced AI",
-  "author": "VIZRA Editorial Research",
-  "authorRole": "AI Engineering & Technical Editorial Desk",
+  "author": "Anish",
+  "authorRole": "Co-Founder & Technical Accuracy Reviewer · VIZRA",
   "readTimeMinutes": 24,
   "primaryKeyword": "overfitting and underfitting in machine learning",
   "secondaryKeywords": [
@@ -42,7 +42,7 @@ export const article14: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "A model that achieves zero error on the data it studied can still fail catastrophically on the very first real-world example it encounters. In machine learning, accuracy on past observations is never the ultimate prize; it is only a proxy for generalization —the ability to make reliable predictions on unseen data drawn from the same underlying process. Between the twin hazards of underfitting, where a model is too rigid to capture the true structure of a problem, and overfitting, where a model contorts itself to absorb random noise and dataset quirks, lies the central intellectual problem of statistical learning."
+          "text": "A model that achieves zero error on the data it studied can still fail catastrophically on the very first real-world example it encounters. In [machine learning](/blog/machine-learning-explained-how-machines-learn-from-data), accuracy on past observations is never the ultimate prize; it is only a proxy for generalization —the ability to make reliable predictions on unseen data drawn from the same underlying process. Between the twin hazards of underfitting, where a model is too rigid to capture the true structure of a problem, and overfitting, where a model contorts itself to absorb random noise and dataset quirks, lies the central intellectual problem of statistical learning."
         },
         {
           "type": "paragraph",
@@ -69,7 +69,7 @@ export const article14: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "By the early 2000s, Peter Bartlett and Shahar Mendelson refined capacity theory further in the *Journal of Machine Learning Research* (November 2002), introducing Rademacher complexity —a data-dependent measure of how easily a function class can fit random ± 1 noise—which yielded tighter generalization bounds than worst-case VC dimension [3]. Together, these ideas formed the classical canon of supervised learning."
+          "text": "By the early 2000s, Peter Bartlett and Shahar Mendelson refined capacity theory further in the *Journal of Machine Learning Research* (November 2002), introducing Rademacher complexity —a data-dependent measure of how easily a function class can fit random ± 1 noise—which yielded tighter generalization bounds than worst-case VC dimension [3]. Together, these ideas formed the classical canon of [supervised learning](/blog/supervised-unsupervised-reinforcement-learning-explained)."
         }
       ]
     },
@@ -84,7 +84,7 @@ export const article14: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Underfitting occurs when f̂ lacks the representational flexibility—or has not been trained long enough—to capture the underlying signal f(x). A straight line fitted to a sinusoidal wave, as illustrated in the official scikit-learn 1.9.1 documentation on validation curves, systematically misses the true curve across both training and test sets [7]. Both training error and validation error remain stubbornly high."
+          "text": "Underfitting occurs when f̂ lacks the representational flexibility—or has not been trained long enough—to capture the underlying signal f(x). A straight line fitted to a sinusoidal wave, as illustrated in the official scikit-learn 1.9.1 documentation on validation curves, systematically misses the true curve across both training and test sets [7]. Both training error and validation error remain stubbornly high. For an end-to-end walkthrough of splits, optimization loops, and scaling, see [how machine learning models are trained](/blog/how-machine-learning-models-are-trained)."
         },
         {
           "type": "paragraph",
@@ -134,7 +134,7 @@ export const article14: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "For regression under squared error loss ℓ(ŷ, y) = (ŷ - y)2, the expected prediction error at a test point x—averaged over all possible training datasets D of size n and over the noise ϵ— decomposes exactly into three additive terms [1]:"
+          "text": "For regression under squared error loss ℓ(ŷ, y) = (ŷ - y)2, the expected [prediction](/blog/how-ai-models-evaluate-and-generate-predictions) error at a test point x—averaged over all possible training datasets D of size n and over the noise ϵ— decomposes exactly into three additive terms [1]:"
         },
         {
           "type": "math",
@@ -180,7 +180,7 @@ export const article14: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "If a hypothesis class can align closely with random ± 1 coin flips on the training inputs, its Rademacher complexity is high and its guaranteed generalization bound is wide; if it cannot fit pure noise, its Rademacher complexity shrinks and training error closely tracks true risk [3]."
+          "text": "If a hypothesis class can align closely with random ± 1 coin flips on the training inputs, its Rademacher complexity is high and its guaranteed generalization bound is wide; if it cannot fit pure noise, its Rademacher complexity shrinks and training error closely tracks true risk [3]. For a rigorous audit of failure modes and mitigation frameworks, see [limitations of generative AI, hallucinations, and bias](/blog/limitations-of-generative-ai-hallucinations-bias-reliability)."
         }
       ]
     },
@@ -210,7 +210,7 @@ export const article14: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "A single train–test split is vulnerable to luck of the draw, especially on small or imbalanced datasets. k-fold cross-validation partitions the training data into k equal subsets (commonly k=5 or k=10), training the model k times— each time holding out one fold for validation and training on the remaining k-1 folds—and averaging the validation scores [8]. In his influential 1995 empirical study at IJCAI, Ron Kohavi compared cross-validation and bootstrap estimators across real datasets and found that stratified 10-fold cross-validation (which preserves class proportions inside every fold) offered the best practical balance between bias and variance for accuracy estimation and model selection [6]."
+          "text": "A single train–test split is vulnerable to luck of the draw, especially on small or imbalanced datasets. k-fold cross-validation partitions the [training data](/blog/how-data-powers-modern-artificial-intelligence) into k equal subsets (commonly k=5 or k=10), training the model k times— each time holding out one fold for validation and training on the remaining k-1 folds—and averaging the validation scores [8]. In his influential 1995 empirical study at IJCAI, Ron Kohavi compared cross-validation and bootstrap estimators across real datasets and found that stratified 10-fold cross-validation (which preserves class proportions inside every fold) offered the best practical balance between bias and variance for accuracy estimation and model selection [6]."
         },
         {
           "type": "paragraph",
@@ -267,7 +267,7 @@ export const article14: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "For decades, deep learning libraries treated L2 regularization and weight decay as synonymous—which is mathematically true for plain stochastic gradient descent (SGD). In January 2019 (published at ICLR 2019), Ilya Loshchilov and Frank Hutter proved that this equivalence breaks down in adaptive optimizers like Adam, where dividing by running second-moment estimates dilutes the L2 penalty on weights with large historical gradients [11]. Their fix, AdamW (decoupled weight decay), applies weight shrinkage directly to the parameters (θt ← θt-1 - γ λ θt-1) separately from the adaptive gradient step [11], [12]. Today, `torch.optim.AdamW` (default `weight_decay=0.01` in PyTorch 2.15) is the standard optimizer for training transformers and modern vision backbones [12]."
+          "text": "For decades, deep learning libraries treated L2 regularization and weight decay as synonymous—which is mathematically true for plain stochastic [gradient descent](/blog/gradient-descent-and-backpropagation-explained) (SGD). In January 2019 (published at ICLR 2019), Ilya Loshchilov and Frank Hutter proved that this equivalence breaks down in adaptive optimizers like Adam, where dividing by running second-moment estimates dilutes the L2 penalty on weights with large historical gradients [11]. Their fix, AdamW (decoupled weight decay), applies weight shrinkage directly to the parameters (θt ← θt-1 - γ λ θt-1) separately from the adaptive gradient step [11], [12]. Today, `torch.optim.AdamW` (default `weight_decay=0.01` in PyTorch 2.15) is the standard optimizer for training transformers and modern vision backbones [12]."
         }
       ]
     },
@@ -984,21 +984,31 @@ export const article14: BlogPost = {
     }
   ],
   "relatedSlugs": [
-    "how-machine-learning-models-are-trained",
-    "gradient-descent-and-backpropagation-explained",
-    "how-ai-models-evaluate-and-generate-predictions",
-    "machine-learning-explained-how-machines-learn-from-data"
+    "machine-learning-explained-how-machines-learn-from-data",
+    "supervised-unsupervised-reinforcement-learning-explained",
+    "how-data-powers-modern-artificial-intelligence",
+    "how-machine-learning-models-are-trained"
   ],
   "internalLinks": [
     {
-      "label": "Multimodal Code & Data Audit",
-      "href": "/tools",
-      "description": "Upload evaluation logs, CSV splits, or model scripts to diagnose leakage and generalization gaps."
+      "label": "Machine Learning Explained: How Machines Learn from Data",
+      "href": "/blog/machine-learning-explained-how-machines-learn-from-data",
+      "description": "Learn how machine learning works from loss functions, gradient descent, and regularization to classical algorithms, production drift, and TabPFN."
     },
     {
-      "label": "VIZRA Public Documentation",
-      "href": "/docs",
-      "description": "Explore verified grounding policies and zero-fabricated-citation safeguards in Omnia 1.0."
+      "label": "Supervised, Unsupervised and Reinforcement Learning Explained",
+      "href": "/blog/supervised-unsupervised-reinforcement-learning-explained",
+      "description": "Compare supervised, unsupervised, self-supervised, and reinforcement learning paradigms, including objectives, trade-offs, and production use cases."
+    },
+    {
+      "label": "How Data Powers Modern Artificial Intelligence",
+      "href": "/blog/how-data-powers-modern-artificial-intelligence",
+      "description": "See how training data quality, curation, deduplication, labeling, synthetic generation, and data governance shape modern AI model performance."
+    },
+    {
+      "label": "How Machine Learning Models Are Trained",
+      "href": "/blog/how-machine-learning-models-are-trained",
+      "description": "Step through the machine learning training lifecycle: data splits, forward passes, loss computation, optimization loops, and distributed scaling."
     }
   ],
   "body": [

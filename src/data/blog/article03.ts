@@ -4,15 +4,15 @@ export const article03: BlogPost = {
   "number": 3,
   "slug": "machine-learning-explained-how-machines-learn-from-data",
   "title": "Machine Learning Explained: How Machines Learn from Data",
-  "seoTitle": "Machine Learning Explained: How Machines Learn from Data — Vizra Blog",
-  "description": "A technical yet accessible guide to how machine learning works—from loss functions, gradient descent, and bias-variance regularization to classical algorithms, MLOps drift, and TabPFN.",
+  "seoTitle": "Machine Learning Explained: How Models Learn | VIZRA",
+  "description": "Learn how machine learning works from loss functions, gradient descent, and regularization to classical algorithms, production drift, and TabPFN.",
   "excerpt": "Beneath the metaphor of \"teaching computers from examples\" lies a disciplined machinery of objective functions, calculus, regularization, and statistical validation. Learn how statistical models extract signal and where they break in production.",
   "publishedAt": "2026-11-24",
   "updatedAt": "2026-11-30",
   "category": "AI Foundations",
   "series": "Batch 1 · AI Foundations",
-  "author": "VIZRA Editorial Research",
-  "authorRole": "AI Engineering & Technical Editorial Desk",
+  "author": "Anish",
+  "authorRole": "Co-Founder & Technical Accuracy Reviewer · VIZRA",
   "readTimeMinutes": 21,
   "primaryKeyword": "machine learning explained",
   "secondaryKeywords": [
@@ -57,7 +57,7 @@ export const article03: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Within the broader field of artificial intelligence—whose historical arc is covered in The Evolution of Artificial Intelligence (Article 01) and What Is Artificial Intelligence? (Article 02)—machine learning occupies the statistical engine room. While Deep Learning (Article 04) and Neural Networks Explained (Article 05) explore multi-layered neural architectures that dominate vision and language, and Supervised, Unsupervised and Reinforcement Learning Explained (Article 07) maps the major learning paradigms, this article focuses on the underlying mathematical, statistical, and engineering mechanics that make learning from data possible in the first place."
+          "text": "Within the broader field of artificial intelligence—whose historical arc is covered in The Evolution of Artificial Intelligence (Article 01) and What Is Artificial Intelligence? (Article 02)—machine learning occupies the statistical engine room. While Deep Learning (Article 04) and Neural Networks Explained (Article 05) explore multi-layered neural architectures that dominate vision and language, and Supervised, Unsupervised and [Reinforcement Learning](/blog/supervised-unsupervised-reinforcement-learning-explained) Explained (Article 07) maps the major learning paradigms, this article focuses on the underlying mathematical, statistical, and engineering mechanics that make learning from data possible in the first place."
         }
       ]
     },
@@ -80,7 +80,7 @@ export const article03: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Only then does model selection and training begin. Practitioners choose a hypothesis class—such as regularized logistic regression, a gradient-boosted tree ensemble, or a support vector machine—based on dataset size, feature types, latency budgets, and interpretability needs. During training, an optimization routine adjusts the model's internal parameters to minimize a loss function over the training set, while hyperparameters (settings that govern model complexity, such as tree depth or regularization strength) are tuned against the validation set."
+          "text": "Only then does model selection and training begin. Practitioners choose a hypothesis class—such as regularized logistic regression, a gradient-boosted tree ensemble, or a support vector machine—based on dataset size, feature types, latency budgets, and interpretability needs. During training, an optimization routine adjusts the model's internal parameters to minimize a loss function over the training set, while hyperparameters (settings that govern model complexity, such as tree depth or [regularization](/blog/overfitting-and-underfitting-in-machine-learning) strength) are tuned against the validation set."
         },
         {
           "type": "paragraph",
@@ -103,7 +103,7 @@ export const article03: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "To understand how a machine learns without human-written rules, look at what happens inside a training loop. Every parametric machine learning algorithm rests on three mathematical pillars: a model family that maps input features x to predictions $\\hat{y} = f_\\theta(x)$ controlled by parameters $\\theta$; a loss function that quantifies prediction error; and an optimization algorithm that updates $\\theta$ to drive that error down [3]."
+          "text": "To understand how a machine learns without human-written rules, look at what happens inside a [training loop](/blog/how-machine-learning-models-are-trained). Every parametric machine learning algorithm rests on three mathematical pillars: a model family that maps input features x to predictions $\\hat{y} = f_\\theta(x)$ controlled by parameters $\\theta$; a loss function that quantifies prediction error; and an optimization algorithm that updates $\\theta$ to drive that error down [3]."
         }
       ]
     },
@@ -123,7 +123,7 @@ export const article03: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Here, n is the number of training examples, y_i is the true observed value, and $\\hat{y}_i = f_\\theta(x_i)$ is the model's prediction. Squaring the residual (y_i - ·ŷ_i) ensures that positive and negative errors do not cancel out, while heavily penalizing large outliers. When outliers represent measurement glitches rather than critical business risks, practitioners often switch to Mean Absolute Error (MAE) or Huber loss, which grow linearly rather than quadratically for large errors."
+          "text": "Here, n is the number of training examples, y_i is the true observed value, and $\\hat{y}_i = f_\\theta(x_i)$ is the model's [prediction](/blog/how-ai-models-evaluate-and-generate-predictions). Squaring the residual (y_i - ·ŷ_i) ensures that positive and negative errors do not cancel out, while heavily penalizing large outliers. When outliers represent measurement glitches rather than critical business risks, practitioners often switch to Mean Absolute Error (MAE) or Huber loss, which grow linearly rather than quadratically for large errors."
         },
         {
           "type": "paragraph",
@@ -147,7 +147,7 @@ export const article03: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Once the loss function defines a landscape over parameter space—peaks representing high error and valleys representing accurate fits—the algorithm must navigate downhill. For simple linear regression with MSE, calculus provides a closed-form solution known as the normal equations [3]. For logistic regression, large-scale linear models, and virtually all modern high-dimensional systems, inverting massive matrices is computationally prohibitive or mathematically impossible. Instead, learning relies on Gradient Descent."
+          "text": "Once the loss function defines a landscape over parameter space—peaks representing high error and valleys representing accurate fits—the algorithm must navigate downhill. For simple linear regression with MSE, calculus provides a closed-form solution known as the normal equations [3]. For logistic regression, large-scale linear models, and virtually all modern high-dimensional systems, inverting massive matrices is computationally prohibitive or mathematically impossible. Instead, learning relies on [Gradient Descent](/blog/gradient-descent-and-backpropagation-explained)."
         },
         {
           "type": "paragraph",
@@ -245,7 +245,7 @@ export const article03: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Testing a model on the same data used to fit it is what the scikit-learn documentation calls \"a methodological mistake,\" because a model that simply memorizes labels would achieve a perfect score while failing on any unseen example [4]. Yet holding out a single fixed validation split wastes precious training data and risks tuning hyperparameters to the idiosyncrasies of that one split. k -Fold Cross-Validation solves this by partitioning the training data into k equal subsets (commonly k = 5 or k = 10). The algorithm trains k separate times, each time holding out a different fold for validation and fitting on the remaining k - 1 folds, then averages the validation metrics across all k runs [4]. For imbalanced classification, Stratified k -Fold preserves class proportions inside every fold. For temporal data—such as financial markets, retail demand, or sensor streams—standard random shuffling leaks future information into the past; engineers instead use rolling or expanding time-series splits that always train on earlier windows and validate on subsequent ones. Crucially, all preprocessing steps (imputation, feature scaling, target encoding) must be fit strictly inside each training fold, never across the full dataset prior to splitting."
+          "text": "Testing a model on the same data used to fit it is what the scikit-learn documentation calls \"a methodological mistake,\" because a model that simply memorizes labels would achieve a perfect score while failing on any unseen example [4]. Yet holding out a single fixed validation split wastes precious [training data](/blog/how-data-powers-modern-artificial-intelligence) and risks tuning hyperparameters to the idiosyncrasies of that one split. k -Fold Cross-Validation solves this by partitioning the training data into k equal subsets (commonly k = 5 or k = 10). The algorithm trains k separate times, each time holding out a different fold for validation and fitting on the remaining k - 1 folds, then averages the validation metrics across all k runs [4]. For imbalanced classification, Stratified k -Fold preserves class proportions inside every fold. For temporal data—such as financial markets, retail demand, or sensor streams—standard random shuffling leaks future information into the past; engineers instead use rolling or expanding time-series splits that always train on earlier windows and validate on subsequent ones. Crucially, all preprocessing steps (imputation, feature scaling, target encoding) must be fit strictly inside each training fold, never across the full dataset prior to splitting."
         }
       ]
     },
@@ -850,20 +850,30 @@ export const article03: BlogPost = {
   ],
   "relatedSlugs": [
     "supervised-unsupervised-reinforcement-learning-explained",
-    "deep-learning-understanding-modern-ai",
-    "neural-networks-explained-how-ai-processes-information",
-    "how-data-powers-modern-artificial-intelligence"
+    "how-data-powers-modern-artificial-intelligence",
+    "how-machine-learning-models-are-trained",
+    "gradient-descent-and-backpropagation-explained"
   ],
   "internalLinks": [
     {
-      "label": "Explore VIZRA AI Tools",
-      "href": "/tools",
-      "description": "Discover grounded research, data analysis, and structured code generation tools in VIZRA."
+      "label": "Supervised, Unsupervised and Reinforcement Learning Explained",
+      "href": "/blog/supervised-unsupervised-reinforcement-learning-explained",
+      "description": "Compare supervised, unsupervised, self-supervised, and reinforcement learning paradigms, including objectives, trade-offs, and production use cases."
     },
     {
-      "label": "VIZRA Public Documentation",
-      "href": "/docs",
-      "description": "Inspect system capabilities, file bounds, and technical reference specifications."
+      "label": "How Data Powers Modern Artificial Intelligence",
+      "href": "/blog/how-data-powers-modern-artificial-intelligence",
+      "description": "See how training data quality, curation, deduplication, labeling, synthetic generation, and data governance shape modern AI model performance."
+    },
+    {
+      "label": "How Machine Learning Models Are Trained",
+      "href": "/blog/how-machine-learning-models-are-trained",
+      "description": "Step through the machine learning training lifecycle: data splits, forward passes, loss computation, optimization loops, and distributed scaling."
+    },
+    {
+      "label": "Gradient Descent and Backpropagation Explained",
+      "href": "/blog/gradient-descent-and-backpropagation-explained",
+      "description": "Master gradient descent, stochastic optimization, AdamW, chain-rule backpropagation, vanishing gradients, and numerical stability in neural nets."
     }
   ],
   "body": [

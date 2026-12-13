@@ -1,4 +1,13 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  Suspense,
+  lazy,
+  startTransition,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -12,8 +21,13 @@ import {
   X,
 } from 'lucide-react';
 import { BlogPageShell } from '../components/blog/BlogPageShell';
-import { BlogArticleView } from '../components/blog/BlogArticleView';
 import { BlogEditorialHero } from '../components/blog/BlogEditorialHero';
+
+const BlogArticleView = lazy(() =>
+  import('../components/blog/BlogArticleView').then((m) => ({
+    default: m.BlogArticleView,
+  }))
+);
 import { BlogCategorySection } from '../components/blog/BlogCategorySection';
 import {
   EditorialArticleCard,
@@ -44,10 +58,7 @@ import type {
   LocalizedBlogArticleResponse,
   LocalizedBlogSummaryItem,
 } from '../types/blogTranslation';
-import {
-  buildLocalizedBlogArticleSeoPayload,
-  resolveRouteSeoPayload,
-} from '../seo/routeMetadata';
+import type { RouteSeoPayload } from '../seo/routeMetadata';
 
 const SUGGESTED_SEARCH_TOPICS = [
   'transformers',
@@ -64,9 +75,12 @@ export const BlogPage: React.FC = () => {
   const params = useParams<{ lang?: string; slug?: string; categorySlug?: string }>();
   const location = useLocation();
   const [searchQuery, setSearchQuery] = useState('');
+  const deferredSearchQuery = useDeferredValue(searchQuery);
   const [selectedCategory, setSelectedCategory] = useState<'ALL' | BlogCategorySlug>('ALL');
   const [visibleCount, setVisibleCount] = useState(ARTICLES_PER_PAGE);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const [articleSeoOverride, setArticleSeoOverride] = useState<RouteSeoPayload | null>(null);
+  const [indexSeoOverride, setIndexSeoOverride] = useState<RouteSeoPayload | null>(null);
 
   const activeCategoryDef = useMemo(
     () => (params.categorySlug ? getBlogCategoryBySlug(params.categorySlug) : undefined),
@@ -320,9 +334,9 @@ export const BlogPage: React.FC = () => {
   const activePost: BlogPost | undefined =
     localizedArticleResp?.article || staticActivePost;
 
-  // Filtered list for Latest Articles & Search
+  // Filtered list for Latest Articles & Search (uses deferred query to keep typing INP snappy)
   const filteredLatestPosts = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = deferredSearchQuery.trim().toLowerCase();
     return latestSortedPosts.filter((post) => {
       const catSlug = resolveArticleCategorySlug(post);
       if (selectedCategory !== 'ALL' && catSlug !== selectedCategory) {
@@ -344,13 +358,13 @@ export const BlogPage: React.FC = () => {
         (catDef?.topics.some((t) => t.toLowerCase().includes(q)) ?? false)
       );
     });
-  }, [latestSortedPosts, searchQuery, selectedCategory]);
+  }, [latestSortedPosts, deferredSearchQuery, selectedCategory]);
 
   // Filtered list for Dedicated Category Page (/blog/category/:categorySlug)
   const categoryPagePosts = useMemo(() => {
     if (!activeCategoryDef) return [];
     const base = getArticlesForCategory(latestSortedPosts, activeCategoryDef.slug);
-    const q = searchQuery.trim().toLowerCase();
+    const q = deferredSearchQuery.trim().toLowerCase();
     if (!q) return base;
     return base.filter(
       (post) =>
@@ -360,37 +374,64 @@ export const BlogPage: React.FC = () => {
         post.primaryKeyword.toLowerCase().includes(q) ||
         post.secondaryKeywords.some((kw) => kw.toLowerCase().includes(q))
     );
-  }, [activeCategoryDef, latestSortedPosts, searchQuery]);
+  }, [activeCategoryDef, latestSortedPosts, deferredSearchQuery]);
 
-  // Multilingual SEO payload for individual article view
-  const articleSeoOverride = useMemo(() => {
-    if (!activeSlug || !activePost) return null;
+  // Dynamically load routeMetadata only when computing article or localized index overrides
+  useEffect(() => {
+    if (!activeSlug || !activePost) {
+      setArticleSeoOverride(null);
+      return;
+    }
+    let cancelled = false;
     const isTranslatedAndPublished =
       activeLanguage === DEFAULT_BLOG_LANGUAGE ||
       Boolean(localizedArticleResp && !localizedArticleResp.isFallbackToSource);
     const publishedLangCodes = localizedArticleResp?.publishedLanguageCodes || [
       DEFAULT_BLOG_LANGUAGE,
     ];
-    return buildLocalizedBlogArticleSeoPayload({
-      post: activePost,
-      requestedLanguageCode: activeLanguage,
-      isTranslatedAndPublished,
-      publishedLanguageCodes: publishedLangCodes,
+    void import('../seo/routeMetadata').then(({ buildLocalizedBlogArticleSeoPayload }) => {
+      if (cancelled) return;
+      setArticleSeoOverride(
+        buildLocalizedBlogArticleSeoPayload({
+          post: activePost,
+          requestedLanguageCode: activeLanguage,
+          isTranslatedAndPublished,
+          publishedLanguageCodes: publishedLangCodes,
+        })
+      );
     });
+    return () => {
+      cancelled = true;
+    };
   }, [activeSlug, activePost, activeLanguage, localizedArticleResp]);
 
-  // Multilingual SEO payload for localized blog index view
-  const indexSeoOverride = useMemo(() => {
-    if (activeSlug || activeCategoryDef || isInvalidLanguageRoute) return null;
-    if (activeLanguage === DEFAULT_BLOG_LANGUAGE) return null;
+  useEffect(() => {
+    if (
+      activeSlug ||
+      activeCategoryDef ||
+      isInvalidLanguageRoute ||
+      activeLanguage === DEFAULT_BLOG_LANGUAGE
+    ) {
+      setIndexSeoOverride(null);
+      return;
+    }
+    let cancelled = false;
     const hasPublished = (localizedListing?.translatedPublishedCount ?? 0) > 0;
-    return resolveRouteSeoPayload(`/blog/${langMeta.code}`, {
-      noindex: !hasPublished,
-      robotsOverride: hasPublished ? 'index, follow' : 'noindex, follow',
-      htmlLang: langMeta.bcp47,
-      htmlDir: langMeta.dir,
-      ogLocale: langMeta.ogLocale,
+    void import('../seo/routeMetadata').then(({ resolveRouteSeoPayload }) => {
+      if (cancelled) return;
+      setIndexSeoOverride(
+        resolveRouteSeoPayload(`/blog/${langMeta.code}`, {
+          noindex: !hasPublished,
+          robotsOverride: hasPublished ? 'index, follow' : 'noindex, follow',
+          htmlLang: langMeta.bcp47,
+          htmlDir: langMeta.dir,
+          ogLocale: langMeta.ogLocale,
+        })
+      );
     });
+    return () => {
+      cancelled = true;
+    };
   }, [activeSlug, activeCategoryDef, isInvalidLanguageRoute, activeLanguage, localizedListing, langMeta]);
 
   const handleFocusSearch = () => {
@@ -409,22 +450,33 @@ export const BlogPage: React.FC = () => {
         canonicalPath={getLocalizedBlogPath(activeLanguage, activePost.slug)}
         seoPayloadOverride={articleSeoOverride}
       >
-        <BlogArticleView
-          post={activePost}
-          allPosts={publishedPosts}
-          languageCode={activeLanguage}
-          isFallbackToSource={
-            activeLanguage !== DEFAULT_BLOG_LANGUAGE
-              ? localizedArticleResp
-                ? localizedArticleResp.isFallbackToSource
-                : true
-              : false
+        <Suspense
+          fallback={
+            <section className="py-24 px-4 sm:px-6 lg:px-10 max-w-[740px] mx-auto space-y-5">
+              <div className="h-4 w-40 rounded bg-[#F1F3F4] animate-pulse" />
+              <div className="h-10 w-5/6 rounded bg-[#F1F3F4] animate-pulse" />
+              <div className="h-5 w-3/4 rounded bg-[#F1F3F4] animate-pulse" />
+              <div className="aspect-[16/9] w-full rounded-xl bg-[#F3F4F6] animate-pulse" />
+            </section>
           }
-          translationStatus={localizedArticleResp?.translationStatus || 'completed'}
-          translationMeta={localizedArticleResp?.translationMeta}
-          availableLanguages={localizedArticleResp?.availableLanguages}
-          loadingTranslation={loadingArticle}
-        />
+        >
+          <BlogArticleView
+            post={activePost}
+            allPosts={publishedPosts}
+            languageCode={activeLanguage}
+            isFallbackToSource={
+              activeLanguage !== DEFAULT_BLOG_LANGUAGE
+                ? localizedArticleResp
+                  ? localizedArticleResp.isFallbackToSource
+                  : true
+                : false
+            }
+            translationStatus={localizedArticleResp?.translationStatus || 'completed'}
+            translationMeta={localizedArticleResp?.translationMeta}
+            availableLanguages={localizedArticleResp?.availableLanguages}
+            loadingTranslation={loadingArticle}
+          />
+        </Suspense>
       </BlogPageShell>
     );
   }
@@ -532,16 +584,16 @@ export const BlogPage: React.FC = () => {
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder={`Search in ${activeCategoryDef.name}...`}
-                      className="w-full h-10 pl-10 pr-9 rounded-lg bg-[#F8F9FA] focus:bg-white border border-[#D1D5DB] focus:border-[#C81E1E] focus:outline-none focus:ring-2 focus:ring-[#C81E1E]/15 text-[14px] text-[#1F2328] placeholder:text-[#70757A]"
+                      className="w-full h-11 pl-10 pr-12 rounded-lg bg-[#F8F9FA] focus:bg-white border border-[#D1D5DB] focus:border-[#C81E1E] focus:outline-none focus:ring-2 focus:ring-[#C81E1E]/15 text-[14px] text-[#1F2328] placeholder:text-[#70757A]"
                     />
                     {searchQuery && (
                       <button
                         type="button"
                         onClick={() => setSearchQuery('')}
                         aria-label="Clear search"
-                        className="absolute right-2 top-1/2 -translate-y-1/2 h-7 w-7 rounded-md inline-flex items-center justify-center text-[#5F6368] hover:text-[#1F2328] cursor-pointer"
+                        className="absolute right-0 top-1/2 -translate-y-1/2 h-11 w-11 rounded-md inline-flex items-center justify-center text-[#5F6368] hover:text-[#1F2328] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E]"
                       >
-                        <X size={14} aria-hidden="true" />
+                        <X size={16} aria-hidden="true" />
                       </button>
                     )}
                   </div>
@@ -556,6 +608,7 @@ export const BlogPage: React.FC = () => {
                     width={1280}
                     height={720}
                     loading="eager"
+                    fetchPriority="high"
                     decoding="async"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"
@@ -563,6 +616,61 @@ export const BlogPage: React.FC = () => {
                 </div>
               </div>
             </div>
+          </div>
+        </section>
+
+        {/* Category Editorial Introduction & Curated Reading Order */}
+        <section className="py-10 sm:py-12 border-b border-[#E5E7EB] bg-[#FAFAFB]">
+          <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            <div className="lg:col-span-7 space-y-4">
+              <h2 className="font-display text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#1F2328]">
+                Editorial Guide to {activeCategoryDef.name}
+              </h2>
+              {activeCategoryDef.editorialIntro.map((para, idx) => (
+                <p
+                  key={idx}
+                  className="text-[15px] leading-[1.72] text-[#3C4043]"
+                >
+                  {para}
+                </p>
+              ))}
+            </div>
+
+            {activeCategoryDef.curatedReadingOrder.length > 0 && (
+              <aside className="lg:col-span-5 rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 space-y-4">
+                <div className="space-y-1">
+                  <div className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[#C81E1E]">
+                    Recommended Sequence
+                  </div>
+                  <h3 className="font-display text-lg font-semibold text-[#1F2328]">
+                    Curated Reading Order
+                  </h3>
+                </div>
+                <ol className="space-y-3">
+                  {activeCategoryDef.curatedReadingOrder.map((step, idx) => (
+                    <li
+                      key={step.slug}
+                      className="flex items-start gap-3 pb-3 border-b border-[#F1F3F4] last:border-b-0 last:pb-0"
+                    >
+                      <span className="shrink-0 w-6 h-6 rounded-md bg-[#FEF2F2] text-[#C81E1E] text-[12px] font-semibold inline-flex items-center justify-center tabular-nums mt-0.5">
+                        {idx + 1}
+                      </span>
+                      <div className="min-w-0 space-y-0.5">
+                        <Link
+                          to={`/blog/${step.slug}`}
+                          className="text-[14px] font-semibold text-[#1F2328] hover:text-[#C81E1E] transition-colors leading-snug block"
+                        >
+                          {step.label}
+                        </Link>
+                        <p className="text-[12.5px] text-[#5F6368] leading-relaxed">
+                          {step.rationale}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </aside>
+            )}
           </div>
         </section>
 
@@ -611,20 +719,25 @@ export const BlogPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="px-4 py-2 rounded-lg bg-[#C81E1E] hover:bg-[#B91C1C] text-white text-[13.5px] font-medium cursor-pointer"
+                className="min-h-[44px] px-5 py-2.5 rounded-lg bg-[#C81E1E] hover:bg-[#B91C1C] text-white text-[13.5px] font-medium cursor-pointer"
               >
                 Clear search
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {categoryPagePosts.map((post) => (
-                <EditorialArticleCard
-                  key={post.slug}
-                  post={post}
-                  activeLanguage={activeLanguage}
-                />
-              ))}
+            <div className="space-y-6">
+              <h2 className="font-display text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#1F2328]">
+                All Articles in {activeCategoryDef.name} ({categoryPagePosts.length})
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {categoryPagePosts.map((post) => (
+                  <EditorialArticleCard
+                    key={post.slug}
+                    post={post}
+                    activeLanguage={activeLanguage}
+                  />
+                ))}
+              </div>
             </div>
           )}
 
@@ -633,7 +746,7 @@ export const BlogPage: React.FC = () => {
             <h2 className="font-display text-lg font-semibold text-[#1F2328]">
               Explore other categories
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {otherCategories.map((cat) => {
                 const cnt = categoryCounts[cat.slug] ?? 0;
                 return (
@@ -861,11 +974,13 @@ export const BlogPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => {
-                    setSearchQuery('');
-                    setSelectedCategory('ALL');
-                    setVisibleCount(ARTICLES_PER_PAGE);
+                    startTransition(() => {
+                      setSearchQuery('');
+                      setSelectedCategory('ALL');
+                      setVisibleCount(ARTICLES_PER_PAGE);
+                    });
                   }}
-                  className="self-start sm:self-auto px-3.5 py-1.5 rounded-lg border border-[#D1D5DB] hover:border-[#9CA3AF] text-[13px] font-medium text-[#3C4043] hover:text-[#1F2328] transition-colors cursor-pointer whitespace-nowrap"
+                  className="self-start sm:self-auto min-h-[44px] px-4 py-2 rounded-lg border border-[#D1D5DB] hover:border-[#9CA3AF] text-[13px] font-medium text-[#3C4043] hover:text-[#1F2328] transition-colors cursor-pointer whitespace-nowrap"
                 >
                   Reset filters
                 </button>
@@ -876,17 +991,19 @@ export const BlogPage: React.FC = () => {
             <div
               role="tablist"
               aria-label="Filter latest articles by category"
-              className="flex flex-wrap items-center gap-1.5 pb-1 border-b border-[#E5E7EB]"
+              className="flex flex-wrap items-center gap-2 pb-1 border-b border-[#E5E7EB]"
             >
               <button
                 type="button"
                 role="tab"
                 aria-selected={selectedCategory === 'ALL'}
                 onClick={() => {
-                  setSelectedCategory('ALL');
-                  setVisibleCount(ARTICLES_PER_PAGE);
+                  startTransition(() => {
+                    setSelectedCategory('ALL');
+                    setVisibleCount(ARTICLES_PER_PAGE);
+                  });
                 }}
-                className={`px-3.5 py-2 text-[13.5px] font-medium border-b-2 -mb-[5px] transition-colors cursor-pointer whitespace-nowrap ${
+                className={`min-h-[44px] px-3.5 py-2.5 text-[13.5px] font-medium border-b-2 -mb-[5px] transition-colors cursor-pointer whitespace-nowrap ${
                   selectedCategory === 'ALL'
                     ? 'border-[#C81E1E] text-[#C81E1E]'
                     : 'border-transparent text-[#5F6368] hover:text-[#1F2328]'
@@ -904,10 +1021,12 @@ export const BlogPage: React.FC = () => {
                     role="tab"
                     aria-selected={active}
                     onClick={() => {
-                      setSelectedCategory(cat.slug);
-                      setVisibleCount(ARTICLES_PER_PAGE);
+                      startTransition(() => {
+                        setSelectedCategory(cat.slug);
+                        setVisibleCount(ARTICLES_PER_PAGE);
+                      });
                     }}
-                    className={`px-3.5 py-2 text-[13.5px] font-medium border-b-2 -mb-[5px] transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
+                    className={`min-h-[44px] px-3.5 py-2.5 text-[13.5px] font-medium border-b-2 -mb-[5px] transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
                       active
                         ? 'border-[#C81E1E] text-[#C81E1E]'
                         : 'border-transparent text-[#5F6368] hover:text-[#1F2328]'
@@ -936,17 +1055,19 @@ export const BlogPage: React.FC = () => {
               </div>
 
               {isSearching && (
-                <div className="flex flex-wrap items-center justify-center gap-2">
+                <div className="flex flex-wrap items-center justify-center gap-2.5">
                   {SUGGESTED_SEARCH_TOPICS.map((topic) => (
                     <button
                       key={topic}
                       type="button"
                       onClick={() => {
-                        setSelectedCategory('ALL');
-                        setSearchQuery(topic);
-                        setVisibleCount(ARTICLES_PER_PAGE);
+                        startTransition(() => {
+                          setSelectedCategory('ALL');
+                          setSearchQuery(topic);
+                          setVisibleCount(ARTICLES_PER_PAGE);
+                        });
                       }}
-                      className="px-3 py-1.5 rounded-lg bg-white border border-[#D1D5DB] hover:border-[#C81E1E] text-[13px] text-[#3C4043] hover:text-[#C81E1E] transition-colors cursor-pointer"
+                      className="min-h-[44px] px-4 py-2 rounded-lg bg-white border border-[#D1D5DB] hover:border-[#C81E1E] text-[13px] text-[#3C4043] hover:text-[#C81E1E] transition-colors cursor-pointer"
                     >
                       {topic}
                     </button>
@@ -958,11 +1079,13 @@ export const BlogPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => {
-                    setSearchQuery('');
-                    setSelectedCategory('ALL');
-                    setVisibleCount(ARTICLES_PER_PAGE);
+                    startTransition(() => {
+                      setSearchQuery('');
+                      setSelectedCategory('ALL');
+                      setVisibleCount(ARTICLES_PER_PAGE);
+                    });
                   }}
-                  className="px-4 py-2.5 rounded-lg bg-[#C81E1E] hover:bg-[#B91C1C] text-white text-[13.5px] font-medium transition-colors cursor-pointer"
+                  className="min-h-[44px] px-5 py-2.5 rounded-lg bg-[#C81E1E] hover:bg-[#B91C1C] text-white text-[13.5px] font-medium transition-colors cursor-pointer"
                 >
                   View all {publishedPosts.length} articles
                 </button>

@@ -1,10 +1,24 @@
+import katex from 'katex';
 import { getPublishedBlogPost } from '../data/blogPosts';
 import { DEFAULT_BLOG_LANGUAGE, parseBlogRoutePath } from '../data/blogLanguages';
 import {
   buildLocalizedBlogArticleSeoPayload,
+  registerPrehydrationKatexRenderer,
   resolveRouteSeoPayload,
   type RouteSeoPayload,
 } from './routeMetadata';
+
+registerPrehydrationKatexRenderer((rawLatex, displayMode) =>
+  katex.renderToString(rawLatex, {
+    displayMode,
+    throwOnError: false,
+    output: 'htmlAndMathml',
+    strict: false,
+    trust: false,
+    maxExpand: 200,
+    maxSize: 10,
+  })
+);
 
 /**
  * Server/prerender-only SEO resolver that enriches /blog/:slug routes with full

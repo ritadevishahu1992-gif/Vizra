@@ -49,6 +49,7 @@ const ArticleThumbnail: React.FC<ArticleThumbnailProps> = ({
       width={1280}
       height={720}
       loading={eager ? 'eager' : 'lazy'}
+      fetchPriority={eager ? 'high' : undefined}
       decoding="async"
       draggable={false}
       referrerPolicy="no-referrer"
@@ -76,7 +77,7 @@ export const LeadMonographCard: React.FC<LeadMonographCardProps> = ({
         to={href}
         className="group grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch rounded-xl border border-[#E5E7EB] bg-white hover:border-[#BDBDBD] hover:shadow-[0_6px_24px_rgba(15,23,42,0.05)] transition-all duration-200 overflow-hidden p-4 sm:p-5 lg:p-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E]"
       >
-        <div className="lg:col-span-7 aspect-[16/9] lg:aspect-auto lg:min-h-[300px] w-full overflow-hidden rounded-lg bg-[#F3F4F6] border border-[#E5E7EB]">
+        <div className="lg:col-span-7 aspect-[16/9] w-full overflow-hidden rounded-lg bg-[#F3F4F6] border border-[#E5E7EB]">
           <ArticleThumbnail
             src={post.featuredImage}
             alt={post.featuredImageAlt}

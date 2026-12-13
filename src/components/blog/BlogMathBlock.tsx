@@ -1,5 +1,6 @@
 import React from 'react';
 import { renderLatexToHtml } from '../../lib/katex';
+import { BlogRichText } from './BlogRichText';
 
 interface BlogMathBlockProps {
   latex: string;
@@ -33,7 +34,7 @@ export const BlogMathBlock: React.FC<BlogMathBlockProps> = ({
       </div>
       {caption && (
         <figcaption className="mt-2 text-[12.5px] text-[#5F6368]">
-          {caption}
+          <BlogRichText text={caption} />
         </figcaption>
       )}
     </figure>

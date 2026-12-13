@@ -197,11 +197,16 @@ export const CollaborationsPage: React.FC = () => {
           </div>
 
           <div className="lg:col-span-5">
-            <div className="relative h-64 sm:h-80 lg:h-full min-h-[280px] rounded-2xl overflow-hidden border border-neutral-200 dark:border-white/[0.08] bg-neutral-900">
+            <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden border border-neutral-200 dark:border-white/[0.08] bg-neutral-900">
               {!heroImgFailed ? (
                 <img
                   src={heroStudioImg}
                   alt="Architectural view of VIZRA collaboration studio glass monoliths representing dual-platform creative workflows"
+                  width={1280}
+                  height={800}
+                  loading="eager"
+                  fetchPriority="high"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   onError={() => setHeroImgFailed(true)}
                   className="w-full h-full object-cover"
@@ -305,11 +310,15 @@ export const CollaborationsPage: React.FC = () => {
           </div>
 
           <div className="lg:col-span-5">
-            <div className="relative h-56 sm:h-64 lg:h-full min-h-[220px] rounded-2xl overflow-hidden border border-neutral-200 dark:border-white/[0.08] bg-neutral-900">
+            <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden border border-neutral-200 dark:border-white/[0.08] bg-neutral-900">
               {!workflowImgFailed ? (
                 <img
                   src={chatgptWorkflowImg}
                   alt="Precision geometric optical glass prisms and aluminum modules illustrating ChatGPT to VIZRA workflow alignment"
+                  width={1280}
+                  height={800}
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   onError={() => setWorkflowImgFailed(true)}
                   className="w-full h-full object-cover"

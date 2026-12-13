@@ -4,15 +4,15 @@ export const article13: BlogPost = {
   "number": 13,
   "slug": "gradient-descent-and-backpropagation-explained",
   "title": "Gradient Descent and Backpropagation Explained",
-  "seoTitle": "Gradient Descent and Backpropagation Explained: The Math Powering Modern AI — Vizra Blog",
-  "description": "A deep technical guide to gradient descent, reverse-mode automatic differentiation, AdamW, residual connections, and modern alternatives like Forward-Forward and Muon.",
+  "seoTitle": "Gradient Descent & Backpropagation Explained | VIZRA",
+  "description": "Master gradient descent, stochastic optimization, AdamW, chain-rule backpropagation, vanishing gradients, and numerical stability in neural nets.",
   "excerpt": "Every modern neural network—from compact vision classifiers to 400-billion-parameter language models—learns through a quiet partnership between two mathematical ideas: gradient descent to choose the direction of improvement, and backpropagation to compute that direction across millions of layered equations. This deep dive traces their 180-year lineage, walks through the calculus and software engineering that make them scale, and examines the challengers trying to replace them.",
   "publishedAt": "2026-11-24",
   "updatedAt": "2026-11-30",
-  "category": "Machine Learning & Advanced AI",
+  "category": "Machine Learning & Systems",
   "series": "Batch 2 · Machine Learning & Advanced AI",
-  "author": "VIZRA Editorial Research",
-  "authorRole": "AI Engineering & Technical Editorial Desk",
+  "author": "Anish",
+  "authorRole": "Co-Founder & Technical Accuracy Reviewer · VIZRA",
   "readTimeMinutes": 22,
   "primaryKeyword": "gradient descent and backpropagation",
   "secondaryKeywords": [
@@ -42,11 +42,11 @@ export const article13: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "When a large language model drafts working code, or a structural biology network predicts the three-dimensional fold of a protein down to atomic resolution, the finished artifact looks almost effortless. Beneath that fluency lies a relentless numerical grind. Training a modern neural network means adjusting hundreds of millions—or hundreds of billions—of floating-point numbers called weights so that the network's predictions gradually stop being wrong. Doing that by trial and error is mathematically hopeless: a model with even a few million parameters lives in a space so vast that random search would outlast the age of the universe without stumbling onto a coherent solution."
+          "text": "When a large language model drafts working code, or a structural biology network predicts the three-dimensional fold of a protein down to atomic resolution, the finished artifact looks almost effortless. Beneath that fluency lies a relentless numerical grind. Training a modern [neural network](/blog/neural-networks-explained-how-ai-processes-information) means adjusting hundreds of millions—or hundreds of billions—of floating-point numbers called weights so that the network's predictions gradually stop being wrong. Doing that by trial and error is mathematically hopeless: a model with even a few million parameters lives in a space so vast that random search would outlast the age of the universe without stumbling onto a coherent solution."
         },
         {
           "type": "paragraph",
-          "text": "The reason machine learning works at scale comes down to a partnership between two distinct ideas that are routinely conflated in casual conversation: gradient descent and backpropagation. Gradient descent is an optimization strategy. Given a mathematical measure of how badly a model is currently performing—its loss function—gradient descent uses calculus to determine which direction in parameter space reduces that error most steeply, then nudges every weight a small step in that direction. Backpropagation, by contrast, is not an optimizer at all. It is an algorithm for computing those derivatives efficiently across deeply nested functions, specifically the machine learning specialization of reverse-mode automatic differentiation [7]. Without gradient descent, backpropagation produces numbers with nowhere to go. Without backpropagation, gradient descent in deep networks is far too slow to run."
+          "text": "The reason [machine learning](/blog/machine-learning-explained-how-machines-learn-from-data) works at scale comes down to a partnership between two distinct ideas that are routinely conflated in casual conversation: gradient descent and backpropagation. Gradient descent is an optimization strategy. Given a mathematical measure of how badly a model is currently performing—its loss function—gradient descent uses calculus to determine which direction in parameter space reduces that error most steeply, then nudges every weight a small step in that direction. Backpropagation, by contrast, is not an optimizer at all. It is an algorithm for computing those derivatives efficiently across deeply nested functions, specifically the machine learning specialization of reverse-mode automatic differentiation [7]. Without gradient descent, backpropagation produces numbers with nowhere to go. Without backpropagation, gradient descent in deep networks is far too slow to run."
         },
         {
           "type": "paragraph",
@@ -89,11 +89,11 @@ export const article13: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Four years later, in November 1974, Paul Werbos bridged that mathematical machinery directly to neural networks and behavioral modeling in his Harvard Ph.D. dissertation, *Beyond Regression: New Tools for Prediction and Analysis in the Behavioral Sciences* [5]. Werbos explicitly derived how to compute \"ordered derivatives\" backward through multi-layer networks to assign credit to internal weights [5]. At the time, however, the field was still reeling from the 1969 critique of single-layer perceptrons, and his thesis went largely unnoticed for over a decade."
+          "text": "Four years later, in November 1974, Paul Werbos bridged that mathematical machinery directly to neural networks and behavioral modeling in his Harvard Ph.D. dissertation, *Beyond Regression: New Tools for [Prediction](/blog/how-ai-models-evaluate-and-generate-predictions) and Analysis in the Behavioral Sciences* [5]. Werbos explicitly derived how to compute \"ordered derivatives\" backward through multi-layer networks to assign credit to internal weights [5]. At the time, however, the field was still reeling from the 1969 critique of single-layer perceptrons, and his thesis went largely unnoticed for over a decade."
         },
         {
           "type": "paragraph",
-          "text": "The cultural and scientific watershed arrived on October 9, 1986, when David E. Rumelhart, Geoffrey E. Hinton, and Ronald J. Williams published *Learning Representations by Back-Propagating Errors* in *Nature* [6]. Their four-page paper did not invent the chain rule or reverse-mode differentiation, but it demonstrated something electrifying: when you train a multi-layer neural network with backpropagation, its internal \"hidden\" units spontaneously invent useful internal representations of the problem domain—such as symmetry detectors or family-tree relationships—that nobody hand-coded [6]. That demonstration turned backpropagation from a niche numerical trick into the central paradigm of connectionist AI. When graphical processing units (GPUs) and large datasets arrived in the 2010s, the same 1986 framework scaled into modern deep learning."
+          "text": "The cultural and scientific watershed arrived on October 9, 1986, when David E. Rumelhart, Geoffrey E. Hinton, and Ronald J. Williams published *Learning Representations by Back-Propagating Errors* in *Nature* [6]. Their four-page paper did not invent the chain rule or reverse-mode differentiation, but it demonstrated something electrifying: when you train a multi-layer neural network with backpropagation, its internal \"hidden\" units spontaneously invent useful internal representations of the problem domain—such as symmetry detectors or family-tree relationships—that nobody hand-coded [6]. That demonstration turned backpropagation from a niche numerical trick into the central paradigm of connectionist AI. When graphical processing units (GPUs) and large datasets arrived in the 2010s, the same 1986 framework scaled into modern [deep learning](/blog/deep-learning-understanding-modern-ai)."
         }
       ]
     },
@@ -108,7 +108,7 @@ export const article13: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "As θ varies across ℝp, the scalar loss L(θ) traces out a high-dimensional surface known as the loss landscape. In two parameters, you can picture this landscape as a terrain of hills, ridges, bowls, and mountain passes, where elevation equals error. Training means finding coordinates θ* in a low-lying valley where the model generalizes well to unseen data—a delicate balance explored further in *Overfitting and Underfitting in Machine Learning*."
+          "text": "As θ varies across ℝp, the scalar loss L(θ) traces out a high-dimensional surface known as the loss landscape. In two parameters, you can picture this landscape as a terrain of hills, ridges, bowls, and mountain passes, where elevation equals error. Training means finding coordinates θ* in a low-lying valley where the model generalizes well to unseen data—a delicate balance explored further in *[Overfitting](/blog/overfitting-and-underfitting-in-machine-learning) and Underfitting in Machine Learning*."
         },
         {
           "type": "image",
@@ -205,7 +205,7 @@ export const article13: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Modern deep learning therefore relies almost universally on mini-batch gradient descent, which averages gradients over a randomly sampled subset (mini-batch) ℬt of size B (typically 32 to several thousand examples, or millions of tokens in distributed language model training):"
+          "text": "Modern deep learning therefore relies almost universally on mini-batch gradient descent, which averages gradients over a randomly sampled subset (mini-batch) ℬt of size B (typically 32 to several thousand examples, or millions of tokens in distributed language [model training](/blog/how-machine-learning-models-are-trained)):"
         },
         {
           "type": "math",
@@ -323,7 +323,7 @@ export const article13: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Default values (β1 = 0.9, β2 = 0.999, ε = $10^{-8}$) worked remarkably well out of the box, making Adam the default optimizer of deep learning. Yet practitioners soon noticed a subtle flaw: models trained with Adam and standard L2 regularization often generalized slightly worse than well-tuned SGD with momentum. In November 2017 (ICLR 2019), Ilya Loshchilov and Frank Hutter diagnosed the culprit in Decoupled Weight Decay Regularization [11]. In standard SGD, adding an L2 penalty (λ/2)‖θ‖2 to the loss is mathematically identical to decaying the weights directly at each step. In Adam, however, the L2 penalty term gets folded into the gradient gt and then divided by the adaptive denominator √(v̂ t). As a result, weights with large historical gradients received less regularization than weights with small gradients [11]. Loshchilov and Hutter's fix—AdamW— decouples weight decay from the adaptive gradient update, applying -η λ θt directly to the weights [11]. That small algebraic correction closed the generalization gap and made AdamW the dominant optimizer for Transformers and foundation models."
+          "text": "Default values (β1 = 0.9, β2 = 0.999, ε = $10^{-8}$) worked remarkably well out of the box, making Adam the default optimizer of deep learning. Yet practitioners soon noticed a subtle flaw: models trained with Adam and standard L2 regularization often generalized slightly worse than well-tuned SGD with momentum. In November 2017 (ICLR 2019), Ilya Loshchilov and Frank Hutter diagnosed the culprit in Decoupled Weight Decay Regularization [11]. In standard SGD, adding an L2 penalty (λ/2)‖θ‖2 to the loss is mathematically identical to decaying the weights directly at each step. In Adam, however, the L2 penalty term gets folded into the gradient gt and then divided by the adaptive denominator √(v̂ t). As a result, weights with large historical gradients received less regularization than weights with small gradients [11]. Loshchilov and Hutter's fix—AdamW— decouples weight decay from the adaptive gradient update, applying -η λ θt directly to the weights [11]. That small algebraic correction closed the generalization gap and made AdamW the dominant optimizer for [Transformers](/blog/understanding-transformers-architecture-behind-modern-ai) and foundation models."
         },
         {
           "type": "table",
@@ -1027,21 +1027,31 @@ export const article13: BlogPost = {
     }
   ],
   "relatedSlugs": [
-    "how-machine-learning-models-are-trained",
+    "machine-learning-explained-how-machines-learn-from-data",
+    "deep-learning-understanding-modern-ai",
     "neural-networks-explained-how-ai-processes-information",
-    "overfitting-and-underfitting-in-machine-learning",
-    "understanding-transformers-architecture-behind-modern-ai"
+    "how-machine-learning-models-are-trained"
   ],
   "internalLinks": [
     {
-      "label": "Launch Omnia 1.0 Think Mode",
-      "href": "/ai",
-      "description": "Work through calculus, matrix derivatives, and PyTorch optimization debugging step by step."
+      "label": "Machine Learning Explained: How Machines Learn from Data",
+      "href": "/blog/machine-learning-explained-how-machines-learn-from-data",
+      "description": "Learn how machine learning works from loss functions, gradient descent, and regularization to classical algorithms, production drift, and TabPFN."
     },
     {
-      "label": "Platform Features & Pipeline",
-      "href": "/features",
-      "description": "See how VIZRA organizes iterative experimentation across 10-stage persistent project workflows."
+      "label": "Deep Learning: Understanding the Technology Behind Modern AI",
+      "href": "/blog/deep-learning-understanding-modern-ai",
+      "description": "Understand deep learning architectures, representation learning, backpropagation, residual connections, scaling laws, and modern GPU infrastructure."
+    },
+    {
+      "label": "Neural Networks Explained: How Artificial Intelligence Processes Information",
+      "href": "/blog/neural-networks-explained-how-ai-processes-information",
+      "description": "Discover how artificial neural networks process information through perceptrons, activation functions, hidden layers, weight updates, and embeddings."
+    },
+    {
+      "label": "How Machine Learning Models Are Trained",
+      "href": "/blog/how-machine-learning-models-are-trained",
+      "description": "Step through the machine learning training lifecycle: data splits, forward passes, loss computation, optimization loops, and distributed scaling."
     }
   ],
   "body": [

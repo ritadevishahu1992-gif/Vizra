@@ -4,15 +4,15 @@ export const article19: BlogPost = {
   "number": 19,
   "slug": "edge-ai-bringing-artificial-intelligence-to-everyday-devices",
   "title": "Edge AI: Bringing Artificial Intelligence to Everyday Devices",
-  "seoTitle": "Edge AI Explained: Hardware, Model Compression, and On-Device Intelligence — Vizra Blog",
-  "description": "Explore how Edge AI brings neural networks to smartphones, wearables, vehicles, and microcontrollers—covering NPUs, quantization, TinyML, runtimes, and real-world deployments.",
+  "seoTitle": "Edge AI: Running Intelligence on Everyday Devices | VIZRA",
+  "description": "Explore how edge AI deploys compact neural networks on phones, sensors, and NPUs using quantization, pruning, distillation, and low-latency inference.",
   "excerpt": "For a decade, artificial intelligence lived almost exclusively inside warehouse-scale data centers. Today, neural networks run inside hearing aids, wristwatches, factory vibration sensors, and smartphones—often on a few milliwatts of power and without an internet connection. Here is the engineering behind moving intelligence from the cloud to the physical edge.",
   "publishedAt": "2026-11-30",
   "updatedAt": "2026-11-30",
-  "category": "Machine Learning & Advanced AI",
+  "category": "Machine Learning & Systems",
   "series": "Batch 2 · Machine Learning & Advanced AI",
-  "author": "VIZRA Editorial Research",
-  "authorRole": "AI Engineering & Technical Editorial Desk",
+  "author": "Anish",
+  "authorRole": "Co-Founder & Technical Accuracy Reviewer · VIZRA",
   "readTimeMinutes": 21,
   "primaryKeyword": "Edge AI",
   "secondaryKeywords": [
@@ -46,11 +46,11 @@ export const article19: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "This is Edge AI: the execution of machine learning inference—and, increasingly, lightweight adaptation or training —directly on physical devices situated near the source of data, rather than inside centralized cloud data centers. While hyperscale training clusters drawing tens of megawatts dominate headlines, a quieter architectural shift has been underway across silicon design, numerical computing, and compiler engineering. Intelligence is moving outward to the perimeter of the network, down from racks of liquid-cooled accelerators to laptops, smartphones, automobiles, cameras, and sub-watt microcontrollers."
+          "text": "This is Edge AI: the execution of machine learning [inference](/blog/how-ai-models-evaluate-and-generate-predictions)—and, increasingly, lightweight adaptation or training —directly on physical devices situated near the source of data, rather than inside centralized cloud data centers. While hyperscale training clusters drawing tens of megawatts dominate headlines, a quieter architectural shift has been underway across silicon design, numerical computing, and compiler engineering. Intelligence is moving outward to the perimeter of the network, down from racks of liquid-cooled accelerators to laptops, smartphones, automobiles, cameras, and sub-watt microcontrollers."
         },
         {
           "type": "paragraph",
-          "text": "The shift is not merely a matter of convenience. It is driven by the hard physics of networking, energy, and privacy. Shipping raw video, high-frequency accelerometer telemetry, or continuous audio across cellular or Wi-Fi links is expensive in both bandwidth and battery life, brittle whenever connectivity drops, and unacceptable for safety-critical or privacy-sensitive workloads. Understanding how modern neural networks—originally engineered for server-class graphics processing units (GPUs)—are compressed, compiled, and executed inside everyday hardware requires looking simultaneously at silicon architecture, numerical precision, and systems software."
+          "text": "The shift is not merely a matter of convenience. It is driven by the hard physics of networking, energy, and privacy. Shipping raw video, high-frequency accelerometer telemetry, or continuous [audio](/blog/how-ai-voice-and-speech-generation-work) across cellular or Wi-Fi links is expensive in both bandwidth and battery life, brittle whenever connectivity drops, and unacceptable for safety-critical or privacy-sensitive workloads. Understanding how modern neural networks—originally engineered for server-class graphics processing units ([GPUs](/blog/history-of-computing-and-role-in-artificial-intelligence))—are compressed, compiled, and executed inside everyday hardware requires looking simultaneously at silicon architecture, numerical precision, and systems software."
         }
       ]
     },
@@ -61,7 +61,7 @@ export const article19: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Deep learning's modern resurgence began firmly in the cloud. When convolutional neural networks (CNNs) transformed computer vision in 2012, flagship models such as AlexNet (240 MB in 32-bit floating-point storage) and later VGG-16 (552 MB) were designed under the assumption of abundant off-chip dynamic random-access memory (DRAM) and multi-hundred-watt discrete GPUs [1]. Early mobile AI features—voice assistants, photo tagging, translation—treated the handset as a thin microphone or camera attached to a remote data center. That cloud-only pattern began to fracture between 2015 and 2018 as three lines of research converged. First, computer architects and machine learning researchers demonstrated that deep neural networks were massively over-parameterized. In 2015, Geoffrey Hinton, Oriol Vinyals, and Jeff Dean formalized knowledge distillation, showing that a compact \"student\" network could inherit the predictive behavior of a much larger ensemble or \"teacher\" model [2]. Months later, Song Han, Huizi Mao, and William Dally introduced Deep Compression, a three-stage pipeline combining pruning, trained quantization, and Huffman coding that shrank AlexNet by 35× (from 240 MB to 6.9 MB) and VGG-16 by 49× (from 552 MB to 11.3 MB) on ImageNet with zero accuracy loss— small enough to fit inside fast on-chip static RAM (SRAM) rather than power-hungry off-chip DRAM [1]."
+          "text": "[Deep learning](/blog/deep-learning-understanding-modern-ai)'s modern resurgence began firmly in the cloud. When convolutional neural networks (CNNs) transformed computer vision in 2012, flagship models such as AlexNet (240 MB in 32-bit floating-point storage) and later VGG-16 (552 MB) were designed under the assumption of abundant off-chip dynamic random-access memory (DRAM) and multi-hundred-watt discrete GPUs [1]. Early mobile AI features—voice assistants, photo tagging, translation—treated the handset as a thin microphone or camera attached to a remote data center. That cloud-only pattern began to fracture between 2015 and 2018 as three lines of research converged. First, computer architects and machine learning researchers demonstrated that deep neural networks were massively over-parameterized. In 2015, Geoffrey Hinton, Oriol Vinyals, and Jeff Dean formalized knowledge distillation, showing that a compact \"student\" network could inherit the predictive behavior of a much larger ensemble or \"teacher\" model [2]. Months later, Song Han, Huizi Mao, and William Dally introduced Deep Compression, a three-stage pipeline combining pruning, trained quantization, and Huffman coding that shrank AlexNet by 35× (from 240 MB to 6.9 MB) and VGG-16 by 49× (from 552 MB to 11.3 MB) on ImageNet with zero accuracy loss— small enough to fit inside fast on-chip static RAM (SRAM) rather than power-hungry off-chip DRAM [1]."
         },
         {
           "type": "paragraph",
@@ -84,7 +84,7 @@ export const article19: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "In a cloud architecture, raw sensor data is serialized, encrypted, transmitted over a local wireless link and wide-area network, queued at an inference server, processed on a high-throughput accelerator, and returned over the same path. Even with fast fiber and 5G networks, round-trip network latency typically spans tens to hundreds of milliseconds—and exhibits unpredictable tail latency spikes when networks congest. For a chatbot answering a trivia question, 300 ms of network overhead is barely noticeable. For an automotive emergency braking system traveling at 100 km/h (nearly 28 meters per second), or an industrial robotic arm inspecting parts on a conveyor belt, unpredictable round-trip latency is a safety hazard."
+          "text": "In a cloud architecture, raw sensor data is serialized, encrypted, transmitted over a local wireless link and wide-area network, queued at an inference server, processed on a high-throughput accelerator, and returned over the same path. Even with fast fiber and 5G networks, round-trip network latency typically spans tens to hundreds of milliseconds—and exhibits unpredictable tail latency spikes when networks congest. For a chatbot answering a trivia question, 300 ms of network overhead is barely noticeable. For an automotive emergency braking system traveling at 100 km/h (nearly 28 meters per second), or an industrial robotic arm inspecting parts on a conveyor belt, unpredictable round-trip latency is a safety hazard. For where compute scaling, reasoning, and system architecture are headed, read [the future of machine learning and intelligent computing](/blog/future-of-machine-learning-and-intelligent-computing)."
         },
         {
           "type": "image",
@@ -194,7 +194,7 @@ export const article19: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "This is why energy per byte moved is the silent dictator of Edge AI design. As Song Han and colleagues highlighted in their Deep Compression work, fetching a 32-bit weight from off-chip DRAM consumes orders of magnitude more energy than performing an integer multiply-accumulate inside on-chip logic or reading from local SRAM [1]. Shrinking a model's memory footprint does not merely save flash storage; it directly multiplies decode throughput and slashes battery drain."
+          "text": "This is why energy per byte moved is the silent dictator of Edge AI design. As Song Han and colleagues highlighted in their Deep Compression work, fetching a 32-bit weight from off-chip DRAM consumes orders of magnitude more energy than performing an integer multiply-accumulate inside on-chip logic or reading from local SRAM [1]. Shrinking a model's memory footprint does not merely save flash storage; it directly multiplies decode throughput and slashes battery drain. For a physical-layer look at protocol handshakes and high-speed interconnect silicon, see [why identical USB-C cables differ by 160x in speed](/blog/why-usb-c-cables-differ-in-speed)."
         }
       ]
     },
@@ -311,7 +311,7 @@ export const article19: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Between 2024 and 2026, Edge AI moved decisively beyond classification and object detection into on-device generative reasoning. Three open-weight model families illustrate how architectural refinement and data curation reshaped small models:"
+          "text": "Between 2024 and 2026, Edge AI moved decisively beyond classification and [object detection](/blog/computer-vision-how-ai-interprets-images-and-videos) into on-device generative reasoning. Three open-weight model families illustrate how architectural refinement and data curation reshaped small models:"
         },
         {
           "type": "list",
@@ -1007,21 +1007,31 @@ export const article19: BlogPost = {
     }
   ],
   "relatedSlugs": [
-    "how-ai-models-evaluate-and-generate-predictions",
-    "what-are-foundation-models",
-    "future-of-machine-learning-and-intelligent-computing",
-    "history-of-computing-and-role-in-artificial-intelligence"
+    "deep-learning-understanding-modern-ai",
+    "history-of-computing-and-role-in-artificial-intelligence",
+    "computer-vision-how-ai-interprets-images-and-videos",
+    "how-ai-models-evaluate-and-generate-predictions"
   ],
   "internalLinks": [
     {
-      "label": "Creative Studio & R&D Roadmap",
-      "href": "/studio",
-      "description": "Preview Project Silicon (Edge Omnia Local Runtime) alongside VIZRA's 60fps production engines."
+      "label": "Deep Learning: Understanding the Technology Behind Modern AI",
+      "href": "/blog/deep-learning-understanding-modern-ai",
+      "description": "Understand deep learning architectures, representation learning, backpropagation, residual connections, scaling laws, and modern GPU infrastructure."
     },
     {
-      "label": "Platform Features & Architecture",
-      "href": "/features",
-      "description": "Explore how cloud intelligence and browser-local persistence work together in VIZRA."
+      "label": "The History of Computing and Its Role in Artificial Intelligence",
+      "href": "/blog/history-of-computing-and-role-in-artificial-intelligence",
+      "description": "From Babbage and transistors to CUDA GPUs, Google TPU v7 (Ironwood), HBM4 memory walls, and liquid-cooled clusters powering modern AI systems."
+    },
+    {
+      "label": "Computer Vision: How AI Interprets Images and Videos",
+      "href": "/blog/computer-vision-how-ai-interprets-images-and-videos",
+      "description": "Explore how computer vision interprets images and video using convolutional networks, Vision Transformers, object detection, and segmentation."
+    },
+    {
+      "label": "How AI Models Evaluate and Generate Predictions",
+      "href": "/blog/how-ai-models-evaluate-and-generate-predictions",
+      "description": "Learn how AI models run inference, calibrate probabilities, apply precision-recall and AUC metrics, detect drift, and score real-world reliability."
     }
   ],
   "body": [

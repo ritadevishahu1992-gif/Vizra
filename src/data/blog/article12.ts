@@ -4,15 +4,15 @@ export const article12: BlogPost = {
   "number": 12,
   "slug": "understanding-algorithms-foundation-of-intelligent-systems",
   "title": "Understanding Algorithms: The Foundation of Intelligent Systems",
-  "seoTitle": "Understanding Algorithms: The Foundation of Intelligent Systems — Vizra Blog",
-  "description": "Explore how algorithms evolved from Euclid and Turing to Big-O complexity, classical graph search, deep learning, and AI-discovered code like AlphaDev and AlphaEvolve.",
+  "seoTitle": "Understanding Algorithms in Intelligent Systems | VIZRA",
+  "description": "Examine how search, graph traversal, dynamic programming, complexity bounds, and probabilistic algorithms form the backbone of modern AI systems.",
   "excerpt": "Every intelligent system rests on a scaffolding of step-by-step procedures—some handwritten by mathematicians over two millennia, others now discovered by artificial intelligence itself. This guide traces the mathematics, paradigms, real-world deployments, and ethical limits of the algorithms shaping modern computing.",
   "publishedAt": "2026-11-23",
   "updatedAt": "2026-11-30",
-  "category": "Machine Learning & Advanced AI",
+  "category": "Machine Learning & Systems",
   "series": "Batch 2 · Machine Learning & Advanced AI",
-  "author": "VIZRA Editorial Research",
-  "authorRole": "AI Engineering & Technical Editorial Desk",
+  "author": "Aditya",
+  "authorRole": "Founder & AI Research Editor · VIZRA",
   "readTimeMinutes": 21,
   "primaryKeyword": "understanding algorithms",
   "secondaryKeywords": [
@@ -90,7 +90,7 @@ export const article12: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Turing proved two results that still anchor computer science. First, he constructed a \"universal computing machine\"—a single Turing machine that could read the encoded description of *any other* Turing machine from its tape and simulate it, establishing the theoretical blueprint for the stored-program digital computer [3]. Second, he proved that certain well-defined problems are fundamentally unsolvable by any algorithm—most famously the halting problem, which asks whether an arbitrary program will eventually finish running or loop forever [3]. Soon after, Church and Turing showed their formalisms were mathematically equivalent, giving rise to the Church-Turing thesis: the foundational principle that any computation achievable by an effective, step-by-step mechanical method—requiring finite instructions and no human intuition—can be executed by a Turing machine [4]."
+          "text": "Turing proved two results that still anchor computer science. First, he constructed a \"universal computing machine\"—a single Turing machine that could read the encoded description of *any other* Turing machine from its tape and simulate it, establishing the theoretical blueprint for the stored-program digital computer [3]. Second, he proved that certain well-defined problems are fundamentally unsolvable by any algorithm—most famously the halting problem, which asks whether an arbitrary program will eventually finish running or loop forever [3]. Soon after, Church and Turing showed their formalisms were mathematically equivalent, giving rise to the Church-Turing thesis: the foundational principle that any computation achievable by an effective, step-by-step mechanical method—requiring finite instructions and no human intuition—can be executed by a Turing machine [4]. For the historical arc behind these paradigms, see our guide on the [evolution of artificial intelligence from symbolic rules to generative models](/blog/evolution-of-artificial-intelligence-rules-to-generative-ai)."
         }
       ]
     },
@@ -209,7 +209,7 @@ export const article12: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "(*Table 1: Asymptotic complexity classes illustrated using base-2 logarithms for* log n*. Real wall-clock runtime also depends on constant factors, CPU cache locality, and hardware parallelism.*) Time is only half the ledger. Every algorithm also negotiates a time-space tradeoff: storing precomputed intermediate results in memory (RAM) can dramatically slash execution time, while operating under tight memory ceilings often forces repeated recomputation. Hash tables trade extra memory slots for O(1) average lookup times; modern road-routing engines precompute millions of shortcut edges into gigabytes of graph indices so live route queries finish in microseconds [12]."
+          "text": "(*Table 1: Asymptotic complexity classes illustrated using base-2 logarithms for* log n*. Real wall-clock runtime also depends on constant factors, CPU cache locality, and hardware parallelism.*) Time is only half the ledger. Every algorithm also negotiates a time-space tradeoff: storing precomputed intermediate results in memory (RAM) can dramatically slash execution time, while operating under tight memory ceilings often forces repeated recomputation. Hash tables trade extra memory slots for O(1) average lookup times; modern road-routing engines precompute millions of shortcut edges into gigabytes of graph indices so live route queries finish in microseconds [12]. For an end-to-end walkthrough of splits, optimization loops, and scaling, see [how machine learning models are trained](/blog/how-machine-learning-models-are-trained)."
         },
         {
           "type": "paragraph",
@@ -314,7 +314,7 @@ export const article12: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Deterministic search breaks down when branching factors explode. In the ancient board game Go, a 19 × 19 board presents roughly 250 legal moves per turn and more possible board configurations than atoms in the observable universe—far beyond the reach of exhaustive minimax search or simple hand-crafted heuristics. Monte Carlo Tree Search (MCTS) tackles vast decision spaces by replacing exhaustive breadth with asymmetric, statistically guided sampling. Across thousands of iterations, MCTS repeats four phases: selection (descending the existing search tree by balancing high-value moves against under-explored moves via an Upper Confidence Bound formula), expansion (adding a new child node), simulation (estimating the node's value through random playouts or a learned evaluator), and backpropagation (updating win-rate statistics up the tree to the root)."
+          "text": "Deterministic search breaks down when branching factors explode. In the ancient board game Go, a 19 × 19 board presents roughly 250 legal moves per turn and more possible board configurations than atoms in the observable universe—far beyond the reach of exhaustive minimax search or simple hand-crafted heuristics. Monte Carlo Tree Search (MCTS) tackles vast decision spaces by replacing exhaustive breadth with asymmetric, statistically guided sampling. Across thousands of iterations, MCTS repeats four phases: selection (descending the existing search tree by balancing high-value moves against under-explored moves via an Upper Confidence Bound formula), expansion (adding a new child node), simulation (estimating the node's value through random playouts or a learned evaluator), and [backpropagation](/blog/gradient-descent-and-backpropagation-explained) (updating win-rate statistics up the tree to the root)."
         },
         {
           "type": "paragraph",
@@ -384,11 +384,11 @@ export const article12: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Modern machine learning inverted the classical programming paradigm. In traditional software engineering, a human writes the *algorithm (*rules) and feeds it *data* to produce *answers*. In supervised machine learning, a human supplies *data* and *answers (*labels), and an optimization algorithm searches a parameterized family of mathematical functions to infer the *rules*—stored not as readable `if/else` statements, but as millions or trillions of floating-point weights. In their landmark May 2015 *Nature* review, Yann LeCun, Yoshua Bengio, and Geoffrey Hinton explained how deep learning —multi-layered neural networks trained via stochastic gradient descent and backpropagation— eliminated the need for hand-crafted feature extractors [14]. By composing simple non-linear transformations across dozens or hundreds of layers, deep networks automatically learn hierarchical representations: raw pixels become edges, edges become textures, textures become object parts, and parts become semantic categories [14]. (For a closer look at how those optimization loops work in practice, see VIZRA's companion guides on *How Machine Learning Models Are Trained* and *Gradient Descent and Backpropagation Explained*.)"
+          "text": "Modern [machine learning](/blog/machine-learning-explained-how-machines-learn-from-data) inverted the classical programming paradigm. In traditional software engineering, a human writes the *algorithm (*rules) and feeds it *data* to produce *answers*. In supervised machine learning, a human supplies *data* and *answers (*labels), and an optimization algorithm searches a parameterized family of mathematical functions to infer the *rules*—stored not as readable `if/else` statements, but as millions or trillions of floating-point weights. In their landmark May 2015 *Nature* review, Yann LeCun, Yoshua Bengio, and Geoffrey Hinton explained how deep learning —multi-layered neural networks trained via stochastic gradient descent and backpropagation— eliminated the need for hand-crafted feature extractors [14]. By composing simple non-linear transformations across dozens or hundreds of layers, deep networks automatically learn hierarchical representations: raw pixels become edges, edges become textures, textures become object parts, and parts become semantic categories [14]. (For a closer look at how those optimization loops work in practice, see VIZRA's companion guides on *How Machine Learning Models Are Trained* and *Gradient Descent and Backpropagation Explained*.)"
         },
         {
           "type": "paragraph",
-          "text": "Two years later, in June 2017, eight researchers at Google published \"Attention Is All You Need,\" introducing the Transformer architecture [15]. Previous sequence models—recurrent neural networks (RNNs) and long short-term memory (LSTM) networks—processed text token by token, creating a sequential bottleneck that prevented efficient parallelization on modern GPUs. The Transformer dispensed with recurrence entirely, replacing it with scaled dot-product self-attention:"
+          "text": "Two years later, in June 2017, eight researchers at Google published \"Attention Is All You Need,\" introducing the Transformer architecture [15]. Previous sequence models—recurrent neural networks (RNNs) and long short-term memory (LSTM) networks—processed text token by token, creating a sequential bottleneck that prevented efficient parallelization on modern [GPUs](/blog/history-of-computing-and-role-in-artificial-intelligence). The Transformer dispensed with recurrence entirely, replacing it with scaled dot-product self-attention:"
         },
         {
           "type": "math",
@@ -397,7 +397,7 @@ export const article12: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "where Q (queries), K (keys), and V (values) are learned linear projections of the input sequence and dk is the key dimension [15]. On the WMT 2014 English-to-French translation benchmark, the Transformer achieved a state-of-the-art 41.8 BLEU score after just 3.5 days of training on eight GPUs, unlocking the scaling laws that birthed today's foundation models [15]."
+          "text": "where Q (queries), K (keys), and V (values) are learned linear projections of the input sequence and dk is the key dimension [15]. On the WMT 2014 English-to-French translation benchmark, the [Transformer](/blog/understanding-transformers-architecture-behind-modern-ai) achieved a state-of-the-art 41.8 BLEU score after just 3.5 days of training on eight GPUs, unlocking the scaling laws that birthed today's foundation models [15]."
         },
         {
           "type": "paragraph",
@@ -632,7 +632,7 @@ export const article12: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Several major shifts are already underway across industry and academia. First, neuro-symbolic and search-augmented architectures are reuniting the two historical halves of AI. Modern reasoning models increasingly allocate additional *test-time compute*—running structured tree search, programmatic verification, and iterative self-critique at inference time rather than relying solely on a single forward pass of a neural network. Second, automated algorithm discovery has moved from board games into real compilers, data centers, and mathematical research, as demonstrated by AlphaDev's deployment in LLVM `libc++` and AlphaEvolve's improvements to matrix multiplication and accelerator circuits [18], [20]. Third, hardware-algorithm co-design is tightening: algorithms are no longer written for an abstract sequential Turing tape, but shaped around GPU memory hierarchies, tensor-core systolic arrays, and low-precision quantization formats (FP8, INT4) to overcome memory-bandwidth bottlenecks. Fourth, global enterprise security teams are executing the multi-year engineering migration from RSA and elliptic-curve protocols to NIST's finalized post-quantum lattice and hash-based standards [24]."
+          "text": "Several major shifts are already underway across industry and academia. First, neuro-symbolic and search-augmented architectures are reuniting the two historical halves of AI. Modern reasoning models increasingly allocate additional *[test-time compute](/blog/future-of-machine-learning-and-intelligent-computing)*—running structured tree search, programmatic verification, and iterative self-critique at inference time rather than relying solely on a single forward pass of a neural network. Second, automated algorithm discovery has moved from board games into real compilers, data centers, and mathematical research, as demonstrated by AlphaDev's deployment in LLVM `libc++` and AlphaEvolve's improvements to matrix multiplication and accelerator circuits [18], [20]. Third, hardware-algorithm co-design is tightening: algorithms are no longer written for an abstract sequential Turing tape, but shaped around GPU memory hierarchies, tensor-core systolic arrays, and low-precision quantization formats (FP8, INT4) to overcome memory-bandwidth bottlenecks. Fourth, global enterprise security teams are executing the multi-year engineering migration from RSA and elliptic-curve protocols to NIST's finalized post-quantum lattice and hash-based standards [24]."
         }
       ]
     },
@@ -901,21 +901,31 @@ export const article12: BlogPost = {
     }
   ],
   "relatedSlugs": [
-    "how-machine-learning-models-are-trained",
-    "understanding-transformers-architecture-behind-modern-ai",
+    "evolution-of-artificial-intelligence-rules-to-generative-ai",
+    "machine-learning-explained-how-machines-learn-from-data",
     "history-of-computing-and-role-in-artificial-intelligence",
-    "future-of-machine-learning-and-intelligent-computing"
+    "how-machine-learning-models-are-trained"
   ],
   "internalLinks": [
     {
-      "label": "AI Tools & Code Synthesis",
-      "href": "/tools",
-      "description": "Generate and audit algorithms, React components, and WebGL shaders inside Omnia 1.0."
+      "label": "The Evolution of Artificial Intelligence: From Rules to Generative AI",
+      "href": "/blog/evolution-of-artificial-intelligence-rules-to-generative-ai",
+      "description": "Trace 70 years of artificial intelligence from Dartmouth 1956, symbolic logic, and AI winters to statistical ML, deep learning, and Transformers."
     },
     {
-      "label": "VIZRA Creative Studio Engines",
-      "href": "/studio",
-      "description": "Inspect real-time procedural shaders, kinetic physics, and spatial direction pipelines."
+      "label": "Machine Learning Explained: How Machines Learn from Data",
+      "href": "/blog/machine-learning-explained-how-machines-learn-from-data",
+      "description": "Learn how machine learning works from loss functions, gradient descent, and regularization to classical algorithms, production drift, and TabPFN."
+    },
+    {
+      "label": "The History of Computing and Its Role in Artificial Intelligence",
+      "href": "/blog/history-of-computing-and-role-in-artificial-intelligence",
+      "description": "From Babbage and transistors to CUDA GPUs, Google TPU v7 (Ironwood), HBM4 memory walls, and liquid-cooled clusters powering modern AI systems."
+    },
+    {
+      "label": "How Machine Learning Models Are Trained",
+      "href": "/blog/how-machine-learning-models-are-trained",
+      "description": "Step through the machine learning training lifecycle: data splits, forward passes, loss computation, optimization loops, and distributed scaling."
     }
   ],
   "body": [

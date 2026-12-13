@@ -4,15 +4,15 @@ export const article06: BlogPost = {
   "number": 6,
   "slug": "history-of-computing-and-role-in-artificial-intelligence",
   "title": "The History of Computing and Its Role in Artificial Intelligence",
-  "seoTitle": "The History of Computing and Its Role in AI Hardware — Vizra Blog",
-  "description": "From Babbage, Turing, and transistors to Lisp machines, CUDA GPUs, Google TPU7x Ironwood, AMD MI355X, NVIDIA Vera Rubin, HBM4 memory walls, and data center energy demand.",
+  "seoTitle": "History of Computing & Its Role in AI Hardware | VIZRA",
+  "description": "From Babbage and transistors to CUDA GPUs, Google TPU v7 (Ironwood), HBM4 memory walls, and liquid-cooled clusters powering modern AI systems.",
   "excerpt": "Every major breakthrough in artificial intelligence was unlocked by a shift in physical silicon. Trace the hardware lineage from mechanical gears and vacuum tubes to liquid-cooled exascale AI factories.",
   "publishedAt": "2026-11-30",
   "updatedAt": "2026-11-30",
   "category": "AI Foundations",
   "series": "Batch 1 · AI Foundations",
-  "author": "VIZRA Editorial Research",
-  "authorRole": "AI Engineering & Technical Editorial Desk",
+  "author": "Aditya",
+  "authorRole": "Founder & AI Research Editor · VIZRA",
   "readTimeMinutes": 22,
   "primaryKeyword": "history of computing and AI",
   "secondaryKeywords": [
@@ -68,7 +68,7 @@ export const article06: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "The escape from vacuum tubes began on December 16, 1947, at Bell Telephone Laboratories in Murray Hill, New Jersey, where physicists John Bardeen and Walter Brattain, working under William Shockley's direction, pressed two closely spaced gold contacts onto a slab of high-purity germanium and achieved solid-state signal amplification [7]. Within months, Shockley conceived the more manufacturable bipolar junction transistor, work that earned all three the 1956 Nobel Prize in Physics [8]. In 1959, Bell Labs engineers Mohamed (Martin) Atalla and Dawon Kahng built the first working metal-oxide-semiconductor field-effect transistor (MOSFET), a compact, low-power switch that proved ideal for dense silicon integration [9]. Combined with the invention of the monolithic integrated circuit at Texas Instruments and Fairchild Semiconductor in the late 1950s, transistors replaced fragile glass bulbs with planar silicon patterns etched by photolithography."
+          "text": "The escape from vacuum tubes began on December 16, 1947, at Bell Telephone Laboratories in Murray Hill, New Jersey, where physicists John Bardeen and Walter Brattain, working under William Shockley's direction, pressed two closely spaced gold contacts onto a slab of high-purity germanium and achieved solid-state signal amplification [7]. Within months, Shockley conceived the more manufacturable bipolar junction transistor, work that earned all three the 1956 Nobel Prize in Physics [8]. In 1959, Bell Labs engineers Mohamed (Martin) Atalla and Dawon Kahng built the first working metal-oxide-semiconductor field-effect transistor (MOSFET), a compact, low-power switch that proved ideal for dense silicon integration [9]. Combined with the invention of the monolithic integrated circuit at Texas Instruments and Fairchild Semiconductor in the late 1950s, transistors replaced fragile glass bulbs with planar silicon patterns etched by photolithography. For where compute scaling, reasoning, and system architecture are headed, read [the future of machine learning and intelligent computing](/blog/future-of-machine-learning-and-intelligent-computing)."
         },
         {
           "type": "paragraph",
@@ -95,11 +95,11 @@ export const article06: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "In 1974, Richard Greenblatt and colleagues at the MIT Artificial Intelligence Laboratory began designing single-user workstations whose microcode and memory systems were tailored natively to Lisp [12]. By the early 1980s, commercial spin-offs—most prominently Symbolics (with its 3600 series), Lisp Machines Incorporated (LMI Lambda), and Texas Instruments (the Explorer line), alongside Xerox's Interlisp-D workstations—built a thriving niche market serving defense contractors, financial firms, and corporate AI laboratories [12]. These machines pioneered hardware-assisted tagged memory architectures, incremental garbage collection, bit-mapped graphical displays, mouse-driven windowing environments, and integrated object-oriented operating systems such as Symbolics Genera."
+          "text": "In 1974, Richard Greenblatt and colleagues at the MIT Artificial Intelligence Laboratory began designing single-user workstations whose microcode and memory systems were tailored natively to Lisp [12]. By the early 1980s, commercial spin-offs—most prominently Symbolics (with its 3600 series), Lisp Machines Incorporated (LMI Lambda), and Texas Instruments (the Explorer line), alongside Xerox's Interlisp-D workstations—built a thriving niche market serving defense contractors, financial firms, and corporate AI laboratories [12]. These machines pioneered hardware-assisted tagged memory architectures, incremental garbage collection, bit-mapped graphical displays, mouse-driven windowing environments, and integrated object-oriented operating systems such as Symbolics Genera. For a physical-layer look at protocol handshakes and high-speed interconnect silicon, see [why identical USB-C cables differ by 160x in speed](/blog/why-usb-c-cables-differ-in-speed)."
         },
         {
           "type": "paragraph",
-          "text": "Yet the commercial reign of Lisp machines lasted barely a decade. By the late 1980s, two forces converged to dismantle their business model. First, symbolic expert systems struggled with brittleness and high maintenance costs outside narrow domains, triggering the second AI winter and shrinking enterprise budgets. Second—and equally decisive—general-purpose Reduced Instruction Set Computer (RISC) microprocessors and Unix workstations from Sun Microsystems, Hewlett-Packard, and Silicon Graphics rode the high-volume economies of scale of mainstream CMOS manufacturing [12]. Because general-purpose chipmakers amortized fabrication and design costs across hundreds of thousands of commercial servers and workstations, their clock speeds and compiler optimizations rapidly overtook custom Lisp processors that shipped in the thousands. As Guy Steele and Richard Gabriel documented in The Evolution of Lisp, optimized Lisp compilers running on standard hardware soon matched or exceeded dedicated Symbolics machines at a fraction of the cost [12]."
+          "text": "Yet the commercial reign of Lisp machines lasted barely a decade. By the late 1980s, two forces converged to dismantle their business model. First, symbolic expert systems struggled with brittleness and high maintenance costs outside narrow domains, triggering the second [AI winter](/blog/evolution-of-artificial-intelligence-rules-to-generative-ai) and shrinking enterprise budgets. Second—and equally decisive—general-purpose Reduced Instruction Set Computer (RISC) microprocessors and Unix workstations from Sun Microsystems, Hewlett-Packard, and Silicon Graphics rode the high-volume economies of scale of mainstream CMOS manufacturing [12]. Because general-purpose chipmakers amortized fabrication and design costs across hundreds of thousands of commercial servers and workstations, their clock speeds and compiler optimizations rapidly overtook custom Lisp processors that shipped in the thousands. As Guy Steele and Richard Gabriel documented in The Evolution of Lisp, optimized Lisp compilers running on standard hardware soon matched or exceeded dedicated Symbolics machines at a fraction of the cost [12]."
         },
         {
           "type": "paragraph",
@@ -171,7 +171,7 @@ export const article06: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "When neural networks moved from university desktops to planetary-scale data centers, hardware architects noticed a profound mismatch between traditional IEEE 754 floating-point arithmetic and deep learning workloads. Scientific simulations of fluid dynamics or orbital mechanics require 64-bit double-precision (FP64) accuracy to prevent rounding errors from compounding. Neural network weights and activations, by contrast, are remarkably resilient to noise; they train reliably in 16-bit brain floating point (BF16) or 8-bit floating point (FP8), and often serve inference accurately in 8-bit integers (INT8) or 4-bit floating point (FP4). Halving bit width reduces silicon area and energy per multiply-accumulate (MAC) operation super-linearly, freeing engineers to pack orders of magnitude more arithmetic units onto every die."
+          "text": "When neural networks moved from university desktops to planetary-scale data centers, hardware architects noticed a profound mismatch between traditional IEEE 754 floating-point arithmetic and [deep learning](/blog/deep-learning-understanding-modern-ai) workloads. Scientific simulations of fluid dynamics or orbital mechanics require 64-bit double-precision (FP64) accuracy to prevent rounding errors from compounding. Neural network weights and activations, by contrast, are remarkably resilient to noise; they train reliably in 16-bit brain floating point (BF16) or 8-bit floating point (FP8), and often serve inference accurately in 8-bit integers (INT8) or 4-bit floating point (FP4). Halving bit width reduces silicon area and energy per multiply-accumulate (MAC) operation super-linearly, freeing engineers to pack orders of magnitude more arithmetic units onto every die."
         }
       ]
     },
@@ -186,7 +186,7 @@ export const article06: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Subsequent TPU generations expanded from inference into massive-scale distributed training, replacing PCIe cards with liquid-cooled, multi-thousand-chip \"Pods\" linked by high-speed, optical-circuit-switched inter-chip interconnects (ICI). TPU v5p scaled to 8,960 chips per Pod with 459 TFLOPS of BF16 compute and 95 GiB of High-Bandwidth Memory (HBM) at 2,765 GB/s per chip [19]. Sixth-generation TPU v6e (Trillium) doubled peak chip compute to 918 TFLOPS (BF16) and 1,836 TOPS (INT8) with 1,638 GB/s of HBM bandwidth and 800 GB/s of bidirectional ICI [20]. By 2025–2026, Google's seventh-generation TPU7x (Ironwood)—engineered explicitly for the reasoning and inference era—pushed single-chip performance to 2,307 TFLOPS in BF16 and 4,614 TFLOPS in native FP8, paired with 192 GiB of HBM delivering 7,380 GB/s (7.38 TB/s) of bandwidth across Pods scaling up to 9,216 chips [21] [22]."
+          "text": "Subsequent TPU generations expanded from inference into massive-scale distributed training, replacing PCIe cards with liquid-cooled, multi-thousand-chip \"Pods\" linked by high-speed, optical-circuit-switched inter-chip interconnects (ICI). TPU v5p scaled to 8,960 chips per Pod with 459 TFLOPS of BF16 compute and 95 GiB of High-Bandwidth Memory (HBM) at 2,765 GB/s per chip [19]. Sixth-generation TPU v6e (Trillium) doubled peak chip compute to 918 TFLOPS (BF16) and 1,836 TOPS (INT8) with 1,638 GB/s of HBM bandwidth and 800 GB/s of bidirectional ICI [20]. By 2025–2026, Google's seventh-generation TPU v7 (Ironwood)—engineered explicitly for the reasoning and inference era—pushed single-chip performance to 2,307 TFLOPS in BF16 and 4,614 TFLOPS in native FP8, paired with 192 GiB of HBM delivering 7,380 GB/s (7.38 TB/s) of bandwidth across Pods scaling up to 9,216 chips [21] [22]."
         }
       ]
     },
@@ -197,7 +197,7 @@ export const article06: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Rather than ceding the field to fixed-function ASICs, GPU vendors embedded specialized matrix engines directly inside programmable graphics-derived architectures. NVIDIA introduced Tensor Cores with its Volta V100 in 2017 and steadily evolved them into the backbone of global AI infrastructure. The Hopper H100 SXM (2022–2023) paired fourth-generation Tensor Cores and a dynamic FP8 Transformer Engine with 80 GB of HBM3 at 3.35 TB/s bandwidth, delivering 989 TFLOPS of dense FP16 compute, 1,979 TFLOPS of dense FP8 (3,958 TFLOPS with 2:4 structured sparsity), and 900 GB/s of fourth-generation NVLink interconnect within a 700 W TDP envelope [23]."
+          "text": "Rather than ceding the field to fixed-function ASICs, GPU vendors embedded specialized matrix engines directly inside programmable graphics-derived architectures. NVIDIA introduced Tensor Cores with its Volta V100 in 2017 and steadily evolved them into the backbone of global AI infrastructure. The Hopper H100 SXM (2022–2023) paired fourth-generation Tensor Cores and a dynamic FP8 [Transformer](/blog/understanding-transformers-architecture-behind-modern-ai) Engine with 80 GB of HBM3 at 3.35 TB/s bandwidth, delivering 989 TFLOPS of dense FP16 compute, 1,979 TFLOPS of dense FP8 (3,958 TFLOPS with 2:4 structured sparsity), and 900 GB/s of fourth-generation NVLink interconnect within a 700 W TDP envelope [23]."
         },
         {
           "type": "paragraph",
@@ -224,7 +224,7 @@ export const article06: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "At the opposite end of the power spectrum, AI acceleration migrated into billions of smartphones, laptops, and edge sensors through integrated Neural Processing Units (NPUs). Apple's M4 system-on-a-chip (May 2024) included a 16-core Neural Engine rated at 38 TOPS—60× faster than the first Neural Engine introduced in the 2017 A11 Bionic—sharing 120 GB/s of unified memory with the CPU and GPU inside a tablet thermal envelope [33]. In October 2025, Apple's M5 architecture went further, embedding a dedicated Neural Accelerator inside each of its 10 GPU cores alongside a faster 16-core Neural Engine, lifting peak GPU AI compute more than 4× over M4 for on-device foundation models [34]. Similar NPU blocks from Qualcomm, Intel, and AMD transformed client silicon into heterogeneous AI engines capable of running quantized multi-billion-parameter models locally without cloud latency."
+          "text": "At the opposite end of the power spectrum, AI acceleration migrated into billions of smartphones, laptops, and edge sensors through integrated Neural Processing Units ([NPUs](/blog/edge-ai-bringing-artificial-intelligence-to-everyday-devices)). Apple's M4 system-on-a-chip (May 2024) included a 16-core Neural Engine rated at 38 TOPS—60× faster than the first Neural Engine introduced in the 2017 A11 Bionic—sharing 120 GB/s of unified memory with the CPU and GPU inside a tablet thermal envelope [33]. In October 2025, Apple's M5 architecture went further, embedding a dedicated Neural Accelerator inside each of its 10 GPU cores alongside a faster 16-core Neural Engine, lifting peak GPU AI compute more than 4× over M4 for on-device foundation models [34]. Similar NPU blocks from Qualcomm, Intel, and AMD transformed client silicon into heterogeneous AI engines capable of running quantized multi-billion-parameter models locally without cloud latency."
         }
       ]
     },
@@ -287,7 +287,7 @@ export const article06: BlogPost = {
               "Expanded HBM3e capacity per accelerator with MXFP4/MXFP8 support under ROCm"
             ],
             [
-              "Google TPU7x (Ironwood) [21][22]",
+              "Google TPU v7 (Ironwood) [21][22]",
               "2025–2026",
               "4,614 TFLOPS (FP8)",
               "192 GiB HBM3e (7.38 TB/s)",
@@ -330,7 +330,7 @@ export const article06: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Over the past two decades, peak arithmetic throughput on AI accelerators has grown roughly ten times faster than off-chip DRAM bandwidth. During large language model training, high batch sizes allow an accelerator to reuse weights loaded from memory across thousands of tokens, keeping its matrix units reasonably busy (a compute-bound regime). During autoregressive inference—generating text one token at a time for an interactive user—the processor must stream the model's entire set of active parameters from memory for every single token produced. Without massive memory bandwidth, multi-petaflop Tensor Cores sit idle waiting for bytes to arrive, burning static power while delivering a fraction of their rated throughput."
+          "text": "Over the past two decades, peak arithmetic throughput on AI accelerators has grown roughly ten times faster than off-chip DRAM bandwidth. During large language [model training](/blog/how-machine-learning-models-are-trained), high batch sizes allow an accelerator to reuse weights loaded from memory across thousands of tokens, keeping its matrix units reasonably busy (a compute-bound regime). During autoregressive inference—generating text one token at a time for an interactive user—the processor must stream the model's entire set of active parameters from memory for every single token produced. Without massive memory bandwidth, multi-petaflop Tensor Cores sit idle waiting for bytes to arrive, burning static power while delivering a fraction of their rated throughput."
         },
         {
           "type": "paragraph",
@@ -635,7 +635,7 @@ export const article06: BlogPost = {
     },
     {
       "id": 21,
-      "title": "TPU7x (Ironwood) System Architecture Documentation",
+      "title": "Google TPU v7 (Ironwood) System Architecture Documentation",
       "venue": "Google Cloud — Updated November 11, 2026",
       "url": "https://docs.cloud.google.com/tpu/docs/tpu7x"
     },
@@ -812,19 +812,29 @@ export const article06: BlogPost = {
   "relatedSlugs": [
     "evolution-of-artificial-intelligence-rules-to-generative-ai",
     "deep-learning-understanding-modern-ai",
-    "how-data-powers-modern-artificial-intelligence",
-    "what-is-artificial-intelligence-complete-guide"
+    "how-machine-learning-models-are-trained",
+    "understanding-transformers-architecture-behind-modern-ai"
   ],
   "internalLinks": [
     {
-      "label": "Creative Studio & 60fps Engines",
-      "href": "/studio",
-      "description": "See how VIZRA pairs GPU-accelerated shaders and real-time engines with AI synthesis."
+      "label": "The Evolution of Artificial Intelligence: From Rules to Generative AI",
+      "href": "/blog/evolution-of-artificial-intelligence-rules-to-generative-ai",
+      "description": "Trace 70 years of artificial intelligence from Dartmouth 1956, symbolic logic, and AI winters to statistical ML, deep learning, and Transformers."
     },
     {
-      "label": "Platform Features Overview",
-      "href": "/features",
-      "description": "Learn how VIZRA orchestrates multimodal inference and workflow state."
+      "label": "Deep Learning: Understanding the Technology Behind Modern AI",
+      "href": "/blog/deep-learning-understanding-modern-ai",
+      "description": "Understand deep learning architectures, representation learning, backpropagation, residual connections, scaling laws, and modern GPU infrastructure."
+    },
+    {
+      "label": "How Machine Learning Models Are Trained",
+      "href": "/blog/how-machine-learning-models-are-trained",
+      "description": "Step through the machine learning training lifecycle: data splits, forward passes, loss computation, optimization loops, and distributed scaling."
+    },
+    {
+      "label": "Understanding Transformers: The Architecture Behind Modern AI",
+      "href": "/blog/understanding-transformers-architecture-behind-modern-ai",
+      "description": "Dive inside the Transformer architecture: scaled dot-product self-attention, multi-head projections, positional encodings, RoPE, and FlashAttention."
     }
   ],
   "body": [
@@ -858,7 +868,7 @@ export const article06: BlogPost = {
     "When neural networks moved from university desktops to planetary-scale data centers, hardware architects noticed a profound mismatch between traditional IEEE 754 floating-point arithmetic and deep learning workloads. Scientific simulations of fluid dynamics or orbital mechanics require 64-bit double-precision (FP64) accuracy to prevent rounding errors from compounding. Neural network weights and activations, by contrast, are remarkably resilient to noise; they train reliably in 16-bit brain floating point (BF16) or 8-bit floating point (FP8), and often serve inference accurately in 8-bit integers (INT8) or 4-bit floating point (FP4). Halving bit width reduces silicon area and energy per multiply-accumulate (MAC) operation super-linearly, freeing engineers to pack orders of magnitude more arithmetic units onto every die.",
     "Systolic Arrays and Google's Tensor Processing Units",
     "The first large-scale hyperscaler bet on custom AI silicon came from Google. In 2013, internal projections showed that if users spent just three minutes a day using deep neural networks for voice search, Google would need to double its global data center footprint if it relied solely on CPUs. In response, Google designed the first Tensor Processing Unit (TPU v1) in roughly fifteen months and deployed it in production data centers in 2015. In a landmark ISCA 2017 paper, Norman Jouppi and colleagues revealed the chip's architecture: at its core sat a 256 × 256 systolic array of 65,536 8-bit MAC units delivering 92 tera-operations per second (T OPS), backed by 28 MiB of software-managed on-chip memory [18]. By stripping away CPU branch predictors, caches, and speculative execution—features that improve average throughput on irregular code but add latency jitter and power overhead—TPU v1 ran production neural network inference workloads 15× to 30× faster than contemporary Intel Haswell CPUs and NVIDIA K80 GPUs, with 30× to 80× higher TOPS per watt [18].",
-    "Subsequent TPU generations expanded from inference into massive-scale distributed training, replacing PCIe cards with liquid-cooled, multi-thousand-chip \"Pods\" linked by high-speed, optical-circuit-switched inter-chip interconnects (ICI). TPU v5p scaled to 8,960 chips per Pod with 459 TFLOPS of BF16 compute and 95 GiB of High-Bandwidth Memory (HBM) at 2,765 GB/s per chip [19]. Sixth-generation TPU v6e (Trillium) doubled peak chip compute to 918 TFLOPS (BF16) and 1,836 TOPS (INT8) with 1,638 GB/s of HBM bandwidth and 800 GB/s of bidirectional ICI [20]. By 2025–2026, Google's seventh-generation TPU7x (Ironwood)—engineered explicitly for the reasoning and inference era—pushed single-chip performance to 2,307 TFLOPS in BF16 and 4,614 TFLOPS in native FP8, paired with 192 GiB of HBM delivering 7,380 GB/s (7.38 TB/s) of bandwidth across Pods scaling up to 9,216 chips [21] [22].",
+    "Subsequent TPU generations expanded from inference into massive-scale distributed training, replacing PCIe cards with liquid-cooled, multi-thousand-chip \"Pods\" linked by high-speed, optical-circuit-switched inter-chip interconnects (ICI). TPU v5p scaled to 8,960 chips per Pod with 459 TFLOPS of BF16 compute and 95 GiB of High-Bandwidth Memory (HBM) at 2,765 GB/s per chip [19]. Sixth-generation TPU v6e (Trillium) doubled peak chip compute to 918 TFLOPS (BF16) and 1,836 TOPS (INT8) with 1,638 GB/s of HBM bandwidth and 800 GB/s of bidirectional ICI [20]. By 2025–2026, Google's seventh-generation TPU v7 (Ironwood)—engineered explicitly for the reasoning and inference era—pushed single-chip performance to 2,307 TFLOPS in BF16 and 4,614 TFLOPS in native FP8, paired with 192 GiB of HBM delivering 7,380 GB/s (7.38 TB/s) of bandwidth across Pods scaling up to 9,216 chips [21] [22].",
     "Tensor Cores, Chiplets, and Rack-Scale Co-Design",
     "Rather than ceding the field to fixed-function ASICs, GPU vendors embedded specialized matrix engines directly inside programmable graphics-derived architectures. NVIDIA introduced Tensor Cores with its Volta V100 in 2017 and steadily evolved them into the backbone of global AI infrastructure. The Hopper H100 SXM (2022–2023) paired fourth-generation Tensor Cores and a dynamic FP8 Transformer Engine with 80 GB of HBM3 at 3.35 TB/s bandwidth, delivering 989 TFLOPS of dense FP16 compute, 1,979 TFLOPS of dense FP8 (3,958 TFLOPS with 2:4 structured sparsity), and 900 GB/s of fourth-generation NVLink interconnect within a 700 W TDP envelope [23].",
     "Because a single monolithic silicon die cannot exceed the physical reticle limit of modern extreme ultraviolet (EUV) lithography scanners (~858 mm²), NVIDIA's Blackwell architecture (B200, introduced in 2024 and ramping through 2025–2026) stitched two reticle-limited dies together across a 10 TB/s chip-to-chip interconnect, presenting 208 billion transistors to software as one unified GPU [24]. Equipped with 180–192 GB of HBM3E memory at up to 8 TB/s bandwidth, fifth-generation NVLink at 1.8 TB/s per GPU, and native FP4 Tensor Cores delivering up to 9 PFLOPS dense (18 PFLOPS sparse) per chip—or 144 PFLOPS sparse across an eight-GPU DGX B200 node—Blackwell pushed individual accelerator power envelopes to 1,000 W [25] [26].",

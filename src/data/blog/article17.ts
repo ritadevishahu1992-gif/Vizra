@@ -4,15 +4,15 @@ export const article17: BlogPost = {
   "number": 17,
   "slug": "how-ai-models-evaluate-and-generate-predictions",
   "title": "How AI Models Evaluate and Generate Predictions",
-  "seoTitle": "How AI Models Evaluate and Generate Predictions — Vizra Blog",
-  "description": "Explore the full AI inference and evaluation pipeline—from logits, softmax, and decoding strategies to calibration, test-time compute, benchmarks, and real-world case studies.",
+  "seoTitle": "How AI Models Evaluate & Generate Predictions | VIZRA",
+  "description": "Learn how AI models run inference, calibrate probabilities, apply precision-recall and AUC metrics, detect drift, and score real-world reliability.",
   "excerpt": "Every prediction an AI system makes—whether flagging a hospital patient for sepsis, approving a loan, or selecting the next word in a sentence—is the product of raw mathematical scores, deliberate decoding rules, and rigorous evaluation. This guide unpacks how modern models turn inputs into outputs and how engineers measure whether those predictions can be trusted.",
   "publishedAt": "2026-11-28",
   "updatedAt": "2026-11-30",
-  "category": "Machine Learning & Advanced AI",
+  "category": "Machine Learning & Systems",
   "series": "Batch 2 · Machine Learning & Advanced AI",
-  "author": "VIZRA Editorial Research",
-  "authorRole": "AI Engineering & Technical Editorial Desk",
+  "author": "Anish",
+  "authorRole": "Co-Founder & Technical Accuracy Reviewer · VIZRA",
   "readTimeMinutes": 23,
   "primaryKeyword": "how AI models generate predictions",
   "secondaryKeywords": [
@@ -43,11 +43,11 @@ export const article17: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Training an artificial intelligence model captures most of the public imagination. Headlines track billions of parameters, vast GPU clusters, and months-long optimization runs that adjust weights through gradient descent and backpropagation (see *How Machine Learning Models Are Trained* and *Gradient Descent and Backpropagation Explained*). Yet once training ends and a model's weights are frozen, the system has still done nothing useful. Its real value—and its real capacity to cause harm—emerges only during inference, the moment the model encounters unfamiliar data and must produce a prediction."
+          "text": "Training an artificial intelligence model captures most of the public imagination. Headlines track billions of parameters, vast GPU clusters, and months-long optimization runs that adjust weights through gradient descent and backpropagation (see *How [Machine Learning](/blog/machine-learning-explained-how-machines-learn-from-data) Models Are Trained* and *Gradient Descent and Backpropagation Explained*). Yet once training ends and a model's weights are frozen, the system has still done nothing useful. Its real value—and its real capacity to cause harm—emerges only during inference, the moment the model encounters unfamiliar data and must produce a prediction."
         },
         {
           "type": "paragraph",
-          "text": "Consider two seemingly unrelated events happening in the same second. In a hospital ward, an electronic health record system ingests a patient's latest vital signs and lab values, runs them through a risk model, and decides whether to trigger an urgent sepsis alert for the nursing staff. Half a world away, a software engineer types a bug report into a coding assistant, and a large language model begins streaming a multi-file patch one token at a time. On the surface, these systems look entirely different. Underneath, both are executing the same fundamental cycle: transforming raw inputs into numerical representations, passing them through learned mathematical transformations to produce unnormalized scores, converting those scores into probability distributions, and applying a decision or decoding rule to emit a final prediction."
+          "text": "Consider two seemingly unrelated events happening in the same second. In a hospital ward, an electronic health record system ingests a patient's latest vital signs and lab values, runs them through a risk model, and decides whether to trigger an urgent sepsis alert for the nursing staff. Half a world away, a software engineer types a bug report into a coding assistant, and a [large language model](/blog/large-language-models-technology-behind-ai-chatbots) begins streaming a multi-file patch one token at a time. On the surface, these systems look entirely different. Underneath, both are executing the same fundamental cycle: transforming raw inputs into numerical representations, passing them through learned mathematical transformations to produce unnormalized scores, converting those scores into probability distributions, and applying a decision or decoding rule to emit a final prediction."
         },
         {
           "type": "paragraph",
@@ -104,7 +104,7 @@ export const article17: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Once encoded, the input enters the forward pass. Data flows sequentially through the model's layers—linear matrix multiplications, convolutional filters, or Transformer self-attention blocks —interspersed with nonlinear activation functions and normalization layers. Each layer extracts progressively more abstract structure: edges become object parts in a vision network; syntax and local phrasing become semantic intent and logical constraints in a language model."
+          "text": "Once encoded, the input enters the forward pass. Data flows sequentially through the model's layers—linear matrix multiplications, convolutional filters, or Transformer self-attention blocks —interspersed with nonlinear activation functions and normalization layers. Each layer extracts progressively more abstract structure: edges become object parts in a vision network; syntax and local phrasing become semantic intent and logical constraints in a language model. For an end-to-end walkthrough of splits, optimization loops, and scaling, see [how machine learning models are trained](/blog/how-machine-learning-models-are-trained)."
         },
         {
           "type": "paragraph",
@@ -421,7 +421,7 @@ export const article17: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Guo and colleagues traced the pathology to a subtle disconnect between classification error and probabilistic loss. During training, after a high-capacity network achieves near-zero error on the training set, it continues minimizing cross-entropy (negative log-likelihood, or NLL) by pushing its raw logit magnitudes higher and higher. On CIFAR-100, they observed test classification error continue improving from 29% down to 27% during the exact epochs where validation NLL was *overfitting* [2]. In other words, deep models were trading away honest probability estimates in exchange for slightly sharper classification boundaries—a nuanced form of overfitting (see *Overfitting and Underfitting in Machine Learning)*. Increased depth, wider layers, batch normalization, and reduced weight decay all exacerbated miscalibration [2]."
+          "text": "Guo and colleagues traced the pathology to a subtle disconnect between classification error and probabilistic loss. During training, after a high-capacity network achieves near-zero error on the training set, it continues minimizing cross-entropy (negative log-likelihood, or NLL) by pushing its raw logit magnitudes higher and higher. On CIFAR-100, they observed test classification error continue improving from 29% down to 27% during the exact epochs where validation NLL was *[overfitting](/blog/overfitting-and-underfitting-in-machine-learning)* [2]. In other words, deep models were trading away honest probability estimates in exchange for slightly sharper classification boundaries—a nuanced form of overfitting (see *Overfitting and Underfitting in Machine Learning)*. Increased depth, wider layers, batch normalization, and reduced weight decay all exacerbated miscalibration [2]."
         }
       ]
     },
@@ -432,7 +432,7 @@ export const article17: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Engineers inspect calibration visually using reliability diagrams, which group predictions into confidence bins (for example, 0.0–0.1, 0.1–0.2, up to 0.9–1.0) and plot each bin's average confidence against its actual empirical accuracy [2]. A perfectly calibrated model sits squarely on the diagonal y = x; an overconfident model bows below it."
+          "text": "Engineers inspect calibration visually using [reliability](/blog/limitations-of-generative-ai-hallucinations-bias-reliability) diagrams, which group predictions into confidence bins (for example, 0.0–0.1, 0.1–0.2, up to 0.9–1.0) and plot each bin's average confidence against its actual empirical accuracy [2]. A perfectly calibrated model sits squarely on the diagonal y = x; an overconfident model bows below it."
         },
         {
           "type": "paragraph",
@@ -490,7 +490,7 @@ export const article17: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "In January 2022 (published at NeurIPS 2022), Jason Wei and colleagues at Google Research published *\"Chain-of-Thought Prompting Elicits Reasoning in Large Language Models,\"* showing that prompting large models to generate intermediate step-by-step reasoning before stating a final answer unlocked dramatic gains on arithmetic, commonsense, and symbolic reasoning tasks [12]. Functionally, emitting intermediate tokens gave the Transformer extra sequential computation steps—a working scratchpad—before committing to its final answer logits. (Notably, as models evolved to generate reasoning natively, an August 2026 study found that rigid few-shot Chain-of-Thought exemplars can actually distract modern specialized reasoning models, with zero-shot prompting lifting Mathstral on GSM8K from roughly 77% to 84% [13].)"
+          "text": "In January 2022 (published at NeurIPS 2022), Jason Wei and colleagues at Google Research published *\"[Chain-of-Thought](/blog/prompt-engineering-communicating-effectively-with-ai) Prompting Elicits Reasoning in Large Language Models,\"* showing that prompting large models to generate intermediate step-by-step reasoning before stating a final answer unlocked dramatic gains on arithmetic, commonsense, and symbolic reasoning tasks [12]. Functionally, emitting intermediate tokens gave the Transformer extra sequential computation steps—a working scratchpad—before committing to its final answer logits. (Notably, as models evolved to generate reasoning natively, an August 2026 study found that rigid few-shot Chain-of-Thought exemplars can actually distract modern specialized reasoning models, with zero-shot prompting lifting Mathstral on GSM8K from roughly 77% to 84% [13].)"
         },
         {
           "type": "paragraph",
@@ -513,7 +513,7 @@ export const article17: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "That discovery reshaped frontier AI development through 2025 and 2026, spawning dedicated reasoning models trained via reinforcement learning to think, backtrack, and self-verify before answering. Yet test-time compute is not a free lunch: researchers in 2026 have documented an \"overthinking\" phenomenon, where excessive reasoning tokens on straightforward problems waste latency and can even cause models to talk themselves out of a correct initial answer [17]. Modern inference routers increasingly estimate problem difficulty on the fly, allocating heavy deliberation only when uncertainty warrants it."
+          "text": "That discovery reshaped frontier AI development through 2025 and 2026, spawning dedicated reasoning models trained via [reinforcement learning](/blog/supervised-unsupervised-reinforcement-learning-explained) to think, backtrack, and self-verify before answering. Yet test-time compute is not a free lunch: researchers in 2026 have documented an \"overthinking\" phenomenon, where excessive reasoning tokens on straightforward problems waste latency and can even cause models to talk themselves out of a correct initial answer [17]. Modern inference routers increasingly estimate problem difficulty on the fly, allocating heavy deliberation only when uncertainty warrants it."
         }
       ]
     },
@@ -1074,21 +1074,31 @@ export const article17: BlogPost = {
     }
   ],
   "relatedSlugs": [
-    "overfitting-and-underfitting-in-machine-learning",
-    "understanding-transformers-architecture-behind-modern-ai",
-    "narrow-ai-vs-general-ai-vs-superintelligence",
-    "how-machine-learning-models-are-trained"
+    "machine-learning-explained-how-machines-learn-from-data",
+    "supervised-unsupervised-reinforcement-learning-explained",
+    "how-machine-learning-models-are-trained",
+    "overfitting-and-underfitting-in-machine-learning"
   ],
   "internalLinks": [
     {
-      "label": "Grounded Research in Omnia 1.0",
-      "href": "/ai",
-      "description": "Run source-verified web research with clickable citations and transparent uncertainty reporting."
+      "label": "Machine Learning Explained: How Machines Learn from Data",
+      "href": "/blog/machine-learning-explained-how-machines-learn-from-data",
+      "description": "Learn how machine learning works from loss functions, gradient descent, and regularization to classical algorithms, production drift, and TabPFN."
     },
     {
-      "label": "VIZRA Core Philosophy",
-      "href": "/about",
-      "description": "Learn about our zero-fabricated-citations policy and architectural transparency standards."
+      "label": "Supervised, Unsupervised and Reinforcement Learning Explained",
+      "href": "/blog/supervised-unsupervised-reinforcement-learning-explained",
+      "description": "Compare supervised, unsupervised, self-supervised, and reinforcement learning paradigms, including objectives, trade-offs, and production use cases."
+    },
+    {
+      "label": "How Machine Learning Models Are Trained",
+      "href": "/blog/how-machine-learning-models-are-trained",
+      "description": "Step through the machine learning training lifecycle: data splits, forward passes, loss computation, optimization loops, and distributed scaling."
+    },
+    {
+      "label": "Overfitting and Underfitting in Machine Learning",
+      "href": "/blog/overfitting-and-underfitting-in-machine-learning",
+      "description": "Diagnose overfitting and underfitting with bias-variance analysis, learning curves, L1/L2 regularization, dropout, cross-validation, and double descent."
     }
   ],
   "body": [

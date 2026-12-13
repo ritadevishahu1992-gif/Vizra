@@ -33,8 +33,19 @@ function cleanupLegacyServiceWorkers(): void {
   }
 }
 
-cleanupLegacyServiceWorkers();
-initFrontendMonitoring();
+function scheduleIdleTask(task: () => void, timeoutMs = 1500): void {
+  if (typeof window === 'undefined') return;
+  const ric = (
+    window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+    }
+  ).requestIdleCallback;
+  if (typeof ric === 'function') {
+    ric(task, { timeout: timeoutMs });
+  } else {
+    window.setTimeout(task, 200);
+  }
+}
 
 async function mountApp(): Promise<void> {
   const initialPath = typeof window !== 'undefined' ? window.location.pathname : '/';
@@ -48,6 +59,12 @@ async function mountApp(): Promise<void> {
       <App />
     </StrictMode>,
   );
+
+  // Defer non-critical housekeeping off the initial hydration critical path
+  scheduleIdleTask(() => {
+    cleanupLegacyServiceWorkers();
+    initFrontendMonitoring();
+  });
 }
 
 void mountApp();

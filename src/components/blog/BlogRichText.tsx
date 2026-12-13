@@ -29,7 +29,7 @@ type InlineToken =
 export function tokenizeInline(input: string): InlineToken[] {
   const tokens: InlineToken[] = [];
   const pattern =
-    /(?<!\\)\$\$([^$\n]+?)(?<!\\)\$\$|(?<!\\)\$([^$\n]+?)(?<!\\)\$|`([^`\n]+?)`|\*\*\*([^*\n]+?)\*\*\*|\*\*([^*\n]+?)\*\*|\[([^\]\n]+)\]\((\/[^)\s]+)\)|\[(\d+(?:\s*,\s*\d+)*)\]|\*([^*\n]+?)\*/g;
+    /(?<!\\)\$\$([^$\n]+?)(?<!\\)\$\$|(?<!\\)\$(?!\s)([^$\n]+?)(?<![\\\s(])\$(?![0-9])|`([^`\n]+?)`|\*\*\*([^*\n]+?)\*\*\*|\*\*([^*\n]+?)\*\*|\[([^\]\n]+)\]\((\/[^)\s]+)\)|\[(\d+(?:\s*,\s*\d+)*)\]|\*([^*\n]+?)\*/g;
 
   let lastIndex = 0;
   let match: RegExpExecArray | null;
@@ -80,7 +80,7 @@ function collectCitationIdsFromText(
   const tokens = tokenizeInline(text);
   for (let i = 0; i < tokens.length; i++) {
     const token = tokens[i];
-    if (token.kind === 'boldItalic' || token.kind === 'bold') {
+    if (token.kind === 'boldItalic' || token.kind === 'bold' || token.kind === 'italic') {
       collectCitationIdsFromText(token.value, `${prefix}-n${i}`, counts, firstMap);
       continue;
     }
@@ -274,7 +274,12 @@ export const BlogRichText: React.FC<BlogRichTextProps> = ({
         if (token.kind === 'italic') {
           return (
             <em key={idx} className="italic text-[#202124]">
-              {token.value}
+              <BlogRichText
+                text={token.value}
+                sources={sources}
+                citationIdPrefix={`${citationIdPrefix}-n${idx}`}
+                onCitationClick={onCitationClick}
+              />
             </em>
           );
         }

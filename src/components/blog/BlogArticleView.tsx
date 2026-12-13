@@ -1,4 +1,12 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, {
+  Suspense,
+  lazy,
+  startTransition,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
@@ -35,13 +43,20 @@ import type {
 } from '../../types/blogTranslation';
 import { BlogLanguageSelector } from './BlogLanguageSelector';
 import { BlogRichText, buildFirstCitationAnchorMap } from './BlogRichText';
-import { BlogMathBlock } from './BlogMathBlock';
 import { BlogCodeBlock } from './BlogCodeBlock';
 import { BlogTableOfContents, type TocEntry } from './BlogTableOfContents';
-import { BlogArticleAgent } from './BlogArticleAgent';
-import { SourcePreviewModal } from './SourcePreviewModal';
 import { toSafeExternalHref } from '../../utils/safeUrl';
 import { trackConversionEvent } from '../../services/conversionTracking';
+
+const BlogMathBlock = lazy(() =>
+  import('./BlogMathBlock').then((m) => ({ default: m.BlogMathBlock }))
+);
+const BlogArticleAgent = lazy(() =>
+  import('./BlogArticleAgent').then((m) => ({ default: m.BlogArticleAgent }))
+);
+const SourcePreviewModal = lazy(() =>
+  import('./SourcePreviewModal').then((m) => ({ default: m.SourcePreviewModal }))
+);
 import {
   VIZRA_HUMAN_EDITORS,
   buildBaselineArticleVerificationRecord,
@@ -93,7 +108,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
     [availableLanguages]
   );
 
-  const [readProgress, setReadProgress] = useState(0);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
   const [activeSection, setActiveSection] = useState<{
     id: string;
     heading: string;
@@ -144,10 +159,46 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
   const [editorialRecord, setEditorialRecord] =
     useState<ArticleVerificationRecord>(baselineRecord);
 
-  const firstCitationMap = useMemo(
-    () => buildFirstCitationAnchorMap(post),
-    [post]
+  const [firstCitationMap, setFirstCitationMap] = useState<Map<number, string>>(
+    () => new Map()
   );
+
+  // Defer full-article citation indexing until browser idle so first paint is never blocked
+  useEffect(() => {
+    let cancelled = false;
+    const computeCitations = () => {
+      if (cancelled) return;
+      const map = buildFirstCitationAnchorMap(post);
+      startTransition(() => {
+        if (!cancelled) {
+          setFirstCitationMap(map);
+        }
+      });
+    };
+
+    const ric = (
+      window as Window & {
+        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+        cancelIdleCallback?: (id: number) => void;
+      }
+    ).requestIdleCallback;
+
+    if (typeof ric === 'function') {
+      const idleId = ric(computeCitations, { timeout: 1200 });
+      return () => {
+        cancelled = true;
+        (window as Window & { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback?.(
+          idleId
+        );
+      };
+    }
+
+    const timerId = window.setTimeout(computeCitations, 150);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timerId);
+    };
+  }, [post]);
 
   useEffect(() => {
     setEditorialRecord(baselineRecord);
@@ -224,40 +275,68 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
     );
   }, [post.slug, post.sections]);
 
+  // GPU-composited reading progress bar updated in rAF (zero React re-renders on scroll)
   useEffect(() => {
-    const updateProgressAndSection = () => {
+    let rafId = 0;
+
+    const flushProgress = () => {
+      rafId = 0;
+      const bar = progressBarRef.current;
+      if (!bar) return;
       const docHeight =
         document.documentElement.scrollHeight - window.innerHeight;
-      if (docHeight <= 0) {
-        setReadProgress(0);
-      } else {
-        setReadProgress(Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)));
-      }
-
-      let current: { id: string; heading: string } | null =
-        post.sections[0]
-          ? { id: post.sections[0].id, heading: post.sections[0].heading }
-          : null;
-
-      for (const sec of post.sections) {
-        const el = document.getElementById(sec.id);
-        if (!el) continue;
-        const rect = el.getBoundingClientRect();
-        if (rect.top <= 160) {
-          current = { id: sec.id, heading: sec.heading };
-        } else {
-          break;
-        }
-      }
-
-      setActiveSection((prev) =>
-        prev?.id === current?.id ? prev : current
-      );
+      const ratio =
+        docHeight <= 0 ? 0 : Math.min(1, Math.max(0, window.scrollY / docHeight));
+      bar.style.transform = `scaleX(${ratio})`;
     };
 
-    updateProgressAndSection();
-    window.addEventListener('scroll', updateProgressAndSection, { passive: true });
-    return () => window.removeEventListener('scroll', updateProgressAndSection);
+    const handleScroll = () => {
+      if (rafId === 0) {
+        rafId = window.requestAnimationFrame(flushProgress);
+      }
+    };
+
+    flushProgress();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (rafId !== 0) {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
+  }, [post.slug]);
+
+  // IntersectionObserver section tracking (eliminates per-scroll getBoundingClientRect() layout thrashing)
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined' || post.sections.length === 0) {
+      return;
+    }
+
+    const sectionLookup = new Map(
+      post.sections.map((s) => [s.id, { id: s.id, heading: s.heading }])
+    );
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length > 0) {
+          const next = sectionLookup.get(visible[0].target.id);
+          if (next) {
+            setActiveSection((prev) => (prev?.id === next.id ? prev : next));
+          }
+        }
+      },
+      { rootMargin: '-120px 0px -70% 0px', threshold: 0 }
+    );
+
+    for (const sec of post.sections) {
+      const el = document.getElementById(sec.id);
+      if (el) observer.observe(el);
+    }
+
+    return () => observer.disconnect();
   }, [post.slug, post.sections]);
 
   const tocEntries: TocEntry[] = useMemo(() => {
@@ -329,7 +408,13 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
       case 'math':
         return (
           <div key={blockIdx} dir="ltr">
-            <BlogMathBlock latex={block.latex} caption={block.caption} />
+            <Suspense
+              fallback={
+                <div className="my-6 h-16 rounded-lg border border-[#E5E7EB] bg-[#F8F9FA] animate-pulse" />
+              }
+            >
+              <BlogMathBlock latex={block.latex} caption={block.caption} />
+            </Suspense>
           </div>
         );
 
@@ -369,7 +454,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                         scope="col"
                         className="px-4 py-3 text-[12.5px] font-semibold text-[#1F2328] whitespace-nowrap"
                       >
-                        {header}
+                        <BlogRichText text={header} />
                       </th>
                     ))}
                   </tr>
@@ -404,7 +489,12 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
             </div>
             {block.caption && (
               <figcaption className="mt-2 text-[12.5px] text-[#5F6368]">
-                {block.caption}
+                <BlogRichText
+                  text={block.caption}
+                  sources={post.sources}
+                  citationIdPrefix={`${basePrefix}-tcap`}
+                  onCitationClick={handleCitationClick}
+                />
               </figcaption>
             )}
           </figure>
@@ -452,7 +542,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
           <figure key={blockIdx} className="my-8">
             <div
               onContextMenu={(e) => e.preventDefault()}
-              className="w-full overflow-hidden rounded-xl border border-[#E5E7EB] bg-[#0B0D12] select-none"
+              className="aspect-[16/9] w-full overflow-hidden rounded-xl border border-[#E5E7EB] bg-[#0B0D12] select-none"
             >
               <img
                 src={block.src}
@@ -463,12 +553,17 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                 decoding="async"
                 draggable={false}
                 referrerPolicy="no-referrer"
-                className="w-full h-auto block select-none"
+                className="w-full h-full object-contain block select-none"
               />
             </div>
             {block.caption && (
               <figcaption className="mt-2.5 text-[13px] text-[#5F6368]">
-                {block.caption}
+                <BlogRichText
+                  text={block.caption}
+                  sources={post.sources}
+                  citationIdPrefix={`${basePrefix}-icap`}
+                  onCitationClick={handleCitationClick}
+                />
               </figcaption>
             )}
           </figure>
@@ -478,14 +573,14 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
 
   return (
     <div className="relative bg-white text-[#202124]">
-      {/* Subtle reading progress hairline */}
+      {/* Subtle reading progress hairline (GPU-composited scaleX) */}
       <div
         aria-hidden="true"
         className="fixed top-0 left-0 right-0 z-[105] h-[2px] bg-transparent pointer-events-none"
       >
         <div
-          className="h-full bg-[#C81E1E] transition-[width] duration-150 ease-out"
-          style={{ width: `${readProgress}%` }}
+          ref={progressBarRef}
+          className="h-full w-full origin-left bg-[#C81E1E] will-change-transform [transform:scaleX(0)]"
         />
       </div>
 
@@ -655,30 +750,34 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span>By</span>
                   <Link
-                    to="/authors"
+                    to={
+                      post.author.toLowerCase().includes('anish')
+                        ? '/authors/anish'
+                        : post.author.toLowerCase().includes('aditya')
+                        ? '/authors/aditya'
+                        : '/authors'
+                    }
                     className="font-medium text-[#1F2328] hover:text-[#C81E1E] transition-colors"
                   >
-                    {editorialRecord.writtenBy}
+                    {post.author}
                   </Link>
+                  <span className="text-[#5F6368]">({post.authorRole})</span>
                   <span aria-hidden="true" className="text-[#D1D5DB]">·</span>
-                  <span>Reviewed by</span>
+                  <span>Technical review by</span>
                   <Link
-                    to="/authors/aditya"
+                    to={
+                      post.author.toLowerCase().includes('anish')
+                        ? '/authors/aditya'
+                        : '/authors/anish'
+                    }
                     className="font-medium text-[#1F2328] hover:text-[#C81E1E] transition-colors"
                   >
-                    Aditya
-                  </Link>
-                  <span>&amp;</span>
-                  <Link
-                    to="/authors/anish"
-                    className="font-medium text-[#1F2328] hover:text-[#C81E1E] transition-colors"
-                  >
-                    Anish
+                    {post.author.toLowerCase().includes('anish') ? 'Aditya' : 'Anish'}
                   </Link>
                 </div>
 
                 {/* Documentation-style Helpfulness & Share Controls */}
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2.5">
                   <span>Was this helpful?</span>
                   <button
                     type="button"
@@ -691,13 +790,13 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                     }}
                     aria-label="Yes, this article was helpful"
                     aria-pressed={helpfulVote === 'yes'}
-                    className={`h-8 w-8 rounded-md border inline-flex items-center justify-center transition-colors cursor-pointer ${
+                    className={`h-11 w-11 rounded-lg border inline-flex items-center justify-center transition-colors cursor-pointer ${
                       helpfulVote === 'yes'
                         ? 'border-[#C81E1E] bg-[#FEF2F2] text-[#C81E1E]'
                         : 'border-[#E5E7EB] bg-white text-[#5F6368] hover:text-[#1F2328] hover:bg-[#F8F9FA]'
                     }`}
                   >
-                    <ThumbsUp size={14} aria-hidden="true" />
+                    <ThumbsUp size={16} aria-hidden="true" />
                   </button>
                   <button
                     type="button"
@@ -710,19 +809,19 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                     }}
                     aria-label="No, this article needs improvement"
                     aria-pressed={helpfulVote === 'no'}
-                    className={`h-8 w-8 rounded-md border inline-flex items-center justify-center transition-colors cursor-pointer ${
+                    className={`h-11 w-11 rounded-lg border inline-flex items-center justify-center transition-colors cursor-pointer ${
                       helpfulVote === 'no'
                         ? 'border-[#C81E1E] bg-[#FEF2F2] text-[#C81E1E]'
                         : 'border-[#E5E7EB] bg-white text-[#5F6368] hover:text-[#1F2328] hover:bg-[#F8F9FA]'
                     }`}
                   >
-                    <ThumbsDown size={14} aria-hidden="true" />
+                    <ThumbsDown size={16} aria-hidden="true" />
                   </button>
                   <button
                     type="button"
                     onClick={handleShareArticle}
                     aria-label="Share this article"
-                    className={`h-8 px-2.5 rounded-md border inline-flex items-center gap-1.5 text-[12.5px] transition-colors cursor-pointer ${
+                    className={`min-h-[44px] px-3.5 rounded-lg border inline-flex items-center gap-2 text-[13px] transition-colors cursor-pointer ${
                       linkCopied
                         ? 'border-[#C81E1E] bg-[#FEF2F2] text-[#C81E1E]'
                         : 'border-[#E5E7EB] bg-white text-[#5F6368] hover:text-[#1F2328] hover:bg-[#F8F9FA]'
@@ -730,12 +829,12 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                   >
                     {linkCopied ? (
                       <>
-                        <Check size={13} aria-hidden="true" />
+                        <Check size={14} aria-hidden="true" />
                         <span>Copied</span>
                       </>
                     ) : (
                       <>
-                        <Share2 size={13} aria-hidden="true" />
+                        <Share2 size={14} aria-hidden="true" />
                         <span>Share</span>
                       </>
                     )}
@@ -781,6 +880,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                     width={1280}
                     height={720}
                     loading="eager"
+                    decoding="async"
                     fetchPriority="high"
                     draggable={false}
                     referrerPolicy="no-referrer"
@@ -895,21 +995,21 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                   {post.faqs.map((faq, idx) => {
                     const isOpen = openFaqIndex === idx;
                     return (
-                      <div key={idx} className="py-4">
+                      <div key={idx} className="py-2">
                         <button
                           type="button"
                           onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
                           aria-expanded={isOpen}
-                          className="w-full flex items-start justify-between gap-4 text-left cursor-pointer"
+                          className="w-full min-h-[44px] py-2 flex items-center justify-between gap-4 text-left cursor-pointer"
                         >
                           <span className="font-display text-[16px] sm:text-[17px] font-medium text-[#1F2328] leading-snug">
                             {faq.question}
                           </span>
-                          <span className="mt-0.5 shrink-0 text-[#5F6368]">
+                          <span className="shrink-0 text-[#5F6368]">
                             {isOpen ? (
-                              <ChevronUp size={17} aria-hidden="true" />
+                              <ChevronUp size={18} aria-hidden="true" />
                             ) : (
-                              <ChevronDown size={17} aria-hidden="true" />
+                              <ChevronDown size={18} aria-hidden="true" />
                             )}
                           </span>
                         </button>
@@ -1000,9 +1100,9 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                                 href={`#${returnAnchorId}`}
                                 onClick={(e) => handleReturnToCitation(e, returnAnchorId)}
                                 aria-label={`Return to citation [${source.id}] in article`}
-                                className="inline-flex items-center gap-1 text-[12px] font-medium text-[#C81E1E] hover:underline shrink-0"
+                                className="inline-flex items-center gap-1.5 min-h-[44px] px-2 -mx-2 text-[12px] font-medium text-[#C81E1E] hover:underline shrink-0"
                               >
-                                <CornerUpLeft size={11} aria-hidden="true" />
+                                <CornerUpLeft size={12} aria-hidden="true" />
                                 <span>Return to text</span>
                               </a>
                             )}
@@ -1012,9 +1112,9 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                               onClick={(e) =>
                                 handleOpenSourcePreview(source, e.currentTarget)
                               }
-                              className="inline-flex items-center gap-1 text-[12px] text-[#5F6368] hover:text-[#1F2328] transition-colors cursor-pointer shrink-0"
+                              className="inline-flex items-center gap-1.5 min-h-[44px] px-2 -mx-2 text-[12px] text-[#5F6368] hover:text-[#1F2328] transition-colors cursor-pointer shrink-0"
                             >
-                              <Info size={11} aria-hidden="true" />
+                              <Info size={12} aria-hidden="true" />
                               <span>Details</span>
                             </button>
                           </div>
@@ -1049,7 +1149,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowVerificationDetails((prev) => !prev)}
-                    className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#C81E1E] hover:underline underline-offset-4 cursor-pointer"
+                    className="min-h-[44px] px-2 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#C81E1E] hover:underline underline-offset-4 cursor-pointer"
                   >
                     <ShieldCheck size={14} aria-hidden="true" />
                     <span>
@@ -1175,6 +1275,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                             width={1280}
                             height={720}
                             loading="lazy"
+                            decoding="async"
                             referrerPolicy="no-referrer"
                             className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
                           />
@@ -1266,20 +1367,26 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
         </div>
       </article>
 
-      {/* VIZRA Article Agent (preserved interactive assistant) */}
-      <BlogArticleAgent
-        post={post}
-        currentSection={activeSection}
-        allPosts={allPosts}
-      />
+      {/* VIZRA Article Agent (lazy-loaded interactive assistant) */}
+      <Suspense fallback={null}>
+        <BlogArticleAgent
+          post={post}
+          currentSection={activeSection}
+          allPosts={allPosts}
+        />
+      </Suspense>
 
-      {/* Reusable Source Preview Modal */}
-      <SourcePreviewModal
-        source={previewSource}
-        isOpen={Boolean(previewSource)}
-        onClose={handleCloseSourcePreview}
-        returnFocusTo={previewTriggerEl}
-      />
+      {/* Reusable Source Preview Modal (mounted on demand) */}
+      {previewSource && (
+        <Suspense fallback={null}>
+          <SourcePreviewModal
+            source={previewSource}
+            isOpen={true}
+            onClose={handleCloseSourcePreview}
+            returnFocusTo={previewTriggerEl}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

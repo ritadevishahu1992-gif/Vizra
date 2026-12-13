@@ -4,15 +4,15 @@ export const article04: BlogPost = {
   "number": 4,
   "slug": "deep-learning-understanding-modern-ai",
   "title": "Deep Learning: Understanding the Technology Behind Modern AI",
-  "seoTitle": "Deep Learning: Understanding the Technology Behind Modern AI — Vizra Blog",
-  "description": "Explore deep learning from hierarchical representation learning, ResNets, and Transformers to Mixture-of-Experts, Mamba-3, LoRA, Chinchilla scaling, and test-time compute.",
+  "seoTitle": "Deep Learning Explained: How Modern AI Works | VIZRA",
+  "description": "Understand deep learning architectures, representation learning, backpropagation, residual connections, scaling laws, and modern GPU infrastructure.",
   "excerpt": "Deep learning eliminated hand-engineered feature pipelines by stacking differentiable transformations that learn hierarchical representations directly from raw pixels, waveforms, and text tokens.",
   "publishedAt": "2026-11-26",
   "updatedAt": "2026-11-30",
   "category": "AI Foundations",
   "series": "Batch 1 · AI Foundations",
-  "author": "VIZRA Editorial Research",
-  "authorRole": "AI Engineering & Technical Editorial Desk",
+  "author": "Aditya",
+  "authorRole": "Founder & AI Research Editor · VIZRA",
   "readTimeMinutes": 22,
   "primaryKeyword": "deep learning explained",
   "secondaryKeywords": [
@@ -53,7 +53,7 @@ export const article04: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "The empirical turning point arrived in 2012, when Alex Krizhevsky, Ilya Sutskever, and Geoffrey Hinton trained a deep convolutional neural network—later known as AlexNet—on graphics processing units for the ImageNet Large Scale Visual Recognition Challenge, a benchmark spanning more than 1.2 million labeled images across 1,000 categories [2]. AlexNet cut the top-5 error rate by more than ten percentage points over the best hand-engineered computer vision pipelines of the era [2]. Within three years, hand-crafted visual descriptors had largely vanished from competitive benchmarks, and the representation-learning paradigm had begun migrating across speech recognition, machine translation, and scientific computing."
+          "text": "The empirical turning point arrived in 2012, when Alex Krizhevsky, Ilya Sutskever, and Geoffrey Hinton trained a deep convolutional [neural network](/blog/neural-networks-explained-how-ai-processes-information)—later known as AlexNet—on graphics processing units for the ImageNet Large Scale Visual Recognition Challenge, a benchmark spanning more than 1.2 million labeled images across 1,000 categories [2]. AlexNet cut the top-5 error rate by more than ten percentage points over the best hand-engineered computer vision pipelines of the era [2]. Within three years, hand-crafted visual descriptors had largely vanished from competitive benchmarks, and the representation-learning paradigm had begun migrating across speech recognition, machine translation, and scientific computing."
         },
         {
           "type": "image",
@@ -91,7 +91,7 @@ export const article04: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Convolutional Neural Networks (CNNs) encode two strong geometric assumptions about visual and spatial signals: locality and translation equivariance. Instead of connecting every pixel to every hidden unit, a convolutional layer slides small learnable filter banks across an image, reusing the same weights at every spatial position [1]. Weight sharing dramatically reduces parameter counts and guarantees that a detector learned in one corner of an image automatically recognizes the same pattern elsewhere."
+          "text": "[Convolutional Neural Networks](/blog/computer-vision-how-ai-interprets-images-and-videos) (CNNs) encode two strong geometric assumptions about visual and spatial signals: locality and translation equivariance. Instead of connecting every pixel to every hidden unit, a convolutional layer slides small learnable filter banks across an image, reusing the same weights at every spatial position [1]. Weight sharing dramatically reduces parameter counts and guarantees that a detector learned in one corner of an image automatically recognizes the same pattern elsewhere."
         },
         {
           "type": "paragraph",
@@ -104,7 +104,7 @@ export const article04: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "If an additional layer is unnecessary, pushing its weights toward zero simply passes the identity signal straight through; more importantly, during optimization, gradients can flow unimpeded along the additive highway across dozens or hundreds of layers [3]. On ImageNet, He and colleagues scaled ResNets to 152 layers—eight times deeper than prior VGG networks yet with lower computational complexity— achieving a 3.57% top-5 test error and winning first place in the ILSVRC 2015 classification, detection, and localization challenges, alongside a 28% relative improvement on COCO object detection [3]. Residual connections proved so fundamental that virtually every modern deep architecture, including Transformers and state space models, relies on them as a structural backbone."
+          "text": "If an additional layer is unnecessary, pushing its weights toward zero simply passes the identity signal straight through; more importantly, during optimization, gradients can flow unimpeded along the additive highway across dozens or hundreds of layers [3]. On ImageNet, He and colleagues scaled ResNets to 152 layers—eight times deeper than prior VGG networks yet with lower computational complexity— achieving a 3.57% top-5 test error and winning first place in the ILSVRC 2015 classification, detection, and localization challenges, alongside a 28% relative improvement on COCO object detection [3]. Residual connections proved so fundamental that virtually every modern deep architecture, including [Transformers](/blog/understanding-transformers-architecture-behind-modern-ai) and state space models, relies on them as a structural backbone."
         }
       ]
     },
@@ -119,7 +119,7 @@ export const article04: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Sepp Hochreiter and Jürgen Schmidhuber addressed this pathology in 1997 with Long Short-Term Memory (LSTM) networks, introducing an explicit memory cell regulated by learned multiplicative gates that control what information is written, preserved, or read out at each step [4]. LSTMs powered the first wave of neural machine translation and modern speech recognition during the mid-2010s. Still, recurrence carried a fatal hardware limitation: because computing state h_t strictly depends on h_t-1, training could not be parallelized across sequence positions on massively parallel GPUs, bottlenecking both context length and model scale [9]."
+          "text": "Sepp Hochreiter and Jürgen Schmidhuber addressed this pathology in 1997 with Long Short-Term Memory (LSTM) networks, introducing an explicit memory cell regulated by learned multiplicative gates that control what information is written, preserved, or read out at each step [4]. LSTMs powered the first wave of neural machine translation and modern speech recognition during the mid-2010s. Still, recurrence carried a fatal hardware limitation: because computing state h_t strictly depends on h_t-1, training could not be parallelized across sequence positions on massively parallel [GPUs](/blog/history-of-computing-and-role-in-artificial-intelligence), bottlenecking both context length and model scale [9]."
         }
       ]
     },
@@ -130,11 +130,11 @@ export const article04: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Beyond classifying or predicting labels, deep learning also transformed generative modeling—learning the underlying probability distribution of complex data well enough to synthesize convincing new samples."
+          "text": "Beyond classifying or predicting labels, deep learning also transformed [generative modeling](/blog/what-is-generative-ai-and-how-does-it-work)—learning the underlying probability distribution of complex data well enough to synthesize convincing new samples."
         },
         {
           "type": "paragraph",
-          "text": "Autoencoders introduced the foundational encoder-decoder motif: compressing high-dimensional inputs into a lower-dimensional latent bottleneck and reconstructing them back. In 2013, Diederik P. Kingma and Max Welling elevated this framework into Variational Autoencoders (V AEs) by casting encoding and decoding as probabilistic variational inference [5]. Instead of mapping an input to a single deterministic point, a V AE encoder predicts the parameters of a continuous latent distribution and uses a differentiable reparameterization trick so stochastic sampling can be trained end to end via stochastic gradient methods [5]. VAEs produced smooth, structured latent spaces well suited for representation learning and compression, though early image samples often appeared slightly blurry."
+          "text": "Autoencoders introduced the foundational encoder-decoder motif: compressing high-dimensional inputs into a lower-dimensional latent bottleneck and reconstructing them back. In 2013, Diederik P. Kingma and Max Welling elevated this framework into Variational Autoencoders (V AEs) by casting encoding and decoding as probabilistic variational inference [5]. Instead of mapping an input to a single deterministic point, a V AE encoder predicts the parameters of a continuous latent distribution and uses a differentiable reparameterization trick so stochastic sampling can be trained end to end via [stochastic gradient](/blog/gradient-descent-and-backpropagation-explained) methods [5]. VAEs produced smooth, structured latent spaces well suited for representation learning and compression, though early image samples often appeared slightly blurry."
         },
         {
           "type": "paragraph",
@@ -391,7 +391,7 @@ export const article04: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "In August 2024, Charlie Snell, Jaehoon Lee, Kelvin Xu, and Aviral Kumar showed that adaptively allocating test-time compute based on prompt difficulty improves scaling efficiency by more than \\$4\\times over naive best-of-N sampling; in FLOPs-matched evaluations on problems where a smaller base model has non-trivial baseline competence, test-time compute allowed it to outperform a model $14\\times$ larger [26]. That theoretical insight rapidly entered mainstream production via reasoning-focused models trained with reinforcement learning on verifiable rewards (RLVR), such as OpenAI's o-series and DeepSeek-R1 (January 2025) [28]. By rewarding models purely for reaching correct, verifiable solutions in mathematics, programming, and logic, RLVR spontaneously incentivizes emergent behaviors like self-verification, decomposition, and iterative reflection—though researchers have also documented an \"overthinking\" failure mode, where models burn excessive tokens redundantly second-guessing trivial questions [28]."
+          "text": "In August 2024, Charlie Snell, Jaehoon Lee, Kelvin Xu, and Aviral Kumar showed that adaptively allocating test-time compute based on prompt difficulty improves scaling efficiency by more than $4\\times$ over naive best-of-N sampling; in FLOPs-matched evaluations on problems where a smaller base model has non-trivial baseline competence, test-time compute allowed it to outperform a model $14\\times$ larger [26]. That theoretical insight rapidly entered mainstream production via reasoning-focused models trained with reinforcement learning on verifiable rewards (RLVR), such as OpenAI's o-series and DeepSeek-R1 (January 2025) [28]. By rewarding models purely for reaching correct, verifiable solutions in mathematics, programming, and logic, RLVR spontaneously incentivizes emergent behaviors like self-verification, decomposition, and iterative reflection—though researchers have also documented an \"overthinking\" failure mode, where models burn excessive tokens redundantly second-guessing trivial questions [28]."
         }
       ]
     },
@@ -432,7 +432,7 @@ export const article04: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Because atmospheric dynamics are inherently chaotic, operational meteorologists rely on probabilistic ensembles rather than single deterministic trajectories. In December 2024, Ilan Price and colleagues followed up in Nature with GenCast, a diffusion-based machine learning model that generates calibrated global weather ensembles, delivering a 6- to 12-hour lead-time advantage for tropical cyclone tracking over leading operational ensemble systems [34]."
+          "text": "Because atmospheric dynamics are inherently chaotic, operational meteorologists rely on probabilistic ensembles rather than single deterministic trajectories. In December 2024, Ilan Price and colleagues followed up in Nature with GenCast, a diffusion-based [machine learning](/blog/machine-learning-explained-how-machines-learn-from-data) model that generates calibrated global weather ensembles, delivering a 6- to 12-hour lead-time advantage for tropical cyclone tracking over leading operational ensemble systems [34]."
         }
       ]
     },
@@ -838,21 +838,31 @@ export const article04: BlogPost = {
     }
   ],
   "relatedSlugs": [
-    "neural-networks-explained-how-ai-processes-information",
     "machine-learning-explained-how-machines-learn-from-data",
+    "neural-networks-explained-how-ai-processes-information",
     "history-of-computing-and-role-in-artificial-intelligence",
     "computer-vision-how-ai-interprets-images-and-videos"
   ],
   "internalLinks": [
     {
-      "label": "Creative Studio Engines",
-      "href": "/studio",
-      "description": "Explore VIZRA’s real-time studio engines and neural direction architecture."
+      "label": "Machine Learning Explained: How Machines Learn from Data",
+      "href": "/blog/machine-learning-explained-how-machines-learn-from-data",
+      "description": "Learn how machine learning works from loss functions, gradient descent, and regularization to classical algorithms, production drift, and TabPFN."
     },
     {
-      "label": "Launch Omnia 1.0 Workspace",
-      "href": "/ai",
-      "description": "Interact directly with multimodal deep learning reasoning and grounded search."
+      "label": "Neural Networks Explained: How Artificial Intelligence Processes Information",
+      "href": "/blog/neural-networks-explained-how-ai-processes-information",
+      "description": "Discover how artificial neural networks process information through perceptrons, activation functions, hidden layers, weight updates, and embeddings."
+    },
+    {
+      "label": "The History of Computing and Its Role in Artificial Intelligence",
+      "href": "/blog/history-of-computing-and-role-in-artificial-intelligence",
+      "description": "From Babbage and transistors to CUDA GPUs, Google TPU v7 (Ironwood), HBM4 memory walls, and liquid-cooled clusters powering modern AI systems."
+    },
+    {
+      "label": "Computer Vision: How AI Interprets Images and Videos",
+      "href": "/blog/computer-vision-how-ai-interprets-images-and-videos",
+      "description": "Explore how computer vision interprets images and video using convolutional networks, Vision Transformers, object detection, and segmentation."
     }
   ],
   "body": [
@@ -903,7 +913,7 @@ export const article04: BlogPost = {
     "In January 2020, Jared Kaplan, Sam McCandlish, and colleagues at OpenAI demonstrated that cross-entropy language modeling loss scales cleanly as a power law with three variables: non-embedding parameter count (N), dataset size (D), and training compute ($C \\approx 6ND$), holding across more than seven orders of magnitude [24]. Surprisingly, within wide bounds, architectural tweaks such as aspect ratio or layer width had far smaller effects than raw scale. Kaplan's initial fit suggested that larger models were so much more sample-efficient that compute-optimal training meant scaling parameter counts much faster than dataset sizes, stopping well short of full convergence [24]. That prescription drove an era of gigantic, under-trained models such as 175B- to 530B-parameter dense Transformers.",
     "Two years later, in March 2022, Jordan Hoffmann and collaborators at DeepMind revisited those curves by properly tuning learning-rate schedules for each training duration across over 400 models [25]. Their \"Chinchilla\" analysis overturned the earlier allocation rule: for a fixed pre-training compute budget, model parameters and training tokens should scale in roughly equal proportion—approximately 20 tokens per parameter for compute-optimal training [25]. A 70-billion-parameter model trained on 1.4 trillion tokens decisively outperformed models four times its size trained on fewer tokens while costing a fraction as much to serve. In practice, because inference costs accumulate over millions of downstream users, labs soon began deliberately over -training smaller models far past the Chinchilla optimum—feeding 10 trillion to 15 trillion+ tokens into compact architectures so they remain cheap and fast at deployment.",
     "By 2024 and 2025, however, high-quality public web text began to look finite, prompting researchers to unlock a second, orthogonal axis of scaling: test-time compute (also called inference-time scaling). Instead of spending all computation upfront during pre-training and forcing a model to emit an answer in a single forward pass, a system can spend additional compute while answering —generating extended chains of thought, exploring candidate hypotheses, verifying intermediate steps, and backtracking from errors.",
-    "In August 2024, Charlie Snell, Jaehoon Lee, Kelvin Xu, and Aviral Kumar showed that adaptively allocating test-time compute based on prompt difficulty improves scaling efficiency by more than \\$4\\times over naive best-of-N sampling; in FLOPs-matched evaluations on problems where a smaller base model has non-trivial baseline competence, test-time compute allowed it to outperform a model $14\\times$ larger [26]. That theoretical insight rapidly entered mainstream production via reasoning-focused models trained with reinforcement learning on verifiable rewards (RLVR), such as OpenAI's o-series and DeepSeek-R1 (January 2025) [28]. By rewarding models purely for reaching correct, verifiable solutions in mathematics, programming, and logic, RLVR spontaneously incentivizes emergent behaviors like self-verification, decomposition, and iterative reflection—though researchers have also documented an \"overthinking\" failure mode, where models burn excessive tokens redundantly second-guessing trivial questions [28].",
+    "In August 2024, Charlie Snell, Jaehoon Lee, Kelvin Xu, and Aviral Kumar showed that adaptively allocating test-time compute based on prompt difficulty improves scaling efficiency by more than $4\\times$ over naive best-of-N sampling; in FLOPs-matched evaluations on problems where a smaller base model has non-trivial baseline competence, test-time compute allowed it to outperform a model $14\\times$ larger [26]. That theoretical insight rapidly entered mainstream production via reasoning-focused models trained with reinforcement learning on verifiable rewards (RLVR), such as OpenAI's o-series and DeepSeek-R1 (January 2025) [28]. By rewarding models purely for reaching correct, verifiable solutions in mathematics, programming, and logic, RLVR spontaneously incentivizes emergent behaviors like self-verification, decomposition, and iterative reflection—though researchers have also documented an \"overthinking\" failure mode, where models burn excessive tokens redundantly second-guessing trivial questions [28].",
     "Scientific and Industrial Breakthroughs",
     "While consumer chatbots captured public attention, deep learning's most durable scientific validation has occurred in domains governed by rigorous physical benchmarks, where predictions are tested against X-ray crystallography, meteorological sensors, and real-world road safety.",
     "Structural Biology and De Novo Protein Design",

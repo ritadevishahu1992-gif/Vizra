@@ -85,11 +85,11 @@ export const BlogEditorialHero: React.FC<BlogEditorialHeroProps> = ({
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder="Search articles, guides, models, or topics..."
                 autoComplete="off"
-                className="w-full h-11 pl-10 pr-20 rounded-lg bg-[#F8F9FA] hover:bg-[#F3F4F6] focus:bg-white border border-[#D1D5DB] focus:border-[#C81E1E] focus:outline-none focus:ring-2 focus:ring-[#C81E1E]/15 text-[14.5px] text-[#1F2328] placeholder:text-[#70757A] transition-colors"
+                className="w-full h-11 pl-10 pr-24 rounded-lg bg-[#F8F9FA] hover:bg-[#F3F4F6] focus:bg-white border border-[#D1D5DB] focus:border-[#C81E1E] focus:outline-none focus:ring-2 focus:ring-[#C81E1E]/15 text-[14.5px] text-[#1F2328] placeholder:text-[#70757A] transition-colors"
               />
-              <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
+              <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center gap-1">
                 {isFiltering && (
-                  <span className="font-mono text-[11px] text-[#5F6368] tabular-nums pr-1">
+                  <span className="font-mono text-[11px] text-[#5F6368] tabular-nums pr-1.5">
                     {filteredCount}/{totalArticles}
                   </span>
                 )}
@@ -98,9 +98,9 @@ export const BlogEditorialHero: React.FC<BlogEditorialHeroProps> = ({
                     type="button"
                     onClick={() => onSearchChange('')}
                     aria-label="Clear search query"
-                    className="h-7 w-7 rounded-md inline-flex items-center justify-center text-[#5F6368] hover:text-[#1F2328] hover:bg-[#E5E7EB]/70 transition-colors cursor-pointer"
+                    className="h-11 w-11 rounded-md inline-flex items-center justify-center text-[#5F6368] hover:text-[#1F2328] hover:bg-[#E5E7EB]/70 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E]"
                   >
-                    <X size={14} aria-hidden="true" />
+                    <X size={16} aria-hidden="true" />
                   </button>
                 )}
               </div>

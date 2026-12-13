@@ -117,7 +117,7 @@ export const Footer: React.FC = () => {
             <button
               type="button"
               onClick={() => openOnboarding('footer_brand_column')}
-              className="text-xs font-medium text-[#C81E1E] dark:text-[#FF6B5E] hover:underline underline-offset-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] rounded-sm"
+              className="min-h-[44px] inline-flex items-center text-xs font-medium text-[#C81E1E] dark:text-[#FF6B5E] hover:underline underline-offset-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] rounded-sm"
             >
               Take or revisit the 60-second beginner guide →
             </button>
@@ -126,11 +126,11 @@ export const Footer: React.FC = () => {
           {/* 6 Link Categories Grid */}
           <div className="lg:col-span-9 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-8">
             {FOOTER_SECTIONS.map((section) => (
-              <div key={section.title} className="space-y-3">
-                <h3 className="font-display text-xs font-semibold uppercase tracking-wider text-neutral-950 dark:text-white">
+              <div key={section.title} className="space-y-2">
+                <h3 className="font-display text-xs font-semibold uppercase tracking-wider text-neutral-950 dark:text-white pb-1">
                   {section.title}
                 </h3>
-                <ul className="space-y-2.5 text-xs">
+                <ul className="space-y-0.5 text-xs">
                   {section.links.map((item) => {
                     if (item.onClick) {
                       return (
@@ -138,7 +138,7 @@ export const Footer: React.FC = () => {
                           <button
                             type="button"
                             onClick={item.onClick}
-                            className="text-left text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white transition-colors leading-snug cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] rounded-sm"
+                            className="min-h-[44px] sm:min-h-[36px] py-1.5 inline-flex items-center text-left text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white transition-colors leading-snug cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] rounded-sm"
                           >
                             {item.label}
                           </button>
@@ -157,7 +157,7 @@ export const Footer: React.FC = () => {
                         <li key={`${section.title}-${item.label}`}>
                           <Link
                             to={item.to}
-                            className={`transition-colors block leading-snug ${
+                            className={`min-h-[44px] sm:min-h-[36px] py-1.5 inline-flex items-center transition-colors leading-snug ${
                               isActive
                                 ? 'text-[#C81E1E] dark:text-[#FF6B5E] font-medium'
                                 : 'text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white'
@@ -175,7 +175,7 @@ export const Footer: React.FC = () => {
                           href={item.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white transition-colors inline-flex items-center gap-1 leading-snug"
+                          className="min-h-[44px] sm:min-h-[36px] py-1.5 text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white transition-colors inline-flex items-center gap-1 leading-snug"
                         >
                           <span>{item.label}</span>
                           <ArrowUpRight size={11} className="text-neutral-500" />
@@ -191,59 +191,59 @@ export const Footer: React.FC = () => {
 
         {/* Bottom Copyright & Persistent Privacy/Cookie Bar */}
         <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-neutral-600 dark:text-neutral-400">
-          <div className="flex flex-wrap items-center gap-3">
-            <span>&copy; {new Date().getFullYear()} {legalEntityDisplay}. All rights reserved.</span>
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            <span className="py-2">&copy; {new Date().getFullYear()} {legalEntityDisplay}. All rights reserved.</span>
             <span aria-hidden="true">·</span>
-            <Link to="/about" className="hover:text-neutral-950 dark:hover:text-neutral-200 transition-colors">
+            <Link to="/about" className="min-h-[44px] sm:min-h-[36px] px-1 inline-flex items-center hover:text-neutral-950 dark:hover:text-neutral-200 transition-colors">
               About
             </Link>
             <span aria-hidden="true">·</span>
-            <Link to="/privacy-policy" className="hover:text-neutral-950 dark:hover:text-neutral-200 transition-colors">
+            <Link to="/privacy-policy" className="min-h-[44px] sm:min-h-[36px] px-1 inline-flex items-center hover:text-neutral-950 dark:hover:text-neutral-200 transition-colors">
               Privacy Policy
             </Link>
             <span aria-hidden="true">·</span>
-            <Link to="/terms-and-conditions" className="hover:text-neutral-950 dark:hover:text-neutral-300 transition-colors">
+            <Link to="/terms-and-conditions" className="min-h-[44px] sm:min-h-[36px] px-1 inline-flex items-center hover:text-neutral-950 dark:hover:text-neutral-300 transition-colors">
               Terms
             </Link>
             <span aria-hidden="true">·</span>
-            <Link to="/cookie-policy" className="hover:text-neutral-950 dark:hover:text-neutral-300 transition-colors">
+            <Link to="/cookie-policy" className="min-h-[44px] sm:min-h-[36px] px-1 inline-flex items-center hover:text-neutral-950 dark:hover:text-neutral-300 transition-colors">
               Cookies
             </Link>
             <span aria-hidden="true">·</span>
-            <Link to="/advertising-disclosure" className="hover:text-neutral-950 dark:hover:text-neutral-300 transition-colors">
+            <Link to="/advertising-disclosure" className="min-h-[44px] sm:min-h-[36px] px-1 inline-flex items-center hover:text-neutral-950 dark:hover:text-neutral-300 transition-colors">
               Advertising
             </Link>
             <span aria-hidden="true">·</span>
-            <Link to="/ai-disclaimer" className="hover:text-neutral-950 dark:hover:text-neutral-300 transition-colors">
+            <Link to="/ai-disclaimer" className="min-h-[44px] sm:min-h-[36px] px-1 inline-flex items-center hover:text-neutral-950 dark:hover:text-neutral-300 transition-colors">
               AI Disclaimer
             </Link>
             <span aria-hidden="true">·</span>
-            <Link to="/editorial-policy" className="hover:text-neutral-950 dark:hover:text-neutral-300 transition-colors">
+            <Link to="/editorial-policy" className="min-h-[44px] sm:min-h-[36px] px-1 inline-flex items-center hover:text-neutral-950 dark:hover:text-neutral-300 transition-colors">
               Editorial Policy
             </Link>
             <span aria-hidden="true">·</span>
-            <Link to="/authors" className="hover:text-neutral-950 dark:hover:text-neutral-300 transition-colors">
+            <Link to="/authors" className="min-h-[44px] sm:min-h-[36px] px-1 inline-flex items-center hover:text-neutral-950 dark:hover:text-neutral-300 transition-colors">
               Authors
             </Link>
             <span aria-hidden="true">·</span>
-            <Link to="/childrens-privacy" className="hover:text-neutral-950 dark:hover:text-neutral-300 transition-colors">
+            <Link to="/childrens-privacy" className="min-h-[44px] sm:min-h-[36px] px-1 inline-flex items-center hover:text-neutral-950 dark:hover:text-neutral-300 transition-colors">
               Children&apos;s Privacy
             </Link>
             <span aria-hidden="true">·</span>
-            <Link to="/data-deletion" className="hover:text-neutral-950 dark:hover:text-neutral-300 transition-colors">
+            <Link to="/data-deletion" className="min-h-[44px] sm:min-h-[36px] px-1 inline-flex items-center hover:text-neutral-950 dark:hover:text-neutral-300 transition-colors">
               Data Deletion
             </Link>
             <span aria-hidden="true">·</span>
             <button
               type="button"
               onClick={() => openCookiePreferencesModal('Footer Settings')}
-              className="hover:text-neutral-950 dark:hover:text-white text-neutral-700 dark:text-neutral-400 transition-colors inline-flex items-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] rounded-sm"
+              className="min-h-[44px] sm:min-h-[36px] px-1 hover:text-neutral-950 dark:hover:text-white text-neutral-700 dark:text-neutral-400 transition-colors inline-flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] rounded-sm"
             >
               <Sliders size={11} className="text-[#EB3B2D]" />
               <span>Cookie Settings</span>
             </button>
             <span aria-hidden="true">·</span>
-            <Link to="/contact" className="hover:text-neutral-950 dark:hover:text-neutral-300 transition-colors">
+            <Link to="/contact" className="min-h-[44px] sm:min-h-[36px] px-1 inline-flex items-center hover:text-neutral-950 dark:hover:text-neutral-300 transition-colors">
               Contact
             </Link>
           </div>

@@ -4,15 +4,15 @@ export const article07: BlogPost = {
   "number": 7,
   "slug": "supervised-unsupervised-reinforcement-learning-explained",
   "title": "Supervised, Unsupervised and Reinforcement Learning Explained",
-  "seoTitle": "Supervised, Unsupervised & Reinforcement Learning Explained — Vizra Blog",
-  "description": "A rigorous comparison of supervised, unsupervised, reinforcement, self-supervised learning, RLHF, DPO, and RLVR—complete with Bellman equations, PPO math, and engineering decision matrices.",
+  "seoTitle": "Supervised, Unsupervised & Reinforcement Learning | VIZRA",
+  "description": "Compare supervised, unsupervised, self-supervised, and reinforcement learning paradigms, including objectives, trade-offs, and production use cases.",
   "excerpt": "Every learning algorithm is defined by its supervision signal. Compare the mathematical foundations, strengths, failure modes, and hybrid alignment loops that power both classical enterprise models and 2026 reasoning agents.",
   "publishedAt": "2026-11-29",
   "updatedAt": "2026-11-30",
   "category": "AI Foundations",
   "series": "Batch 1 · AI Foundations",
-  "author": "VIZRA Editorial Research",
-  "authorRole": "AI Engineering & Technical Editorial Desk",
+  "author": "Anish",
+  "authorRole": "Co-Founder & Technical Accuracy Reviewer · VIZRA",
   "readTimeMinutes": 23,
   "primaryKeyword": "supervised unsupervised reinforcement learning",
   "secondaryKeywords": [
@@ -41,7 +41,7 @@ export const article07: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Supervised learning is the workhorse of applied machine learning. In this paradigm, the algorithm is given a training dataset of n paired observations, $\\mathcal{D} = \\{(x_1, y_1), (x_2, y_2), \\dots, (x_n, y_n)\\}$, where each $x_i \\in \\mathcal{X}$ is an input feature vector (such as an image's pixel grid, a patient's electronic health record, or a borrower's financial history) and each $y_i \\in \\mathcal{Y}$ is the corresponding ground-truth label. The goal is to learn a parameterized function $f_\\theta : \\mathcal{X} \\to \\mathcal{Y}$ that accurately predicts y for unseen inputs drawn from the same underlying data distribution P(X, Y) [1]."
+          "text": "Supervised learning is the workhorse of applied [machine learning](/blog/machine-learning-explained-how-machines-learn-from-data). In this paradigm, the algorithm is given a training dataset of n paired observations, $\\mathcal{D} = \\{(x_1, y_1), (x_2, y_2), \\dots, (x_n, y_n)\\}$, where each $x_i \\in \\mathcal{X}$ is an input feature vector (such as an image's pixel grid, a patient's electronic health record, or a borrower's financial history) and each $y_i \\in \\mathcal{Y}$ is the corresponding ground-truth label. The goal is to learn a parameterized function $f_\\theta : \\mathcal{X} \\to \\mathcal{Y}$ that accurately predicts y for unseen inputs drawn from the same underlying data distribution P(X, Y) [1]."
         },
         {
           "type": "image",
@@ -64,7 +64,7 @@ export const article07: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Here, $\\mathcal{L}(\\hat{y}, y)$ is a non-negative loss function that measures how severely a prediction $\\hat{y} = f(x)$ deviates from the true label y. Instead of minimizing $R(f)$ directly, supervised learning relies on Empirical Risk Minimization (ERM), minimizing the average loss over the observed training set [1]:"
+          "text": "Here, $\\mathcal{L}(\\hat{y}, y)$ is a non-negative loss function that measures how severely a [prediction](/blog/how-ai-models-evaluate-and-generate-predictions) $\\hat{y} = f(x)$ deviates from the true label y. Instead of minimizing $R(f)$ directly, supervised learning relies on Empirical Risk Minimization (ERM), minimizing the average loss over the observed training set [1]:"
         },
         {
           "type": "math",
@@ -73,7 +73,7 @@ export const article07: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "The second term, $\\lambda \\Omega(\\theta)$, is a regularization penalty (such as $L_2$ weight decay or tree-depth constraints) controlled by the hyperparameter $\\lambda$. Without regularization, a sufficiently expressive model can memorize every quirk and labeling error in the training set, driving empirical risk toward zero while failing badly on new data. That tension—between a model too simple to capture the underlying signal (high bias, or underfitting) and a model too sensitive to finite-sample noise (high variance, or overfitting)—governs supervised model selection across every algorithm family [1]."
+          "text": "The second term, $\\lambda \\Omega(\\theta)$, is a regularization penalty (such as $L_2$ weight decay or tree-depth constraints) controlled by the hyperparameter $\\lambda$. Without regularization, a sufficiently expressive model can memorize every quirk and labeling error in the training set, driving empirical risk toward zero while failing badly on new data. That tension—between a model too simple to capture the underlying signal (high bias, or underfitting) and a model too sensitive to finite-sample noise (high variance, or [overfitting](/blog/overfitting-and-underfitting-in-machine-learning))—governs supervised model selection across every algorithm family [1]."
         }
       ]
     },
@@ -112,7 +112,7 @@ export const article07: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Few applications illustrate both the power and the boundary conditions of supervised learning better than medical imaging. In a landmark 2017 Nature study, Andre Esteva, Sebastian Thrun, and colleagues at Stanford University trained a single convolutional neural network end-to-end on 129,450 clinical images spanning 2,032 distinct skin diseases, feeding the network only raw pixels and disease labels [3]. Rather than crafting hand-engineered visual features for border irregularity or pigment asymmetry, the team initialized a deep vision architecture pre-trained on general object recognition and fine-tuned it directly on the dermatological taxonomy [3]."
+          "text": "Few applications illustrate both the power and the boundary conditions of supervised learning better than medical imaging. In a landmark 2017 Nature study, Andre Esteva, Sebastian Thrun, and colleagues at Stanford University trained a single convolutional neural network end-to-end on 129,450 clinical images spanning 2,032 distinct skin diseases, feeding the network only raw pixels and disease labels [3]. Rather than crafting hand-engineered visual features for border irregularity or pigment asymmetry, the team initialized a deep vision architecture pre-trained on general object recognition and fine-tuned it directly on the dermatological taxonomy [3]. Because model performance is bounded by corpus quality, see our deep dive on [how data powers modern artificial intelligence](/blog/how-data-powers-modern-artificial-intelligence)."
         },
         {
           "type": "paragraph",
@@ -329,7 +329,7 @@ export const article07: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "In 2024, Zhihong Shao and colleagues at DeepSeek introduced Group Relative Policy Optimization (GRPO) in the DeepSeekMath paper, adapting PPO specifically for large language models [23]. Standard PPO requires training and holding in memory a separate critic (value) network roughly the size of the policy model itself. GRPO eliminates the critic entirely: for each prompt, it samples a group of G candidate outputs from the current policy, scores them, and normalizes each output's reward relative to the group's mean and standard deviation to compute its advantage [23]. That architectural simplification slashes memory overhead and proved pivotal in scaling RL for reasoning models in 2025 and 2026 [25]."
+          "text": "In 2024, Zhihong Shao and colleagues at DeepSeek introduced Group Relative Policy Optimization (GRPO) in the DeepSeekMath paper, adapting PPO specifically for [large language models](/blog/large-language-models-technology-behind-ai-chatbots) [23]. Standard PPO requires training and holding in memory a separate critic (value) network roughly the size of the policy model itself. GRPO eliminates the critic entirely: for each prompt, it samples a group of G candidate outputs from the current policy, scores them, and normalizes each output's reward relative to the group's mean and standard deviation to compute its advantage [23]. That architectural simplification slashes memory overhead and proved pivotal in scaling RL for reasoning models in 2025 and 2026 [25]."
         },
         {
           "type": "paragraph",
@@ -404,7 +404,7 @@ export const article07: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Self-supervised learning (SSL) resolved machine learning's deepest bottleneck—the scarcity of human labels—by manufacturing supervised pretext tasks directly out of unlabeled data. Structurally, SSL uses the machinery of supervised learning (gradient descent on cross-entropy or contrastive losses), yet requires zero manual annotation. That alchemy is what enabled foundation models to absorb trillions of words, billions of images, and vast repositories of code and molecular sequences."
+          "text": "Self-supervised learning (SSL) resolved machine learning's deepest bottleneck—the scarcity of human labels—by manufacturing supervised pretext tasks directly out of unlabeled data. Structurally, SSL uses the machinery of supervised learning (gradient descent on cross-entropy or contrastive losses), yet requires zero manual annotation. That alchemy is what enabled [foundation models](/blog/what-are-foundation-models) to absorb trillions of words, billions of images, and vast repositories of code and molecular sequences."
         },
         {
           "type": "paragraph",
@@ -428,7 +428,7 @@ export const article07: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Self-supervised next-token prediction creates extraordinarily capable base models, but a raw next-token predictor is not yet a reliable assistant or reasoner—it will just as readily continue a prompt with internet boilerplate or plausible nonsense as answer a question accurately. Transforming a base model into a useful system requires a multi-stage post-training pipeline that fuses supervised fine-tuning with reinforcement learning."
+          "text": "Self-supervised next-token prediction creates extraordinarily capable base models, but a raw next-token predictor is not yet a reliable assistant or reasoner—it will just as readily continue a prompt with internet boilerplate or plausible nonsense as answer a question accurately. Transforming a base model into a useful system requires a multi-stage post-[training pipeline](/blog/how-machine-learning-models-are-trained) that fuses supervised fine-tuning with reinforcement learning."
         },
         {
           "type": "paragraph",
@@ -893,20 +893,30 @@ export const article07: BlogPost = {
   ],
   "relatedSlugs": [
     "machine-learning-explained-how-machines-learn-from-data",
-    "deep-learning-understanding-modern-ai",
     "how-data-powers-modern-artificial-intelligence",
-    "natural-language-processing-how-machines-understand-human-language"
+    "how-machine-learning-models-are-trained",
+    "overfitting-and-underfitting-in-machine-learning"
   ],
   "internalLinks": [
     {
-      "label": "Explore VIZRA AI Tools",
-      "href": "/tools",
-      "description": "Test prompt workflows, grounded research, and structured reasoning modes in VIZRA."
+      "label": "Machine Learning Explained: How Machines Learn from Data",
+      "href": "/blog/machine-learning-explained-how-machines-learn-from-data",
+      "description": "Learn how machine learning works from loss functions, gradient descent, and regularization to classical algorithms, production drift, and TabPFN."
     },
     {
-      "label": "VIZRA Public Documentation",
-      "href": "/docs",
-      "description": "Review verified guides on prompting, workspace memory, and evaluation."
+      "label": "How Data Powers Modern Artificial Intelligence",
+      "href": "/blog/how-data-powers-modern-artificial-intelligence",
+      "description": "See how training data quality, curation, deduplication, labeling, synthetic generation, and data governance shape modern AI model performance."
+    },
+    {
+      "label": "How Machine Learning Models Are Trained",
+      "href": "/blog/how-machine-learning-models-are-trained",
+      "description": "Step through the machine learning training lifecycle: data splits, forward passes, loss computation, optimization loops, and distributed scaling."
+    },
+    {
+      "label": "Overfitting and Underfitting in Machine Learning",
+      "href": "/blog/overfitting-and-underfitting-in-machine-learning",
+      "description": "Diagnose overfitting and underfitting with bias-variance analysis, learning curves, L1/L2 regularization, dropout, cross-validation, and double descent."
     }
   ],
   "body": [

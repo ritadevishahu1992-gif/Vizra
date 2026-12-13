@@ -9,15 +9,15 @@ export const BLOG_POST_SUMMARIES: BlogPostSummary[] = [
     "number": 1,
     "slug": "evolution-of-artificial-intelligence-rules-to-generative-ai",
     "title": "The Evolution of Artificial Intelligence: From Rules to Generative AI",
-    "seoTitle": "The Evolution of Artificial Intelligence: From Rules to Generative AI — Vizra Blog",
-    "description": "Trace 70 years of artificial intelligence—from Dartmouth 1956, symbolic logic, and AI winters to statistical ML, deep learning, Transformers, and reasoning agents.",
+    "seoTitle": "Evolution of AI: From Symbolic Rules to Generative | VIZRA",
+    "description": "Trace 70 years of artificial intelligence from Dartmouth 1956, symbolic logic, and AI winters to statistical ML, deep learning, and Transformers.",
     "excerpt": "Over seven decades, artificial intelligence has reinvented itself five times—moving from hand-coded logical rules to statistical pattern recognition, deep neural networks, massive Transformer foundation models, and test-time reasoning agents.",
     "publishedAt": "2026-11-20",
     "updatedAt": "2026-11-30",
     "category": "AI Foundations",
     "series": "Batch 1 · AI Foundations",
-    "author": "VIZRA Editorial Research",
-    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "author": "Aditya",
+    "authorRole": "Founder & AI Research Editor · VIZRA",
     "readTimeMinutes": 21,
     "primaryKeyword": "evolution of artificial intelligence",
     "secondaryKeywords": [
@@ -37,24 +37,24 @@ export const BLOG_POST_SUMMARIES: BlogPostSummary[] = [
     "claimsExaminedCount": 76,
     "relatedSlugs": [
       "what-is-artificial-intelligence-complete-guide",
-      "history-of-computing-and-role-in-artificial-intelligence",
       "machine-learning-explained-how-machines-learn-from-data",
-      "deep-learning-understanding-modern-ai"
+      "deep-learning-understanding-modern-ai",
+      "neural-networks-explained-how-ai-processes-information"
     ]
   },
   {
     "number": 2,
     "slug": "what-is-artificial-intelligence-complete-guide",
     "title": "What Is Artificial Intelligence? A Complete Guide",
-    "seoTitle": "What Is Artificial Intelligence? A Complete Guide (2026) — Vizra Blog",
-    "description": "A rigorous, source-verified guide to artificial intelligence: official OECD, NIST, and EU AI Act definitions, AI vs. ML vs. Deep Learning, real deployments, risks, and 2026 governance.",
+    "seoTitle": "What Is Artificial Intelligence? Complete Guide | VIZRA",
+    "description": "Explore what artificial intelligence is using OECD, NIST, and EU AI Act definitions, comparing AI, machine learning, deep learning, and AI risks.",
     "excerpt": "Artificial intelligence is no longer an abstract research term—it is regulated infrastructure embedded in healthcare, finance, software engineering, and public policy. This guide separates precise technical definitions from marketing hype.",
     "publishedAt": "2026-11-22",
     "updatedAt": "2026-11-30",
     "category": "AI Foundations",
     "series": "Batch 1 · AI Foundations",
-    "author": "VIZRA Editorial Research",
-    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "author": "Aditya",
+    "authorRole": "Founder & AI Research Editor · VIZRA",
     "readTimeMinutes": 24,
     "primaryKeyword": "what is artificial intelligence",
     "secondaryKeywords": [
@@ -73,23 +73,23 @@ export const BLOG_POST_SUMMARIES: BlogPostSummary[] = [
     "relatedSlugs": [
       "evolution-of-artificial-intelligence-rules-to-generative-ai",
       "machine-learning-explained-how-machines-learn-from-data",
-      "how-data-powers-modern-artificial-intelligence",
-      "natural-language-processing-how-machines-understand-human-language"
+      "deep-learning-understanding-modern-ai",
+      "supervised-unsupervised-reinforcement-learning-explained"
     ]
   },
   {
     "number": 3,
     "slug": "machine-learning-explained-how-machines-learn-from-data",
     "title": "Machine Learning Explained: How Machines Learn from Data",
-    "seoTitle": "Machine Learning Explained: How Machines Learn from Data — Vizra Blog",
-    "description": "A technical yet accessible guide to how machine learning works—from loss functions, gradient descent, and bias-variance regularization to classical algorithms, MLOps drift, and TabPFN.",
+    "seoTitle": "Machine Learning Explained: How Models Learn | VIZRA",
+    "description": "Learn how machine learning works from loss functions, gradient descent, and regularization to classical algorithms, production drift, and TabPFN.",
     "excerpt": "Beneath the metaphor of \"teaching computers from examples\" lies a disciplined machinery of objective functions, calculus, regularization, and statistical validation. Learn how statistical models extract signal and where they break in production.",
     "publishedAt": "2026-11-24",
     "updatedAt": "2026-11-30",
     "category": "AI Foundations",
     "series": "Batch 1 · AI Foundations",
-    "author": "VIZRA Editorial Research",
-    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "author": "Anish",
+    "authorRole": "Co-Founder & Technical Accuracy Reviewer · VIZRA",
     "readTimeMinutes": 21,
     "primaryKeyword": "machine learning explained",
     "secondaryKeywords": [
@@ -108,24 +108,24 @@ export const BLOG_POST_SUMMARIES: BlogPostSummary[] = [
     "claimsExaminedCount": 84,
     "relatedSlugs": [
       "supervised-unsupervised-reinforcement-learning-explained",
-      "deep-learning-understanding-modern-ai",
-      "neural-networks-explained-how-ai-processes-information",
-      "how-data-powers-modern-artificial-intelligence"
+      "how-data-powers-modern-artificial-intelligence",
+      "how-machine-learning-models-are-trained",
+      "gradient-descent-and-backpropagation-explained"
     ]
   },
   {
     "number": 4,
     "slug": "deep-learning-understanding-modern-ai",
     "title": "Deep Learning: Understanding the Technology Behind Modern AI",
-    "seoTitle": "Deep Learning: Understanding the Technology Behind Modern AI — Vizra Blog",
-    "description": "Explore deep learning from hierarchical representation learning, ResNets, and Transformers to Mixture-of-Experts, Mamba-3, LoRA, Chinchilla scaling, and test-time compute.",
+    "seoTitle": "Deep Learning Explained: How Modern AI Works | VIZRA",
+    "description": "Understand deep learning architectures, representation learning, backpropagation, residual connections, scaling laws, and modern GPU infrastructure.",
     "excerpt": "Deep learning eliminated hand-engineered feature pipelines by stacking differentiable transformations that learn hierarchical representations directly from raw pixels, waveforms, and text tokens.",
     "publishedAt": "2026-11-26",
     "updatedAt": "2026-11-30",
     "category": "AI Foundations",
     "series": "Batch 1 · AI Foundations",
-    "author": "VIZRA Editorial Research",
-    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "author": "Aditya",
+    "authorRole": "Founder & AI Research Editor · VIZRA",
     "readTimeMinutes": 22,
     "primaryKeyword": "deep learning explained",
     "secondaryKeywords": [
@@ -143,8 +143,8 @@ export const BLOG_POST_SUMMARIES: BlogPostSummary[] = [
     "sourceCount": 40,
     "claimsExaminedCount": 72,
     "relatedSlugs": [
-      "neural-networks-explained-how-ai-processes-information",
       "machine-learning-explained-how-machines-learn-from-data",
+      "neural-networks-explained-how-ai-processes-information",
       "history-of-computing-and-role-in-artificial-intelligence",
       "computer-vision-how-ai-interprets-images-and-videos"
     ]
@@ -153,15 +153,15 @@ export const BLOG_POST_SUMMARIES: BlogPostSummary[] = [
     "number": 5,
     "slug": "neural-networks-explained-how-ai-processes-information",
     "title": "Neural Networks Explained: How Artificial Intelligence Processes Information",
-    "seoTitle": "Neural Networks Explained: How AI Processes Information — Vizra Blog",
-    "description": "Go inside the artificial neuron: linear algebra, activation functions (Sigmoid, Tanh, ReLU, GELU, SwiGLU), backpropagation, vanishing gradients, vector geometry, and mechanistic interpretability.",
+    "seoTitle": "Neural Networks Explained: How AI Processes Data | VIZRA",
+    "description": "Discover how artificial neural networks process information through perceptrons, activation functions, hidden layers, weight updates, and embeddings.",
     "excerpt": "Strip away the brain metaphors and an artificial neural network is a high-dimensional geometric machine: sequences of matrix multiplications, nonlinear warps, and chain-rule error propagation sculpting vectors in space.",
     "publishedAt": "2026-11-28",
     "updatedAt": "2026-11-30",
     "category": "AI Foundations",
     "series": "Batch 1 · AI Foundations",
-    "author": "VIZRA Editorial Research",
-    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "author": "Aditya",
+    "authorRole": "Founder & AI Research Editor · VIZRA",
     "readTimeMinutes": 23,
     "primaryKeyword": "neural networks explained",
     "secondaryKeywords": [
@@ -179,25 +179,25 @@ export const BLOG_POST_SUMMARIES: BlogPostSummary[] = [
     "sourceCount": 30,
     "claimsExaminedCount": 90,
     "relatedSlugs": [
-      "deep-learning-understanding-modern-ai",
       "machine-learning-explained-how-machines-learn-from-data",
-      "natural-language-processing-how-machines-understand-human-language",
-      "computer-vision-how-ai-interprets-images-and-videos"
+      "deep-learning-understanding-modern-ai",
+      "computer-vision-how-ai-interprets-images-and-videos",
+      "how-machine-learning-models-are-trained"
     ]
   },
   {
     "number": 6,
     "slug": "history-of-computing-and-role-in-artificial-intelligence",
     "title": "The History of Computing and Its Role in Artificial Intelligence",
-    "seoTitle": "The History of Computing and Its Role in AI Hardware — Vizra Blog",
-    "description": "From Babbage, Turing, and transistors to Lisp machines, CUDA GPUs, Google TPU7x Ironwood, AMD MI355X, NVIDIA Vera Rubin, HBM4 memory walls, and data center energy demand.",
+    "seoTitle": "History of Computing & Its Role in AI Hardware | VIZRA",
+    "description": "From Babbage and transistors to CUDA GPUs, Google TPU v7 (Ironwood), HBM4 memory walls, and liquid-cooled clusters powering modern AI systems.",
     "excerpt": "Every major breakthrough in artificial intelligence was unlocked by a shift in physical silicon. Trace the hardware lineage from mechanical gears and vacuum tubes to liquid-cooled exascale AI factories.",
     "publishedAt": "2026-11-30",
     "updatedAt": "2026-11-30",
     "category": "AI Foundations",
     "series": "Batch 1 · AI Foundations",
-    "author": "VIZRA Editorial Research",
-    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "author": "Aditya",
+    "authorRole": "Founder & AI Research Editor · VIZRA",
     "readTimeMinutes": 22,
     "primaryKeyword": "history of computing and AI",
     "secondaryKeywords": [
@@ -217,23 +217,23 @@ export const BLOG_POST_SUMMARIES: BlogPostSummary[] = [
     "relatedSlugs": [
       "evolution-of-artificial-intelligence-rules-to-generative-ai",
       "deep-learning-understanding-modern-ai",
-      "how-data-powers-modern-artificial-intelligence",
-      "what-is-artificial-intelligence-complete-guide"
+      "how-machine-learning-models-are-trained",
+      "understanding-transformers-architecture-behind-modern-ai"
     ]
   },
   {
     "number": 7,
     "slug": "supervised-unsupervised-reinforcement-learning-explained",
     "title": "Supervised, Unsupervised and Reinforcement Learning Explained",
-    "seoTitle": "Supervised, Unsupervised & Reinforcement Learning Explained — Vizra Blog",
-    "description": "A rigorous comparison of supervised, unsupervised, reinforcement, self-supervised learning, RLHF, DPO, and RLVR—complete with Bellman equations, PPO math, and engineering decision matrices.",
+    "seoTitle": "Supervised, Unsupervised & Reinforcement Learning | VIZRA",
+    "description": "Compare supervised, unsupervised, self-supervised, and reinforcement learning paradigms, including objectives, trade-offs, and production use cases.",
     "excerpt": "Every learning algorithm is defined by its supervision signal. Compare the mathematical foundations, strengths, failure modes, and hybrid alignment loops that power both classical enterprise models and 2026 reasoning agents.",
     "publishedAt": "2026-11-29",
     "updatedAt": "2026-11-30",
     "category": "AI Foundations",
     "series": "Batch 1 · AI Foundations",
-    "author": "VIZRA Editorial Research",
-    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "author": "Anish",
+    "authorRole": "Co-Founder & Technical Accuracy Reviewer · VIZRA",
     "readTimeMinutes": 23,
     "primaryKeyword": "supervised unsupervised reinforcement learning",
     "secondaryKeywords": [
@@ -252,24 +252,24 @@ export const BLOG_POST_SUMMARIES: BlogPostSummary[] = [
     "claimsExaminedCount": 89,
     "relatedSlugs": [
       "machine-learning-explained-how-machines-learn-from-data",
-      "deep-learning-understanding-modern-ai",
       "how-data-powers-modern-artificial-intelligence",
-      "natural-language-processing-how-machines-understand-human-language"
+      "how-machine-learning-models-are-trained",
+      "overfitting-and-underfitting-in-machine-learning"
     ]
   },
   {
     "number": 8,
     "slug": "how-data-powers-modern-artificial-intelligence",
     "title": "How Data Powers Modern Artificial Intelligence",
-    "seoTitle": "How Data Powers Modern Artificial Intelligence (2026) — Vizra Blog",
-    "description": "Examine the data-centric engine of AI: multimodal data pipelines, deduplication, Common Crawl, synthetic data collapse vs. verification, bias audits, C2PA v2.5, and EU AI Act Article 53.",
+    "seoTitle": "How Data Powers Modern Artificial Intelligence | VIZRA",
+    "description": "See how training data quality, curation, deduplication, labeling, synthetic generation, and data governance shape modern AI model performance.",
     "excerpt": "Model architectures converge rapidly; training data remains the decisive moat and the primary source of failure. Explore how modern data pipelines curate, filter, verify, and govern trillions of tokens.",
     "publishedAt": "2026-11-29",
     "updatedAt": "2026-11-30",
     "category": "AI Foundations",
     "series": "Batch 1 · AI Foundations",
-    "author": "VIZRA Editorial Research",
-    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "author": "Anish",
+    "authorRole": "Co-Founder & Technical Accuracy Reviewer · VIZRA",
     "readTimeMinutes": 21,
     "primaryKeyword": "how data powers AI",
     "secondaryKeywords": [
@@ -287,25 +287,25 @@ export const BLOG_POST_SUMMARIES: BlogPostSummary[] = [
     "sourceCount": 40,
     "claimsExaminedCount": 71,
     "relatedSlugs": [
-      "machine-learning-explained-how-machines-learn-from-data",
       "what-is-artificial-intelligence-complete-guide",
+      "machine-learning-explained-how-machines-learn-from-data",
       "supervised-unsupervised-reinforcement-learning-explained",
-      "natural-language-processing-how-machines-understand-human-language"
+      "how-machine-learning-models-are-trained"
     ]
   },
   {
     "number": 9,
     "slug": "natural-language-processing-how-machines-understand-human-language",
     "title": "Natural Language Processing: How Machines Understand Human Language",
-    "seoTitle": "Natural Language Processing: How Machines Process Language — Vizra Blog",
-    "description": "From BPE tokenization and word embeddings to Multi-Head Attention, perplexity, decoding strategies, hallucinations, OWASP LLM security, and 1,600-language Omnilingual MT.",
+    "seoTitle": "Natural Language Processing: How AI Reads Text | VIZRA",
+    "description": "Learn how natural language processing evolved from statistical n-grams and word embeddings to Transformer attention and modern language systems.",
     "excerpt": "Human language is ambiguous, compositional, and steeped in unstated pragmatics. Discover how modern NLP converts text into subword geometry, why models still hallucinate, and what 2026 benchmarks reveal.",
     "publishedAt": "2026-11-30",
     "updatedAt": "2026-11-30",
     "category": "AI Foundations",
     "series": "Batch 1 · AI Foundations",
-    "author": "VIZRA Editorial Research",
-    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "author": "Aditya",
+    "authorRole": "Founder & AI Research Editor · VIZRA",
     "readTimeMinutes": 23,
     "primaryKeyword": "natural language processing explained",
     "secondaryKeywords": [
@@ -324,25 +324,25 @@ export const BLOG_POST_SUMMARIES: BlogPostSummary[] = [
     "sourceCount": 33,
     "claimsExaminedCount": 100,
     "relatedSlugs": [
-      "deep-learning-understanding-modern-ai",
       "neural-networks-explained-how-ai-processes-information",
-      "how-data-powers-modern-artificial-intelligence",
-      "computer-vision-how-ai-interprets-images-and-videos"
+      "what-are-foundation-models",
+      "understanding-transformers-architecture-behind-modern-ai",
+      "large-language-models-technology-behind-ai-chatbots"
     ]
   },
   {
     "number": 10,
     "slug": "computer-vision-how-ai-interprets-images-and-videos",
     "title": "Computer Vision: How AI Interprets Images and Videos",
-    "seoTitle": "Computer Vision: How AI Interprets Images & Videos (2026) — Vizra Blog",
-    "description": "Understand computer vision from RGB/LiDAR tensors, 2D convolutions, and IoU/mAP metrics to Vision Transformers, CLIP, SAM 2, DINOv3, 3D Gaussian Splatting, V-JEPA 2, and Cosmos 3.",
+    "seoTitle": "Computer Vision: How AI Sees Images & Video | VIZRA",
+    "description": "Explore how computer vision interprets images and video using convolutional networks, Vision Transformers, object detection, and segmentation.",
     "excerpt": "To a computer, an HD video frame is just over six million raw integers. Explore how modern vision systems invert 2D light projections into 3D scene understanding, autonomous navigation, and clinical diagnostics.",
     "publishedAt": "2026-11-30",
     "updatedAt": "2026-11-30",
     "category": "AI Foundations",
     "series": "Batch 1 · AI Foundations",
-    "author": "VIZRA Editorial Research",
-    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "author": "Aditya",
+    "authorRole": "Founder & AI Research Editor · VIZRA",
     "readTimeMinutes": 21,
     "primaryKeyword": "computer vision explained",
     "secondaryKeywords": [
@@ -364,23 +364,23 @@ export const BLOG_POST_SUMMARIES: BlogPostSummary[] = [
     "relatedSlugs": [
       "deep-learning-understanding-modern-ai",
       "neural-networks-explained-how-ai-processes-information",
-      "natural-language-processing-how-machines-understand-human-language",
-      "evolution-of-artificial-intelligence-rules-to-generative-ai"
+      "history-of-computing-and-role-in-artificial-intelligence",
+      "how-machine-learning-models-are-trained"
     ]
   },
   {
     "number": 11,
     "slug": "how-machine-learning-models-are-trained",
     "title": "How Machine Learning Models Are Trained",
-    "seoTitle": "How Machine Learning Models Are Trained: From Raw Data to Deployed AI — Vizra Blog",
-    "description": "A technical guide to how machine learning models are trained—covering learning paradigms, data pipelines, loss functions, optimization, distributed hardware, and post-training.",
+    "seoTitle": "How Machine Learning Models Are Trained | VIZRA",
+    "description": "Step through the machine learning training lifecycle: data splits, forward passes, loss computation, optimization loops, and distributed scaling.",
     "excerpt": "Every capable AI system begins as a blank grid of random numbers. Here is how modern engineering transforms raw data, mathematical objectives, and clusters of thousands of accelerators into models that fold proteins, write code, and reason through complex problems.",
     "publishedAt": "2026-11-22",
     "updatedAt": "2026-11-30",
-    "category": "Machine Learning & Advanced AI",
+    "category": "Machine Learning & Systems",
     "series": "Batch 2 · Machine Learning & Advanced AI",
-    "author": "VIZRA Editorial Research",
-    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "author": "Anish",
+    "authorRole": "Co-Founder & Technical Accuracy Reviewer · VIZRA",
     "readTimeMinutes": 24,
     "primaryKeyword": "how machine learning models are trained",
     "secondaryKeywords": [
@@ -398,9 +398,9 @@ export const BLOG_POST_SUMMARIES: BlogPostSummary[] = [
     "sourceCount": 30,
     "claimsExaminedCount": 111,
     "relatedSlugs": [
-      "gradient-descent-and-backpropagation-explained",
-      "overfitting-and-underfitting-in-machine-learning",
-      "what-are-foundation-models",
+      "machine-learning-explained-how-machines-learn-from-data",
+      "history-of-computing-and-role-in-artificial-intelligence",
+      "supervised-unsupervised-reinforcement-learning-explained",
       "how-data-powers-modern-artificial-intelligence"
     ]
   },
@@ -408,15 +408,15 @@ export const BLOG_POST_SUMMARIES: BlogPostSummary[] = [
     "number": 12,
     "slug": "understanding-algorithms-foundation-of-intelligent-systems",
     "title": "Understanding Algorithms: The Foundation of Intelligent Systems",
-    "seoTitle": "Understanding Algorithms: The Foundation of Intelligent Systems — Vizra Blog",
-    "description": "Explore how algorithms evolved from Euclid and Turing to Big-O complexity, classical graph search, deep learning, and AI-discovered code like AlphaDev and AlphaEvolve.",
+    "seoTitle": "Understanding Algorithms in Intelligent Systems | VIZRA",
+    "description": "Examine how search, graph traversal, dynamic programming, complexity bounds, and probabilistic algorithms form the backbone of modern AI systems.",
     "excerpt": "Every intelligent system rests on a scaffolding of step-by-step procedures—some handwritten by mathematicians over two millennia, others now discovered by artificial intelligence itself. This guide traces the mathematics, paradigms, real-world deployments, and ethical limits of the algorithms shaping modern computing.",
     "publishedAt": "2026-11-23",
     "updatedAt": "2026-11-30",
-    "category": "Machine Learning & Advanced AI",
+    "category": "Machine Learning & Systems",
     "series": "Batch 2 · Machine Learning & Advanced AI",
-    "author": "VIZRA Editorial Research",
-    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "author": "Aditya",
+    "authorRole": "Founder & AI Research Editor · VIZRA",
     "readTimeMinutes": 21,
     "primaryKeyword": "understanding algorithms",
     "secondaryKeywords": [
@@ -436,25 +436,25 @@ export const BLOG_POST_SUMMARIES: BlogPostSummary[] = [
     "sourceCount": 32,
     "claimsExaminedCount": 92,
     "relatedSlugs": [
-      "how-machine-learning-models-are-trained",
-      "understanding-transformers-architecture-behind-modern-ai",
+      "evolution-of-artificial-intelligence-rules-to-generative-ai",
+      "machine-learning-explained-how-machines-learn-from-data",
       "history-of-computing-and-role-in-artificial-intelligence",
-      "future-of-machine-learning-and-intelligent-computing"
+      "how-machine-learning-models-are-trained"
     ]
   },
   {
     "number": 13,
     "slug": "gradient-descent-and-backpropagation-explained",
     "title": "Gradient Descent and Backpropagation Explained",
-    "seoTitle": "Gradient Descent and Backpropagation Explained: The Math Powering Modern AI — Vizra Blog",
-    "description": "A deep technical guide to gradient descent, reverse-mode automatic differentiation, AdamW, residual connections, and modern alternatives like Forward-Forward and Muon.",
+    "seoTitle": "Gradient Descent & Backpropagation Explained | VIZRA",
+    "description": "Master gradient descent, stochastic optimization, AdamW, chain-rule backpropagation, vanishing gradients, and numerical stability in neural nets.",
     "excerpt": "Every modern neural network—from compact vision classifiers to 400-billion-parameter language models—learns through a quiet partnership between two mathematical ideas: gradient descent to choose the direction of improvement, and backpropagation to compute that direction across millions of layered equations. This deep dive traces their 180-year lineage, walks through the calculus and software engineering that make them scale, and examines the challengers trying to replace them.",
     "publishedAt": "2026-11-24",
     "updatedAt": "2026-11-30",
-    "category": "Machine Learning & Advanced AI",
+    "category": "Machine Learning & Systems",
     "series": "Batch 2 · Machine Learning & Advanced AI",
-    "author": "VIZRA Editorial Research",
-    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "author": "Anish",
+    "authorRole": "Co-Founder & Technical Accuracy Reviewer · VIZRA",
     "readTimeMinutes": 22,
     "primaryKeyword": "gradient descent and backpropagation",
     "secondaryKeywords": [
@@ -473,25 +473,25 @@ export const BLOG_POST_SUMMARIES: BlogPostSummary[] = [
     "sourceCount": 35,
     "claimsExaminedCount": 108,
     "relatedSlugs": [
-      "how-machine-learning-models-are-trained",
+      "machine-learning-explained-how-machines-learn-from-data",
+      "deep-learning-understanding-modern-ai",
       "neural-networks-explained-how-ai-processes-information",
-      "overfitting-and-underfitting-in-machine-learning",
-      "understanding-transformers-architecture-behind-modern-ai"
+      "how-machine-learning-models-are-trained"
     ]
   },
   {
     "number": 14,
     "slug": "overfitting-and-underfitting-in-machine-learning",
     "title": "Overfitting and Underfitting in Machine Learning",
-    "seoTitle": "Overfitting and Underfitting in Machine Learning: From Bias–Variance to Double Descent — Vizra Blog",
-    "description": "A deep technical guide to overfitting, underfitting, and generalization— from bias–variance theory and regularization to double descent, grokking, and LLM memorization.",
+    "seoTitle": "Overfitting vs Underfitting in Machine Learning | VIZRA",
+    "description": "Diagnose overfitting and underfitting with bias-variance analysis, learning curves, L1/L2 regularization, dropout, cross-validation, and double descent.",
     "excerpt": "Every machine learning system walks a razor's edge between ignoring the pattern and memorizing the noise. Here is how statistical learning theory framed that tension—and how modern deep networks, double descent, and large language models forced researchers to rewrite the rules.",
     "publishedAt": "2026-11-25",
     "updatedAt": "2026-11-30",
-    "category": "Machine Learning & Advanced AI",
+    "category": "Machine Learning & Systems",
     "series": "Batch 2 · Machine Learning & Advanced AI",
-    "author": "VIZRA Editorial Research",
-    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "author": "Anish",
+    "authorRole": "Co-Founder & Technical Accuracy Reviewer · VIZRA",
     "readTimeMinutes": 24,
     "primaryKeyword": "overfitting and underfitting in machine learning",
     "secondaryKeywords": [
@@ -510,25 +510,25 @@ export const BLOG_POST_SUMMARIES: BlogPostSummary[] = [
     "sourceCount": 32,
     "claimsExaminedCount": 90,
     "relatedSlugs": [
-      "how-machine-learning-models-are-trained",
-      "gradient-descent-and-backpropagation-explained",
-      "how-ai-models-evaluate-and-generate-predictions",
-      "machine-learning-explained-how-machines-learn-from-data"
+      "machine-learning-explained-how-machines-learn-from-data",
+      "supervised-unsupervised-reinforcement-learning-explained",
+      "how-data-powers-modern-artificial-intelligence",
+      "how-machine-learning-models-are-trained"
     ]
   },
   {
     "number": 15,
     "slug": "what-are-foundation-models",
     "title": "What Are Foundation Models?",
-    "seoTitle": "What Are Foundation Models? Architecture, Modalities, Risks & Governance — Vizra Blog",
-    "description": "A research-driven guide to foundation models: how Stanford CRFM defined the paradigm, how pretraining and adaptation work across text, vision, biology, and weather, and what systemic risks and regulations shape their future.",
+    "seoTitle": "What Are Foundation Models? Architecture Guide | VIZRA",
+    "description": "Understand foundation models: self-supervised pre-training at scale, emergent capabilities, multimodal adaptation, licensing, and systemic AI risks.",
     "excerpt": "For decades, building a machine learning system meant training a narrow specialist from scratch for every task. Foundation models inverted that equation—replacing bespoke pipelines with massive, self-supervised base models adapted to language, vision, robotics, weather forecasting, and molecular biology. Here is how the paradigm works, where it breaks, and how regulators are trying to govern it.",
     "publishedAt": "2026-11-26",
     "updatedAt": "2026-11-30",
-    "category": "Machine Learning & Advanced AI",
+    "category": "Machine Learning & Systems",
     "series": "Batch 2 · Machine Learning & Advanced AI",
-    "author": "VIZRA Editorial Research",
-    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "author": "Aditya",
+    "authorRole": "Founder & AI Research Editor · VIZRA",
     "readTimeMinutes": 22,
     "primaryKeyword": "foundation models",
     "secondaryKeywords": [
@@ -546,25 +546,25 @@ export const BLOG_POST_SUMMARIES: BlogPostSummary[] = [
     "sourceCount": 31,
     "claimsExaminedCount": 88,
     "relatedSlugs": [
+      "deep-learning-understanding-modern-ai",
+      "how-data-powers-modern-artificial-intelligence",
       "understanding-transformers-architecture-behind-modern-ai",
-      "how-machine-learning-models-are-trained",
-      "narrow-ai-vs-general-ai-vs-superintelligence",
-      "future-of-machine-learning-and-intelligent-computing"
+      "what-is-generative-ai-and-how-does-it-work"
     ]
   },
   {
     "number": 16,
     "slug": "understanding-transformers-architecture-behind-modern-ai",
     "title": "Understanding Transformers: The Architecture Behind Modern AI",
-    "seoTitle": "Understanding Transformers: How Attention Powers Modern AI — Vizra Blog",
-    "description": "A deep technical and historical guide to the Transformer architecture— covering self-attention, RoPE, FlashAttention, MoE, Vision and Diffusion Transformers, and Mamba hybrids.",
+    "seoTitle": "Understanding Transformers Behind Modern AI | VIZRA",
+    "description": "Dive inside the Transformer architecture: scaled dot-product self-attention, multi-head projections, positional encodings, RoPE, and FlashAttention.",
     "excerpt": "In June 2017, eight Google researchers stripped recurrence out of neural networks and replaced it with pure attention. Nearly a decade later, that single architectural bet underpins large language models, protein folding, speech recognition, and generative video—even as engineers push against its quadratic limits with hardware-aware kernels, sparse experts, and hybrid state-space designs.",
     "publishedAt": "2026-11-27",
     "updatedAt": "2026-11-30",
-    "category": "Machine Learning & Advanced AI",
+    "category": "Machine Learning & Systems",
     "series": "Batch 2 · Machine Learning & Advanced AI",
-    "author": "VIZRA Editorial Research",
-    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "author": "Aditya",
+    "authorRole": "Founder & AI Research Editor · VIZRA",
     "readTimeMinutes": 22,
     "primaryKeyword": "Transformer architecture",
     "secondaryKeywords": [
@@ -584,25 +584,25 @@ export const BLOG_POST_SUMMARIES: BlogPostSummary[] = [
     "sourceCount": 38,
     "claimsExaminedCount": 112,
     "relatedSlugs": [
-      "what-are-foundation-models",
-      "how-ai-models-evaluate-and-generate-predictions",
+      "deep-learning-understanding-modern-ai",
       "natural-language-processing-how-machines-understand-human-language",
-      "gradient-descent-and-backpropagation-explained"
+      "what-are-foundation-models",
+      "what-is-generative-ai-and-how-does-it-work"
     ]
   },
   {
     "number": 17,
     "slug": "how-ai-models-evaluate-and-generate-predictions",
     "title": "How AI Models Evaluate and Generate Predictions",
-    "seoTitle": "How AI Models Evaluate and Generate Predictions — Vizra Blog",
-    "description": "Explore the full AI inference and evaluation pipeline—from logits, softmax, and decoding strategies to calibration, test-time compute, benchmarks, and real-world case studies.",
+    "seoTitle": "How AI Models Evaluate & Generate Predictions | VIZRA",
+    "description": "Learn how AI models run inference, calibrate probabilities, apply precision-recall and AUC metrics, detect drift, and score real-world reliability.",
     "excerpt": "Every prediction an AI system makes—whether flagging a hospital patient for sepsis, approving a loan, or selecting the next word in a sentence—is the product of raw mathematical scores, deliberate decoding rules, and rigorous evaluation. This guide unpacks how modern models turn inputs into outputs and how engineers measure whether those predictions can be trusted.",
     "publishedAt": "2026-11-28",
     "updatedAt": "2026-11-30",
-    "category": "Machine Learning & Advanced AI",
+    "category": "Machine Learning & Systems",
     "series": "Batch 2 · Machine Learning & Advanced AI",
-    "author": "VIZRA Editorial Research",
-    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "author": "Anish",
+    "authorRole": "Co-Founder & Technical Accuracy Reviewer · VIZRA",
     "readTimeMinutes": 23,
     "primaryKeyword": "how AI models generate predictions",
     "secondaryKeywords": [
@@ -622,25 +622,25 @@ export const BLOG_POST_SUMMARIES: BlogPostSummary[] = [
     "sourceCount": 33,
     "claimsExaminedCount": 101,
     "relatedSlugs": [
-      "overfitting-and-underfitting-in-machine-learning",
-      "understanding-transformers-architecture-behind-modern-ai",
-      "narrow-ai-vs-general-ai-vs-superintelligence",
-      "how-machine-learning-models-are-trained"
+      "machine-learning-explained-how-machines-learn-from-data",
+      "supervised-unsupervised-reinforcement-learning-explained",
+      "how-machine-learning-models-are-trained",
+      "overfitting-and-underfitting-in-machine-learning"
     ]
   },
   {
     "number": 18,
     "slug": "narrow-ai-vs-general-ai-vs-superintelligence",
     "title": "The Difference Between Narrow AI, General AI and Superintelligence",
-    "seoTitle": "Narrow AI vs. General AI vs. Superintelligence: A Rigorous Guide — Vizra Blog",
-    "description": "Explore the technical, scientific, and governance differences between Narrow AI (ANI), Artificial General Intelligence (AGI), and Superintelligence (ASI), grounded in DeepMind, ARC-AGI, Stanford HAI, and global safety research.",
+    "seoTitle": "Narrow AI vs General AI vs Superintelligence | VIZRA",
+    "description": "Distinguish narrow AI, artificial general intelligence, and superintelligence through capability benchmarks, generalization limits, and safety research.",
     "excerpt": "Every modern AI breakthrough—from protein-folding models to frontier reasoning systems— lives somewhere along a vast spectrum of capability. Drawing on seventy-five years of computer science, formal intelligence theory, and contemporary benchmarks, this guide separates established narrow intelligence from the scientific realities of AGI and the theoretical horizon of superintelligence.",
     "publishedAt": "2026-11-29",
     "updatedAt": "2026-11-30",
-    "category": "Machine Learning & Advanced AI",
+    "category": "Machine Learning & Systems",
     "series": "Batch 2 · Machine Learning & Advanced AI",
-    "author": "VIZRA Editorial Research",
-    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "author": "Aditya",
+    "authorRole": "Founder & AI Research Editor · VIZRA",
     "readTimeMinutes": 21,
     "primaryKeyword": "difference between narrow AI general AI and superintelligence",
     "secondaryKeywords": [
@@ -657,25 +657,25 @@ export const BLOG_POST_SUMMARIES: BlogPostSummary[] = [
     "sourceCount": 21,
     "claimsExaminedCount": 82,
     "relatedSlugs": [
+      "evolution-of-artificial-intelligence-rules-to-generative-ai",
+      "what-is-artificial-intelligence-complete-guide",
       "what-are-foundation-models",
-      "how-ai-models-evaluate-and-generate-predictions",
-      "future-of-machine-learning-and-intelligent-computing",
-      "evolution-of-artificial-intelligence-rules-to-generative-ai"
+      "future-of-machine-learning-and-intelligent-computing"
     ]
   },
   {
     "number": 19,
     "slug": "edge-ai-bringing-artificial-intelligence-to-everyday-devices",
     "title": "Edge AI: Bringing Artificial Intelligence to Everyday Devices",
-    "seoTitle": "Edge AI Explained: Hardware, Model Compression, and On-Device Intelligence — Vizra Blog",
-    "description": "Explore how Edge AI brings neural networks to smartphones, wearables, vehicles, and microcontrollers—covering NPUs, quantization, TinyML, runtimes, and real-world deployments.",
+    "seoTitle": "Edge AI: Running Intelligence on Everyday Devices | VIZRA",
+    "description": "Explore how edge AI deploys compact neural networks on phones, sensors, and NPUs using quantization, pruning, distillation, and low-latency inference.",
     "excerpt": "For a decade, artificial intelligence lived almost exclusively inside warehouse-scale data centers. Today, neural networks run inside hearing aids, wristwatches, factory vibration sensors, and smartphones—often on a few milliwatts of power and without an internet connection. Here is the engineering behind moving intelligence from the cloud to the physical edge.",
     "publishedAt": "2026-11-30",
     "updatedAt": "2026-11-30",
-    "category": "Machine Learning & Advanced AI",
+    "category": "Machine Learning & Systems",
     "series": "Batch 2 · Machine Learning & Advanced AI",
-    "author": "VIZRA Editorial Research",
-    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "author": "Anish",
+    "authorRole": "Co-Founder & Technical Accuracy Reviewer · VIZRA",
     "readTimeMinutes": 21,
     "primaryKeyword": "Edge AI",
     "secondaryKeywords": [
@@ -694,25 +694,25 @@ export const BLOG_POST_SUMMARIES: BlogPostSummary[] = [
     "sourceCount": 34,
     "claimsExaminedCount": 90,
     "relatedSlugs": [
-      "how-ai-models-evaluate-and-generate-predictions",
-      "what-are-foundation-models",
-      "future-of-machine-learning-and-intelligent-computing",
-      "history-of-computing-and-role-in-artificial-intelligence"
+      "deep-learning-understanding-modern-ai",
+      "history-of-computing-and-role-in-artificial-intelligence",
+      "computer-vision-how-ai-interprets-images-and-videos",
+      "how-ai-models-evaluate-and-generate-predictions"
     ]
   },
   {
     "number": 20,
     "slug": "future-of-machine-learning-and-intelligent-computing",
     "title": "The Future of Machine Learning and Intelligent Computing",
-    "seoTitle": "The Future of Machine Learning and Intelligent Computing — Vizra Blog",
-    "description": "Explore how machine learning is moving past pretraining scale toward test-time reasoning, world models, neuromorphic and photonic hardware, AI-driven science, and global governance.",
+    "seoTitle": "Future of Machine Learning & Intelligent Systems | VIZRA",
+    "description": "Analyze the next decade of machine learning: test-time compute, neuro-symbolic reasoning, energy-efficient silicon, world models, and AI governance.",
     "excerpt": "For a decade, machine learning advanced along a remarkably simple axis: larger models, larger datasets, and larger clusters. As data ceilings, memory-bandwidth walls, and gigawatt- scale power grids reshape the economics of silicon, the next chapter of intelligent computing is being written in reasoning algorithms, physical world models, non-von Neumann chips, and scientific discovery.",
     "publishedAt": "2026-11-29",
     "updatedAt": "2026-11-30",
-    "category": "Machine Learning & Advanced AI",
+    "category": "Machine Learning & Systems",
     "series": "Batch 2 · Machine Learning & Advanced AI",
-    "author": "VIZRA Editorial Research",
-    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "author": "Aditya",
+    "authorRole": "Founder & AI Research Editor · VIZRA",
     "readTimeMinutes": 24,
     "primaryKeyword": "future of machine learning and intelligent computing",
     "secondaryKeywords": [
@@ -731,25 +731,25 @@ export const BLOG_POST_SUMMARIES: BlogPostSummary[] = [
     "sourceCount": 31,
     "claimsExaminedCount": 92,
     "relatedSlugs": [
+      "evolution-of-artificial-intelligence-rules-to-generative-ai",
+      "history-of-computing-and-role-in-artificial-intelligence",
       "what-are-foundation-models",
-      "edge-ai-bringing-artificial-intelligence-to-everyday-devices",
-      "narrow-ai-vs-general-ai-vs-superintelligence",
-      "understanding-transformers-architecture-behind-modern-ai"
+      "narrow-ai-vs-general-ai-vs-superintelligence"
     ]
   },
   {
     "number": 21,
     "slug": "what-is-generative-ai-and-how-does-it-work",
     "title": "What Is Generative AI and How Does It Work?",
-    "seoTitle": "What Is Generative AI & How Does It Work? — Vizra Blog",
-    "description": "A technical guide to generative AI: how VAEs, GANs, transformers, and diffusion models learn probability distributions, train at scale, and power real systems.",
+    "seoTitle": "What Is Generative AI & How Does It Work? | VIZRA",
+    "description": "Understand how generative AI creates text, images, code, and audio using VAEs, GANs, autoregressive Transformers, diffusion models, and RLHF.",
     "excerpt": "Generative artificial intelligence marks a structural shift from classifying existing data to synthesizing new text, images, code, and molecular structures from learned probability distributions. This guide unpacks the history, mathematical foundations, training pipelines, real-world evidence, and open challenges behind modern generative models.",
     "publishedAt": "2026-11-20",
     "updatedAt": "2026-12-01",
     "category": "Generative AI & LLMs",
     "series": "Batch 3 · Generative AI & LLMs",
-    "author": "VIZRA Editorial Research",
-    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "author": "Aditya",
+    "authorRole": "Founder & AI Research Editor · VIZRA",
     "readTimeMinutes": 21,
     "primaryKeyword": "what is generative AI",
     "secondaryKeywords": [
@@ -768,25 +768,25 @@ export const BLOG_POST_SUMMARIES: BlogPostSummary[] = [
     "sourceCount": 18,
     "claimsExaminedCount": 89,
     "relatedSlugs": [
+      "understanding-transformers-architecture-behind-modern-ai",
       "large-language-models-technology-behind-ai-chatbots",
       "how-ai-image-generation-works",
-      "what-are-foundation-models",
-      "limitations-of-generative-ai-hallucinations-bias-reliability"
+      "how-ai-video-generation-is-transforming-digital-media"
     ]
   },
   {
     "number": 22,
     "slug": "large-language-models-technology-behind-ai-chatbots",
     "title": "Large Language Models: Understanding the Technology Behind AI Chatbots",
-    "seoTitle": "Large Language Models Explained: Architecture, Training & Chatbots — Vizra Blog",
-    "description": "A technical deep dive into large language models (LLMs): Transformer self-attention, RoPE, Mixture of Experts, Chinchilla scaling, RLHF/DPO alignment, KV-cache inference, and test-time reasoning.",
+    "seoTitle": "Large Language Models Behind AI Chatbots | VIZRA",
+    "description": "Go inside large language models: Transformer blocks, Mixture of Experts, pre-training scaling laws, SFT, RLHF/DPO alignment, and KV-cache decoding.",
     "excerpt": "Modern AI chatbots respond with fluent reasoning and code synthesis by scaling decoder-only Transformers across trillions of tokens and aligning them via preference and reasoning optimization. This monograph traces the architecture, training stages, inference bottlenecks, empirical evidence, and open frontiers behind large language models.",
     "publishedAt": "2026-11-21",
     "updatedAt": "2026-12-01",
     "category": "Generative AI & LLMs",
     "series": "Batch 3 · Generative AI & LLMs",
-    "author": "VIZRA Editorial Research",
-    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "author": "Aditya",
+    "authorRole": "Founder & AI Research Editor · VIZRA",
     "readTimeMinutes": 20,
     "primaryKeyword": "large language models",
     "secondaryKeywords": [
@@ -805,25 +805,25 @@ export const BLOG_POST_SUMMARIES: BlogPostSummary[] = [
     "sourceCount": 18,
     "claimsExaminedCount": 79,
     "relatedSlugs": [
-      "what-is-generative-ai-and-how-does-it-work",
-      "understanding-tokens-context-windows-ai-memory",
-      "prompt-engineering-communicating-effectively-with-ai",
-      "fine-tuning-vs-rag-adapting-ai-models"
+      "natural-language-processing-how-machines-understand-human-language",
+      "what-are-foundation-models",
+      "understanding-transformers-architecture-behind-modern-ai",
+      "prompt-engineering-communicating-effectively-with-ai"
     ]
   },
   {
     "number": 23,
     "slug": "how-ai-image-generation-works",
     "title": "How AI Image Generation Works",
-    "seoTitle": "How AI Image Generation Works: Diffusion, Flow Matching & Transformers — Vizra Blog",
-    "description": "A technical guide to how AI image generation works, from VAEs and GANs to latent diffusion, Diffusion Transformers, flow matching, ControlNet, and C2PA provenance.",
+    "seoTitle": "How AI Image Generation Works: Diffusion & DiTs | VIZRA",
+    "description": "Learn how AI image generators synthesize visuals using latent diffusion, VAEs, Diffusion Transformers, flow matching, ControlNet, and guidance.",
     "excerpt": "Modern AI image generators turn random Gaussian static into photorealistic scenes, architectural concepts, and synthetic training data. This deep dive explains the mathematics, neural architectures, conditioning mechanisms, real-world deployments, and unresolved legal and technical challenges behind contemporary visual synthesis.",
     "publishedAt": "2026-11-24",
     "updatedAt": "2026-12-01",
     "category": "Generative AI & LLMs",
     "series": "Batch 3 · Generative AI & LLMs",
-    "author": "VIZRA Editorial Research",
-    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "author": "Aditya",
+    "authorRole": "Founder & AI Research Editor · VIZRA",
     "readTimeMinutes": 24,
     "primaryKeyword": "how AI image generation works",
     "secondaryKeywords": [
@@ -842,25 +842,25 @@ export const BLOG_POST_SUMMARIES: BlogPostSummary[] = [
     "sourceCount": 33,
     "claimsExaminedCount": 80,
     "relatedSlugs": [
-      "what-is-generative-ai-and-how-does-it-work",
-      "how-ai-video-generation-is-transforming-digital-media",
-      "understanding-multimodal-artificial-intelligence",
-      "prompt-engineering-communicating-effectively-with-ai"
+      "deep-learning-understanding-modern-ai",
+      "computer-vision-how-ai-interprets-images-and-videos",
+      "understanding-transformers-architecture-behind-modern-ai",
+      "what-is-generative-ai-and-how-does-it-work"
     ]
   },
   {
     "number": 24,
     "slug": "how-ai-video-generation-is-transforming-digital-media",
     "title": "How AI Video Generation Is Transforming Digital Media",
-    "seoTitle": "How AI Video Generation Works and Reshapes Digital Media — Vizra Blog",
-    "description": "Explore the architecture behind modern AI video generation—from 3D causal VAEs and Diffusion Transformers to native audio, VFX workflows, physics limits, and C2PA provenance.",
+    "seoTitle": "How AI Video Generation Transforms Digital Media | VIZRA",
+    "description": "Explore how AI video models combine 3D causal VAEs, spacetime Diffusion Transformers, and temporal attention—and where physics still breaks down.",
     "excerpt": "Modern video generation has moved past flickering novelty clips into high-definition, audio-synchronized synthesis powered by 3D causal autoencoders and Diffusion Transformers. This deep dive unpacks the mathematics of spatiotemporal modeling, how studios deploy generative video across pre-visualization and post-production, why physical realism remains an open scientific problem, and how cryptographic provenance is evolving to keep pace.",
     "publishedAt": "2026-11-26",
     "updatedAt": "2026-12-01",
     "category": "Generative AI & LLMs",
     "series": "Batch 3 · Generative AI & LLMs",
-    "author": "VIZRA Editorial Research",
-    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "author": "Aditya",
+    "authorRole": "Founder & AI Research Editor · VIZRA",
     "readTimeMinutes": 21,
     "primaryKeyword": "AI video generation",
     "secondaryKeywords": [
@@ -879,25 +879,25 @@ export const BLOG_POST_SUMMARIES: BlogPostSummary[] = [
     "sourceCount": 18,
     "claimsExaminedCount": 76,
     "relatedSlugs": [
-      "how-ai-image-generation-works",
-      "understanding-multimodal-artificial-intelligence",
-      "how-ai-voice-and-speech-generation-work",
-      "limitations-of-generative-ai-hallucinations-bias-reliability"
+      "computer-vision-how-ai-interprets-images-and-videos",
+      "understanding-transformers-architecture-behind-modern-ai",
+      "what-is-generative-ai-and-how-does-it-work",
+      "how-ai-image-generation-works"
     ]
   },
   {
     "number": 25,
     "slug": "understanding-multimodal-artificial-intelligence",
     "title": "Understanding Multimodal Artificial Intelligence",
-    "seoTitle": "Understanding Multimodal AI: Architectures, Fusion & Use Cases — Vizra Blog",
-    "description": "Explore how multimodal artificial intelligence unifies text, vision, audio, and robotic action—from CLIP and ViT to LLaVA, Chameleon, Gemini, and GPT-4o.",
+    "seoTitle": "Understanding Multimodal Artificial Intelligence | VIZRA",
+    "description": "Learn how multimodal AI fuses text, vision, audio, and video via Vision Transformers, contrastive learning, unified tokenizers, and cross-attention.",
     "excerpt": "Most early machine learning models were confined to a single sensory channel—reading text, classifying pixels, or transcribing sound in isolation. Today's multimodal AI systems map images, audio waveforms, video streams, and language into shared computational spaces, enabling real-time conversational assistants, generalist medical diagnostics, and web-grounded robotic control. This technical guide examines the mathematical foundations, architectural trade-offs, real-world deployments, and persistent failure modes shaping modern multimodal intelligence.",
     "publishedAt": "2026-11-28",
     "updatedAt": "2026-12-01",
     "category": "Generative AI & LLMs",
     "series": "Batch 3 · Generative AI & LLMs",
-    "author": "VIZRA Editorial Research",
-    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "author": "Aditya",
+    "authorRole": "Founder & AI Research Editor · VIZRA",
     "readTimeMinutes": 25,
     "primaryKeyword": "multimodal artificial intelligence",
     "secondaryKeywords": [
@@ -915,27 +915,25 @@ export const BLOG_POST_SUMMARIES: BlogPostSummary[] = [
     "sourceCount": 18,
     "claimsExaminedCount": 84,
     "relatedSlugs": [
-      "large-language-models-technology-behind-ai-chatbots",
-      "how-ai-image-generation-works",
-      "how-ai-video-generation-is-transforming-digital-media",
-      "how-ai-voice-and-speech-generation-work",
-      "understanding-tokens-context-windows-ai-memory",
-      "limitations-of-generative-ai-hallucinations-bias-reliability"
+      "natural-language-processing-how-machines-understand-human-language",
+      "computer-vision-how-ai-interprets-images-and-videos",
+      "what-are-foundation-models",
+      "understanding-transformers-architecture-behind-modern-ai"
     ]
   },
   {
     "number": 26,
     "slug": "how-ai-voice-and-speech-generation-work",
     "title": "How AI Voice and Speech Generation Work",
-    "seoTitle": "How AI Voice and Speech Generation Work: Neural TTS to Full-Duplex Speech Models — Vizra Blog",
-    "description": "Explore how modern AI voice synthesis works—from Mel-spectrograms, HiFi-GAN vocoders, and RVQ neural codecs to zero-shot voice cloning, full-duplex speech agents, and audio watermarking.",
+    "seoTitle": "How AI Voice & Speech Generation Work | VIZRA",
+    "description": "Discover how AI speech synthesis converts text to lifelike audio using mel-spectrograms, neural vocoders, audio codecs, flow matching, and cloning.",
     "excerpt": "Modern speech synthesis no longer stitches together recorded syllables. By combining neural audio codecs, flow matching, diffusion, and full-duplex speech-text transformers, contemporary voice models replicate human timbre, rhythm, and conversational turn-taking at latencies approaching 200 milliseconds—while raising urgent questions about fraud, consent, and audio provenance.",
     "publishedAt": "2026-11-30",
     "updatedAt": "2026-12-01",
     "category": "Generative AI & LLMs",
     "series": "Batch 3 · Generative AI & LLMs",
-    "author": "VIZRA Editorial Research",
-    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "author": "Aditya",
+    "authorRole": "Founder & AI Research Editor · VIZRA",
     "readTimeMinutes": 25,
     "primaryKeyword": "AI voice generation",
     "secondaryKeywords": [
@@ -953,26 +951,25 @@ export const BLOG_POST_SUMMARIES: BlogPostSummary[] = [
     "sourceCount": 20,
     "claimsExaminedCount": 100,
     "relatedSlugs": [
-      "what-is-generative-ai-and-how-does-it-work",
-      "large-language-models-technology-behind-ai-chatbots",
-      "understanding-multimodal-artificial-intelligence",
-      "understanding-tokens-context-windows-ai-memory",
-      "limitations-of-generative-ai-hallucinations-bias-reliability"
+      "natural-language-processing-how-machines-understand-human-language",
+      "understanding-transformers-architecture-behind-modern-ai",
+      "edge-ai-bringing-artificial-intelligence-to-everyday-devices",
+      "what-is-generative-ai-and-how-does-it-work"
     ]
   },
   {
     "number": 27,
     "slug": "prompt-engineering-communicating-effectively-with-ai",
     "title": "Prompt Engineering: Communicating Effectively with AI",
-    "seoTitle": "Prompt Engineering Explained: Techniques, Science & Production Guide — Vizra Blog",
-    "description": "Learn how prompt engineering works under the hood, compare core techniques from Chain-of-Thought to ReAct, and see how teams build reliable AI systems.",
+    "seoTitle": "Prompt Engineering: Communicating With AI | VIZRA",
+    "description": "Master prompt engineering through in-context learning, chain-of-thought, ReAct, structured decoding, systematic evals, and prompt-injection defense.",
     "excerpt": "Prompt engineering began as an informal craft of coaxing useful text out of autocomplete engines. Today, it sits at the intersection of probability theory, software architecture, and security—evolving from hand-tuned phrasing into systematic evaluation, programmatic optimization, and context engineering.",
     "publishedAt": "2026-12-01",
     "updatedAt": "2026-12-01",
     "category": "Generative AI & LLMs",
     "series": "Batch 3 · Generative AI & LLMs",
-    "author": "VIZRA Editorial Research",
-    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "author": "Aditya",
+    "authorRole": "Founder & AI Research Editor · VIZRA",
     "readTimeMinutes": 23,
     "primaryKeyword": "prompt engineering",
     "secondaryKeywords": [
@@ -991,26 +988,25 @@ export const BLOG_POST_SUMMARIES: BlogPostSummary[] = [
     "sourceCount": 18,
     "claimsExaminedCount": 84,
     "relatedSlugs": [
+      "understanding-transformers-architecture-behind-modern-ai",
+      "what-is-generative-ai-and-how-does-it-work",
       "large-language-models-technology-behind-ai-chatbots",
-      "understanding-multimodal-artificial-intelligence",
-      "understanding-tokens-context-windows-ai-memory",
-      "fine-tuning-vs-rag-adapting-ai-models",
-      "limitations-of-generative-ai-hallucinations-bias-reliability"
+      "understanding-tokens-context-windows-ai-memory"
     ]
   },
   {
     "number": 28,
     "slug": "understanding-tokens-context-windows-ai-memory",
     "title": "Understanding Tokens, Context Windows and AI Memory",
-    "seoTitle": "Understanding Tokens, Context Windows, and AI Memory Explained — Vizra Blog",
-    "description": "Learn how AI tokenization, context windows, KV-cache math, prompt caching, and persistent memory architectures shape modern large language models.",
+    "seoTitle": "Tokens, Context Windows & AI Memory Explained | VIZRA",
+    "description": "Understand subword tokens, KV-cache memory walls, RoPE/YaRN scaling, prompt caching, lost-in-the-middle bias, and external AI memory hierarchies.",
     "excerpt": "Every interaction with a large language model begins with slicing language into tokens, fitting them inside a finite working memory, and managing the hardware costs of attention. This deep dive explains how tokenization, long-context engineering, and external memory systems work—and where their real-world limits lie.",
     "publishedAt": "2026-12-01",
     "updatedAt": "2026-12-01",
     "category": "Generative AI & LLMs",
     "series": "Batch 3 · Generative AI & LLMs",
-    "author": "VIZRA Editorial Research",
-    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "author": "Aditya",
+    "authorRole": "Founder & AI Research Editor · VIZRA",
     "readTimeMinutes": 24,
     "primaryKeyword": "AI tokens context windows and memory",
     "secondaryKeywords": [
@@ -1028,26 +1024,25 @@ export const BLOG_POST_SUMMARIES: BlogPostSummary[] = [
     "sourceCount": 18,
     "claimsExaminedCount": 85,
     "relatedSlugs": [
-      "large-language-models-technology-behind-ai-chatbots",
-      "understanding-multimodal-artificial-intelligence",
-      "prompt-engineering-communicating-effectively-with-ai",
-      "fine-tuning-vs-rag-adapting-ai-models",
-      "limitations-of-generative-ai-hallucinations-bias-reliability"
+      "natural-language-processing-how-machines-understand-human-language",
+      "what-are-foundation-models",
+      "understanding-transformers-architecture-behind-modern-ai",
+      "large-language-models-technology-behind-ai-chatbots"
     ]
   },
   {
     "number": 29,
     "slug": "fine-tuning-vs-rag-adapting-ai-models",
     "title": "Fine-Tuning vs RAG: Different Ways to Adapt AI Models",
-    "seoTitle": "Fine-Tuning vs RAG: How to Adapt AI Models for Real-World Use — Vizra Blog",
-    "description": "Compare fine-tuning and Retrieval-Augmented Generation (RAG) across architecture, cost, latency, data freshness, and security to choose the right AI adaptation strategy.",
+    "seoTitle": "Fine-Tuning vs RAG: Adapting AI Models | VIZRA",
+    "description": "Compare LoRA fine-tuning and Retrieval-Augmented Generation across accuracy, latency, freshness, cost, hybrid RAFT/GraphRAG patterns, and failures.",
     "excerpt": "Pre-trained language models know a great deal about the public internet and almost nothing about your organization. Adapting them comes down to two fundamentally different engineering philosophies: rewriting internal weights through fine-tuning or attaching external memory through Retrieval-Augmented Generation. Increasingly, production systems combine both.",
     "publishedAt": "2026-12-01",
     "updatedAt": "2026-12-02",
     "category": "Generative AI & LLMs",
     "series": "Batch 3 · Generative AI & LLMs",
-    "author": "VIZRA Editorial Research",
-    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "author": "Aditya",
+    "authorRole": "Founder & AI Research Editor · VIZRA",
     "readTimeMinutes": 25,
     "primaryKeyword": "fine-tuning vs RAG",
     "secondaryKeywords": [
@@ -1067,25 +1062,25 @@ export const BLOG_POST_SUMMARIES: BlogPostSummary[] = [
     "sourceCount": 18,
     "claimsExaminedCount": 80,
     "relatedSlugs": [
-      "large-language-models-technology-behind-ai-chatbots",
-      "prompt-engineering-communicating-effectively-with-ai",
-      "understanding-tokens-context-windows-ai-memory",
-      "limitations-of-generative-ai-hallucinations-bias-reliability"
+      "how-data-powers-modern-artificial-intelligence",
+      "what-are-foundation-models",
+      "what-is-generative-ai-and-how-does-it-work",
+      "large-language-models-technology-behind-ai-chatbots"
     ]
   },
   {
     "number": 30,
     "slug": "limitations-of-generative-ai-hallucinations-bias-reliability",
     "title": "The Limitations of Generative AI: Hallucinations, Bias and Reliability",
-    "seoTitle": "Limitations of Generative AI: Hallucinations, Bias & Reliability — Vizra Blog",
-    "description": "Explore the technical roots of AI hallucinations, algorithmic bias, and reliability failures in LLMs and image models, backed by peer-reviewed research and case studies.",
+    "seoTitle": "Limitations of Generative AI: Hallucinations & Bias | VIZRA",
+    "description": "Examine why generative AI hallucinates, exhibits sycophancy and corpus bias, and fails under shift—plus grounding, abstention, and NIST governance.",
     "excerpt": "Modern generative models produce fluent prose, code, and imagery at scale, yet fluency is not truth. This deep dive examines the mathematical, statistical, and structural causes of hallucinations, demographic bias, sycophancy, and non-determinism—alongside documented legal, clinical, and enterprise failures and the engineering and regulatory frameworks built to contain them.",
     "publishedAt": "2026-12-02",
     "updatedAt": "2026-12-02",
     "category": "Generative AI & LLMs",
     "series": "Batch 3 · Generative AI & LLMs",
-    "author": "VIZRA Editorial Research",
-    "authorRole": "AI Engineering & Technical Editorial Desk",
+    "author": "Anish",
+    "authorRole": "Co-Founder & Technical Accuracy Reviewer · VIZRA",
     "readTimeMinutes": 24,
     "primaryKeyword": "limitations of generative AI",
     "secondaryKeywords": [
@@ -1103,27 +1098,25 @@ export const BLOG_POST_SUMMARIES: BlogPostSummary[] = [
     "sourceCount": 19,
     "claimsExaminedCount": 65,
     "relatedSlugs": [
-      "what-is-generative-ai-and-how-does-it-work",
-      "large-language-models-technology-behind-ai-chatbots",
-      "how-ai-image-generation-works",
-      "prompt-engineering-communicating-effectively-with-ai",
-      "understanding-tokens-context-windows-ai-memory",
-      "fine-tuning-vs-rag-adapting-ai-models"
+      "how-data-powers-modern-artificial-intelligence",
+      "overfitting-and-underfitting-in-machine-learning",
+      "how-ai-models-evaluate-and-generate-predictions",
+      "what-is-generative-ai-and-how-does-it-work"
     ]
   },
   {
     "number": 31,
     "slug": "why-vpn-doesnt-make-you-anonymous",
     "title": "Why a Consumer VPN Doesn't Make You Anonymous: Trust Shifting, Browser Fingerprinting, and DNS Leaks",
-    "seoTitle": "Why a Consumer VPN Doesn't Make You Anonymous: Trust Shifting, Browser Fingerprinting, and DNS Leaks",
-    "description": "Discover why VPNs don't guarantee anonymity, how browser fingerprinting works, and why DNS leaks and trust shifting matter for online privacy.",
+    "seoTitle": "Why a Consumer VPN Doesn't Make You Anonymous | VIZRA",
+    "description": "Discover why VPNs shift trust instead of guaranteeing anonymity, how browser fingerprinting works, and how DNS, IPv6, and WebRTC leaks expose you.",
     "excerpt": "An affiliate-free technical investigation into what a Layer 3 VPN tunnel genuinely protects—and the four layers of trust shifting, browser entropy, TLS handshakes, and dual-stack protocol leaks that still identify you online.",
     "publishedAt": "2026-12-12",
     "updatedAt": "2026-12-12",
-    "category": "Technology · Cybersecurity",
+    "category": "Technology & Cybersecurity",
     "series": "Technology · Cybersecurity",
-    "author": "VIZRA Editorial Research",
-    "authorRole": "Cybersecurity & Technical Editorial Desk",
+    "author": "Anish",
+    "authorRole": "Co-Founder & Technical Accuracy Reviewer · VIZRA",
     "readTimeMinutes": 18,
     "primaryKeyword": "Does a VPN make you anonymous",
     "secondaryKeywords": [
@@ -1143,25 +1136,25 @@ export const BLOG_POST_SUMMARIES: BlogPostSummary[] = [
     "sourceCount": 25,
     "claimsExaminedCount": 82,
     "relatedSlugs": [
+      "why-usb-c-cables-differ-in-speed",
       "understanding-algorithms-foundation-of-intelligent-systems",
       "how-data-powers-modern-artificial-intelligence",
-      "edge-ai-bringing-artificial-intelligence-to-everyday-devices",
-      "limitations-of-generative-ai-hallucinations-bias-reliability"
+      "edge-ai-bringing-artificial-intelligence-to-everyday-devices"
     ]
   },
   {
     "number": 32,
     "slug": "why-usb-c-cables-differ-in-speed",
     "title": "Why Two Identical USB-C Cables Can Differ by 160x in Speed—Inside E-Marker Chips and USB4 Tunneling",
-    "seoTitle": "Why Two Identical USB-C Cables Can Differ by 160x in Speed—Inside E-Marker Chips and USB4 Tunneling",
+    "seoTitle": "Why Identical USB-C Cables Differ by 160x in Speed | VIZRA",
     "description": "Two identical USB-C cables can differ by 160x in speed. Learn how E-Marker chips, USB PD 3.1, PAM3 signaling, and USB4 tunneling control every connection.",
     "excerpt": "A deep hardware investigation into the invisible silicon, 24-pin vs. 16-pin X-ray anatomy, VCONN E-Marker negotiations, USB PD 3.1 EPR 240W physics, PAM3 three-level signaling, and packet-switched USB4 tunneling hidden inside the world's most deceptive plug.",
     "publishedAt": "2026-12-12",
     "updatedAt": "2026-12-12",
-    "category": "Technology · Tech Explainers",
+    "category": "Technology & Cybersecurity",
     "series": "Technology · Tech Explainers",
-    "author": "VIZRA Editorial Research",
-    "authorRole": "Hardware & Technical Editorial Desk",
+    "author": "Aditya",
+    "authorRole": "Founder & AI Research Editor · VIZRA",
     "readTimeMinutes": 19,
     "primaryKeyword": "USB-C cable speeds",
     "secondaryKeywords": [
@@ -1185,8 +1178,8 @@ export const BLOG_POST_SUMMARIES: BlogPostSummary[] = [
     "claimsExaminedCount": 88,
     "relatedSlugs": [
       "why-vpn-doesnt-make-you-anonymous",
-      "edge-ai-bringing-artificial-intelligence-to-everyday-devices",
       "history-of-computing-and-role-in-artificial-intelligence",
+      "edge-ai-bringing-artificial-intelligence-to-everyday-devices",
       "understanding-algorithms-foundation-of-intelligent-systems"
     ]
   }

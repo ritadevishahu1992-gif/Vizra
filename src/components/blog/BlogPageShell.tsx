@@ -28,12 +28,10 @@ const BLOG_FOOTER_COLUMNS: { title: string; links: FooterLinkItem[] }[] = [
     title: 'Editorial',
     links: [
       { label: 'VIZRA Blog', to: '/blog' },
-      { label: 'Artificial Intelligence', to: '/blog/category/artificial-intelligence' },
-      { label: 'Tutorials & Guides', to: '/blog/category/tutorials-and-guides' },
-      { label: 'Technology & Innovation', to: '/blog/category/technology-and-innovation' },
-      { label: 'Technical Troubleshooting', to: '/blog/category/technical-troubleshooting' },
-      { label: 'Search & Digital Visibility', to: '/blog/category/search-and-digital-visibility' },
-      { label: 'Development & No-Code', to: '/blog/category/development-and-no-code' },
+      { label: 'AI Foundations', to: '/blog/category/ai-foundations' },
+      { label: 'Machine Learning & Systems', to: '/blog/category/machine-learning-and-systems' },
+      { label: 'Generative AI & LLMs', to: '/blog/category/generative-ai-and-llms' },
+      { label: 'Technology & Cybersecurity', to: '/blog/category/technology-and-cybersecurity' },
     ],
   },
   {
@@ -187,10 +185,10 @@ export const BlogPageShell: React.FC<BlogPageShellProps> = ({
               <p className="text-[13.5px] leading-relaxed text-[#5F6368] max-w-sm">
                 Independent technical documentation, AI research guides, and practical engineering resources from VIZRA.
               </p>
-              <div className="flex flex-wrap items-center gap-4 pt-1 text-[13px]">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-[13px]">
                 <Link
                   to="/ai"
-                  className="inline-flex items-center gap-1 font-medium text-[#1F2328] hover:text-[#C81E1E] transition-colors"
+                  className="min-h-[44px] sm:min-h-[36px] inline-flex items-center gap-1 font-medium text-[#1F2328] hover:text-[#C81E1E] transition-colors"
                 >
                   <span>Open Omnia Workspace</span>
                   <ArrowUpRight size={13} aria-hidden="true" />
@@ -198,7 +196,7 @@ export const BlogPageShell: React.FC<BlogPageShellProps> = ({
                 <button
                   type="button"
                   onClick={() => openOnboarding('blog_footer')}
-                  className="text-[#C81E1E] hover:underline underline-offset-4 font-medium cursor-pointer"
+                  className="min-h-[44px] sm:min-h-[36px] inline-flex items-center text-[#C81E1E] hover:underline underline-offset-4 font-medium cursor-pointer"
                 >
                   60-second walkthrough
                 </button>
@@ -207,25 +205,25 @@ export const BlogPageShell: React.FC<BlogPageShellProps> = ({
 
             <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-8">
               {BLOG_FOOTER_COLUMNS.map((col) => (
-                <div key={col.title} className="space-y-3">
-                  <h2 className="text-[12.5px] font-semibold text-[#1F2328]">
+                <div key={col.title} className="space-y-2">
+                  <h2 className="text-[12.5px] font-semibold text-[#1F2328] pb-1">
                     {col.title}
                   </h2>
-                  <ul className="space-y-2">
+                  <ul className="space-y-0.5">
                     {col.links.map((item) => (
                       <li key={item.label}>
                         {item.onClick ? (
                           <button
                             type="button"
                             onClick={item.onClick}
-                            className="text-[13px] text-[#5F6368] hover:text-[#1F2328] transition-colors text-left cursor-pointer"
+                            className="min-h-[44px] sm:min-h-[36px] py-1.5 inline-flex items-center text-[13px] text-[#5F6368] hover:text-[#1F2328] transition-colors text-left cursor-pointer"
                           >
                             {item.label}
                           </button>
                         ) : (
                           <Link
                             to={item.to || '/'}
-                            className="text-[13px] text-[#5F6368] hover:text-[#1F2328] transition-colors"
+                            className="min-h-[44px] sm:min-h-[36px] py-1.5 inline-flex items-center text-[13px] text-[#5F6368] hover:text-[#1F2328] transition-colors"
                           >
                             {item.label}
                           </Link>
@@ -242,17 +240,23 @@ export const BlogPageShell: React.FC<BlogPageShellProps> = ({
             <p>
               &copy; {new Date().getFullYear()} {legalEntityDisplay}. All rights reserved.
             </p>
-            <div className="flex flex-wrap items-center gap-4">
-              <Link to="/sitemap.xml" className="hover:text-[#1F2328] transition-colors">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <Link
+                to="/sitemap.xml"
+                className="min-h-[44px] sm:min-h-[36px] inline-flex items-center hover:text-[#1F2328] transition-colors"
+              >
                 Sitemap
               </Link>
-              <Link to="/editorial-policy" className="hover:text-[#1F2328] transition-colors">
+              <Link
+                to="/editorial-policy"
+                className="min-h-[44px] sm:min-h-[36px] inline-flex items-center hover:text-[#1F2328] transition-colors"
+              >
                 Editorial Policy
               </Link>
               <button
                 type="button"
                 onClick={() => openCookiePreferencesModal('Footer Settings')}
-                className="inline-flex items-center gap-1.5 text-[#3C4043] hover:text-[#C81E1E] transition-colors cursor-pointer"
+                className="min-h-[44px] sm:min-h-[36px] inline-flex items-center gap-1.5 text-[#3C4043] hover:text-[#C81E1E] transition-colors cursor-pointer"
               >
                 <Sliders size={12} aria-hidden="true" />
                 <span>Cookie Settings</span>

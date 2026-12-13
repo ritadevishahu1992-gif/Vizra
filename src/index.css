@@ -8,6 +8,7 @@
 @import "@fontsource/instrument-serif/latin-400-italic.css";
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "katex/dist/katex.min.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 

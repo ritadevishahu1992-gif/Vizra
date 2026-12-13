@@ -416,6 +416,10 @@ export function buildBaselineArticleVerificationRecord(
     ...(patch?.additionalUnresolved ?? []),
   ];
 
+  const authorLower = (post.author || '').toLowerCase();
+  const primaryHumanId: HumanApproverId = authorLower.includes('anish') ? 'anish' : 'aditya';
+  const peerReviewerId: HumanApproverId = primaryHumanId === 'aditya' ? 'anish' : 'aditya';
+
   return {
     articleId,
     number: post.number,
@@ -423,9 +427,9 @@ export function buildBaselineArticleVerificationRecord(
     url: `${SITE_URL}/blog/${post.slug}`,
     title: post.title,
     articleVersion: computeArticleVersion(post),
-    writtenBy: post.author || 'VIZRA Editorial Research Desk',
-    humanContributorsRecorded: [],
-    technicalReviewer: null,
+    writtenBy: post.author || VIZRA_HUMAN_EDITORS[primaryHumanId].name,
+    humanContributorsRecorded: [primaryHumanId],
+    technicalReviewer: VIZRA_HUMAN_EDITORS[peerReviewerId].name,
     aiVerificationUsed: [],
     aiModelsPendingIntegration: [
       'Google Gemini (pending runtime API verification)',

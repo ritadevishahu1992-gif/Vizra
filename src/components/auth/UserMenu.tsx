@@ -30,7 +30,7 @@ export const UserMenu: React.FC = () => {
       <button
         type="button"
         onClick={openLoginModal}
-        className="h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-full text-[11px] sm:text-[13px] font-medium text-neutral-800 hover:text-neutral-950 bg-neutral-100/70 hover:bg-neutral-200/80 dark:text-neutral-200 dark:hover:text-white dark:bg-white/[0.03] dark:hover:bg-white/[0.08] border border-neutral-300 dark:border-white/[0.16] hover:border-neutral-400 dark:hover:border-white/[0.28] transition-colors duration-150 cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
+        className="min-h-[44px] px-3.5 rounded-full text-[12px] sm:text-[13px] font-medium text-neutral-800 hover:text-neutral-950 bg-neutral-100/70 hover:bg-neutral-200/80 dark:text-neutral-200 dark:hover:text-white dark:bg-white/[0.03] dark:hover:bg-white/[0.08] border border-neutral-300 dark:border-white/[0.16] hover:border-neutral-400 dark:hover:border-white/[0.28] transition-colors duration-150 cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
       >
         <User size={13} className="hidden md:block text-neutral-500 dark:text-neutral-400" aria-hidden="true" />
         <span>Log in</span>
@@ -45,13 +45,16 @@ export const UserMenu: React.FC = () => {
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
         aria-label="Open account menu"
-        className="h-9 w-9 inline-flex items-center justify-center rounded-lg hover:bg-neutral-100 dark:hover:bg-white/[0.06] border border-transparent hover:border-neutral-200 dark:hover:border-white/[0.1] transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
+        className="h-11 w-11 inline-flex items-center justify-center rounded-lg hover:bg-neutral-100 dark:hover:bg-white/[0.06] border border-transparent hover:border-neutral-200 dark:hover:border-white/[0.1] transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
         title={user.displayName || user.email || 'Creator Account'}
       >
         {user.photoURL ? (
           <img
             src={user.photoURL}
             alt={user.displayName || 'Creator'}
+            width={28}
+            height={28}
+            decoding="async"
             className="w-7 h-7 rounded-full object-cover border border-neutral-300 dark:border-white/[0.14]"
             referrerPolicy="no-referrer"
           />

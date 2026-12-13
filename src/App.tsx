@@ -32,8 +32,9 @@ import {
 } from './components/ui/CookieConsent';
 import { syncAdvertisingAndConsentRuntime } from './utils/adConsentController';
 import { AppErrorBoundary } from './components/ui/AppErrorBoundary';
-import { LandingPage } from './pages/LandingPage';
 import { createPreloadableRoute } from './routes/preloadInitialRoute';
+
+const LandingPage = createPreloadableRoute('landing');
 
 const GlobalCommandPalette = lazy(() =>
   import('./components/ui/GlobalCommandPalette').then((m) => ({
@@ -312,6 +313,30 @@ export default function App() {
                 <Route path="/contact" element={<ContactPage />} />
                 <Route path="/docs" element={<DocsPage />} />
                 <Route path="/blog" element={<BlogPage />} />
+                <Route
+                  path="/blog/category/artificial-intelligence"
+                  element={<RedirectAlias to="/blog/category/ai-foundations" />}
+                />
+                <Route
+                  path="/blog/category/technology-and-innovation"
+                  element={<RedirectAlias to="/blog/category/technology-and-cybersecurity" />}
+                />
+                <Route
+                  path="/blog/category/tutorials-and-guides"
+                  element={<RedirectAlias to="/blog/category/generative-ai-and-llms" />}
+                />
+                <Route
+                  path="/blog/category/technical-troubleshooting"
+                  element={<RedirectAlias to="/blog/category/technology-and-cybersecurity" />}
+                />
+                <Route
+                  path="/blog/category/development-and-no-code"
+                  element={<RedirectAlias to="/blog" />}
+                />
+                <Route
+                  path="/blog/category/search-and-digital-visibility"
+                  element={<RedirectAlias to="/blog" />}
+                />
                 <Route path="/blog/category/:categorySlug" element={<BlogPage />} />
                 <Route
                   path="/blog/why-consumer-vpn-doesnt-make-you-anonymous-fingerprinting-dns-leaks"
@@ -320,6 +345,14 @@ export default function App() {
                 <Route
                   path="/blog/why-identical-usb-c-cables-differ-160x-speed-emarker-usb4-tunneling"
                   element={<RedirectAlias to="/blog/why-usb-c-cables-differ-in-speed" />}
+                />
+                <Route
+                  path="/blog/how-large-language-models-work"
+                  element={<RedirectAlias to="/blog/large-language-models-technology-behind-ai-chatbots" />}
+                />
+                <Route
+                  path="/blog/categories"
+                  element={<RedirectAlias to="/blog" />}
                 />
                 <Route path="/blog/:slug" element={<BlogPage />} />
                 <Route path="/blog/:lang/:slug" element={<BlogPage />} />

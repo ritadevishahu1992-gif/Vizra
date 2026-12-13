@@ -4,15 +4,15 @@ export const article20: BlogPost = {
   "number": 20,
   "slug": "future-of-machine-learning-and-intelligent-computing",
   "title": "The Future of Machine Learning and Intelligent Computing",
-  "seoTitle": "The Future of Machine Learning and Intelligent Computing — Vizra Blog",
-  "description": "Explore how machine learning is moving past pretraining scale toward test-time reasoning, world models, neuromorphic and photonic hardware, AI-driven science, and global governance.",
+  "seoTitle": "Future of Machine Learning & Intelligent Systems | VIZRA",
+  "description": "Analyze the next decade of machine learning: test-time compute, neuro-symbolic reasoning, energy-efficient silicon, world models, and AI governance.",
   "excerpt": "For a decade, machine learning advanced along a remarkably simple axis: larger models, larger datasets, and larger clusters. As data ceilings, memory-bandwidth walls, and gigawatt- scale power grids reshape the economics of silicon, the next chapter of intelligent computing is being written in reasoning algorithms, physical world models, non-von Neumann chips, and scientific discovery.",
   "publishedAt": "2026-11-29",
   "updatedAt": "2026-11-30",
-  "category": "Machine Learning & Advanced AI",
+  "category": "Machine Learning & Systems",
   "series": "Batch 2 · Machine Learning & Advanced AI",
-  "author": "VIZRA Editorial Research",
-  "authorRole": "AI Engineering & Technical Editorial Desk",
+  "author": "Aditya",
+  "authorRole": "Founder & AI Research Editor · VIZRA",
   "readTimeMinutes": 24,
   "primaryKeyword": "future of machine learning and intelligent computing",
   "secondaryKeywords": [
@@ -42,7 +42,7 @@ export const article20: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "For more than a decade, progress in artificial intelligence obeyed a deceptively simple recipe. Feed a neural network more parameters, train it on more internet text or imagery, and rent a larger cluster of graphics processing units (GPUs); with clockwork regularity, the system became more capable. That empirical regularity— formalized by researchers at OpenAI in 2020 as neural scaling laws—turned machine learning from a craft of hand-engineered features into an industrial race of capital and silicon [1]. By 2025, global corporate investment in artificial intelligence had surged to \\$581.7 billion, more than doubling in a single year, while global AI compute capacity expanded at a rate of 3.3 times per year since 2022 to reach 17.1 million H100-equivalents [26]."
+          "text": "For more than a decade, progress in artificial intelligence obeyed a deceptively simple recipe. Feed a neural network more parameters, train it on more internet text or imagery, and rent a larger cluster of graphics processing units ([GPUs](/blog/history-of-computing-and-role-in-artificial-intelligence)); with clockwork regularity, the system became more capable. That empirical regularity— formalized by researchers at OpenAI in 2020 as neural scaling laws—turned machine learning from a craft of hand-engineered features into an industrial race of capital and silicon [1]. By 2025, global corporate investment in artificial intelligence had surged to \\$581.7 billion, more than doubling in a single year, while global AI compute capacity expanded at a rate of 3.3 times per year since 2022 to reach 17.1 million H100-equivalents [26]."
         },
         {
           "type": "paragraph",
@@ -65,7 +65,7 @@ export const article20: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "The first era, spanning the mid-1950s through the 1980s, was dominated by symbolic AI— often called \"good old-fashioned AI.\" Operating on sequential central processing units (CPUs) built around the von Neumann architecture, where instructions and data reside in shared memory and are shuttled one step at a time to a central arithmetic unit, researchers encoded human expertise as explicit logical rules and search trees. Symbolic systems excelled at narrow, well-defined formal tasks such as algebraic manipulation, scheduling, and early game playing, because their deductions were exact and auditable. They stumbled, however, on the messy ambiguity of the physical world: recognizing a handwritten digit, parsing spoken language, or distinguishing a pedestrian from a shadow resisted manual rule-writing."
+          "text": "The first era, spanning the mid-1950s through the 1980s, was dominated by [symbolic AI](/blog/evolution-of-artificial-intelligence-rules-to-generative-ai)— often called \"good old-fashioned AI.\" Operating on sequential central processing units (CPUs) built around the von Neumann architecture, where instructions and data reside in shared memory and are shuttled one step at a time to a central arithmetic unit, researchers encoded human expertise as explicit logical rules and search trees. Symbolic systems excelled at narrow, well-defined formal tasks such as algebraic manipulation, scheduling, and early game playing, because their deductions were exact and auditable. They stumbled, however, on the messy ambiguity of the physical world: recognizing a handwritten digit, parsing spoken language, or distinguishing a pedestrian from a shadow resisted manual rule-writing."
         },
         {
           "type": "paragraph",
@@ -77,7 +77,7 @@ export const article20: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "That convergence ushered in the fourth era—the foundation model paradigm (Article 15, *What Are Foundation Models?)*. General-purpose models trained on trillions of tokens began performing translation, coding, summarization, and multimodal perception without task-specific architectures. Crucially, this era was anchored by a single hardware orthodoxy: dense digital matrix multiplication executed across clusters of high-wattage GPUs and custom tensor accelerators linked by copper and fiber networks."
+          "text": "That convergence ushered in the fourth era—the [foundation model](/blog/what-are-foundation-models) paradigm (Article 15, *What Are Foundation Models?)*. General-purpose models trained on trillions of tokens began performing translation, coding, summarization, and multimodal perception without task-specific architectures. Crucially, this era was anchored by a single hardware orthodoxy: dense digital matrix multiplication executed across clusters of high-wattage GPUs and custom tensor accelerators linked by copper and fiber networks."
         },
         {
           "type": "paragraph",
@@ -135,11 +135,11 @@ export const article20: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "An intuitive workaround is to train next-generation models on synthetic text generated by today's models. Yet naive synthetic scaling carries a severe statistical hazard. In a July 2024 study published in *Nature*, Ilia Shumailov and colleagues at Oxford, Cambridge, and Toronto demonstrated a phenomenon they termed model collapse — a degenerative process in which generative models trained recursively on the outputs of earlier models gradually lose the tails of the true data distribution [4]. Rare facts, nuanced linguistic styles, and minority perspectives vanish first; over successive generations, the model's output converges toward a narrow, distorted caricature of reality [4]."
+          "text": "An intuitive workaround is to train next-generation models on synthetic text generated by today's models. Yet naive synthetic scaling carries a severe statistical hazard. In a July 2024 study published in *Nature*, Ilia Shumailov and colleagues at Oxford, Cambridge, and Toronto demonstrated a phenomenon they termed model collapse — a degenerative process in which [generative models](/blog/what-is-generative-ai-and-how-does-it-work) trained recursively on the outputs of earlier models gradually lose the tails of the true data distribution [4]. Rare facts, nuanced linguistic styles, and minority perspectives vanish first; over successive generations, the model's output converges toward a narrow, distorted caricature of reality [4]."
         },
         {
           "type": "paragraph",
-          "text": "As the 2026 Stanford AI Index Report notes, synthetic data has not replaced real human data in pretraining proofs, software compilation, and simulated physics—where an external checker, compiler, or theorem prover can filter out hallucinations before they re-enter the training loop [9], [13]."
+          "text": "As the 2026 Stanford AI Index Report notes, synthetic data has not replaced real human data in pretraining proofs, software compilation, and simulated physics—where an external checker, compiler, or theorem prover can filter out [hallucinations](/blog/limitations-of-generative-ai-hallucinations-bias-reliability) before they re-enter the training loop [9], [13]."
         }
       ]
     },
@@ -570,7 +570,7 @@ export const article20: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The physical supply chain of intelligent computing exhibits extraordinary geographic concentration. As the 2026 Stanford AI Index underscores, while the United States leads in AI data center capacity and notable model releases (59 notable models in 2025, compared to 35 from China and 8 from South Korea), a single Taiwanese foundry—TSMC—fabricates the vast majority of leading-edge AI accelerators and controls critical advanced packaging capacity [26]. Export controls, lithography equipment monopolies, and HBM memory supply chains make intelligent computing a centerpiece of industrial policy and geopolitical competition. Simultaneously, the scientific culture of AI has bifurcated. Industry produced over 90% of notable AI models in 2025, yet the most capable frontier systems have become the least transparent: leading commercial labs routinely withhold parameter counts, training code, dataset compositions, and compute budgets [26]. Counterbalancing this opacity is a vibrant open-weight ecosystem—with 5.6 million AI projects on GitHub and Hugging Face uploads tripling since 2023— that enables academic auditing, distillation, and sovereign regional deployment [26]. Sustaining rigorous third-party evaluation and reproducible science amid commercial secrecy remains an unresolved tension."
+          "text": "The physical supply chain of intelligent computing exhibits extraordinary geographic concentration. As the 2026 Stanford AI Index underscores, while the United States leads in AI data center capacity and notable model releases (59 notable models in 2025, compared to 35 from China and 8 from South Korea), a single Taiwanese foundry—TSMC—fabricates the vast majority of leading-[edge AI](/blog/edge-ai-bringing-artificial-intelligence-to-everyday-devices) accelerators and controls critical advanced packaging capacity [26]. Export controls, lithography equipment monopolies, and HBM memory supply chains make intelligent computing a centerpiece of industrial policy and geopolitical competition. Simultaneously, the scientific culture of AI has bifurcated. Industry produced over 90% of notable AI models in 2025, yet the most capable frontier systems have become the least transparent: leading commercial labs routinely withhold parameter counts, training code, dataset compositions, and compute budgets [26]. Counterbalancing this opacity is a vibrant open-weight ecosystem—with 5.6 million AI projects on GitHub and Hugging Face uploads tripling since 2023— that enables academic auditing, distillation, and sovereign regional deployment [26]. Sustaining rigorous third-party evaluation and reproducible science amid commercial secrecy remains an unresolved tension."
         }
       ]
     },
@@ -664,7 +664,7 @@ export const article20: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Quantum advantage for classical machine learning: Given data-loading overhead and barren plateaus [20], practical quantum machine learning is far more plausible for quantum-physical simulation than for everyday classical data. Artificial General Intelligence (AGI): As examined in Article 18 (*The Difference Between Narrow AI, General AI and Superintelligence*), timelines for broadly human-level, autonomously generalizing intelligence remain deeply contested among leading researchers, with no consensus on whether scaling existing architectures suffices or whether fundamentally new principles of causality, agency, and embodiment are required [11], [14]."
+          "text": "Quantum advantage for classical machine learning: Given data-loading overhead and barren plateaus [20], practical quantum machine learning is far more plausible for quantum-physical simulation than for everyday classical data. [Artificial General Intelligence](/blog/narrow-ai-vs-general-ai-vs-superintelligence) (AGI): As examined in Article 18 (*The Difference Between Narrow AI, General AI and Superintelligence*), timelines for broadly human-level, autonomously generalizing intelligence remain deeply contested among leading researchers, with no consensus on whether scaling existing architectures suffices or whether fundamentally new principles of causality, agency, and embodiment are required [11], [14]."
         }
       ]
     },
@@ -911,21 +911,31 @@ export const article20: BlogPost = {
     }
   ],
   "relatedSlugs": [
+    "evolution-of-artificial-intelligence-rules-to-generative-ai",
+    "history-of-computing-and-role-in-artificial-intelligence",
     "what-are-foundation-models",
-    "edge-ai-bringing-artificial-intelligence-to-everyday-devices",
-    "narrow-ai-vs-general-ai-vs-superintelligence",
-    "understanding-transformers-architecture-behind-modern-ai"
+    "narrow-ai-vs-general-ai-vs-superintelligence"
   ],
   "internalLinks": [
     {
-      "label": "Explore 3D Creative Showcase",
-      "href": "/explore",
-      "description": "Experience curated multimodal prompts and scientific exploration tools inside VIZRA."
+      "label": "The Evolution of Artificial Intelligence: From Rules to Generative AI",
+      "href": "/blog/evolution-of-artificial-intelligence-rules-to-generative-ai",
+      "description": "Trace 70 years of artificial intelligence from Dartmouth 1956, symbolic logic, and AI winters to statistical ML, deep learning, and Transformers."
     },
     {
-      "label": "Future of VIZRA R&D Roadmap",
-      "href": "/studio",
-      "description": "Inspect six next-generation prototypes spanning spatial direction, adaptive audio, and local inference."
+      "label": "The History of Computing and Its Role in Artificial Intelligence",
+      "href": "/blog/history-of-computing-and-role-in-artificial-intelligence",
+      "description": "From Babbage and transistors to CUDA GPUs, Google TPU v7 (Ironwood), HBM4 memory walls, and liquid-cooled clusters powering modern AI systems."
+    },
+    {
+      "label": "What Are Foundation Models?",
+      "href": "/blog/what-are-foundation-models",
+      "description": "Understand foundation models: self-supervised pre-training at scale, emergent capabilities, multimodal adaptation, licensing, and systemic AI risks."
+    },
+    {
+      "label": "The Difference Between Narrow AI, General AI and Superintelligence",
+      "href": "/blog/narrow-ai-vs-general-ai-vs-superintelligence",
+      "description": "Distinguish narrow AI, artificial general intelligence, and superintelligence through capability benchmarks, generalization limits, and safety research."
     }
   ],
   "body": [

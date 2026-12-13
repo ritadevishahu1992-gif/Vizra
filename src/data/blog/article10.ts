@@ -4,15 +4,15 @@ export const article10: BlogPost = {
   "number": 10,
   "slug": "computer-vision-how-ai-interprets-images-and-videos",
   "title": "Computer Vision: How AI Interprets Images and Videos",
-  "seoTitle": "Computer Vision: How AI Interprets Images & Videos (2026) — Vizra Blog",
-  "description": "Understand computer vision from RGB/LiDAR tensors, 2D convolutions, and IoU/mAP metrics to Vision Transformers, CLIP, SAM 2, DINOv3, 3D Gaussian Splatting, V-JEPA 2, and Cosmos 3.",
+  "seoTitle": "Computer Vision: How AI Sees Images & Video | VIZRA",
+  "description": "Explore how computer vision interprets images and video using convolutional networks, Vision Transformers, object detection, and segmentation.",
   "excerpt": "To a computer, an HD video frame is just over six million raw integers. Explore how modern vision systems invert 2D light projections into 3D scene understanding, autonomous navigation, and clinical diagnostics.",
   "publishedAt": "2026-11-30",
   "updatedAt": "2026-11-30",
   "category": "AI Foundations",
   "series": "Batch 1 · AI Foundations",
-  "author": "VIZRA Editorial Research",
-  "authorRole": "AI Engineering & Technical Editorial Desk",
+  "author": "Aditya",
+  "authorRole": "Founder & AI Research Editor · VIZRA",
   "readTimeMinutes": 21,
   "primaryKeyword": "computer vision explained",
   "secondaryKeywords": [
@@ -47,7 +47,7 @@ export const article10: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Computer vision is the discipline devoted to solving that inverse problem. Its goal is not merely to label snapshots, but to reconstruct semantic, geometric, and temporal understanding from visual signals. Over six decades, the field has moved from hand-coded geometric rules to statistical feature descriptors, from deep convolutional hierarchies to global self-attention, and most recently toward unified multimodal models and physical world simulators. Along the way, computer vision has become one of the most widely deployed branches of artificial intelligence, operating inside hospital radiology suites, semiconductor fabrication lines, agricultural sprayers, orbital satellites, and autonomous vehicles."
+          "text": "Computer vision is the discipline devoted to solving that inverse problem. Its goal is not merely to label snapshots, but to reconstruct semantic, geometric, and temporal understanding from visual signals. Over six decades, the field has moved from hand-coded geometric rules to statistical feature descriptors, from deep convolutional hierarchies to global [self-attention](/blog/understanding-transformers-architecture-behind-modern-ai), and most recently toward unified multimodal models and physical world simulators. Along the way, computer vision has become one of the most widely deployed branches of artificial intelligence, operating inside hospital radiology suites, semiconductor fabrication lines, agricultural sprayers, orbital satellites, and autonomous vehicles."
         },
         {
           "type": "paragraph",
@@ -74,7 +74,7 @@ export const article10: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Standard RGB cameras remain blind to direct distance, which is why robotics, mapping, and autonomous driving pair or replace them with alternative visual modalities. Stereo cameras triangulate depth from the horizontal disparity between two offset lenses, producing a dense depth map (H × W × 1) where each pixel encodes metric distance from the camera plane. Structured-light and time-of-flight (T oF) sensors project known infrared patterns or measure photon round-trip travel time to achieve similar RGB-D representations. LiDAR (Light Detection and Ranging) emits pulsed laser beams across a 360-degree sweep, returning sparse, irregular three-dimensional point clouds—unordered sets of (x, y, z, intensity) coordinates accurate to centimeters even in total darkness. At the frontier of high-speed sensing, neuromorphic event cameras abandon fixed frame rates altogether: each pixel operates asynchronously, firing a timestamped polarity event only when local log-intensity changes beyond a threshold. This yields microsecond temporal resolution with virtually no motion blur and minimal power consumption."
+          "text": "Standard RGB cameras remain blind to direct distance, which is why robotics, mapping, and autonomous driving pair or replace them with alternative visual modalities. Stereo cameras triangulate depth from the horizontal disparity between two offset lenses, producing a dense depth map (H × W × 1) where each pixel encodes metric distance from the camera plane. Structured-light and time-of-flight (T oF) sensors project known infrared patterns or measure photon round-trip travel time to achieve similar RGB-D representations. LiDAR (Light Detection and Ranging) emits pulsed laser beams across a 360-degree sweep, returning sparse, irregular three-dimensional point clouds—unordered sets of (x, y, z, intensity) coordinates accurate to centimeters even in total darkness. At the frontier of high-speed sensing, neuromorphic event cameras abandon fixed frame rates altogether: each pixel operates asynchronously, firing a timestamped polarity event only when local log-intensity changes beyond a threshold. This yields microsecond temporal resolution with virtually no motion blur and minimal power consumption. See our architectural deep dive into [how AI image generation works](/blog/how-ai-image-generation-works) for latent diffusion, VAEs, and DiTs."
         },
         {
           "type": "table",
@@ -161,7 +161,7 @@ export const article10: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "A parallel thread explored whether visual features could be learned directly from data rather than engineered by hand. In 1998, Yann LeCun, Léon Bottou, Yoshua Bengio, and Patrick Haffner introduced LeNet-5, a convolutional neural network trained end-to-end with backpropagation to recognize handwritten digits on bank checks [4]. LeNet-5 established the core mechanics of modern convolutional architectures —local receptive fields, shared weights, and spatial subsampling—yet limited compute and small datasets prevented convolutional networks from scaling to unconstrained natural photographs for another fourteen years."
+          "text": "A parallel thread explored whether visual features could be learned directly from data rather than engineered by hand. In 1998, Yann LeCun, Léon Bottou, Yoshua Bengio, and Patrick Haffner introduced LeNet-5, a convolutional [neural network](/blog/neural-networks-explained-how-ai-processes-information) trained end-to-end with backpropagation to recognize handwritten digits on bank checks [4]. LeNet-5 established the core mechanics of modern convolutional architectures —local receptive fields, shared weights, and spatial subsampling—yet limited compute and small datasets prevented convolutional networks from scaling to unconstrained natural photographs for another fourteen years."
         },
         {
           "type": "paragraph",
@@ -180,7 +180,7 @@ export const article10: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The inflection point arrived through the convergence of three forces: massive labeled datasets, parallel GPU computing, and deep convolutional architectures. In 2009, Jia Deng, Li Fei-Fei, and colleagues at Princeton and Stanford unveiled ImageNet, a hierarchical visual database organized around WordNet synsets that grew to over 14 million annotated images, anchoring the annual ImageNet Large Scale Visual Recognition Challenge (ILSVRC) [8]."
+          "text": "The inflection point arrived through the convergence of three forces: massive labeled datasets, parallel [GPU](/blog/history-of-computing-and-role-in-artificial-intelligence) computing, and deep convolutional architectures. In 2009, Jia Deng, Li Fei-Fei, and colleagues at Princeton and Stanford unveiled ImageNet, a hierarchical visual database organized around WordNet synsets that grew to over 14 million annotated images, anchoring the annual ImageNet Large Scale Visual Recognition Challenge (ILSVRC) [8]."
         },
         {
           "type": "paragraph",
@@ -188,7 +188,7 @@ export const article10: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "At the mathematical heart of every convolutional neural network (CNN) sits the discrete two-dimensional convolution (strictly cross-correlation in most deep learning frameworks). Given a multi-channel input feature map I and a learnable kernel (filter) K of spatial size k_h × k_w across C_in input channels, the output activation S at spatial coordinate (i, j) for output channel o is:"
+          "text": "At the mathematical heart of every convolutional neural network (CNN) sits the discrete two-dimensional convolution (strictly cross-correlation in most [deep learning](/blog/deep-learning-understanding-modern-ai) frameworks). Given a multi-channel input feature map I and a learnable kernel (filter) K of spatial size k_h × k_w across C_in input channels, the output activation S at spatial coordinate (i, j) for output channel o is:"
         },
         {
           "type": "math",
@@ -355,7 +355,7 @@ export const article10: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Just four months later, in February 2021, Alec Radford and colleagues at OpenAI demonstrated how to free vision models from rigid, pre-defined label taxonomies altogether. CLIP (Contrastive Language-Image Pre-training) trained an image encoder and a text encoder jointly on 400 million web-sourced image-text pairs [21]. Using a contrastive objective, CLIP pulled matching image and caption embeddings together in a shared vector space while pushing mismatched pairs apart. Once trained, CLIP could perform zero-shot classification on virtually any visual concept simply by comparing an image's embedding against text prompts such as \"a photo of a cracked solar panel\"—bridging computer vision and natural language processing into a single semantic geometry [21]. (For the language side of this convergence, see Natural Language Processing: How Machines Understand Human Language.)"
+          "text": "Just four months later, in February 2021, Alec Radford and colleagues at OpenAI demonstrated how to free vision models from rigid, pre-defined label taxonomies altogether. CLIP (Contrastive Language-Image [Pre-training](/blog/how-machine-learning-models-are-trained)) trained an image encoder and a text encoder jointly on 400 million web-sourced image-text pairs [21]. Using a contrastive objective, CLIP pulled matching image and caption embeddings together in a shared vector space while pushing mismatched pairs apart. Once trained, CLIP could perform zero-shot classification on virtually any visual concept simply by comparing an image's embedding against text prompts such as \"a photo of a cracked solar panel\"—bridging computer vision and natural language processing into a single semantic geometry [21]. (For the language side of this convergence, see Natural Language Processing: How Machines Understand Human Language.)"
         },
         {
           "type": "paragraph",
@@ -374,7 +374,7 @@ export const article10: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "At the same time, Vision-Language Models (VLMs) —pairing ViT-derived visual encoders (such as CLIP or SigLIP) with large language models through projection adapters or native multimodal tokenization— shifted vision from static prediction to open-ended reasoning. Modern VLMs interpret dense charts, read handwritten clinical notes, localize objects via natural language expressions (\"the red valve behind the pressure gauge\"), and answer multi-step spatial questions over long video streams."
+          "text": "At the same time, Vision-Language Models (VLMs) —pairing ViT-derived visual encoders (such as CLIP or SigLIP) with large language models through projection adapters or native [multimodal](/blog/understanding-multimodal-artificial-intelligence) tokenization— shifted vision from static prediction to open-ended reasoning. Modern VLMs interpret dense charts, read handwritten clinical notes, localize objects via natural language expressions (\"the red valve behind the pressure gauge\"), and answer multi-step spatial questions over long video streams."
         }
       ]
     },
@@ -818,19 +818,29 @@ export const article10: BlogPost = {
   "relatedSlugs": [
     "deep-learning-understanding-modern-ai",
     "neural-networks-explained-how-ai-processes-information",
-    "natural-language-processing-how-machines-understand-human-language",
-    "evolution-of-artificial-intelligence-rules-to-generative-ai"
+    "history-of-computing-and-role-in-artificial-intelligence",
+    "how-machine-learning-models-are-trained"
   ],
   "internalLinks": [
     {
-      "label": "Explore VIZRA 3D Showcase",
-      "href": "/explore",
-      "description": "Fly through VIZRA’s interactive 3D creative universe and inspect visual synthesis prompts."
+      "label": "Deep Learning: Understanding the Technology Behind Modern AI",
+      "href": "/blog/deep-learning-understanding-modern-ai",
+      "description": "Understand deep learning architectures, representation learning, backpropagation, residual connections, scaling laws, and modern GPU infrastructure."
     },
     {
-      "label": "Visual Canvas & Studio Engines",
-      "href": "/studio",
-      "description": "See how VIZRA pairs neural visual synthesis with real-time spatial rendering."
+      "label": "Neural Networks Explained: How Artificial Intelligence Processes Information",
+      "href": "/blog/neural-networks-explained-how-ai-processes-information",
+      "description": "Discover how artificial neural networks process information through perceptrons, activation functions, hidden layers, weight updates, and embeddings."
+    },
+    {
+      "label": "The History of Computing and Its Role in Artificial Intelligence",
+      "href": "/blog/history-of-computing-and-role-in-artificial-intelligence",
+      "description": "From Babbage and transistors to CUDA GPUs, Google TPU v7 (Ironwood), HBM4 memory walls, and liquid-cooled clusters powering modern AI systems."
+    },
+    {
+      "label": "How Machine Learning Models Are Trained",
+      "href": "/blog/how-machine-learning-models-are-trained",
+      "description": "Step through the machine learning training lifecycle: data splits, forward passes, loss computation, optimization loops, and distributed scaling."
     }
   ],
   "body": [

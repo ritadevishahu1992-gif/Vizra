@@ -172,6 +172,7 @@ import {
   injectSeoIntoHtml,
   type RouteSeoPayload,
 } from './src/seo/routeMetadata';
+import './src/seo/serverRouteMetadata';
 import {
   SITE_ORIGIN,
   CANONICAL_DOMAIN_HOST,

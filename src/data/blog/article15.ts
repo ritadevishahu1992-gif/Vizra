@@ -4,15 +4,15 @@ export const article15: BlogPost = {
   "number": 15,
   "slug": "what-are-foundation-models",
   "title": "What Are Foundation Models?",
-  "seoTitle": "What Are Foundation Models? Architecture, Modalities, Risks & Governance — Vizra Blog",
-  "description": "A research-driven guide to foundation models: how Stanford CRFM defined the paradigm, how pretraining and adaptation work across text, vision, biology, and weather, and what systemic risks and regulations shape their future.",
+  "seoTitle": "What Are Foundation Models? Architecture Guide | VIZRA",
+  "description": "Understand foundation models: self-supervised pre-training at scale, emergent capabilities, multimodal adaptation, licensing, and systemic AI risks.",
   "excerpt": "For decades, building a machine learning system meant training a narrow specialist from scratch for every task. Foundation models inverted that equation—replacing bespoke pipelines with massive, self-supervised base models adapted to language, vision, robotics, weather forecasting, and molecular biology. Here is how the paradigm works, where it breaks, and how regulators are trying to govern it.",
   "publishedAt": "2026-11-26",
   "updatedAt": "2026-11-30",
-  "category": "Machine Learning & Advanced AI",
+  "category": "Machine Learning & Systems",
   "series": "Batch 2 · Machine Learning & Advanced AI",
-  "author": "VIZRA Editorial Research",
-  "authorRole": "AI Engineering & Technical Editorial Desk",
+  "author": "Aditya",
+  "authorRole": "Founder & AI Research Editor · VIZRA",
   "readTimeMinutes": 22,
   "primaryKeyword": "foundation models",
   "secondaryKeywords": [
@@ -72,11 +72,11 @@ export const article15: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "The deep learning revolution of the early 2010s, catalyzed by AlexNet's breakthrough on the ImageNet benchmark in 2012, eliminated much of that manual feature design [1]. Deep neural networks learned hierarchical representations directly from raw inputs such as pixels or acoustic waveforms. Engineers began practicing *transfer learning*—taking a convolutional network pretrained on ImageNet's 1.28 million labeled photographs and fine-tuning its final layers for medical imaging or wildlife identification. Even so, architecture and training pipelines remained fragmented across fields, and high-performing systems still leaned heavily on expensive human-annotated datasets."
+          "text": "The [deep learning](/blog/deep-learning-understanding-modern-ai) revolution of the early 2010s, catalyzed by AlexNet's breakthrough on the ImageNet benchmark in 2012, eliminated much of that manual feature design [1]. Deep neural networks learned hierarchical representations directly from raw inputs such as pixels or acoustic waveforms. Engineers began practicing *transfer learning*—taking a convolutional network pretrained on ImageNet's 1.28 million labeled photographs and fine-tuning its final layers for medical imaging or wildlife identification. Even so, architecture and training pipelines remained fragmented across fields, and high-performing systems still leaned heavily on expensive human-annotated datasets."
         },
         {
           "type": "paragraph",
-          "text": "The decisive inflection point arrived in natural language processing (NLP) in late 2018. Building on the Transformer architecture introduced in 2017—which replaced sequential recurrence with parallelizable self-attention mechanisms—researchers realized they could dispense with human labels altogether during pretraining. Instead, a model could learn by playing a massive fill-in-the-blank or next-word prediction game on raw web text, a paradigm known as *self-supervised learning*."
+          "text": "The decisive inflection point arrived in natural language processing (NLP) in late 2018. Building on the [Transformer architecture](/blog/understanding-transformers-architecture-behind-modern-ai) introduced in 2017—which replaced sequential recurrence with parallelizable self-attention mechanisms—researchers realized they could dispense with human labels altogether during pretraining. Instead, a model could learn by playing a massive fill-in-the-blank or next-word prediction game on raw web text, a paradigm known as *self-supervised learning*."
         },
         {
           "type": "paragraph",
@@ -118,7 +118,7 @@ export const article15: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Yet emergence quickly became one of the most fiercely debated concepts in AI science. In April 2023, Stanford researchers Rylan Schaeffer, Brando Miranda, and Sanmi Koyejo published a provocative paper titled *Are Emergent Abilities of Large Language Models a Mirage?* [14]. They demonstrated that many apparent phase transitions were artifacts of discontinuous evaluation metrics—such as exact-match accuracy or multiple-choice grading, which award zero credit until a model gets every intermediate step right. When they re-evaluated the same models using continuous metrics like token-level cross-entropy loss or edit distance, performance improved smoothly and predictably with scale [14]. OpenAI's March 2023 *GPT-4 Technical Report* reinforced that engineering reality from a different angle: by building a predictable deep learning stack, engineers accurately forecast aspects of GPT-4's final loss and coding performance from smaller proxy models trained with 1,000 to 10,000 times less compute [4]."
+          "text": "Yet emergence quickly became one of the most fiercely debated concepts in AI science. In April 2023, Stanford researchers Rylan Schaeffer, Brando Miranda, and Sanmi Koyejo published a provocative paper titled *Are Emergent Abilities of [Large Language Models](/blog/large-language-models-technology-behind-ai-chatbots) a Mirage?* [14]. They demonstrated that many apparent phase transitions were artifacts of discontinuous evaluation metrics—such as exact-match accuracy or multiple-choice grading, which award zero credit until a model gets every intermediate step right. When they re-evaluated the same models using continuous metrics like token-level cross-entropy loss or edit distance, performance improved smoothly and predictably with scale [14]. OpenAI's March 2023 *GPT-4 Technical Report* reinforced that engineering reality from a different angle: by building a predictable deep learning stack, engineers accurately forecast aspects of GPT-4's final loss and coding performance from smaller proxy models trained with 1,000 to 10,000 times less compute [4]."
         },
         {
           "type": "paragraph",
@@ -159,7 +159,7 @@ export const article15: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Before a neural network can process raw reality, that reality must be translated into discrete or continuous mathematical tokens. For text models, subword tokenizers split sentences into frequent word pieces so the model can handle rare vocabulary, code syntax, and dozens of human languages without exploding its vocabulary table. For vision and multimodal models, images are sliced into two-dimensional grids of pixel patches (as in Vision Transformers), video into three-dimensional spatiotemporal patches [12], and audio into spectrogram frames."
+          "text": "Before a neural network can process raw reality, that reality must be translated into discrete or continuous mathematical tokens. For text models, subword tokenizers split sentences into frequent word pieces so the model can handle rare vocabulary, code syntax, and dozens of human languages without exploding its vocabulary table. For vision and [multimodal](/blog/understanding-multimodal-artificial-intelligence) models, images are sliced into two-dimensional grids of pixel patches (as in Vision Transformers), video into three-dimensional spatiotemporal patches [12], and audio into spectrogram frames."
         },
         {
           "type": "paragraph",
@@ -189,7 +189,7 @@ export const article15: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "A freshly pretrained foundation model is a raw statistical mirror of its training corpus. Ask it a question, and it may simply generate five more similar questions rather than an answer. Turning that base model into a reliable, steerable tool requires *post-training*. The landmark demonstration of this step came in March 2022 with OpenAI's InstructGPT paper by Long Ouyang and colleagues [15]. The researchers first applied supervised fine-tuning (SFT) on human-written demonstrations of helpful responses, then trained a reward model on human preference rankings, and finally optimized the language model against that reward model using *Reinforcement Learning from Human Feedback* (RLHF) [15]. The result upended pure parameter-counting assumptions: human evaluators preferred outputs from the 1.3-billion-parameter InstructGPT model over the 175-billion-parameter base GPT-3, despite InstructGPT having more than 100 times fewer parameters [15]. Subsequent pipelines— including Meta's Llama 3 post-training—also adopted *Direct Preference Optimization* (DPO), which optimizes directly on preference pairs without maintaining a separate reward network [22]."
+          "text": "A freshly pretrained foundation model is a raw statistical mirror of its training corpus. Ask it a question, and it may simply generate five more similar questions rather than an answer. Turning that base model into a reliable, steerable tool requires *post-training*. The landmark demonstration of this step came in March 2022 with OpenAI's InstructGPT paper by Long Ouyang and colleagues [15]. The researchers first applied supervised [fine-tuning](/blog/fine-tuning-vs-rag-adapting-ai-models) (SFT) on human-written demonstrations of helpful responses, then trained a reward model on human preference rankings, and finally optimized the language model against that reward model using *Reinforcement Learning from Human Feedback* (RLHF) [15]. The result upended pure parameter-counting assumptions: human evaluators preferred outputs from the 1.3-billion-parameter InstructGPT model over the 175-billion-parameter base GPT-3, despite InstructGPT having more than 100 times fewer parameters [15]. Subsequent pipelines— including Meta's Llama 3 post-training—also adopted *Direct Preference Optimization* (DPO), which optimizes directly on preference pairs without maintaining a separate reward network [22]."
         },
         {
           "type": "paragraph",
@@ -587,7 +587,7 @@ export const article15: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Confabulation (hallucination): Because generative foundation models predict plausible continuations rather than querying a verified truth table, they can produce fluent, confident falsehoods—including fabricated legal citations or distorted summaries—as documented in both the GPT-4 Technical Report and NIST's Generative AI Profile [4], [30]."
+          "text": "Confabulation (hallucination): Because generative foundation models predict plausible continuations rather than querying a verified truth table, they can produce fluent, confident falsehoods—including fabricated legal citations or distorted summaries—as documented in both the GPT-4 Technical Report and NIST's [Generative AI](/blog/what-is-generative-ai-and-how-does-it-work) Profile [4], [30]."
         },
         {
           "type": "paragraph",
@@ -644,7 +644,7 @@ export const article15: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Beginning in October 2023, Stanford CRFM launched the Foundation Model Transparency Index (FMTI) to score major developers across 100 standardized transparency indicators spanning training data, compute, labor practices, capabilities, risks, and downstream impact [29]. The trajectory has proven sobering. In the inaugural October 2023 assessment of 10 developers, the average score was just 37 out o f 100 ( with a top score of 54) [29]. When CRFM invited 14 developers to submit affirmative transparency reports in May 2024, the average climbed to 58 out of 100 [29]. By December 2025, however, the third edition of the FMTI—which expanded indicators around data acquisition and post-deployment monitoring and added companies such as Alibaba, DeepSeek, and xAI—documented a sharp reversal: the average score dropped from 58 in 2024 to 40 in 2025 [29]. While IBM stood out as a transparency outlier with a score of 95, the lowest scorers (xAI and Midjourney) scored just 14, and most frontier labs remained deeply opaque about training datasets, compute budgets, and real-world usage harms [29]."
+          "text": "Beginning in October 2023, Stanford CRFM launched the Foundation Model Transparency Index (FMTI) to score major developers across 100 standardized transparency indicators spanning [training data](/blog/how-data-powers-modern-artificial-intelligence), compute, labor practices, capabilities, risks, and downstream impact [29]. The trajectory has proven sobering. In the inaugural October 2023 assessment of 10 developers, the average score was just 37 out o f 100 ( with a top score of 54) [29]. When CRFM invited 14 developers to submit affirmative transparency reports in May 2024, the average climbed to 58 out of 100 [29]. By December 2025, however, the third edition of the FMTI—which expanded indicators around data acquisition and post-deployment monitoring and added companies such as Alibaba, DeepSeek, and xAI—documented a sharp reversal: the average score dropped from 58 in 2024 to 40 in 2025 [29]. While IBM stood out as a transparency outlier with a score of 95, the lowest scorers (xAI and Midjourney) scored just 14, and most frontier labs remained deeply opaque about training datasets, compute budgets, and real-world usage harms [29]."
         }
       ]
     },
@@ -990,21 +990,31 @@ export const article15: BlogPost = {
     }
   ],
   "relatedSlugs": [
+    "deep-learning-understanding-modern-ai",
+    "how-data-powers-modern-artificial-intelligence",
     "understanding-transformers-architecture-behind-modern-ai",
-    "how-machine-learning-models-are-trained",
-    "narrow-ai-vs-general-ai-vs-superintelligence",
-    "future-of-machine-learning-and-intelligent-computing"
+    "what-is-generative-ai-and-how-does-it-work"
   ],
   "internalLinks": [
     {
-      "label": "Experience Omnia 1.0 Foundation Studio",
-      "href": "/ai",
-      "description": "Combine conversational reasoning, live Google Search RAG grounding, and creative synthesis in one workspace."
+      "label": "Deep Learning: Understanding the Technology Behind Modern AI",
+      "href": "/blog/deep-learning-understanding-modern-ai",
+      "description": "Understand deep learning architectures, representation learning, backpropagation, residual connections, scaling laws, and modern GPU infrastructure."
     },
     {
-      "label": "Platform Architecture & Pillars",
-      "href": "/features",
-      "description": "Discover how VIZRA pairs foundation model intelligence with structured 10-stage memory."
+      "label": "How Data Powers Modern Artificial Intelligence",
+      "href": "/blog/how-data-powers-modern-artificial-intelligence",
+      "description": "See how training data quality, curation, deduplication, labeling, synthetic generation, and data governance shape modern AI model performance."
+    },
+    {
+      "label": "Understanding Transformers: The Architecture Behind Modern AI",
+      "href": "/blog/understanding-transformers-architecture-behind-modern-ai",
+      "description": "Dive inside the Transformer architecture: scaled dot-product self-attention, multi-head projections, positional encodings, RoPE, and FlashAttention."
+    },
+    {
+      "label": "What Is Generative AI and How Does It Work?",
+      "href": "/blog/what-is-generative-ai-and-how-does-it-work",
+      "description": "Understand how generative AI creates text, images, code, and audio using VAEs, GANs, autoregressive Transformers, diffusion models, and RLHF."
     }
   ],
   "body": [

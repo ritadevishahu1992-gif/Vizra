@@ -75,6 +75,46 @@
       "source": "/blog/why-identical-usb-c-cables-differ-160x-speed-emarker-usb4-tunneling",
       "destination": "/blog/why-usb-c-cables-differ-in-speed",
       "permanent": true
+    },
+    {
+      "source": "/blog/how-large-language-models-work",
+      "destination": "/blog/large-language-models-technology-behind-ai-chatbots",
+      "permanent": true
+    },
+    {
+      "source": "/blog/categories",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/blog/category/artificial-intelligence",
+      "destination": "/blog/category/ai-foundations",
+      "permanent": true
+    },
+    {
+      "source": "/blog/category/technology-and-innovation",
+      "destination": "/blog/category/technology-and-cybersecurity",
+      "permanent": true
+    },
+    {
+      "source": "/blog/category/tutorials-and-guides",
+      "destination": "/blog/category/generative-ai-and-llms",
+      "permanent": true
+    },
+    {
+      "source": "/blog/category/technical-troubleshooting",
+      "destination": "/blog/category/technology-and-cybersecurity",
+      "permanent": true
+    },
+    {
+      "source": "/blog/category/development-and-no-code",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/blog/category/search-and-digital-visibility",
+      "destination": "/blog",
+      "permanent": true
     }
   ],
   "rewrites": [
@@ -207,7 +247,7 @@
       "destination": "/authors/$1/index.html"
     },
     {
-      "source": "/blog/category/(artificial-intelligence|development-and-no-code|technical-troubleshooting|search-and-digital-visibility|technology-and-innovation|tutorials-and-guides)",
+      "source": "/blog/category/(ai-foundations|machine-learning-and-systems|generative-ai-and-llms|technology-and-cybersecurity)",
       "destination": "/blog/category/$1/index.html"
     },
     {
@@ -386,12 +426,6 @@
     },
     {
       "source": "/knowledge/(.+)",
-      "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex, follow" }
-      ]
-    },
-    {
-      "source": "/blog/category/(development-and-no-code|search-and-digital-visibility)(/.*)?",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, follow" }
       ]

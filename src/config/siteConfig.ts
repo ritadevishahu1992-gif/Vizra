@@ -198,6 +198,20 @@ export function buildRobotsTxt(origin: string = SITE_URL): string {
   }
 
   lines.push(
+    `# GOOGLE ADSENSE & AD QUALITY CRAWLERS — EXPLICITLY ALLOWED`
+  );
+  for (const adBot of ['Mediapartners-Google', 'AdsBot-Google']) {
+    lines.push(
+      `User-agent: ${adBot}`,
+      `Allow: /`,
+      `Allow: /blog`,
+      `Allow: /blog/`,
+      `Allow: /ads.txt`,
+      ``
+    );
+  }
+
+  lines.push(
     `# MODEL-TRAINING CRAWLERS — EXPLICITLY SEPARATED & OPTED OUT BY DEFAULT`
   );
   for (const bot of trainingAgents) {

@@ -20,23 +20,26 @@ export const BlogTableOfContents: React.FC<BlogTableOfContentsProps> = ({
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    if (entries.length === 0) return;
+    if (entries.length === 0 || typeof IntersectionObserver === 'undefined') return;
 
-    const handleScroll = () => {
-      const scrollY = window.scrollY + 130;
-      let current = entries[0].id;
-      for (const entry of entries) {
-        const el = document.getElementById(entry.id);
-        if (el && el.offsetTop <= scrollY) {
-          current = entry.id;
+    const observer = new IntersectionObserver(
+      (observed) => {
+        const visible = observed
+          .filter((item) => item.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length > 0 && visible[0].target.id) {
+          setActiveId(visible[0].target.id);
         }
-      }
-      setActiveId(current);
-    };
+      },
+      { rootMargin: '-110px 0px -70% 0px', threshold: 0 }
+    );
 
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    for (const entry of entries) {
+      const el = document.getElementById(entry.id);
+      if (el) observer.observe(el);
+    }
+
+    return () => observer.disconnect();
   }, [entries]);
 
   const handleJump = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
@@ -58,12 +61,12 @@ export const BlogTableOfContents: React.FC<BlogTableOfContentsProps> = ({
     const hasHidden = entries.length > 4;
 
     return (
-      <div className="lg:hidden rounded-lg border border-[#E5E7EB] bg-[#FAFAFB] px-4 py-3.5">
+      <div className="lg:hidden rounded-lg border border-[#E5E7EB] bg-[#FAFAFB] px-4 py-2">
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-expanded={mobileOpen}
-          className="w-full flex items-center justify-between gap-3 text-left text-[13.5px] font-semibold text-[#1F2328] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E] rounded-sm"
+          className="w-full min-h-[44px] flex items-center justify-between gap-3 text-left text-[13.5px] font-semibold text-[#1F2328] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E] rounded-sm"
         >
           <span>On this page</span>
           <span className="inline-flex items-center gap-1 text-[12px] font-normal text-[#5F6368]">
@@ -76,8 +79,8 @@ export const BlogTableOfContents: React.FC<BlogTableOfContentsProps> = ({
           </span>
         </button>
 
-        <nav aria-label="On this page" className="mt-2.5 pt-2.5 border-t border-[#E5E7EB]">
-          <ol className="space-y-1.5 text-[13.5px] leading-snug">
+        <nav aria-label="On this page" className="mt-1 pt-2 border-t border-[#E5E7EB]">
+          <ol className="space-y-1 text-[13.5px] leading-snug">
             {previewEntries.map((entry) => {
               const isActive = activeId === entry.id;
               return (
@@ -88,7 +91,7 @@ export const BlogTableOfContents: React.FC<BlogTableOfContentsProps> = ({
                   <a
                     href={`#${entry.id}`}
                     onClick={(e) => handleJump(e, entry.id)}
-                    className={`block py-0.5 transition-colors ${
+                    className={`min-h-[44px] py-2 flex items-center transition-colors ${
                       isActive
                         ? 'text-[#C81E1E] font-medium'
                         : 'text-[#3C4043] hover:text-[#18181B]'
@@ -105,7 +108,7 @@ export const BlogTableOfContents: React.FC<BlogTableOfContentsProps> = ({
             <button
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
-              className="mt-2 text-[12.5px] font-medium text-[#C81E1E] hover:underline underline-offset-4 cursor-pointer"
+              className="mt-1 min-h-[44px] inline-flex items-center text-[13px] font-medium text-[#C81E1E] hover:underline underline-offset-4 cursor-pointer"
             >
               {mobileOpen
                 ? 'Show fewer sections'

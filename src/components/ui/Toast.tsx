@@ -211,10 +211,10 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
               <button
                 type="button"
                 onClick={() => dismissToast(item.id)}
-                className="p-1 rounded-lg text-neutral-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
+                className="min-h-[44px] min-w-[44px] -m-2 inline-flex items-center justify-center rounded-lg text-neutral-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
                 aria-label="Dismiss notification"
               >
-                <X size={14} aria-hidden="true" />
+                <X size={15} aria-hidden="true" />
               </button>
             </div>
           );
@@ -252,7 +252,7 @@ export const NotificationCenterTrigger: React.FC = () => {
             markAllRead();
           }
         }}
-        className={`relative h-9 w-9 inline-flex items-center justify-center rounded-lg border transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] ${
+        className={`relative h-11 w-11 inline-flex items-center justify-center rounded-lg border transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] ${
           isOpen
             ? 'bg-white/[0.08] border-white/[0.14] text-white'
             : 'bg-transparent hover:bg-white/[0.06] border-transparent hover:border-white/[0.08] text-neutral-400 hover:text-white'

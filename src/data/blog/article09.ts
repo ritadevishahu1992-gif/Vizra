@@ -4,15 +4,15 @@ export const article09: BlogPost = {
   "number": 9,
   "slug": "natural-language-processing-how-machines-understand-human-language",
   "title": "Natural Language Processing: How Machines Understand Human Language",
-  "seoTitle": "Natural Language Processing: How Machines Process Language — Vizra Blog",
-  "description": "From BPE tokenization and word embeddings to Multi-Head Attention, perplexity, decoding strategies, hallucinations, OWASP LLM security, and 1,600-language Omnilingual MT.",
+  "seoTitle": "Natural Language Processing: How AI Reads Text | VIZRA",
+  "description": "Learn how natural language processing evolved from statistical n-grams and word embeddings to Transformer attention and modern language systems.",
   "excerpt": "Human language is ambiguous, compositional, and steeped in unstated pragmatics. Discover how modern NLP converts text into subword geometry, why models still hallucinate, and what 2026 benchmarks reveal.",
   "publishedAt": "2026-11-30",
   "updatedAt": "2026-11-30",
   "category": "AI Foundations",
   "series": "Batch 1 · AI Foundations",
-  "author": "VIZRA Editorial Research",
-  "authorRole": "AI Engineering & Technical Editorial Desk",
+  "author": "Aditya",
+  "authorRole": "Founder & AI Research Editor · VIZRA",
   "readTimeMinutes": 23,
   "primaryKeyword": "natural language processing explained",
   "secondaryKeywords": [
@@ -50,7 +50,7 @@ export const article09: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Over the past seven decades, NLP has traveled a remarkable arc. It began with handcrafted syntactic rules and brittle pattern-matching scripts, pivoted in the late twentieth century to probability tables derived from massive text corpora, and underwent a structural upheaval with neural word embeddings and the 2017 Transformer architecture. By late 2026, language models translate across hundreds of languages, transcribe noisy speech, draft clinical summaries, and resolve real software bugs across sprawling codebases. Still, fluent output has not settled the deepest question in the field: whether statistical mastery of linguistic form amounts to genuine understanding."
+          "text": "Over the past seven decades, NLP has traveled a remarkable arc. It began with handcrafted syntactic rules and brittle pattern-matching scripts, pivoted in the late twentieth century to probability tables derived from massive text corpora, and underwent a structural upheaval with neural word embeddings and the 2017 [Transformer architecture](/blog/understanding-transformers-architecture-behind-modern-ai). By late 2026, language models translate across hundreds of languages, transcribe noisy speech, draft clinical summaries, and resolve real software bugs across sprawling codebases. Still, fluent output has not settled the deepest question in the field: whether statistical mastery of linguistic form amounts to genuine understanding."
         }
       ]
     },
@@ -106,7 +106,7 @@ export const article09: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Most foundational NLP algorithms were designed around English, a language with relatively simple inflectional morphology and clear whitespace boundaries between words. Languages such as Finnish, Turkish, or Swahili are agglutinative, packing entire English clauses into a single inflected word. Mandarin, Japanese, and Thai do not separate words with spaces at all. Arabic and Hebrew scripts routinely omit short vowels in everyday text, multiplying lexical ambiguity. Building machines that handle human language—not merely English—forces researchers to confront scripts, grammatical structures, and data scarcity that break English-centric assumptions."
+          "text": "Most foundational NLP algorithms were designed around English, a language with relatively simple inflectional morphology and clear whitespace boundaries between words. Languages such as Finnish, Turkish, or Swahili are agglutinative, packing entire English clauses into a single inflected word. Mandarin, Japanese, and Thai do not separate words with spaces at all. Arabic and Hebrew scripts routinely omit short vowels in everyday text, multiplying lexical ambiguity. Building machines that handle human language—not merely English—forces researchers to confront scripts, grammatical structures, and data scarcity that break English-centric assumptions. For a deeper look at large-scale pre-training and downstream adaptation, see [what foundation models are and how they scale](/blog/what-are-foundation-models)."
         }
       ]
     },
@@ -162,7 +162,7 @@ export const article09: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "In 2013, Tomas Mikolov and colleagues at Google introduced Word2Vec, comprising two computationally efficient shallow neural architectures: Continuous Bag-of-Words (CBOW), which predicts a target word from its surrounding context, and Skip-gram, which predicts surrounding context words from a target word [4]. Trained on billions of words, Word2Vec mapped vocabulary items into a few hundred continuous dimensions where geometric relationships mirrored semantic and syntactic regularities—famously allowing vector arithmetic such as $\\vec{v}_{\\text{king}} - \\vec{v}_{\\text{man}} + \\vec{v}_{\\text{woman}} \\approx \\vec{v}_{\\text{queen}}$. A year later, Jeffrey Pennington, Richard Socher, and Christopher Manning at Stanford introduced GloVe (Global Vectors for Word Representation), which combined the global statistical efficiency of co-occurrence matrix factorization with the local context window advantages of Skip-gram [5]."
+          "text": "In 2013, Tomas Mikolov and colleagues at Google introduced Word2Vec, comprising two computationally efficient shallow neural architectures: Continuous Bag-of-Words (CBOW), which predicts a target word from its surrounding context, and Skip-gram, which predicts surrounding context words from a target word [4]. Trained on billions of words, Word2Vec mapped vocabulary items into a few hundred continuous dimensions where geometric relationships mirrored semantic and syntactic regularities—famously allowing vector arithmetic such as $\\vec{v}_{\\text{king}} - \\vec{v}_{\\text{man}} + \\vec{v}_{\\text{woman}} \\approx \\vec{v}_{\\text{queen}}$. A year later, Jeffrey Pennington, Richard Socher, and Christopher Manning at Stanford introduced GloVe (Global Vectors for Word Representation), which combined the global statistical efficiency of co-occurrence matrix factorization with the local [context window](/blog/understanding-tokens-context-windows-ai-memory) advantages of Skip-gram [5]."
         },
         {
           "type": "math",
@@ -182,7 +182,7 @@ export const article09: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "To process variable-length sentences dynamically, researchers turned to Recurrent Neural Networks (RNNs) and Long Short-Term Memory (LSTM) networks, which read text one token at a time while updating a hidden state vector. In neural machine translation, an encoder RNN compressed an entire source sentence into a single fixed-length context vector, from which a decoder RNN generated the translation word by word."
+          "text": "To process variable-length sentences dynamically, researchers turned to Recurrent [Neural Networks](/blog/neural-networks-explained-how-ai-processes-information) (RNNs) and Long Short-Term Memory (LSTM) networks, which read text one token at a time while updating a hidden state vector. In neural machine translation, an encoder RNN compressed an entire source sentence into a single fixed-length context vector, from which a decoder RNN generated the translation word by word."
         },
         {
           "type": "paragraph",
@@ -354,7 +354,7 @@ export const article09: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "The 2017 Transformer added fixed sinusoidal position vectors directly to the input token embeddings [8]. While simple, absolute positional encodings struggled when models encountered sequences longer than those seen during training. Most contemporary open and proprietary LLMs instead use Rotary Position Embedding (RoPE), introduced by Jianlin Su and colleagues in 2021 [18]. Rather than adding a position vector to the token embedding, RoPE rotates the Query and Key vectors in pairs of dimensions by an angle proportional to each token's position index m or n. Because the inner product of two rotated vectors depends mathematically only on the difference in their rotation angles (m - n), RoPE encodes exact relative distance directly inside the attention dot product while decaying naturally over long spans and allowing smooth context-length extension techniques."
+          "text": "The 2017 Transformer added fixed sinusoidal position vectors directly to the input token embeddings [8]. While simple, absolute positional encodings struggled when models encountered sequences longer than those seen during training. Most contemporary open and proprietary [LLMs](/blog/large-language-models-technology-behind-ai-chatbots) instead use Rotary Position Embedding (RoPE), introduced by Jianlin Su and colleagues in 2021 [18]. Rather than adding a position vector to the token embedding, RoPE rotates the Query and Key vectors in pairs of dimensions by an angle proportional to each token's position index m or n. Because the inner product of two rotated vectors depends mathematically only on the difference in their rotation angles (m - n), RoPE encodes exact relative distance directly inside the attention dot product while decaying naturally over long spans and allowing smooth context-length extension techniques."
         }
       ]
     },
@@ -609,7 +609,7 @@ export const article09: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Yet the legal sector also delivered one of the sharpest reality checks on ungrounded language models. In \"Large Legal Fictions: Profiling Legal Hallucinations in Large Language Models\" (2024), researchers at Stanford's Regulation, Evaluation, and Governance Lab (RegLab) tested general-purpose LLMs on thousands of real U.S. federal court queries and found alarmingly high rates of fabricated citations, misstated holdings, and inverted case outcomes [25]. The study underscored an engineering rule now widely accepted across regulated industries: raw generative models cannot serve as legal or financial authorities unless tightly constrained by verified RAG indices and human review."
+          "text": "Yet the legal sector also delivered one of the sharpest reality checks on ungrounded language models. In \"Large Legal Fictions: Profiling Legal [Hallucinations](/blog/limitations-of-generative-ai-hallucinations-bias-reliability) in Large Language Models\" (2024), researchers at Stanford's Regulation, Evaluation, and Governance Lab (RegLab) tested general-purpose LLMs on thousands of real U.S. federal court queries and found alarmingly high rates of fabricated citations, misstated holdings, and inverted case outcomes [25]. The study underscored an engineering rule now widely accepted across regulated industries: raw generative models cannot serve as legal or financial authorities unless tightly constrained by verified RAG indices and human review."
         }
       ]
     },
@@ -643,7 +643,7 @@ export const article09: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "To test open-ended execution rather than multiple-choice recall, Carlos Jimenez and colleagues at Princeton introduced SWE-bench (2023/2024), comprising 2,294 real-world GitHub issues and pull requests drawn from 12 widely used Python repositories [24]. When SWE-bench launched, the strongest proprietary model tested—Claude 2—resolved just 1.96 percent of issues. Subsequent human curation produced SWE-bench Verified (500 well-specified, unit-tested issues), and by 2025–2026 agentic coding systems pushed resolution rates dramatically higher, prompting multilingual and long-horizon successors like Multi-SWE-bench and SWE-bench Pro."
+          "text": "To test open-ended execution rather than multiple-choice recall, Carlos Jimenez and colleagues at Princeton introduced SWE-bench (2023/2024), comprising 2,294 real-world GitHub issues and pull requests drawn from 12 widely used Python repositories [24]. When SWE-bench launched, the strongest proprietary model tested—Claude 2—resolved just 1.96 percent of issues. Subsequent human curation produced SWE-bench Verified (500 well-specified, unit-tested issues), and by 2025–2026 agentic coding systems pushed resolution rates dramatically higher, [prompting](/blog/prompt-engineering-communicating-effectively-with-ai) multilingual and long-horizon successors like Multi-SWE-bench and SWE-bench Pro."
         },
         {
           "type": "paragraph",
@@ -1047,21 +1047,31 @@ export const article09: BlogPost = {
     }
   ],
   "relatedSlugs": [
-    "deep-learning-understanding-modern-ai",
     "neural-networks-explained-how-ai-processes-information",
-    "how-data-powers-modern-artificial-intelligence",
-    "computer-vision-how-ai-interprets-images-and-videos"
+    "what-are-foundation-models",
+    "understanding-transformers-architecture-behind-modern-ai",
+    "large-language-models-technology-behind-ai-chatbots"
   ],
   "internalLinks": [
     {
-      "label": "Try Omnia 1.0 Grounded Chat",
-      "href": "/ai",
-      "description": "Use VIZRA’s grounded web search and citation drawer to verify claims in real time."
+      "label": "Neural Networks Explained: How Artificial Intelligence Processes Information",
+      "href": "/blog/neural-networks-explained-how-ai-processes-information",
+      "description": "Discover how artificial neural networks process information through perceptrons, activation functions, hidden layers, weight updates, and embeddings."
     },
     {
-      "label": "Prompting & User Guides",
-      "href": "/docs",
-      "description": "Master structured prompting, context management, and citation workflows in VIZRA Docs."
+      "label": "What Are Foundation Models?",
+      "href": "/blog/what-are-foundation-models",
+      "description": "Understand foundation models: self-supervised pre-training at scale, emergent capabilities, multimodal adaptation, licensing, and systemic AI risks."
+    },
+    {
+      "label": "Understanding Transformers: The Architecture Behind Modern AI",
+      "href": "/blog/understanding-transformers-architecture-behind-modern-ai",
+      "description": "Dive inside the Transformer architecture: scaled dot-product self-attention, multi-head projections, positional encodings, RoPE, and FlashAttention."
+    },
+    {
+      "label": "Large Language Models: Understanding the Technology Behind AI Chatbots",
+      "href": "/blog/large-language-models-technology-behind-ai-chatbots",
+      "description": "Go inside large language models: Transformer blocks, Mixture of Experts, pre-training scaling laws, SFT, RLHF/DPO alignment, and KV-cache decoding."
     }
   ],
   "body": [

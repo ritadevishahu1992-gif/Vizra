@@ -1,6 +1,7 @@
 import React, { lazy } from 'react';
 
 export type RouteChunkKey =
+  | 'landing'
   | 'about'
   | 'contact'
   | 'legal'
@@ -25,6 +26,7 @@ export type RouteChunkKey =
 type RouteComponent = React.ComponentType<Record<string, never>>;
 
 const ROUTE_LOADERS: Record<RouteChunkKey, () => Promise<{ default: RouteComponent }>> = {
+  landing: () => import('../pages/LandingPage').then((m) => ({ default: m.LandingPage })),
   about: () => import('../pages/AboutPage').then((m) => ({ default: m.AboutPage })),
   contact: () => import('../pages/ContactPage').then((m) => ({ default: m.ContactPage })),
   legal: () => import('../pages/LegalPage').then((m) => ({ default: m.LegalPage })),
@@ -58,7 +60,7 @@ const resolvedRouteComponents = new Map<RouteChunkKey, RouteComponent>();
 export function matchInitialRouteChunkKey(rawPathname: string): RouteChunkKey | null {
   const pathname = (rawPathname || '/').replace(/\/+$/, '').toLowerCase() || '/';
 
-  if (pathname === '/') return null;
+  if (pathname === '/') return 'landing';
   if (pathname === '/about') return 'about';
   if (pathname === '/contact') return 'contact';
   if (

@@ -4,15 +4,15 @@ export const article01: BlogPost = {
   "number": 1,
   "slug": "evolution-of-artificial-intelligence-rules-to-generative-ai",
   "title": "The Evolution of Artificial Intelligence: From Rules to Generative AI",
-  "seoTitle": "The Evolution of Artificial Intelligence: From Rules to Generative AI — Vizra Blog",
-  "description": "Trace 70 years of artificial intelligence—from Dartmouth 1956, symbolic logic, and AI winters to statistical ML, deep learning, Transformers, and reasoning agents.",
+  "seoTitle": "Evolution of AI: From Symbolic Rules to Generative | VIZRA",
+  "description": "Trace 70 years of artificial intelligence from Dartmouth 1956, symbolic logic, and AI winters to statistical ML, deep learning, and Transformers.",
   "excerpt": "Over seven decades, artificial intelligence has reinvented itself five times—moving from hand-coded logical rules to statistical pattern recognition, deep neural networks, massive Transformer foundation models, and test-time reasoning agents.",
   "publishedAt": "2026-11-20",
   "updatedAt": "2026-11-30",
   "category": "AI Foundations",
   "series": "Batch 1 · AI Foundations",
-  "author": "VIZRA Editorial Research",
-  "authorRole": "AI Engineering & Technical Editorial Desk",
+  "author": "Aditya",
+  "authorRole": "Founder & AI Research Editor · VIZRA",
   "readTimeMinutes": 21,
   "primaryKeyword": "evolution of artificial intelligence",
   "secondaryKeywords": [
@@ -42,11 +42,11 @@ export const article01: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Few fields in the history of engineering have undergone as many complete philosophical reversals as artificial intelligence. When software engineers, policymakers, and researchers speak of AI in late 2026, they usually mean generative foundation models, multimodal assistants, and autonomous software agents that write code, synthesize literature, and call external tools. Yet for the first three decades of the discipline's existence, the dominant orthodoxy looked almost nothing like this. Early pioneers did not train statistical engines on trillions of words; they wrote explicit logical rules, hand-crafted knowledge bases, and formal theorem provers, convinced that intelligence was fundamentally the manipulation of symbols."
+          "text": "Few fields in the history of engineering have undergone as many complete philosophical reversals as [artificial intelligence](/blog/what-is-artificial-intelligence-complete-guide). When software engineers, policymakers, and researchers speak of AI in late 2026, they usually mean generative foundation models, multimodal assistants, and autonomous software agents that write code, synthesize literature, and call external tools. Yet for the first three decades of the discipline's existence, the dominant orthodoxy looked almost nothing like this. Early pioneers did not train statistical engines on trillions of words; they wrote explicit logical rules, hand-crafted knowledge bases, and formal theorem provers, convinced that intelligence was fundamentally the manipulation of symbols."
         },
         {
           "type": "paragraph",
-          "text": "That arc—from deterministic rules to probabilistic learning, from narrow deep classifiers to general-purpose generative and reasoning systems—is not a smooth upward line of incremental upgrades. It is a sequence of distinct paradigms, each built to overcome the hard ceiling of the one before it. Symbolic programs proved mathematical theorems and configured enterprise hardware, yet collapsed under the weight of real-world ambiguity. Statistical machine learning conquered noisy structured data, yet stalled whenever engineers could not manually define the right features for images or speech. Deep learning automated feature extraction through layered neural networks, yet required task-specific datasets until the Transformer architecture and neural scaling laws turned raw internet-scale corpora into broadly adaptable foundation models."
+          "text": "That arc—from deterministic rules to probabilistic learning, from narrow deep classifiers to general-purpose generative and reasoning systems—is not a smooth upward line of incremental upgrades. It is a sequence of distinct paradigms, each built to overcome the hard ceiling of the one before it. Symbolic programs proved mathematical theorems and configured enterprise hardware, yet collapsed under the weight of real-world ambiguity. Statistical [machine learning](/blog/machine-learning-explained-how-machines-learn-from-data) conquered noisy structured data, yet stalled whenever engineers could not manually define the right features for images or speech. Deep learning automated feature extraction through layered neural networks, yet required task-specific datasets until the Transformer architecture and neural scaling laws turned raw internet-scale corpora into broadly adaptable foundation models."
         },
         {
           "type": "paragraph",
@@ -99,7 +99,7 @@ export const article01: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Even in this first decade, an alternative tradition existed. Inspired by biological neurons, Frank Rosenblatt developed the Perceptron in the late 1950s—a trainable linear classifier that adjusted numerical weights from examples rather than following hand-written rules. For a brief period, symbolic reasoning and early connectionism coexisted. That balance broke in 1969 when Marvin Minsky and Seymour Papert published Perceptrons, a rigorous mathematical analysis proving that single-layer perceptrons could not solve simple non-linearly separable problems such as the exclusive-OR (XOR) function. Although Minsky and Papert recognized that multi-layer networks might overcome these limits, no practical algorithm existed at the time to train them. Funding and academic prestige swung decisively away from neural networks and toward symbolic systems for nearly two decades."
+          "text": "Even in this first decade, an alternative tradition existed. Inspired by biological neurons, Frank Rosenblatt developed the Perceptron in the late 1950s—a trainable linear classifier that adjusted numerical weights from examples rather than following hand-written rules. For a brief period, symbolic reasoning and early connectionism coexisted. That balance broke in 1969 when Marvin Minsky and Seymour Papert published Perceptrons, a rigorous mathematical analysis proving that single-layer perceptrons could not solve simple non-linearly separable problems such as the exclusive-OR (XOR) function. Although Minsky and Papert recognized that multi-layer networks might overcome these limits, no practical algorithm existed at the time to train them. Funding and academic prestige swung decisively away from [neural networks](/blog/neural-networks-explained-how-ai-processes-information) and toward symbolic systems for nearly two decades."
         }
       ]
     },
@@ -148,7 +148,7 @@ export const article01: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Yet the expert-systems boom carried the seeds of the second AI winter. Encoding tacit human expertise into explicit rules proved painfully slow—a snag known as the knowledge acquisition bottleneck. Worse, as rule bases grew from hundreds to thousands of interacting IF-THEN statements, updating one rule risked breaking dozens of others. Expert systems also suffered from extreme brittleness: step a single millimeter outside their programmed domain and performance dropped from specialist-level to zero, with no common sense to fall back on. When commodity desktop workstations from Sun Microsystems and IBM outperformed expensive dedicated Lisp machines in the late 1980s, the specialized AI hardware market collapsed, enterprise enthusiasm cooled, and the second AI winter set in."
+          "text": "Yet the expert-systems boom carried the seeds of the second AI winter. Encoding tacit human expertise into explicit rules proved painfully slow—a snag known as the knowledge acquisition bottleneck. Worse, as rule bases grew from hundreds to thousands of interacting IF-THEN statements, updating one rule risked breaking dozens of others. Expert systems also suffered from extreme brittleness: step a single millimeter outside their programmed domain and performance dropped from specialist-level to zero, with no common sense to fall back on. When commodity desktop workstations from Sun Microsystems and IBM outperformed expensive dedicated Lisp machines in the late 1980s, the specialized [AI hardware](/blog/history-of-computing-and-role-in-artificial-intelligence) market collapsed, enterprise enthusiasm cooled, and the second AI winter set in."
         }
       ]
     },
@@ -219,7 +219,7 @@ export const article01: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "The margin was so large that it reoriented computer vision almost overnight. Instead of engineers manually designing edge and shape detectors, AlexNet learned low-level edges in early layers, textures and parts in middle layers, and whole-object concepts in deeper layers directly from raw pixels. Within three years, deeper residual architectures such as ResNet pushed ImageNet top-5 error down to 3.57 percent, surpassing the estimated error rate of a trained human annotator. (For a deeper look at layered representation learning and modern vision, see Article 04, Deep Learning, and Article 10, Computer Vision.)"
+          "text": "The margin was so large that it reoriented computer vision almost overnight. Instead of engineers manually designing edge and shape detectors, AlexNet learned low-level edges in early layers, textures and parts in middle layers, and whole-object concepts in deeper layers directly from raw pixels. Within three years, deeper residual architectures such as ResNet pushed ImageNet top-5 error down to 3.57 percent, surpassing the estimated error rate of a trained human annotator. (For a deeper look at layered representation learning and modern vision, see Article 04, [Deep Learning](/blog/deep-learning-understanding-modern-ai), and Article 10, Computer Vision.)"
         }
       ]
     },
@@ -249,7 +249,7 @@ export const article01: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The architectural breakthrough that unified modern AI arrived in June 2017 with a paper from eight researchers at Google Brain and Google Research titled \"Attention Is All You Need\" [12]. Ashish Vaswani and his co-authors proposed the Transformer, a sequence-transduction architecture that discarded recurrence and convolutions entirely in favor of self-attention mechanisms [12]."
+          "text": "The architectural breakthrough that unified modern AI arrived in June 2017 with a paper from eight researchers at Google Brain and Google Research titled \"Attention Is All You Need\" [12]. Ashish Vaswani and his co-authors proposed the Transformer, a sequence-transduction architecture that discarded recurrence and convolutions entirely in favor of [self-attention](/blog/understanding-transformers-architecture-behind-modern-ai) mechanisms [12]."
         },
         {
           "type": "paragraph",
@@ -287,7 +287,7 @@ export const article01: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "When OpenAI paired that RLHF alignment pipeline with a conversational web interface in ChatGPT in November 2022, generative AI crossed from research labs into everyday public life. Alongside diffusion models that transformed image and video synthesis, foundation models established a new software stack: train one broad base model on massive multimodal data, align it through post-training, and adapt it across thousands of downstream workflows."
+          "text": "When OpenAI paired that RLHF alignment pipeline with a conversational web interface in ChatGPT in November 2022, [generative AI](/blog/what-is-generative-ai-and-how-does-it-work) crossed from research labs into everyday public life. Alongside diffusion models that transformed image and video synthesis, foundation models established a new software stack: train one broad base model on massive multimodal data, align it through post-training, and adapt it across thousands of downstream workflows."
         }
       ]
     },
@@ -830,20 +830,30 @@ export const article01: BlogPost = {
   ],
   "relatedSlugs": [
     "what-is-artificial-intelligence-complete-guide",
-    "history-of-computing-and-role-in-artificial-intelligence",
     "machine-learning-explained-how-machines-learn-from-data",
-    "deep-learning-understanding-modern-ai"
+    "deep-learning-understanding-modern-ai",
+    "neural-networks-explained-how-ai-processes-information"
   ],
   "internalLinks": [
     {
-      "label": "Explore Omnia 1.0 Workspace",
-      "href": "/ai",
-      "description": "Experience modern multimodal reasoning, grounded citations, and creative synthesis in VIZRA."
+      "label": "What Is Artificial Intelligence? A Complete Guide",
+      "href": "/blog/what-is-artificial-intelligence-complete-guide",
+      "description": "Explore what artificial intelligence is using OECD, NIST, and EU AI Act definitions, comparing AI, machine learning, deep learning, and AI risks."
     },
     {
-      "label": "VIZRA Public Documentation",
-      "href": "/docs",
-      "description": "Browse verified A–Z technical guides covering prompting, workflows, and model capabilities."
+      "label": "Machine Learning Explained: How Machines Learn from Data",
+      "href": "/blog/machine-learning-explained-how-machines-learn-from-data",
+      "description": "Learn how machine learning works from loss functions, gradient descent, and regularization to classical algorithms, production drift, and TabPFN."
+    },
+    {
+      "label": "Deep Learning: Understanding the Technology Behind Modern AI",
+      "href": "/blog/deep-learning-understanding-modern-ai",
+      "description": "Understand deep learning architectures, representation learning, backpropagation, residual connections, scaling laws, and modern GPU infrastructure."
+    },
+    {
+      "label": "Neural Networks Explained: How Artificial Intelligence Processes Information",
+      "href": "/blog/neural-networks-explained-how-ai-processes-information",
+      "description": "Discover how artificial neural networks process information through perceptrons, activation functions, hidden layers, weight updates, and embeddings."
     }
   ],
   "body": [

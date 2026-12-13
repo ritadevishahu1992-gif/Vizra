@@ -200,9 +200,9 @@ export const BlogNavbar: React.FC<BlogNavbarProps> = ({ onFocusSearch }) => {
             type="button"
             onClick={handleSearchTrigger}
             aria-label="Search blog articles"
-            className="h-9 px-2.5 sm:px-3 rounded-lg border border-[#E5E7EB] bg-[#F8F9FA] hover:bg-[#F1F3F4] hover:border-[#D1D5DB] text-[#3C4043] hover:text-[#18181B] text-[13px] font-medium inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E]"
+            className="min-h-[44px] min-w-[44px] px-3 rounded-lg border border-[#E5E7EB] bg-[#F8F9FA] hover:bg-[#F1F3F4] hover:border-[#D1D5DB] text-[#3C4043] hover:text-[#18181B] text-[13px] font-medium inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E]"
           >
-            <Search size={14} className="text-[#5F6368]" aria-hidden="true" />
+            <Search size={15} className="text-[#5F6368]" aria-hidden="true" />
             <span className="hidden lg:inline">Search</span>
           </button>
 
@@ -210,9 +210,9 @@ export const BlogNavbar: React.FC<BlogNavbarProps> = ({ onFocusSearch }) => {
             <button
               type="button"
               onClick={openLoginModal}
-              className="hidden sm:inline-flex h-9 px-3 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F9FA] text-[13px] font-medium text-[#1F2328] items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E]"
+              className="hidden sm:inline-flex min-h-[44px] px-3.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F9FA] text-[13px] font-medium text-[#1F2328] items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E]"
             >
-              <User size={13} className="text-[#5F6368]" aria-hidden="true" />
+              <User size={14} className="text-[#5F6368]" aria-hidden="true" />
               <span>Log in</span>
             </button>
           ) : (
@@ -225,13 +225,16 @@ export const BlogNavbar: React.FC<BlogNavbarProps> = ({ onFocusSearch }) => {
                 }}
                 aria-expanded={accountOpen}
                 aria-label="Open account menu"
-                className="h-9 w-9 rounded-full inline-flex items-center justify-center hover:bg-[#F1F3F4] border border-[#E5E7EB] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E]"
+                className="h-11 w-11 rounded-full inline-flex items-center justify-center hover:bg-[#F1F3F4] border border-[#E5E7EB] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E]"
                 title={user.displayName || user.email || 'Account'}
               >
                 {user.photoURL ? (
                   <img
                     src={user.photoURL}
                     alt={user.displayName || 'Creator'}
+                    width={28}
+                    height={28}
+                    decoding="async"
                     className="w-7 h-7 rounded-full object-cover"
                     referrerPolicy="no-referrer"
                   />
@@ -302,7 +305,7 @@ export const BlogNavbar: React.FC<BlogNavbarProps> = ({ onFocusSearch }) => {
 
           <Link
             to="/ai"
-            className="h-9 px-3.5 rounded-lg bg-[#18181B] hover:bg-[#27272A] text-white text-[13px] font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E]"
+            className="min-h-[44px] px-3.5 rounded-lg bg-[#18181B] hover:bg-[#27272A] text-white text-[13px] font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E]"
           >
             <span>Launch Omnia</span>
             <ArrowUpRight size={13} aria-hidden="true" />
@@ -313,9 +316,9 @@ export const BlogNavbar: React.FC<BlogNavbarProps> = ({ onFocusSearch }) => {
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-expanded={mobileMenuOpen}
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="md:hidden h-9 w-9 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F9FA] text-[#1F2328] inline-flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E]"
+            className="md:hidden h-11 w-11 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F9FA] text-[#1F2328] inline-flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E]"
           >
-            {mobileMenuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+            {mobileMenuOpen ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
           </button>
         </div>
       </div>
@@ -323,32 +326,32 @@ export const BlogNavbar: React.FC<BlogNavbarProps> = ({ onFocusSearch }) => {
       {/* Responsive Mobile Navigation Drawer */}
       {mobileMenuOpen && (
         <div className="md:hidden border-t border-[#E5E7EB] bg-white px-4 py-4 space-y-4 shadow-lg">
-          <nav aria-label="Mobile blog navigation" className="space-y-1">
+          <nav aria-label="Mobile blog navigation" className="space-y-1.5">
             <Link
               to="/"
               onClick={() => setMobileMenuOpen(false)}
-              className="block px-3 py-2.5 rounded-lg text-[14px] font-medium text-[#1F2328] hover:bg-[#F8F9FA]"
+              className="min-h-[44px] flex items-center px-3 py-2.5 rounded-lg text-[14px] font-medium text-[#1F2328] hover:bg-[#F8F9FA]"
             >
               Home
             </Link>
             <Link
               to="/blog"
               onClick={() => setMobileMenuOpen(false)}
-              className="block px-3 py-2.5 rounded-lg text-[14px] font-medium text-[#C81E1E] bg-[#FEF2F2]/60"
+              className="min-h-[44px] flex items-center px-3 py-2.5 rounded-lg text-[14px] font-medium text-[#C81E1E] bg-[#FEF2F2]/60"
             >
               Blog Home
             </Link>
             <Link
               to="/docs"
               onClick={() => setMobileMenuOpen(false)}
-              className="block px-3 py-2.5 rounded-lg text-[14px] font-medium text-[#1F2328] hover:bg-[#F8F9FA]"
+              className="min-h-[44px] flex items-center px-3 py-2.5 rounded-lg text-[14px] font-medium text-[#1F2328] hover:bg-[#F8F9FA]"
             >
               Documentation
             </Link>
             <Link
               to="/editorial-policy"
               onClick={() => setMobileMenuOpen(false)}
-              className="block px-3 py-2.5 rounded-lg text-[14px] font-medium text-[#1F2328] hover:bg-[#F8F9FA]"
+              className="min-h-[44px] flex items-center px-3 py-2.5 rounded-lg text-[14px] font-medium text-[#1F2328] hover:bg-[#F8F9FA]"
             >
               Editorial Policy
             </Link>
@@ -356,13 +359,13 @@ export const BlogNavbar: React.FC<BlogNavbarProps> = ({ onFocusSearch }) => {
 
           <div className="pt-3 border-t border-[#F1F3F4] space-y-1.5">
             <p className="px-3 text-[12px] font-medium text-[#5F6368]">Categories</p>
-            <div className="grid grid-cols-1 gap-1">
+            <div className="grid grid-cols-1 gap-1.5">
               {BLOG_CATEGORIES.map((cat) => (
                 <Link
                   key={cat.slug}
                   to={`/blog/category/${cat.slug}`}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="px-3 py-2 rounded-lg text-[13.5px] text-[#3C4043] hover:text-[#C81E1E] hover:bg-[#F8F9FA] transition-colors"
+                  className="min-h-[44px] flex items-center px-3 py-2 rounded-lg text-[13.5px] text-[#3C4043] hover:text-[#C81E1E] hover:bg-[#F8F9FA] transition-colors"
                 >
                   {cat.name}
                 </Link>
@@ -378,7 +381,7 @@ export const BlogNavbar: React.FC<BlogNavbarProps> = ({ onFocusSearch }) => {
                   setMobileMenuOpen(false);
                   openLoginModal();
                 }}
-                className="w-full h-10 rounded-lg border border-[#D1D5DB] bg-white text-[13.5px] font-medium text-[#1F2328] hover:bg-[#F8F9FA] transition-colors cursor-pointer"
+                className="w-full min-h-[44px] rounded-lg border border-[#D1D5DB] bg-white text-[13.5px] font-medium text-[#1F2328] hover:bg-[#F8F9FA] transition-colors cursor-pointer"
               >
                 Log in to VIZRA
               </button>

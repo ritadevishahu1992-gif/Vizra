@@ -4,15 +4,15 @@ export const article05: BlogPost = {
   "number": 5,
   "slug": "neural-networks-explained-how-ai-processes-information",
   "title": "Neural Networks Explained: How Artificial Intelligence Processes Information",
-  "seoTitle": "Neural Networks Explained: How AI Processes Information — Vizra Blog",
-  "description": "Go inside the artificial neuron: linear algebra, activation functions (Sigmoid, Tanh, ReLU, GELU, SwiGLU), backpropagation, vanishing gradients, vector geometry, and mechanistic interpretability.",
+  "seoTitle": "Neural Networks Explained: How AI Processes Data | VIZRA",
+  "description": "Discover how artificial neural networks process information through perceptrons, activation functions, hidden layers, weight updates, and embeddings.",
   "excerpt": "Strip away the brain metaphors and an artificial neural network is a high-dimensional geometric machine: sequences of matrix multiplications, nonlinear warps, and chain-rule error propagation sculpting vectors in space.",
   "publishedAt": "2026-11-28",
   "updatedAt": "2026-11-30",
   "category": "AI Foundations",
   "series": "Batch 1 · AI Foundations",
-  "author": "VIZRA Editorial Research",
-  "authorRole": "AI Engineering & Technical Editorial Desk",
+  "author": "Aditya",
+  "authorRole": "Founder & AI Research Editor · VIZRA",
   "readTimeMinutes": 23,
   "primaryKeyword": "neural networks explained",
   "secondaryKeywords": [
@@ -101,11 +101,11 @@ export const article05: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Even as artificial networks grew from dozens of units in 1986 to hundreds of billions of parameters today, their operational divergence from biological nervous systems widened. Quantitative neuroanatomy by Suzana Herculano-Houzel established that the average adult human brain contains approximately 86 billion neurons and 85 billion non-neuronal cells [5], operating on a metabolic budget of roughly 516 kilocalories per day—about 25 percent of the body's total energetic cost, or roughly 20 watts of continuous power [6]. Biological neurons communicate through sparse, asynchronous electrochemical spikes whose precise timing carries information, and synaptic plasticity relies primarily on local chemical rules rather than a global error signal broadcast backward across dozens of layers."
+          "text": "Even as artificial networks grew from dozens of units in 1986 to hundreds of billions of parameters today, their operational divergence from biological nervous systems widened. Quantitative neuroanatomy by Suzana Herculano-Houzel established that the average adult human brain contains approximately 86 billion neurons and 85 billion non-neuronal cells [5], operating on a metabolic budget of roughly 516 kilocalories per day—about 25 percent of the body's total energetic cost, or roughly 20 watts of continuous power [6]. Biological neurons communicate through sparse, asynchronous electrochemical spikes whose precise timing carries information, and synaptic plasticity relies primarily on local chemical rules rather than a global error signal broadcast backward across dozens of layers. To see how visual encoders extract spatial features, explore [how computer vision interprets images and video](/blog/computer-vision-how-ai-interprets-images-and-videos)."
         },
         {
           "type": "paragraph",
-          "text": "Artificial neural networks invert almost every one of those design choices. They operate on synchronous clock cycles, pass dense 16-bit or 8-bit floating-point numbers rather than discrete spikes, separate training from inference, and rely on global gradient updates computed via backpropagation. The brain provided the initial inspiration—parallel computation over distributed weighted connections—but modern neural networks are best understood as high-dimensional differentiable programs rather than digital replicas of cortex."
+          "text": "Artificial neural networks invert almost every one of those design choices. They operate on synchronous clock cycles, pass dense 16-bit or 8-bit floating-point numbers rather than discrete spikes, separate training from inference, and rely on global gradient updates computed via [backpropagation](/blog/gradient-descent-and-backpropagation-explained). The brain provided the initial inspiration—parallel computation over distributed weighted connections—but modern neural networks are best understood as high-dimensional differentiable programs rather than digital replicas of cortex."
         }
       ]
     },
@@ -169,7 +169,7 @@ export const article05: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Because the product of two matrices is simply another matrix W_eff = W^(2) W^(1), the entire two-layer network collapses mathematically into a single linear transformation. You could stack a thousand linear layers and the resulting model would remain no more expressive than a single Perceptron—still incapable of solving XOR, still unable to bend a decision boundary around a curved cluster of data."
+          "text": "Because the product of two matrices is simply another matrix W_eff = W^(2) W^(1), the entire two-layer network collapses mathematically into a single linear transformation. You could stack a thousand linear layers and the resulting model would remain no more expressive than a single Perceptron—still incapable of solving XOR, still unable to bend a decision boundary around a curved cluster of data. For an end-to-end walkthrough of splits, optimization loops, and scaling, see [how machine learning models are trained](/blog/how-machine-learning-models-are-trained)."
         },
         {
           "type": "paragraph",
@@ -186,7 +186,7 @@ export const article05: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "The Universal Approximation Theorem is one of the most frequently cited—and most frequently misunderstood—results in machine learning. It guarantees existence, not efficiency or learnability. A single absurdly wide hidden layer might require an exponential number of neurons to represent a hierarchical function that a deep network can express compactly by reusing intermediate features across layers. Nor does the theorem promise that gradient-based optimization will actually find the right weights from a finite dataset. It proves that the hypothesis space of neural networks is rich enough to capture almost any continuous mapping; the engineering art lies in choosing architectures and nonlinearities that make those mappings easy to learn."
+          "text": "The Universal Approximation Theorem is one of the most frequently cited—and most frequently misunderstood—results in [machine learning](/blog/machine-learning-explained-how-machines-learn-from-data). It guarantees existence, not efficiency or learnability. A single absurdly wide hidden layer might require an exponential number of neurons to represent a hierarchical function that a deep network can express compactly by reusing intermediate features across layers. Nor does the theorem promise that gradient-based optimization will actually find the right weights from a finite dataset. It proves that the hypothesis space of neural networks is rich enough to capture almost any continuous mapping; the engineering art lies in choosing architectures and nonlinearities that make those mappings easy to learn."
         }
       ]
     },
@@ -205,15 +205,15 @@ export const article05: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "The modern deep learning boom accelerated with the adoption of the Rectified Linear Unit (ReLU), defined simply as $\\text{ReLU}(z) = \\max(0, z)$. For any positive pre-activation, ReLU has a constant derivative of 1, eliminating positive-side saturation and dramatically speeding up convergence. Its primary flaw is the \"dying ReLU\" problem: if a neuron's weights shift so that $z \\le 0$ across all training examples, its gradient becomes permanently zero and the unit stops updating. Variants such as Leaky ReLU and Kaiming He et al.'s Parametric ReLU (PReLU), which introduces a small learnable slope for negative inputs, mitigated this dead-zone behavior and helped a rectified convolutional architecture reach 4.94% top-5 error on ImageNet in 2015 [11]."
+          "text": "The modern [deep learning](/blog/deep-learning-understanding-modern-ai) boom accelerated with the adoption of the Rectified Linear Unit (ReLU), defined simply as $\\text{ReLU}(z) = \\max(0, z)$. For any positive pre-activation, ReLU has a constant derivative of 1, eliminating positive-side saturation and dramatically speeding up convergence. Its primary flaw is the \"dying ReLU\" problem: if a neuron's weights shift so that $z \\le 0$ across all training examples, its gradient becomes permanently zero and the unit stops updating. Variants such as Leaky ReLU and Kaiming He et al.'s Parametric ReLU (PReLU), which introduces a small learnable slope for negative inputs, mitigated this dead-zone behavior and helped a rectified convolutional architecture reach 4.94% top-5 error on ImageNet in 2015 [11]."
         },
         {
           "type": "paragraph",
-          "text": "Large-scale Transformer models later gravitated toward smoother, non-monotonic activations. In 2016, Dan Hendrycks and Kevin Gimpel introduced the Gaussian Error Linear Unit (GELU), defined as GELU (z) = z · Φ(z), where Φ(z) is the standard Gaussian cumulative distribution function [12]. Rather than hard-gating inputs solely by their sign like ReLU, GELU weights inputs smoothly by their magnitude —interpretable as multiplying an input by the probability that it is retained under stochastic regularization [12]."
+          "text": "Large-scale Transformer models later gravitated toward smoother, non-monotonic activations. In 2016, Dan Hendrycks and Kevin Gimpel introduced the Gaussian Error Linear Unit (GELU), defined as GELU (z) = z · Φ(z), where Φ(z) is the standard Gaussian cumulative distribution function [12]. Rather than hard-gating inputs solely by their sign like ReLU, GELU weights inputs smoothly by their magnitude —interpretable as multiplying an input by the probability that it is retained under stochastic [regularization](/blog/overfitting-and-underfitting-in-machine-learning) [12]."
         },
         {
           "type": "paragraph",
-          "text": "By the 2020s, many frontier language models adopted gated feed-forward blocks following Noam Shazeer's 2020 study \"GLU Variants Improve Transformer\" [13]. SwiGLU computes the element-wise product of two parallel linear projections, passing one through the smooth Swish (SiLU) function:"
+          "text": "By the 2020s, many frontier language models adopted gated feed-forward blocks following Noam Shazeer's 2020 study \"GLU Variants Improve [Transformer](/blog/understanding-transformers-architecture-behind-modern-ai)\" [13]. SwiGLU computes the element-wise product of two parallel linear projections, passing one through the smooth Swish (SiLU) function:"
         },
         {
           "type": "math",
@@ -350,7 +350,7 @@ export const article05: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Look closely at the recursive backpropagation formula above and a fundamental instability jumps out. To propagate an error signal backward through L layers, the network repeatedly multiplies it by weight matrices $W^{(l)}$ and activation derivatives φ'(z^(l)). If the typical scaling factor across each layer is slightly less than 1 (say, \\$0.8), then after 50 layers the gradient shrinks by $0.8^{50} \\approx 1.4 \\times 10^{-5}$: a vanishing gradient, leaving early layers effectively frozen. If the scaling factor is slightly greater than 1 (say, $1.2$), the signal balloons by $1.2^{50} \\approx 9{,}100$: an exploding gradient, causing weight updates to overflow into numerical chaos (NaN)."
+          "text": "Look closely at the recursive backpropagation formula above and a fundamental instability jumps out. To propagate an error signal backward through L layers, the network repeatedly multiplies it by weight matrices $W^{(l)}$ and activation derivatives φ'(z^(l)). If the typical scaling factor across each layer is slightly less than 1 (say, $0.8$), then after 50 layers the gradient shrinks by $0.8^{50} \\approx 1.4 \\times 10^{-5}$: a vanishing gradient, leaving early layers effectively frozen. If the scaling factor is slightly greater than 1 (say, $1.2$), the signal balloons by $1.2^{50} \\approx 9{,}100$: an exploding gradient, causing weight updates to overflow into numerical chaos (NaN)."
         },
         {
           "type": "paragraph",
@@ -812,21 +812,31 @@ export const article05: BlogPost = {
     }
   ],
   "relatedSlugs": [
-    "deep-learning-understanding-modern-ai",
     "machine-learning-explained-how-machines-learn-from-data",
-    "natural-language-processing-how-machines-understand-human-language",
-    "computer-vision-how-ai-interprets-images-and-videos"
+    "deep-learning-understanding-modern-ai",
+    "computer-vision-how-ai-interprets-images-and-videos",
+    "how-machine-learning-models-are-trained"
   ],
   "internalLinks": [
     {
-      "label": "Explore 3D Creative Universe",
-      "href": "/explore",
-      "description": "Inspect visual synthesis geometry and interactive WebGL showcase scenes in VIZRA."
+      "label": "Machine Learning Explained: How Machines Learn from Data",
+      "href": "/blog/machine-learning-explained-how-machines-learn-from-data",
+      "description": "Learn how machine learning works from loss functions, gradient descent, and regularization to classical algorithms, production drift, and TabPFN."
     },
     {
-      "label": "VIZRA Public Documentation",
-      "href": "/docs",
-      "description": "Read technical documentation on VIZRA’s architecture, safety controls, and limits."
+      "label": "Deep Learning: Understanding the Technology Behind Modern AI",
+      "href": "/blog/deep-learning-understanding-modern-ai",
+      "description": "Understand deep learning architectures, representation learning, backpropagation, residual connections, scaling laws, and modern GPU infrastructure."
+    },
+    {
+      "label": "Computer Vision: How AI Interprets Images and Videos",
+      "href": "/blog/computer-vision-how-ai-interprets-images-and-videos",
+      "description": "Explore how computer vision interprets images and video using convolutional networks, Vision Transformers, object detection, and segmentation."
+    },
+    {
+      "label": "How Machine Learning Models Are Trained",
+      "href": "/blog/how-machine-learning-models-are-trained",
+      "description": "Step through the machine learning training lifecycle: data splits, forward passes, loss computation, optimization loops, and distributed scaling."
     }
   ],
   "body": [
@@ -876,7 +886,7 @@ export const article05: BlogPost = {
     "As surveyed by Atılım Güneş Baydin, Barak A. Pearlmutter, Alexey Andreyevich Radul, and Jeffrey Mark Siskind in the Journal of Machine Learning Research (2018), automatic differentiation decomposes any program into a sequence of elementary operations (additions, multiplications, exponentials) whose exact derivatives are known, and applies the multivariable chain rule numerically at runtime [15]. For a scalar loss ℒ depending on a weight $w_{ij}^{(l)}$ in layer l, the chain rule factors the sensitivity into local pieces: where the error signal $\\delta_j^{(l)} = \\partial \\mathcal{L} / \\partial z_j^{(l)}$ is computed recursively from the layer immediately ahead of it:",
     "Because the loss is a single scalar while the parameters number in the millions or billions, reverse-mode differentiation is extraordinarily efficient: it computes exact gradients with respect to every weight in the entire network in a single backward sweep whose computational cost is a small constant multiple of one forward pass [15]. Once the gradients are known, an optimizer—such as Stochastic Gradient Descent (SGD) with momentum or AdamW, which adapts per-parameter step sizes using running averages of first and second gradient moments—updates the weights: $\\theta_{t+1} = \\theta_t - \\eta \\nabla_\\theta \\mathcal{L}$, where η is the learning rate.",
     "Taming Vanishing and Exploding Gradients",
-    "Look closely at the recursive backpropagation formula above and a fundamental instability jumps out. To propagate an error signal backward through L layers, the network repeatedly multiplies it by weight matrices $W^{(l)}$ and activation derivatives φ'(z^(l)). If the typical scaling factor across each layer is slightly less than 1 (say, \\$0.8), then after 50 layers the gradient shrinks by $0.8^{50} \\approx 1.4 \\times 10^{-5}$: a vanishing gradient, leaving early layers effectively frozen. If the scaling factor is slightly greater than 1 (say, $1.2$), the signal balloons by $1.2^{50} \\approx 9{,}100$: an exploding gradient, causing weight updates to overflow into numerical chaos (NaN).",
+    "Look closely at the recursive backpropagation formula above and a fundamental instability jumps out. To propagate an error signal backward through L layers, the network repeatedly multiplies it by weight matrices $W^{(l)}$ and activation derivatives φ'(z^(l)). If the typical scaling factor across each layer is slightly less than 1 (say, $0.8$), then after 50 layers the gradient shrinks by $0.8^{50} \\approx 1.4 \\times 10^{-5}$: a vanishing gradient, leaving early layers effectively frozen. If the scaling factor is slightly greater than 1 (say, $1.2$), the signal balloons by $1.2^{50} \\approx 9{,}100$: an exploding gradient, causing weight updates to overflow into numerical chaos (NaN).",
     "Before 2010, this instability made training deep networks from scratch notoriously brittle. In their landmark AIST ATS 2010 paper, Xavier Glorot and Yoshua Bengio analyzed how activation variances and gradient variances evolve across layers, showing that stable signal propagation requires keeping the variance of activations and backpropagated gradients roughly constant from layer to layer [10]. For symmetric activations like tanh, they derived Xavier (Glorot) initialization, drawing initial weights from a distribution with zero mean and variance:",
     "where n_in and n_out are the numbers of incoming and outgoing connections to the layer [10].",
     "When ReLU replaced tanh as the default nonlinearity, however, Xavier initialization underestimated the required variance by a factor of two, because ReLU zeroes out roughly half of all incoming pre-activations. In 2015, Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun derived He (Kaiming) initialization, doubling the variance to account for the rectifier's asymmetry [11]:",

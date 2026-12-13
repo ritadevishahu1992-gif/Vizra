@@ -285,8 +285,11 @@ export function buildCriticalCss(rootDir: string, distDir: string): {
       continue;
     }
 
-    // Always keep @layer properties/theme/base/components, @font-face, @property,
+    // Always keep @layer properties/theme/base/components, @font-face (except KaTeX), @property,
     // custom typography/glass/animation rules, and base resets
+    if (block.includes('.katex') || block.includes('KaTeX_')) {
+      continue;
+    }
     if (
       block.startsWith('@layer ') ||
       block.startsWith('@font-face') ||

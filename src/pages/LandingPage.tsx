@@ -38,6 +38,51 @@ const GeoFaqSection = lazy(() =>
   }))
 );
 
+const FEATURED_BLOG_HIGHLIGHTS = [
+  {
+    slug: 'what-is-artificial-intelligence-complete-guide',
+    category: 'AI Foundations',
+    title: 'What Is Artificial Intelligence? Complete Guide',
+    summary:
+      'Foundational definitions, history, machine learning paradigms, and real-world capabilities of modern AI.',
+  },
+  {
+    slug: 'why-usb-c-cables-differ-in-speed',
+    category: 'Technology & Cybersecurity',
+    title: 'Why Two Identical USB-C Cables Can Differ by 160x in Speed',
+    summary:
+      'Inside 24-pin vs. 16-pin X-rays, E-Marker chips, USB PD 3.1 240W physics, PAM3, and USB4 tunneling.',
+  },
+  {
+    slug: 'why-vpn-doesnt-make-you-anonymous',
+    category: 'Technology & Cybersecurity',
+    title: 'Why a Consumer VPN Doesn’t Make You Anonymous',
+    summary:
+      'How trust shifting, 18.1-bit browser fingerprinting, JA4 TLS handshakes, and IPv6/DNS leaks still identify you.',
+  },
+  {
+    slug: 'prompt-engineering-communicating-effectively-with-ai',
+    category: 'Generative AI & LLMs',
+    title: 'Prompt Engineering: Communicating Effectively with AI',
+    summary:
+      'Structured prompting patterns, few-shot conditioning, chain-of-thought reasoning, and prompt-injection defenses.',
+  },
+  {
+    slug: 'fine-tuning-vs-rag-adapting-ai-models',
+    category: 'Generative AI & LLMs',
+    title: 'Fine-Tuning vs RAG: Adapting AI Models',
+    summary:
+      'When to retrieve external knowledge vs. adapt weights with LoRA, QLoRA, and hybrid RAG architectures.',
+  },
+  {
+    slug: 'understanding-transformers-architecture-behind-modern-ai',
+    category: 'Machine Learning & Systems',
+    title: 'Understanding Transformers: The Architecture Behind Modern AI',
+    summary:
+      'Self-attention math, multi-head projections, positional encodings, and why Transformers dominate modern LLMs.',
+  },
+] as const;
+
 const DeferredSection: React.FC<{
   minHeightClass: string;
   children: React.ReactNode;
@@ -633,6 +678,61 @@ export const LandingPage: React.FC = () => {
               </button>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Section 05B: Featured from the VIZRA Blog */}
+      <section
+        aria-labelledby="featured-vizra-blog-heading"
+        className="cv-auto py-14 md:py-20 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto border-t border-neutral-200 dark:border-white/[0.06]"
+      >
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8 md:mb-10">
+          <div className="max-w-2xl space-y-3">
+            <div className="typo-eyebrow">VIZRA Technical Research</div>
+            <h2
+              id="featured-vizra-blog-heading"
+              className="typo-section-title text-neutral-950 dark:text-white text-balance"
+            >
+              Featured from the VIZRA Blog
+            </h2>
+            <p className="typo-body text-neutral-600 dark:text-neutral-400">
+              Primary-source monographs and hardware investigations written and peer-reviewed by our engineering team.
+            </p>
+          </div>
+          <Link
+            to="/blog"
+            className="text-xs sm:text-sm font-medium text-neutral-700 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white inline-flex items-center gap-1.5 self-start lg:self-auto transition-colors"
+          >
+            <span>Explore all 32 articles</span>
+            <ArrowRight size={14} className="text-[#C81E1E] dark:text-[#FF6B5E]" aria-hidden="true" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {FEATURED_BLOG_HIGHLIGHTS.map((item) => (
+            <article key={item.slug} className="h-full">
+              <Link
+                to={`/blog/${item.slug}`}
+                className="group h-full rounded-2xl bg-white dark:bg-[#111115] border border-neutral-200 dark:border-white/[0.08] hover:border-neutral-400 dark:hover:border-white/[0.22] p-6 flex flex-col justify-between gap-4 transition-colors shadow-sm dark:shadow-none"
+              >
+                <div className="space-y-2.5">
+                  <div className="text-[11px] font-mono uppercase tracking-wider text-[#C81E1E] dark:text-[#FF6B5E]">
+                    {item.category}
+                  </div>
+                  <h3 className="typo-card-title text-base sm:text-lg text-neutral-950 dark:text-white group-hover:text-[#C81E1E] dark:group-hover:text-[#FF6B5E] transition-colors leading-snug">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                    {item.summary}
+                  </p>
+                </div>
+                <div className="pt-3 border-t border-neutral-100 dark:border-white/[0.06] inline-flex items-center gap-1.5 text-xs font-display font-semibold text-neutral-900 dark:text-neutral-100 group-hover:text-[#C81E1E] dark:group-hover:text-[#FF6B5E] transition-colors">
+                  <span>Read guide</span>
+                  <ArrowUpRight size={13} aria-hidden="true" />
+                </div>
+              </Link>
+            </article>
+          ))}
         </div>
       </section>
 

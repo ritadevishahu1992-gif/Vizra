@@ -202,10 +202,23 @@ export function isAdEligibleRoute(pathname: string): boolean {
 
 /**
  * Allows the passive `<meta name="google-adsense-account">` site-ownership tag
- * on the homepage `/` (for AdSense site verification) and on ad-eligible editorial routes,
- * while never rendering ad units or adsbygoogle.js on `/`.
+ * across all public routes (including homepage, all blog articles, category hubs,
+ * documentation, and E-E-A-T/legal pages), while keeping actual ad units and
+ * `adsbygoogle.js` strictly gated to `isAdEligibleRoute()` + user consent and
+ * excluding private/interactive/admin/API/error routes.
  */
 export function isAdSenseVerificationMetaAllowed(pathname: string): boolean {
   const normalized = normalizeRoutePath(pathname);
-  return normalized === '/' || isAdEligibleRoute(normalized);
+  if (
+    !normalized ||
+    normalized === '/__404__' ||
+    normalized === '/api' ||
+    normalized.startsWith('/api/') ||
+    normalized === '/ai-information' ||
+    normalized.startsWith('/ai-information/') ||
+    isInteractiveAppRoute(normalized)
+  ) {
+    return false;
+  }
+  return true;
 }

@@ -4,15 +4,15 @@ export const article16: BlogPost = {
   "number": 16,
   "slug": "understanding-transformers-architecture-behind-modern-ai",
   "title": "Understanding Transformers: The Architecture Behind Modern AI",
-  "seoTitle": "Understanding Transformers: How Attention Powers Modern AI — Vizra Blog",
-  "description": "A deep technical and historical guide to the Transformer architecture— covering self-attention, RoPE, FlashAttention, MoE, Vision and Diffusion Transformers, and Mamba hybrids.",
+  "seoTitle": "Understanding Transformers Behind Modern AI | VIZRA",
+  "description": "Dive inside the Transformer architecture: scaled dot-product self-attention, multi-head projections, positional encodings, RoPE, and FlashAttention.",
   "excerpt": "In June 2017, eight Google researchers stripped recurrence out of neural networks and replaced it with pure attention. Nearly a decade later, that single architectural bet underpins large language models, protein folding, speech recognition, and generative video—even as engineers push against its quadratic limits with hardware-aware kernels, sparse experts, and hybrid state-space designs.",
   "publishedAt": "2026-11-27",
   "updatedAt": "2026-11-30",
-  "category": "Machine Learning & Advanced AI",
+  "category": "Machine Learning & Systems",
   "series": "Batch 2 · Machine Learning & Advanced AI",
-  "author": "VIZRA Editorial Research",
-  "authorRole": "AI Engineering & Technical Editorial Desk",
+  "author": "Aditya",
+  "authorRole": "Founder & AI Research Editor · VIZRA",
   "readTimeMinutes": 22,
   "primaryKeyword": "Transformer architecture",
   "secondaryKeywords": [
@@ -47,7 +47,7 @@ export const article16: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Few engineering bets in computer science have paid off so completely. By 2026, *Attention Is All You Need* had accumulated more than 150,000 citations, making it one of the most cited scientific papers of the twenty-first century. More telling than the citation count is the architectural monoculture it created. The Transformer did not merely improve translation; it became the common substrate for large language models, code assistants, speech recognizers, image classifiers, video generators, and biomolecular structure predictors. When a software engineer autocompletes a function, a biologist models a protein–ligand complex, or a filmmaker generates a sixty-second video clip from a text prompt, the mathematical engine turning underneath is almost always a recognizable descendant of that 2017 blueprint."
+          "text": "Few engineering bets in computer science have paid off so completely. By 2026, *Attention Is All You Need* had accumulated more than 150,000 citations, making it one of the most cited scientific papers of the twenty-first century. More telling than the citation count is the architectural monoculture it created. The Transformer did not merely improve translation; it became the common substrate for [large language models](/blog/large-language-models-technology-behind-ai-chatbots), code assistants, speech recognizers, image classifiers, video generators, and biomolecular structure predictors. When a software engineer autocompletes a function, a biologist models a protein–ligand complex, or a filmmaker generates a sixty-second video clip from a text prompt, the mathematical engine turning underneath is almost always a recognizable descendant of that 2017 blueprint."
         },
         {
           "type": "image",
@@ -59,7 +59,7 @@ export const article16: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Understanding how Transformers work—and where they strain—is no longer niche knowledge reserved for deep learning researchers. It is the baseline literacy required to evaluate modern artificial intelligence. The architecture's triumph was never about biological realism or human-like cognition. It was about a precise alignment between mathematics and silicon: turning sequence understanding into dense, parallel matrix multiplications that graphics processing units (GPUs) could devour at unprecedented scale. Tracing how that design evolved from a 65-million-parameter translation model into today's trillion-scale sparse networks reveals both why modern AI looks the way it does and what is likely to come next."
+          "text": "Understanding how Transformers work—and where they strain—is no longer niche knowledge reserved for [deep learning](/blog/deep-learning-understanding-modern-ai) researchers. It is the baseline literacy required to evaluate modern artificial intelligence. The architecture's triumph was never about biological realism or human-like cognition. It was about a precise alignment between mathematics and silicon: turning sequence understanding into dense, parallel matrix multiplications that graphics processing units (GPUs) could devour at unprecedented scale. Tracing how that design evolved from a 65-million-parameter translation model into today's trillion-scale sparse networks reveals both why modern AI looks the way it does and what is likely to come next."
         }
       ]
     },
@@ -70,7 +70,7 @@ export const article16: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "To appreciate why the Transformer felt like a jailbreak, you have to look at the prison researchers were trying to escape. Before 2017, the dominant engines for language, speech, and time-series data were recurrent neural networks (RNNs). An RNN processes a sequence step by step: at time step t, it takes the current input token xt and combines it with a hidden state ht-1 carried over from the previous step to produce an updated hidden state ht. On paper, this loop mirrors how humans read a sentence from left to right, updating a mental summary as each word arrives."
+          "text": "To appreciate why the Transformer felt like a jailbreak, you have to look at the prison researchers were trying to escape. Before 2017, the dominant engines for language, speech, and time-series data were recurrent neural networks (RNNs). An RNN processes a sequence step by step: at time step t, it takes the current input [token](/blog/understanding-tokens-context-windows-ai-memory) xt and combines it with a hidden state ht-1 carried over from the previous step to produce an updated hidden state ht. On paper, this loop mirrors how humans read a sentence from left to right, updating a mental summary as each word arrives."
         },
         {
           "type": "paragraph",
@@ -113,7 +113,7 @@ export const article16: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Second, and even more consequential for hardware, every token in a training sequence could now be processed in parallel. Instead of looping sequentially across a sentence, a Transformer packs the entire sequence into matrices and computes all pairwise token interactions in one sweeping matrix multiplication. GPUs are purpose-built for large matrix multiplications."
+          "text": "Second, and even more consequential for hardware, every token in a training sequence could now be processed in parallel. Instead of looping sequentially across a sentence, a Transformer packs the entire sequence into matrices and computes all pairwise token interactions in one sweeping matrix multiplication. GPUs are purpose-built for large matrix multiplications. For the broader probabilistic families behind synthetic generation, see our guide on [how generative AI works](/blog/what-is-generative-ai-and-how-does-it-work)."
         },
         {
           "type": "paragraph",
@@ -360,7 +360,7 @@ export const article16: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "To pre-train a bidirectional model without letting tokens trivially \"see themselves,\" Devlin et al. introduced Masked Language Modeling (MLM): randomly masking roughly 15% of input tokens and training the network to reconstruct them from surrounding context, paired with a Next Sentence Prediction objective [6]. Released in two flagship sizes—BERT-Base (12 layers, 110 million parameters) and BERT-Large (24 layers, 340 million parameters)—BERT shattered eleven natural language processing benchmarks at once, pushing the GLUE score to 80.5% (a 7.7-point absolute jump) and SQuAD v1.1 question-answering F1 to 93.2 [6]. Encoder-only Transformers remain workhorses for semantic search embeddings, document classification, reranking, and named-entity recognition, where understanding a whole passage cheaply matters more than generating fluent prose."
+          "text": "To pre-train a bidirectional model without letting tokens trivially \"see themselves,\" Devlin et al. introduced Masked Language Modeling (MLM): randomly masking roughly 15% of input tokens and training the network to reconstruct them from surrounding context, paired with a Next Sentence Prediction objective [6]. Released in two flagship sizes—BERT-Base (12 layers, 110 million parameters) and BERT-Large (24 layers, 340 million parameters)—BERT shattered eleven [natural language processing](/blog/natural-language-processing-how-machines-understand-human-language) benchmarks at once, pushing the GLUE score to 80.5% (a 7.7-point absolute jump) and SQuAD v1.1 question-answering F1 to 93.2 [6]. Encoder-only Transformers remain workhorses for semantic search embeddings, document classification, reranking, and named-entity recognition, where understanding a whole passage cheaply matters more than generating fluent prose."
         }
       ]
     },
@@ -405,7 +405,7 @@ export const article16: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "The Vision Transformer (ViT) slices an input image into a flat grid of fixed-size patches— typically 16 × 16 pixels —flattens each patch into a vector via a linear projection, adds positional embeddings, and feeds the resulting sequence straight into a standard Transformer encoder [14]. On mid-sized datasets like ImageNet-1K alone, ViT initially trailed similarly sized ResNets because it lacked CNNs' built-in spatial priors. Once pre-trained on massive image corpora, however, scale overwhelmed inductive bias: ViT matched or surpassed top convolutional networks on ImageNet, CIFAR-100, and VTAB while requiring substantially less pre-training compute [14]. More importantly, turning images into sequences of patch tokens meant text and vision could share a single unified architecture, clearing the runway for native multimodal foundation models."
+          "text": "The Vision Transformer (ViT) slices an input image into a flat grid of fixed-size patches— typically 16 × 16 pixels —flattens each patch into a vector via a linear projection, adds positional embeddings, and feeds the resulting sequence straight into a standard Transformer encoder [14]. On mid-sized datasets like ImageNet-1K alone, ViT initially trailed similarly sized ResNets because it lacked CNNs' built-in spatial priors. Once pre-trained on massive image corpora, however, scale overwhelmed inductive bias: ViT matched or surpassed top convolutional networks on ImageNet, CIFAR-100, and VTAB while requiring substantially less pre-training compute [14]. More importantly, turning images into sequences of patch tokens meant text and vision could share a single unified architecture, clearing the runway for native [multimodal](/blog/understanding-multimodal-artificial-intelligence) [foundation models](/blog/what-are-foundation-models)."
         }
       ]
     },
@@ -1112,21 +1112,31 @@ export const article16: BlogPost = {
     }
   ],
   "relatedSlugs": [
-    "what-are-foundation-models",
-    "how-ai-models-evaluate-and-generate-predictions",
+    "deep-learning-understanding-modern-ai",
     "natural-language-processing-how-machines-understand-human-language",
-    "gradient-descent-and-backpropagation-explained"
+    "what-are-foundation-models",
+    "what-is-generative-ai-and-how-does-it-work"
   ],
   "internalLinks": [
     {
-      "label": "Explore Omnia 1.0 Workspace",
-      "href": "/ai",
-      "description": "Interact with long-context multimodal Transformer reasoning and grounded web research."
+      "label": "Deep Learning: Understanding the Technology Behind Modern AI",
+      "href": "/blog/deep-learning-understanding-modern-ai",
+      "description": "Understand deep learning architectures, representation learning, backpropagation, residual connections, scaling laws, and modern GPU infrastructure."
     },
     {
-      "label": "Creative Studio & Shaders",
-      "href": "/studio",
-      "description": "See how VIZRA pairs neural direction with deterministic 60fps WebGL rendering engines."
+      "label": "Natural Language Processing: How Machines Understand Human Language",
+      "href": "/blog/natural-language-processing-how-machines-understand-human-language",
+      "description": "Learn how natural language processing evolved from statistical n-grams and word embeddings to Transformer attention and modern language systems."
+    },
+    {
+      "label": "What Are Foundation Models?",
+      "href": "/blog/what-are-foundation-models",
+      "description": "Understand foundation models: self-supervised pre-training at scale, emergent capabilities, multimodal adaptation, licensing, and systemic AI risks."
+    },
+    {
+      "label": "What Is Generative AI and How Does It Work?",
+      "href": "/blog/what-is-generative-ai-and-how-does-it-work",
+      "description": "Understand how generative AI creates text, images, code, and audio using VAEs, GANs, autoregressive Transformers, diffusion models, and RLHF."
     }
   ],
   "body": [

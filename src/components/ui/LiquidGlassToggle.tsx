@@ -39,28 +39,32 @@ export const LiquidGlassToggle: React.FC<LiquidGlassToggleProps> = ({
           toggleTheme();
         }
       }}
-      className={`relative overflow-hidden inline-flex items-center rounded-full p-0.5 cursor-pointer transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] select-none shrink-0 ${dimensions.width} ${dimensions.height} ${
-        isDark
-          ? 'bg-[#141418] hover:bg-[#1B1B21] border border-white/[0.12] hover:border-white/[0.2]'
-          : 'bg-neutral-200 hover:bg-neutral-300/80 border border-neutral-300'
-      } ${className}`}
+      className={`min-h-[44px] min-w-[48px] inline-flex items-center justify-center rounded-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] select-none shrink-0 ${className}`}
     >
-      <div
-        style={{
-          transform: `translateX(${isDark ? dimensions.xDark : dimensions.xLight}px)`,
-        }}
-        className={`relative rounded-full flex items-center justify-center transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${dimensions.knob} ${
+      <span
+        className={`relative overflow-hidden inline-flex items-center rounded-full p-0.5 transition-colors duration-200 ${dimensions.width} ${dimensions.height} ${
           isDark
-            ? 'bg-[#26262E] text-neutral-100 border border-white/[0.16] shadow-sm'
-            : 'bg-white text-amber-600 border border-neutral-200 shadow-sm'
+            ? 'bg-[#141418] hover:bg-[#1B1B21] border border-white/[0.12] hover:border-white/[0.2]'
+            : 'bg-neutral-200 hover:bg-neutral-300/80 border border-neutral-300'
         }`}
       >
-        {isDark ? (
-          <Moon size={dimensions.icon} className="text-neutral-200" aria-hidden="true" />
-        ) : (
-          <Sun size={dimensions.icon} className="text-amber-600" aria-hidden="true" />
-        )}
-      </div>
+        <span
+          style={{
+            transform: `translateX(${isDark ? dimensions.xDark : dimensions.xLight}px)`,
+          }}
+          className={`relative rounded-full flex items-center justify-center transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${dimensions.knob} ${
+            isDark
+              ? 'bg-[#26262E] text-neutral-100 border border-white/[0.16] shadow-sm'
+              : 'bg-white text-amber-600 border border-neutral-200 shadow-sm'
+          }`}
+        >
+          {isDark ? (
+            <Moon size={dimensions.icon} className="text-neutral-200" aria-hidden="true" />
+          ) : (
+            <Sun size={dimensions.icon} className="text-amber-600" aria-hidden="true" />
+          )}
+        </span>
+      </span>
     </button>
   );
 };

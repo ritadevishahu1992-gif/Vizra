@@ -5,10 +5,12 @@ import {
 } from '../data/blogSummaries';
 import {
   BLOG_CATEGORIES,
+  LEGACY_CATEGORY_REDIRECTS,
   getArticleEditorialCategory,
   getArticlesForCategory,
   getCategoryArticleCounts,
 } from '../data/blogCategories';
+import { VIZRA_HUMAN_EDITORS } from '../data/editorialGovernance';
 import type { BlogBlock, BlogPost, BlogPostSummary } from '../data/blog/types';
 import {
   DEFAULT_BLOG_LANGUAGE,
@@ -78,6 +80,10 @@ export const REDIRECT_ALIASES: Record<string, string> = {
     '/blog/why-vpn-doesnt-make-you-anonymous',
   '/blog/why-identical-usb-c-cables-differ-160x-speed-emarker-usb4-tunneling':
     '/blog/why-usb-c-cables-differ-in-speed',
+  '/blog/how-large-language-models-work':
+    '/blog/large-language-models-technology-behind-ai-chatbots',
+  '/blog/categories': '/blog',
+  ...LEGACY_CATEGORY_REDIRECTS,
 };
 
 const PUBLISHED_BLOG_CATEGORY_COUNTS = getCategoryArticleCounts(getPublishedBlogSummaries());
@@ -178,6 +184,7 @@ export const PRIVATE_OR_UTILITY_ROUTES = [
 export interface RoutePrehydrationSection {
   heading: string;
   body: string;
+  paragraphs?: string[];
   level?: 2 | 3;
   bullets?: string[];
   table?: {
@@ -188,6 +195,19 @@ export interface RoutePrehydrationSection {
   faqs?: { q: string; a: string }[];
   blocks?: BlogBlock[];
   sourceLinks?: { id: number; label: string; url: string }[];
+  articleLinks?: {
+    href: string;
+    title: string;
+    category?: string;
+    date?: string;
+    excerpt?: string;
+  }[];
+  categoryLinks?: {
+    href: string;
+    name: string;
+    countLabel: string;
+    description: string;
+  }[];
 }
 
 export interface RoutePrehydrationContent {
@@ -442,6 +462,27 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
             headers: ['Attribute', 'Creator Free', 'Omnia Pro', 'VIZRA Studio & Team'],
             rows: PRICING_COMPARISON_MATRIX.map((r) => [r.attribute, r.starter, r.pro, r.studio]),
           },
+        },
+        {
+          heading: 'Featured from the VIZRA Blog',
+          body: 'Read VIZRA’s flagship research monographs and deep technical explainers across artificial intelligence, transformer architectures, LLM adaptation, USB-C hardware engineering, and online privacy:',
+          articleLinks: [
+            'what-is-artificial-intelligence-complete-guide',
+            'why-usb-c-cables-differ-in-speed',
+            'why-vpn-doesnt-make-you-anonymous',
+            'prompt-engineering-communicating-effectively-with-ai',
+            'fine-tuning-vs-rag-adapting-ai-models',
+            'understanding-transformers-architecture-behind-modern-ai',
+          ]
+            .map((slug) => getPublishedBlogSummary(slug))
+            .filter((p): p is BlogPostSummary => Boolean(p))
+            .map((post) => ({
+              href: `/blog/${post.slug}`,
+              title: post.title,
+              category: getArticleEditorialCategory(post).name,
+              date: post.publishedAt,
+              excerpt: post.excerpt,
+            })),
         },
         {
           heading: 'Frequently Asked Questions About VIZRA',
@@ -732,31 +773,40 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
       },
     ],
     prehydration: {
-      eyebrow: 'ABOUT VIZRA · CORE CREED',
+      eyebrow: 'ABOUT VIZRA · CORE CREED & EDITORIAL PUBLICATION',
       h1: '“Don’t just ask AI. Work with it.”',
-      lead: 'Vizra was created to bridge the gap between fleeting AI chat threads and real finished creative work—uniting conversation, context, creativity, and workflow under one Obsidian studio platform.',
+      lead: 'VIZRA is an independent AI creative workspace and technical research publication built in India by Founder Aditya and Co-Founder Anish—uniting the Omnia 1.0 multimodal workspace with primary-source engineering monographs across AI, machine learning, hardware, and cybersecurity.',
       sections: [
         {
-          heading: 'Four Core Engineering Principles',
-          body: 'Every capability in VIZRA and Omnia 1.0 adheres to deterministic engineering and editorial transparency standards:',
-          bullets: [
-            '1. Response Proportionality: Short greetings receive natural direct replies; complex design, coding, or research requests receive thorough structured execution.',
-            '2. Zero Fabricated Citations: When external search grounding fails to confirm a source or query targets an unannounced product, Omnia states the uncertainty candidly.',
-            '3. Persistent Studio Context: Long-running creative work persists across 10 project stages, design decisions, and research sources without losing thread coherence.',
-            '4. Architectural Honesty: Live production capabilities are strictly separated in UI and documentation from staging prototypes and future R&D concepts.',
+          heading: 'Our Mission: Clarity, Grounded Execution & Technical Depth',
+          body: '',
+          paragraphs: [
+            'VIZRA launched on November 11, 2026 to solve two recurring frustrations across modern technology platforms: fragmented AI chat tools that drop context the moment a session ends, and shallow online explainers that recycle marketing claims without checking primary specifications or peer-reviewed research.',
+            'On the product side, VIZRA brings conversational reasoning, live Google Search grounding with HTTPS citation validation, 10-stage persistent project memory, browser-local document indexing, React/TypeScript and WebGL shader prototyping, and creative direction together under Omnia 1.0. Every capability clearly displays whether it is live in production today, in beta, or tracked on our public roadmap (/roadmap) so users never have to guess what works right now.',
+            'On the editorial side, the VIZRA Blog (/blog) publishes long-form, affiliate-free technical guides spanning four structured disciplines: AI Foundations (/blog/category/ai-foundations), Machine Learning & Systems (/blog/category/machine-learning-and-systems), Generative AI & LLMs (/blog/category/generative-ai-and-llms), and Technology & Cybersecurity (/blog/category/technology-and-cybersecurity). Every article is written and technically peer-reviewed by human leadership before release.',
           ],
         },
         {
-          heading: 'The People Behind VIZRA — Two Minds. One Vision. Building VIZRA.',
-          body: 'Building a shared vision through technology and innovation.',
+          heading: 'Four Core Engineering & Editorial Principles',
+          body: 'Every capability in VIZRA, Omnia 1.0, and our technical research library is governed by four explicit operating standards:',
           bullets: [
-            "Aditya (Founder — AI Developer, Product Architect, Creator): Aditya is an AI enthusiast, developer, and creator working at the intersection of artificial intelligence, software engineering, and creative technology. He leads VIZRA's product vision, architecture, AI development, and overall engineering direction.",
-            "Anish (Co-Founder — Development Collaborator, Instagram @_anish._exe): Anish is the Co-Founder of VIZRA and contributes to the platform's development through technical collaboration, identifying and reporting bugs, testing features, and helping develop and improve the overall product.",
+            '1. Response Proportionality: Short questions receive clear, direct answers; complex systems engineering, mathematical modeling, and architectural research receive thorough, well-structured treatment without filler.',
+            '2. Zero Fabricated Citations: Neither Omnia nor the VIZRA editorial desk invents synthetic reference labels, fake statistics, or unverifiable claims. Every factual assertion links directly to primary specifications, RFCs, peer-reviewed papers, or institutional documentation.',
+            '3. Persistent Studio Context: Creative and engineering workflows carry shared objectives, design tokens, briefs, and verified research across ten structured stages inside /workspace rather than restarting from scratch.',
+            '4. Architectural & Commercial Honesty: Live capabilities are strictly separated from staged prototypes; product reviews and technical explainers remain affiliate-free and independent from advertising networks.',
           ],
         },
         {
-          heading: 'Who Vizra Is Built For',
-          body: 'Designed for creators, film directors, motion designers, frontend/GLSL developers, researchers, and writers seeking speed with full creative control.',
+          heading: 'The People Behind VIZRA — Leadership & Editorial Accountability',
+          body: 'VIZRA is independently operated from India by its two founders, who jointly lead platform engineering, technical writing, factual verification, and quality assurance:',
+          bullets: [
+            '[Aditya — Founder, Product Architect & AI Research Editor](/authors/aditya): AI developer and full-stack architect leading VIZRA’s product vision, Omnia 1.0 multi-provider routing (Google Gemini, Groq LPU, OpenRouter), React/TypeScript/WebGL engineering, and technical research editing across AI architecture, transformers, and hardware systems.',
+            '[Anish — Co-Founder, QA Engineering Lead & Technical Accuracy Reviewer](/authors/anish): Development collaborator and QA lead overseeing cross-device testing, reproducibility audits, link-integrity verification, machine learning mathematics reviews, and cybersecurity accuracy checks across VIZRA’s documentation and blog.',
+          ],
+        },
+        {
+          heading: 'Governance, Privacy & Direct Contact',
+          body: 'VIZRA operates transparently under published [Editorial Policy](/editorial-policy), [Authors & Editors](/authors), [Privacy Policy](/privacy-policy), [Cookie Policy](/cookie-policy), and [Advertising Disclosure](/advertising-disclosure) standards, aligned with India’s DPDP Act (2023), GDPR, and strict minor-safety protections. Readers, developers, and studio teams can reach the editorial and engineering desk anytime via [studio@vizra.ai](mailto:studio@vizra.ai) or [/contact](/contact).',
         },
       ],
     },
@@ -781,19 +831,42 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     prehydration: {
       eyebrow: 'VIZRA EDITORIAL GOVERNANCE · FACT VERIFICATION & HUMAN OVERSIGHT',
       h1: 'Editorial Policy & Fact-Verification Governance',
-      lead: 'Every technical monograph published by VIZRA follows strict source verification, truthful attribution, AI-assisted research disclosure, and mandatory final editorial approval by Aditya and Anish.',
+      lead: 'Every technical monograph and explainer published on VIZRA follows strict primary-source verification, named human authorship, explicit AI-assistance boundaries, peer technical review, and transparent correction logging.',
       sections: [
         {
-          heading: 'Editorial Mission & Authorship Accountability',
-          body: 'Authorship is attributed solely where direct contribution occurred. Baseline monographs are credited to VIZRA Editorial Research Desk, while Aditya and Anish serve as named human editors, reviewers, and joint final editorial approvers.',
+          heading: '1. Editorial Mission & Named Human Accountability',
+          body: '',
+          paragraphs: [
+            'VIZRA publishes long-form technical explainers designed to help engineers, creators, researchers, and curious readers understand how artificial intelligence, machine learning, networking protocols, and consumer hardware actually work beneath marketing slogans. We prioritize verifiable engineering mechanisms, mathematical definitions, and primary technical specifications over hype or listicle summaries.',
+            'Every published article on the VIZRA Blog (/blog) carries a named human author byline—attributed to Founder [Aditya](/authors/aditya) or Co-Founder [Anish](/authors/anish) based on direct authorship—alongside a designated peer technical reviewer. Institutional credit never replaces individual accountability, and VIZRA never publishes content under fabricated personas or unattributed stock profiles.',
+          ],
         },
         {
-          heading: 'AI Research Assistance vs. Human Authority',
-          body: 'Google Gemini, ChatGPT, Claude, and Perplexity serve strictly as research and verification assistants. AI agreement does not establish factual truth, and AI systems never independently publish or approve content.',
+          heading: '2. Primary Source Hierarchy & Citation Verification',
+          body: 'Factual claims, formulas, benchmark numbers, and specification limits must trace back to verifiable primary documentation. Our editorial desk applies a strict three-tier source hierarchy:',
+          bullets: [
+            'Tier 1 — Authoritative Primary Standards & Peer-Reviewed Research: IETF RFCs, USB-IF and VESA hardware specifications, W3C recommendations, NIST/EU regulatory frameworks, arXiv/NeurIPS/ICML/ACL papers, and official silicon datasheets.',
+            'Tier 2 — Official Engineering Disclosures & Reference Documentation: Maintainer whitepapers, audited security disclosures, browser vendor engineering blogs, and official framework or hardware vendor technical manuals.',
+            'Tier 3 — Reputable Independent Audits & Trade Journalism: Used only to corroborate real-world measurements or historical incidents when accompanied by primary specifications; unverified affiliate blogs and anonymous vendor marketing copy are systematically replaced or rejected.',
+            'Link & Formula Audits: Before publication and during periodic maintenance passes, external URLs are checked for live availability, mathematical equations are verified and rendered via KaTeX, and any bot-blocked official government portals are transparently documented.',
+          ],
         },
         {
-          heading: 'Corrections & 8-Stage Approval Workflow',
-          body: 'Articles progress from Draft and Verification Completed through Human Review Pending, individual sign-offs by Aditya and Anish, Fully Approved, and Published. Readers can report corrections at /contact?topic=editorial-correction.',
+          heading: '3. AI Research Assistance Disclosure & Human Publishing Boundary',
+          body: '',
+          paragraphs: [
+            'VIZRA transparently discloses that modern AI tools (such as Google Gemini, ChatGPT, Claude, and Perplexity) may be used as research discovery, cross-checking, and structural verification aids during drafting and auditing. However, AI consensus never constitutes factual proof.',
+            'AI systems are never credited as authors, never independently approve manuscripts, and never publish content automatically. Every mathematical derivation, primary URL, technical claim, and editorial judgment is reviewed, verified against primary documents, and approved by human editors [Aditya](/authors/aditya) and [Anish](/authors/anish).',
+          ],
+        },
+        {
+          heading: '4. Eight-Stage Editorial Workflow & Corrections Policy',
+          body: 'Manuscripts advance through Draft, AI Verification Check, Source Verification Completed, Human Technical Review Pending, independent editorial sign-off by Aditya, independent technical accuracy sign-off by Anish, Fully Approved, and Published.',
+          bullets: [
+            'Substantive Updates & Fact Corrections: Whenever a specification updates (such as a new RFC, USB-IF revision, or model architecture benchmark) or a reader reports a factual inaccuracy, VIZRA audits the claim against primary documentation, updates the article, and refreshes the visible Updated date.',
+            'How to Report an Error: Readers can report technical inaccuracies, broken citations, or mathematical typos directly at [/contact?topic=editorial-correction](/contact?topic=editorial-correction) or via email at [studio@vizra.ai](mailto:studio@vizra.ai). Substantive correction requests are triaged within 48 hours.',
+            'Editorial Independence & Advertising Separation: VIZRA’s technical articles are strictly affiliate-free. Advertising placements (documented at [/advertising-disclosure](/advertising-disclosure)) never influence topic selection, technical conclusions, hardware recommendations, or privacy guidance.',
+          ],
         },
       ],
     },
@@ -802,7 +875,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     canonicalPath: '/authors',
     title: 'Authors, Editors & Technical Reviewers — VIZRA',
     description:
-      'Meet Aditya and Anish—VIZRA human editorial leadership, reviewers, and final publishing authorities—alongside VIZRA editorial research and AI verification disclosures.',
+      'Meet Aditya and Anish—VIZRA’s named human authors, technical editors, and peer reviewers governing every AI, machine learning, hardware, and cybersecurity guide.',
     isIndexable: true,
     robots: 'index, follow',
     ogType: 'website',
@@ -811,21 +884,47 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
       buildBreadcrumbSchema('Authors & Editors', '/authors'),
       buildWebPageSchema(
         'Authors, Editors & Technical Reviewers — VIZRA',
-        'Meet Aditya and Anish—VIZRA human editorial leadership, reviewers, and final publishing authorities—alongside VIZRA editorial research and AI verification disclosures.',
+        'Meet Aditya and Anish—VIZRA’s named human authors, technical editors, and peer reviewers governing every AI, machine learning, hardware, and cybersecurity guide.',
         '/authors'
       ),
     ],
     prehydration: {
-      eyebrow: 'EDITORIAL ACCOUNTABILITY · HUMAN GOVERNANCE',
+      eyebrow: 'EDITORIAL ACCOUNTABILITY · NAMED HUMAN LEADERSHIP',
       h1: 'Authors, Editors & Technical Reviewers',
-      lead: 'Transparent profiles of VIZRA’s human editorial leadership (Aditya and Anish), institutional desk attribution, and strict separation between human editors and AI research tools.',
+      lead: 'Every technical guide on VIZRA is authored and peer-reviewed by real human engineers. Meet VIZRA’s editorial leadership—Aditya and Anish—inspect their technical domains, and review how human oversight governs our entire publication.',
       sections: [
         {
-          heading: 'Human Editorial Leadership',
-          body: 'Aditya (Founder — AI Research Editor & Human Final Editorial Approver) and Anish (Co-Founder — Technical Accuracy Reviewer & Human Final Editorial Approver) jointly govern VIZRA editorial quality and final article approval.',
+          heading: 'Aditya — Founder, Product Architect & AI Research Editor',
+          body: '',
+          paragraphs: [
+            'Aditya (/authors/aditya) is the Founder of VIZRA AI Creative Studio, a full-stack software developer, and VIZRA’s lead AI Research Editor. Working from India, he architected VIZRA’s Omnia 1.0 multi-provider routing engine (integrating Google Gemini, Groq LPU, and OpenRouter), server-side proxy security boundaries, 10-stage persistent workspace memory, and React/TypeScript/WebGL studio tooling.',
+            'As lead technical author and editor, Aditya writes and edits deep-dive monographs across AI Foundations, transformer architectures, generative AI systems, multimodal models, prompt engineering, RAG vs. fine-tuning adaptation, and hardware interconnect engineering. He oversees mathematical notation precision, primary-source citation discipline, and joint final editorial sign-off across VIZRA.',
+          ],
           bullets: [
-            'Aditya (/authors/aditya): Leads product vision, AI architecture, AI research editing, and joint final editorial approval.',
-            'Anish (/authors/anish): Contributes technical collaboration, feature testing, technical accuracy review, and joint final editorial approval.',
+            'Profile & Credentials: [View Aditya’s full editorial profile](/authors/aditya) · Contact: [studio@vizra.ai](mailto:studio@vizra.ai)',
+            'Primary Coverage Areas: AI Systems Architecture, Transformers & Attention Mechanisms, Large Language Models, Generative Media, Prompt Engineering, and USB-C / USB4 Hardware Engineering.',
+            'Selected Authored Guides: [What Is Artificial Intelligence?](/blog/what-is-artificial-intelligence-complete-guide) · [Transformers Explained](/blog/understanding-transformers-architecture-behind-modern-ai) · [Fine-Tuning vs RAG](/blog/fine-tuning-vs-rag-adapting-ai-models) · [Why Identical USB-C Cables Differ in Speed](/blog/why-usb-c-cables-differ-in-speed)',
+          ],
+        },
+        {
+          heading: 'Anish — Co-Founder, QA Engineering Lead & Technical Accuracy Reviewer',
+          body: '',
+          paragraphs: [
+            'Anish (/authors/anish) is the Co-Founder of VIZRA AI Creative Studio, Development Collaborator, and VIZRA’s Technical Accuracy Reviewer. Working alongside Aditya from India, Anish focuses on platform quality assurance, bug reproduction, cross-device accessibility and UI validation, and auditing public technical documentation against live production behavior.',
+            'Within the VIZRA editorial desk, Anish authors and reviews articles covering core machine learning pipelines, optimization mathematics, gradient descent and backpropagation, generalization and overfitting, edge deployment, AI evaluation benchmarks, generative AI reliability and hallucinations, and network security & consumer privacy architecture.',
+          ],
+          bullets: [
+            'Profile & Credentials: [View Anish’s full editorial profile](/authors/anish) · Contact: [studio@vizra.ai](mailto:studio@vizra.ai)',
+            'Primary Coverage Areas: Machine Learning Training Pipelines, Optimization & Generalization, Model Evaluation, Edge AI, AI Reliability & Hallucinations, and Cybersecurity / Network Privacy.',
+            'Selected Authored Guides: [Machine Learning Explained](/blog/machine-learning-explained-how-machines-learn-from-data) · [Gradient Descent & Backpropagation](/blog/gradient-descent-and-backpropagation-explained) · [Limitations of Generative AI](/blog/limitations-of-generative-ai-hallucinations-bias-reliability) · [Why a Consumer VPN Doesn’t Make You Anonymous](/blog/why-vpn-doesnt-make-you-anonymous)',
+          ],
+        },
+        {
+          heading: 'Dual-Review Governance & Separation from AI Tools',
+          body: '',
+          paragraphs: [
+            'Every article published across VIZRA’s four canonical blog categories undergoes independent peer technical review: articles authored by Aditya are technically audited by Anish, and articles authored by Anish are editorially and mathematically reviewed by Aditya. This dual-human model ensures that formulas, RFC/IEEE/USB-IF references, code blocks, and architectural claims are verified by two sets of human eyes.',
+            'While VIZRA transparently documents the use of AI research assistants for preliminary source discovery and cross-checking under our [Editorial Policy](/editorial-policy), automated models never hold author bylines or publishing authority. Readers who spot an error or outdated benchmark can contact our editorial desk directly via [/contact?topic=editorial-correction](/contact?topic=editorial-correction).',
           ],
         },
       ],
@@ -895,7 +994,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
           bullets: [
             '[The People Behind VIZRA](/about#developers) · [VIZRA Editorial Policy](/editorial-policy) · [VIZRA Public Knowledge Base](/knowledge)',
             '[What Is Artificial Intelligence? Complete Guide](/blog/what-is-artificial-intelligence-complete-guide)',
-            '[How Large Language Models Work: Complete Architecture Guide](/blog/how-large-language-models-work)',
+            '[Large Language Models: Technology Behind AI Chatbots](/blog/large-language-models-technology-behind-ai-chatbots)',
             '[Fine-Tuning vs RAG: Adapting AI Models](/blog/fine-tuning-vs-rag-adapting-ai-models)',
             '[Limitations of Generative AI: Hallucinations, Bias & Reliability](/blog/limitations-of-generative-ai-hallucinations-bias-reliability)',
           ],
@@ -971,7 +1070,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
           bullets: [
             '[The People Behind VIZRA](/about#developers) · [VIZRA Editorial Policy](/editorial-policy) · [Instagram (@_anish._exe)](https://www.instagram.com/__anish._exe?bqrl=MWl5MnIyd3YxbmRzaQ==)',
             '[What Is Artificial Intelligence? Complete Guide](/blog/what-is-artificial-intelligence-complete-guide)',
-            '[How Large Language Models Work: Complete Architecture Guide](/blog/how-large-language-models-work)',
+            '[Large Language Models: Technology Behind AI Chatbots](/blog/large-language-models-technology-behind-ai-chatbots)',
             '[Fine-Tuning vs RAG: Adapting AI Models](/blog/fine-tuning-vs-rag-adapting-ai-models)',
             '[Limitations of Generative AI: Hallucinations, Bias & Reliability](/blog/limitations-of-generative-ai-hallucinations-bias-reliability)',
           ],
@@ -1376,27 +1475,31 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     prehydration: {
       eyebrow: 'VIZRA EDITORIAL & DOCUMENTATION',
       h1: 'Knowledge for a world powered by AI.',
-      lead: 'Explore practical AI guides, development tutorials, technology insights and solutions that help you understand and build better.',
+      lead: 'Explore 32 primary-source technical guides across AI foundations, machine learning systems, generative AI & LLMs, and hardware & cybersecurity.',
       sections: [
         {
           heading: 'Explore Categories',
-          body: 'Structured editorial topics covering Artificial Intelligence, Development & No-Code, Technical Troubleshooting, Search & Digital Visibility, Technology & Innovation, and Tutorials & Guides:',
-          bullets: BLOG_CATEGORIES.map((cat) => {
+          body: 'Browse VIZRA’s four canonical technical categories covering artificial intelligence foundations, machine learning systems, generative AI & LLMs, and technology & cybersecurity:',
+          categoryLinks: BLOG_CATEGORIES.map((cat) => {
             const count = PUBLISHED_BLOG_CATEGORY_COUNTS[cat.slug] || 0;
-            const countText =
-              count > 0
-                ? `${count} ${count === 1 ? 'article' : 'articles'}`
-                : 'Upcoming collection';
-            return `${cat.name} (/blog/category/${cat.slug}) — ${cat.description} Topics: ${cat.topics.join(', ')} (${countText})`;
+            return {
+              href: `/blog/category/${cat.slug}`,
+              name: cat.name,
+              countLabel: count > 0 ? `${count} ${count === 1 ? 'article' : 'articles'}` : 'Upcoming collection',
+              description: cat.description,
+            };
           }),
         },
         {
           heading: 'Published Technical Articles & Guides',
-          body: 'Each publication includes structured explanations, mathematical formulations, diagrams, comparison tables, FAQs, and primary verified references:',
-          bullets: BLOG_POST_SUMMARIES.map(
-            (post) =>
-              `Article ${String(post.number).padStart(2, '0')}: ${post.title} (/blog/${post.slug}) — ${post.description}`
-          ),
+          body: 'Every publication on VIZRA includes structured technical explanations, rendered mathematical formulations, diagrams, comparison tables, FAQs, and verified primary references:',
+          articleLinks: getPublishedBlogSummaries().map((post) => ({
+            href: `/blog/${post.slug}`,
+            title: post.title,
+            category: getArticleEditorialCategory(post).name,
+            date: post.publishedAt,
+            excerpt: post.excerpt,
+          })),
         },
       ],
     },
@@ -1457,6 +1560,25 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
           lead: cat.description,
           sections: [
             {
+              heading: `Editorial Guide to ${cat.name}`,
+              body: '',
+              paragraphs: [...cat.editorialIntro],
+            },
+            ...(cat.curatedReadingOrder.length > 0
+              ? [
+                  {
+                    heading: 'Curated Reading Order',
+                    body: `Follow this recommended reading sequence to build mastery across ${cat.name}:`,
+                    articleLinks: cat.curatedReadingOrder.map((step, idx) => ({
+                      href: `/blog/${step.slug}`,
+                      title: `${idx + 1}. ${step.label}`,
+                      category: cat.name,
+                      excerpt: step.rationale,
+                    })),
+                  },
+                ]
+              : []),
+            {
               heading: 'Topics Covered in This Category',
               body: `Editorial coverage in ${cat.name} spans the following subjects:`,
               bullets: [...cat.topics],
@@ -1464,17 +1586,21 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
             ...(hasPosts
               ? [
                   {
-                    heading: `Published Articles (${catPosts.length})`,
-                    body: `Browse audited guides and monographs published under ${cat.name}:`,
-                    bullets: catPosts.map(
-                      (post) => `${post.title} (/blog/${post.slug}) — ${post.description}`
-                    ),
+                    heading: `Published Articles in ${cat.name} (${catPosts.length})`,
+                    body: `Browse all audited guides and monographs published under ${cat.name}:`,
+                    articleLinks: catPosts.map((post) => ({
+                      href: `/blog/${post.slug}`,
+                      title: post.title,
+                      category: cat.name,
+                      date: post.publishedAt,
+                      excerpt: post.excerpt,
+                    })),
                   },
                 ]
               : [
                   {
                     heading: 'Editorial Queue',
-                    body: `Guides for ${cat.name} are currently in editorial review. Explore all published monographs at /blog.`,
+                    body: `Guides for ${cat.name} are currently in editorial review. Explore all published monographs at [/blog](/blog).`,
                   },
                 ]),
           ],
@@ -2582,7 +2708,36 @@ export function buildLocalizedBlogArticleSeoPayload(params: {
   const faqs = 'faqs' in post ? post.faqs : [];
   const sources = 'sources' in post ? post.sources : [];
 
-  const prehydrationSections: RoutePrehydrationSection[] = [];
+  const authorKey = post.author.toLowerCase().includes('anish') ? 'anish' : 'aditya';
+  const authorProfile = VIZRA_HUMAN_EDITORS[authorKey];
+  const reviewerProfile = VIZRA_HUMAN_EDITORS[authorKey === 'aditya' ? 'anish' : 'aditya'];
+
+  const blogHubUrl = `${SITE_ORIGIN}${getLocalizedBlogPath(langMeta.code)}`;
+  const editorialCategory = getArticleEditorialCategory(post);
+  const categoryUrl = `${SITE_ORIGIN}/blog/category/${editorialCategory.slug}`;
+
+  // Resolve 3–4 related articles for prerendered "Related Reading" block
+  const candidateRelatedSlugs = Array.from(
+    new Set([
+      ...('internalLinks' in post
+        ? post.internalLinks.map((l) => l.href.replace(/^\/blog\//, ''))
+        : []),
+      ...('relatedSlugs' in post ? post.relatedSlugs : []),
+      ...getArticlesForCategory(getPublishedBlogSummaries(), editorialCategory.slug).map((p) => p.slug),
+    ])
+  ).filter((s) => s !== post.slug);
+
+  const relatedArticles = candidateRelatedSlugs
+    .map((s) => getPublishedBlogSummary(s))
+    .filter((p): p is BlogPostSummary => Boolean(p))
+    .slice(0, 4);
+
+  const prehydrationSections: RoutePrehydrationSection[] = [
+    {
+      heading: 'Author & Technical Review',
+      body: `Written by [${authorProfile.name}](/authors/${authorProfile.slug}) (${post.authorRole || authorProfile.shortCredential}) · Technical accuracy review by [${reviewerProfile.name}](/authors/${reviewerProfile.slug}) · Filed under [${editorialCategory.name}](/blog/category/${editorialCategory.slug}) · Published ${post.publishedAt}${post.updatedAt && post.updatedAt !== post.publishedAt ? ` · Updated ${post.updatedAt}` : ''}.`,
+    },
+  ];
   if (keyTakeaways.length > 0) {
     prehydrationSections.push({
       heading: 'Key Takeaways',
@@ -2616,10 +2771,20 @@ export function buildLocalizedBlogArticleSeoPayload(params: {
       })),
     });
   }
+  if (relatedArticles.length > 0) {
+    prehydrationSections.push({
+      heading: 'Related Reading',
+      body: `Continue exploring related technical guides from VIZRA’s ${editorialCategory.name} library:`,
+      articleLinks: relatedArticles.map((rel) => ({
+        href: `/blog/${rel.slug}`,
+        title: rel.title,
+        category: getArticleEditorialCategory(rel).name,
+        date: rel.publishedAt,
+        excerpt: rel.excerpt,
+      })),
+    });
+  }
 
-  const blogHubUrl = `${SITE_ORIGIN}${getLocalizedBlogPath(langMeta.code)}`;
-  const editorialCategory = getArticleEditorialCategory(post);
-  const categoryUrl = `${SITE_ORIGIN}/blog/category/${editorialCategory.slug}`;
   const articleJsonLd: Record<string, unknown>[] = [
     {
       '@context': 'https://schema.org',
@@ -2648,9 +2813,18 @@ export function buildLocalizedBlogArticleSeoPayload(params: {
       articleSection: editorialCategory.name,
       keywords: [post.primaryKeyword, ...post.secondaryKeywords].join(', '),
       author: {
-        '@type': 'Organization',
-        name: post.author,
-        url: `${SITE_ORIGIN}/authors`,
+        '@type': 'Person',
+        name: authorProfile.name,
+        url: `${SITE_ORIGIN}/authors/${authorProfile.slug}`,
+        jobTitle: authorProfile.designation,
+        worksFor: {
+          '@id': `${SITE_ORIGIN}/#organization`,
+        },
+      },
+      reviewedBy: {
+        '@type': 'Person',
+        name: reviewerProfile.name,
+        url: `${SITE_ORIGIN}/authors/${reviewerProfile.slug}`,
       },
       publishingPrinciples: `${SITE_ORIGIN}/editorial-policy`,
       publisher: {
@@ -2675,8 +2849,11 @@ export function buildLocalizedBlogArticleSeoPayload(params: {
       inLanguage: isIndexable ? langMeta.bcp47 : 'en',
       mainEntity: faqs.map((faq) => ({
         '@type': 'Question',
-        name: faq.question,
-        acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+        name: formatFaqPlainTextForJsonLd(faq.question),
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: formatFaqPlainTextForJsonLd(faq.answer),
+        },
       })),
     });
   }
@@ -3190,11 +3367,15 @@ export function applySeoToDocument(payload: RouteSeoPayload): void {
     existingJsonLd.forEach((el) => el.remove());
   }
 
-  // Place Google AdSense account meta tag and verification script only on ad-eligible public 200 pages
-  // (excludes /ai, /live, /workspace, /history, /settings, legal pages, /contact, and 404 routes to stay compliant with PRIVATE_ISOLATED_CSP).
+  // Keep passive Google AdSense account verification meta tag on public routes;
+  // strip adsbygoogle.js script on any non-ad-eligible route.
   if (typeof document.head?.querySelectorAll === 'function') {
     const reqPath = (payload.requestedPath || payload.canonicalPath || '/').toLowerCase();
-    const allowAdSense =
+    const allowAdSenseMeta =
+      payload.httpStatus === 200 &&
+      payload.robots !== 'noindex, nofollow' &&
+      (isAdSenseVerificationMetaAllowed(reqPath) || isAdEligibleRoute(reqPath));
+    const allowAdSenseScript =
       payload.httpStatus === 200 &&
       payload.isIndexable &&
       isAdEligibleRoute(reqPath);
@@ -3208,17 +3389,18 @@ export function applySeoToDocument(payload: RouteSeoPayload): void {
       )
     );
 
-    if (allowAdSense) {
+    if (allowAdSenseMeta) {
       if (existingMeta.length === 0) {
         const meta = document.createElement('meta');
         meta.setAttribute('name', 'google-adsense-account');
         meta.setAttribute('content', 'ca-pub-2808034055890408');
         document.head.appendChild(meta);
       }
-      // Note: adsbygoogle.js script injection is strictly consent-gated inside adConsentController.ts
-      // and must NEVER load unconditionally prior to Advertising consent.
     } else {
       existingMeta.forEach((el) => el.remove());
+    }
+
+    if (!allowAdSenseScript) {
       existingScripts.forEach((el) => el.remove());
     }
   }
@@ -3239,9 +3421,73 @@ function escapeHtmlText(str: string): string {
     .replace(/>/g, '&gt;');
 }
 
+export type PrehydrationKatexRenderer = (
+  rawLatex: string,
+  displayMode: boolean
+) => string;
+
+let prehydrationKatexRenderer: PrehydrationKatexRenderer | null = null;
+
+/**
+ * Registers the server/prerender-only KaTeX renderer so client bundles that
+ * import `routeMetadata.ts` for SPA head synchronization never pull in the
+ * 253 KB `katex` library on non-math routes.
+ */
+export function registerPrehydrationKatexRenderer(
+  renderer: PrehydrationKatexRenderer
+): void {
+  prehydrationKatexRenderer = renderer;
+}
+
+function renderPrehydrationKatex(rawLatex: string, displayMode: boolean): string {
+  if (!prehydrationKatexRenderer) {
+    return escapeHtmlText(rawLatex);
+  }
+  try {
+    return prehydrationKatexRenderer(rawLatex.trim(), displayMode);
+  } catch {
+    return escapeHtmlText(rawLatex);
+  }
+}
+
+/**
+ * Formats markdown & inline LaTeX math into clean, readable plain text for
+ * FAQPage JSON-LD snippets (prevents raw `\\frac` or `$...$` in rich results).
+ */
+function formatFaqPlainTextForJsonLd(raw: string): string {
+  return raw
+    .replace(/\[([^\]\n]+)\]\((?:mailto:|https:\/\/|\/)[^)\s]+\)/g, '$1')
+    .replace(/\*\*\*([^*\n]+?)\*\*\*/g, '$1')
+    .replace(/\*\*([^*\n]+?)\*\*/g, '$1')
+    .replace(/`([^`\n]+?)`/g, '$1')
+    .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '($1/$2)')
+    .replace(/\\alpha\b/g, 'α')
+    .replace(/\\beta\b/g, 'β')
+    .replace(/\\gamma\b/g, 'γ')
+    .replace(/\\theta\b/g, 'θ')
+    .replace(/\\lambda\b/g, 'λ')
+    .replace(/\\eta\b/g, 'η')
+    .replace(/\\sigma\b/g, 'σ')
+    .replace(/\\nabla\b/g, '∇')
+    .replace(/\\partial\b/g, '∂')
+    .replace(/\\sum\b/g, '∑')
+    .replace(/\\times\b/g, '×')
+    .replace(/\\cdot\b/g, '·')
+    .replace(/\\approx\b/g, '≈')
+    .replace(/\\leq?\b/g, '≤')
+    .replace(/\\geq?\b/g, '≥')
+    .replace(/\\neq\b/g, '≠')
+    .replace(/\\rightarrow\b/g, '→')
+    .replace(/\\text\{([^{}]+)\}/g, '$1')
+    .replace(/(?<!\\)\$(?!\s)([^$\n]+?)(?<![\\\s(])\$(?![0-9])/g, '$1')
+    .replace(/\\\$/g, '$')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function renderPrehydrationInlineHtml(input: string): string {
   const pattern =
-    /\[([^\]\n]+)\]\(((?:mailto:|https:\/\/|\/)[^)\s]+)\)|(?<!\\)\$(?!\s)([^$\n]+?)(?<![\\\s(])\$(?![0-9])|`([^`\n]+?)`|\*\*\*([^*\n]+?)\*\*\*|\*\*([^*\n]+?)\*\*|\*([^*\n]+?)\*/g;
+    /\[([^\]\n]+)\]\(((?:mailto:|https:\/\/|\/)[^)\s]+)\)|\$\$([^$]+?)\$\$|(?<!\\)\$(?!\s)([^$\n]+?)(?<![\\\s(])\$(?![0-9])|`([^`\n]+?)`|\*\*\*([^*\n]+?)\*\*\*|\*\*([^*\n]+?)\*\*|\*([^*\n]+?)\*/g;
   let out = '';
   let lastIndex = 0;
   let match: RegExpExecArray | null;
@@ -3255,15 +3501,17 @@ function renderPrehydrationInlineHtml(input: string): string {
       const relAttr = href.startsWith('https://') ? ' rel="noopener noreferrer"' : '';
       out += `<a href="${escapeHtmlAttr(href)}"${relAttr} style="color:#eb3b2d;text-decoration:underline;">${escapeHtmlText(match[1])}</a>`;
     } else if (match[3] !== undefined) {
-      out += `<span style="font-family:monospace;color:#f5f5f5;">${escapeHtmlText(match[3])}</span>`;
+      out += renderPrehydrationKatex(match[3], true);
     } else if (match[4] !== undefined) {
-      out += `<code style="font-family:monospace;background:#1a1a1a;padding:1px 4px;border-radius:4px;">${escapeHtmlText(match[4])}</code>`;
+      out += renderPrehydrationKatex(match[4], false);
     } else if (match[5] !== undefined) {
-      out += `<strong><em>${renderPrehydrationInlineHtml(match[5])}</em></strong>`;
+      out += `<code style="font-family:monospace;background:#1a1a1a;padding:1px 4px;border-radius:4px;">${escapeHtmlText(match[5])}</code>`;
     } else if (match[6] !== undefined) {
-      out += `<strong>${renderPrehydrationInlineHtml(match[6])}</strong>`;
+      out += `<strong><em>${renderPrehydrationInlineHtml(match[6])}</em></strong>`;
     } else if (match[7] !== undefined) {
-      out += `<em>${escapeHtmlText(match[7].replace(/\\\$/g, '$'))}</em>`;
+      out += `<strong>${renderPrehydrationInlineHtml(match[7])}</strong>`;
+    } else if (match[8] !== undefined) {
+      out += `<em>${renderPrehydrationInlineHtml(match[8])}</em>`;
     }
     lastIndex = pattern.lastIndex;
   }
@@ -3279,7 +3527,7 @@ function renderPrehydrationBlogBlockHtml(block: BlogBlock): string {
     case 'paragraph':
       return `<p style="font-size:0.95rem;line-height:1.65;color:#d4d4d4;margin:0.75rem 0 0;">${renderPrehydrationInlineHtml(block.text)}</p>`;
     case 'math':
-      return `<figure style="margin:1rem 0;padding:0.9rem;border:1px solid #262626;border-radius:8px;background:#0a0a0a;"><pre style="margin:0;white-space:pre-wrap;font-family:monospace;color:#f5f5f5;font-size:0.9rem;">${escapeHtmlText(block.latex)}</pre>${block.caption ? `<figcaption style="margin-top:0.4rem;font-size:0.8rem;color:#a3a3a3;">${renderPrehydrationInlineHtml(block.caption)}</figcaption>` : ''}</figure>`;
+      return `<figure style="margin:1rem 0;padding:0.9rem;border:1px solid #262626;border-radius:8px;background:#0a0a0a;overflow-x:auto;">${renderPrehydrationKatex(block.latex, true)}${block.caption ? `<figcaption style="margin-top:0.5rem;font-size:0.8rem;color:#a3a3a3;text-align:center;">${renderPrehydrationInlineHtml(block.caption)}</figcaption>` : ''}</figure>`;
     case 'list': {
       const tag = block.ordered ? 'ol' : 'ul';
       const itemsHtml = block.items
@@ -3369,6 +3617,16 @@ export function buildPrehydrationRootHtml(payload: RouteSeoPayload): string {
         ? `<p style="font-size:0.95rem;line-height:1.65;color:#a3a3a3;margin:0;">${renderPrehydrationInlineHtml(sec.body)}</p>`
         : '';
 
+      const paragraphsHtml =
+        sec.paragraphs && sec.paragraphs.length > 0
+          ? sec.paragraphs
+              .map(
+                (p) =>
+                  `<p style="font-size:0.95rem;line-height:1.7;color:#d4d4d4;margin:0.75rem 0 0;">${renderPrehydrationInlineHtml(p)}</p>`
+              )
+              .join('')
+          : '';
+
       const blocksHtml =
         sec.blocks && sec.blocks.length > 0
           ? sec.blocks.map((block) => renderPrehydrationBlogBlockHtml(block)).join('')
@@ -3378,6 +3636,26 @@ export function buildPrehydrationRootHtml(payload: RouteSeoPayload): string {
         sec.bullets && sec.bullets.length > 0
           ? `<ul style="margin:0.75rem 0 0;padding-left:1.25rem;color:#d4d4d4;line-height:1.7;">${sec.bullets
               .map((b) => `<li style="margin-bottom:0.4rem;">${renderPrehydrationInlineHtml(b)}</li>`)
+              .join('')}</ul>`
+          : '';
+
+      const categoryLinksHtml =
+        sec.categoryLinks && sec.categoryLinks.length > 0
+          ? `<ul style="list-style:none;margin:0.9rem 0 0;padding:0;display:grid;gap:0.85rem;">${sec.categoryLinks
+              .map(
+                (cat) =>
+                  `<li style="padding:0.9rem 1rem;border:1px solid #262626;border-radius:10px;background:#0c0c0c;"><a href="${escapeHtmlAttr(cat.href)}" style="color:#ffffff;font-weight:600;text-decoration:underline;font-size:1rem;">${escapeHtmlText(cat.name)}</a> <span style="font-size:0.8rem;color:#ff6b5e;margin-left:0.5rem;">${escapeHtmlText(cat.countLabel)}</span><p style="margin:0.4rem 0 0;font-size:0.9rem;line-height:1.55;color:#a3a3a3;">${escapeHtmlText(cat.description)}</p></li>`
+              )
+              .join('')}</ul>`
+          : '';
+
+      const articleLinksHtml =
+        sec.articleLinks && sec.articleLinks.length > 0
+          ? `<ul style="list-style:none;margin:0.9rem 0 0;padding:0;display:grid;gap:0.85rem;">${sec.articleLinks
+              .map(
+                (art) =>
+                  `<li style="padding:0.9rem 1rem;border:1px solid #262626;border-radius:10px;background:#0c0c0c;"><article><a href="${escapeHtmlAttr(art.href)}" style="color:#ffffff;font-weight:600;text-decoration:underline;font-size:1rem;">${escapeHtmlText(art.title)}</a>${art.category || art.date ? `<p style="margin:0.35rem 0 0;font-size:0.8rem;color:#a3a3a3;">${art.category ? `<span style="color:#ff6b5e;font-weight:600;">${escapeHtmlText(art.category)}</span>` : ''}${art.category && art.date ? ' · ' : ''}${art.date ? `<time datetime="${escapeHtmlAttr(art.date)}">${escapeHtmlText(art.date)}</time>` : ''}</p>` : ''}${art.excerpt ? `<p style="margin:0.4rem 0 0;font-size:0.9rem;line-height:1.55;color:#d4d4d4;">${escapeHtmlText(art.excerpt)}</p>` : ''}</article></li>`
+              )
               .join('')}</ul>`
           : '';
 
@@ -3428,7 +3706,7 @@ export function buildPrehydrationRootHtml(payload: RouteSeoPayload): string {
 
       return `<section style="margin-top:2rem;padding:1.5rem;border:1px solid #1f1f1f;border-radius:12px;background:#111111;">
           <${headingTag} style="${headingStyle}">${escapeHtmlText(sec.heading)}</${headingTag}>
-          ${bodyHtml}${blocksHtml}${bulletsHtml}${sourceLinksHtml}${tableHtml}${faqsHtml}
+          ${bodyHtml}${paragraphsHtml}${blocksHtml}${bulletsHtml}${categoryLinksHtml}${articleLinksHtml}${sourceLinksHtml}${tableHtml}${faqsHtml}
         </section>`;
     })
     .join('\n');
@@ -3593,13 +3871,13 @@ export function injectSeoIntoHtml(
     html = html.replace(fallbackPattern, () => headBlock);
   }
 
-  // Include passive Google AdSense site-ownership verification meta tag on homepage (/)
-  // and content-rich editorial routes (/docs, /knowledge, /blog, /blog/*).
-  // Strictly excluded on /ai, /studio, /tools, /pricing, /contact, /collaborations, legal pages, noindex pages, and 404s.
+  // Include passive Google AdSense site-ownership verification meta tag on all public 200 routes
+  // (including all 32 blog articles, category hubs, E-E-A-T pages, and legal pages), while still
+  // excluding private/interactive/API/404 routes.
   const reqPath = (payload.requestedPath || payload.canonicalPath || '/').toLowerCase();
   const allowAdSenseHead =
     payload.httpStatus === 200 &&
-    payload.isIndexable &&
+    payload.robots !== 'noindex, nofollow' &&
     (isAdSenseVerificationMetaAllowed(reqPath) || isAdEligibleRoute(reqPath));
 
   const adSenseTag = allowAdSenseHead

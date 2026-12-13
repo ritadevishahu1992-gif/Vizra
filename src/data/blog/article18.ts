@@ -4,15 +4,15 @@ export const article18: BlogPost = {
   "number": 18,
   "slug": "narrow-ai-vs-general-ai-vs-superintelligence",
   "title": "The Difference Between Narrow AI, General AI and Superintelligence",
-  "seoTitle": "Narrow AI vs. General AI vs. Superintelligence: A Rigorous Guide — Vizra Blog",
-  "description": "Explore the technical, scientific, and governance differences between Narrow AI (ANI), Artificial General Intelligence (AGI), and Superintelligence (ASI), grounded in DeepMind, ARC-AGI, Stanford HAI, and global safety research.",
+  "seoTitle": "Narrow AI vs General AI vs Superintelligence | VIZRA",
+  "description": "Distinguish narrow AI, artificial general intelligence, and superintelligence through capability benchmarks, generalization limits, and safety research.",
   "excerpt": "Every modern AI breakthrough—from protein-folding models to frontier reasoning systems— lives somewhere along a vast spectrum of capability. Drawing on seventy-five years of computer science, formal intelligence theory, and contemporary benchmarks, this guide separates established narrow intelligence from the scientific realities of AGI and the theoretical horizon of superintelligence.",
   "publishedAt": "2026-11-29",
   "updatedAt": "2026-11-30",
-  "category": "Machine Learning & Advanced AI",
+  "category": "Machine Learning & Systems",
   "series": "Batch 2 · Machine Learning & Advanced AI",
-  "author": "VIZRA Editorial Research",
-  "authorRole": "AI Engineering & Technical Editorial Desk",
+  "author": "Aditya",
+  "authorRole": "Founder & AI Research Editor · VIZRA",
   "readTimeMinutes": 21,
   "primaryKeyword": "difference between narrow AI general AI and superintelligence",
   "secondaryKeywords": [
@@ -40,7 +40,7 @@ export const article18: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "A software program that predicts the three-dimensional fold of a human protein with near-atomic accuracy is called artificial intelligence [10]. So is a spam filter, a chess engine, a multimodal chatbot that writes software and summarizes legal briefs, and the hypothetical machine that might one day outthink every scientist on Earth. Stretching a single two-word label across that entire expanse has produced a persistent public confusion: when a new model tops a mathematical Olympiad exam or automates a multi-step software engineering task, observers routinely disagree not just on how impressive the feat is, but on what category of intelligence they are witnessing."
+          "text": "A software program that predicts the three-dimensional fold of a human protein with near-atomic accuracy is called [artificial intelligence](/blog/what-is-artificial-intelligence-complete-guide) [10]. So is a spam filter, a chess engine, a multimodal chatbot that writes software and summarizes legal briefs, and the hypothetical machine that might one day outthink every scientist on Earth. Stretching a single two-word label across that entire expanse has produced a persistent public confusion: when a new model tops a mathematical Olympiad exam or automates a multi-step software engineering task, observers routinely disagree not just on how impressive the feat is, but on what category of intelligence they are witnessing."
         },
         {
           "type": "paragraph",
@@ -48,7 +48,7 @@ export const article18: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Look closer, however, and the neat boundaries begin to blur. Today's frontier foundation models—large neural networks trained on vast multimodal corpora and augmented with test-time reasoning—can pass doctoral-level science examinations, debug unfamiliar codebases, and translate between dozens of languages, yet still stumble over basic visual puzzles, analog clock reading, or physical household chores [15]. They are too broad to resemble classical narrow tools like a credit-scoring classifier, yet too brittle to satisfy rigorous scientific standards for general intelligence [12]. Understanding the real technical divide between ANI, AGI, and ASI requires moving past cinematic tropes and marketing slogans. It means tracing how the taxonomy evolved from Alan Turing's 1950 thought experiment to modern algorithmic information theory, examining how researchers actually measure generality, inspecting the architectural bottlenecks that separate today's best systems from human adaptability, and distinguishing empirically verified engineering from speculative theory."
+          "text": "Look closer, however, and the neat boundaries begin to blur. Today's frontier [foundation models](/blog/what-are-foundation-models)—large neural networks trained on vast multimodal corpora and augmented with test-time reasoning—can pass doctoral-level science examinations, debug unfamiliar codebases, and translate between dozens of languages, yet still stumble over basic visual puzzles, analog clock reading, or physical household chores [15]. They are too broad to resemble classical narrow tools like a credit-scoring classifier, yet too brittle to satisfy rigorous scientific standards for general intelligence [12]. Understanding the real technical divide between ANI, AGI, and ASI requires moving past cinematic tropes and marketing slogans. It means tracing how the taxonomy evolved from Alan Turing's 1950 thought experiment to modern algorithmic information theory, examining how researchers actually measure generality, inspecting the architectural bottlenecks that separate today's best systems from human adaptability, and distinguishing empirically verified engineering from speculative theory."
         }
       ]
     },
@@ -63,7 +63,7 @@ export const article18: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Six years later, the discipline received its formal name. On August 31, 1955, John McCarthy, Marvin Minsky, Nathaniel Rochester, and Claude Shannon drafted A Proposal for the Dartmouth Summer Research Project on Artificial Intelligence, convening a two-month workshop at Dartmouth College in the summer of 1956 [2]. Their proposal was unabashedly general in ambition. It rested on the conjecture that every aspect of learning or any other feature of intelligence could in principle be described so precisely that a machine could simulate it, spanning natural language, abstraction, concept formation, and self-improvement [2]."
+          "text": "Six years later, the discipline received its formal name. On August 31, 1955, John McCarthy, Marvin Minsky, Nathaniel Rochester, and Claude Shannon drafted A Proposal for the [Dartmouth](/blog/evolution-of-artificial-intelligence-rules-to-generative-ai) Summer Research Project on Artificial Intelligence, convening a two-month workshop at Dartmouth College in the summer of 1956 [2]. Their proposal was unabashedly general in ambition. It rested on the conjecture that every aspect of learning or any other feature of intelligence could in principle be described so precisely that a machine could simulate it, spanning natural language, abstraction, concept formation, and self-improvement [2]."
         },
         {
           "type": "paragraph",
@@ -260,7 +260,7 @@ export const article18: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "ARC-AGI-1 proved remarkably durable. Despite a 50,000-fold scale-up in base large language models over five years, pure pretraining made little headway until late 2024, when test-time adaptation and reasoning models began searching and refining hypotheses during inference to brute-force search and calibrating 120-task evaluation sets through a controlled San Diego study of over 400 everyday human participants—ensuring that 100 percent of evaluation tasks were solved by at least two humans within two attempts [13]. ARC-AGI-2 also paired accuracy with an explicit compute-cost efficiency metric, testing symbolic interpretation, compositional reasoning, and contextual rule application [13]."
+          "text": "ARC-AGI-1 proved remarkably durable. Despite a 50,000-fold scale-up in base [large language models](/blog/large-language-models-technology-behind-ai-chatbots) over five years, pure pretraining made little headway until late 2024, when test-time adaptation and reasoning models began searching and refining hypotheses during inference to brute-force search and calibrating 120-task evaluation sets through a controlled San Diego study of over 400 everyday human participants—ensuring that 100 percent of evaluation tasks were solved by at least two humans within two attempts [13]. ARC-AGI-2 also paired accuracy with an explicit compute-cost efficiency metric, testing symbolic interpretation, compositional reasoning, and contextual rule application [13]."
         },
         {
           "type": "paragraph",
@@ -334,7 +334,7 @@ export const article18: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "The explanatory power of this matrix is immediate. It shows why AlphaFold can be *Level 5 Narrow AI* (superhuman at protein folding) while a frontier language model is *Level 1 General AI* (Emerging AGI): the language model has far greater breadth, reaching Level 2 or Level 3 on selected coding or science tasks, yet falls back to Level 1—or worse—when evaluated across the full landscape of human cognitive reliability [12]. Equally important, Morris and colleagues paired capability levels with six Levels of Autonomy ( from Level 0 *No AI* and Level 1 *AI as a Tool* up to Level 5 *AI as an Agent)*, underscoring that capability does not force autonomy: engineers and societies choose how much independent authority a model is granted [12]."
+          "text": "The explanatory power of this matrix is immediate. It shows why AlphaFold can be *Level 5 Narrow AI* (superhuman at protein folding) while a frontier language model is *Level 1 General AI* (Emerging AGI): the language model has far greater breadth, reaching Level 2 or Level 3 on selected coding or science tasks, yet falls back to Level 1—or worse—when evaluated across the full landscape of human cognitive [reliability](/blog/limitations-of-generative-ai-hallucinations-bias-reliability) [12]. Equally important, Morris and colleagues paired capability levels with six Levels of Autonomy ( from Level 0 *No AI* and Level 1 *AI as a Tool* up to Level 5 *AI as an Agent)*, underscoring that capability does not force autonomy: engineers and societies choose how much independent authority a model is granted [12]."
         }
       ]
     },
@@ -387,7 +387,7 @@ export const article18: BlogPost = {
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Modern transformers excel at *interpolation*—combining patterns densely represented across trillions of training tokens. They struggle much more with *extrapolation* outside their training distribution, especially when a task demands holding multiple interacting rules in mind simultaneously or applying a rule differently depending on subtle context [13]. ARC-AGI-2 was explicitly constructed around these failure modes—symbolic interpretation, compositional reasoning, and contextual rule application—and demonstrated that simply scaling up training compute along log-linear curves does not close the gap on its own [13]. Test-time compute (allowing a model to generate long chains of thought or run verification loops) has yielded major breakthroughs in mathematics and programming, where answers can be verified automatically, but it remains far less reliable in messy, open-ended domains where no formal verifier exists."
+          "text": "Modern transformers excel at *interpolation*—combining patterns densely represented across trillions of training tokens. They struggle much more with *extrapolation* outside their training distribution, especially when a task demands holding multiple interacting rules in mind simultaneously or applying a rule differently depending on subtle context [13]. ARC-AGI-2 was explicitly constructed around these failure modes—symbolic interpretation, compositional reasoning, and contextual rule application—and demonstrated that simply scaling up training compute along log-linear curves does not close the gap on its own [13]. [Test-time compute](/blog/future-of-machine-learning-and-intelligent-computing) (allowing a model to generate long chains of thought or run verification loops) has yielded major breakthroughs in mathematics and programming, where answers can be verified automatically, but it remains far less reliable in messy, open-ended domains where no formal verifier exists."
         }
       ]
     },
@@ -436,7 +436,7 @@ export const article18: BlogPost = {
         },
         {
           "type": "paragraph",
-          "text": "Even in everyday software and consumer markets, adoption has moved at historic speed. Generative AI tools reached 53 percent global population adoption within three years— outpacing the historical adoption curves of both the personal computer and the internet—and generated an estimated \\$172 billion in annual consumer value in the United States by early 2026 [15]. Meanwhile, global corporate AI investment surged 130 percent year-over-year to \\$581.7 billion in 2025 [15]. At the same time, the economic footprint is uneven: employment among U.S. software developers aged 22 to 25 fell nearly 20 percent since 2024 even as headcount for older, more experienced developers grew—an early signal that narrow-to-emerging AI tools currently substitute most readily for well-scoped entry-level tasks while complementing senior judgment [15]."
+          "text": "Even in everyday software and consumer markets, adoption has moved at historic speed. [Generative AI](/blog/what-is-generative-ai-and-how-does-it-work) tools reached 53 percent global population adoption within three years— outpacing the historical adoption curves of both the personal computer and the internet—and generated an estimated \\$172 billion in annual consumer value in the United States by early 2026 [15]. Meanwhile, global corporate AI investment surged 130 percent year-over-year to \\$581.7 billion in 2025 [15]. At the same time, the economic footprint is uneven: employment among U.S. software developers aged 22 to 25 fell nearly 20 percent since 2024 even as headcount for older, more experienced developers grew—an early signal that narrow-to-emerging AI tools currently substitute most readily for well-scoped entry-level tasks while complementing senior judgment [15]."
         }
       ]
     },
@@ -832,21 +832,31 @@ export const article18: BlogPost = {
     }
   ],
   "relatedSlugs": [
+    "evolution-of-artificial-intelligence-rules-to-generative-ai",
+    "what-is-artificial-intelligence-complete-guide",
     "what-are-foundation-models",
-    "how-ai-models-evaluate-and-generate-predictions",
-    "future-of-machine-learning-and-intelligent-computing",
-    "evolution-of-artificial-intelligence-rules-to-generative-ai"
+    "future-of-machine-learning-and-intelligent-computing"
   ],
   "internalLinks": [
     {
-      "label": "About VIZRA & Core Creed",
-      "href": "/about",
-      "description": "Read how VIZRA separates live production capabilities from staging concepts with full honesty."
+      "label": "The Evolution of Artificial Intelligence: From Rules to Generative AI",
+      "href": "/blog/evolution-of-artificial-intelligence-rules-to-generative-ai",
+      "description": "Trace 70 years of artificial intelligence from Dartmouth 1956, symbolic logic, and AI winters to statistical ML, deep learning, and Transformers."
     },
     {
-      "label": "Public Documentation Centre",
-      "href": "/docs",
-      "description": "Review VIZRA's verified safety posture, 18+ governance controls, and EU AI Act provenance alignment."
+      "label": "What Is Artificial Intelligence? A Complete Guide",
+      "href": "/blog/what-is-artificial-intelligence-complete-guide",
+      "description": "Explore what artificial intelligence is using OECD, NIST, and EU AI Act definitions, comparing AI, machine learning, deep learning, and AI risks."
+    },
+    {
+      "label": "What Are Foundation Models?",
+      "href": "/blog/what-are-foundation-models",
+      "description": "Understand foundation models: self-supervised pre-training at scale, emergent capabilities, multimodal adaptation, licensing, and systemic AI risks."
+    },
+    {
+      "label": "The Future of Machine Learning and Intelligent Computing",
+      "href": "/blog/future-of-machine-learning-and-intelligent-computing",
+      "description": "Analyze the next decade of machine learning: test-time compute, neuro-symbolic reasoning, energy-efficient silicon, world models, and AI governance."
     }
   ],
   "body": [
