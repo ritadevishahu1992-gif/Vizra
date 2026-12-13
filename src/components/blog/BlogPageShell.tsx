@@ -1,0 +1,266 @@
+import React, { useEffect, useRef } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { ArrowUpRight, Sliders } from 'lucide-react';
+import { BlogNavbar } from './BlogNavbar';
+import { VizraLogo } from '../VizraLogo';
+import { openCookiePreferencesModal } from '../ui/CookieConsent';
+import { useOnboarding } from '../../context/OnboardingContext';
+import type { RouteSeoPayload } from '../../seo/routeMetadata';
+
+export interface BlogPageShellProps {
+  title: string;
+  description: string;
+  canonicalPath?: string | null;
+  noindex?: boolean;
+  seoPayloadOverride?: RouteSeoPayload | null;
+  onFocusSearch?: () => void;
+  children: React.ReactNode;
+}
+
+interface FooterLinkItem {
+  label: string;
+  to?: string;
+  onClick?: () => void;
+}
+
+const BLOG_FOOTER_COLUMNS: { title: string; links: FooterLinkItem[] }[] = [
+  {
+    title: 'Editorial',
+    links: [
+      { label: 'VIZRA Blog', to: '/blog' },
+      { label: 'Artificial Intelligence', to: '/blog/category/artificial-intelligence' },
+      { label: 'Tutorials & Guides', to: '/blog/category/tutorials-and-guides' },
+      { label: 'Technology & Innovation', to: '/blog/category/technology-and-innovation' },
+      { label: 'Technical Troubleshooting', to: '/blog/category/technical-troubleshooting' },
+      { label: 'Search & Digital Visibility', to: '/blog/category/search-and-digital-visibility' },
+      { label: 'Development & No-Code', to: '/blog/category/development-and-no-code' },
+    ],
+  },
+  {
+    title: 'Platform',
+    links: [
+      { label: 'Home', to: '/' },
+      { label: 'Omnia AI Workspace', to: '/ai' },
+      { label: 'Features Overview', to: '/features' },
+      { label: 'Creative Studio', to: '/studio' },
+      { label: 'Free Prompt Optimizer', to: '/free-ai-prompt-optimizer' },
+      { label: 'Pricing & Plans', to: '/pricing' },
+    ],
+  },
+  {
+    title: 'Documentation & Trust',
+    links: [
+      { label: 'Documentation', to: '/docs' },
+      { label: 'Public Knowledge Base', to: '/knowledge' },
+      { label: 'Editorial Policy', to: '/editorial-policy' },
+      { label: 'Authors & Editors', to: '/authors' },
+      { label: 'About VIZRA', to: '/about' },
+      { label: 'Contact', to: '/contact' },
+    ],
+  },
+  {
+    title: 'Legal & Privacy',
+    links: [
+      { label: 'Privacy Policy', to: '/privacy-policy' },
+      { label: 'Terms & Conditions', to: '/terms-and-conditions' },
+      { label: 'Cookie Policy', to: '/cookie-policy' },
+      { label: 'Advertising Disclosure', to: '/advertising-disclosure' },
+      { label: 'AI Disclaimer', to: '/ai-disclaimer' },
+      { label: 'Acceptable Use Policy', to: '/acceptable-use-policy' },
+      {
+        label: 'Cookie Settings',
+        onClick: () => openCookiePreferencesModal('Footer Settings'),
+      },
+    ],
+  },
+];
+
+function canonicalMatchesInitialPath(pathname: string): boolean {
+  if (typeof document === 'undefined') return false;
+  const canonicalEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (!canonicalEl?.href) return false;
+  try {
+    const canonicalPath = new URL(canonicalEl.href).pathname.replace(/\/+$/, '') || '/';
+    const currentPath = pathname.replace(/\/+$/, '') || '/';
+    return canonicalPath === currentPath;
+  } catch {
+    return false;
+  }
+}
+
+export const BlogPageShell: React.FC<BlogPageShellProps> = ({
+  title,
+  description,
+  canonicalPath,
+  noindex,
+  seoPayloadOverride,
+  onFocusSearch,
+  children,
+}) => {
+  const location = useLocation();
+  const { openOnboarding } = useOnboarding();
+  const isInitialMountRef = useRef(true);
+  const legalEntityDisplay =
+    (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_LEGAL_ENTITY_NAME ||
+    'VIZRA AI Creative Studio';
+
+  useEffect(() => {
+    const isInitial = isInitialMountRef.current;
+    isInitialMountRef.current = false;
+
+    let cancelled = false;
+    const shouldSkipInitialMetadataChunk =
+      isInitial && !seoPayloadOverride && canonicalMatchesInitialPath(location.pathname);
+
+    if (!shouldSkipInitialMetadataChunk) {
+      void import('../../seo/routeMetadata').then(
+        ({ resolveRouteSeoPayload, applySeoToDocument }) => {
+          if (cancelled) return;
+          const seoPayload =
+            seoPayloadOverride ||
+            resolveRouteSeoPayload(location.pathname, {
+              title,
+              description,
+              canonicalPath,
+              noindex,
+            });
+          applySeoToDocument(seoPayload);
+        }
+      );
+    }
+
+    if (location.hash) {
+      const targetId = location.hash.slice(1);
+      const targetEl = document.getElementById(targetId);
+      if (targetEl) {
+        const timer = window.setTimeout(() => {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 80);
+        return () => {
+          cancelled = true;
+          window.clearTimeout(timer);
+        };
+      }
+    }
+
+    if (!isInitial) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    title,
+    description,
+    canonicalPath,
+    noindex,
+    seoPayloadOverride,
+    location.pathname,
+    location.hash,
+  ]);
+
+  return (
+    <div className="vizra-blog-light min-h-screen bg-white text-[#202124] font-inter selection:bg-[#C81E1E] selection:text-white flex flex-col justify-between overflow-x-clip">
+      <BlogNavbar onFocusSearch={onFocusSearch} />
+
+      <main
+        className="flex-1 relative z-0 bg-white"
+        style={{ paddingBottom: 'var(--vizra-cookie-bar-offset, 0px)' }}
+      >
+        {children}
+      </main>
+
+      <footer className="w-full border-t border-[#E5E7EB] bg-[#F8F9FA] text-[#5F6368] pt-14 pb-10 px-4 sm:px-6 lg:px-10">
+        <div className="max-w-[1240px] mx-auto">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 pb-12 border-b border-[#E5E7EB]">
+            <div className="lg:col-span-4 space-y-3.5">
+              <Link
+                to="/"
+                className="inline-flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E] rounded-sm"
+              >
+                <VizraLogo size={22} />
+                <span className="font-display text-[17px] font-semibold tracking-tight text-[#18181B]">
+                  Vizra
+                </span>
+              </Link>
+              <p className="text-[13.5px] leading-relaxed text-[#5F6368] max-w-sm">
+                Independent technical documentation, AI research guides, and practical engineering resources from VIZRA.
+              </p>
+              <div className="flex flex-wrap items-center gap-4 pt-1 text-[13px]">
+                <Link
+                  to="/ai"
+                  className="inline-flex items-center gap-1 font-medium text-[#1F2328] hover:text-[#C81E1E] transition-colors"
+                >
+                  <span>Open Omnia Workspace</span>
+                  <ArrowUpRight size={13} aria-hidden="true" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => openOnboarding('blog_footer')}
+                  className="text-[#C81E1E] hover:underline underline-offset-4 font-medium cursor-pointer"
+                >
+                  60-second walkthrough
+                </button>
+              </div>
+            </div>
+
+            <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-8">
+              {BLOG_FOOTER_COLUMNS.map((col) => (
+                <div key={col.title} className="space-y-3">
+                  <h2 className="text-[12.5px] font-semibold text-[#1F2328]">
+                    {col.title}
+                  </h2>
+                  <ul className="space-y-2">
+                    {col.links.map((item) => (
+                      <li key={item.label}>
+                        {item.onClick ? (
+                          <button
+                            type="button"
+                            onClick={item.onClick}
+                            className="text-[13px] text-[#5F6368] hover:text-[#1F2328] transition-colors text-left cursor-pointer"
+                          >
+                            {item.label}
+                          </button>
+                        ) : (
+                          <Link
+                            to={item.to || '/'}
+                            className="text-[13px] text-[#5F6368] hover:text-[#1F2328] transition-colors"
+                          >
+                            {item.label}
+                          </Link>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-[12.5px] text-[#5F6368]">
+            <p>
+              &copy; {new Date().getFullYear()} {legalEntityDisplay}. All rights reserved.
+            </p>
+            <div className="flex flex-wrap items-center gap-4">
+              <Link to="/sitemap.xml" className="hover:text-[#1F2328] transition-colors">
+                Sitemap
+              </Link>
+              <Link to="/editorial-policy" className="hover:text-[#1F2328] transition-colors">
+                Editorial Policy
+              </Link>
+              <button
+                type="button"
+                onClick={() => openCookiePreferencesModal('Footer Settings')}
+                className="inline-flex items-center gap-1.5 text-[#3C4043] hover:text-[#C81E1E] transition-colors cursor-pointer"
+              >
+                <Sliders size={12} aria-hidden="true" />
+                <span>Cookie Settings</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+};

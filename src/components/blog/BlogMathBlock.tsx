@@ -23,7 +23,7 @@ export const BlogMathBlock: React.FC<BlogMathBlockProps> = ({
   return (
     <figure className="my-7">
       <div
-        className="w-full overflow-x-auto rounded-xl bg-neutral-100/90 dark:bg-[#101010] border border-neutral-200 dark:border-white/[0.08] px-4 py-4 sm:px-6 sm:py-5 text-neutral-900 dark:text-neutral-100"
+        className="w-full overflow-x-auto rounded-lg bg-[#F8F9FA] border border-[#E5E7EB] px-4 py-4 sm:px-6 sm:py-5 text-[#1F2328]"
         aria-label={caption || 'Mathematical formula'}
       >
         <div
@@ -32,7 +32,7 @@ export const BlogMathBlock: React.FC<BlogMathBlockProps> = ({
         />
       </div>
       {caption && (
-        <figcaption className="mt-2.5 text-xs font-mono text-neutral-500 dark:text-neutral-400 tracking-wide">
+        <figcaption className="mt-2 text-[12.5px] text-[#5F6368]">
           {caption}
         </figcaption>
       )}

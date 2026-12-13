@@ -1,5 +1,6 @@
 import { SITE_HOST, SITE_ORIGIN, OG_IMAGE_WIDTH, OG_IMAGE_HEIGHT } from '../config/siteConfig';
 import { KNOWLEDGE_PAGES } from '../data/knowledgePagesData';
+import { getBlogCategoryBySlug } from '../data/blogCategories';
 
 export type OgCompositionVariant =
   | 'home-workspace'
@@ -140,10 +141,10 @@ const RAW_STATIC_PAGE_OG_SPECS: readonly PageOgSpec[] = [
   {
     routePath: '/blog',
     ogPath: '/og/blog.png',
-    eyebrow: 'VIZRA · RESEARCH & MONOGRAPHS',
-    headline: 'Ideas, Knowledge & Insights.',
-    subheadline: 'Fact-checked technical monographs on AI foundations, transformers, and generative systems.',
-    alt: 'VIZRA Blog — Ideas, Knowledge & Insights.',
+    eyebrow: 'VIZRA · EDITORIAL & TECHNICAL GUIDES',
+    headline: 'Knowledge for a World Powered by AI.',
+    subheadline: 'Explore practical AI guides, development tutorials, technical troubleshooting, and technology insights.',
+    alt: 'VIZRA Blog — Knowledge for a World Powered by AI.',
     composition: 'blog-masthead',
     footerPath: 'vizra.vercel.app/blog',
     variantSeed: 9,
@@ -504,6 +505,21 @@ export function resolveRouteOgImage(
       height: OG_IMAGE_HEIGHT,
       alt: spec.alt,
     };
+  }
+
+  // Blog category landing pages (/blog/category/:slug) use their bespoke 16:9 category editorial artwork
+  if (canonicalPath.startsWith('/blog/category/')) {
+    const categorySlug = canonicalPath.slice('/blog/category/'.length).split('/')[0];
+    const category = getBlogCategoryBySlug(categorySlug);
+    if (category) {
+      return {
+        url: resolveAbsoluteOgUrl(category.image),
+        path: category.image,
+        width: '1280',
+        height: '720',
+        alt: category.imageAlt,
+      };
+    }
   }
 
   // Localized blog index (/blog/:lang) uses the Blog OG image with localized alt

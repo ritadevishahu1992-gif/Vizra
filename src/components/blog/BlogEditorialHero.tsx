@@ -1,155 +1,133 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, Globe, Sigma } from 'lucide-react';
+import { ArrowRight, Search, X } from 'lucide-react';
+import {
+  BlogLanguageSelector,
+  type LanguageCoverageItem,
+} from './BlogLanguageSelector';
+import type { BlogPostSummary } from '../../data/blog/types';
+import { getLocalizedBlogPath } from '../../data/blogLanguages';
 
 export interface BlogEditorialHeroProps {
   totalArticles: number;
+  totalCategories: number;
   totalLanguages: number;
+  searchQuery: string;
+  onSearchChange: (value: string) => void;
+  filteredCount: number;
+  isFiltering: boolean;
+  activeLanguage: string;
+  languageCoverage: Record<string, LanguageCoverageItem>;
+  featuredHighlight?: BlogPostSummary;
+  searchInputRef?: React.RefObject<HTMLInputElement | null>;
 }
 
 export const BlogEditorialHero: React.FC<BlogEditorialHeroProps> = ({
   totalArticles,
+  totalCategories,
   totalLanguages,
+  searchQuery,
+  onSearchChange,
+  filteredCount,
+  isFiltering,
+  activeLanguage,
+  languageCoverage,
+  featuredHighlight,
+  searchInputRef,
 }) => {
-  const [heroImgFailed, setHeroImgFailed] = useState(false);
-
   return (
     <section
       aria-labelledby="vizra-blog-hero-heading"
-      className="pt-20 sm:pt-24 lg:pt-28 pb-8 sm:pb-10 lg:pb-12 px-4 sm:px-6 lg:px-10 max-w-[1240px] mx-auto"
+      className="border-b border-[#E5E7EB] bg-white"
     >
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-8 lg:gap-10 xl:gap-12 items-center">
-        {/* Editorial Introduction */}
-        <div className="lg:col-span-7 space-y-4 sm:space-y-5 min-w-0">
-          <div className="space-y-2.5">
-            <p className="font-mono text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.14em] text-[#C81E1E] dark:text-[#F25447] leading-relaxed">
-              VIZRA Global Editorial · {totalLanguages} Languages · AI Foundations, ML &amp; Generative AI
-            </p>
-            <h1
-              id="vizra-blog-hero-heading"
-              className="font-display text-[1.95rem] leading-[1.08] sm:text-[2.75rem] lg:text-[3.35rem] font-semibold tracking-[-0.03em] text-neutral-950 dark:text-[#F5F5F5] [text-wrap:balance]"
-            >
-              Technical Monographs on Modern{' '}
-              <span className="text-[#C81E1E] dark:text-[#EB3B2D]">
-                Artificial Intelligence
-              </span>
-            </h1>
+      <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-10 pt-10 pb-10 sm:pt-14 sm:pb-12">
+        <div className="max-w-[780px] space-y-5">
+          {/* Quiet unboxed editorial kicker */}
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-[#5F6368] tabular-nums">
+            <span className="font-semibold text-[#C81E1E]">VIZRA Editorial</span>
+            <span aria-hidden="true" className="text-[#D1D5DB]">·</span>
+            <span>{totalArticles} published articles</span>
+            <span aria-hidden="true" className="text-[#D1D5DB]">·</span>
+            <span>{totalCategories} subject categories</span>
+            <span aria-hidden="true" className="text-[#D1D5DB]">·</span>
+            <span>{totalLanguages} languages</span>
           </div>
 
-          <p className="text-[15px] sm:text-base lg:text-[17px] leading-[1.65] text-neutral-700 dark:text-neutral-300 max-w-[62ch]">
-            Independently audited, source-verified essays examining how modern AI works—from symbolic logic, neural networks, and training pipelines to transformers, foundation models, LLMs, diffusion models, multimodal systems, RAG, fine-tuning, and AI reliability.
+          {/* Primary Heading */}
+          <h1
+            id="vizra-blog-hero-heading"
+            className="font-display text-[2rem] leading-[1.12] sm:text-[2.65rem] lg:text-[3rem] font-semibold tracking-[-0.025em] text-[#1F2328] [text-wrap:balance]"
+          >
+            Knowledge for a world powered by AI.
+          </h1>
+
+          {/* Description */}
+          <p className="text-[16px] sm:text-[17.5px] leading-[1.65] text-[#5F6368] max-w-[62ch]">
+            Explore practical AI guides, development tutorials, technology insights and solutions that help you understand and build better.
           </p>
 
-          {/* Publication Statistics Strip (Dynamic & Unboxed) */}
-          <div
-            aria-label="Publication statistics"
-            className="pt-1 flex flex-wrap items-center gap-y-2 gap-x-3 sm:gap-x-4 text-xs sm:text-[13px] font-medium text-neutral-700 dark:text-neutral-300 tabular-nums"
-          >
-            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-              <BookOpen
-                size={14}
-                className="text-neutral-500 dark:text-neutral-400 shrink-0"
+          {/* Search Bar & Language Selector */}
+          <div className="pt-2 flex flex-col sm:flex-row sm:items-center gap-3">
+            <div className="relative flex-1 max-w-[540px]">
+              <label htmlFor="vizra-blog-search" className="sr-only">
+                Search articles by topic, keyword, or concept
+              </label>
+              <Search
+                size={16}
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5F6368] pointer-events-none"
                 aria-hidden="true"
               />
-              <span>{totalArticles} Published Monographs</span>
-            </span>
-            <span
-              className="text-neutral-300 dark:text-white/20 select-none"
-              aria-hidden="true"
-            >
-              |
-            </span>
-            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-              <Globe
-                size={14}
-                className="text-neutral-500 dark:text-neutral-400 shrink-0"
-                aria-hidden="true"
+              <input
+                ref={searchInputRef}
+                id="vizra-blog-search"
+                type="search"
+                value={searchQuery}
+                onChange={(e) => onSearchChange(e.target.value)}
+                placeholder="Search articles, guides, models, or topics..."
+                autoComplete="off"
+                className="w-full h-11 pl-10 pr-20 rounded-lg bg-[#F8F9FA] hover:bg-[#F3F4F6] focus:bg-white border border-[#D1D5DB] focus:border-[#C81E1E] focus:outline-none focus:ring-2 focus:ring-[#C81E1E]/15 text-[14.5px] text-[#1F2328] placeholder:text-[#70757A] transition-colors"
               />
-              <span>{totalLanguages} World Languages</span>
-            </span>
-            <span
-              className="text-neutral-300 dark:text-white/20 select-none"
-              aria-hidden="true"
-            >
-              |
-            </span>
-            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-              <Sigma
-                size={14}
-                className="text-neutral-500 dark:text-neutral-400 shrink-0"
-                aria-hidden="true"
-              />
-              <span>KaTeX Mathematics</span>
-            </span>
-          </div>
-
-          {/* Editorial Governance Links */}
-          <div className="pt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-neutral-600 dark:text-neutral-400">
-            <Link
-              to="/editorial-policy"
-              className="text-[#C81E1E] dark:text-[#F25447] hover:underline underline-offset-4 transition-colors"
-            >
-              Editorial Policy
-            </Link>
-            <span aria-hidden="true" className="text-neutral-400 dark:text-neutral-600">
-              ·
-            </span>
-            <Link
-              to="/authors"
-              className="text-neutral-700 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white underline-offset-4 hover:underline transition-colors"
-            >
-              Editors &amp; Reviewers
-            </Link>
-          </div>
-        </div>
-
-        {/* Scientific AI Research Visual */}
-        <div className="lg:col-span-5 min-w-0">
-          <figure className="relative rounded-2xl overflow-hidden border border-neutral-200 dark:border-white/[0.1] bg-[#080808] aspect-[16/9] max-h-[240px] sm:max-h-[300px] lg:max-h-none w-full">
-            {!heroImgFailed ? (
-              <img
-                src="/images/blog/vizra-blog-neural-hero.jpg"
-                alt="Scientific wireframe visualization of a neural network and artificial intelligence brain architecture illuminated in white and crimson over a deep black studio surface with flanking neural graph schematics"
-                width={1280}
-                height={720}
-                loading="eager"
-                fetchPriority="high"
-                decoding="async"
-                referrerPolicy="no-referrer"
-                onError={() => setHeroImgFailed(true)}
-                className="w-full h-full object-cover object-center select-none"
-              />
-            ) : (
-              <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#080808]">
-                <svg
-                  viewBox="0 0 240 120"
-                  className="w-40 h-20 text-white/80 mb-3"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <circle cx="48" cy="36" r="4" fill="#F5F5F5" />
-                  <circle cx="48" cy="84" r="4" fill="#F5F5F5" />
-                  <circle cx="120" cy="24" r="4" fill="#F5F5F5" />
-                  <circle cx="120" cy="60" r="5" fill="#EB3B2D" />
-                  <circle cx="120" cy="96" r="4" fill="#F5F5F5" />
-                  <circle cx="192" cy="42" r="4" fill="#EB3B2D" />
-                  <circle cx="192" cy="78" r="4" fill="#EB3B2D" />
-                  <path
-                    d="M52 36L116 24M52 36L115 60M52 84L115 60M52 84L116 96M124 24L188 42M125 60L188 42M125 60L188 78M124 96L188 78"
-                    stroke="currentColor"
-                    strokeOpacity="0.35"
-                    strokeWidth="1.2"
-                  />
-                </svg>
-                <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-400">
-                  VIZRA AI Research Monographs
-                </span>
+              <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
+                {isFiltering && (
+                  <span className="font-mono text-[11px] text-[#5F6368] tabular-nums pr-1">
+                    {filteredCount}/{totalArticles}
+                  </span>
+                )}
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => onSearchChange('')}
+                    aria-label="Clear search query"
+                    className="h-7 w-7 rounded-md inline-flex items-center justify-center text-[#5F6368] hover:text-[#1F2328] hover:bg-[#E5E7EB]/70 transition-colors cursor-pointer"
+                  >
+                    <X size={14} aria-hidden="true" />
+                  </button>
+                )}
               </div>
-            )}
-            <figcaption className="sr-only">
-              VIZRA Editorial Research: Neural network topology and technical monograph visualization.
-            </figcaption>
-          </figure>
+            </div>
+
+            <div className="shrink-0">
+              <BlogLanguageSelector
+                currentLanguage={activeLanguage}
+                languageCoverage={languageCoverage}
+                totalArticles={totalArticles}
+              />
+            </div>
+          </div>
+
+          {/* Optional Quiet Featured Reference Strip */}
+          {featuredHighlight && (
+            <div className="pt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px] text-[#5F6368]">
+              <span className="font-medium text-[#1F2328]">Featured guide:</span>
+              <Link
+                to={getLocalizedBlogPath(activeLanguage, featuredHighlight.slug)}
+                className="inline-flex items-center gap-1 text-[#C81E1E] hover:underline underline-offset-4 font-medium"
+              >
+                <span>{featuredHighlight.title}</span>
+                <ArrowRight size={13} aria-hidden="true" />
+              </Link>
+            </div>
+          )}
         </div>
       </div>
     </section>

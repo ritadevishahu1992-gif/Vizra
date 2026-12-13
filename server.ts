@@ -3533,6 +3533,84 @@ Revise only where necessary. Do not expose this checklist or describe internal r
     res.json(blogKnowledgeBase.getStatus());
   });
 
+  // Blog Editorial Newsletter Subscription (rate-limited, deduplicated, read-only FS safe)
+  const newsletterSubscribersMemory = new Set<string>();
+  const NEWSLETTER_STORE_PATH = path.resolve(process.cwd(), 'data', 'blog_newsletter_subscribers.json');
+
+  app.post('/api/blog/newsletter', contactRateLimiter.getMiddleware(), (req, res) => {
+    const rawEmail = typeof req.body?.email === 'string' ? req.body.email.trim() : '';
+    const source =
+      typeof req.body?.source === 'string' && req.body.source.trim()
+        ? req.body.source.trim().slice(0, 64)
+        : 'vizra_blog';
+
+    if (
+      !rawEmail ||
+      rawEmail.length > 254 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(rawEmail)
+    ) {
+      res.status(400).json({
+        ok: false,
+        error: 'Please enter a valid email address.',
+      });
+      return;
+    }
+
+    const normalizedEmail = rawEmail.toLowerCase();
+    let storedList: Array<{ email: string; source: string; subscribedAt: string }> = [];
+    try {
+      if (fs.existsSync(NEWSLETTER_STORE_PATH)) {
+        const parsed = JSON.parse(fs.readFileSync(NEWSLETTER_STORE_PATH, 'utf-8'));
+        if (Array.isArray(parsed)) {
+          storedList = parsed;
+          for (const item of parsed) {
+            if (typeof item?.email === 'string') {
+              newsletterSubscribersMemory.add(item.email.toLowerCase());
+            }
+          }
+        }
+      }
+    } catch {
+      // Read-only or unavailable filesystem falls back cleanly to in-memory set
+    }
+
+    if (newsletterSubscribersMemory.has(normalizedEmail)) {
+      res.status(200).json({
+        ok: true,
+        subscribed: true,
+        duplicate: true,
+        message: 'You are already subscribed to VIZRA editorial updates.',
+      });
+      return;
+    }
+
+    newsletterSubscribersMemory.add(normalizedEmail);
+    try {
+      const dir = path.dirname(NEWSLETTER_STORE_PATH);
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+      }
+      storedList.unshift({
+        email: normalizedEmail,
+        source,
+        subscribedAt: new Date().toISOString(),
+      });
+      if (storedList.length > 5000) {
+        storedList = storedList.slice(0, 5000);
+      }
+      fs.writeFileSync(NEWSLETTER_STORE_PATH, JSON.stringify(storedList, null, 2), 'utf-8');
+    } catch {
+      // Serverless read-only FS fallback: subscription still confirmed cleanly
+    }
+
+    res.status(201).json({
+      ok: true,
+      subscribed: true,
+      message:
+        'Subscribed. You will receive notifications when new VIZRA technical guides and monographs publish.',
+    });
+  });
+
   // Admin-Only Blog Knowledge Base Synchronization (publish, update, unpublish/delete, or full resync)
   app.post(
     '/api/blog/knowledge/sync',

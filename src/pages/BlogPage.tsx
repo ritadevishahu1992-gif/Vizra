@@ -1,30 +1,38 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import {
-  FileText,
-  BookOpen,
-  Layers,
-  Cpu,
   ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  ChevronRight,
+  Clock,
+  FileText,
+  Globe,
   Search,
   X,
-  Globe,
-  Clock,
 } from 'lucide-react';
-import { PageLayout } from '../components/PageLayout';
+import { BlogPageShell } from '../components/blog/BlogPageShell';
 import { BlogArticleView } from '../components/blog/BlogArticleView';
 import { BlogEditorialHero } from '../components/blog/BlogEditorialHero';
+import { BlogCategorySection } from '../components/blog/BlogCategorySection';
 import {
   EditorialArticleCard,
   LeadMonographCard,
 } from '../components/blog/BlogEditorialCards';
-import {
-  BlogLanguageSelector,
-  type LanguageCoverageItem,
-} from '../components/blog/BlogLanguageSelector';
+import { BlogNewsletterSection } from '../components/blog/BlogNewsletterSection';
+import type { LanguageCoverageItem } from '../components/blog/BlogLanguageSelector';
 import { getPublishedBlogSummaries } from '../data/blogSummaries';
 import { loadPublishedBlogPost } from '../data/blogPostLoader';
 import type { BlogPost, BlogPostSummary } from '../data/blog/types';
+import {
+  BLOG_CATEGORIES,
+  getArticlesForCategory,
+  getBlogCategoryBySlug,
+  getCategoryArticleCounts,
+  resolveArticleCategorySlug,
+  selectFeaturedArticles,
+  type BlogCategorySlug,
+} from '../data/blogCategories';
 import {
   DEFAULT_BLOG_LANGUAGE,
   TOTAL_BLOG_LANGUAGES,
@@ -44,28 +52,37 @@ import {
 const SUGGESTED_SEARCH_TOPICS = [
   'transformers',
   'neural networks',
-  'diffusion models',
-  'gradient descent',
-  'RAG',
   'fine-tuning',
+  'RAG',
+  'prompt engineering',
+  'hallucinations',
 ];
 
-const SERIES_SECTION_DESCRIPTIONS: Record<string, string> = {
-  'Batch 1 · AI Foundations':
-    'Symbolic reasoning, neural architectures, training paradigms, hardware accelerators, data pipelines, natural language processing, and computer vision.',
-  'Batch 2 · Machine Learning & Advanced AI':
-    'Optimization theory, regularization, backpropagation, foundation models, attention mechanisms, evaluation benchmarks, edge inference, and future compute.',
-  'Batch 3 · Generative AI & LLMs':
-    'Large language models, image and video synthesis, multimodal architectures, speech systems, prompt engineering, context windows, RAG, and reliability.',
-};
+const ARTICLES_PER_PAGE = 9;
 
 export const BlogPage: React.FC = () => {
-  const params = useParams<{ lang?: string; slug?: string }>();
+  const params = useParams<{ lang?: string; slug?: string; categorySlug?: string }>();
+  const location = useLocation();
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedSeries, setSelectedSeries] = useState<string>('ALL');
+  const [selectedCategory, setSelectedCategory] = useState<'ALL' | BlogCategorySlug>('ALL');
+  const [visibleCount, setVisibleCount] = useState(ARTICLES_PER_PAGE);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Disambiguate /blog, /blog/:lang, /blog/:slug, and /blog/:lang/:slug
+  const activeCategoryDef = useMemo(
+    () => (params.categorySlug ? getBlogCategoryBySlug(params.categorySlug) : undefined),
+    [params.categorySlug]
+  );
+  const isUnknownCategoryRoute = Boolean(params.categorySlug && !activeCategoryDef);
+
+  // Disambiguate /blog, /blog/category/:categorySlug, /blog/:lang, /blog/:slug, and /blog/:lang/:slug
   const { activeLanguage, activeSlug, isInvalidLanguageRoute } = useMemo(() => {
+    if (params.categorySlug) {
+      return {
+        activeLanguage: DEFAULT_BLOG_LANGUAGE,
+        activeSlug: undefined,
+        isInvalidLanguageRoute: false,
+      };
+    }
     if (params.lang && params.slug) {
       const norm = normalizeBlogLanguageCode(params.lang);
       return {
@@ -94,12 +111,27 @@ export const BlogPage: React.FC = () => {
       activeSlug: undefined,
       isInvalidLanguageRoute: false,
     };
-  }, [params.lang, params.slug]);
+  }, [params.categorySlug, params.lang, params.slug]);
 
   const langMeta = useMemo(
     () => getBlogLanguageOrDefault(activeLanguage),
     [activeLanguage]
   );
+
+  // Reset pagination & local category filter when navigating across blog routes
+  useEffect(() => {
+    setVisibleCount(ARTICLES_PER_PAGE);
+    setSearchQuery('');
+    setSelectedCategory('ALL');
+  }, [params.categorySlug, params.slug, params.lang]);
+
+  // Support /blog?focus=search from article page navbar
+  useEffect(() => {
+    const query = new URLSearchParams(location.search);
+    if (query.get('focus') === 'search' && searchInputRef.current) {
+      window.setTimeout(() => searchInputRef.current?.focus(), 120);
+    }
+  }, [location.search]);
 
   const staticPublishedPosts = useMemo(() => getPublishedBlogSummaries(), []);
   const [staticActivePost, setStaticActivePost] = useState<BlogPost | undefined>(undefined);
@@ -129,7 +161,6 @@ export const BlogPage: React.FC = () => {
     };
   }, [activeSlug, isInvalidLanguageRoute]);
 
-  // Live localized data states
   const [languageCoverage, setLanguageCoverage] = useState<
     Record<string, LanguageCoverageItem>
   >({});
@@ -166,7 +197,7 @@ export const BlogPage: React.FC = () => {
     };
   }, []);
 
-  // Fetch localized blog listing when on index (/blog or /blog/:lang)
+  // Fetch localized blog listing when on index or category page
   useEffect(() => {
     if (activeSlug || isInvalidLanguageRoute) return;
     let active = true;
@@ -201,16 +232,13 @@ export const BlogPage: React.FC = () => {
     )
       .then(async (res) => {
         if (!res.ok) {
-          if (res.status === 404) {
-            if (active) setArticleNotFoundRemote(true);
-          }
+          if (res.status === 404 && active) setArticleNotFoundRemote(true);
           return null;
         }
         return (await res.json()) as LocalizedBlogArticleResponse;
       })
       .then((data) => {
-        if (!active) return;
-        setLocalizedArticleResp(data);
+        if (active) setLocalizedArticleResp(data);
       })
       .catch(() => {})
       .finally(() => {
@@ -221,7 +249,7 @@ export const BlogPage: React.FC = () => {
     };
   }, [activeLanguage, activeSlug, isInvalidLanguageRoute]);
 
-  // Merge localized titles/excerpts/dynamic articles onto the blog catalog for display
+  // Merge localized titles/excerpts and any dynamically published backend articles
   const publishedPosts = useMemo<BlogPostSummary[]>(() => {
     if (!localizedListing || localizedListing.items.length === 0) {
       return staticPublishedPosts;
@@ -241,7 +269,6 @@ export const BlogPage: React.FC = () => {
           featuredImageAlt: item.featuredImageAlt || base.featuredImageAlt,
         };
       }
-      // Dynamically published article from backend store
       return {
         number: item.number,
         slug: item.slug,
@@ -254,8 +281,8 @@ export const BlogPage: React.FC = () => {
         status: 'published',
         category: item.category,
         series: item.series,
-        author: 'VIZRA Editorial Research Desk',
-        authorRole: 'Editorial Research & Technical Review',
+        author: 'VIZRA Editorial Research',
+        authorRole: 'AI Engineering & Technical Editorial Desk',
         readTimeMinutes: item.readingTimeMinutes,
         primaryKeyword: item.primaryKeyword,
         secondaryKeywords: [],
@@ -269,31 +296,40 @@ export const BlogPage: React.FC = () => {
     });
   }, [staticPublishedPosts, localizedListing]);
 
+  // Sort latest-first for the Latest Articles feed while preserving deterministic tie-breaking
+  const latestSortedPosts = useMemo(() => {
+    return [...publishedPosts].sort((a, b) => {
+      const dateDiff = (b.publishedAt || '').localeCompare(a.publishedAt || '');
+      if (dateDiff !== 0) return dateDiff;
+      return b.number - a.number;
+    });
+  }, [publishedPosts]);
+
+  // Real dynamic counts per editorial category (zero fabricated numbers)
+  const categoryCounts = useMemo(
+    () => getCategoryArticleCounts(publishedPosts),
+    [publishedPosts]
+  );
+
+  // Curated Featured Articles (1 lead + 3 supporting from real published records)
+  const featuredSelection = useMemo(
+    () => selectFeaturedArticles(publishedPosts),
+    [publishedPosts]
+  );
+
   const activePost: BlogPost | undefined =
     localizedArticleResp?.article || staticActivePost;
 
-  const seriesOptions = useMemo(() => {
-    const unique = Array.from(new Set(publishedPosts.map((p) => p.series)));
-    return ['ALL', ...unique];
-  }, [publishedPosts]);
-
-  const seriesCounts = useMemo(() => {
-    const counts: Record<string, number> = { ALL: publishedPosts.length };
-    for (const post of publishedPosts) {
-      counts[post.series] = (counts[post.series] || 0) + 1;
-    }
-    return counts;
-  }, [publishedPosts]);
-
-  // Search across titles, descriptions, excerpts, topics, keywords, series, and numbers
-  const filteredPosts = useMemo(() => {
+  // Filtered list for Latest Articles & Search
+  const filteredLatestPosts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return publishedPosts.filter((post) => {
-      if (selectedSeries !== 'ALL' && post.series !== selectedSeries) {
+    return latestSortedPosts.filter((post) => {
+      const catSlug = resolveArticleCategorySlug(post);
+      if (selectedCategory !== 'ALL' && catSlug !== selectedCategory) {
         return false;
       }
       if (!q) return true;
-      const paddedNumber = String(post.number).padStart(2, '0');
+      const catDef = getBlogCategoryBySlug(catSlug);
       return (
         post.title.toLowerCase().includes(q) ||
         post.seoTitle.toLowerCase().includes(q) ||
@@ -304,24 +340,29 @@ export const BlogPage: React.FC = () => {
         post.category.toLowerCase().includes(q) ||
         post.series.toLowerCase().includes(q) ||
         post.author.toLowerCase().includes(q) ||
-        paddedNumber === q ||
-        `article ${paddedNumber}`.includes(q)
+        (catDef?.name.toLowerCase().includes(q) ?? false) ||
+        (catDef?.topics.some((t) => t.toLowerCase().includes(q)) ?? false)
       );
     });
-  }, [publishedPosts, searchQuery, selectedSeries]);
+  }, [latestSortedPosts, searchQuery, selectedCategory]);
 
-  // Group unfiltered posts dynamically by editorial batch/series
-  const groupedUnfilteredSeries = useMemo(() => {
-    const map = new Map<string, BlogPostSummary[]>();
-    for (const post of filteredPosts) {
-      const list = map.get(post.series) || [];
-      list.push(post);
-      map.set(post.series, list);
-    }
-    return Array.from(map.entries());
-  }, [filteredPosts]);
+  // Filtered list for Dedicated Category Page (/blog/category/:categorySlug)
+  const categoryPagePosts = useMemo(() => {
+    if (!activeCategoryDef) return [];
+    const base = getArticlesForCategory(latestSortedPosts, activeCategoryDef.slug);
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return base;
+    return base.filter(
+      (post) =>
+        post.title.toLowerCase().includes(q) ||
+        post.description.toLowerCase().includes(q) ||
+        post.excerpt.toLowerCase().includes(q) ||
+        post.primaryKeyword.toLowerCase().includes(q) ||
+        post.secondaryKeywords.some((kw) => kw.toLowerCase().includes(q))
+    );
+  }, [activeCategoryDef, latestSortedPosts, searchQuery]);
 
-  // Build multilingual SEO payload for individual article view
+  // Multilingual SEO payload for individual article view
   const articleSeoOverride = useMemo(() => {
     if (!activeSlug || !activePost) return null;
     const isTranslatedAndPublished =
@@ -338,9 +379,9 @@ export const BlogPage: React.FC = () => {
     });
   }, [activeSlug, activePost, activeLanguage, localizedArticleResp]);
 
-  // Build multilingual SEO payload for localized blog index view
+  // Multilingual SEO payload for localized blog index view
   const indexSeoOverride = useMemo(() => {
-    if (activeSlug || isInvalidLanguageRoute) return null;
+    if (activeSlug || activeCategoryDef || isInvalidLanguageRoute) return null;
     if (activeLanguage === DEFAULT_BLOG_LANGUAGE) return null;
     const hasPublished = (localizedListing?.translatedPublishedCount ?? 0) > 0;
     return resolveRouteSeoPayload(`/blog/${langMeta.code}`, {
@@ -350,17 +391,23 @@ export const BlogPage: React.FC = () => {
       htmlDir: langMeta.dir,
       ogLocale: langMeta.ogLocale,
     });
-  }, [activeSlug, isInvalidLanguageRoute, activeLanguage, localizedListing, langMeta]);
+  }, [activeSlug, activeCategoryDef, isInvalidLanguageRoute, activeLanguage, localizedListing, langMeta]);
 
-  // Individual Article View (/blog/:slug or /blog/:lang/:slug)
+  const handleFocusSearch = () => {
+    if (searchInputRef.current) {
+      searchInputRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      window.setTimeout(() => searchInputRef.current?.focus(), 140);
+    }
+  };
+
+  // 1. Individual Article View (/blog/:slug or /blog/:lang/:slug)
   if (activeSlug && !isInvalidLanguageRoute && activePost) {
     return (
-      <PageLayout
+      <BlogPageShell
         title={activePost.seoTitle}
         description={activePost.description}
         canonicalPath={getLocalizedBlogPath(activeLanguage, activePost.slug)}
         seoPayloadOverride={articleSeoOverride}
-        className="dark:bg-[#080808]"
       >
         <BlogArticleView
           post={activePost}
@@ -378,11 +425,11 @@ export const BlogPage: React.FC = () => {
           availableLanguages={localizedArticleResp?.availableLanguages}
           loadingTranslation={loadingArticle}
         />
-      </PageLayout>
+      </BlogPageShell>
     );
   }
 
-  // Loading state while fetching individual article chunk
+  // 2. Loading State for Individual Article Chunk
   if (
     activeSlug &&
     !isInvalidLanguageRoute &&
@@ -391,304 +438,187 @@ export const BlogPage: React.FC = () => {
     !articleNotFoundRemote
   ) {
     return (
-      <PageLayout
-        title="Loading Article — Vizra Blog"
-        description="Loading VIZRA technical monograph..."
+      <BlogPageShell
+        title="Loading Article — VIZRA Blog"
+        description="Loading VIZRA technical guide..."
         canonicalPath={getLocalizedBlogPath(activeLanguage, activeSlug)}
-        className="dark:bg-[#080808]"
       >
-        <section className="pt-32 pb-24 px-6 flex items-center justify-center">
-          <div className="flex items-center gap-3 text-xs font-mono text-neutral-600 dark:text-neutral-400">
-            <span className="w-2 h-2 rounded-full bg-[#EB3B2D] animate-ping" />
-            <span>Loading monograph...</span>
-          </div>
+        <section className="py-24 px-4 sm:px-6 lg:px-10 max-w-[740px] mx-auto space-y-5">
+          <div className="h-4 w-40 rounded bg-[#F1F3F4] animate-pulse" />
+          <div className="h-10 w-5/6 rounded bg-[#F1F3F4] animate-pulse" />
+          <div className="h-5 w-3/4 rounded bg-[#F1F3F4] animate-pulse" />
+          <div className="aspect-[16/9] w-full rounded-xl bg-[#F3F4F6] animate-pulse" />
         </section>
-      </PageLayout>
+      </BlogPageShell>
     );
   }
 
-  // Not found article or unsupported language route
-  if (
-    isInvalidLanguageRoute ||
-    (activeSlug && !activePost && !loadingStaticPost && (!loadingArticle || articleNotFoundRemote))
-  ) {
+  // 3. Dedicated Crawlable Category Page (/blog/category/:categorySlug)
+  if (activeCategoryDef) {
+    const totalInCategory = categoryCounts[activeCategoryDef.slug] ?? 0;
+    const otherCategories = BLOG_CATEGORIES.filter((c) => c.slug !== activeCategoryDef.slug);
+
     return (
-      <PageLayout
-        title="Article Not Found — Vizra Blog"
-        description="The requested article URL does not match a published VIZRA Blog entry. Browse all verified AI Foundations articles on the Vizra Blog."
-        canonicalPath={null}
-        noindex={true}
-        className="dark:bg-[#080808]"
+      <BlogPageShell
+        title={activeCategoryDef.seoTitle}
+        description={activeCategoryDef.seoDescription}
+        canonicalPath={`/blog/category/${activeCategoryDef.slug}`}
+        onFocusSearch={handleFocusSearch}
       >
-        <section className="pt-28 md:pt-36 pb-24 px-5 sm:px-8 lg:px-12 max-w-4xl mx-auto">
-          <div className="p-8 sm:p-12 rounded-2xl bg-white dark:bg-[#111114] border border-neutral-200 dark:border-white/[0.09] space-y-5 text-center">
-            <div className="w-12 h-12 rounded-2xl bg-neutral-100 dark:bg-[#17171B] border border-neutral-200 dark:border-white/[0.1] flex items-center justify-center text-[#EB3B2D] mx-auto">
-              <FileText size={20} aria-hidden="true" />
-            </div>
-            <div className="space-y-2">
-              <div className="typo-eyebrow">VIZRA Editorial · Article Not Found</div>
-              <h1 className="typo-section-title text-neutral-950 dark:text-[#F5F5F5]">
-                Article not found.
-              </h1>
-              <p className="text-sm text-neutral-600 dark:text-neutral-400 max-w-lg mx-auto">
-                The requested path (
-                <code className="text-neutral-800 dark:text-neutral-300 font-mono text-xs break-all">
-                  {params.lang ? `/blog/${params.lang}/${params.slug}` : `/blog/${params.slug}`}
-                </code>
-                ) does not match a published article or supported language. Explore our verified AI monographs below.
-              </p>
-            </div>
-            <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
-              <Link
-                to="/blog"
-                className="px-5 py-2.5 rounded-full bg-[#DC2626] hover:bg-[#B91C1C] text-white font-display font-semibold text-xs sm:text-sm transition-colors inline-flex items-center gap-2"
-              >
-                <ArrowLeft size={14} aria-hidden="true" />
-                <span>Browse All Articles</span>
+        {/* Category Header */}
+        <section className="border-b border-[#E5E7EB] bg-white">
+          <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-10 pt-8 pb-10 sm:pt-10 sm:pb-12">
+            {/* Breadcrumb Navigation */}
+            <nav
+              aria-label="Breadcrumb"
+              className="mb-6 flex flex-wrap items-center gap-1.5 text-[13px] text-[#5F6368]"
+            >
+              <Link to="/" className="hover:text-[#1F2328] transition-colors">
+                Home
               </Link>
-              <Link
-                to="/docs"
-                className="px-5 py-2.5 rounded-full bg-neutral-100 dark:bg-[#17171B] border border-neutral-200 dark:border-white/[0.12] hover:border-neutral-400 dark:hover:border-white/[0.24] text-xs sm:text-sm font-medium text-neutral-800 dark:text-neutral-200 transition-colors inline-flex items-center gap-2"
-              >
-                <BookOpen size={14} className="text-[#EB3B2D]" aria-hidden="true" />
-                <span>Read Documentation</span>
+              <ChevronRight size={13} className="text-[#9CA3AF]" aria-hidden="true" />
+              <Link to="/blog" className="hover:text-[#1F2328] transition-colors">
+                Blog
               </Link>
+              <ChevronRight size={13} className="text-[#9CA3AF]" aria-hidden="true" />
+              <span className="text-[#1F2328] font-medium">{activeCategoryDef.name}</span>
+            </nav>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+              <div className="lg:col-span-7 space-y-4">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] tabular-nums">
+                  <span className="font-semibold text-[#C81E1E]">Category</span>
+                  <span aria-hidden="true" className="text-[#D1D5DB]">·</span>
+                  <span className="text-[#5F6368]">
+                    {totalInCategory === 1
+                      ? '1 published article'
+                      : totalInCategory > 1
+                      ? `${totalInCategory} published articles`
+                      : 'Upcoming collection'}
+                  </span>
+                </div>
+
+                <h1 className="font-display text-[2rem] sm:text-[2.5rem] font-semibold tracking-[-0.025em] leading-[1.15] text-[#1F2328] [text-wrap:balance]">
+                  {activeCategoryDef.name}
+                </h1>
+
+                <p className="text-[16px] leading-[1.65] text-[#5F6368] max-w-[60ch]">
+                  {activeCategoryDef.description}
+                </p>
+
+                <div className="pt-1 space-y-1">
+                  <div className="text-[12px] font-semibold text-[#3C4043]">
+                    Topics covered
+                  </div>
+                  <p className="text-[13.5px] text-[#5F6368] leading-relaxed">
+                    {activeCategoryDef.topics.join(' · ')}
+                  </p>
+                </div>
+
+                {totalInCategory > 0 && (
+                  <div className="pt-2 max-w-[440px] relative">
+                    <label htmlFor="vizra-blog-search" className="sr-only">
+                      Search within {activeCategoryDef.name}
+                    </label>
+                    <Search
+                      size={15}
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5F6368] pointer-events-none"
+                      aria-hidden="true"
+                    />
+                    <input
+                      ref={searchInputRef}
+                      id="vizra-blog-search"
+                      type="search"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder={`Search in ${activeCategoryDef.name}...`}
+                      className="w-full h-10 pl-10 pr-9 rounded-lg bg-[#F8F9FA] focus:bg-white border border-[#D1D5DB] focus:border-[#C81E1E] focus:outline-none focus:ring-2 focus:ring-[#C81E1E]/15 text-[14px] text-[#1F2328] placeholder:text-[#70757A]"
+                    />
+                    {searchQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setSearchQuery('')}
+                        aria-label="Clear search"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 h-7 w-7 rounded-md inline-flex items-center justify-center text-[#5F6368] hover:text-[#1F2328] cursor-pointer"
+                      >
+                        <X size={14} aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <div className="lg:col-span-5">
+                <div className="aspect-[16/9] w-full overflow-hidden rounded-xl border border-[#E5E7EB] bg-[#F3F4F6]">
+                  <img
+                    src={activeCategoryDef.image}
+                    alt={activeCategoryDef.imageAlt}
+                    width={1280}
+                    height={720}
+                    loading="eager"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              </div>
             </div>
           </div>
         </section>
-      </PageLayout>
-    );
-  }
 
-  const isFiltering = searchQuery.trim().length > 0 || selectedSeries !== 'ALL';
-  const leadPost = !isFiltering ? filteredPosts[0] : undefined;
-  const isNonDefaultLang = activeLanguage !== DEFAULT_BLOG_LANGUAGE;
-  const translatedCount = localizedListing?.translatedPublishedCount ?? 0;
-
-  // Primary Blog Landing View (/blog or /blog/:lang)
-  return (
-    <PageLayout
-      title={
-        isNonDefaultLang
-          ? `VIZRA Blog (${langMeta.nativeName} · ${langMeta.englishName}) — AI & ML Monographs`
-          : 'AI Foundations, Machine Learning & Generative AI — Vizra Blog'
-      }
-      description="Thirty independently audited, fact-checked technical monographs on artificial intelligence, machine learning, transformers, LLMs, diffusion models, multimodal AI, RAG, fine-tuning, and AI reliability from VIZRA."
-      canonicalPath={getLocalizedBlogPath(activeLanguage)}
-      seoPayloadOverride={indexSeoOverride}
-      className="dark:bg-[#080808]"
-    >
-      {/* Editorial Hero Section */}
-      <BlogEditorialHero
-        totalArticles={publishedPosts.length}
-        totalLanguages={TOTAL_BLOG_LANGUAGES}
-      />
-
-      {/* Filter, Language & Search Controls */}
-      <section
-        aria-label="Filter and search monographs"
-        className="px-4 sm:px-6 lg:px-10 max-w-[1240px] mx-auto pb-8 sm:pb-10 border-b border-neutral-200 dark:border-white/[0.08]"
-      >
-        <div className="space-y-4">
-          {/* Row 1: Category Filters + 105-Language Selector */}
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
-            <div
-              role="tablist"
-              aria-label="Filter blog articles by editorial series"
-              className="flex flex-wrap items-center gap-2 min-w-0"
-            >
-              {seriesOptions.map((series) => {
-                const active = selectedSeries === series;
-                const count = seriesCounts[series] ?? 0;
-                const isAll = series === 'ALL';
-                return (
-                  <button
-                    key={series}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setSelectedSeries(series)}
-                    className={`min-h-[38px] px-3.5 py-2 rounded-full text-xs sm:text-[13px] transition-colors duration-150 cursor-pointer border inline-flex items-center gap-1.5 max-w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] ${
-                      active
-                        ? 'bg-[#DC2626] dark:bg-[#DC2626] border-[#EF4444]/60 text-white font-semibold'
-                        : 'bg-white dark:bg-[#111114] border-neutral-300 dark:border-white/[0.14] text-neutral-700 dark:text-neutral-300 hover:border-neutral-400 dark:hover:border-white/[0.3] hover:text-neutral-950 dark:hover:text-white'
-                    }`}
-                  >
-                    {isAll && (
-                      <FileText
-                        size={13}
-                        className={active ? 'text-white shrink-0' : 'text-neutral-500 dark:text-neutral-400 shrink-0'}
-                        aria-hidden="true"
-                      />
-                    )}
-                    <span className="truncate">
-                      {isAll ? `All Articles (${count})` : `${series} (${count})`}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="flex items-center justify-between sm:justify-start lg:justify-end gap-3 shrink-0">
-              <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400 lg:hidden">
-                Reading Language
-              </span>
-              <BlogLanguageSelector
-                currentLanguage={activeLanguage}
-                languageCoverage={languageCoverage}
-                totalArticles={publishedPosts.length}
-              />
-            </div>
-          </div>
-
-          {/* Row 2: Full-Width Editorial Search Bar */}
-          <div className="relative">
-            <label htmlFor="vizra-blog-search" className="sr-only">
-              Search VIZRA Blog articles by topic, math, or model
-            </label>
-            <Search
-              size={16}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500 dark:text-neutral-400 pointer-events-none"
-              aria-hidden="true"
-            />
-            <input
-              id="vizra-blog-search"
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search topics, math, models..."
-              autoComplete="off"
-              className="w-full h-12 pl-11 pr-24 sm:pr-36 rounded-full bg-white dark:bg-[#111114] border border-neutral-300 dark:border-white/[0.12] hover:border-neutral-400 dark:hover:border-white/[0.22] focus:border-[#C81E1E] dark:focus:border-[#EB3B2D] focus:outline-none focus:ring-2 focus:ring-[#EB3B2D]/20 text-sm text-neutral-950 dark:text-[#F5F5F5] placeholder:text-neutral-500 dark:placeholder:text-neutral-500 transition-colors"
-            />
-            <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-2">
-              {isFiltering && (
-                <span className="hidden sm:inline font-mono text-[11px] text-neutral-500 dark:text-neutral-400 tabular-nums">
-                  {filteredPosts.length}/{publishedPosts.length}
-                </span>
-              )}
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  aria-label="Clear search query"
-                  className="h-8 w-8 rounded-full inline-flex items-center justify-center text-neutral-500 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
-                >
-                  <X size={15} aria-hidden="true" />
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Non-English Localized Catalog Banner */}
-          {isNonDefaultLang && (
-            <div className="rounded-xl border border-neutral-200 dark:border-white/[0.1] bg-neutral-100/80 dark:bg-[#111114] px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
-              <div className="flex items-center gap-2.5 text-neutral-700 dark:text-neutral-300 min-w-0">
-                {translatedCount > 0 ? (
-                  <Globe size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
-                ) : (
-                  <Clock size={15} className="text-amber-500 shrink-0" aria-hidden="true" />
-                )}
-                <span>
-                  Viewing{' '}
-                  <strong className="text-neutral-950 dark:text-[#F5F5F5]">
-                    {langMeta.englishName}
-                  </strong>{' '}
-                  (<span dir={langMeta.dir}>{langMeta.nativeName}</span>):{' '}
-                  <strong className="font-mono tabular-nums">
-                    {translatedCount}/{publishedPosts.length}
-                  </strong>{' '}
-                  monographs published in {langMeta.englishName}.
-                  {translatedCount < publishedPosts.length &&
-                    ' Remaining monographs display English titles until background translation completes.'}
-                </span>
-              </div>
-              <Link
-                to="/blog"
-                className="font-mono text-[11px] text-[#C81E1E] dark:text-[#F25447] hover:underline whitespace-nowrap"
-              >
-                Switch to English
-              </Link>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* Main Editorial Catalog */}
-      <section
-        aria-label="Published monographs catalog"
-        className="py-10 sm:py-14 lg:py-16 px-4 sm:px-6 lg:px-10 max-w-[1240px] mx-auto space-y-14 sm:space-y-16"
-      >
-        {filteredPosts.length === 0 ? (
-          <div className="p-8 sm:p-12 rounded-2xl bg-white dark:bg-[#111114] border border-neutral-200 dark:border-white/[0.09] text-center space-y-5">
-            <div className="space-y-2">
-              <h2 className="font-display text-xl sm:text-2xl font-semibold text-neutral-950 dark:text-[#F5F5F5]">
-                No monographs matched &ldquo;{searchQuery}&rdquo;
-              </h2>
-              <p className="text-sm text-neutral-600 dark:text-neutral-400 max-w-lg mx-auto">
-                Search across technical concepts, mathematical formulations, model architectures, or select a suggested topic below.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              {SUGGESTED_SEARCH_TOPICS.map((topic) => (
-                <button
-                  key={topic}
-                  type="button"
-                  onClick={() => {
-                    setSelectedSeries('ALL');
-                    setSearchQuery(topic);
-                  }}
-                  className="px-3 py-1.5 rounded-full text-xs font-mono bg-neutral-100 dark:bg-[#18181D] border border-neutral-200 dark:border-white/[0.12] text-neutral-700 dark:text-neutral-300 hover:border-[#EB3B2D]/60 hover:text-neutral-950 dark:hover:text-white transition-colors cursor-pointer"
-                >
-                  {topic}
-                </button>
-              ))}
-            </div>
-
-            <div className="pt-1">
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchQuery('');
-                  setSelectedSeries('ALL');
-                }}
-                className="px-5 py-2.5 rounded-full bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs sm:text-sm font-display font-semibold transition-colors cursor-pointer"
-              >
-                Show All {publishedPosts.length} Monographs
-              </button>
-            </div>
-          </div>
-        ) : isFiltering ? (
-          /* Filtered or Search Results View */
-          <div className="space-y-6">
-            <div className="flex flex-wrap items-end justify-between gap-4 border-b border-neutral-200 dark:border-white/[0.08] pb-4">
-              <div className="space-y-1 min-w-0">
-                <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#C81E1E] dark:text-[#F25447]">
-                  {selectedSeries !== 'ALL' ? selectedSeries : 'Search Results'}
-                </p>
-                <h2 className="font-display text-xl sm:text-2xl font-semibold text-neutral-950 dark:text-[#F5F5F5]">
-                  {searchQuery.trim()
-                    ? `Matching "${searchQuery.trim()}"`
-                    : selectedSeries}{' '}
-                  <span className="text-neutral-500 dark:text-neutral-400 font-normal tabular-nums">
-                    ({filteredPosts.length})
-                  </span>
+        {/* Category Articles Grid or Honest Empty State */}
+        <section className="py-12 sm:py-16 max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-10 space-y-14">
+          {totalInCategory === 0 ? (
+            <div className="space-y-10">
+              <div className="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-8 sm:p-10 max-w-3xl space-y-4">
+                <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#1F2328]">
+                  New {activeCategoryDef.name} guides are in editorial preparation
                 </h2>
+                <p className="text-[15px] leading-relaxed text-[#5F6368]">
+                  Every article published on VIZRA undergoes primary-source verification and dual human technical review before going live. No articles are published in {activeCategoryDef.name} yet—subscribe below or browse our currently published technical guides in the meantime.
+                </p>
+                <div className="pt-1">
+                  <Link
+                    to="/blog"
+                    className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#C81E1E] hover:underline underline-offset-4"
+                  >
+                    <ArrowLeft size={14} aria-hidden="true" />
+                    <span>Browse all {publishedPosts.length} published articles</span>
+                  </Link>
+                </div>
               </div>
+
+              <div className="space-y-5">
+                <h2 className="font-display text-xl font-semibold text-[#1F2328]">
+                  Recommended reading from other categories
+                </h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {featuredSelection.supporting.map((post) => (
+                    <EditorialArticleCard
+                      key={post.slug}
+                      post={post}
+                      activeLanguage={activeLanguage}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+          ) : categoryPagePosts.length === 0 ? (
+            <div className="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-8 sm:p-10 text-center space-y-4">
+              <h2 className="font-display text-xl font-semibold text-[#1F2328]">
+                No articles matched &ldquo;{searchQuery}&rdquo; in {activeCategoryDef.name}
+              </h2>
               <button
                 type="button"
-                onClick={() => {
-                  setSearchQuery('');
-                  setSelectedSeries('ALL');
-                }}
-                className="px-3.5 py-1.5 rounded-full text-xs font-mono border border-neutral-300 dark:border-white/[0.14] text-neutral-700 dark:text-neutral-300 hover:border-[#EB3B2D]/60 hover:text-neutral-950 dark:hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+                onClick={() => setSearchQuery('')}
+                className="px-4 py-2 rounded-lg bg-[#C81E1E] hover:bg-[#B91C1C] text-white text-[13.5px] font-medium cursor-pointer"
               >
-                Reset filters
+                Clear search
               </button>
             </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-              {filteredPosts.map((post) => (
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {categoryPagePosts.map((post) => (
                 <EditorialArticleCard
                   key={post.slug}
                   post={post}
@@ -696,121 +626,378 @@ export const BlogPage: React.FC = () => {
                 />
               ))}
             </div>
-          </div>
-        ) : (
-          /* Full Unfiltered Editorial Catalog */
-          <>
-            {/* Tier 1: Lead Monograph Spotlight */}
-            {leadPost && (
-              <LeadMonographCard post={leadPost} activeLanguage={activeLanguage} />
-            )}
+          )}
 
-            {/* Structured Editorial Batches (Batch 1, Batch 2, Batch 3, and future batches) */}
-            {groupedUnfilteredSeries.map(([seriesName, seriesPosts], seriesIndex) => {
-              // Exclude leadPost from Batch 1 grid so Article 01 is not duplicated
-              const gridPosts =
-                seriesIndex === 0 && leadPost
-                  ? seriesPosts.filter((p) => p.slug !== leadPost.slug)
-                  : seriesPosts;
-
-              if (gridPosts.length === 0) return null;
-
-              const minNum = Math.min(...gridPosts.map((p) => p.number));
-              const maxNum = Math.max(...gridPosts.map((p) => p.number));
-              const batchDescription = SERIES_SECTION_DESCRIPTIONS[seriesName];
-
-              return (
-                <div key={seriesName} className="space-y-6">
-                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-neutral-200 dark:border-white/[0.08] pb-4">
-                    <div className="space-y-1.5 max-w-2xl">
-                      <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#C81E1E] dark:text-[#F25447]">
-                        Series {String(seriesIndex + 1).padStart(2, '0')} · {seriesPosts.length} Monographs
-                      </p>
-                      <h2 className="font-display text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-neutral-950 dark:text-[#F5F5F5]">
-                        {seriesName}
-                      </h2>
-                      {batchDescription && (
-                        <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                          {batchDescription}
-                        </p>
-                      )}
+          {/* Other Categories Navigation */}
+          <div className="pt-10 border-t border-[#E5E7EB] space-y-5">
+            <h2 className="font-display text-lg font-semibold text-[#1F2328]">
+              Explore other categories
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+              {otherCategories.map((cat) => {
+                const cnt = categoryCounts[cat.slug] ?? 0;
+                return (
+                  <Link
+                    key={cat.slug}
+                    to={`/blog/category/${cat.slug}`}
+                    className="group p-4 rounded-xl border border-[#E5E7EB] bg-white hover:border-[#BDBDBD] transition-colors flex flex-col justify-between gap-2"
+                  >
+                    <div className="text-[14px] font-semibold text-[#1F2328] group-hover:text-[#C81E1E] transition-colors">
+                      {cat.name}
                     </div>
-                    <div className="flex items-center gap-3 shrink-0">
-                      <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400 tabular-nums whitespace-nowrap">
-                        Articles {String(minNum).padStart(2, '0')} – {String(maxNum).padStart(2, '0')}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedSeries(seriesName)}
-                        className="font-mono text-[11px] text-[#C81E1E] dark:text-[#F25447] hover:underline underline-offset-4 cursor-pointer whitespace-nowrap"
-                      >
-                        Filter series
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-                    {gridPosts.map((post) => (
-                      <EditorialArticleCard
-                        key={post.slug}
-                        post={post}
-                        activeLanguage={activeLanguage}
+                    <div className="flex items-center justify-between text-[12px] text-[#5F6368] tabular-nums">
+                      <span>{cnt > 0 ? `${cnt} articles` : 'Upcoming'}</span>
+                      <ArrowRight
+                        size={13}
+                        className="group-hover:text-[#C81E1E] transition-transform group-hover:translate-x-0.5"
+                        aria-hidden="true"
                       />
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-          </>
-        )}
-
-        {/* Cross-Site VIZRA Platform Resources Strip */}
-        <div className="pt-8 flex flex-col md:flex-row md:items-center justify-between gap-5 border-t border-neutral-200 dark:border-white/[0.08]">
-          <div className="space-y-1">
-            <div className="font-mono text-[11px] uppercase tracking-[0.15em] text-neutral-500 dark:text-neutral-400">
-              VIZRA Platform Resources
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
-            <p className="text-sm text-neutral-600 dark:text-neutral-400">
-              Apply these AI foundations directly inside the Omnia 1.0 studio and technical documentation.
-            </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5">
+        </section>
+
+        <BlogNewsletterSection />
+      </BlogPageShell>
+    );
+  }
+
+  // 4. Not Found (Article, Language, or Category)
+  if (
+    isUnknownCategoryRoute ||
+    isInvalidLanguageRoute ||
+    (activeSlug && !activePost && !loadingStaticPost && (!loadingArticle || articleNotFoundRemote))
+  ) {
+    return (
+      <BlogPageShell
+        title="Page Not Found — VIZRA Blog"
+        description="The requested blog page does not match a published article or category. Browse all verified articles on the VIZRA Blog."
+        canonicalPath={null}
+        noindex={true}
+      >
+        <section className="py-20 px-4 sm:px-6 lg:px-10 max-w-2xl mx-auto">
+          <div className="p-8 sm:p-10 rounded-xl bg-[#F8F9FA] border border-[#E5E7EB] space-y-5 text-center">
+            <div className="w-11 h-11 rounded-lg bg-white border border-[#E5E7EB] flex items-center justify-center text-[#C81E1E] mx-auto">
+              <FileText size={20} aria-hidden="true" />
+            </div>
+            <div className="space-y-2">
+              <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#1F2328]">
+                Content not found
+              </h1>
+              <p className="text-[15px] text-[#5F6368] leading-relaxed">
+                The requested address does not match a published article, category, or supported language edition.
+              </p>
+            </div>
+            <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                to="/blog"
+                className="px-4 py-2.5 rounded-lg bg-[#C81E1E] hover:bg-[#B91C1C] text-white text-[13.5px] font-medium inline-flex items-center gap-2 transition-colors"
+              >
+                <ArrowLeft size={14} aria-hidden="true" />
+                <span>Back to Blog</span>
+              </Link>
+              <Link
+                to="/docs"
+                className="px-4 py-2.5 rounded-lg bg-white border border-[#D1D5DB] hover:border-[#9CA3AF] text-[13.5px] font-medium text-[#1F2328] inline-flex items-center gap-2 transition-colors"
+              >
+                <BookOpen size={14} className="text-[#C81E1E]" aria-hidden="true" />
+                <span>Documentation</span>
+              </Link>
+            </div>
+          </div>
+        </section>
+      </BlogPageShell>
+    );
+  }
+
+  const isSearching = searchQuery.trim().length > 0;
+  const isFiltering = isSearching || selectedCategory !== 'ALL';
+  const isNonDefaultLang = activeLanguage !== DEFAULT_BLOG_LANGUAGE;
+  const translatedCount = localizedListing?.translatedPublishedCount ?? 0;
+  const paginatedLatestPosts = filteredLatestPosts.slice(0, visibleCount);
+  const hasMoreLatest = visibleCount < filteredLatestPosts.length;
+
+  // 5. Primary Blog Homepage (/blog or /blog/:lang)
+  return (
+    <BlogPageShell
+      title={
+        isNonDefaultLang
+          ? `VIZRA Blog (${langMeta.nativeName} · ${langMeta.englishName}) — AI & Engineering Knowledge`
+          : 'VIZRA Blog — Practical AI Guides, Tutorials & Technical Documentation'
+      }
+      description="Explore practical AI guides, development tutorials, technical troubleshooting, search visibility documentation, and audited technology insights from VIZRA."
+      canonicalPath={getLocalizedBlogPath(activeLanguage)}
+      seoPayloadOverride={indexSeoOverride}
+      onFocusSearch={handleFocusSearch}
+    >
+      {/* Section B: Editorial Introduction + Live Search */}
+      <BlogEditorialHero
+        totalArticles={publishedPosts.length}
+        totalCategories={BLOG_CATEGORIES.length}
+        totalLanguages={TOTAL_BLOG_LANGUAGES}
+        searchQuery={searchQuery}
+        onSearchChange={(val) => {
+          setSearchQuery(val);
+          setVisibleCount(ARTICLES_PER_PAGE);
+        }}
+        filteredCount={filteredLatestPosts.length}
+        isFiltering={isFiltering}
+        activeLanguage={activeLanguage}
+        languageCoverage={languageCoverage}
+        featuredHighlight={featuredSelection.lead}
+        searchInputRef={searchInputRef}
+      />
+
+      {/* Non-English Localized Catalog Banner */}
+      {isNonDefaultLang && (
+        <div className="border-b border-[#E5E7EB] bg-[#F8F9FA]">
+          <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-10 py-3 flex flex-wrap items-center justify-between gap-3 text-[13px] text-[#3C4043]">
+            <div className="flex items-center gap-2 min-w-0">
+              {translatedCount > 0 ? (
+                <Globe size={15} className="text-[#15803D] shrink-0" aria-hidden="true" />
+              ) : (
+                <Clock size={15} className="text-[#B45309] shrink-0" aria-hidden="true" />
+              )}
+              <span>
+                Viewing <strong className="text-[#1F2328]">{langMeta.englishName}</strong> (
+                <span dir={langMeta.dir}>{langMeta.nativeName}</span>):{' '}
+                <strong className="tabular-nums">
+                  {translatedCount}/{publishedPosts.length}
+                </strong>{' '}
+                articles published in {langMeta.englishName}.
+              </span>
+            </div>
             <Link
-              to="/editorial-policy"
-              className="px-3.5 py-2 rounded-full bg-white dark:bg-[#111114] border border-neutral-300 dark:border-white/[0.12] hover:border-[#EB3B2D]/60 text-xs font-medium text-neutral-800 dark:text-neutral-200 transition-colors inline-flex items-center gap-2 whitespace-nowrap"
+              to="/blog"
+              className="text-[13px] font-medium text-[#C81E1E] hover:underline underline-offset-4 whitespace-nowrap"
             >
-              <span>Editorial Policy</span>
-            </Link>
-            <Link
-              to="/authors"
-              className="px-3.5 py-2 rounded-full bg-white dark:bg-[#111114] border border-neutral-300 dark:border-white/[0.12] hover:border-[#EB3B2D]/60 text-xs font-medium text-neutral-800 dark:text-neutral-200 transition-colors inline-flex items-center gap-2 whitespace-nowrap"
-            >
-              <span>Authors &amp; Reviewers</span>
-            </Link>
-            <Link
-              to="/docs"
-              className="px-3.5 py-2 rounded-full bg-white dark:bg-[#111114] border border-neutral-300 dark:border-white/[0.12] hover:border-[#EB3B2D]/60 text-xs font-medium text-neutral-800 dark:text-neutral-200 transition-colors inline-flex items-center gap-2 whitespace-nowrap"
-            >
-              <BookOpen size={13} className="text-[#EB3B2D]" aria-hidden="true" />
-              <span>Documentation</span>
-            </Link>
-            <Link
-              to="/features"
-              className="px-3.5 py-2 rounded-full bg-white dark:bg-[#111114] border border-neutral-300 dark:border-white/[0.12] hover:border-[#EB3B2D]/60 text-xs font-medium text-neutral-800 dark:text-neutral-200 transition-colors inline-flex items-center gap-2 whitespace-nowrap"
-            >
-              <Layers size={13} className="text-[#EB3B2D]" aria-hidden="true" />
-              <span>Platform Features</span>
-            </Link>
-            <Link
-              to="/studio"
-              className="px-3.5 py-2 rounded-full bg-white dark:bg-[#111114] border border-neutral-300 dark:border-white/[0.12] hover:border-[#EB3B2D]/60 text-xs font-medium text-neutral-800 dark:text-neutral-200 transition-colors inline-flex items-center gap-2 whitespace-nowrap"
-            >
-              <Cpu size={13} className="text-[#EB3B2D]" aria-hidden="true" />
-              <span>Creative Studio</span>
+              Switch to English
             </Link>
           </div>
         </div>
+      )}
+
+      {/* Section C: Explore Categories (Hidden only when actively typing a search query so results appear immediately) */}
+      {!isSearching && <BlogCategorySection counts={categoryCounts} />}
+
+      {/* Section D: Featured Articles (1 Lead + 3 Supporting) */}
+      {!isSearching && featuredSelection.lead && (
+        <section
+          aria-labelledby="featured-articles-heading"
+          className="py-12 sm:py-16 border-b border-[#E5E7EB] bg-[#FAFAFB]"
+        >
+          <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-10 space-y-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+              <div className="space-y-1.5">
+                <h2
+                  id="featured-articles-heading"
+                  className="font-display text-2xl sm:text-[1.75rem] font-semibold tracking-[-0.02em] text-[#1F2328]"
+                >
+                  Featured articles
+                </h2>
+                <p className="text-[14.5px] text-[#5F6368]">
+                  Essential starting guides across artificial intelligence, model adaptation, reliability, and future computing.
+                </p>
+              </div>
+              <Link
+                to="/editorial-policy"
+                className="text-[13.5px] font-medium text-[#C81E1E] hover:underline underline-offset-4 whitespace-nowrap"
+              >
+                Editorial standards
+              </Link>
+            </div>
+
+            <div className="space-y-6">
+              <LeadMonographCard
+                post={featuredSelection.lead}
+                activeLanguage={activeLanguage}
+              />
+
+              {featuredSelection.supporting.length > 0 && (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  {featuredSelection.supporting.map((post) => (
+                    <EditorialArticleCard
+                      key={post.slug}
+                      post={post}
+                      activeLanguage={activeLanguage}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Section E: Latest Articles with Category Filters, Live Search & Load More */}
+      <section
+        id="latest-articles"
+        aria-labelledby="latest-articles-heading"
+        className="py-12 sm:py-16 bg-white scroll-mt-20"
+      >
+        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-10 space-y-8">
+          <div className="space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+              <div className="space-y-1">
+                <h2
+                  id="latest-articles-heading"
+                  className="font-display text-2xl sm:text-[1.75rem] font-semibold tracking-[-0.02em] text-[#1F2328]"
+                >
+                  {isSearching ? `Search results for “${searchQuery.trim()}”` : 'Latest articles'}
+                </h2>
+                <p className="text-[14.5px] text-[#5F6368] tabular-nums">
+                  Showing {paginatedLatestPosts.length} of {filteredLatestPosts.length}{' '}
+                  {filteredLatestPosts.length === 1 ? 'article' : 'articles'}
+                  {selectedCategory !== 'ALL'
+                    ? ` in ${getBlogCategoryBySlug(selectedCategory)?.name}`
+                    : ''}
+                </p>
+              </div>
+
+              {isFiltering && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setSelectedCategory('ALL');
+                    setVisibleCount(ARTICLES_PER_PAGE);
+                  }}
+                  className="self-start sm:self-auto px-3.5 py-1.5 rounded-lg border border-[#D1D5DB] hover:border-[#9CA3AF] text-[13px] font-medium text-[#3C4043] hover:text-[#1F2328] transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  Reset filters
+                </button>
+              )}
+            </div>
+
+            {/* Clean Segmented Interactive Category Filter Bar */}
+            <div
+              role="tablist"
+              aria-label="Filter latest articles by category"
+              className="flex flex-wrap items-center gap-1.5 pb-1 border-b border-[#E5E7EB]"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={selectedCategory === 'ALL'}
+                onClick={() => {
+                  setSelectedCategory('ALL');
+                  setVisibleCount(ARTICLES_PER_PAGE);
+                }}
+                className={`px-3.5 py-2 text-[13.5px] font-medium border-b-2 -mb-[5px] transition-colors cursor-pointer whitespace-nowrap ${
+                  selectedCategory === 'ALL'
+                    ? 'border-[#C81E1E] text-[#C81E1E]'
+                    : 'border-transparent text-[#5F6368] hover:text-[#1F2328]'
+                }`}
+              >
+                All ({publishedPosts.length})
+              </button>
+              {BLOG_CATEGORIES.map((cat) => {
+                const count = categoryCounts[cat.slug] ?? 0;
+                const active = selectedCategory === cat.slug;
+                return (
+                  <button
+                    key={cat.slug}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => {
+                      setSelectedCategory(cat.slug);
+                      setVisibleCount(ARTICLES_PER_PAGE);
+                    }}
+                    className={`px-3.5 py-2 text-[13.5px] font-medium border-b-2 -mb-[5px] transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
+                      active
+                        ? 'border-[#C81E1E] text-[#C81E1E]'
+                        : 'border-transparent text-[#5F6368] hover:text-[#1F2328]'
+                    }`}
+                  >
+                    {cat.shortName} ({count})
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {filteredLatestPosts.length === 0 ? (
+            <div className="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-8 sm:p-12 text-center space-y-5">
+              <div className="space-y-2">
+                <h3 className="font-display text-xl font-semibold text-[#1F2328]">
+                  {isSearching
+                    ? `No articles matched “${searchQuery.trim()}”`
+                    : `No published articles in ${getBlogCategoryBySlug(selectedCategory)?.name} yet`}
+                </h3>
+                <p className="text-[14.5px] text-[#5F6368] max-w-lg mx-auto leading-relaxed">
+                  {isSearching
+                    ? 'Try a different keyword or select one of the suggested technical topics below.'
+                    : 'New guides for this category are currently under technical review. Browse all published articles or try another category.'}
+                </p>
+              </div>
+
+              {isSearching && (
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  {SUGGESTED_SEARCH_TOPICS.map((topic) => (
+                    <button
+                      key={topic}
+                      type="button"
+                      onClick={() => {
+                        setSelectedCategory('ALL');
+                        setSearchQuery(topic);
+                        setVisibleCount(ARTICLES_PER_PAGE);
+                      }}
+                      className="px-3 py-1.5 rounded-lg bg-white border border-[#D1D5DB] hover:border-[#C81E1E] text-[13px] text-[#3C4043] hover:text-[#C81E1E] transition-colors cursor-pointer"
+                    >
+                      {topic}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setSelectedCategory('ALL');
+                    setVisibleCount(ARTICLES_PER_PAGE);
+                  }}
+                  className="px-4 py-2.5 rounded-lg bg-[#C81E1E] hover:bg-[#B91C1C] text-white text-[13.5px] font-medium transition-colors cursor-pointer"
+                >
+                  View all {publishedPosts.length} articles
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {paginatedLatestPosts.map((post) => (
+                  <EditorialArticleCard
+                    key={post.slug}
+                    post={post}
+                    activeLanguage={activeLanguage}
+                  />
+                ))}
+              </div>
+
+              {hasMoreLatest && (
+                <div className="pt-4 flex flex-col items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount((prev) => prev + ARTICLES_PER_PAGE)}
+                    className="h-11 px-6 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F8F9FA] hover:border-[#9CA3AF] text-[14px] font-medium text-[#1F2328] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E]"
+                  >
+                    Load more articles ({filteredLatestPosts.length - paginatedLatestPosts.length} remaining)
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </div>
       </section>
-    </PageLayout>
+
+      {/* Section F: Minimal Newsletter */}
+      <BlogNewsletterSection />
+    </BlogPageShell>
   );
 };

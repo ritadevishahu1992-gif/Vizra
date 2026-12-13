@@ -1,22 +1,23 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  AlertCircle,
   ArrowLeft,
   ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  ChevronDown,
+  ChevronRight,
+  ChevronUp,
+  Clock,
   CornerUpLeft,
   ExternalLink,
-  BookOpen,
-  ChevronDown,
-  ChevronUp,
-  CheckCircle2,
-  AlertCircle,
-  Copy,
-  Check,
-  ShieldCheck,
-  Info,
   Globe,
-  Clock,
+  Info,
   Loader2,
+  ShieldCheck,
+  ThumbsDown,
+  ThumbsUp,
 } from 'lucide-react';
 import type { BlogBlock, BlogPost, BlogPostSummary, BlogSource } from '../../data/blog/types';
 import {
@@ -24,24 +25,23 @@ import {
   getBlogLanguageOrDefault,
   getLocalizedBlogPath,
 } from '../../data/blogLanguages';
+import { getArticleEditorialCategory } from '../../data/blogCategories';
 import type {
   AvailableLanguageLink,
   LocalizedBlogArticleResponse,
   TranslationStatus,
 } from '../../types/blogTranslation';
 import { BlogLanguageSelector } from './BlogLanguageSelector';
-import {
-  BlogRichText,
-  buildFirstCitationAnchorMap,
-} from './BlogRichText';
+import { BlogRichText, buildFirstCitationAnchorMap } from './BlogRichText';
 import { BlogMathBlock } from './BlogMathBlock';
+import { BlogCodeBlock } from './BlogCodeBlock';
 import { BlogTableOfContents, type TocEntry } from './BlogTableOfContents';
 import { BlogArticleAgent } from './BlogArticleAgent';
 import { SourcePreviewModal } from './SourcePreviewModal';
-import { useCopyToClipboard } from '../../utils/clipboard';
 import { toSafeExternalHref } from '../../utils/safeUrl';
 import { trackConversionEvent } from '../../services/conversionTracking';
 import {
+  VIZRA_HUMAN_EDITORS,
   buildBaselineArticleVerificationRecord,
   getWorkflowStateLabel,
   type ArticleVerificationRecord,
@@ -84,10 +84,13 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
     requestedLangMeta.code !== DEFAULT_BLOG_LANGUAGE && !isFallbackToSource;
   const articleDir: 'ltr' | 'rtl' = isTranslatedActive ? requestedLangMeta.dir : 'ltr';
   const articleLangAttr = isTranslatedActive ? requestedLangMeta.bcp47 : 'en';
-  const publishedAlternateLanguages = React.useMemo(
+  const editorialCategory = useMemo(() => getArticleEditorialCategory(post), [post]);
+
+  const publishedAlternateLanguages = useMemo(
     () => (availableLanguages || []).filter((l) => l.published),
     [availableLanguages]
   );
+
   const [readProgress, setReadProgress] = useState(0);
   const [activeSection, setActiveSection] = useState<{
     id: string;
@@ -99,34 +102,24 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
   );
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [heroImgFailed, setHeroImgFailed] = useState(false);
-  const [copiedCodeKey, setCopiedCodeKey] = useState<string | null>(null);
   const [previewSource, setPreviewSource] = useState<BlogSource | null>(null);
-  const [previewTriggerEl, setPreviewTriggerEl] = useState<HTMLElement | null>(
-    null
-  );
-  const [lastCitedBySource, setLastCitedBySource] = useState<
-    Record<number, string>
-  >({});
-  const [highlightedSourceId, setHighlightedSourceId] = useState<number | null>(
-    null
-  );
+  const [previewTriggerEl, setPreviewTriggerEl] = useState<HTMLElement | null>(null);
+  const [lastCitedBySource, setLastCitedBySource] = useState<Record<number, string>>({});
+  const [highlightedSourceId, setHighlightedSourceId] = useState<number | null>(null);
   const [showVerificationDetails, setShowVerificationDetails] = useState(false);
+  const [helpfulVote, setHelpfulVote] = useState<'yes' | 'no' | null>(null);
 
-  const baselineRecord = React.useMemo(
+  const baselineRecord = useMemo(
     () => buildBaselineArticleVerificationRecord(post),
     [post]
   );
   const [editorialRecord, setEditorialRecord] =
     useState<ArticleVerificationRecord>(baselineRecord);
 
-  const firstCitationMap = React.useMemo(
+  const firstCitationMap = useMemo(
     () => buildFirstCitationAnchorMap(post),
     [post]
   );
-
-  const { copy: copySnippet } = useCopyToClipboard({
-    defaultLabel: 'Code snippet copied to clipboard.',
-  });
 
   useEffect(() => {
     setEditorialRecord(baselineRecord);
@@ -138,9 +131,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
           setEditorialRecord(data.record);
         }
       })
-      .catch(() => {
-        // Keep deterministic baseline record when offline or static preview
-      });
+      .catch(() => {});
     return () => {
       active = false;
     };
@@ -165,12 +156,12 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
       const targetEl = document.getElementById(targetId);
       if (targetEl) {
         e.preventDefault();
-        const top = targetEl.getBoundingClientRect().top + window.scrollY - 120;
+        const top = targetEl.getBoundingClientRect().top + window.scrollY - 110;
         window.scrollTo({ top, behavior: 'smooth' });
         window.history.replaceState(null, '', `#${targetId}`);
-        targetEl.classList.add('ring-2', 'ring-[#EB3B2D]', 'bg-[#EB3B2D]/15');
+        targetEl.classList.add('ring-2', 'ring-[#C81E1E]', 'bg-[#FEF2F2]');
         window.setTimeout(() => {
-          targetEl.classList.remove('ring-2', 'ring-[#EB3B2D]', 'bg-[#EB3B2D]/15');
+          targetEl.classList.remove('ring-2', 'ring-[#C81E1E]', 'bg-[#FEF2F2]');
         }, 1800);
       }
     },
@@ -196,6 +187,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
     setPreviewTriggerEl(null);
     setLastCitedBySource({});
     setHighlightedSourceId(null);
+    setHelpfulVote(null);
     setActiveSection(
       post.sections[0]
         ? { id: post.sections[0].id, heading: post.sections[0].heading }
@@ -210,8 +202,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
       if (docHeight <= 0) {
         setReadProgress(0);
       } else {
-        const ratio = Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100));
-        setReadProgress(ratio);
+        setReadProgress(Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)));
       }
 
       let current: { id: string; heading: string } | null =
@@ -223,7 +214,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
         const el = document.getElementById(sec.id);
         if (!el) continue;
         const rect = el.getBoundingClientRect();
-        if (rect.top <= 170) {
+        if (rect.top <= 160) {
           current = { id: sec.id, heading: sec.heading };
         } else {
           break;
@@ -240,7 +231,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
     return () => window.removeEventListener('scroll', updateProgressAndSection);
   }, [post.slug, post.sections]);
 
-  const tocEntries: TocEntry[] = React.useMemo(() => {
+  const tocEntries: TocEntry[] = useMemo(() => {
     const items: TocEntry[] = post.sections.map((section) => ({
       id: section.id,
       heading: section.heading,
@@ -249,7 +240,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
     if (post.faqs.length > 0) {
       items.push({
         id: 'frequently-asked-questions',
-        heading: 'Frequently Asked Questions',
+        heading: 'Frequently asked questions',
         level: 2,
       });
     }
@@ -270,18 +261,14 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
       ? allPosts[currentIdx + 1]
       : undefined;
 
-  const relatedPosts = React.useMemo(() => {
+  const relatedPosts = useMemo(() => {
     const bySlug = new Map(allPosts.map((p) => [p.slug, p]));
     return post.relatedSlugs
       .map((s) => bySlug.get(s))
-      .filter((p): p is BlogPost => Boolean(p && p.slug !== post.slug));
+      .filter((p): p is BlogPost | BlogPostSummary => Boolean(p && p.slug !== post.slug));
   }, [allPosts, post.relatedSlugs, post.slug]);
 
-  const renderBlock = (
-    block: BlogBlock,
-    secIdx: number,
-    blockIdx: number
-  ) => {
+  const renderBlock = (block: BlogBlock, secIdx: number, blockIdx: number) => {
     const basePrefix = `cite-a${post.number}-s${secIdx}-b${blockIdx}`;
 
     switch (block.type) {
@@ -289,7 +276,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
         return (
           <p
             key={blockIdx}
-            className="text-[16px] sm:text-[17px] leading-[1.82] text-neutral-700 dark:text-neutral-300"
+            className="text-[16.5px] sm:text-[17px] leading-[1.78] text-[#202124]"
           >
             <BlogRichText
               text={block.text}
@@ -303,10 +290,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
       case 'math':
         return (
           <div key={blockIdx} dir="ltr">
-            <BlogMathBlock
-              latex={block.latex}
-              caption={block.caption}
-            />
+            <BlogMathBlock latex={block.latex} caption={block.caption} />
           </div>
         );
 
@@ -315,9 +299,9 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
         return (
           <ListTag
             key={blockIdx}
-            className={`my-5 space-y-2.5 pl-5 text-[15.5px] sm:text-[16.5px] leading-[1.75] text-neutral-700 dark:text-neutral-300 ${
+            className={`my-5 space-y-2.5 pl-6 text-[16px] sm:text-[16.5px] leading-[1.74] text-[#202124] ${
               block.ordered ? 'list-decimal' : 'list-disc'
-            } marker:text-[#EB3B2D]`}
+            } marker:text-[#C81E1E]`}
           >
             {block.items.map((item, i) => (
               <li key={i} className="pl-1">
@@ -336,34 +320,34 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
       case 'table':
         return (
           <figure key={blockIdx} className="my-8">
-            <div className="w-full overflow-x-auto rounded-xl border border-neutral-200 dark:border-white/[0.08] bg-white dark:bg-[#0e0e0e]">
-              <table className="w-full min-w-[540px] border-collapse text-left text-[13.5px] leading-relaxed tabular-nums">
+            <div className="w-full overflow-x-auto rounded-lg border border-[#E5E7EB] bg-white">
+              <table className="w-full min-w-[520px] border-collapse text-left text-[14px] leading-relaxed tabular-nums">
                 <thead>
-                  <tr className="border-b border-neutral-200 dark:border-white/[0.1] bg-neutral-100/80 dark:bg-white/[0.03]">
+                  <tr className="border-b border-[#E5E7EB] bg-[#F8F9FA]">
                     {block.headers.map((header, hIdx) => (
                       <th
                         key={hIdx}
                         scope="col"
-                        className="px-4 py-3 font-mono text-[11px] uppercase tracking-[0.12em] font-semibold text-neutral-900 dark:text-white whitespace-nowrap"
+                        className="px-4 py-3 text-[12.5px] font-semibold text-[#1F2328] whitespace-nowrap"
                       >
                         {header}
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-neutral-200/80 dark:divide-white/[0.06]">
+                <tbody className="divide-y divide-[#F1F3F4]">
                   {block.rows.map((row, rIdx) => (
                     <tr
                       key={rIdx}
-                      className="hover:bg-neutral-50 dark:hover:bg-white/[0.02] transition-colors"
+                      className="hover:bg-[#FAFAFB] transition-colors"
                     >
                       {row.map((cell, cIdx) => (
                         <td
                           key={cIdx}
                           className={`px-4 py-3 align-top ${
                             cIdx === 0
-                              ? 'font-medium text-neutral-950 dark:text-white'
-                              : 'text-neutral-700 dark:text-neutral-300'
+                              ? 'font-medium text-[#1F2328]'
+                              : 'text-[#3C4043]'
                           }`}
                         >
                           <BlogRichText
@@ -380,7 +364,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
               </table>
             </div>
             {block.caption && (
-              <figcaption className="mt-2.5 text-xs font-mono text-neutral-500 dark:text-neutral-400">
+              <figcaption className="mt-2 text-[12.5px] text-[#5F6368]">
                 {block.caption}
               </figcaption>
             )}
@@ -392,17 +376,17 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
         return (
           <aside
             key={blockIdx}
-            className="my-7 rounded-xl border border-neutral-200 dark:border-white/[0.09] bg-neutral-100/70 dark:bg-[#111111] p-5 sm:p-6 space-y-2"
+            className="my-7 rounded-lg border border-[#E5E7EB] bg-[#F8F9FA] p-5 space-y-2"
           >
-            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.14em] text-[#EB3B2D]">
+            <div className="flex items-center gap-2 text-[13px] font-semibold text-[#1F2328]">
               {isVerification ? (
-                <AlertCircle size={14} />
+                <AlertCircle size={15} className="text-[#C81E1E] shrink-0" aria-hidden="true" />
               ) : (
-                <CheckCircle2 size={14} />
+                <CheckCircle2 size={15} className="text-[#C81E1E] shrink-0" aria-hidden="true" />
               )}
               <span>{block.title}</span>
             </div>
-            <p className="text-[14.5px] sm:text-[15px] leading-relaxed text-neutral-700 dark:text-neutral-300">
+            <p className="text-[15px] leading-[1.7] text-[#3C4043]">
               <BlogRichText
                 text={block.text}
                 sources={post.sources}
@@ -414,63 +398,22 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
         );
       }
 
-      case 'code': {
-        const codeKey = `code-${blockIdx}-${block.code.slice(0, 20)}`;
-        const isCodeCopied = copiedCodeKey === codeKey;
+      case 'code':
         return (
-          <figure key={blockIdx} dir="ltr" className="my-7 text-left">
-            <div className="rounded-xl border border-neutral-200 dark:border-white/[0.08] bg-neutral-950 overflow-hidden">
-              <div className="px-4 py-2 border-b border-white/[0.08] flex items-center justify-between gap-2 text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-400">
-                <div className="flex items-center gap-3 min-w-0">
-                  <span>{block.language}</span>
-                  {block.caption && (
-                    <span className="normal-case tracking-normal truncate">{block.caption}</span>
-                  )}
-                </div>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    const ok = await copySnippet(
-                      block.code,
-                      `${block.language || 'Code'} snippet copied to clipboard.`
-                    );
-                    if (ok) {
-                      setCopiedCodeKey(codeKey);
-                      window.setTimeout(
-                        () => setCopiedCodeKey((prev) => (prev === codeKey ? null : prev)),
-                        2000
-                      );
-                    }
-                  }}
-                  className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded hover:bg-white/10 text-neutral-300 hover:text-white normal-case tracking-normal transition-colors cursor-pointer shrink-0"
-                >
-                  {isCodeCopied ? (
-                    <>
-                      <Check size={12} className="text-emerald-400" />
-                      <span className="text-emerald-400">Copied</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy size={12} />
-                      <span>Copy</span>
-                    </>
-                  )}
-                </button>
-              </div>
-              <pre className="p-4 sm:p-5 overflow-x-auto text-xs sm:text-[13px] leading-relaxed font-mono text-neutral-200">
-                <code>{block.code}</code>
-              </pre>
-            </div>
-          </figure>
+          <BlogCodeBlock
+            key={blockIdx}
+            code={block.code}
+            language={block.language}
+            caption={block.caption}
+          />
         );
-      }
 
       case 'image':
         return (
           <figure key={blockIdx} className="my-8">
             <div
               onContextMenu={(e) => e.preventDefault()}
-              className="w-full overflow-hidden rounded-2xl border border-neutral-200 dark:border-white/[0.08] bg-[#0a0c11] select-none"
+              className="w-full overflow-hidden rounded-xl border border-[#E5E7EB] bg-[#0B0D12] select-none"
             >
               <img
                 src={block.src}
@@ -481,11 +424,11 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                 decoding="async"
                 draggable={false}
                 referrerPolicy="no-referrer"
-                className="w-full h-auto block pointer-events-none select-none"
+                className="w-full h-auto block select-none"
               />
             </div>
             {block.caption && (
-              <figcaption className="mt-2.5 text-xs font-instrument-serif italic text-neutral-500 dark:text-neutral-400 tracking-wide">
+              <figcaption className="mt-2.5 text-[13px] text-[#5F6368]">
                 {block.caption}
               </figcaption>
             )}
@@ -495,14 +438,14 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
   };
 
   return (
-    <div className="relative">
-      {/* Subtle editorial reading progress line */}
+    <div className="relative bg-white text-[#202124]">
+      {/* Subtle reading progress hairline */}
       <div
         aria-hidden="true"
-        className="fixed top-0 left-0 right-0 z-50 h-[2px] bg-transparent pointer-events-none"
+        className="fixed top-0 left-0 right-0 z-[105] h-[2px] bg-transparent pointer-events-none"
       >
         <div
-          className="h-full bg-[#EB3B2D] transition-[width] duration-150 ease-out"
+          className="h-full bg-[#C81E1E] transition-[width] duration-150 ease-out"
           style={{ width: `${readProgress}%` }}
         />
       </div>
@@ -510,52 +453,55 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
       <article
         lang={articleLangAttr}
         dir={articleDir}
-        className="pt-28 md:pt-36 pb-24 px-5 sm:px-8 lg:px-12 max-w-[1220px] mx-auto"
+        className="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-10 pt-8 sm:pt-10 pb-20"
       >
-        {/* Top Breadcrumb, Language Selector & Back Link */}
-        <nav
-          aria-label="Breadcrumb"
+        {/* 1. Breadcrumb Navigation & Language Selector */}
+        <div
           dir="ltr"
-          className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-neutral-200 dark:border-white/[0.08] pb-5"
+          className="mb-6 flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#E5E7EB]"
         >
-          <Link
-            to={getLocalizedBlogPath(requestedLangMeta.code)}
-            className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.14em] text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white transition-colors"
+          <nav
+            aria-label="Breadcrumb"
+            className="flex flex-wrap items-center gap-1.5 text-[13px] text-[#5F6368]"
           >
-            <ArrowLeft size={14} className="text-[#EB3B2D]" />
-            <span>All Blog Articles</span>
-          </Link>
-          <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400 tabular-nums">
+            <Link to="/" className="hover:text-[#1F2328] transition-colors">
+              Home
+            </Link>
+            <ChevronRight size={13} className="text-[#9CA3AF]" aria-hidden="true" />
+            <Link
+              to={getLocalizedBlogPath(requestedLangMeta.code)}
+              className="hover:text-[#1F2328] transition-colors"
+            >
+              Blog
+            </Link>
+            <ChevronRight size={13} className="text-[#9CA3AF]" aria-hidden="true" />
+            <Link
+              to={`/blog/category/${editorialCategory.slug}`}
+              className="hover:text-[#C81E1E] transition-colors"
+            >
+              {editorialCategory.name}
+            </Link>
+          </nav>
+
+          <div className="flex items-center gap-3">
             <BlogLanguageSelector
               currentLanguage={requestedLangMeta.code}
               articleSlug={post.slug}
               availableLanguages={availableLanguages}
               compact
             />
-            <span aria-hidden="true">·</span>
-            <Link
-              to="/editorial-policy"
-              className="hover:text-[#FF6B5E] transition-colors"
-            >
-              Editorial Policy
-            </Link>
-            <span className="hidden lg:inline" aria-hidden="true">·</span>
-            <span className="hidden lg:inline">
-              {post.series} · Article {String(post.number).padStart(2, '0')} of{' '}
-              {allPosts.length}
-            </span>
           </div>
-        </nav>
+        </div>
 
-        {/* Honest Translation Status Notice (shown during load, fallback, or published localized view) */}
+        {/* Translation Notices */}
         {loadingTranslation && requestedLangMeta.code !== DEFAULT_BLOG_LANGUAGE && (
           <div
             dir="ltr"
-            className="mb-6 rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100/70 dark:bg-[#141414] px-4 py-3 flex items-center gap-3 text-xs text-neutral-600 dark:text-neutral-300"
+            className="mb-6 rounded-lg border border-[#E5E7EB] bg-[#F8F9FA] px-4 py-3 flex items-center gap-2.5 text-[13px] text-[#3C4043]"
           >
-            <Loader2 size={15} className="animate-spin text-[#EB3B2D] shrink-0" />
+            <Loader2 size={15} className="animate-spin text-[#C81E1E] shrink-0" aria-hidden="true" />
             <span>
-              Loading <strong className="text-neutral-900 dark:text-white">{requestedLangMeta.englishName}</strong> ({requestedLangMeta.nativeName}) edition...
+              Loading <strong className="text-[#1F2328]">{requestedLangMeta.englishName}</strong> ({requestedLangMeta.nativeName}) edition...
             </span>
           </div>
         )}
@@ -565,31 +511,31 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
           isFallbackToSource && (
             <div
               dir="ltr"
-              className="mb-6 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+              className="mb-6 rounded-lg border border-[#F5D0A9] bg-[#FFFBEB] px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[13px]"
             >
-              <div className="flex items-start gap-2.5 text-amber-900 dark:text-amber-200">
-                <Clock size={15} className="shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
-                <div className="space-y-0.5">
+              <div className="flex items-start gap-2.5 text-[#78350F]">
+                <Clock size={15} className="shrink-0 mt-0.5 text-[#B45309]" aria-hidden="true" />
+                <div>
                   <div className="font-semibold">
                     {requestedLangMeta.englishName} ({requestedLangMeta.nativeName}) translation is{' '}
                     {translationStatus === 'processing'
                       ? 'currently being generated'
                       : translationStatus === 'failed'
-                      ? 'temporarily unavailable and queued for retry'
+                      ? 'queued for retry'
                       : 'queued in the localization pipeline'}
                     .
                   </div>
-                  <p className="text-amber-800/90 dark:text-amber-200/80">
-                    Showing the verified English source monograph below so you can read immediately without delay.
+                  <p className="text-[#92400E] mt-0.5">
+                    Showing the verified English source guide below so you can read immediately.
                   </p>
                 </div>
               </div>
               <Link
                 to={`/blog/${post.slug}`}
-                className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-950/10 dark:bg-white/10 hover:bg-amber-950/20 dark:hover:bg-white/15 font-mono text-[11px] text-amber-950 dark:text-white transition-colors"
+                className="shrink-0 inline-flex items-center gap-1.5 font-medium text-[#92400E] hover:text-[#78350F] underline underline-offset-4"
               >
-                <span>Open English Canonical</span>
-                <ArrowRight size={12} />
+                <span>Open English version</span>
+                <ArrowRight size={13} aria-hidden="true" />
               </Link>
             </div>
           )}
@@ -597,251 +543,203 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
         {!loadingTranslation && isTranslatedActive && (
           <div
             dir="ltr"
-            className="mb-6 rounded-xl border border-emerald-500/25 bg-emerald-500/5 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs text-neutral-700 dark:text-neutral-300"
+            className="mb-6 rounded-lg border border-[#BBF7D0] bg-[#F0FDF4] px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-[13px] text-[#14532D]"
           >
             <div className="flex items-center gap-2">
-              <Globe size={14} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <Globe size={14} className="text-[#15803D] shrink-0" aria-hidden="true" />
               <span>
-                Localized Edition:{' '}
-                <strong className="text-neutral-950 dark:text-white">
+                Localized edition:{' '}
+                <strong>
                   {requestedLangMeta.nativeName} ({requestedLangMeta.englishName})
                 </strong>
                 {typeof translationMeta?.qualityScore === 'number' && (
-                  <span className="ml-2 font-mono text-[11px] text-emerald-700 dark:text-emerald-400">
-                    · Verified {translationMeta.qualityScore}/100
+                  <span className="ml-2 text-[#166534] tabular-nums">
+                    · Quality score {translationMeta.qualityScore}/100
                   </span>
                 )}
               </span>
             </div>
             <Link
               to={`/blog/${post.slug}`}
-              className="font-mono text-[11px] text-[#EB3B2D] hover:underline"
+              className="font-medium text-[#C81E1E] hover:underline underline-offset-4"
             >
-              View English Original
+              View English original
             </Link>
           </div>
         )}
 
-        {/* Editorial Header */}
-        <header className="max-w-4xl space-y-5">
-          <div className="text-xs font-mono uppercase tracking-[0.16em] text-[#EB3B2D] tabular-nums">
-            {post.category} · {formatEditorialDate(post.publishedAt)} ·{' '}
-            {post.readTimeMinutes} min read
-          </div>
+        {/* Documentation Two-Column Grid: 740px Reading Column (Left) + Sticky TOC (Right) */}
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,740px)_250px] xl:grid-cols-[minmax(0,750px)_270px] justify-between gap-10 xl:gap-14 items-start">
+          {/* Main Reading Column */}
+          <div className="min-w-0">
+            {/* 2–6. Category Label, H1, Introduction, Author/Date Metadata & Helpfulness Bar */}
+            <header className="space-y-4 pb-8 border-b border-[#E5E7EB]">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] tabular-nums">
+                <Link
+                  to={`/blog/category/${editorialCategory.slug}`}
+                  className="font-semibold text-[#C81E1E] hover:underline underline-offset-4"
+                >
+                  {editorialCategory.name}
+                </Link>
+                <span aria-hidden="true" className="text-[#D1D5DB]">·</span>
+                <time dateTime={post.publishedAt} className="text-[#5F6368]">
+                  Published {formatEditorialDate(post.publishedAt)}
+                </time>
+                {post.updatedAt && post.updatedAt !== post.publishedAt && (
+                  <>
+                    <span aria-hidden="true" className="text-[#D1D5DB]">·</span>
+                    <time dateTime={post.updatedAt} className="text-[#5F6368]">
+                      Updated {formatEditorialDate(post.updatedAt)}
+                    </time>
+                  </>
+                )}
+                <span aria-hidden="true" className="text-[#D1D5DB]">·</span>
+                <span className="text-[#5F6368]">{post.readTimeMinutes} min read</span>
+              </div>
 
-          <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.95rem] font-semibold tracking-[-0.025em] leading-[1.1] text-neutral-950 dark:text-white [text-wrap:balance]">
-            {post.title}
-          </h1>
+              <h1 className="font-display text-[1.9rem] sm:text-[2.35rem] lg:text-[2.6rem] font-semibold tracking-[-0.025em] leading-[1.15] text-[#1F2328] [text-wrap:balance]">
+                {post.title}
+              </h1>
 
-          <p className="text-base sm:text-lg lg:text-[1.15rem] leading-[1.68] text-neutral-600 dark:text-neutral-300 max-w-[66ch]">
-            {post.excerpt}
-          </p>
+              <p className="text-[16.5px] sm:text-[17.5px] leading-[1.68] text-[#5F6368]">
+                {post.excerpt}
+              </p>
 
-          {/* Truthful Editorial Byline & Governance Summary */}
-          <div className="mt-4 rounded-xl border border-neutral-200 dark:border-white/[0.08] bg-neutral-50/80 dark:bg-[#111111] p-4 sm:p-5 space-y-3 text-xs">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-neutral-700 dark:text-neutral-300">
-              <div>
-                <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-600 dark:text-neutral-400">
-                  Written / Prepared By
-                </div>
-                <div className="font-medium text-neutral-900 dark:text-white mt-0.5">
+              {/* Author, Review & Helpfulness Bar (Google Search Central inspired) */}
+              <div className="pt-2 flex flex-wrap items-center justify-between gap-4 text-[13px] text-[#5F6368]">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span>By</span>
                   <Link
                     to="/authors"
-                    className="hover:text-[#EB3B2D] dark:hover:text-[#FF6B5E] transition-colors"
+                    className="font-medium text-[#1F2328] hover:text-[#C81E1E] transition-colors"
                   >
                     {editorialRecord.writtenBy}
                   </Link>
+                  <span aria-hidden="true" className="text-[#D1D5DB]">·</span>
+                  <span>Reviewed by</span>
+                  <Link
+                    to="/authors/aditya"
+                    className="font-medium text-[#1F2328] hover:text-[#C81E1E] transition-colors"
+                  >
+                    Aditya
+                  </Link>
+                  <span>&amp;</span>
+                  <Link
+                    to="/authors/anish"
+                    className="font-medium text-[#1F2328] hover:text-[#C81E1E] transition-colors"
+                  >
+                    Anish
+                  </Link>
                 </div>
-              </div>
-              <div>
-                <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-600 dark:text-neutral-400">
-                  Technical Review
-                </div>
-                <div className="font-medium text-neutral-900 dark:text-white mt-0.5">
-                  {editorialRecord.technicalReviewer ? (
-                    <Link
-                      to="/authors/anish"
-                      className="text-neutral-900 dark:text-white hover:text-[#EB3B2D] dark:hover:text-[#FF6B5E] transition-colors"
-                    >
-                      {editorialRecord.technicalReviewer}
-                    </Link>
-                  ) : (
-                    <Link
-                      to="/authors/anish"
-                      className="text-neutral-900 dark:text-white hover:text-[#EB3B2D] dark:hover:text-[#FF6B5E] transition-colors"
-                    >
-                      Anish — Co-Founder &amp; Technical Accuracy Reviewer
-                    </Link>
+
+                {/* Documentation-style Helpfulness Control */}
+                <div className="flex items-center gap-2">
+                  <span>Was this helpful?</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setHelpfulVote('yes');
+                      trackConversionEvent('article_feedback', {
+                        articleSlug: post.slug,
+                        helpful: true,
+                      });
+                    }}
+                    aria-label="Yes, this article was helpful"
+                    aria-pressed={helpfulVote === 'yes'}
+                    className={`h-8 w-8 rounded-md border inline-flex items-center justify-center transition-colors cursor-pointer ${
+                      helpfulVote === 'yes'
+                        ? 'border-[#C81E1E] bg-[#FEF2F2] text-[#C81E1E]'
+                        : 'border-[#E5E7EB] bg-white text-[#5F6368] hover:text-[#1F2328] hover:bg-[#F8F9FA]'
+                    }`}
+                  >
+                    <ThumbsUp size={14} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setHelpfulVote('no');
+                      trackConversionEvent('article_feedback', {
+                        articleSlug: post.slug,
+                        helpful: false,
+                      });
+                    }}
+                    aria-label="No, this article needs improvement"
+                    aria-pressed={helpfulVote === 'no'}
+                    className={`h-8 w-8 rounded-md border inline-flex items-center justify-center transition-colors cursor-pointer ${
+                      helpfulVote === 'no'
+                        ? 'border-[#C81E1E] bg-[#FEF2F2] text-[#C81E1E]'
+                        : 'border-[#E5E7EB] bg-white text-[#5F6368] hover:text-[#1F2328] hover:bg-[#F8F9FA]'
+                    }`}
+                  >
+                    <ThumbsDown size={14} aria-hidden="true" />
+                  </button>
+                  {helpfulVote && (
+                    <span className="text-[12px] text-[#3C4043]">
+                      {helpfulVote === 'yes' ? 'Thank you.' : 'Noted — '}
+                      {helpfulVote === 'no' && (
+                        <Link
+                          to={`/contact?topic=editorial-correction&article=${encodeURIComponent(post.slug)}`}
+                          className="text-[#C81E1E] hover:underline"
+                        >
+                          send feedback
+                        </Link>
+                      )}
+                    </span>
                   )}
                 </div>
               </div>
-              <div>
-                <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-600 dark:text-neutral-400">
-                  Published · Last Updated
-                </div>
-                <div className="font-medium text-neutral-900 dark:text-white mt-0.5">
-                  <time dateTime={post.publishedAt}>{formatEditorialDate(post.publishedAt)}</time>
-                  {' · '}
-                  <time dateTime={post.updatedAt || post.publishedAt}>
-                    {formatEditorialDate(post.updatedAt || post.publishedAt)}
-                  </time>
-                </div>
-              </div>
-              <div>
-                <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-600 dark:text-neutral-400">
-                  Human Editorial Oversight
-                </div>
-                <div className="font-medium text-neutral-900 dark:text-white mt-0.5 leading-snug">
-                  <Link
-                    to="/authors/aditya"
-                    className="hover:text-[#EB3B2D] dark:hover:text-[#FF6B5E] underline-offset-2 hover:underline"
-                  >
-                    Aditya (Founder &amp; AI Research Editor)
-                  </Link>
-                  {' · '}
-                  <Link
-                    to="/authors/anish"
-                    className="hover:text-[#EB3B2D] dark:hover:text-[#FF6B5E] underline-offset-2 hover:underline"
-                  >
-                    Anish (Co-Founder &amp; QA Reviewer)
-                  </Link>
-                  {typeof window !== 'undefined' &&
-                    Boolean(sessionStorage.getItem('vizra_admin_key')) && (
-                      <span className="ml-1 text-amber-600 dark:text-amber-400 font-mono text-[11px]">
-                        ({getWorkflowStateLabel(editorialRecord.workflowState)})
-                      </span>
-                    )}
-                </div>
-              </div>
+            </header>
+
+            {/* 8 (Mobile). Collapsible On This Page Outline */}
+            <div className="mt-6">
+              <BlogTableOfContents entries={tocEntries} variant="mobile" />
             </div>
 
-            <div className="pt-2.5 border-t border-neutral-200 dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono text-neutral-600 dark:text-neutral-400">
-              <span>
-                Verification protocol:{' '}
-                {editorialRecord.aiVerificationUsed.length > 0
-                  ? editorialRecord.aiVerificationUsed.join(', ')
-                  : 'Deterministic citation & mathematical verification'}
-                {' · '}
-                {post.sources.length} primary sources
-              </span>
-              <div className="flex flex-wrap items-center gap-3">
-                <a
-                  href="mailto:studio@vizra.ai"
-                  className="text-neutral-800 dark:text-neutral-200 hover:text-[#EB3B2D] dark:hover:text-[#FF6B5E] underline underline-offset-2 transition-colors"
-                >
-                  studio@vizra.ai
-                </a>
-                <Link
-                  to="/editorial-policy"
-                  className="text-neutral-800 dark:text-neutral-200 hover:text-[#EB3B2D] dark:hover:text-[#FF6B5E] underline underline-offset-2 transition-colors"
-                >
-                  Editorial Policy
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => setShowVerificationDetails((prev) => !prev)}
-                  className="text-[#C81E1E] dark:text-[#FF6B5E] hover:underline cursor-pointer inline-flex items-center gap-1"
-                >
-                  <ShieldCheck size={12} />
-                  <span>
-                    {showVerificationDetails
-                      ? 'Hide Verification Log'
-                      : 'View Verification Log'}
-                  </span>
-                </button>
-                <Link
-                  to={`/contact?topic=editorial-correction&article=${encodeURIComponent(post.slug)}`}
-                  className="hover:text-neutral-900 dark:hover:text-white transition-colors"
-                >
-                  Report Correction →
-                </Link>
-              </div>
-            </div>
-
-            {showVerificationDetails && (
-              <div className="pt-3 border-t border-neutral-200 dark:border-white/[0.06] space-y-2 text-xs text-neutral-700 dark:text-neutral-300">
-                <div className="font-mono text-[11px] text-neutral-600 dark:text-neutral-400">
-                  ID: {editorialRecord.articleId.toUpperCase()} · Version:{' '}
-                  {editorialRecord.articleVersion} · Audit date:{' '}
-                  {editorialRecord.verificationDate} · Examined blocks:{' '}
-                  {editorialRecord.claimsExamined}
-                </div>
-                {editorialRecord.correctionsMade.length > 0 && (
-                  <div>
-                    <strong className="text-neutral-900 dark:text-white">
-                      Recorded Corrections:
-                    </strong>{' '}
-                    {editorialRecord.correctionsMade.join(' ')}
+            {/* 7. Featured Article Image */}
+            <figure className="my-8">
+              <div
+                onContextMenu={(e) => e.preventDefault()}
+                className="aspect-[16/9] w-full overflow-hidden rounded-xl border border-[#E5E7EB] bg-[#F3F4F6] select-none"
+              >
+                {!heroImgFailed ? (
+                  <img
+                    src={post.featuredImage}
+                    alt={post.featuredImageAlt}
+                    width={1280}
+                    height={720}
+                    loading="eager"
+                    fetchPriority="high"
+                    draggable={false}
+                    referrerPolicy="no-referrer"
+                    onError={() => setHeroImgFailed(true)}
+                    className="w-full h-full object-cover select-none"
+                  />
+                ) : (
+                  <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-[#F8F9FA]">
+                    <BookOpen size={24} className="text-[#C81E1E] mb-2" aria-hidden="true" />
+                    <span className="font-display text-lg font-medium text-[#1F2328] max-w-md">
+                      {post.title}
+                    </span>
                   </div>
                 )}
-                <div>
-                  <strong className="text-neutral-900 dark:text-white">
-                    Open Governance / Approval Notes:
-                  </strong>{' '}
-                  {editorialRecord.unresolvedIssues.join(' ')}
-                </div>
               </div>
-            )}
-          </div>
-        </header>
+              {post.featuredImageCaption && (
+                <figcaption className="mt-2.5 text-[13px] text-[#5F6368]">
+                  {post.featuredImageCaption}
+                </figcaption>
+              )}
+            </figure>
 
-        {/* Featured 16:9 Editorial Artwork */}
-        <figure className="mt-10 mb-12">
-          <div
-            onContextMenu={(e) => e.preventDefault()}
-            className="aspect-video w-full overflow-hidden rounded-2xl border border-neutral-200 dark:border-white/[0.08] bg-[#111111] select-none"
-          >
-            {!heroImgFailed ? (
-              <img
-                src={post.featuredImage}
-                alt={post.featuredImageAlt}
-                width={1280}
-                height={720}
-                loading="eager"
-                fetchPriority="high"
-                draggable={false}
-                referrerPolicy="no-referrer"
-                onError={() => setHeroImgFailed(true)}
-                className="w-full h-full object-cover pointer-events-none select-none"
-              />
-            ) : (
-              <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-gradient-to-br from-[#161616] via-[#0d0d0d] to-[#1a0b0a]">
-                <span className="text-xs font-mono uppercase tracking-[0.16em] text-[#EB3B2D]">
-                  VIZRA Editorial Monograph · {String(post.number).padStart(2, '0')}
-                </span>
-                <span className="mt-2 font-display text-xl text-white max-w-lg">
-                  {post.title}
-                </span>
-              </div>
-            )}
-          </div>
-          <figcaption className="mt-3 text-xs font-instrument-serif italic text-neutral-500 dark:text-neutral-400 tracking-wide">
-            Fig. {String(post.number).padStart(2, '0')} — {post.featuredImageCaption}
-          </figcaption>
-        </figure>
-
-        {/* Mobile TOC */}
-        <div className="mb-10">
-          <BlogTableOfContents entries={tocEntries} variant="mobile" />
-        </div>
-
-        {/* Two-Column Asymmetric Reading Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[260px_minmax(0,1fr)] gap-10 xl:gap-14 items-start">
-          {/* Sticky Desktop TOC */}
-          <BlogTableOfContents entries={tocEntries} variant="desktop" />
-
-          {/* Main Reading Column (constrained 68-74ch measure for effortless legibility) */}
-          <div className="min-w-0 max-w-[74ch]">
-            {/* Key Takeaways Strip */}
+            {/* Key Takeaways Summary */}
             {post.keyTakeaways.length > 0 && (
               <section
                 aria-label="Key takeaways"
-                className="mb-12 py-6 border-y border-neutral-200 dark:border-white/[0.1] space-y-3.5"
+                className="mb-10 rounded-lg border border-[#E5E7EB] bg-[#F8F9FA] p-5 sm:p-6 space-y-3"
               >
-                <div className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#EB3B2D]">
-                  Key Takeaways
-                </div>
-                <ul className="space-y-2.5 text-[15px] leading-relaxed text-neutral-800 dark:text-neutral-200 list-disc pl-5 marker:text-[#EB3B2D]">
+                <h2 className="font-display text-[15px] font-semibold text-[#1F2328]">
+                  Key takeaways
+                </h2>
+                <ul className="space-y-2 text-[15px] leading-[1.68] text-[#3C4043] list-disc pl-5 marker:text-[#C81E1E]">
                   {post.keyTakeaways.map((point, idx) => (
                     <li key={idx}>
                       <BlogRichText
@@ -856,25 +754,25 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
               </section>
             )}
 
-            {/* Structured Article Sections */}
-            <div className="space-y-12">
+            {/* 9–10. Main Article Content Sections */}
+            <div className="space-y-10">
               {post.sections.map((section, sIdx) => (
                 <section
                   key={section.id}
                   id={section.id}
-                  className="scroll-mt-28 space-y-5"
+                  className="scroll-mt-24 space-y-4"
                 >
                   {section.level === 2 ? (
-                    <h2 className="font-display text-2xl sm:text-[1.75rem] font-semibold tracking-[-0.02em] leading-[1.22] text-neutral-950 dark:text-white pt-2 border-t border-neutral-200/70 dark:border-white/[0.06] [text-wrap:balance]">
+                    <h2 className="font-display text-[1.45rem] sm:text-[1.65rem] font-semibold tracking-[-0.02em] leading-[1.25] text-[#1F2328] pt-6 border-t border-[#F1F3F4] [text-wrap:balance]">
                       {section.heading}
                     </h2>
                   ) : (
-                    <h3 className="font-display text-xl sm:text-[1.35rem] font-semibold tracking-[-0.015em] leading-[1.28] text-neutral-900 dark:text-neutral-100 pt-1">
+                    <h3 className="font-display text-[1.2rem] sm:text-[1.3rem] font-semibold tracking-[-0.015em] leading-[1.3] text-[#1F2328] pt-2">
                       {section.heading}
                     </h3>
                   )}
 
-                  <div className="space-y-5">
+                  <div className="space-y-4">
                     {section.blocks.map((block, bIdx) =>
                       renderBlock(block, sIdx, bIdx)
                     )}
@@ -883,47 +781,40 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
               ))}
             </div>
 
-            {/* Frequently Asked Questions */}
+            {/* 12. Frequently Asked Questions */}
             {post.faqs.length > 0 && (
               <section
                 id="frequently-asked-questions"
-                className="mt-16 pt-10 border-t border-neutral-200 dark:border-white/[0.1] scroll-mt-28 space-y-6"
+                className="mt-14 pt-8 border-t border-[#E5E7EB] scroll-mt-24 space-y-5"
               >
-                <div className="space-y-2">
-                  <div className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#EB3B2D]">
-                    Reader Reference
-                  </div>
-                  <h2 className="font-display text-2xl sm:text-[1.75rem] font-semibold tracking-[-0.02em] text-neutral-950 dark:text-white">
-                    Frequently Asked Questions
-                  </h2>
-                </div>
+                <h2 className="font-display text-[1.5rem] sm:text-[1.65rem] font-semibold tracking-[-0.02em] text-[#1F2328]">
+                  Frequently asked questions
+                </h2>
 
-                <div className="divide-y divide-neutral-200 dark:divide-white/[0.08] border-y border-neutral-200 dark:border-white/[0.08]">
+                <div className="divide-y divide-[#E5E7EB] border-y border-[#E5E7EB]">
                   {post.faqs.map((faq, idx) => {
                     const isOpen = openFaqIndex === idx;
                     return (
                       <div key={idx} className="py-4">
                         <button
                           type="button"
-                          onClick={() =>
-                            setOpenFaqIndex(isOpen ? null : idx)
-                          }
+                          onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
                           aria-expanded={isOpen}
-                          className="w-full flex items-start justify-between gap-4 text-left"
+                          className="w-full flex items-start justify-between gap-4 text-left cursor-pointer"
                         >
-                          <span className="font-display text-base sm:text-[17px] font-medium text-neutral-950 dark:text-white leading-snug">
+                          <span className="font-display text-[16px] sm:text-[17px] font-medium text-[#1F2328] leading-snug">
                             {faq.question}
                           </span>
-                          <span className="mt-0.5 shrink-0 text-neutral-500">
+                          <span className="mt-0.5 shrink-0 text-[#5F6368]">
                             {isOpen ? (
-                              <ChevronUp size={17} />
+                              <ChevronUp size={17} aria-hidden="true" />
                             ) : (
-                              <ChevronDown size={17} />
+                              <ChevronDown size={17} aria-hidden="true" />
                             )}
                           </span>
                         </button>
                         {isOpen && (
-                          <p className="mt-3 text-[15px] leading-[1.75] text-neutral-600 dark:text-neutral-300 pr-6">
+                          <p className="mt-3 text-[15.5px] leading-[1.72] text-[#3C4043] pr-6">
                             <BlogRichText
                               text={faq.answer}
                               sources={post.sources}
@@ -939,50 +830,42 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
               </section>
             )}
 
-            {/* Dedicated Sources Section with Bidirectional Return-to-Article Links */}
+            {/* 11. Sources and References */}
             {post.sources.length > 0 && (
               <section
                 id="sources"
-                className="mt-16 pt-10 border-t border-neutral-200 dark:border-white/[0.1] scroll-mt-28 space-y-6"
+                className="mt-14 pt-8 border-t border-[#E5E7EB] scroll-mt-24 space-y-5"
               >
-                <div className="flex flex-wrap items-end justify-between gap-4">
-                  <div className="space-y-2">
-                    <div className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#EB3B2D]">
-                      Primary References &amp; Citations
-                    </div>
-                    <h2 className="font-display text-2xl sm:text-[1.75rem] font-semibold tracking-[-0.02em] text-neutral-950 dark:text-white">
-                      Sources
-                    </h2>
-                  </div>
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                  <h2 className="font-display text-[1.5rem] sm:text-[1.65rem] font-semibold tracking-[-0.02em] text-[#1F2328]">
+                    Sources and references
+                  </h2>
                   <Link
                     to="/editorial-policy"
-                    className="text-xs font-mono text-neutral-500 hover:text-[#EB3B2D] transition-colors"
+                    className="text-[13px] font-medium text-[#C81E1E] hover:underline underline-offset-4"
                   >
-                    Source Verification Standard →
+                    Verification standards
                   </Link>
                 </div>
 
-                <ol className="space-y-4">
+                <ol className="space-y-3.5">
                   {post.sources.map((source) => {
                     const returnAnchorId =
-                      lastCitedBySource[source.id] ||
-                      firstCitationMap.get(source.id);
+                      lastCitedBySource[source.id] || firstCitationMap.get(source.id);
                     const isHighlighted = highlightedSourceId === source.id;
                     return (
                       <li
                         key={source.id}
                         id={`source-${source.id}`}
-                        className={`scroll-mt-28 grid grid-cols-[2.25rem_minmax(0,1fr)] gap-2 text-[13.5px] leading-relaxed text-neutral-600 dark:text-neutral-400 rounded-lg p-2 -mx-2 transition-colors ${
-                          isHighlighted
-                            ? 'bg-[#EB3B2D]/10 ring-1 ring-[#EB3B2D]/50'
-                            : ''
+                        className={`scroll-mt-24 grid grid-cols-[2.25rem_minmax(0,1fr)] gap-2 text-[13.5px] leading-relaxed text-[#5F6368] rounded-lg p-2 -mx-2 transition-colors ${
+                          isHighlighted ? 'bg-[#FEF2F2] ring-1 ring-[#C81E1E]/40' : ''
                         }`}
                       >
-                        <span className="font-mono text-xs text-[#EB3B2D] pt-0.5 tabular-nums">
+                        <span className="font-mono text-[12px] text-[#C81E1E] pt-0.5 tabular-nums">
                           [{source.id}]
                         </span>
                         <div className="space-y-1 min-w-0">
-                          <div className="text-neutral-900 dark:text-neutral-200">
+                          <div className="text-[#1F2328]">
                             {source.authors ? `${source.authors}. ` : ''}
                             <span className="font-medium">{source.title}</span>
                             {source.venue ? ` — ${source.venue}` : ''}
@@ -994,13 +877,13 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                                 href={toSafeExternalHref(source.url)}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 font-mono text-[12px] text-neutral-500 hover:text-[#EB3B2D] transition-colors break-all"
+                                className="inline-flex items-center gap-1.5 font-mono text-[12px] text-[#5F6368] hover:text-[#C81E1E] transition-colors break-all"
                               >
                                 <span>{source.url}</span>
-                                <ExternalLink size={11} className="shrink-0" />
+                                <ExternalLink size={11} className="shrink-0" aria-hidden="true" />
                               </a>
                             ) : (
-                              <span className="font-mono text-[12px] text-neutral-500 break-all">
+                              <span className="font-mono text-[12px] text-[#5F6368] break-all">
                                 {source.url}
                               </span>
                             )}
@@ -1008,14 +891,12 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                             {returnAnchorId && (
                               <a
                                 href={`#${returnAnchorId}`}
-                                onClick={(e) =>
-                                  handleReturnToCitation(e, returnAnchorId)
-                                }
+                                onClick={(e) => handleReturnToCitation(e, returnAnchorId)}
                                 aria-label={`Return to citation [${source.id}] in article`}
-                                className="inline-flex items-center gap-1 font-mono text-[11px] text-[#EB3B2D] hover:underline shrink-0"
+                                className="inline-flex items-center gap-1 text-[12px] font-medium text-[#C81E1E] hover:underline shrink-0"
                               >
-                                <CornerUpLeft size={11} />
-                                <span>Return to article</span>
+                                <CornerUpLeft size={11} aria-hidden="true" />
+                                <span>Return to text</span>
                               </a>
                             )}
 
@@ -1024,17 +905,12 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                               onClick={(e) =>
                                 handleOpenSourcePreview(source, e.currentTarget)
                               }
-                              className="inline-flex items-center gap-1 font-mono text-[11px] text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition-colors cursor-pointer shrink-0"
+                              className="inline-flex items-center gap-1 text-[12px] text-[#5F6368] hover:text-[#1F2328] transition-colors cursor-pointer shrink-0"
                             >
-                              <Info size={11} />
-                              <span>Source details</span>
+                              <Info size={11} aria-hidden="true" />
+                              <span>Details</span>
                             </button>
                           </div>
-                          {source.verificationNote && (
-                            <div className="text-[12px] font-mono text-amber-600 dark:text-amber-400/90">
-                              Editorial note: {source.verificationNote}
-                            </div>
-                          )}
                         </div>
                       </li>
                     );
@@ -1043,111 +919,105 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
               </section>
             )}
 
-            {/* Contextual VIZRA Product Discovery CTA */}
-            <aside
-              aria-label="Try VIZRA AI Creative Studio"
-              className="mt-14 rounded-2xl border border-neutral-200 dark:border-white/[0.1] bg-neutral-50 dark:bg-[#111111] p-6 sm:p-7 space-y-4"
+            {/* 14. Author & Editorial Governance Card */}
+            <section
+              aria-label="Author and editorial oversight"
+              className="mt-14 pt-8 border-t border-[#E5E7EB]"
             >
-              <div className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#EB3B2D]">
-                Put These Concepts Into Practice
-              </div>
-              <div className="space-y-2">
-                <h2 className="font-display text-xl font-semibold text-neutral-950 dark:text-white">
-                  Explore AI Workflows Inside VIZRA &amp; Omnia 1.0
-                </h2>
-                <p className="text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed max-w-2xl">
-                  Test structured prompting with our zero-signup AI Prompt Optimizer, or open Omnia 1.0 on the Creator Free tier for verified Google Search citations, 5-file document auditing, React/GLSL code synthesis, and instrumental audio.
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <Link
-                  to="/ai"
-                  onClick={() =>
-                    trackConversionEvent('article_to_product_click', {
-                      articleSlug: post.slug,
-                      target: '/ai',
-                      placement: 'article_footer_cta',
-                    })
-                  }
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-neutral-950 text-white dark:bg-white dark:text-black font-display font-semibold text-xs sm:text-sm hover:opacity-90 transition-opacity"
-                >
-                  <span>Launch Omnia 1.0 Free</span>
-                  <ArrowRight size={14} />
-                </Link>
-                <Link
-                  to="/free-ai-prompt-optimizer"
-                  onClick={() =>
-                    trackConversionEvent('article_to_product_click', {
-                      articleSlug: post.slug,
-                      target: '/free-ai-prompt-optimizer',
-                      placement: 'article_footer_cta',
-                    })
-                  }
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-neutral-300 dark:border-white/[0.14] text-neutral-900 dark:text-white font-display font-medium text-xs sm:text-sm hover:border-[#EB3B2D] transition-colors"
-                >
-                  <span>Try Free AI Prompt Optimizer</span>
-                </Link>
-                <Link
-                  to="/ai-creative-studio"
-                  onClick={() =>
-                    trackConversionEvent('article_to_product_click', {
-                      articleSlug: post.slug,
-                      target: '/ai-creative-studio',
-                      placement: 'article_footer_cta',
-                    })
-                  }
-                  className="text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-[#EB3B2D] transition-colors px-2 py-2"
-                >
-                  Explore AI Creative Studio →
-                </Link>
-              </div>
-            </aside>
-
-            {/* Internal VIZRA Links */}
-            {post.internalLinks.length > 0 && (
-              <section className="mt-14 pt-10 border-t border-neutral-200 dark:border-white/[0.1] space-y-5">
-                <div className="text-[11px] font-mono uppercase tracking-[0.16em] text-neutral-500 dark:text-neutral-400">
-                  Continue Exploring on VIZRA
+              <div className="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-5 sm:p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="font-display text-[16px] font-semibold text-[#1F2328]">
+                      Author &amp; editorial oversight
+                    </h2>
+                    <p className="text-[13.5px] text-[#5F6368] mt-0.5">
+                      Prepared by {editorialRecord.writtenBy} with dual human review and {post.sources.length} cited primary sources.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowVerificationDetails((prev) => !prev)}
+                    className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#C81E1E] hover:underline underline-offset-4 cursor-pointer"
+                  >
+                    <ShieldCheck size={14} aria-hidden="true" />
+                    <span>
+                      {showVerificationDetails ? 'Hide audit log' : 'View verification log'}
+                    </span>
+                  </button>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {post.internalLinks.map((link) => (
-                    <Link
-                      key={link.href}
-                      to={link.href}
-                      onClick={() =>
-                        trackConversionEvent('article_to_product_click', {
-                          articleSlug: post.slug,
-                          target: link.href,
-                          placement: 'article_internal_links',
-                        })
-                      }
-                      className="p-4 rounded-xl border border-neutral-200 dark:border-white/[0.08] bg-white dark:bg-[#111111] hover:border-[#EB3B2D]/60 transition-colors group space-y-1.5"
-                    >
-                      <div className="flex items-center justify-between gap-2 text-sm font-display font-semibold text-neutral-950 dark:text-white group-hover:text-[#EB3B2D] transition-colors">
-                        <span>{link.label}</span>
-                        <ArrowRight size={14} className="shrink-0" />
-                      </div>
-                      <p className="text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
-                        {link.description}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#E5E7EB]">
+                  {Object.values(VIZRA_HUMAN_EDITORS).map((editor) => (
+                    <div key={editor.slug} className="space-y-1 text-[13.5px]">
+                      <Link
+                        to={`/authors/${editor.slug}`}
+                        className="font-semibold text-[#1F2328] hover:text-[#C81E1E] transition-colors"
+                      >
+                        {editor.name} — {editor.identity}
+                      </Link>
+                      <p className="text-[13px] text-[#5F6368] leading-relaxed">
+                        {editor.shortCredential}
                       </p>
-                    </Link>
+                    </div>
                   ))}
                 </div>
-              </section>
-            )}
 
-            {/* Available Published Language Versions (SEO Internal Links) */}
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 border-t border-[#E5E7EB] text-[12.5px] text-[#5F6368]">
+                  <a
+                    href="mailto:studio@vizra.ai"
+                    className="text-[#1F2328] hover:text-[#C81E1E] underline underline-offset-2"
+                  >
+                    studio@vizra.ai
+                  </a>
+                  <Link
+                    to="/editorial-policy"
+                    className="hover:text-[#1F2328] underline underline-offset-2"
+                  >
+                    Editorial Policy
+                  </Link>
+                  <Link
+                    to={`/contact?topic=editorial-correction&article=${encodeURIComponent(post.slug)}`}
+                    className="hover:text-[#1F2328] underline underline-offset-2"
+                  >
+                    Report a correction
+                  </Link>
+                  {typeof window !== 'undefined' &&
+                    Boolean(sessionStorage.getItem('vizra_admin_key')) && (
+                      <span className="font-mono text-[11px] text-[#B45309]">
+                        ({getWorkflowStateLabel(editorialRecord.workflowState)})
+                      </span>
+                    )}
+                </div>
+
+                {showVerificationDetails && (
+                  <div className="pt-3 border-t border-[#E5E7EB] space-y-1.5 text-[12.5px] text-[#3C4043]">
+                    <div className="font-mono text-[11.5px] text-[#5F6368]">
+                      ID: {editorialRecord.articleId.toUpperCase()} · Version:{' '}
+                      {editorialRecord.articleVersion} · Audited:{' '}
+                      {editorialRecord.verificationDate} · Claims examined:{' '}
+                      {editorialRecord.claimsExamined}
+                    </div>
+                    {editorialRecord.correctionsMade.length > 0 && (
+                      <p>
+                        <strong>Recorded corrections:</strong>{' '}
+                        {editorialRecord.correctionsMade.join(' ')}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+            </section>
+
+            {/* Available Published Language Versions */}
             {publishedAlternateLanguages.length > 1 && (
               <section
                 dir="ltr"
                 aria-label="Available language editions"
-                className="mt-14 pt-8 border-t border-neutral-200 dark:border-white/[0.1] space-y-4"
+                className="mt-12 pt-8 border-t border-[#E5E7EB] space-y-3"
               >
-                <div className="flex items-center justify-between gap-3">
-                  <div className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#EB3B2D] flex items-center gap-2">
-                    <Globe size={13} />
-                    <span>Available Published Languages ({publishedAlternateLanguages.length})</span>
-                  </div>
+                <div className="text-[13px] font-semibold text-[#1F2328] flex items-center gap-2">
+                  <Globe size={14} className="text-[#C81E1E]" aria-hidden="true" />
+                  <span>Available languages ({publishedAlternateLanguages.length})</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {publishedAlternateLanguages.map((lang) => {
@@ -1157,14 +1027,13 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                         key={lang.code}
                         to={lang.path}
                         hrefLang={lang.bcp47}
-                        className={`px-3 py-1.5 rounded-lg text-xs border transition-colors ${
+                        className={`px-3 py-1.5 rounded-lg text-[12.5px] border transition-colors ${
                           isCurrent
-                            ? 'bg-[#EB3B2D] border-[#EB3B2D] text-white font-medium'
-                            : 'bg-white dark:bg-[#111111] border-neutral-200 dark:border-white/10 text-neutral-700 dark:text-neutral-300 hover:border-[#EB3B2D]/60 hover:text-neutral-950 dark:hover:text-white'
+                            ? 'bg-[#C81E1E] border-[#C81E1E] text-white font-medium'
+                            : 'bg-white border-[#E5E7EB] text-[#3C4043] hover:border-[#9CA3AF] hover:text-[#1F2328]'
                         }`}
                       >
-                        <span dir={lang.dir}>{lang.nativeName}</span>{' '}
-                        <span className="font-mono text-[10px] opacity-75">({lang.bcp47})</span>
+                        <span dir={lang.dir}>{lang.nativeName}</span>
                       </Link>
                     );
                   })}
@@ -1172,78 +1041,80 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
               </section>
             )}
 
-            {/* Related Articles in AI Foundations Series */}
+            {/* 13. Related Articles */}
             {relatedPosts.length > 0 && (
-              <section className="mt-14 pt-10 border-t border-neutral-200 dark:border-white/[0.1] space-y-5">
-                <div className="text-[11px] font-mono uppercase tracking-[0.16em] text-[#EB3B2D]">
-                  Related in {post.series}
-                </div>
+              <section className="mt-14 pt-8 border-t border-[#E5E7EB] space-y-5">
+                <h2 className="font-display text-[1.35rem] font-semibold tracking-[-0.02em] text-[#1F2328]">
+                  Related articles
+                </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  {relatedPosts.slice(0, 4).map((rel) => (
-                    <Link
-                      key={rel.slug}
-                      to={getLocalizedBlogPath(requestedLangMeta.code, rel.slug)}
-                      className="group rounded-xl border border-neutral-200 dark:border-white/[0.08] bg-white dark:bg-[#111111] hover:border-[#EB3B2D]/50 transition-colors overflow-hidden flex flex-col"
-                    >
-                      <div className="aspect-video w-full overflow-hidden bg-[#0c0c0c]">
-                        <img
-                          src={rel.featuredImage}
-                          alt={rel.featuredImageAlt}
-                          width={1280}
-                          height={720}
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
-                        />
-                      </div>
-                      <div className="p-4 space-y-2 flex-1 flex flex-col justify-between">
-                        <div className="space-y-1.5">
-                          <div className="text-[11px] font-mono uppercase tracking-[0.12em] text-neutral-500 tabular-nums">
-                            Article {String(rel.number).padStart(2, '0')} ·{' '}
-                            {rel.readTimeMinutes} min read
-                          </div>
-                          <h3 className="font-display text-[15px] font-semibold leading-snug text-neutral-950 dark:text-white group-hover:text-[#EB3B2D] transition-colors">
-                            {rel.title}
-                          </h3>
+                  {relatedPosts.slice(0, 4).map((rel) => {
+                    const relCat = getArticleEditorialCategory(rel);
+                    return (
+                      <Link
+                        key={rel.slug}
+                        to={getLocalizedBlogPath(requestedLangMeta.code, rel.slug)}
+                        className="group rounded-xl border border-[#E5E7EB] bg-white hover:border-[#BDBDBD] transition-colors overflow-hidden flex flex-col"
+                      >
+                        <div className="aspect-[16/9] w-full overflow-hidden bg-[#F3F4F6] border-b border-[#E5E7EB]">
+                          <img
+                            src={rel.featuredImage}
+                            alt={rel.featuredImageAlt}
+                            width={1280}
+                            height={720}
+                            loading="lazy"
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                          />
                         </div>
-                      </div>
-                    </Link>
-                  ))}
+                        <div className="p-4 space-y-1.5 flex-1 flex flex-col justify-between">
+                          <div className="space-y-1.5">
+                            <div className="text-[12px] text-[#5F6368] tabular-nums">
+                              <span className="font-medium text-[#C81E1E]">{relCat.shortName}</span>
+                              {' · '}
+                              {rel.readTimeMinutes} min read
+                            </div>
+                            <h3 className="font-display text-[15.5px] font-semibold leading-snug text-[#1F2328] group-hover:text-[#C81E1E] transition-colors">
+                              {rel.title}
+                            </h3>
+                          </div>
+                        </div>
+                      </Link>
+                    );
+                  })}
                 </div>
               </section>
             )}
 
-            {/* Sequential Series Navigation (Previous / Next) */}
+            {/* Previous / Next Navigation */}
             <nav
-              aria-label="Article series navigation"
-              className="mt-14 pt-8 border-t border-neutral-200 dark:border-white/[0.1] grid grid-cols-1 sm:grid-cols-2 gap-4"
+              aria-label="Article sequence navigation"
+              className="mt-12 pt-8 border-t border-[#E5E7EB] grid grid-cols-1 sm:grid-cols-2 gap-4"
             >
               {prevPost ? (
                 <Link
                   to={getLocalizedBlogPath(requestedLangMeta.code, prevPost.slug)}
-                  className="p-5 rounded-xl border border-neutral-200 dark:border-white/[0.08] bg-white dark:bg-[#111111] hover:border-[#EB3B2D]/50 transition-colors group space-y-1.5"
+                  className="p-4 rounded-xl border border-[#E5E7EB] bg-white hover:border-[#BDBDBD] transition-colors group space-y-1"
                 >
-                  <div className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-500">
-                    <ArrowLeft size={12} />
-                    <span>
-                      Previous · Article {String(prevPost.number).padStart(2, '0')}
-                    </span>
+                  <div className="inline-flex items-center gap-1.5 text-[12px] text-[#5F6368]">
+                    <ArrowLeft size={13} aria-hidden="true" />
+                    <span>Previous article</span>
                   </div>
-                  <div className="font-display text-sm sm:text-base font-semibold text-neutral-950 dark:text-white group-hover:text-[#EB3B2D] transition-colors leading-snug">
+                  <div className="font-display text-[14.5px] font-semibold text-[#1F2328] group-hover:text-[#C81E1E] transition-colors leading-snug">
                     {prevPost.title}
                   </div>
                 </Link>
               ) : (
                 <Link
                   to={getLocalizedBlogPath(requestedLangMeta.code)}
-                  className="p-5 rounded-xl border border-neutral-200 dark:border-white/[0.08] bg-white dark:bg-[#111111] hover:border-[#EB3B2D]/50 transition-colors group space-y-1.5"
+                  className="p-4 rounded-xl border border-[#E5E7EB] bg-white hover:border-[#BDBDBD] transition-colors group space-y-1"
                 >
-                  <div className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-500">
-                    <BookOpen size={12} />
-                    <span>Series Index</span>
+                  <div className="inline-flex items-center gap-1.5 text-[12px] text-[#5F6368]">
+                    <BookOpen size={13} aria-hidden="true" />
+                    <span>All articles</span>
                   </div>
-                  <div className="font-display text-sm sm:text-base font-semibold text-neutral-950 dark:text-white group-hover:text-[#EB3B2D] transition-colors leading-snug">
-                    Browse all {allPosts.length} VIZRA Blog articles
+                  <div className="font-display text-[14.5px] font-semibold text-[#1F2328] group-hover:text-[#C81E1E] transition-colors leading-snug">
+                    Browse the VIZRA Blog library
                   </div>
                 </Link>
               )}
@@ -1251,45 +1122,46 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
               {nextPost ? (
                 <Link
                   to={getLocalizedBlogPath(requestedLangMeta.code, nextPost.slug)}
-                  className="p-5 rounded-xl border border-neutral-200 dark:border-white/[0.08] bg-white dark:bg-[#111111] hover:border-[#EB3B2D]/50 transition-colors group space-y-1.5 sm:text-right"
+                  className="p-4 rounded-xl border border-[#E5E7EB] bg-white hover:border-[#BDBDBD] transition-colors group space-y-1 sm:text-right"
                 >
-                  <div className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-500 sm:justify-end w-full">
-                    <span>
-                      Next · Article {String(nextPost.number).padStart(2, '0')}
-                    </span>
-                    <ArrowRight size={12} />
+                  <div className="inline-flex items-center gap-1.5 text-[12px] text-[#5F6368] sm:justify-end w-full">
+                    <span>Next article</span>
+                    <ArrowRight size={13} aria-hidden="true" />
                   </div>
-                  <div className="font-display text-sm sm:text-base font-semibold text-neutral-950 dark:text-white group-hover:text-[#EB3B2D] transition-colors leading-snug">
+                  <div className="font-display text-[14.5px] font-semibold text-[#1F2328] group-hover:text-[#C81E1E] transition-colors leading-snug">
                     {nextPost.title}
                   </div>
                 </Link>
               ) : (
                 <Link
                   to="/docs"
-                  className="p-5 rounded-xl border border-neutral-200 dark:border-white/[0.08] bg-white dark:bg-[#111111] hover:border-[#EB3B2D]/50 transition-colors group space-y-1.5 sm:text-right"
+                  className="p-4 rounded-xl border border-[#E5E7EB] bg-white hover:border-[#BDBDBD] transition-colors group space-y-1 sm:text-right"
                 >
-                  <div className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.14em] text-neutral-500 sm:justify-end w-full">
-                    <span>End of Series</span>
-                    <ArrowRight size={12} />
+                  <div className="inline-flex items-center gap-1.5 text-[12px] text-[#5F6368] sm:justify-end w-full">
+                    <span>Documentation</span>
+                    <ArrowRight size={13} aria-hidden="true" />
                   </div>
-                  <div className="font-display text-sm sm:text-base font-semibold text-neutral-950 dark:text-white group-hover:text-[#EB3B2D] transition-colors leading-snug">
-                    Explore VIZRA Public Documentation
+                  <div className="font-display text-[14.5px] font-semibold text-[#1F2328] group-hover:text-[#C81E1E] transition-colors leading-snug">
+                    Explore VIZRA Documentation
                   </div>
                 </Link>
               )}
             </nav>
           </div>
+
+          {/* 8 (Desktop). Sticky Right-Hand "On this page" TOC Sidebar */}
+          <BlogTableOfContents entries={tocEntries} variant="desktop" />
         </div>
       </article>
 
-      {/* VIZRA Article Agent (rendered via Portal outside <main> stacking context) */}
+      {/* VIZRA Article Agent (preserved interactive assistant) */}
       <BlogArticleAgent
         post={post}
         currentSection={activeSection}
         allPosts={allPosts}
       />
 
-      {/* Reusable Source Preview Modal (invoked from Sources list details button) */}
+      {/* Reusable Source Preview Modal */}
       <SourcePreviewModal
         source={previewSource}
         isOpen={Boolean(previewSource)}

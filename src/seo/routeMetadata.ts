@@ -3,6 +3,12 @@ import {
   getPublishedBlogSummary,
   getPublishedBlogSummaries,
 } from '../data/blogSummaries';
+import {
+  BLOG_CATEGORIES,
+  getArticleEditorialCategory,
+  getArticlesForCategory,
+  getCategoryArticleCounts,
+} from '../data/blogCategories';
 import type { BlogBlock, BlogPost, BlogPostSummary } from '../data/blog/types';
 import {
   DEFAULT_BLOG_LANGUAGE,
@@ -70,8 +76,18 @@ export const REDIRECT_ALIASES: Record<string, string> = {
   '/collabs': '/collaborations',
 };
 
+const PUBLISHED_BLOG_CATEGORY_COUNTS = getCategoryArticleCounts(getPublishedBlogSummaries());
+
+export const POPULATED_BLOG_CATEGORY_ROUTES: readonly string[] = BLOG_CATEGORIES.filter(
+  (cat) => (PUBLISHED_BLOG_CATEGORY_COUNTS[cat.slug] || 0) > 0
+).map((cat) => `/blog/category/${cat.slug}`);
+
+export const UPCOMING_BLOG_CATEGORY_ROUTES: readonly string[] = BLOG_CATEGORIES.filter(
+  (cat) => (PUBLISHED_BLOG_CATEGORY_COUNTS[cat.slug] || 0) === 0
+).map((cat) => `/blog/category/${cat.slug}`);
+
 /**
- * Authoritative 13 core high-value & E-E-A-T/trust pages included in /sitemaps/pages.xml
+ * Authoritative core high-value, editorial category & E-E-A-T/trust pages included in /sitemaps/pages.xml
  */
 export const SITEMAP_CORE_PAGE_ROUTES: readonly string[] = [
   '/',
@@ -81,6 +97,7 @@ export const SITEMAP_CORE_PAGE_ROUTES: readonly string[] = [
   '/docs',
   '/knowledge',
   '/blog',
+  ...POPULATED_BLOG_CATEGORY_ROUTES,
   '/authors',
   '/editorial-policy',
   '/advertising-disclosure',
@@ -112,6 +129,8 @@ export const PUBLIC_INDEXABLE_ROUTES: readonly string[] = [
  * thin/duplicate content flags.
  */
 export const PUBLIC_NOINDEX_FOLLOW_ROUTES: readonly string[] = [
+  // Upcoming blog categories with 0 published articles so far (automatically promoted when populated)
+  ...UPCOMING_BLOG_CATEGORY_ROUTES,
   // Interactive app, utility, and commercial surfaces excluded from sitemap
   '/studio',
   '/tools',
@@ -1321,9 +1340,9 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
   ),
   '/blog': {
     canonicalPath: '/blog',
-    title: 'AI Foundations, Machine Learning & Generative AI — Vizra Blog',
+    title: 'Knowledge for a World Powered by AI — VIZRA Blog',
     description:
-      'Thirty independently audited, fact-checked technical monographs on artificial intelligence, machine learning, transformers, LLMs, diffusion models, multimodal AI, RAG, fine-tuning, and AI reliability from VIZRA.',
+      'Explore practical AI guides, development tutorials, technical troubleshooting, search visibility documentation, and audited technology insights on the VIZRA Blog.',
     isIndexable: true,
     robots: 'index, follow',
     ogType: 'website',
@@ -1333,10 +1352,10 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
       {
         '@context': 'https://schema.org',
         '@type': 'Blog',
-        name: 'VIZRA Blog — AI Foundations, Machine Learning & Generative AI',
+        name: 'VIZRA Blog — Knowledge for a World Powered by AI',
         url: `${SITE_ORIGIN}/blog`,
         description:
-          'Thirty independently audited, source-verified long-form technical monographs covering AI foundations (Articles 01–10), machine learning & advanced AI architectures (Articles 11–20), and generative AI & large language models (Articles 21–30).',
+          'Explore practical AI guides, development tutorials, technical troubleshooting, search visibility documentation, and audited technology insights from VIZRA.',
         publisher: {
           '@id': `${SITE_ORIGIN}/#organization`,
         },
@@ -1351,13 +1370,25 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
       },
     ],
     prehydration: {
-      eyebrow: 'VIZRA EDITORIAL · BATCH 1 – BATCH 3 · AI FOUNDATIONS, ADVANCED ML & GENERATIVE AI',
-      h1: 'Technical Monographs on Modern Artificial Intelligence',
-      lead: 'Thirty independently audited, source-verified long-form guides examining artificial intelligence—from symbolic rules, neural networks, and training pipelines to transformers, foundation models, LLMs, diffusion image and video generation, multimodal systems, RAG, fine-tuning, and AI reliability.',
+      eyebrow: 'VIZRA EDITORIAL & DOCUMENTATION',
+      h1: 'Knowledge for a world powered by AI.',
+      lead: 'Explore practical AI guides, development tutorials, technology insights and solutions that help you understand and build better.',
       sections: [
         {
-          heading: 'Published Articles — Batch 1 (AI Foundations, Articles 01–10), Batch 2 (Machine Learning & Advanced AI, Articles 11–20) & Batch 3 (Generative AI & LLMs, Articles 21–30)',
-          body: 'Each monograph includes KaTeX-rendered mathematical formulations, bespoke technical diagrams, structured comparison tables, FAQs, and primary verified HTTPS references:',
+          heading: 'Explore Categories',
+          body: 'Structured editorial topics covering Artificial Intelligence, Development & No-Code, Technical Troubleshooting, Search & Digital Visibility, Technology & Innovation, and Tutorials & Guides:',
+          bullets: BLOG_CATEGORIES.map((cat) => {
+            const count = PUBLISHED_BLOG_CATEGORY_COUNTS[cat.slug] || 0;
+            const countText =
+              count > 0
+                ? `${count} ${count === 1 ? 'article' : 'articles'}`
+                : 'Upcoming collection';
+            return `${cat.name} (/blog/category/${cat.slug}) — ${cat.description} Topics: ${cat.topics.join(', ')} (${countText})`;
+          }),
+        },
+        {
+          heading: 'Published Technical Articles & Guides',
+          body: 'Each publication includes structured explanations, mathematical formulations, diagrams, comparison tables, FAQs, and primary verified references:',
           bullets: BLOG_POST_SUMMARIES.map(
             (post) =>
               `Article ${String(post.number).padStart(2, '0')}: ${post.title} (/blog/${post.slug}) — ${post.description}`
@@ -1366,6 +1397,88 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
       ],
     },
   },
+  ...Object.fromEntries(
+    BLOG_CATEGORIES.map((cat) => {
+      const catPath = `/blog/category/${cat.slug}`;
+      const catPosts = getArticlesForCategory(getPublishedBlogSummaries(), cat.slug);
+      const hasPosts = catPosts.length > 0;
+      const catDef: RouteSeoDefinition = {
+        canonicalPath: catPath,
+        title: cat.seoTitle,
+        description: cat.seoDescription,
+        isIndexable: hasPosts,
+        robots: hasPosts ? 'index, follow' : 'noindex, follow',
+        ogType: 'website',
+        breadcrumbLabel: cat.name,
+        jsonLd: [
+          {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+              { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE_ORIGIN}/blog` },
+              { '@type': 'ListItem', position: 3, name: cat.name, item: `${SITE_ORIGIN}${catPath}` },
+            ],
+          },
+          {
+            '@context': 'https://schema.org',
+            '@type': 'CollectionPage',
+            name: `${cat.name} — VIZRA Blog`,
+            url: `${SITE_ORIGIN}${catPath}`,
+            description: cat.seoDescription,
+            isPartOf: {
+              '@type': 'Blog',
+              name: 'VIZRA Blog',
+              url: `${SITE_ORIGIN}/blog`,
+            },
+            ...(hasPosts
+              ? {
+                  mainEntity: {
+                    '@type': 'ItemList',
+                    numberOfItems: catPosts.length,
+                    itemListElement: catPosts.map((post, idx) => ({
+                      '@type': 'ListItem',
+                      position: idx + 1,
+                      url: `${SITE_ORIGIN}/blog/${post.slug}`,
+                      name: post.title,
+                    })),
+                  },
+                }
+              : {}),
+          },
+        ],
+        prehydration: {
+          eyebrow: 'VIZRA BLOG CATEGORY',
+          h1: cat.name,
+          lead: cat.description,
+          sections: [
+            {
+              heading: 'Topics Covered in This Category',
+              body: `Editorial coverage in ${cat.name} spans the following subjects:`,
+              bullets: [...cat.topics],
+            },
+            ...(hasPosts
+              ? [
+                  {
+                    heading: `Published Articles (${catPosts.length})`,
+                    body: `Browse audited guides and monographs published under ${cat.name}:`,
+                    bullets: catPosts.map(
+                      (post) => `${post.title} (/blog/${post.slug}) — ${post.description}`
+                    ),
+                  },
+                ]
+              : [
+                  {
+                    heading: 'Editorial Queue',
+                    body: `Guides for ${cat.name} are currently in editorial review. Explore all published monographs at /blog.`,
+                  },
+                ]),
+          ],
+        },
+      };
+      return [catPath, catDef];
+    })
+  ),
   '/terms-and-conditions': {
     canonicalPath: '/terms-and-conditions',
     title: 'Terms & Conditions — Vizra AI Creative Studio',
@@ -2501,6 +2614,8 @@ export function buildLocalizedBlogArticleSeoPayload(params: {
   }
 
   const blogHubUrl = `${SITE_ORIGIN}${getLocalizedBlogPath(langMeta.code)}`;
+  const editorialCategory = getArticleEditorialCategory(post);
+  const categoryUrl = `${SITE_ORIGIN}/blog/category/${editorialCategory.slug}`;
   const articleJsonLd: Record<string, unknown>[] = [
     {
       '@context': 'https://schema.org',
@@ -2508,7 +2623,8 @@ export function buildLocalizedBlogArticleSeoPayload(params: {
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
         { '@type': 'ListItem', position: 2, name: 'Blog', item: blogHubUrl },
-        { '@type': 'ListItem', position: 3, name: post.title, item: canonicalUrl },
+        { '@type': 'ListItem', position: 3, name: editorialCategory.name, item: categoryUrl },
+        { '@type': 'ListItem', position: 4, name: post.title, item: canonicalUrl },
       ],
     },
     {
@@ -2525,7 +2641,7 @@ export function buildLocalizedBlogArticleSeoPayload(params: {
         '@type': 'WebPage',
         '@id': canonicalUrl,
       },
-      articleSection: post.category,
+      articleSection: editorialCategory.name,
       keywords: [post.primaryKeyword, ...post.secondaryKeywords].join(', '),
       author: {
         '@type': 'Organization',

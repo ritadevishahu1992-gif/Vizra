@@ -1,0 +1,391 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import {
+  ArrowUpRight,
+  ChevronDown,
+  FolderKanban,
+  History,
+  LogOut,
+  Menu,
+  Search,
+  Settings,
+  ShieldCheck,
+  User,
+  X,
+} from 'lucide-react';
+import { VizraLogo } from '../VizraLogo';
+import { useAuth } from '../../context/AuthContext';
+import { BLOG_CATEGORIES } from '../../data/blogCategories';
+
+export interface BlogNavbarProps {
+  onFocusSearch?: () => void;
+}
+
+export const BlogNavbar: React.FC<BlogNavbarProps> = ({ onFocusSearch }) => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { user, signOutUser, openLoginModal } = useAuth();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [categoriesOpen, setCategoriesOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const navRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+    setCategoriesOpen(false);
+    setAccountOpen(false);
+  }, [location.pathname, location.search, location.hash]);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setCategoriesOpen(false);
+        setAccountOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setCategoriesOpen(false);
+        setAccountOpen(false);
+        setMobileMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
+  const handleSearchTrigger = () => {
+    setMobileMenuOpen(false);
+    if (onFocusSearch) {
+      onFocusSearch();
+      return;
+    }
+    const input = document.getElementById('vizra-blog-search') as HTMLInputElement | null;
+    if (input) {
+      input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      window.setTimeout(() => input.focus(), 160);
+    } else {
+      navigate('/blog?focus=search');
+    }
+  };
+
+  const isBlogIndex = location.pathname === '/blog' || location.pathname === '/blog/';
+  const isCategoryRoute = location.pathname.startsWith('/blog/category/');
+
+  return (
+    <header
+      ref={navRef}
+      className="sticky top-0 z-[100] isolate w-full bg-white/[0.97] backdrop-blur-md border-b border-[#E5E7EB]"
+    >
+      <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-4 lg:gap-8">
+        {/* Zone 1: Brand Wordmark */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 text-[#18181B] hover:opacity-85 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E] rounded-sm whitespace-nowrap shrink-0"
+            aria-label="VIZRA Home"
+          >
+            <VizraLogo size={24} />
+            <span className="font-display text-[17px] font-semibold tracking-tight text-[#18181B]">
+              Vizra
+            </span>
+          </Link>
+          <span aria-hidden="true" className="text-[#D1D5DB] text-lg font-light select-none">
+            /
+          </span>
+          <Link
+            to="/blog"
+            className="text-[15px] font-medium text-[#5F6368] hover:text-[#18181B] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E] rounded-sm"
+          >
+            Blog
+          </Link>
+        </div>
+
+        {/* Zone 2: Clean Single-Line Editorial Navigation Links */}
+        <nav
+          aria-label="Blog navigation"
+          className="hidden md:flex items-center gap-6 lg:gap-7 text-[14px] font-medium text-[#3C4043]"
+        >
+          <Link
+            to="/"
+            className="py-1 hover:text-[#18181B] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E] rounded-sm"
+          >
+            Home
+          </Link>
+          <Link
+            to="/blog"
+            className={`py-1 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E] rounded-sm ${
+              isBlogIndex
+                ? 'text-[#C81E1E] border-b-2 border-[#C81E1E]'
+                : 'hover:text-[#18181B]'
+            }`}
+          >
+            Blog
+          </Link>
+
+          {/* Categories Dropdown */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                setCategoriesOpen((prev) => !prev);
+                setAccountOpen(false);
+              }}
+              aria-expanded={categoriesOpen}
+              aria-haspopup="menu"
+              className={`py-1 inline-flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E] rounded-sm ${
+                isCategoryRoute || categoriesOpen
+                  ? 'text-[#C81E1E]'
+                  : 'hover:text-[#18181B]'
+              }`}
+            >
+              <span>Categories</span>
+              <ChevronDown
+                size={14}
+                className={`transition-transform duration-150 ${categoriesOpen ? 'rotate-180' : ''}`}
+                aria-hidden="true"
+              />
+            </button>
+
+            {categoriesOpen && (
+              <div
+                role="menu"
+                aria-label="Blog categories"
+                className="absolute left-0 top-full mt-2 w-[320px] rounded-xl bg-white border border-[#E5E7EB] shadow-[0_14px_36px_rgba(15,23,42,0.1)] p-2 z-[120]"
+              >
+                {BLOG_CATEGORIES.map((cat) => (
+                  <Link
+                    key={cat.slug}
+                    role="menuitem"
+                    to={`/blog/category/${cat.slug}`}
+                    onClick={() => setCategoriesOpen(false)}
+                    className="block px-3 py-2.5 rounded-lg hover:bg-[#F8F9FA] transition-colors group"
+                  >
+                    <div className="text-[13.5px] font-semibold text-[#1F2328] group-hover:text-[#C81E1E] transition-colors">
+                      {cat.name}
+                    </div>
+                    <div className="text-[12px] text-[#5F6368] line-clamp-1 mt-0.5">
+                      {cat.topics.slice(0, 3).join(' · ')}
+                    </div>
+                  </Link>
+                ))}
+                <div className="mt-1 pt-1.5 border-t border-[#F1F3F4] px-3 pb-1">
+                  <Link
+                    to="/blog#explore-categories"
+                    onClick={() => setCategoriesOpen(false)}
+                    className="text-[12.5px] font-medium text-[#C81E1E] hover:underline underline-offset-4"
+                  >
+                    Explore all categories
+                  </Link>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <Link
+            to="/docs"
+            className="py-1 hover:text-[#18181B] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E] rounded-sm"
+          >
+            Docs
+          </Link>
+        </nav>
+
+        {/* Zone 3: Search, Account & Primary CTA */}
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={handleSearchTrigger}
+            aria-label="Search blog articles"
+            className="h-9 px-2.5 sm:px-3 rounded-lg border border-[#E5E7EB] bg-[#F8F9FA] hover:bg-[#F1F3F4] hover:border-[#D1D5DB] text-[#3C4043] hover:text-[#18181B] text-[13px] font-medium inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E]"
+          >
+            <Search size={14} className="text-[#5F6368]" aria-hidden="true" />
+            <span className="hidden lg:inline">Search</span>
+          </button>
+
+          {!user ? (
+            <button
+              type="button"
+              onClick={openLoginModal}
+              className="hidden sm:inline-flex h-9 px-3 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F9FA] text-[13px] font-medium text-[#1F2328] items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E]"
+            >
+              <User size={13} className="text-[#5F6368]" aria-hidden="true" />
+              <span>Log in</span>
+            </button>
+          ) : (
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  setAccountOpen((prev) => !prev);
+                  setCategoriesOpen(false);
+                }}
+                aria-expanded={accountOpen}
+                aria-label="Open account menu"
+                className="h-9 w-9 rounded-full inline-flex items-center justify-center hover:bg-[#F1F3F4] border border-[#E5E7EB] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E]"
+                title={user.displayName || user.email || 'Account'}
+              >
+                {user.photoURL ? (
+                  <img
+                    src={user.photoURL}
+                    alt={user.displayName || 'Creator'}
+                    className="w-7 h-7 rounded-full object-cover"
+                    referrerPolicy="no-referrer"
+                  />
+                ) : (
+                  <span className="w-7 h-7 rounded-full bg-[#18181B] text-white text-xs font-semibold inline-flex items-center justify-center">
+                    {(user.displayName || user.email || 'V')[0].toUpperCase()}
+                  </span>
+                )}
+              </button>
+
+              {accountOpen && (
+                <div className="absolute right-0 top-full mt-2 w-60 rounded-xl bg-white border border-[#E5E7EB] shadow-[0_14px_36px_rgba(15,23,42,0.12)] p-2 z-[120] text-[#1F2328]">
+                  <div className="p-2.5 border-b border-[#F1F3F4]">
+                    <p className="text-xs font-semibold truncate">
+                      {user.displayName || 'Vizra Creator'}
+                    </p>
+                    <p className="text-[11px] text-[#5F6368] truncate mt-0.5">
+                      {user.email}
+                    </p>
+                    <div className="mt-1.5 inline-flex items-center gap-1 text-[11px] text-[#5F6368]">
+                      <ShieldCheck size={12} className="text-[#C81E1E]" aria-hidden="true" />
+                      <span>Verified Account</span>
+                    </div>
+                  </div>
+                  <div className="py-1 space-y-0.5 text-xs">
+                    <Link
+                      to="/workspace"
+                      onClick={() => setAccountOpen(false)}
+                      className="px-2.5 py-2 rounded-lg hover:bg-[#F8F9FA] flex items-center gap-2 text-[#3C4043] hover:text-[#18181B]"
+                    >
+                      <FolderKanban size={13} className="text-[#C81E1E]" aria-hidden="true" />
+                      <span>Workspace Console</span>
+                    </Link>
+                    <Link
+                      to="/history"
+                      onClick={() => setAccountOpen(false)}
+                      className="px-2.5 py-2 rounded-lg hover:bg-[#F8F9FA] flex items-center gap-2 text-[#3C4043] hover:text-[#18181B]"
+                    >
+                      <History size={13} className="text-[#5F6368]" aria-hidden="true" />
+                      <span>Conversation History</span>
+                    </Link>
+                    <Link
+                      to="/settings"
+                      onClick={() => setAccountOpen(false)}
+                      className="px-2.5 py-2 rounded-lg hover:bg-[#F8F9FA] flex items-center gap-2 text-[#3C4043] hover:text-[#18181B]"
+                    >
+                      <Settings size={13} className="text-[#5F6368]" aria-hidden="true" />
+                      <span>Settings</span>
+                    </Link>
+                  </div>
+                  <div className="pt-1 border-t border-[#F1F3F4]">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setAccountOpen(false);
+                        await signOutUser();
+                      }}
+                      className="w-full px-2.5 py-2 rounded-lg hover:bg-[#FEF2F2] text-left text-xs text-[#B91C1C] flex items-center gap-2 cursor-pointer"
+                    >
+                      <LogOut size={13} aria-hidden="true" />
+                      <span>Sign out</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          <Link
+            to="/ai"
+            className="h-9 px-3.5 rounded-lg bg-[#18181B] hover:bg-[#27272A] text-white text-[13px] font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E]"
+          >
+            <span>Launch Omnia</span>
+            <ArrowUpRight size={13} aria-hidden="true" />
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-expanded={mobileMenuOpen}
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            className="md:hidden h-9 w-9 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8F9FA] text-[#1F2328] inline-flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E]"
+          >
+            {mobileMenuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Responsive Mobile Navigation Drawer */}
+      {mobileMenuOpen && (
+        <div className="md:hidden border-t border-[#E5E7EB] bg-white px-4 py-4 space-y-4 shadow-lg">
+          <nav aria-label="Mobile blog navigation" className="space-y-1">
+            <Link
+              to="/"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block px-3 py-2.5 rounded-lg text-[14px] font-medium text-[#1F2328] hover:bg-[#F8F9FA]"
+            >
+              Home
+            </Link>
+            <Link
+              to="/blog"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block px-3 py-2.5 rounded-lg text-[14px] font-medium text-[#C81E1E] bg-[#FEF2F2]/60"
+            >
+              Blog Home
+            </Link>
+            <Link
+              to="/docs"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block px-3 py-2.5 rounded-lg text-[14px] font-medium text-[#1F2328] hover:bg-[#F8F9FA]"
+            >
+              Documentation
+            </Link>
+            <Link
+              to="/editorial-policy"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block px-3 py-2.5 rounded-lg text-[14px] font-medium text-[#1F2328] hover:bg-[#F8F9FA]"
+            >
+              Editorial Policy
+            </Link>
+          </nav>
+
+          <div className="pt-3 border-t border-[#F1F3F4] space-y-1.5">
+            <p className="px-3 text-[12px] font-medium text-[#5F6368]">Categories</p>
+            <div className="grid grid-cols-1 gap-1">
+              {BLOG_CATEGORIES.map((cat) => (
+                <Link
+                  key={cat.slug}
+                  to={`/blog/category/${cat.slug}`}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="px-3 py-2 rounded-lg text-[13.5px] text-[#3C4043] hover:text-[#C81E1E] hover:bg-[#F8F9FA] transition-colors"
+                >
+                  {cat.name}
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          {!user && (
+            <div className="pt-3 border-t border-[#F1F3F4]">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  openLoginModal();
+                }}
+                className="w-full h-10 rounded-lg border border-[#D1D5DB] bg-white text-[13.5px] font-medium text-[#1F2328] hover:bg-[#F8F9FA] transition-colors cursor-pointer"
+              >
+                Log in to VIZRA
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+    </header>
+  );
+};

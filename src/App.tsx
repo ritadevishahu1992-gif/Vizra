@@ -312,6 +312,7 @@ export default function App() {
                 <Route path="/contact" element={<ContactPage />} />
                 <Route path="/docs" element={<DocsPage />} />
                 <Route path="/blog" element={<BlogPage />} />
+                <Route path="/blog/category/:categorySlug" element={<BlogPage />} />
                 <Route path="/blog/:slug" element={<BlogPage />} />
                 <Route path="/blog/:lang/:slug" element={<BlogPage />} />
 

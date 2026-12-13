@@ -18,7 +18,8 @@ export type ConversionEventName =
   | 'first_task_completed'
   | 'capability_discovered'
   | 'first_session_exit'
-  | 'beginner_comprehension_feedback';
+  | 'beginner_comprehension_feedback'
+  | 'article_feedback';
 
 export interface ConversionEventPayload {
   page?: string;
@@ -31,6 +32,7 @@ export interface ConversionEventPayload {
   action?: string;
   preset?: string;
   articleSlug?: string;
+  helpful?: boolean;
   placement?: string;
   referrerHost?: string;
   step?: number;

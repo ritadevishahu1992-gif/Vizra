@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { List, ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 
 export interface TocEntry {
   id: string;
@@ -23,7 +23,7 @@ export const BlogTableOfContents: React.FC<BlogTableOfContentsProps> = ({
     if (entries.length === 0) return;
 
     const handleScroll = () => {
-      const scrollY = window.scrollY + 140;
+      const scrollY = window.scrollY + 130;
       let current = entries[0].id;
       for (const entry of entries) {
         const el = document.getElementById(entry.id);
@@ -43,7 +43,7 @@ export const BlogTableOfContents: React.FC<BlogTableOfContentsProps> = ({
     e.preventDefault();
     const target = document.getElementById(id);
     if (target) {
-      const top = target.getBoundingClientRect().top + window.scrollY - 104;
+      const top = target.getBoundingClientRect().top + window.scrollY - 92;
       window.scrollTo({ top, behavior: 'smooth' });
       window.history.replaceState(null, '', `#${id}`);
       setActiveId(id);
@@ -51,83 +51,97 @@ export const BlogTableOfContents: React.FC<BlogTableOfContentsProps> = ({
     setMobileOpen(false);
   };
 
+  if (entries.length === 0) return null;
+
   if (variant === 'mobile') {
+    const previewEntries = mobileOpen ? entries : entries.slice(0, 4);
+    const hasHidden = entries.length > 4;
+
     return (
-      <div className="lg:hidden rounded-xl border border-neutral-200 dark:border-white/[0.08] bg-white dark:bg-[#111111] overflow-hidden">
+      <div className="lg:hidden rounded-lg border border-[#E5E7EB] bg-[#FAFAFB] px-4 py-3.5">
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-expanded={mobileOpen}
-          className="w-full flex items-center justify-between px-4 py-3.5 text-left text-xs font-mono uppercase tracking-[0.14em] text-neutral-700 dark:text-neutral-300"
+          className="w-full flex items-center justify-between gap-3 text-left text-[13.5px] font-semibold text-[#1F2328] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E] rounded-sm"
         >
-          <span className="inline-flex items-center gap-2">
-            <List size={14} className="text-[#EB3B2D]" />
-            <span>Table of Contents ({entries.length})</span>
+          <span>On this page</span>
+          <span className="inline-flex items-center gap-1 text-[12px] font-normal text-[#5F6368]">
+            <span>{entries.length} sections</span>
+            {mobileOpen ? (
+              <ChevronUp size={15} aria-hidden="true" />
+            ) : (
+              <ChevronDown size={15} aria-hidden="true" />
+            )}
           </span>
-          {mobileOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
         </button>
 
-        {mobileOpen && (
-          <nav
-            aria-label="Article table of contents"
-            className="px-4 pb-4 pt-1 border-t border-neutral-200 dark:border-white/[0.06] max-h-80 overflow-y-auto"
-          >
-            <ol className="space-y-2 text-xs">
-              {entries.map((entry) => {
-                const isActive = activeId === entry.id;
-                return (
-                  <li
-                    key={entry.id}
-                    className={entry.level === 3 ? 'pl-3.5' : ''}
+        <nav aria-label="On this page" className="mt-2.5 pt-2.5 border-t border-[#E5E7EB]">
+          <ol className="space-y-1.5 text-[13.5px] leading-snug">
+            {previewEntries.map((entry) => {
+              const isActive = activeId === entry.id;
+              return (
+                <li
+                  key={entry.id}
+                  className={entry.level === 3 ? 'pl-4 text-[13px]' : ''}
+                >
+                  <a
+                    href={`#${entry.id}`}
+                    onClick={(e) => handleJump(e, entry.id)}
+                    className={`block py-0.5 transition-colors ${
+                      isActive
+                        ? 'text-[#C81E1E] font-medium'
+                        : 'text-[#3C4043] hover:text-[#18181B]'
+                    }`}
                   >
-                    <a
-                      href={`#${entry.id}`}
-                      onClick={(e) => handleJump(e, entry.id)}
-                      className={`block py-0.5 leading-snug transition-colors ${
-                        isActive
-                          ? 'text-[#EB3B2D] font-medium'
-                          : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white'
-                      }`}
-                    >
-                      {entry.heading}
-                    </a>
-                  </li>
-                );
-              })}
-            </ol>
-          </nav>
-        )}
+                    {entry.heading}
+                  </a>
+                </li>
+              );
+            })}
+          </ol>
+
+          {hasHidden && (
+            <button
+              type="button"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              className="mt-2 text-[12.5px] font-medium text-[#C81E1E] hover:underline underline-offset-4 cursor-pointer"
+            >
+              {mobileOpen
+                ? 'Show fewer sections'
+                : `Show all ${entries.length} sections`}
+            </button>
+          )}
+        </nav>
       </div>
     );
   }
 
+  // Sticky Right-Hand Sidebar ("On this page") for Desktop Documentation Layout
   return (
     <aside
-      aria-label="Table of contents"
-      className="hidden lg:block sticky top-28 self-start max-h-[calc(100vh-8rem)] overflow-y-auto pr-2"
+      aria-label="On this page"
+      className="hidden lg:block sticky top-24 self-start max-h-[calc(100vh-7rem)] overflow-y-auto pl-5 border-l border-[#E5E7EB]"
     >
-      <div className="pb-3 mb-3 border-b border-neutral-200 dark:border-white/[0.08]">
-        <div className="text-[11px] font-mono uppercase tracking-[0.16em] text-neutral-500 dark:text-neutral-400 flex items-center gap-2">
-          <List size={13} className="text-[#EB3B2D]" />
-          <span>Contents</span>
-        </div>
+      <div className="mb-3 text-[12.5px] font-semibold text-[#1F2328]">
+        On this page
       </div>
       <nav aria-label="Article sections">
-        <ol className="space-y-2.5 text-[13px] leading-snug">
+        <ol className="space-y-2 text-[13px] leading-[1.45]">
           {entries.map((entry) => {
             const isActive = activeId === entry.id;
             return (
               <li
                 key={entry.id}
-                className={entry.level === 3 ? 'pl-3.5 text-[12px]' : ''}
+                className={entry.level === 3 ? 'pl-3 text-[12.5px]' : ''}
               >
                 <a
                   href={`#${entry.id}`}
                   onClick={(e) => handleJump(e, entry.id)}
-                  className={`block transition-colors ${
+                  className={`block py-0.5 transition-colors ${
                     isActive
-                      ? 'text-[#EB3B2D] font-medium'
-                      : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white'
+                      ? 'text-[#C81E1E] font-medium'
+                      : 'text-[#5F6368] hover:text-[#1F2328]'
                   }`}
                 >
                   {entry.heading}
