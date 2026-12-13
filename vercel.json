@@ -425,12 +425,6 @@
       ]
     },
     {
-      "source": "/knowledge/(.+)",
-      "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex, follow" }
-      ]
-    },
-    {
       "source": "/ai-information(/.*)?",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, follow" }

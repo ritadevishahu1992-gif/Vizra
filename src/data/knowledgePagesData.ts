@@ -52,9 +52,9 @@ export const KNOWLEDGE_PAGES: KnowledgePageRecord[] = [
     navLabel: 'About VIZRA',
     category: 'Identity & Mission',
     title: 'About VIZRA — AI Creative Studio',
-    metaTitle: 'About VIZRA — Identity, Founders & Architecture | VIZRA Knowledge Base',
+    metaTitle: 'About VIZRA — Founders & Mission | VIZRA Docs',
     description:
-      'Verified identity overview of VIZRA AI Creative Studio, founders Aditya and Anish, core engineering principles, and platform mission.',
+      'Verified identity overview of VIZRA AI Creative Studio, founders Aditya and Anish, core engineering principles, and the Omnia 1.0 platform mission.',
     lastUpdated: KNOWLEDGE_LAST_UPDATED,
     summary: `VIZRA (${SITE_URL}/) is a web-first AI creative studio and unified multimodal workspace powered by Omnia 1.0. Launched November 11, 2026 by Founder Aditya and Co-Founder Anish, VIZRA bridges conversational AI with structured 10-stage creative project execution.`,
     sections: [
@@ -93,9 +93,9 @@ export const KNOWLEDGE_PAGES: KnowledgePageRecord[] = [
     navLabel: 'Omnia 1.0',
     category: 'Core AI Engine',
     title: 'Omnia 1.0 — Unified Multi-Provider AI Workspace',
-    metaTitle: 'Omnia 1.0 Architecture & Reasoning Modes | VIZRA Knowledge Base',
+    metaTitle: 'Omnia 1.0 Architecture & Modes | VIZRA Knowledge Base',
     description:
-      'Detailed technical overview of Omnia 1.0: reasoning modes, live Google Search grounding, Science Explorer, Browser-Local RAG, Audio Studio, and multi-provider routing.',
+      'Technical guide to Omnia 1.0: reasoning modes, live Google Search grounding, Science Explorer, Browser-Local RAG, Audio Studio, and multi-provider routing.',
     lastUpdated: KNOWLEDGE_LAST_UPDATED,
     summary:
       'Omnia 1.0 is VIZRA’s conversational and multimodal workspace engine (/ai). It selects the appropriate reasoning depth, retrieves live web or scientific context, and routes requests across integrated Google Gemini, Groq LPU, and OpenRouter models with server-side failover.',
@@ -133,9 +133,9 @@ export const KNOWLEDGE_PAGES: KnowledgePageRecord[] = [
     navLabel: 'AI Models Directory',
     category: 'Model Intelligence',
     title: 'VIZRA Integrated AI Models Directory',
-    metaTitle: 'Supported & Integrated AI Models in VIZRA | VIZRA Knowledge Base',
+    metaTitle: 'Integrated AI Models Directory | VIZRA Knowledge Base',
     description:
-      'Verified directory of AI models integrated and actively routed inside VIZRA across Google AI, Groq, and OpenRouter, including exact model IDs, capabilities, context windows, and verification dates.',
+      'Verified directory of AI models integrated inside VIZRA across Google AI, Groq, and OpenRouter with exact model IDs, capabilities, and context windows.',
     lastUpdated: KNOWLEDGE_LAST_UPDATED,
     summary:
       'VIZRA only lists models here that are actually integrated and configured for VIZRA routing. External provider catalog entries that have not been integrated into VIZRA are intentionally excluded from this supported models directory.',
@@ -158,9 +158,9 @@ export const KNOWLEDGE_PAGES: KnowledgePageRecord[] = [
     navLabel: 'Groq Models',
     category: 'Provider Integration',
     title: 'Groq LPU Models Integrated in VIZRA',
-    metaTitle: 'Groq LPU Models Supported in VIZRA | VIZRA Knowledge Base',
+    metaTitle: 'Groq LPU Models in VIZRA | VIZRA Knowledge Base',
     description:
-      'Exact Groq LPU chat and reasoning models integrated into VIZRA multi-provider routing with verified context windows, capabilities, and availability status.',
+      'Exact Groq LPU chat and reasoning models integrated into VIZRA multi-provider routing with verified context windows, capabilities, and live status.',
     lastUpdated: KNOWLEDGE_LAST_UPDATED,
     summary:
       'VIZRA integrates Groq LPU inference strictly on the server for low-latency chat and reasoning failover. Only Groq models vetted and mapped into VIZRA’s router appear in the table below.',
@@ -183,9 +183,9 @@ export const KNOWLEDGE_PAGES: KnowledgePageRecord[] = [
     navLabel: 'OpenRouter Models',
     category: 'Provider Integration',
     title: 'OpenRouter Models Integrated in VIZRA',
-    metaTitle: 'OpenRouter Free Models Supported in VIZRA | VIZRA Knowledge Base',
+    metaTitle: 'OpenRouter Free Models in VIZRA | VIZRA Docs',
     description:
-      'Verified OpenRouter free-tier models integrated into VIZRA routing, separated cleanly from unintegrated upstream catalog models, with availability status and rate-limit disclosures.',
+      'Verified OpenRouter free-tier models integrated into VIZRA routing, separated from unintegrated catalog models with availability and rate-limit details.',
     lastUpdated: KNOWLEDGE_LAST_UPDATED,
     summary:
       'VIZRA integrates curated OpenRouter free-tier routing (such as openrouter/free) for resilient multi-model failover. Upstream free OpenRouter routes remain subject to upstream rate limits and provider availability changes.',
@@ -208,9 +208,9 @@ export const KNOWLEDGE_PAGES: KnowledgePageRecord[] = [
     navLabel: 'Creative Tools',
     category: 'Workflows & Studios',
     title: 'VIZRA Creative Tools & Studio Workflows',
-    metaTitle: 'VIZRA Creative Tools & Studio Engines | VIZRA Knowledge Base',
+    metaTitle: 'VIZRA Creative Tools & Studio Workflows | VIZRA Docs',
     description:
-      'Complete breakdown of VIZRA’s live creative workflows, 60fps studio modules, 10-stage project manager, Prompt Optimizer, and clearly marked staged prototypes.',
+      'Complete guide to VIZRA live creative workflows, 60fps studio modules, 10-stage project manager, Prompt Optimizer, and clearly labeled staged prototypes.',
     lastUpdated: KNOWLEDGE_LAST_UPDATED,
     summary:
       'VIZRA combines seven live specialized creative workflows inside Omnia 1.0 with interactive studio engines, a 10-stage persistent project workspace (/workspace), a 3D showcase (/explore), and a signup-free Prompt Optimizer.',
@@ -251,9 +251,9 @@ export const KNOWLEDGE_PAGES: KnowledgePageRecord[] = [
     navLabel: 'Platform Features',
     category: 'Architecture',
     title: 'VIZRA Platform Features & 10-Stage Workflow',
-    metaTitle: 'VIZRA Features, 4 Core Pillars & 10-Stage Memory | VIZRA Knowledge Base',
+    metaTitle: 'VIZRA Features & 10-Stage Memory | VIZRA Docs',
     description:
-      'Architectural overview of VIZRA’s Four Core Pillars (Think, Create, Build, Explore), 5-step Idea-to-Finish pipeline, and 10-stage persistent workspace memory.',
+      'Architectural guide to VIZRA Four Core Pillars (Think, Create, Build, Explore), 5-step Idea-to-Finish pipeline, and 10-stage persistent workspace memory.',
     lastUpdated: KNOWLEDGE_LAST_UPDATED,
     summary:
       'VIZRA organizes creation around Four Core Pillars—Think, Create, Build, and Explore—connected by a 10-stage workspace that carries decisions, brand rules, and research citations from concept to final output.',
@@ -285,9 +285,9 @@ export const KNOWLEDGE_PAGES: KnowledgePageRecord[] = [
     navLabel: 'Pricing & Compute',
     category: 'Plans & Quotas',
     title: 'VIZRA Pricing, Plans & Compute Allowances',
-    metaTitle: 'VIZRA Pricing & Subscription Transparency | VIZRA Knowledge Base',
+    metaTitle: 'VIZRA Pricing, Plans & Quotas | VIZRA Knowledge Base',
     description:
-      'Transparent breakdown of VIZRA Creator Free ($0/month), Omnia Pro ($19/month annual preview / $24/month monthly), and VIZRA Studio & Team ($64/month annual / $79/month monthly).',
+      'Transparent breakdown of VIZRA Creator Free ($0), Omnia Pro ($19/mo annual preview), and Studio & Team ($64/mo annual) plans with compute quotas.',
     lastUpdated: KNOWLEDGE_LAST_UPDATED,
     summary:
       'Creator Free ($0/month) is live now with zero credit card required. Omnia Pro ($19/mo annual or $24/mo monthly) is in commercial preview without active card billing yet, and VIZRA Studio & Team ($64/mo annual or $79/mo monthly) is open for waitlist registration.',
@@ -326,9 +326,9 @@ export const KNOWLEDGE_PAGES: KnowledgePageRecord[] = [
     navLabel: 'Technical Specifications',
     category: 'System Bounds',
     title: 'VIZRA Technical Specifications & Operational Limits',
-    metaTitle: 'Technical Specifications, Limits & Supported Formats | VIZRA Knowledge Base',
+    metaTitle: 'VIZRA Technical Specifications & Limits | VIZRA Docs',
     description:
-      'Published technical constraints for VIZRA and Omnia 1.0: prompt length bounds, file attachment caps, RAG storage limits, rate limits, and supported file types.',
+      'Published technical limits for VIZRA and Omnia 1.0: prompt length caps, file upload bounds, Browser-Local RAG quotas, rate limits, and stack details.',
     lastUpdated: KNOWLEDGE_LAST_UPDATED,
     summary:
       'VIZRA enforces deterministic input validation, file size boundaries, magic-byte inspection, and age-based safety gating on all backend APIs.',
@@ -364,9 +364,9 @@ export const KNOWLEDGE_PAGES: KnowledgePageRecord[] = [
     navLabel: 'Security & Privacy',
     category: 'Trust & Safety',
     title: 'VIZRA Security, Privacy & Age Assurance Architecture',
-    metaTitle: 'Security Controls, SSRF Defense & Privacy Architecture | VIZRA Knowledge Base',
+    metaTitle: 'VIZRA Security, SSRF & Privacy Architecture | VIZRA Docs',
     description:
-      'Transparent overview of VIZRA’s server-side API proxy isolation, SSRF protection, magic-byte upload validation, Google Consent Mode v2, and Omnia Adult vs Youth safeguards.',
+      'Overview of VIZRA server-side API proxy isolation, SSRF protection, magic-byte upload checks, Google Consent Mode v2, and Omnia Youth safety controls.',
     lastUpdated: KNOWLEDGE_LAST_UPDATED,
     summary:
       'VIZRA protects user data and platform infrastructure through strict server-side credential isolation, deterministic SSRF filtering, attachment verification, consent-gated analytics/advertising, and age assurance routing. VIZRA makes no unverified third-party certification claims.',
@@ -405,9 +405,9 @@ export const KNOWLEDGE_PAGES: KnowledgePageRecord[] = [
     navLabel: 'Trust & Governance',
     category: 'Editorial & Legal',
     title: 'VIZRA Editorial Governance, Policies & Source Standards',
-    metaTitle: 'Trust, Editorial Governance & Compliance Directory | VIZRA Knowledge Base',
+    metaTitle: 'Trust & Editorial Governance | VIZRA Knowledge Base',
     description:
-      'Central governance hub connecting VIZRA Editorial Policy, Fact Verification, AI Disclaimer, Authors & Editors (Aditya and Anish), Privacy Policy, and Terms of Service.',
+      'VIZRA governance directory covering Editorial Policy, fact verification, AI Disclaimer, human editors Aditya and Anish, Privacy Policy, and Terms.',
     lastUpdated: KNOWLEDGE_LAST_UPDATED,
     summary:
       'Every technical article, platform comparison, and knowledge page published on VIZRA follows strict human editorial governance led by Founder Aditya and Co-Founder Anish, alongside clear legal, privacy, and AI usage disclosures.',
@@ -451,9 +451,9 @@ export const KNOWLEDGE_PAGES: KnowledgePageRecord[] = [
     navLabel: 'Achievements & Milestones',
     category: 'Platform History',
     title: 'VIZRA Public Milestones & Platform History',
-    metaTitle: 'VIZRA Milestones, Launch History & Traffic Reporting Standards | VIZRA Knowledge Base',
+    metaTitle: 'VIZRA Milestones & Platform History | VIZRA Docs',
     description:
-      'Verified chronological milestones for VIZRA AI Creative Studio and Omnia 1.0, plus transparently sourced internal traffic reporting with strict metric definitions.',
+      'Verified chronological milestones for VIZRA AI Creative Studio and Omnia 1.0, plus transparently sourced internal traffic reporting and metric standards.',
     lastUpdated: KNOWLEDGE_LAST_UPDATED,
     summary:
       'Chronological record of VIZRA’s public launch (November 11, 2026), engineering releases, 105-language editorial expansion, and reported early post-launch traffic milestones.',
@@ -491,9 +491,9 @@ export const KNOWLEDGE_PAGES: KnowledgePageRecord[] = [
     navLabel: 'Knowledge FAQ',
     category: 'Answers (GEO)',
     title: 'Frequently Asked Questions About VIZRA & Omnia 1.0',
-    metaTitle: 'VIZRA FAQ — Models, Pricing, Limits & Workspace Guide | VIZRA Knowledge Base',
+    metaTitle: 'VIZRA FAQ — Models, Pricing & Limits | VIZRA Docs',
     description:
-      'Direct, verifiable answers to common questions about VIZRA, Omnia 1.0, Groq and OpenRouter support, free access, technical limitations, and documentation.',
+      'Direct, verifiable answers to common questions about VIZRA, Omnia 1.0, Groq and OpenRouter support, free access, technical limits, and documentation.',
     lastUpdated: KNOWLEDGE_LAST_UPDATED,
     summary:
       'Verified question-and-answer reference covering what VIZRA does, supported integrated models, pricing structure, operational boundaries, research grounding, and where to find documentation.',

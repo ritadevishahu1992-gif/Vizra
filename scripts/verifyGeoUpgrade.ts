@@ -223,17 +223,21 @@ async function runStaticChecks() {
 
   const canonicalGeoInSitemap = [
     `${SITE_ORIGIN}/knowledge`,
-    `${SITE_ORIGIN}/pricing`,
+    `${SITE_ORIGIN}/knowledge/about-vizra`,
+    `${SITE_ORIGIN}/knowledge/omnia`,
+    `${SITE_ORIGIN}/knowledge/groq-models`,
+    `${SITE_ORIGIN}/knowledge/openrouter-models`,
+    `${SITE_ORIGIN}/knowledge/creative-tools`,
+    `${SITE_ORIGIN}/knowledge/features`,
+    `${SITE_ORIGIN}/knowledge/pricing`,
+    `${SITE_ORIGIN}/knowledge/security`,
+    `${SITE_ORIGIN}/knowledge/governance`,
+    `${SITE_ORIGIN}/knowledge/faq`,
     `${SITE_ORIGIN}/features`,
     `${SITE_ORIGIN}/achievements`,
-    `${SITE_ORIGIN}/free-ai-prompt-optimizer`,
   ].every((url) => pagesXml.includes(`<loc>${url}</loc>`));
   const thinGeoExcludedFromSitemap = [
     `${SITE_ORIGIN}/compare`,
-    `${SITE_ORIGIN}/knowledge/about-vizra`,
-    `${SITE_ORIGIN}/knowledge/features`,
-    `${SITE_ORIGIN}/knowledge/pricing`,
-    `${SITE_ORIGIN}/knowledge/faq`,
   ].every((url) => !pagesXml.includes(`<loc>${url}</loc>`));
   const privateLeakInSitemap = [
     `<loc>${SITE_ORIGIN}/ai</loc>`,
@@ -249,7 +253,7 @@ async function runStaticChecks() {
       canonicalGeoInSitemap &&
       thinGeoExcludedFromSitemap &&
       !privateLeakInSitemap,
-    `Sitemap index + pages.xml include canonical GEO hubs (/knowledge, /pricing) while excluding thin/duplicate subpages and private routes.`
+    `Sitemap index + pages.xml include /knowledge and all public /knowledge/* documentation pages while excluding thin comparison and private routes.`
   );
 
   const llmsTxt = fs.readFileSync(path.resolve(rootDir, 'public', 'llms.txt'), 'utf-8');

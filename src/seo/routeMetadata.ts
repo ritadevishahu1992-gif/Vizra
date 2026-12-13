@@ -107,6 +107,7 @@ export const SITEMAP_CORE_PAGE_ROUTES: readonly string[] = [
   '/contact',
   '/docs',
   '/knowledge',
+  ...KNOWLEDGE_PAGES.map((p) => p.path),
   '/blog',
   ...POPULATED_BLOG_CATEGORY_ROUTES,
   '/authors',
@@ -154,8 +155,6 @@ export const PUBLIC_NOINDEX_FOLLOW_ROUTES: readonly string[] = [
   '/childrens-privacy',
   '/ai-disclaimer',
   '/data-deletion',
-  // Duplicate & sub-400-word /knowledge/* subpages (13)
-  ...KNOWLEDGE_PAGES.map((p) => p.path),
   // Thin comparison, doorway, and stub pages (11)
   '/vizra-vs-runway',
   '/vizra-vs-canva',
@@ -1410,8 +1409,8 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
           canonicalPath: page.path,
           title: page.metaTitle,
           description: page.description,
-          isIndexable: false,
-          robots: 'noindex, follow' as const,
+          isIndexable: true,
+          robots: 'index, follow' as const,
           ogType: 'article' as const,
           breadcrumbLabel: page.navLabel,
           jsonLd: jsonLdBlocks,
