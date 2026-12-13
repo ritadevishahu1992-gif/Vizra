@@ -93,6 +93,7 @@ export const SITEMAP_CORE_PAGE_ROUTES: readonly string[] = [
   '/',
   '/features',
   '/about',
+  '/achievements',
   '/contact',
   '/docs',
   '/knowledge',
@@ -156,7 +157,6 @@ export const PUBLIC_NOINDEX_FOLLOW_ROUTES: readonly string[] = [
   '/ai-tools-for-motion-designers',
   '/ai-assistant-for-creative-work',
   '/explore',
-  '/achievements',
 ];
 
 export const PRIVATE_OR_UTILITY_ROUTES = [
@@ -1166,8 +1166,8 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     title: 'Public Milestones & Platform History — VIZRA AI Creative Studio',
     description:
       'Verified timeline of VIZRA releases, Omnia 1.0 updates, multi-provider AI integrations, and transparently sourced early traffic metrics.',
-    isIndexable: false,
-    robots: 'noindex, follow',
+    isIndexable: true,
+    robots: 'index, follow',
     ogType: 'website',
     breadcrumbLabel: 'Achievements & Milestones',
     jsonLd: [

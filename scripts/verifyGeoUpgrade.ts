@@ -225,11 +225,11 @@ async function runStaticChecks() {
     `${SITE_ORIGIN}/knowledge`,
     `${SITE_ORIGIN}/pricing`,
     `${SITE_ORIGIN}/features`,
+    `${SITE_ORIGIN}/achievements`,
     `${SITE_ORIGIN}/free-ai-prompt-optimizer`,
   ].every((url) => pagesXml.includes(`<loc>${url}</loc>`));
   const thinGeoExcludedFromSitemap = [
     `${SITE_ORIGIN}/compare`,
-    `${SITE_ORIGIN}/achievements`,
     `${SITE_ORIGIN}/knowledge/about-vizra`,
     `${SITE_ORIGIN}/knowledge/features`,
     `${SITE_ORIGIN}/knowledge/pricing`,

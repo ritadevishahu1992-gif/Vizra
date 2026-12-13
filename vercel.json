@@ -197,6 +197,10 @@
       "destination": "/authors/$1/index.html"
     },
     {
+      "source": "/blog/category/(artificial-intelligence|development-and-no-code|technical-troubleshooting|search-and-digital-visibility|technology-and-innovation|tutorials-and-guides)",
+      "destination": "/blog/category/$1/index.html"
+    },
+    {
       "source": "/blog/([a-z0-9-]+)",
       "destination": "/api/index?__vizra_path=/blog/$1"
     },
@@ -365,13 +369,19 @@
       ]
     },
     {
-      "source": "/(roadmap|acceptable-use-policy|childrens-privacy|ai-disclaimer|data-deletion|vizra-vs-runway|vizra-vs-canva|vizra-vs-krea-ai|alternatives|compare|ai-creative-studio|ai-workspace-for-creators|ai-tools-for-motion-designers|ai-assistant-for-creative-work|explore|achievements)(/.*)?",
+      "source": "/(roadmap|acceptable-use-policy|childrens-privacy|ai-disclaimer|data-deletion|vizra-vs-runway|vizra-vs-canva|vizra-vs-krea-ai|alternatives|compare|ai-creative-studio|ai-workspace-for-creators|ai-tools-for-motion-designers|ai-assistant-for-creative-work|explore)(/.*)?",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, follow" }
       ]
     },
     {
       "source": "/knowledge/(.+)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, follow" }
+      ]
+    },
+    {
+      "source": "/blog/category/(development-and-no-code|search-and-digital-visibility)(/.*)?",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, follow" }
       ]

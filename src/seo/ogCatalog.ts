@@ -1,6 +1,6 @@
 import { SITE_HOST, SITE_ORIGIN, OG_IMAGE_WIDTH, OG_IMAGE_HEIGHT } from '../config/siteConfig';
 import { KNOWLEDGE_PAGES } from '../data/knowledgePagesData';
-import { getBlogCategoryBySlug } from '../data/blogCategories';
+import { BLOG_CATEGORIES } from '../data/blogCategories';
 
 export type OgCompositionVariant =
   | 'home-workspace'
@@ -459,6 +459,18 @@ const RAW_STATIC_PAGE_OG_SPECS: readonly PageOgSpec[] = [
     footerPath: `${SITE_HOST}${kp.path}`,
     variantSeed: 40 + idx,
   })),
+  // All 6 Blog Editorial Category Hubs (1200x630 PNG social cards)
+  ...BLOG_CATEGORIES.map((cat, idx): PageOgSpec => ({
+    routePath: `/blog/category/${cat.slug}`,
+    ogPath: `/og/category-${cat.slug}.png`,
+    eyebrow: `VIZRA BLOG · CATEGORY`,
+    headline: `${cat.name}: Technical Guides & Research.`,
+    subheadline: cat.description,
+    alt: `${cat.name} — VIZRA Blog Category (${cat.topics.slice(0, 4).join(', ')})`,
+    composition: 'blog-masthead',
+    footerPath: `${SITE_HOST}/blog/category/${cat.slug}`,
+    variantSeed: 60 + idx,
+  })),
 ];
 
 export const STATIC_PAGE_OG_SPECS: readonly PageOgSpec[] = RAW_STATIC_PAGE_OG_SPECS.map((spec) => ({
@@ -505,21 +517,6 @@ export function resolveRouteOgImage(
       height: OG_IMAGE_HEIGHT,
       alt: spec.alt,
     };
-  }
-
-  // Blog category landing pages (/blog/category/:slug) use their bespoke 16:9 category editorial artwork
-  if (canonicalPath.startsWith('/blog/category/')) {
-    const categorySlug = canonicalPath.slice('/blog/category/'.length).split('/')[0];
-    const category = getBlogCategoryBySlug(categorySlug);
-    if (category) {
-      return {
-        url: resolveAbsoluteOgUrl(category.image),
-        path: category.image,
-        width: '1280',
-        height: '720',
-        alt: category.imageAlt,
-      };
-    }
   }
 
   // Localized blog index (/blog/:lang) uses the Blog OG image with localized alt

@@ -316,8 +316,8 @@ async function main() {
       }
     }
 
-    // Blog articles must have article:* OG metadata
-    if (route.startsWith('/blog/')) {
+    // Blog articles (excluding /blog/category/* collection hubs) must have article:* OG metadata
+    if (route.startsWith('/blog/') && !route.startsWith('/blog/category/')) {
       if (
         payload.ogType !== 'article' ||
         !payload.articlePublishedTime ||
@@ -392,7 +392,7 @@ async function main() {
             `Mismatch in prerendered HTML og:image="${extractedOgImg}" vs expected "${payload.ogImage}"`
           );
         }
-        if (route.startsWith('/blog/')) {
+        if (route.startsWith('/blog/') && !route.startsWith('/blog/category/')) {
           if (
             countTag(html, /<meta\s+property="article:published_time"/gi) !== 1 ||
             countTag(html, /<meta\s+property="article:author"/gi) !== 1 ||

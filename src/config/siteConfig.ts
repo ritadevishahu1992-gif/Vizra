@@ -91,6 +91,7 @@ export function buildRobotsTxt(origin: string = SITE_URL): string {
     'Allow: /',
     'Allow: /features',
     'Allow: /about',
+    'Allow: /achievements',
     'Allow: /contact',
     'Allow: /docs',
     'Allow: /knowledge',
@@ -176,6 +177,7 @@ export function buildRobotsTxt(origin: string = SITE_URL): string {
     } else {
       lines.push(
         'Allow: /',
+        'Allow: /achievements',
         'Allow: /docs',
         'Allow: /knowledge',
         'Allow: /blog',
