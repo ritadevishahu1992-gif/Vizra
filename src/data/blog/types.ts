@@ -95,6 +95,8 @@ export interface BlogPost {
   sources: BlogSource[];
   relatedSlugs: string[];
   internalLinks: BlogInternalLink[];
+  /** Optional article-specific editorial independence / affiliate-free disclosure */
+  editorialDisclosure?: string;
   /** Plain-text paragraph summary kept for backwards compatibility with SEO/prerender consumers */
   body: string[];
 }

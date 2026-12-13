@@ -65,6 +65,11 @@
       "source": "/collabs",
       "destination": "/collaborations",
       "permanent": true
+    },
+    {
+      "source": "/blog/why-consumer-vpn-doesnt-make-you-anonymous-fingerprinting-dns-leaks",
+      "destination": "/blog/why-vpn-doesnt-make-you-anonymous",
+      "permanent": true
     }
   ],
   "rewrites": [

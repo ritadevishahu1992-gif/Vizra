@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="IPv6 Dual-Stack Privacy Exposure and Protection Architecture: RFC 7359 IPv4-Only VPN Leakage vs. Dual-Stack Tunneling and OS Firewall Blocking">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1a2030" stroke-width="0.8" opacity="0.55"/>
+    </pattern>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0e15"/>
+      <stop offset="100%" stop-color="#07090e"/>
+    </linearGradient>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#EB3B2D"/></marker>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/></marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/></marker>
+  </defs>
+
+  <rect width="1200" height="675" fill="url(#bgGrad)"/>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1200" height="3" fill="#EB3B2D"/>
+
+  <text x="48" y="38" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="600" letter-spacing="2" fill="#EB3B2D">FIG 31.5  ·  VIZRA TECHNICAL EDITORIAL</text>
+  <text x="48" y="66" font-family="Inter,system-ui,sans-serif" font-size="22" font-weight="700" fill="#f1f5f9">IPv6 Dual-Stack Privacy Exposure vs. Protected Tunnel Architecture</text>
+  <text x="48" y="88" font-family="Inter,system-ui,sans-serif" font-size="14" fill="#94a3b8">Why IPv4-only VPNs leak native ISP IPv6 addresses (RFC 7359) and how dual-stack tunneling or OS firewall rules close the gap</text>
+  <line x1="48" y1="104" x2="1152" y2="104" stroke="#242c3e" stroke-width="1"/>
+
+  <!-- TOP PANEL: UNPROTECTED IPV4-ONLY VPN LEAK -->
+  <rect x="48" y="124" width="1104" height="238" rx="12" fill="#171014" stroke="#EB3B2D" stroke-width="1.5"/>
+  <text x="72" y="152" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="700" fill="#EB3B2D">A · IPV4-ONLY VPN ON DUAL-STACK HOST (RFC 7359 LEAK — 0% TO 30% MEASURED ACROSS 123 VPNS)</text>
+
+  <!-- Dual-Stack Host Box -->
+  <rect x="72" y="172" width="218" height="166" rx="10" fill="#111520" stroke="#64748b"/>
+  <text x="181" y="198" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#f1f5f9">Dual-Stack Device</text>
+  <text x="181" y="216" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" fill="#94a3b8">Happy Eyeballs (RFC 8305)</text>
+  <rect x="86" y="230" width="190" height="40" rx="6" fill="#0d1b2a" stroke="#38BDF8"/>
+  <text x="181" y="247" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" font-weight="700" fill="#38BDF8">IPv4 Route: 0.0.0.0/0</text>
+  <text x="181" y="262" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" fill="#cbd5e1">Sent into wg0 tunnel</text>
+  <rect x="86" y="280" width="190" height="44" rx="6" fill="#221015" stroke="#EB3B2D"/>
+  <text x="181" y="298" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" font-weight="700" fill="#EB3B2D">IPv6 Route: ::/0 (Untunneled)</text>
+  <text x="181" y="314" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" fill="#fca5a5">2001:db8:85a3::8a2e:370:7334</text>
+
+  <!-- IPv4 Protected Path -->
+  <line x1="290" y1="250" x2="430" y2="250" stroke="#38BDF8" stroke-width="2.4" marker-end="url(#arrBlue)"/>
+  <text x="360" y="239" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" font-weight="700" fill="#38BDF8">ENCRYPTED IPv4</text>
+
+  <rect x="440" y="214" width="234" height="62" rx="8" fill="#0f1d2e" stroke="#38BDF8"/>
+  <text x="557" y="240" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="13" font-weight="700" fill="#f1f5f9">VPN Exit Server (IPv4)</text>
+  <text x="557" y="260" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" fill="#7dd3fc">Hides home IPv4 (203.0.113.42)</text>
+
+  <line x1="674" y1="245" x2="832" y2="245" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrBlue)"/>
+  <text x="753" y="234" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" fill="#7dd3fc">VPN EXIT IPv4</text>
+
+  <!-- IPv6 Leaked Path -->
+  <line x1="290" y1="306" x2="430" y2="306" stroke="#EB3B2D" stroke-width="2.4" stroke-dasharray="6 4" marker-end="url(#arrRed)"/>
+  <text x="360" y="295" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" font-weight="700" fill="#EB3B2D">BYPASSES TUNNEL</text>
+
+  <rect x="440" y="284" width="234" height="54" rx="8" fill="#241016" stroke="#EB3B2D"/>
+  <text x="557" y="307" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="13" font-weight="700" fill="#fca5a5">Physical ISP Interface</text>
+  <text x="557" y="325" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#f87171">Native ISP IPv6 leaves unencrypted</text>
+
+  <line x1="674" y1="311" x2="832" y2="311" stroke="#EB3B2D" stroke-width="2.4" stroke-dasharray="6 4" marker-end="url(#arrRed)"/>
+  <text x="753" y="300" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" font-weight="700" fill="#EB3B2D">REAL ISP IPv6</text>
+
+  <!-- Dual-Stack Destination -->
+  <rect x="842" y="196" width="286" height="142" rx="10" fill="#18121b" stroke="#EB3B2D"/>
+  <text x="985" y="224" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#f1f5f9">Dual-Stack Website / CDN</text>
+  <text x="985" y="246" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#7dd3fc">Sees VPN IPv4 (masked)</text>
+  <text x="985" y="268" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="12" font-weight="700" fill="#fca5a5">AND Real Residential IPv6 (leaked)</text>
+  <line x1="864" y1="284" x2="1106" y2="284" stroke="#3b232a" stroke-width="1"/>
+  <text x="985" y="304" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#cbd5e1">Nov 2025 4M-User Study:</text>
+  <text x="985" y="322" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#fca5a5">IPv4-only mean 6.5% vs Dual-stack 2.9%</text>
+
+  <!-- BOTTOM PANEL: PROTECTED ARCHITECTURE -->
+  <rect x="48" y="382" width="1104" height="232" rx="12" fill="#0f1816" stroke="#34D399" stroke-width="1.5"/>
+  <text x="72" y="410" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="700" fill="#34D399">B · PROTECTED DUAL-STACK ARCHITECTURE (TWO VERIFIED DEFENSIVE CONFIGURATIONS)</text>
+
+  <!-- Control 1: Full Dual-Stack Tunneling -->
+  <rect x="72" y="430" width="522" height="162" rx="10" fill="#111d1a" stroke="#34D399"/>
+  <text x="92" y="456" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#34D399">OPTION 1 · NATIVE DUAL-STACK VPN TUNNELING</text>
+  <rect x="92" y="472" width="150" height="62" rx="7" fill="#111520" stroke="#34D399"/>
+  <text x="167" y="497" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="12.5" font-weight="700" fill="#f1f5f9">Dual-Stack wg0</text>
+  <text x="167" y="517" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#a7f3d0">0.0.0.0/0 + ::/0</text>
+
+  <line x1="242" y1="503" x2="316" y2="503" stroke="#34D399" stroke-width="2.4" marker-end="url(#arrGreen)"/>
+  <text x="279" y="492" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" fill="#34D399">TUNNELED</text>
+
+  <rect x="326" y="472" width="248" height="62" rx="7" fill="#111520" stroke="#34D399"/>
+  <text x="450" y="497" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="12.5" font-weight="700" fill="#f1f5f9">Dual-Stack VPN Exit Node</text>
+  <text x="450" y="517" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#a7f3d0">Both IPv4 &amp; IPv6 exit from VPN</text>
+
+  <text x="92" y="558" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#e2e8f0">Both address families share the same encrypted WireGuard tunnel</text>
+  <text x="92" y="576" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#94a3b8">so Happy Eyeballs cannot race past the VPN over your ISP.</text>
+
+  <!-- Control 2: OS-Level IPv6 Firewall Blocking -->
+  <rect x="614" y="430" width="514" height="162" rx="10" fill="#111d1a" stroke="#34D399"/>
+  <text x="634" y="456" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#34D399">OPTION 2 · STRICT OS FIREWALL IPv6 KILL SWITCH</text>
+  <rect x="634" y="472" width="150" height="62" rx="7" fill="#111520" stroke="#38BDF8"/>
+  <text x="709" y="497" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="12.5" font-weight="700" fill="#f1f5f9">OS Firewall Rule</text>
+  <text x="709" y="517" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#7dd3fc">Drop non-wg0 ::/0</text>
+
+  <line x1="784" y1="503" x2="858" y2="503" stroke="#34D399" stroke-width="2.4" marker-end="url(#arrGreen)"/>
+  <text x="821" y="492" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" fill="#34D399">ENFORCED</text>
+
+  <rect x="868" y="472" width="240" height="62" rx="7" fill="#111520" stroke="#34D399"/>
+  <text x="988" y="497" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="12.5" font-weight="700" fill="#f1f5f9">Zero Native IPv6 Egress</text>
+  <text x="988" y="517" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#a7f3d0">Verify both IPv4 &amp; IPv6 endpoints</text>
+
+  <text x="634" y="558" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#e2e8f0">If a VPN supports IPv4 only, kernel-level firewall rules drop</text>
+  <text x="634" y="576" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#94a3b8">outbound native IPv6 packets so traffic falls back inside the tunnel.</text>
+
+  <line x1="48" y1="636" x2="1152" y2="636" stroke="#242c3e" stroke-width="1"/>
+  <text x="48" y="657" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">Fig. 31.5 — IPv6 dual-stack exposure (IETF RFC 7359) vs. dual-stack tunneling and OS firewall controls (Nov 2025 arXiv study)</text>
+  <text x="1152" y="657" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">vizra.vercel.app/blog</text>
+</svg>

@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Browser Fingerprinting Components and Information Entropy: How passive headers and active hardware probes narrow 286,777+ browsers to one unique device">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1a2030" stroke-width="0.8" opacity="0.55"/>
+    </pattern>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0e15"/>
+      <stop offset="100%" stop-color="#07090e"/>
+    </linearGradient>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#EB3B2D"/></marker>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/></marker>
+  </defs>
+
+  <rect width="1200" height="675" fill="url(#bgGrad)"/>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1200" height="3" fill="#EB3B2D"/>
+
+  <text x="48" y="38" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="600" letter-spacing="2" fill="#EB3B2D">FIG 31.3  ·  VIZRA TECHNICAL EDITORIAL</text>
+  <text x="48" y="66" font-family="Inter,system-ui,sans-serif" font-size="22" font-weight="700" fill="#f1f5f9">Browser Fingerprinting Components &amp; Information Entropy Math</text>
+  <text x="48" y="88" font-family="Inter,system-ui,sans-serif" font-size="14" fill="#94a3b8">How W3C passive headers and active JavaScript hardware probes travel inside your VPN tunnel to single out one browser</text>
+  <line x1="48" y1="104" x2="1152" y2="104" stroke="#242c3e" stroke-width="1"/>
+
+  <!-- Left Column: Passive Signals -->
+  <rect x="48" y="132" width="334" height="222" rx="12" fill="#111520" stroke="#38BDF8" stroke-width="1.4"/>
+  <text x="70" y="160" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#38BDF8">1 · PASSIVE FINGERPRINTING (W3C)</text>
+  <text x="70" y="182" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#94a3b8">Sent automatically on every request (zero JS)</text>
+  <rect x="70" y="198" width="290" height="32" rx="6" fill="#0d1320" stroke="#1e293b"/>
+  <text x="84" y="219" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" fill="#e2e8f0">User-Agent / Client Hints</text>
+  <rect x="70" y="238" width="290" height="32" rx="6" fill="#0d1320" stroke="#1e293b"/>
+  <text x="84" y="259" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" fill="#e2e8f0">Accept-Language &amp; Compression</text>
+  <rect x="70" y="278" width="290" height="32" rx="6" fill="#0d1320" stroke="#1e293b"/>
+  <text x="84" y="299" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" fill="#e2e8f0">TLS ClientHello (JA4) &amp; ALPN</text>
+  <text x="70" y="336" font-family="Inter,system-ui,sans-serif" font-size="11.5" fill="#64748b">Server-side only — invisible to the user</text>
+
+  <!-- Left Bottom: Active Signals -->
+  <rect x="48" y="374" width="334" height="236" rx="12" fill="#111520" stroke="#F59E0B" stroke-width="1.4"/>
+  <text x="70" y="402" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#F59E0B">2 · ACTIVE JS HARDWARE PROBES</text>
+  <text x="70" y="424" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#94a3b8">Extracted via benign web APIs inside browser</text>
+  <rect x="70" y="440" width="290" height="34" rx="6" fill="#181410" stroke="#3b2f1e"/>
+  <text x="84" y="461" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" fill="#fde68a">HTML5 Canvas &amp; WebGL GPU Hash</text>
+  <rect x="70" y="482" width="290" height="34" rx="6" fill="#181410" stroke="#3b2f1e"/>
+  <text x="84" y="503" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" fill="#fde68a">Web Audio API (AudioContext)</text>
+  <rect x="70" y="524" width="290" height="34" rx="6" fill="#181410" stroke="#3b2f1e"/>
+  <text x="84" y="545" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" fill="#fde68a">Installed Fonts &amp; Viewport (1494×943)</text>
+  <rect x="70" y="566" width="290" height="32" rx="6" fill="#1c1114" stroke="#5c2121"/>
+  <text x="84" y="587" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" fill="#fca5a5">Timezone vs. VPN Geo Mismatch</text>
+
+  <!-- Converging Connectors -->
+  <path d="M 382 243 C 425 243, 420 355, 464 355" fill="none" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrCyan)"/>
+  <path d="M 382 492 C 425 492, 420 385, 464 385" fill="none" stroke="#EB3B2D" stroke-width="2" marker-end="url(#arrRed)"/>
+
+  <!-- Right Panel: Entropy Scaling Chart -->
+  <rect x="474" y="132" width="678" height="478" rx="12" fill="#111520" stroke="#EB3B2D" stroke-width="1.5"/>
+  <text x="500" y="162" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="700" fill="#EB3B2D">EXPONENTIAL ENTROPY MULTIPLICATION (EACH BIT HALVES THE CROWD)</text>
+  <text x="500" y="185" font-family="Inter,system-ui,sans-serif" font-size="13" fill="#94a3b8">Combining common attributes rapidly shrinks the anonymity set to 1 unique browser</text>
+
+  <!-- Bar 1: 10 bits -->
+  <text x="500" y="232" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5" font-weight="700" fill="#e2e8f0">10 bits</text>
+  <rect x="596" y="214" width="160" height="28" rx="5" fill="#1e3a5f" stroke="#38BDF8" stroke-width="1"/>
+  <text x="772" y="233" font-family="Inter,system-ui,sans-serif" font-size="13" fill="#cbd5e1">1 in 2¹⁰ = <tspan font-weight="700" fill="#f1f5f9">1,024</tspan> browsers</text>
+
+  <!-- Bar 2: 15 bits -->
+  <text x="500" y="286" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5" font-weight="700" fill="#e2e8f0">15 bits</text>
+  <rect x="596" y="268" width="255" height="28" rx="5" fill="#3a2f15" stroke="#F59E0B" stroke-width="1"/>
+  <text x="867" y="287" font-family="Inter,system-ui,sans-serif" font-size="13" fill="#cbd5e1">1 in 2¹⁵ = <tspan font-weight="700" fill="#f1f5f9">32,768</tspan> browsers</text>
+
+  <!-- Bar 3: 18.1 bits (EFF Study) -->
+  <text x="500" y="340" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5" font-weight="700" fill="#EB3B2D">18.1 bits</text>
+  <rect x="596" y="322" width="356" height="32" rx="5" fill="#3f1518" stroke="#EB3B2D" stroke-width="1.6"/>
+  <text x="610" y="343" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="700" fill="#fca5a5">EFF PANOPTICLICK AVG (470,161 BROWSERS)</text>
+  <text x="964" y="343" font-family="Inter,system-ui,sans-serif" font-size="13" fill="#fca5a5"><tspan font-weight="700">1 in 286,777</tspan></text>
+
+  <!-- Bar 4: 20 bits -->
+  <text x="500" y="396" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5" font-weight="700" fill="#e2e8f0">20 bits</text>
+  <rect x="596" y="378" width="420" height="28" rx="5" fill="#52161c" stroke="#EB3B2D" stroke-width="1.3"/>
+  <text x="610" y="397" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" fill="#fecaca">Stateless cross-session identifier (no cookies needed)</text>
+  <text x="1028" y="397" font-family="Inter,system-ui,sans-serif" font-size="13" font-weight="700" fill="#f1f5f9">1 in 1,048,576</text>
+
+  <!-- Defense Callout Box inside chart -->
+  <rect x="500" y="438" width="626" height="148" rx="10" fill="#0d111a" stroke="#263145" stroke-width="1.2"/>
+  <text x="522" y="466" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#34D399">WHY A VPN CANNOT BLOCK THIS — AND WHAT ACTUALLY WORKS</text>
+  <text x="522" y="492" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#e2e8f0">• Your VPN tunnel faithfully encrypts &amp; delivers your Canvas hash, font list, and</text>
+  <text x="522" y="510" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#e2e8f0">  timezone straight to the destination website's tracking scripts.</text>
+  <text x="522" y="538" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">• <tspan font-weight="700" fill="#38BDF8">Randomization ("Farbling"):</tspan> Brave injects per-session noise into high-entropy APIs.</text>
+  <text x="522" y="562" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">• <tspan font-weight="700" fill="#34D399">Uniformity ("Blending In"):</tspan> Tor Browser &amp; Mullvad Browser standardize every user.</text>
+
+  <line x1="48" y1="636" x2="1152" y2="636" stroke="#242c3e" stroke-width="1"/>
+  <text x="48" y="657" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">Fig. 31.3 — Stateless browser fingerprinting vectors and exponential entropy scaling (EFF Panopticlick / W3C Sept 2025 / Brave)</text>
+  <text x="1152" y="657" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">vizra.vercel.app/blog</text>
+</svg>

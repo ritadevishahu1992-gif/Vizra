@@ -71,6 +71,8 @@ export async function loadPublishedBlogPost(slug?: string): Promise<BlogPost | u
       return (await import('./blog/article29')).article29;
     case "limitations-of-generative-ai-hallucinations-bias-reliability":
       return (await import('./blog/article30')).article30;
+    case "why-vpn-doesnt-make-you-anonymous":
+      return (await import('./blog/article31')).article31;
     default:
       return undefined;
   }

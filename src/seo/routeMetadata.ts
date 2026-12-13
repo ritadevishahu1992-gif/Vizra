@@ -74,6 +74,8 @@ export const REDIRECT_ALIASES: Record<string, string> = {
   '/canva-alternative': '/vizra-vs-canva',
   '/runway-alternative': '/vizra-vs-runway',
   '/collabs': '/collaborations',
+  '/blog/why-consumer-vpn-doesnt-make-you-anonymous-fingerprinting-dns-leaks':
+    '/blog/why-vpn-doesnt-make-you-anonymous',
 };
 
 const PUBLISHED_BLOG_CATEGORY_COUNTS = getCategoryArticleCounts(getPublishedBlogSummaries());

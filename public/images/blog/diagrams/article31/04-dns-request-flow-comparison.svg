@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="DNS Request Flow Comparison: Plaintext Port 53 DNS Leak vs. Encrypted DoH/DoT vs. Oblivious DoH RFC 9230">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1a2030" stroke-width="0.8" opacity="0.55"/>
+    </pattern>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0e15"/>
+      <stop offset="100%" stop-color="#07090e"/>
+    </linearGradient>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#EB3B2D"/></marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/></marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/></marker>
+  </defs>
+
+  <rect width="1200" height="675" fill="url(#bgGrad)"/>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1200" height="3" fill="#EB3B2D"/>
+
+  <text x="48" y="38" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="600" letter-spacing="2" fill="#EB3B2D">FIG 31.4  ·  VIZRA TECHNICAL EDITORIAL</text>
+  <text x="48" y="66" font-family="Inter,system-ui,sans-serif" font-size="22" font-weight="700" fill="#f1f5f9">DNS Request Flows: Plaintext Leakage vs. DoH/DoT vs. Oblivious DoH</text>
+  <text x="48" y="88" font-family="Inter,system-ui,sans-serif" font-size="14" fill="#94a3b8">How unencrypted UDP port 53 lookups escape a running VPN—and how RFC 9230 decouples your IP from your queries</text>
+  <line x1="48" y1="104" x2="1152" y2="104" stroke="#242c3e" stroke-width="1"/>
+
+  <!-- ROW 1: DNS LEAK -->
+  <rect x="48" y="126" width="1104" height="148" rx="12" fill="#171014" stroke="#EB3B2D" stroke-width="1.5"/>
+  <text x="72" y="154" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="700" fill="#EB3B2D">1 · UNINTENDED DNS LEAK (PLAINTEXT UDP PORT 53 OUTSIDE VPN TUNNEL)</text>
+
+  <rect x="72" y="172" width="204" height="82" rx="8" fill="#111520" stroke="#64748b"/>
+  <text x="174" y="203" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#f1f5f9">OS Stub Resolver</text>
+  <text x="174" y="224" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" fill="#94a3b8">Multi-homed / Wake leak</text>
+  <text x="174" y="242" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" fill="#fca5a5">news.example.com?</text>
+
+  <line x1="276" y1="213" x2="404" y2="213" stroke="#EB3B2D" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#arrRed)"/>
+  <text x="340" y="202" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" font-weight="700" fill="#EB3B2D">UDP :53 CLEARTEXT</text>
+
+  <rect x="414" y="172" width="320" height="82" rx="8" fill="#1f1116" stroke="#EB3B2D"/>
+  <text x="574" y="203" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#f1f5f9">ISP / Local Wi-Fi DNS Resolver</text>
+  <text x="574" y="224" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#fca5a5">Sees Real Home IP + Every Domain Looked Up</text>
+  <text x="574" y="242" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" fill="#94a3b8">Bypasses green VPN icon silently</text>
+
+  <rect x="768" y="172" width="360" height="82" rx="8" fill="#111520" stroke="#472226"/>
+  <text x="788" y="200" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700" fill="#EB3B2D">EXPOSURE RESULT</text>
+  <text x="788" y="222" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#e2e8f0">Web traffic enters VPN tunnel, yet ISP still logs</text>
+  <text x="788" y="240" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#e2e8f0">the exact domain history in plaintext.</text>
+
+  <!-- ROW 2: DoH / DoT -->
+  <rect x="48" y="294" width="1104" height="148" rx="12" fill="#151410" stroke="#F59E0B" stroke-width="1.4"/>
+  <text x="72" y="322" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="700" fill="#F59E0B">2 · ENCRYPTED DNS — DoT (RFC 7858 · TCP :853) / DoH (RFC 8484 · HTTPS :443)</text>
+
+  <rect x="72" y="340" width="204" height="82" rx="8" fill="#111520" stroke="#38BDF8"/>
+  <text x="174" y="371" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#f1f5f9">Browser / OS Client</text>
+  <text x="174" y="392" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" fill="#38BDF8">Encrypted TLS/HTTPS</text>
+  <text x="174" y="410" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" fill="#94a3b8">Blocks ISP snooping</text>
+
+  <line x1="276" y1="381" x2="404" y2="381" stroke="#F59E0B" stroke-width="2.2" marker-end="url(#arrAmber)"/>
+  <text x="340" y="370" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" font-weight="700" fill="#F59E0B">TLS :853 / :443</text>
+
+  <rect x="414" y="340" width="320" height="82" rx="8" fill="#1e170f" stroke="#F59E0B"/>
+  <text x="574" y="371" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#f1f5f9">Single DNS Provider (or VPN DNS)</text>
+  <text x="574" y="392" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#fde68a">ISP blind — but resolver sees IP + Domain</text>
+  <text x="574" y="410" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" fill="#94a3b8">Cloudflare / Quad9 / NextDNS / VPN DNS</text>
+
+  <rect x="768" y="340" width="360" height="82" rx="8" fill="#111520" stroke="#473315"/>
+  <text x="788" y="368" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700" fill="#F59E0B">SINGLE-PARTY TRUST BOUNDARY</text>
+  <text x="788" y="390" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#e2e8f0">Stops local Wi-Fi &amp; ISP snooping, but shifts</text>
+  <text x="788" y="408" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#e2e8f0">lookup visibility to one resolver operator.</text>
+
+  <!-- ROW 3: ODoH RFC 9230 -->
+  <rect x="48" y="462" width="1104" height="152" rx="12" fill="#0f1816" stroke="#34D399" stroke-width="1.5"/>
+  <text x="72" y="490" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="700" fill="#34D399">3 · OBLIVIOUS DNS OVER HTTPS — ODoH (IETF RFC 9230 · SPLIT-KNOWLEDGE ARCHITECTURE)</text>
+
+  <rect x="72" y="508" width="194" height="86" rx="8" fill="#111520" stroke="#34D399"/>
+  <text x="169" y="538" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#f1f5f9">Client (HPKE)</text>
+  <text x="169" y="559" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="11.5" fill="#cbd5e1">Encrypts query with</text>
+  <text x="169" y="577" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="11.5" fill="#cbd5e1">Target's public key</text>
+
+  <line x1="266" y1="551" x2="342" y2="551" stroke="#34D399" stroke-width="2.2" marker-end="url(#arrGreen)"/>
+  <text x="304" y="538" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" fill="#34D399">HPKE POST</text>
+
+  <rect x="352" y="508" width="246" height="86" rx="8" fill="#111d1a" stroke="#34D399"/>
+  <text x="475" y="535" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#f1f5f9">Oblivious Proxy</text>
+  <text x="475" y="557" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="11.5" fill="#a7f3d0">✓ Sees Client IP only</text>
+  <text x="475" y="577" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="11.5" fill="#94a3b8">✕ Cannot decrypt DNS query</text>
+
+  <line x1="598" y1="551" x2="674" y2="551" stroke="#34D399" stroke-width="2.2" marker-end="url(#arrGreen)"/>
+  <text x="636" y="538" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" fill="#34D399">NO USER IP</text>
+
+  <rect x="684" y="508" width="246" height="86" rx="8" fill="#111d1a" stroke="#34D399"/>
+  <text x="807" y="535" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#f1f5f9">Target Resolver</text>
+  <text x="807" y="557" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="11.5" fill="#a7f3d0">✓ Decrypts &amp; resolves domain</text>
+  <text x="807" y="577" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="11.5" fill="#94a3b8">✕ Sees only Proxy IP</text>
+
+  <rect x="948" y="508" width="180" height="86" rx="8" fill="#111520" stroke="#1f4c3d"/>
+  <text x="1038" y="536" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700" fill="#34D399">DECOUPLED</text>
+  <text x="1038" y="557" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="11.5" fill="#e2e8f0">No single party</text>
+  <text x="1038" y="575" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="11.5" fill="#e2e8f0">links IP + Domain</text>
+
+  <line x1="48" y1="636" x2="1152" y2="636" stroke="#242c3e" stroke-width="1"/>
+  <text x="48" y="657" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">Fig. 31.4 — DNS leakage vs. encrypted transport vs. split-trust Oblivious DoH (IETF RFC 7858 / RFC 8484 / RFC 9230)</text>
+  <text x="1152" y="657" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">vizra.vercel.app/blog</text>
+</svg>

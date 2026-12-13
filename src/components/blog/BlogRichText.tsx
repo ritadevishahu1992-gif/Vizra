@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { renderLatexToHtml } from '../../lib/katex';
 import type { BlogBlock, BlogPost, BlogSource } from '../../data/blog/types';
 
@@ -16,17 +17,19 @@ type InlineToken =
   | { kind: 'code'; value: string }
   | { kind: 'boldItalic'; value: string }
   | { kind: 'bold'; value: string }
+  | { kind: 'link'; label: string; href: string }
   | { kind: 'italic'; value: string }
   | { kind: 'citation'; ids: number[] };
 
 /**
  * Tokenizes editorial prose containing inline LaTeX ($...$), inline code (`...`),
- * bold-italic (***...***), bold (**...**), citations ([1], [1, 2]), and italic (*...*).
+ * bold-italic (***...***), bold (**...**), internal links ([label](/path)),
+ * citations ([1], [1, 2]), and italic (*...*).
  */
 export function tokenizeInline(input: string): InlineToken[] {
   const tokens: InlineToken[] = [];
   const pattern =
-    /(?<!\\)\$\$([^$\n]+?)(?<!\\)\$\$|(?<!\\)\$([^$\n]+?)(?<!\\)\$|`([^`\n]+?)`|\*\*\*([^*\n]+?)\*\*\*|\*\*([^*\n]+?)\*\*|\[(\d+(?:\s*,\s*\d+)*)\]|\*([^*\n]+?)\*/g;
+    /(?<!\\)\$\$([^$\n]+?)(?<!\\)\$\$|(?<!\\)\$([^$\n]+?)(?<!\\)\$|`([^`\n]+?)`|\*\*\*([^*\n]+?)\*\*\*|\*\*([^*\n]+?)\*\*|\[([^\]\n]+)\]\((\/[^)\s]+)\)|\[(\d+(?:\s*,\s*\d+)*)\]|\*([^*\n]+?)\*/g;
 
   let lastIndex = 0;
   let match: RegExpExecArray | null;
@@ -46,14 +49,16 @@ export function tokenizeInline(input: string): InlineToken[] {
       tokens.push({ kind: 'boldItalic', value: match[4] });
     } else if (match[5] !== undefined) {
       tokens.push({ kind: 'bold', value: match[5] });
-    } else if (match[6] !== undefined) {
-      const ids = match[6]
+    } else if (match[6] !== undefined && match[7] !== undefined) {
+      tokens.push({ kind: 'link', label: match[6], href: match[7] });
+    } else if (match[8] !== undefined) {
+      const ids = match[8]
         .split(',')
         .map((part) => Number(part.trim()))
         .filter((n) => Number.isFinite(n) && n > 0);
       tokens.push({ kind: 'citation', ids });
-    } else if (match[7] !== undefined) {
-      tokens.push({ kind: 'italic', value: match[7] });
+    } else if (match[9] !== undefined) {
+      tokens.push({ kind: 'italic', value: match[9] });
     }
 
     lastIndex = pattern.lastIndex;
@@ -254,6 +259,18 @@ export const BlogRichText: React.FC<BlogRichTextProps> = ({
           );
         }
 
+        if (token.kind === 'link') {
+          return (
+            <Link
+              key={idx}
+              to={token.href}
+              className="text-[#C81E1E] font-medium underline underline-offset-4 decoration-[#C81E1E]/40 hover:decoration-[#C81E1E] transition-colors"
+            >
+              {token.label}
+            </Link>
+          );
+        }
+
         if (token.kind === 'italic') {
           return (
             <em key={idx} className="italic text-[#202124]">
@@ -262,9 +279,9 @@ export const BlogRichText: React.FC<BlogRichTextProps> = ({
           );
         }
 
-        // Direct bidirectional citation links across ALL 30 monographs
+        // Direct bidirectional citation links across ALL published monographs
         return (
-          <sup key={idx} className="ml-0.5 font-mono text-[0.72em] leading-none">
+          <sup key={idx} className="ml-0.5 font-mono text-[0.74em] leading-none">
             {token.ids.map((id, i) => {
               const source = sourceMap.get(id);
               const label = source ? `[${id}] ${source.title}` : `Source ${id}`;
@@ -296,7 +313,7 @@ export const BlogRichText: React.FC<BlogRichTextProps> = ({
                     }}
                     title={label}
                     aria-label={`Jump to citation ${label}`}
-                    className="scroll-mt-28 text-[#C81E1E] hover:text-[#18181B] transition-colors px-[1px] underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C81E1E] rounded-sm"
+                    className="scroll-mt-28 inline-block px-0.5 py-0.5 text-[#C81E1E] font-semibold hover:text-[#18181B] hover:bg-[#FEF2F2] transition-colors underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E] rounded-sm"
                   >
                     [{id}]
                   </a>

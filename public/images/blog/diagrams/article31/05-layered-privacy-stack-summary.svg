@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Layered Online Privacy Architecture: Threat-Model Privacy Stack showing why a VPN alone cannot guarantee anonymity">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1a2030" stroke-width="0.8" opacity="0.55"/>
+    </pattern>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0e15"/>
+      <stop offset="100%" stop-color="#07090e"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="675" fill="url(#bgGrad)"/>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1200" height="3" fill="#EB3B2D"/>
+
+  <text x="48" y="38" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="600" letter-spacing="2" fill="#EB3B2D">FIG 31.6  ·  VIZRA TECHNICAL EDITORIAL</text>
+  <text x="48" y="66" font-family="Inter,system-ui,sans-serif" font-size="22" font-weight="700" fill="#f1f5f9">Privacy Is a Stack of Trust Boundaries, Not a Single Subscription</text>
+  <text x="48" y="88" font-family="Inter,system-ui,sans-serif" font-size="14" fill="#94a3b8">Why a Layer 3 VPN solves only one slice of the stack—and how threat-model defenses align across all four privacy layers</text>
+  <line x1="48" y1="104" x2="1152" y2="104" stroke="#242c3e" stroke-width="1"/>
+
+  <!-- Left Stack: 4 Privacy Layers -->
+  <text x="48" y="138" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="700" fill="#94a3b8">THE FOUR PRIVACY LAYERS</text>
+
+  <!-- Layer 4: Account & Identity -->
+  <rect x="48" y="152" width="540" height="104" rx="10" fill="#181115" stroke="#EB3B2D" stroke-width="1.5"/>
+  <text x="70" y="178" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700" fill="#EB3B2D">LAYER 7 · ACCOUNTS, TELEMETRY &amp; CROSS-DEVICE GRAPHS</text>
+  <text x="70" y="202" font-family="Inter,system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#f1f5f9">VPN Protection: None</text>
+  <text x="70" y="224" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#cbd5e1">Defense: Compartmentalized browser profiles, FIDO2/passkeys, E2EE</text>
+  <text x="70" y="242" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#94a3b8">messaging (Signal), avoiding logged-in sessions during research</text>
+
+  <!-- Layer 3: Browser Entropy -->
+  <rect x="48" y="268" width="540" height="104" rx="10" fill="#181410" stroke="#F59E0B" stroke-width="1.5"/>
+  <text x="70" y="294" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700" fill="#F59E0B">LAYER 7 · BROWSER FINGERPRINTING (18.1+ BITS ENTROPY)</text>
+  <text x="70" y="318" font-family="Inter,system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#f1f5f9">VPN Protection: None (Can Worsen Timezone Mismatch)</text>
+  <text x="70" y="340" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#cbd5e1">Defense: Uniformity (Mullvad Browser / Tor Browser) or Randomization</text>
+  <text x="70" y="358" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#94a3b8">(Brave Shields / Firefox ETP); audit via EFF Cover Your Tracks</text>
+
+  <!-- Layer 2: Transport & DNS -->
+  <rect x="48" y="384" width="540" height="104" rx="10" fill="#111722" stroke="#38BDF8" stroke-width="1.5"/>
+  <text x="70" y="410" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700" fill="#38BDF8">LAYERS 4–6 · TLS HANDSHAKES (JA4 / SNI), DNS &amp; WEBRTC</text>
+  <text x="70" y="434" font-family="Inter,system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#f1f5f9">VPN Protection: Partial (Vulnerable to DNS/WebRTC Leaks)</text>
+  <text x="70" y="456" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#cbd5e1">Defense: HTTPS Everywhere, Encrypted DNS (DoH/DoT/ODoH RFC 9230),</text>
+  <text x="70" y="474" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#94a3b8">RFC 9849 ECH as deployed, restricted browser WebRTC ICE policies</text>
+
+  <!-- Layer 1: Network Layer -->
+  <rect x="48" y="500" width="540" height="108" rx="10" fill="#0f1a17" stroke="#34D399" stroke-width="1.6"/>
+  <text x="70" y="526" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700" fill="#34D399">LAYER 3 · IP ROUTING &amp; LOCAL NETWORK TRANSIT</text>
+  <text x="70" y="550" font-family="Inter,system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#f1f5f9">VPN Protection: Strong vs. Local Wi-Fi &amp; ISP (If Dual-Stack Safe)</text>
+  <text x="70" y="572" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#cbd5e1">Defense: Audited RAM-only WireGuard VPN w/ IPv6 leak protection, or</text>
+  <text x="70" y="590" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#94a3b8">Dual-Hop Relay (iCloud Private Relay) / 3-Hop Tor for split trust</text>
+
+  <!-- Right Column: 3 Threat Models -->
+  <text x="622" y="138" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="700" fill="#94a3b8">MATCHING TOOLS TO YOUR ACTUAL THREAT MODEL</text>
+
+  <!-- Threat Model 1 -->
+  <rect x="622" y="152" width="530" height="138" rx="10" fill="#111520" stroke="#34D399" stroke-width="1.4"/>
+  <text x="646" y="180" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#34D399">THREAT MODEL 1 · PUBLIC WI-FI &amp; NOSY ISPs</text>
+  <text x="646" y="206" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#e2e8f0">• HTTPS + OS/browser Encrypted DNS (DoH/DoT)</text>
+  <text x="646" y="228" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#e2e8f0">• Audited, diskless WireGuard VPN with kill switch</text>
+  <text x="646" y="250" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">• Verify both IPv4 &amp; IPv6 routes (prevent RFC 7359 leaks)</text>
+  <text x="646" y="274" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#34D399">Best Fit: Consumer VPN genuinely shines here</text>
+
+  <!-- Threat Model 2 -->
+  <rect x="622" y="308" width="530" height="142" rx="10" fill="#111520" stroke="#F59E0B" stroke-width="1.4"/>
+  <text x="646" y="336" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#F59E0B">THREAT MODEL 2 · AD-TECH &amp; DATA BROKERS</text>
+  <text x="646" y="362" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#e2e8f0">• Separate logged-in accounts from unauthenticated browsing</text>
+  <text x="646" y="384" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#e2e8f0">• Anti-fingerprinting browser (Mullvad Browser or Brave)</text>
+  <text x="646" y="406" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">• Built-in tracking &amp; script protection — avoid extension bloat</text>
+  <text x="646" y="432" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#F59E0B">Best Fit: Layer 7 browser hygiene matters far more than IP</text>
+
+  <!-- Threat Model 3 -->
+  <rect x="622" y="468" width="530" height="140" rx="10" fill="#181115" stroke="#EB3B2D" stroke-width="1.5"/>
+  <text x="646" y="496" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#EB3B2D">THREAT MODEL 3 · HIGH-RISK ANONYMITY</text>
+  <text x="646" y="522" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#e2e8f0">• Never rely on a single-hop commercial VPN (traffic correlation)</text>
+  <text x="646" y="544" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#e2e8f0">• Use Tor Browser (3-hop onion routing + uniform fingerprint)</text>
+  <text x="646" y="566" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#cbd5e1">• Amnesic OS (Tails) + strict account &amp; window-size discipline</text>
+  <text x="646" y="590" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#fca5a5">Best Fit: Journalism, whistleblowing, hostile networks</text>
+
+  <line x1="48" y1="636" x2="1152" y2="636" stroke="#242c3e" stroke-width="1"/>
+  <text x="48" y="657" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">Fig. 31.6 — Threat-model privacy stack summary: aligning network, transport, browser, and account trust boundaries</text>
+  <text x="1152" y="657" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">vizra.vercel.app/blog</text>
+</svg>

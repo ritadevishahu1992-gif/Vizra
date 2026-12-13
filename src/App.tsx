@@ -313,6 +313,10 @@ export default function App() {
                 <Route path="/docs" element={<DocsPage />} />
                 <Route path="/blog" element={<BlogPage />} />
                 <Route path="/blog/category/:categorySlug" element={<BlogPage />} />
+                <Route
+                  path="/blog/why-consumer-vpn-doesnt-make-you-anonymous-fingerprinting-dns-leaks"
+                  element={<RedirectAlias to="/blog/why-vpn-doesnt-make-you-anonymous" />}
+                />
                 <Route path="/blog/:slug" element={<BlogPage />} />
                 <Route path="/blog/:lang/:slug" element={<BlogPage />} />
 

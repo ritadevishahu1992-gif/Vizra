@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
@@ -15,6 +16,7 @@ import {
   Globe,
   Info,
   Loader2,
+  Share2,
   ShieldCheck,
   ThumbsDown,
   ThumbsUp,
@@ -108,6 +110,32 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
   const [highlightedSourceId, setHighlightedSourceId] = useState<number | null>(null);
   const [showVerificationDetails, setShowVerificationDetails] = useState(false);
   const [helpfulVote, setHelpfulVote] = useState<'yes' | 'no' | null>(null);
+  const [linkCopied, setLinkCopied] = useState(false);
+
+  const subcategoryLabel = useMemo(() => {
+    const parts = (post.category || '').split('·').map((s) => s.trim()).filter(Boolean);
+    if (parts.length < 2) return null;
+    const sub = parts[1];
+    return sub.toLowerCase() !== editorialCategory.name.toLowerCase() ? sub : null;
+  }, [post.category, editorialCategory.name]);
+
+  const handleShareArticle = React.useCallback(async () => {
+    if (typeof window === 'undefined') return;
+    const shareUrl = window.location.href;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: post.title, url: shareUrl });
+        return;
+      }
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+        setLinkCopied(true);
+        window.setTimeout(() => setLinkCopied(false), 2200);
+      }
+    } catch {
+      // Ignore cancelled native share dialog
+    }
+  }, [post.title]);
 
   const baselineRecord = useMemo(
     () => buildBaselineArticleVerificationRecord(post),
@@ -188,6 +216,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
     setLastCitedBySource({});
     setHighlightedSourceId(null);
     setHelpfulVote(null);
+    setLinkCopied(false);
     setActiveSection(
       post.sections[0]
         ? { id: post.sections[0].id, heading: post.sections[0].heading }
@@ -232,11 +261,21 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
   }, [post.slug, post.sections]);
 
   const tocEntries: TocEntry[] = useMemo(() => {
-    const items: TocEntry[] = post.sections.map((section) => ({
-      id: section.id,
-      heading: section.heading,
-      level: section.level,
-    }));
+    const items: TocEntry[] = [];
+    post.sections.forEach((section, idx) => {
+      items.push({
+        id: section.id,
+        heading: section.heading,
+        level: section.level,
+      });
+      if (idx === 0 && section.id === 'introduction' && post.keyTakeaways.length > 0) {
+        items.push({
+          id: 'key-takeaways',
+          heading: 'Key Takeaways',
+          level: 2,
+        });
+      }
+    });
     if (post.faqs.length > 0) {
       items.push({
         id: 'frequently-asked-questions',
@@ -247,7 +286,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
     if (post.sources.length > 0) {
       items.push({
         id: 'sources',
-        heading: `Sources (${post.sources.length})`,
+        heading: `Sources & Further Reading (${post.sources.length})`,
         level: 2,
       });
     }
@@ -581,6 +620,12 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                 >
                   {editorialCategory.name}
                 </Link>
+                {subcategoryLabel && (
+                  <>
+                    <span aria-hidden="true" className="text-[#D1D5DB]">·</span>
+                    <span className="font-medium text-[#3C4043]">{subcategoryLabel}</span>
+                  </>
+                )}
                 <span aria-hidden="true" className="text-[#D1D5DB]">·</span>
                 <time dateTime={post.publishedAt} className="text-[#5F6368]">
                   Published {formatEditorialDate(post.publishedAt)}
@@ -632,8 +677,8 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                   </Link>
                 </div>
 
-                {/* Documentation-style Helpfulness Control */}
-                <div className="flex items-center gap-2">
+                {/* Documentation-style Helpfulness & Share Controls */}
+                <div className="flex flex-wrap items-center gap-2">
                   <span>Was this helpful?</span>
                   <button
                     type="button"
@@ -673,6 +718,28 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                   >
                     <ThumbsDown size={14} aria-hidden="true" />
                   </button>
+                  <button
+                    type="button"
+                    onClick={handleShareArticle}
+                    aria-label="Share this article"
+                    className={`h-8 px-2.5 rounded-md border inline-flex items-center gap-1.5 text-[12.5px] transition-colors cursor-pointer ${
+                      linkCopied
+                        ? 'border-[#C81E1E] bg-[#FEF2F2] text-[#C81E1E]'
+                        : 'border-[#E5E7EB] bg-white text-[#5F6368] hover:text-[#1F2328] hover:bg-[#F8F9FA]'
+                    }`}
+                  >
+                    {linkCopied ? (
+                      <>
+                        <Check size={13} aria-hidden="true" />
+                        <span>Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Share2 size={13} aria-hidden="true" />
+                        <span>Share</span>
+                      </>
+                    )}
+                  </button>
                   {helpfulVote && (
                     <span className="text-[12px] text-[#3C4043]">
                       {helpfulVote === 'yes' ? 'Thank you.' : 'Noted — '}
@@ -688,6 +755,12 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                   )}
                 </div>
               </div>
+
+              {post.editorialDisclosure && (
+                <p className="mt-2 border-l-2 border-[#C81E1E]/60 pl-3 text-[13px] leading-relaxed text-[#5F6368]">
+                  {post.editorialDisclosure}
+                </p>
+              )}
             </header>
 
             {/* 8 (Mobile). Collapsible On This Page Outline */}
@@ -730,14 +803,14 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
               )}
             </figure>
 
-            {/* Key Takeaways Summary */}
-            {post.keyTakeaways.length > 0 && (
+            {/* Key Takeaways Summary (before body for standard guides; after Introduction when section[0] is introduction) */}
+            {post.keyTakeaways.length > 0 && post.sections[0]?.id !== 'introduction' && (
               <section
-                aria-label="Key takeaways"
+                aria-label="Key Takeaways"
                 className="mb-10 rounded-lg border border-[#E5E7EB] bg-[#F8F9FA] p-5 sm:p-6 space-y-3"
               >
                 <h2 className="font-display text-[15px] font-semibold text-[#1F2328]">
-                  Key takeaways
+                  Key Takeaways
                 </h2>
                 <ul className="space-y-2 text-[15px] leading-[1.68] text-[#3C4043] list-disc pl-5 marker:text-[#C81E1E]">
                   {post.keyTakeaways.map((point, idx) => (
@@ -757,27 +830,54 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
             {/* 9–10. Main Article Content Sections */}
             <div className="space-y-10">
               {post.sections.map((section, sIdx) => (
-                <section
-                  key={section.id}
-                  id={section.id}
-                  className="scroll-mt-24 space-y-4"
-                >
-                  {section.level === 2 ? (
-                    <h2 className="font-display text-[1.45rem] sm:text-[1.65rem] font-semibold tracking-[-0.02em] leading-[1.25] text-[#1F2328] pt-6 border-t border-[#F1F3F4] [text-wrap:balance]">
-                      {section.heading}
-                    </h2>
-                  ) : (
-                    <h3 className="font-display text-[1.2rem] sm:text-[1.3rem] font-semibold tracking-[-0.015em] leading-[1.3] text-[#1F2328] pt-2">
-                      {section.heading}
-                    </h3>
-                  )}
-
-                  <div className="space-y-4">
-                    {section.blocks.map((block, bIdx) =>
-                      renderBlock(block, sIdx, bIdx)
+                <React.Fragment key={section.id}>
+                  <section
+                    id={section.id}
+                    className="scroll-mt-24 space-y-4"
+                  >
+                    {section.level === 2 ? (
+                      <h2 className="font-display text-[1.45rem] sm:text-[1.65rem] font-semibold tracking-[-0.02em] leading-[1.25] text-[#1F2328] pt-6 border-t border-[#F1F3F4] [text-wrap:balance]">
+                        {section.heading}
+                      </h2>
+                    ) : (
+                      <h3 className="font-display text-[1.2rem] sm:text-[1.3rem] font-semibold tracking-[-0.015em] leading-[1.3] text-[#1F2328] pt-2">
+                        {section.heading}
+                      </h3>
                     )}
-                  </div>
-                </section>
+
+                    <div className="space-y-4">
+                      {section.blocks.map((block, bIdx) =>
+                        renderBlock(block, sIdx, bIdx)
+                      )}
+                    </div>
+                  </section>
+
+                  {sIdx === 0 &&
+                    section.id === 'introduction' &&
+                    post.keyTakeaways.length > 0 && (
+                      <section
+                        id="key-takeaways"
+                        aria-label="Key Takeaways"
+                        className="scroll-mt-24 rounded-lg border border-[#E5E7EB] border-l-[3px] border-l-[#C81E1E] bg-[#F8F9FA] p-5 sm:p-6 space-y-3"
+                      >
+                        <h2 className="font-display text-[16px] font-semibold text-[#1F2328]">
+                          Key Takeaways
+                        </h2>
+                        <ul className="space-y-2 text-[15px] leading-[1.68] text-[#3C4043] list-disc pl-5 marker:text-[#C81E1E]">
+                          {post.keyTakeaways.map((point, idx) => (
+                            <li key={idx}>
+                              <BlogRichText
+                                text={point}
+                                sources={post.sources}
+                                citationIdPrefix={`cite-a${post.number}-kt${idx}`}
+                                onCitationClick={handleCitationClick}
+                              />
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+                    )}
+                </React.Fragment>
               ))}
             </div>
 
@@ -830,7 +930,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
               </section>
             )}
 
-            {/* 11. Sources and References */}
+            {/* 11. Sources & Further Reading */}
             {post.sources.length > 0 && (
               <section
                 id="sources"
@@ -838,7 +938,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
               >
                 <div className="flex flex-wrap items-end justify-between gap-3">
                   <h2 className="font-display text-[1.5rem] sm:text-[1.65rem] font-semibold tracking-[-0.02em] text-[#1F2328]">
-                    Sources and references
+                    Sources &amp; Further Reading
                   </h2>
                   <Link
                     to="/editorial-policy"
@@ -848,7 +948,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                   </Link>
                 </div>
 
-                <ol className="space-y-3.5">
+                <ol className="space-y-3">
                   {post.sources.map((source) => {
                     const returnAnchorId =
                       lastCitedBySource[source.id] || firstCitationMap.get(source.id);
@@ -857,27 +957,34 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                       <li
                         key={source.id}
                         id={`source-${source.id}`}
-                        className={`scroll-mt-24 grid grid-cols-[2.25rem_minmax(0,1fr)] gap-2 text-[13.5px] leading-relaxed text-[#5F6368] rounded-lg p-2 -mx-2 transition-colors ${
-                          isHighlighted ? 'bg-[#FEF2F2] ring-1 ring-[#C81E1E]/40' : ''
+                        className={`scroll-mt-24 grid grid-cols-[2.25rem_minmax(0,1fr)] gap-2 text-[13.5px] leading-relaxed text-[#5F6368] rounded-lg border p-3 transition-colors ${
+                          isHighlighted
+                            ? 'bg-[#FEF2F2] border-[#C81E1E]/50 ring-1 ring-[#C81E1E]/30'
+                            : 'bg-[#FAFAFB] border-[#ECEEF1] hover:border-[#D8DCE2]'
                         }`}
                       >
-                        <span className="font-mono text-[12px] text-[#C81E1E] pt-0.5 tabular-nums">
+                        <span className="font-mono text-[12px] font-semibold text-[#C81E1E] pt-0.5 tabular-nums">
                           [{source.id}]
                         </span>
-                        <div className="space-y-1 min-w-0">
+                        <div className="space-y-1.5 min-w-0">
                           <div className="text-[#1F2328]">
                             {source.authors ? `${source.authors}. ` : ''}
                             <span className="font-medium">{source.title}</span>
                             {source.venue ? ` — ${source.venue}` : ''}
                             {source.date ? ` (${source.date})` : ''}.
                           </div>
-                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                          {source.verificationNote && (
+                            <p className="text-[12.5px] leading-relaxed text-[#4B5563]">
+                              {source.verificationNote}
+                            </p>
+                          )}
+                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-0.5">
                             {toSafeExternalHref(source.url) ? (
                               <a
                                 href={toSafeExternalHref(source.url)}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 font-mono text-[12px] text-[#5F6368] hover:text-[#C81E1E] transition-colors break-all"
+                                className="inline-flex items-center gap-1.5 font-mono text-[12px] text-[#3C4043] hover:text-[#C81E1E] transition-colors break-all underline-offset-2 hover:underline"
                               >
                                 <span>{source.url}</span>
                                 <ExternalLink size={11} className="shrink-0" aria-hidden="true" />
@@ -933,6 +1040,11 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                     <p className="text-[13.5px] text-[#5F6368] mt-0.5">
                       Prepared by {editorialRecord.writtenBy} with dual human review and {post.sources.length} cited primary sources.
                     </p>
+                    {post.editorialDisclosure && (
+                      <p className="text-[12.5px] font-medium text-[#3C4043] mt-1">
+                        {post.editorialDisclosure}
+                      </p>
+                    )}
                   </div>
                   <button
                     type="button"

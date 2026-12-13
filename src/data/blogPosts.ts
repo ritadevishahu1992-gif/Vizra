@@ -29,6 +29,7 @@ import { article27 } from './blog/article27';
 import { article28 } from './blog/article28';
 import { article29 } from './blog/article29';
 import { article30 } from './blog/article30';
+import { article31 } from './blog/article31';
 
 export type {
   BlogPost,
@@ -76,6 +77,7 @@ export const BLOG_POSTS: BlogPost[] = [
   article28,
   article29,
   article30,
+  article31,
 ];
 
 export function isBlogPostPublished(post: BlogPost): boolean {
