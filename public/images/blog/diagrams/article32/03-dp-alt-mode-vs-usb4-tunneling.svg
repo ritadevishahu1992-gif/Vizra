@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Architectural comparison of static physical lane splitting in DisplayPort Alt Mode versus dynamic packet-switched bandwidth sharing in USB4 protocol tunneling with Host Router, Connection Manager HopID 0 control packets, and Protocol Adapters">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1a2030" stroke-width="0.8" opacity="0.55"/>
+    </pattern>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0e15"/>
+      <stop offset="100%" stop-color="#07090e"/>
+    </linearGradient>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/></marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#EB3B2D"/></marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/></marker>
+  </defs>
+
+  <rect width="1200" height="675" fill="url(#bgGrad)"/>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1200" height="3" fill="#EB3B2D"/>
+
+  <!-- Header -->
+  <text x="48" y="38" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="600" letter-spacing="2" fill="#EB3B2D">FIG 32.3  ·  USB4 CONFIGURATION LAYER &amp; PROTOCOL TUNNELING</text>
+  <text x="48" y="66" font-family="Inter,system-ui,sans-serif" font-size="22" font-weight="700" fill="#f1f5f9">Static DisplayPort Alt Mode vs. Dynamic USB4 Tunneling</text>
+  <text x="48" y="88" font-family="Inter,system-ui,sans-serif" font-size="14" fill="#94a3b8">Why rigid physical copper partitioning wastes idle headroom—and how USB4 merges lanes into a virtual network switch</text>
+  <line x1="48" y1="104" x2="1152" y2="104" stroke="#242c3e" stroke-width="1"/>
+
+  <!-- LEFT PANEL: STATIC DP ALT MODE -->
+  <rect x="48" y="128" width="532" height="484" rx="14" fill="#101520" stroke="#64748b" stroke-width="1.4"/>
+  <rect x="68" y="146" width="212" height="24" rx="5" fill="#1e293b"/>
+  <text x="174" y="162" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700" fill="#cbd5e1">LEGACY · USB 3.2 ERA</text>
+  <text x="68" y="196" font-family="Inter,system-ui,sans-serif" font-size="18" font-weight="700" fill="#f1f5f9">Static DisplayPort Alt Mode</text>
+  <text x="68" y="216" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#94a3b8">Physical copper lanes rigidly partitioned like railroad tracks</text>
+
+  <!-- Option A: 4+0 -->
+  <text x="68" y="248" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#F59E0B">OPTION A · 4-LANE DP ALT MODE (4+0 SPLIT)</text>
+  <rect x="68" y="258" width="492" height="72" rx="8" fill="#090c14" stroke="#334155"/>
+  <rect x="80" y="268" width="388" height="24" rx="4" fill="#0d2740" stroke="#38BDF8"/>
+  <text x="274" y="284" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#7dd3fc">TX1 · RX1 · TX2 · RX2 → 100% DisplayPort Video</text>
+  <rect x="80" y="298" width="160" height="22" rx="4" fill="#3d1215" stroke="#EB3B2D"/>
+  <text x="160" y="313" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#fca5a5">D+/D- Only: 480 Mbps</text>
+  <text x="252" y="313" font-family="Inter,system-ui,sans-serif" font-size="11.5" fill="#94a3b8">Dock USB ports crippled to USB 2.0</text>
+
+  <!-- Option B: 2+2 -->
+  <text x="68" y="358" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#F59E0B">OPTION B · 2-LANE DP + 2-LANE USB 3.2 (2+2 SPLIT)</text>
+  <rect x="68" y="368" width="492" height="122" rx="8" fill="#090c14" stroke="#334155"/>
+  <!-- Top half: 2 DP lanes mostly idle -->
+  <rect x="80" y="380" width="468" height="36" rx="5" fill="#111827" stroke="#38BDF8" stroke-dasharray="5 3"/>
+  <rect x="82" y="382" width="128" height="32" rx="4" fill="#0d2740"/>
+  <text x="146" y="402" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700" fill="#7dd3fc">DP Active (15%)</text>
+  <text x="376" y="402" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" fill="#ef4444">IDLE COPPER — LOCKED &amp; WASTED</text>
+  <!-- Hard Barrier -->
+  <line x1="80" y1="428" x2="548" y2="428" stroke="#EB3B2D" stroke-width="2"/>
+  <text x="314" y="443" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" font-weight="700" fill="#EB3B2D">STATIC HARDWARE BARRIER (NO BORROWING)</text>
+  <!-- Bottom half: 2 USB lanes congested -->
+  <rect x="80" y="452" width="468" height="28" rx="5" fill="#3b2608" stroke="#F59E0B"/>
+  <text x="314" y="470" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700" fill="#fcd34d">USB 3.2 Capped at 10 Gbps · NVMe SSD Bottlenecked</text>
+
+  <!-- Summary bullets left -->
+  <rect x="68" y="510" width="492" height="84" rx="8" fill="#161b29" stroke="#334155"/>
+  <text x="86" y="534" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#e2e8f0">• No native PCIe tunneling (eGPUs &amp; PCIe NVMe enclosures unsupported)</text>
+  <text x="86" y="556" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#e2e8f0">• Idle display bandwidth stays stranded even on a static spreadsheet</text>
+  <text x="86" y="578" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#94a3b8">• Daisy-chaining limited to DisplayPort MST hubs only</text>
+
+  <!-- RIGHT PANEL: DYNAMIC USB4 TUNNELING -->
+  <rect x="604" y="128" width="548" height="484" rx="14" fill="#101520" stroke="#34D399" stroke-width="1.6"/>
+  <rect x="624" y="146" width="248" height="24" rx="5" fill="#0d2e23"/>
+  <text x="748" y="162" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700" fill="#34D399">MODERN · USB4 v1/v2 &amp; TB 4/5</text>
+  <text x="624" y="196" font-family="Inter,system-ui,sans-serif" font-size="18" font-weight="700" fill="#f1f5f9">Dynamic USB4 Packet Tunneling</text>
+  <text x="624" y="216" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#94a3b8">Unified packet-switched fabric orchestrated by OS Connection Manager</text>
+
+  <!-- Connection Manager Control Box -->
+  <rect x="624" y="232" width="508" height="58" rx="8" fill="#0d2740" stroke="#38BDF8" stroke-width="1.3"/>
+  <text x="642" y="254" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#38BDF8">CONNECTION MANAGER (OS / HOST FIRMWARE)</text>
+  <text x="642" y="275" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#e2e8f0">Sends Control Packets (<tspan font-family="ui-monospace,SFMono-Regular,Menlo,monospace" fill="#fcd34d">HopID = 0</tspan>, 32-bit CRC) → <tspan font-weight="700">Adapter 0</tspan> via Route Strings</text>
+
+  <!-- Host Router -> Fabric -> Device Router -->
+  <!-- Host Router -->
+  <rect x="624" y="308" width="136" height="172" rx="10" fill="#0b0f19" stroke="#34D399" stroke-width="1.4"/>
+  <text x="692" y="328" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700" fill="#34D399">HOST ROUTER</text>
+  <rect x="636" y="338" width="112" height="24" rx="4" fill="#0d2740" stroke="#38BDF8"/><text x="692" y="354" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#e0f2fe">DP IN Adapter</text>
+  <rect x="636" y="368" width="112" height="24" rx="4" fill="#3b2608" stroke="#F59E0B"/><text x="692" y="384" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#fef3c7">USB3 Adapter</text>
+  <rect x="636" y="398" width="112" height="24" rx="4" fill="#3d1215" stroke="#EB3B2D"/><text x="692" y="414" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#fca5a5">PCIe Gen 4×4</text>
+  <rect x="636" y="428" width="112" height="24" rx="4" fill="#0d2e23" stroke="#34D399"/><text x="692" y="444" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#a7f3d0">USB4Net (P2P)</text>
+  <text x="692" y="470" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" fill="#94a3b8">Adapter 0: Ctrl</text>
+
+  <!-- Unified Packet Highway -->
+  <rect x="774" y="330" width="208" height="128" rx="10" fill="#090d16" stroke="#38BDF8" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="878" y="352" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" font-weight="700" fill="#38BDF8">UNIFIED USB4 FABRIC</text>
+  <text x="878" y="368" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" fill="#94a3b8">40 / 80 / 120 Gbps Shared Pipe</text>
+
+  <!-- Interleaved Packet Chips -->
+  <rect x="786" y="380" width="38" height="22" rx="4" fill="#0d2740" stroke="#38BDF8"/><text x="805" y="395" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" fill="#7dd3fc">DP</text>
+  <rect x="829" y="380" width="44" height="22" rx="4" fill="#3d1215" stroke="#EB3B2D"/><text x="851" y="395" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" fill="#fca5a5">PCIe</text>
+  <rect x="878" y="380" width="44" height="22" rx="4" fill="#3b2608" stroke="#F59E0B"/><text x="900" y="395" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" fill="#fcd34d">USB3</text>
+  <rect x="927" y="380" width="43" height="22" rx="4" fill="#3d1215" stroke="#EB3B2D"/><text x="948" y="395" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" fill="#fca5a5">PCIe</text>
+
+  <rect x="786" y="410" width="44" height="22" rx="4" fill="#3d1215" stroke="#EB3B2D"/><text x="808" y="425" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" fill="#fca5a5">PCIe</text>
+  <rect x="835" y="410" width="38" height="22" rx="4" fill="#0d2740" stroke="#38BDF8"/><text x="854" y="425" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" fill="#7dd3fc">DP</text>
+  <rect x="878" y="410" width="42" height="22" rx="4" fill="#0d2e23" stroke="#34D399"/><text x="899" y="425" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" fill="#6ee7b7">NET</text>
+  <rect x="925" y="410" width="45" height="22" rx="4" fill="#3b2608" stroke="#F59E0B"/><text x="947" y="425" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" fill="#fcd34d">USB3</text>
+
+  <text x="878" y="449" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="10.5" fill="#cbd5e1">Time-Multiplexed Transport Packets</text>
+
+  <!-- Device Router -->
+  <rect x="996" y="308" width="136" height="172" rx="10" fill="#0b0f19" stroke="#34D399" stroke-width="1.4"/>
+  <text x="1064" y="328" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700" fill="#34D399">DEVICE ROUTER</text>
+  <rect x="1008" y="338" width="112" height="24" rx="4" fill="#0d2740" stroke="#38BDF8"/><text x="1064" y="354" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#e0f2fe">DP OUT → 4K/8K</text>
+  <rect x="1008" y="368" width="112" height="24" rx="4" fill="#3b2608" stroke="#F59E0B"/><text x="1064" y="384" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#fef3c7">USB3 Hub Ports</text>
+  <rect x="1008" y="398" width="112" height="24" rx="4" fill="#3d1215" stroke="#EB3B2D"/><text x="1064" y="414" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#fca5a5">NVMe / eGPU</text>
+  <rect x="1008" y="428" width="112" height="24" rx="4" fill="#0d2e23" stroke="#34D399"/><text x="1064" y="444" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" fill="#a7f3d0">10GbE / Daisy</text>
+  <text x="1064" y="470" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" fill="#94a3b8">Topology ID</text>
+
+  <!-- Arrows -->
+  <line x1="760" y1="394" x2="772" y2="394" stroke="#34D399" stroke-width="2" marker-end="url(#arrGreen)"/>
+  <line x1="982" y1="394" x2="994" y2="394" stroke="#34D399" stroke-width="2" marker-end="url(#arrGreen)"/>
+
+  <!-- Real-World Allocation Example -->
+  <rect x="624" y="502" width="508" height="92" rx="8" fill="#0b1f17" stroke="#065f46"/>
+  <text x="642" y="524" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700" fill="#34D399">REAL-WORLD EXAMPLE (40 GBPS USB4 LINK)</text>
+  <rect x="642" y="534" width="148" height="22" rx="4" fill="#0d2740" stroke="#38BDF8"/>
+  <text x="716" y="549" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" font-weight="700" fill="#7dd3fc">4K 60Hz: 12.5 Gbps</text>
+  <rect x="794" y="534" width="320" height="22" rx="4" fill="#3d1215" stroke="#EB3B2D"/>
+  <text x="954" y="549" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" font-weight="700" fill="#fca5a5">PCIe NVMe SSD Immediately Gets Remaining 27.5 Gbps</text>
+  <text x="642" y="579" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#a7f3d0">USB4 v2.0 / TB5 scales PCIe Gen 4×4 tunneling up to 64 Gbps raw throughput.</text>
+
+  <!-- Footer -->
+  <line x1="48" y1="636" x2="1152" y2="636" stroke="#242c3e" stroke-width="1"/>
+  <text x="48" y="657" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">Fig. 32.3 — DisplayPort Alt Mode static lane split vs. USB4 router &amp; protocol adapter packet tunneling (Gal Yedidia / USB-IF)</text>
+  <text x="1152" y="657" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">vizra.vercel.app/blog</text>
+</svg>

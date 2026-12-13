@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Four-layer USB-C capability summary diagram showing Physical Wiring, E-Marker Silicon, USB Power Delivery 3.1 EPR, and USB4 PAM3 Packet Tunneling operating independently inside one 8.34 mm by 2.56 mm connector shell">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1a2030" stroke-width="0.8" opacity="0.55"/>
+    </pattern>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0e15"/>
+      <stop offset="100%" stop-color="#07090e"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="675" fill="url(#bgGrad)"/>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1200" height="3" fill="#EB3B2D"/>
+
+  <!-- Header -->
+  <text x="48" y="38" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="600" letter-spacing="2" fill="#EB3B2D">FIG 32.7  ·  THE FOUR-LAYER ARCHITECTURE INSIDE ONE OVAL PLUG</text>
+  <text x="48" y="66" font-family="Inter,system-ui,sans-serif" font-size="22" font-weight="700" fill="#f1f5f9">Summary: Four Independent Specifications Inside Every USB-C Cable</text>
+  <text x="48" y="88" font-family="Inter,system-ui,sans-serif" font-size="14" fill="#94a3b8">Why USB-C is a standardized shipping container—and how wiring, E-Marker silicon, power, and data combine independently</text>
+  <line x1="48" y1="104" x2="1152" y2="104" stroke="#242c3e" stroke-width="1"/>
+
+  <!-- Layer 4 (Top) -->
+  <rect x="48" y="128" width="1104" height="106" rx="12" fill="#101520" stroke="#34D399" stroke-width="1.5"/>
+  <rect x="68" y="146" width="170" height="70" rx="8" fill="#0d2e23" stroke="#34D399"/>
+  <text x="153" y="174" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#34D399">LAYER 4</text>
+  <text x="153" y="198" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="700" fill="#ffffff">Data &amp; Tunneling</text>
+  <text x="262" y="168" font-family="Inter,system-ui,sans-serif" font-size="15" font-weight="700" fill="#f1f5f9">USB 2.0 / 3.2 / USB4 v2.0 / Thunderbolt 5 &amp; PAM3 Modulation</text>
+  <text x="262" y="192" font-family="Inter,system-ui,sans-serif" font-size="13" fill="#cbd5e1">480 Mbps up to 80 Gbps symmetric / 120 Gbps asymmetric display mode via PAM3 (log₂(3) ≈ 1.585 bits/symbol).</text>
+  <text x="262" y="214" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#94a3b8">Dynamic packet-switched USB4 Routers (HopID = 0 Control Adapter) interleave DisplayPort, USB3, PCIe Gen 4×4 (64 Gbps), and USB4Net.</text>
+
+  <!-- Layer 3 -->
+  <rect x="48" y="250" width="1104" height="106" rx="12" fill="#101520" stroke="#F59E0B" stroke-width="1.5"/>
+  <rect x="68" y="268" width="170" height="70" rx="8" fill="#3b2608" stroke="#F59E0B"/>
+  <text x="153" y="296" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#F59E0B">LAYER 3</text>
+  <text x="153" y="320" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="700" fill="#ffffff">Power Delivery</text>
+  <text x="262" y="290" font-family="Inter,system-ui,sans-serif" font-size="15" font-weight="700" fill="#f1f5f9">USB PD 2.0 / 3.0 SPR &amp; USB PD 3.1 EPR (15W → 60W → 100W → 240W)</text>
+  <text x="262" y="314" font-family="Inter,system-ui,sans-serif" font-size="13" fill="#cbd5e1">Power (Watts) = Voltage (Volts) × Current (Amps), bounded by resistive heating P_heat = I²R at a 5A ceiling.</text>
+  <text x="262" y="336" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#94a3b8">Steps voltage up to 28V / 36V / 48V only after digital CC handshake; completely independent of cable data speed.</text>
+
+  <!-- Layer 2 -->
+  <rect x="48" y="372" width="1104" height="106" rx="12" fill="#101520" stroke="#38BDF8" stroke-width="1.5"/>
+  <rect x="68" y="390" width="170" height="70" rx="8" fill="#0d2740" stroke="#38BDF8"/>
+  <text x="153" y="418" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#38BDF8">LAYER 2</text>
+  <text x="153" y="442" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="700" fill="#ffffff">Identity &amp; Active IC</text>
+  <text x="262" y="412" font-family="Inter,system-ui,sans-serif" font-size="15" font-weight="700" fill="#f1f5f9">E-Marker Microcontroller &amp; Active Signal Conditioning (Redriver / CDR Retimer)</text>
+  <text x="262" y="436" font-family="Inter,system-ui,sans-serif" font-size="13" fill="#cbd5e1">Wakes on VCONN (2.75V–5.75V) after Rp/Rd/Ra sensing; reports Cable VDO over SOP&#39;/SOP&#39;&#39; at 300 kbps BMC.</text>
+  <text x="262" y="458" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#94a3b8">Mandatory above 3A (60W) or for SuperSpeed / USB4; active CDR retimers regenerate clean clocks past 0.8–1.0 m copper.</text>
+
+  <!-- Layer 1 (Bottom) -->
+  <rect x="48" y="494" width="1104" height="106" rx="12" fill="#101520" stroke="#EB3B2D" stroke-width="1.5"/>
+  <rect x="68" y="512" width="170" height="70" rx="8" fill="#3d1215" stroke="#EB3B2D"/>
+  <text x="153" y="540" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#fca5a5">LAYER 1</text>
+  <text x="153" y="564" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="14" font-weight="700" fill="#ffffff">Physical Copper</text>
+  <text x="262" y="534" font-family="Inter,system-ui,sans-serif" font-size="15" font-weight="700" fill="#f1f5f9">8.34 mm × 2.56 mm Reversible Shell · 24-Pin Coaxial vs. 16-Pin Charging</text>
+  <text x="262" y="558" font-family="Inter,system-ui,sans-serif" font-size="13" fill="#cbd5e1">Ranges from 4-wire budget cords without a PCB to 10-layer micro-PCBAs with 20 conductors and 10 coaxial lines.</text>
+  <text x="262" y="580" font-family="Inter,system-ui,sans-serif" font-size="12.5" fill="#94a3b8">Standardizing the mechanical container eliminated dongle clutter—at the cost of hiding four independent engineering layers.</text>
+
+  <!-- Footer -->
+  <line x1="48" y1="636" x2="1152" y2="636" stroke="#242c3e" stroke-width="1"/>
+  <text x="48" y="657" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">Fig. 32.7 — Complete four-layer USB-C capability architecture summary (USB-IF Type-C · USB PD 3.1 · USB4 v2.0)</text>
+  <text x="1152" y="657" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">vizra.vercel.app/blog</text>
+</svg>

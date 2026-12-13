@@ -70,6 +70,11 @@
       "source": "/blog/why-consumer-vpn-doesnt-make-you-anonymous-fingerprinting-dns-leaks",
       "destination": "/blog/why-vpn-doesnt-make-you-anonymous",
       "permanent": true
+    },
+    {
+      "source": "/blog/why-identical-usb-c-cables-differ-160x-speed-emarker-usb4-tunneling",
+      "destination": "/blog/why-usb-c-cables-differ-in-speed",
+      "permanent": true
     }
   ],
   "rewrites": [

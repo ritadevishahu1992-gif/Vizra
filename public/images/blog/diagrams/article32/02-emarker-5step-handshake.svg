@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Five-step USB-C E-Marker boot and SOP-prime negotiation sequence diagram showing Rp, Rd, and Ra resistor sensing, VCONN 5V power-up, BMC 300 kbps packet addressing, Discover Identity Cable VDO, and Discover SVIDs">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1a2030" stroke-width="0.8" opacity="0.55"/>
+    </pattern>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0e15"/>
+      <stop offset="100%" stop-color="#07090e"/>
+    </linearGradient>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/></marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/></marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/></marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#EB3B2D"/></marker>
+  </defs>
+
+  <rect width="1200" height="675" fill="url(#bgGrad)"/>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1200" height="3" fill="#EB3B2D"/>
+
+  <!-- Header -->
+  <text x="48" y="38" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="600" letter-spacing="2" fill="#EB3B2D">FIG 32.2  ·  USB POWER DELIVERY 3.1 E-MARKER INTERROGATION (&lt;100 MS)</text>
+  <text x="48" y="66" font-family="Inter,system-ui,sans-serif" font-size="22" font-weight="700" fill="#f1f5f9">Inside the 5-Step E-Marker Boot &amp; SOP&#39; Negotiation Sequence</text>
+  <text x="48" y="88" font-family="Inter,system-ui,sans-serif" font-size="14" fill="#94a3b8">How your laptop wakes a microchip inside the plug over VCONN and verifies its passport before unlocking high wattage or speed</text>
+  <line x1="48" y1="104" x2="1152" y2="104" stroke="#242c3e" stroke-width="1"/>
+
+  <!-- 5-Step Horizontal Sequence Cards -->
+  <!-- Step 1 -->
+  <rect x="48" y="132" width="204" height="318" rx="12" fill="#111520" stroke="#38BDF8" stroke-width="1.5"/>
+  <rect x="64" y="148" width="66" height="22" rx="5" fill="#0d2740"/>
+  <text x="97" y="163" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700" fill="#38BDF8">STEP 01</text>
+  <text x="64" y="194" font-family="Inter,system-ui,sans-serif" font-size="15" font-weight="700" fill="#f1f5f9">Resistor Sensing</text>
+  <text x="64" y="213" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#7dd3fc">Rp / Rd / Ra on CC</text>
+  <line x1="64" y1="226" x2="236" y2="226" stroke="#1e293b" stroke-width="1"/>
+  <text x="64" y="248" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#cbd5e1">• Host pulls CC1/CC2 up</text>
+  <text x="72" y="265" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#94a3b8">via Rp resistor</text>
+  <text x="64" y="290" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#cbd5e1">• Sink pulls active CC to</text>
+  <text x="72" y="307" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#94a3b8">GND via Rd (5.1 kΩ)</text>
+  <text x="64" y="332" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#cbd5e1">• Plug pulls unused CC</text>
+  <text x="72" y="349" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#94a3b8">via Ra (~1 kΩ resistor)</text>
+  <rect x="64" y="378" width="172" height="54" rx="8" fill="#0b0f19" stroke="#1e3a5f"/>
+  <text x="150" y="399" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700" fill="#38BDF8">Detects Orientation</text>
+  <text x="150" y="418" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" fill="#94a3b8">+ Active E-Marker</text>
+
+  <!-- Arrow 1->2 -->
+  <line x1="252" y1="291" x2="269" y2="291" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrCyan)"/>
+
+  <!-- Step 2 -->
+  <rect x="273" y="132" width="204" height="318" rx="12" fill="#111520" stroke="#F59E0B" stroke-width="1.5"/>
+  <rect x="289" y="148" width="66" height="22" rx="5" fill="#3b2608"/>
+  <text x="322" y="163" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700" fill="#F59E0B">STEP 02</text>
+  <text x="289" y="194" font-family="Inter,system-ui,sans-serif" font-size="15" font-weight="700" fill="#f1f5f9">Powering Cable</text>
+  <text x="289" y="213" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#fcd34d">VCONN Rail Activation</text>
+  <line x1="289" y1="226" x2="461" y2="226" stroke="#1e293b" stroke-width="1"/>
+  <text x="289" y="248" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#cbd5e1">• Host converts unused</text>
+  <text x="297" y="265" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#94a3b8">CC pin into VCONN</text>
+  <text x="289" y="290" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#cbd5e1">• Supplies 2.75V–5.75V</text>
+  <text x="297" y="307" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#94a3b8">(typ. 5V up to 1W passive)</text>
+  <text x="289" y="332" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#cbd5e1">• E-Marker IC boots &amp;</text>
+  <text x="297" y="349" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#94a3b8">disconnects Ra resistor</text>
+  <rect x="289" y="378" width="172" height="54" rx="8" fill="#0b0f19" stroke="#52370c"/>
+  <text x="375" y="399" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700" fill="#F59E0B">Plug Silicon Awake</text>
+  <text x="375" y="418" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" fill="#94a3b8">e.g., CY83771 / CYPD2803</text>
+
+  <!-- Arrow 2->3 -->
+  <line x1="477" y1="291" x2="494" y2="291" stroke="#F59E0B" stroke-width="2" marker-end="url(#arrAmber)"/>
+
+  <!-- Step 3 -->
+  <rect x="498" y="132" width="204" height="318" rx="12" fill="#111520" stroke="#38BDF8" stroke-width="1.5"/>
+  <rect x="514" y="148" width="66" height="22" rx="5" fill="#0d2740"/>
+  <text x="547" y="163" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700" fill="#38BDF8">STEP 03</text>
+  <text x="514" y="194" font-family="Inter,system-ui,sans-serif" font-size="15" font-weight="700" fill="#f1f5f9">Plug Addressing</text>
+  <text x="514" y="213" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#7dd3fc">SOP / SOP&#39; / SOP&#39;&#39;</text>
+  <line x1="514" y1="226" x2="686" y2="226" stroke="#1e293b" stroke-width="1"/>
+  <text x="514" y="248" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#cbd5e1">• SOP → Far-end device</text>
+  <text x="514" y="274" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#e0f2fe" font-weight="600">• SOP&#39; → Near-end plug</text>
+  <text x="514" y="300" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#cbd5e1">• SOP&#39;&#39; → Far-end plug</text>
+  <text x="522" y="317" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#94a3b8">(active dual-chip cables)</text>
+  <text x="514" y="344" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#94a3b8">• 300 kbps BMC over CC</text>
+  <rect x="514" y="378" width="172" height="54" rx="8" fill="#0b0f19" stroke="#1e3a5f"/>
+  <text x="600" y="399" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700" fill="#38BDF8">Isolated Channels</text>
+  <text x="600" y="418" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" fill="#94a3b8">Cable ≠ Far-End Device</text>
+
+  <!-- Arrow 3->4 -->
+  <line x1="702" y1="291" x2="719" y2="291" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrCyan)"/>
+
+  <!-- Step 4 -->
+  <rect x="723" y="132" width="204" height="318" rx="12" fill="#111520" stroke="#EB3B2D" stroke-width="1.6"/>
+  <rect x="739" y="148" width="66" height="22" rx="5" fill="#3d1215"/>
+  <text x="772" y="163" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700" fill="#fca5a5">STEP 04</text>
+  <text x="739" y="194" font-family="Inter,system-ui,sans-serif" font-size="15" font-weight="700" fill="#f1f5f9">Discover Identity</text>
+  <text x="739" y="213" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#fca5a5">Structured VDM → VDO</text>
+  <line x1="739" y1="226" x2="911" y2="226" stroke="#1e293b" stroke-width="1"/>
+  <text x="739" y="248" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#cbd5e1">• VID / PID &amp; USB-IF XID</text>
+  <text x="739" y="272" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#cbd5e1">• Passive vs. Active type</text>
+  <text x="739" y="296" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#cbd5e1">• Max Power: 20V/3A,</text>
+  <text x="747" y="313" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#fcd34d">20V/5A, or EPR 50V/5A</text>
+  <text x="739" y="337" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#cbd5e1">• Max Speed: USB 2.0 to</text>
+  <text x="747" y="354" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#6ee7b7">USB4 Gen 4 (80 Gbps)</text>
+  <rect x="739" y="378" width="172" height="54" rx="8" fill="#1c0d10" stroke="#7f1d1d"/>
+  <text x="825" y="399" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700" fill="#fca5a5">Binary Passport</text>
+  <text x="825" y="418" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" fill="#94a3b8">47-Byte NVM (CYPD2803)</text>
+
+  <!-- Arrow 4->5 -->
+  <line x1="927" y1="291" x2="944" y2="291" stroke="#EB3B2D" stroke-width="2" marker-end="url(#arrRed)"/>
+
+  <!-- Step 5 -->
+  <rect x="948" y="132" width="204" height="318" rx="12" fill="#111520" stroke="#34D399" stroke-width="1.6"/>
+  <rect x="964" y="148" width="66" height="22" rx="5" fill="#0d2e23"/>
+  <text x="997" y="163" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700" fill="#34D399">STEP 05</text>
+  <text x="964" y="194" font-family="Inter,system-ui,sans-serif" font-size="15" font-weight="700" fill="#f1f5f9">Discover SVIDs</text>
+  <text x="964" y="213" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#6ee7b7">Unlock Power &amp; Lanes</text>
+  <line x1="964" y1="226" x2="1136" y2="226" stroke="#1e293b" stroke-width="1"/>
+  <text x="964" y="248" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#cbd5e1">• Host queries Standard /</text>
+  <text x="972" y="265" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#94a3b8">Vendor IDs (SVIDs)</text>
+  <text x="964" y="292" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" fill="#7dd3fc">0xFF01 → DisplayPort</text>
+  <text x="964" y="316" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" fill="#fcd34d">0x8087 → Thunderbolt</text>
+  <text x="964" y="344" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#cbd5e1">• Only after verification</text>
+  <text x="972" y="361" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#94a3b8">do high V / lanes engage</text>
+  <rect x="964" y="378" width="172" height="54" rx="8" fill="#0b1f17" stroke="#065f46"/>
+  <text x="1050" y="399" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700" fill="#34D399">LINK ACTIVE</text>
+  <text x="1050" y="418" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" fill="#a7f3d0">Up to 48V/5A &amp; 80–120G</text>
+
+  <!-- Bottom Fallback Comparison Panel -->
+  <rect x="48" y="476" width="538" height="134" rx="12" fill="#111520" stroke="#F59E0B" stroke-width="1.3"/>
+  <text x="72" y="505" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="700" fill="#F59E0B">WHAT IF A CABLE HAS NO E-MARKER CHIP?</text>
+  <text x="72" y="532" font-family="Inter,system-ui,sans-serif" font-size="13" fill="#e2e8f0">• Host sends Discover Identity to SOP&#39; and receives silence</text>
+  <text x="72" y="556" font-family="Inter,system-ui,sans-serif" font-size="13" fill="#e2e8f0">• Power safely caps at 3 amps max (60W at 20V) — never 100W or 240W</text>
+  <text x="72" y="580" font-family="Inter,system-ui,sans-serif" font-size="13" fill="#94a3b8">• High-speed lanes fail training → falls back to 480 Mbps USB 2.0</text>
+
+  <rect x="614" y="476" width="538" height="134" rx="12" fill="#111520" stroke="#EB3B2D" stroke-width="1.3"/>
+  <text x="638" y="505" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="700" fill="#EB3B2D">SECURITY &amp; SAFETY LIMIT: DISHONEST E-MARKERS</text>
+  <text x="638" y="532" font-family="Inter,system-ui,sans-serif" font-size="13" fill="#e2e8f0">• A $3,000 workstation trusts a ten-cent chip inside molded plastic</text>
+  <text x="638" y="556" font-family="Inter,system-ui,sans-serif" font-size="13" fill="#e2e8f0">• Flashing a fake 5A / 40 Gbps passport onto thin 16-pin wire fools</text>
+  <text x="638" y="580" font-family="Inter,system-ui,sans-serif" font-size="13" fill="#94a3b8">  the host until signal integrity collapses or thermal resistance spikes</text>
+
+  <!-- Footer -->
+  <line x1="48" y1="636" x2="1152" y2="636" stroke="#242c3e" stroke-width="1"/>
+  <text x="48" y="657" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">Fig. 32.2 — Five-step USB-C E-Marker discovery handshake (USB Type-C Spec R2.0 · Canyon CY83771 · ChromeOS Cable Spec v1.2)</text>
+  <text x="1152" y="657" text-anchor="end" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#64748b">vizra.vercel.app/blog</text>
+</svg>

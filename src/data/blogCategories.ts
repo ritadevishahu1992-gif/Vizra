@@ -168,13 +168,14 @@ const SLUG_TO_EDITORIAL_CATEGORY: Record<string, BlogCategorySlug> = {
   'understanding-multimodal-artificial-intelligence': 'artificial-intelligence',
   'how-ai-voice-and-speech-generation-work': 'artificial-intelligence',
 
-  // Technology & Innovation (6 published monographs)
+  // Technology & Innovation (7 published monographs)
   'history-of-computing-and-role-in-artificial-intelligence': 'technology-and-innovation',
   'understanding-algorithms-foundation-of-intelligent-systems': 'technology-and-innovation',
   'narrow-ai-vs-general-ai-vs-superintelligence': 'technology-and-innovation',
   'edge-ai-bringing-artificial-intelligence-to-everyday-devices': 'technology-and-innovation',
   'future-of-machine-learning-and-intelligent-computing': 'technology-and-innovation',
   'why-vpn-doesnt-make-you-anonymous': 'technology-and-innovation',
+  'why-usb-c-cables-differ-in-speed': 'technology-and-innovation',
 
   // Tutorials & Guides (5 published monographs)
   'how-machine-learning-models-are-trained': 'tutorials-and-guides',

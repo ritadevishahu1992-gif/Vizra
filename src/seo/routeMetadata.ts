@@ -76,6 +76,8 @@ export const REDIRECT_ALIASES: Record<string, string> = {
   '/collabs': '/collaborations',
   '/blog/why-consumer-vpn-doesnt-make-you-anonymous-fingerprinting-dns-leaks':
     '/blog/why-vpn-doesnt-make-you-anonymous',
+  '/blog/why-identical-usb-c-cables-differ-160x-speed-emarker-usb4-tunneling':
+    '/blog/why-usb-c-cables-differ-in-speed',
 };
 
 const PUBLISHED_BLOG_CATEGORY_COUNTS = getCategoryArticleCounts(getPublishedBlogSummaries());

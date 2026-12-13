@@ -73,6 +73,8 @@ export async function loadPublishedBlogPost(slug?: string): Promise<BlogPost | u
       return (await import('./blog/article30')).article30;
     case "why-vpn-doesnt-make-you-anonymous":
       return (await import('./blog/article31')).article31;
+    case "why-usb-c-cables-differ-in-speed":
+      return (await import('./blog/article32')).article32;
     default:
       return undefined;
   }
