@@ -69,7 +69,7 @@ export const EditorialPolicyPage: React.FC = () => {
   return (
     <PageLayout
       title="Editorial Policy, Fact Verification & Human Governance — VIZRA"
-      description="VIZRA's official Editorial Policy detailing research methodology, source selection, AI-assisted verification roles, factual error corrections, and mandatory dual human approval by Aditya and Anish."
+      description="VIZRA Editorial Policy covering primary source verification, AI research assistance boundaries, corrections, and dual human review by Aditya and Anish."
       canonicalPath="/editorial-policy"
     >
       {/* Editorial Hero */}

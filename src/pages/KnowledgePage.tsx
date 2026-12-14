@@ -3,145 +3,14 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowRight, BookOpen, ChevronRight } from 'lucide-react';
 import { PageLayout } from '../components/PageLayout';
 import {
+  BASELINE_INTEGRATED_MODELS,
   KNOWLEDGE_LAST_UPDATED,
   KNOWLEDGE_PAGES,
   getKnowledgePageBySlug,
+  type IntegratedModelRow,
 } from '../data/knowledgePagesData';
 import { SITE_ORIGIN } from '../config/siteConfig';
 import { NotFoundPage } from './NotFoundPage';
-
-interface IntegratedModelRow {
-  uid: string;
-  providerId: string;
-  providerName: string;
-  exactModelId: string;
-  vizraAliasId?: string;
-  modelName: string;
-  availabilityStatus: string;
-  integrationStatus: string;
-  capabilities: string[];
-  contextWindow: number | null;
-  pricingCategory: string;
-  lastVerifiedAt: string;
-  usageRestrictions: string;
-}
-
-const BASELINE_INTEGRATED_MODELS: IntegratedModelRow[] = [
-  {
-    uid: 'google_gemini:omnia-1.0',
-    providerId: 'google_gemini',
-    providerName: 'Google AI (Gemini)',
-    exactModelId: 'gemini-4-hydrogen',
-    vizraAliasId: 'omnia-1.0',
-    modelName: 'Omnia 1.0 (Gemini 4 Hydrogen)',
-    availabilityStatus: 'available',
-    integrationStatus: 'integrated_live',
-    capabilities: ['chat', 'reasoning', 'coding', 'vision', 'multimodal', 'web_search', 'streaming'],
-    contextWindow: 1048576,
-    pricingCategory: 'tiered_platform',
-    lastVerifiedAt: KNOWLEDGE_LAST_UPDATED,
-    usageRestrictions: 'Protected server proxy (/api/chat, /api/research)',
-  },
-  {
-    uid: 'google_gemini:gemini-3.1-flash-lite',
-    providerId: 'google_gemini',
-    providerName: 'Google AI (Gemini)',
-    exactModelId: 'gemini-3.1-flash-lite',
-    vizraAliasId: 'omnia-fast',
-    modelName: 'Gemini 3.1 Flash Lite',
-    availabilityStatus: 'available',
-    integrationStatus: 'integrated_live',
-    capabilities: ['chat', 'reasoning', 'coding', 'multimodal', 'web_search', 'streaming'],
-    contextWindow: 1048576,
-    pricingCategory: 'usage_based',
-    lastVerifiedAt: KNOWLEDGE_LAST_UPDATED,
-    usageRestrictions: 'Protected server proxy & automatic failover chain',
-  },
-  {
-    uid: 'google_gemini:gemini-4-live',
-    providerId: 'google_gemini',
-    providerName: 'Google AI (Gemini)',
-    exactModelId: 'gemini-4-live',
-    modelName: 'Gemini 4 Live Voice',
-    availabilityStatus: 'available',
-    integrationStatus: 'integrated_live',
-    capabilities: ['audio', 'realtime_voice', 'streaming'],
-    contextWindow: 131072,
-    pricingCategory: 'tiered_platform',
-    lastVerifiedAt: KNOWLEDGE_LAST_UPDATED,
-    usageRestrictions: 'Authenticated Omnia Adult (18+) only via /live',
-  },
-  {
-    uid: 'google_gemini:lyria-3-clip-preview',
-    providerId: 'google_gemini',
-    providerName: 'Google AI (Lyria)',
-    exactModelId: 'lyria-3-clip-preview',
-    modelName: 'Lyria 3 AI Music Studio Preview',
-    availabilityStatus: 'available',
-    integrationStatus: 'integrated_live',
-    capabilities: ['audio', 'music_generation'],
-    contextWindow: null,
-    pricingCategory: 'tiered_platform',
-    lastVerifiedAt: KNOWLEDGE_LAST_UPDATED,
-    usageRestrictions: 'Authenticated Adult (18+) only; embeds EU AI Act provenance',
-  },
-  {
-    uid: 'groq:llama-3.3-70b-versatile',
-    providerId: 'groq',
-    providerName: 'Groq LPU',
-    exactModelId: 'llama-3.3-70b-versatile',
-    modelName: 'Llama 3.3 70B Versatile',
-    availabilityStatus: 'available',
-    integrationStatus: 'integrated_live',
-    capabilities: ['chat', 'reasoning', 'coding', 'streaming'],
-    contextWindow: 131072,
-    pricingCategory: 'free',
-    lastVerifiedAt: KNOWLEDGE_LAST_UPDATED,
-    usageRestrictions: 'Requires server GROQ_API_KEY configuration',
-  },
-  {
-    uid: 'groq:llama-3.1-8b-instant',
-    providerId: 'groq',
-    providerName: 'Groq LPU',
-    exactModelId: 'llama-3.1-8b-instant',
-    modelName: 'Llama 3.1 8B Instant',
-    availabilityStatus: 'available',
-    integrationStatus: 'integrated_live',
-    capabilities: ['chat', 'coding', 'streaming'],
-    contextWindow: 131072,
-    pricingCategory: 'free',
-    lastVerifiedAt: KNOWLEDGE_LAST_UPDATED,
-    usageRestrictions: 'Low-latency Groq fallback route',
-  },
-  {
-    uid: 'groq:deepseek-r1-distill-llama-70b',
-    providerId: 'groq',
-    providerName: 'Groq LPU',
-    exactModelId: 'deepseek-r1-distill-llama-70b',
-    modelName: 'DeepSeek R1 Distill Llama 70B',
-    availabilityStatus: 'available',
-    integrationStatus: 'integrated_live',
-    capabilities: ['chat', 'reasoning', 'coding', 'streaming'],
-    contextWindow: 131072,
-    pricingCategory: 'free',
-    lastVerifiedAt: KNOWLEDGE_LAST_UPDATED,
-    usageRestrictions: 'Server Groq inference route',
-  },
-  {
-    uid: 'openrouter:openrouter/free',
-    providerId: 'openrouter',
-    providerName: 'OpenRouter',
-    exactModelId: 'openrouter/free',
-    modelName: 'OpenRouter Free Router',
-    availabilityStatus: 'limited_rate',
-    integrationStatus: 'integrated_live',
-    capabilities: ['chat', 'reasoning', 'coding', 'streaming'],
-    contextWindow: 128000,
-    pricingCategory: 'free',
-    lastVerifiedAt: KNOWLEDGE_LAST_UPDATED,
-    usageRestrictions: 'Subject to upstream OpenRouter free-tier rate limits and changes',
-  },
-];
 
 function formatPricingStatus(cat: string): string {
   if (cat === 'free') return 'Free (Upstream / Platform)';
@@ -198,7 +67,7 @@ export const KnowledgePage: React.FC = () => {
     return (
       <PageLayout
         title="Public Knowledge Base — VIZRA AI Creative Studio"
-        description="Structured public documentation and factual reference hub covering VIZRA, Omnia 1.0, integrated AI models, Groq, OpenRouter, pricing, technical limits, security, governance, and FAQs."
+        description="Public documentation hub covering VIZRA, Omnia 1.0, integrated AI models, Groq, OpenRouter, pricing, technical limits, security, governance, and FAQ."
         canonicalPath="/knowledge"
       >
         <section className="pt-28 md:pt-36 pb-14 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto border-b border-neutral-200 dark:border-white/[0.06]">

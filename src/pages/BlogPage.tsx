@@ -841,7 +841,7 @@ export const BlogPage: React.FC = () => {
           ? `VIZRA Blog (${langMeta.nativeName} · ${langMeta.englishName}) — AI & Engineering Knowledge`
           : 'VIZRA Blog — Practical AI Guides, Tutorials & Technical Documentation'
       }
-      description="Explore practical AI guides, development tutorials, technical troubleshooting, search visibility documentation, and audited technology insights from VIZRA."
+      description="Explore practical AI guides, machine learning deep dives, hardware explainers, cybersecurity research, and technical tutorials on the VIZRA Blog."
       canonicalPath={getLocalizedBlogPath(activeLanguage)}
       seoPayloadOverride={indexSeoOverride}
       onFocusSearch={handleFocusSearch}

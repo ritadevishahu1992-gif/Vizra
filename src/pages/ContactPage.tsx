@@ -99,7 +99,7 @@ export const ContactPage: React.FC = () => {
   return (
     <PageLayout
       title="Contact & Studio Inquiries — Vizra AI Creative Studio"
-      description="Contact VIZRA AI Creative Studio directly via studio@vizra.ai or our validated inquiry form for technical support, studio onboarding, privacy requests, or editorial corrections."
+      description="Contact VIZRA AI Creative Studio via studio@vizra.ai or our inquiry form for technical support, studio onboarding, privacy, or editorial requests."
       canonicalPath="/contact"
     >
       {/* Page Header */}

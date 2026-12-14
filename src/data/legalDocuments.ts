@@ -103,7 +103,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
     title: 'Privacy Policy',
     seoTitle: 'Privacy Policy & Data Protection — VIZRA AI Creative Studio',
     seoDescription:
-      'VIZRA Privacy Policy covering Supabase Authentication, AI processing, Cloud Firestore storage, consent-gated Google AdSense (pending approval), India DPDP Act, GDPR, CCPA/CPRA rights, and data deletion.',
+      'VIZRA Privacy Policy covering authentication, AI processing, Firebase storage, advertising consent, India DPDP Act, GDPR, CCPA rights, and deletion.',
     effectiveDate: LEGAL_EFFECTIVE_DATE,
     lastUpdated: LEGAL_LAST_UPDATED,
     summary:
@@ -358,7 +358,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
     title: 'Terms & Conditions',
     seoTitle: 'Terms & Conditions — VIZRA AI Creative Studio',
     seoDescription:
-      'Official Terms and Conditions governing use of VIZRA AI Creative Studio and Omnia 1.0, eligibility, acceptable use, AI limitations, IP rights, advertising, and liability.',
+      'Terms and Conditions governing VIZRA AI Creative Studio and Omnia 1.0, covering acceptable use, user rights, intellectual property, ads, and limits.',
     effectiveDate: LEGAL_EFFECTIVE_DATE,
     lastUpdated: LEGAL_LAST_UPDATED,
     summary:
@@ -531,7 +531,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
     title: 'Cookie & Storage Policy',
     seoTitle: 'Cookie & Storage Policy — VIZRA AI Creative Studio',
     seoDescription:
-      'Transparent breakdown of strictly necessary, functional, analytics, and advertising cookies and browser storage on VIZRA, including Google AdSense (pending approval) and Google Consent Mode v2.',
+      'VIZRA Cookie Policy explaining strictly necessary, functional, analytics, and consent-gated advertising storage plus browser preference controls.',
     effectiveDate: LEGAL_EFFECTIVE_DATE,
     lastUpdated: LEGAL_LAST_UPDATED,
     summary:
@@ -772,7 +772,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
     title: 'AI Content Disclaimer',
     seoTitle: 'AI Content Disclaimer — Omnia 1.0 & VIZRA AI Studio',
     seoDescription:
-      'Important AI disclaimer regarding Omnia 1.0 generated text, code, visuals, research citations, and audio: probabilistic errors, independent verification, and no professional advice.',
+      'Important AI disclaimer for Omnia 1.0 generated text, code, visuals, citations, and audio covering probabilistic errors and independent verification.',
     effectiveDate: LEGAL_EFFECTIVE_DATE,
     lastUpdated: LEGAL_LAST_UPDATED,
     summary:
@@ -846,7 +846,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
     title: 'Acceptable Use Policy',
     seoTitle: 'Acceptable Use Policy — VIZRA AI Creative Studio',
     seoDescription:
-      'Rules governing safe, lawful, and responsible use of VIZRA AI Creative Studio and Omnia 1.0, prohibiting abuse, security exploitation, IP infringement, and safety bypasses.',
+      'Rules governing safe, lawful, and responsible use of VIZRA AI Creative Studio and Omnia 1.0, prohibiting abuse, exploitation, and safety bypasses.',
     effectiveDate: LEGAL_EFFECTIVE_DATE,
     lastUpdated: LEGAL_LAST_UPDATED,
     summary:
@@ -940,7 +940,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
     title: 'Account & Data Deletion Guide',
     seoTitle: 'Account & Data Deletion Guide — VIZRA AI Creative Studio',
     seoDescription:
-      'Step-by-step instructions to delete your VIZRA account and personal data via self-service Settings or manual privacy request, including exact data inventory and timelines.',
+      'Step-by-step instructions to delete your VIZRA account and personal data via self-service Settings or manual request, with data inventory and timelines.',
     effectiveDate: LEGAL_EFFECTIVE_DATE,
     lastUpdated: LEGAL_LAST_UPDATED,
     summary:
@@ -1059,7 +1059,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
     title: "Children's Privacy Policy",
     seoTitle: "Children's Privacy Policy & Age Eligibility — VIZRA AI Creative Studio",
     seoDescription:
-      'VIZRA Children’s Privacy Policy explaining under-13 prohibition, Omnia Youth safeguards, zero targeted advertising or behavioral profiling for minors, and verifiable parental consent boundaries.',
+      'VIZRA Children’s Privacy Policy detailing under-13 prohibition, Omnia Youth safeguards, zero ads for minors, and verifiable parental consent rules.',
     effectiveDate: LEGAL_EFFECTIVE_DATE,
     lastUpdated: LEGAL_LAST_UPDATED,
     summary:

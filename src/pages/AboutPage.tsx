@@ -51,7 +51,7 @@ export const AboutPage: React.FC = () => {
   return (
     <PageLayout
       title="About VIZRA & Core Philosophy — Vizra AI Creative Studio"
-      description="Learn about Vizra’s mission, the founders behind VIZRA, the Omnia 1.0 philosophy, editorial governance, and our transparent distinction between live, beta, preview, and planned features."
+      description="Learn about Vizra’s mission, the Omnia 1.0 philosophy, and our commitment to response proportionality, verified citations, and persistent studio context."
       canonicalPath="/about"
     >
       {/* Page Hero */}

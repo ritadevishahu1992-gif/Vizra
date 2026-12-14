@@ -45,7 +45,7 @@ import {
   PRICING_FAQS,
   buildFaqPageSchema,
 } from '../data/geoFaqs';
-import { KNOWLEDGE_PAGES } from '../data/knowledgePagesData';
+import { BASELINE_INTEGRATED_MODELS, KNOWLEDGE_PAGES } from '../data/knowledgePagesData';
 import {
   PROMPT_OPTIMIZER_EXAMPLES,
   PROMPT_OPTIMIZER_FAQS,
@@ -814,7 +814,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     canonicalPath: '/editorial-policy',
     title: 'Editorial Policy, Fact Verification & Human Governance — VIZRA',
     description:
-      'VIZRA Editorial Policy detailing research methodology, primary source selection, AI-assisted verification roles, error corrections, and dual human editorial approval by Aditya and Anish.',
+      'VIZRA Editorial Policy covering primary source verification, AI research assistance boundaries, corrections, and dual human review by Aditya and Anish.',
     isIndexable: true,
     robots: 'index, follow',
     ogType: 'website',
@@ -823,7 +823,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
       buildBreadcrumbSchema('Editorial Policy', '/editorial-policy'),
       buildWebPageSchema(
         'Editorial Policy, Fact Verification & Human Governance — VIZRA',
-        'VIZRA Editorial Policy detailing research methodology, primary source selection, AI-assisted verification roles, error corrections, and dual human editorial approval by Aditya and Anish.',
+        'VIZRA Editorial Policy covering primary source verification, AI research assistance boundaries, corrections, and dual human review by Aditya and Anish.',
         '/editorial-policy'
       ),
     ],
@@ -874,7 +874,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     canonicalPath: '/authors',
     title: 'Authors, Editors & Technical Reviewers — VIZRA',
     description:
-      'Meet Aditya and Anish—VIZRA’s named human authors, technical editors, and peer reviewers governing every AI, machine learning, hardware, and cybersecurity guide.',
+      'Meet Aditya and Anish, VIZRA named human authors, technical editors, and peer reviewers governing every AI, machine learning, and technology guide.',
     isIndexable: true,
     robots: 'index, follow',
     ogType: 'website',
@@ -883,7 +883,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
       buildBreadcrumbSchema('Authors & Editors', '/authors'),
       buildWebPageSchema(
         'Authors, Editors & Technical Reviewers — VIZRA',
-        'Meet Aditya and Anish—VIZRA’s named human authors, technical editors, and peer reviewers governing every AI, machine learning, hardware, and cybersecurity guide.',
+        'Meet Aditya and Anish, VIZRA named human authors, technical editors, and peer reviewers governing every AI, machine learning, and technology guide.',
         '/authors'
       ),
     ],
@@ -1081,7 +1081,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     canonicalPath: '/contact',
     title: 'Contact & Studio Inquiries — Vizra AI Creative Studio',
     description:
-      'Contact VIZRA AI Creative Studio directly via studio@vizra.ai or our validated inquiry form for technical support, studio onboarding, privacy requests, or editorial corrections.',
+      'Contact VIZRA AI Creative Studio via studio@vizra.ai or our inquiry form for technical support, studio onboarding, privacy, or editorial requests.',
     isIndexable: true,
     robots: 'index, follow',
     ogType: 'website',
@@ -1094,7 +1094,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
         name: 'Contact & Studio Inquiries — VIZRA AI Creative Studio',
         url: `${SITE_ORIGIN}/contact`,
         description:
-          'Contact VIZRA AI Creative Studio via studio@vizra.ai or our studio inquiry desk for technical support, enterprise onboarding, privacy requests, and editorial corrections.',
+          'Contact VIZRA AI Creative Studio via studio@vizra.ai or our inquiry form for technical support, studio onboarding, privacy, or editorial requests.',
         mainEntity: {
           '@type': 'Organization',
           '@id': `${SITE_ORIGIN}/#organization`,
@@ -1145,7 +1145,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     canonicalPath: '/docs',
     title: 'Public Documentation Centre (A–Z) — Vizra AI Creative Studio',
     description:
-      'Complete A–Z Public Documentation Centre for VIZRA and Omnia 1.0 covering platform guides, verified feature availability, prompting, privacy, security, and troubleshooting.',
+      'Public Documentation Centre for VIZRA and Omnia 1.0 covering platform guides, live feature availability, prompting, privacy, security, and support.',
     isIndexable: true,
     robots: 'index, follow',
     ogType: 'article',
@@ -1157,7 +1157,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
         '@type': 'TechArticle',
         headline: 'VIZRA Public Documentation Centre (Sections A–H)',
         description:
-          'Complete A–Z Public Documentation Centre for VIZRA and Omnia 1.0 covering platform guides, verified feature availability, prompting, privacy, security, and troubleshooting.',
+          'Public Documentation Centre for VIZRA and Omnia 1.0 covering platform guides, live feature availability, prompting, privacy, security, and support.',
         url: `${SITE_ORIGIN}/docs`,
         author: {
           '@id': `${SITE_ORIGIN}/#organization`,
@@ -1265,7 +1265,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
   },
   '/achievements': {
     canonicalPath: '/achievements',
-    title: 'Public Milestones & Platform History — VIZRA AI Creative Studio',
+    title: 'Public Milestones & Platform History — VIZRA',
     description:
       'Verified timeline of VIZRA releases, Omnia 1.0 updates, multi-provider AI integrations, and transparently sourced early traffic metrics.',
     isIndexable: true,
@@ -1275,7 +1275,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     jsonLd: [
       buildBreadcrumbSchema('Achievements & Milestones', '/achievements'),
       buildWebPageSchema(
-        'Public Milestones & Platform History — VIZRA AI Creative Studio',
+        'Public Milestones & Platform History — VIZRA',
         'Verified timeline of VIZRA releases, Omnia 1.0 updates, multi-provider AI integrations, and transparently sourced early traffic metrics.',
         '/achievements'
       ),
@@ -1348,7 +1348,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     canonicalPath: '/knowledge',
     title: 'Public Knowledge Base — VIZRA AI Creative Studio',
     description:
-      'Structured public documentation and factual reference hub covering VIZRA, Omnia 1.0, integrated AI models, Groq, OpenRouter, pricing, technical limits, security, governance, and FAQs.',
+      'Public documentation hub covering VIZRA, Omnia 1.0, integrated AI models, Groq, OpenRouter, pricing, technical limits, security, governance, and FAQ.',
     isIndexable: true,
     robots: 'index, follow',
     ogType: 'website',
@@ -1425,6 +1425,28 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
                 ...(sec.bullets ? { bullets: sec.bullets } : {}),
                 ...(sec.table ? { table: { headers: sec.table.headers, rows: sec.table.rows } } : {}),
               })),
+              ...(page.modelFilter
+                ? [
+                    {
+                      heading: 'Integrated & Verified Models in VIZRA',
+                      body: 'Only AI models actively integrated and configured inside VIZRA server routing are listed below:',
+                      table: {
+                        caption: `${page.title} — Verified Models Table`,
+                        headers: ['Provider', 'Model', 'Exact Model ID', 'Context Window', 'Capabilities', 'Notes'],
+                        rows: BASELINE_INTEGRATED_MODELS.filter((m) =>
+                          page.modelFilter === 'all' ? true : m.providerId === page.modelFilter
+                        ).map((m) => [
+                          m.providerName,
+                          m.modelName,
+                          m.exactModelId,
+                          m.contextWindow ? `${m.contextWindow.toLocaleString()} tokens` : 'Audio / Clip',
+                          m.capabilities.join(', '),
+                          m.usageRestrictions,
+                        ]),
+                      },
+                    },
+                  ]
+                : []),
               ...(page.slug === 'faq'
                 ? [
                     {
@@ -1444,7 +1466,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     canonicalPath: '/blog',
     title: 'Knowledge for a World Powered by AI — VIZRA Blog',
     description:
-      'Explore practical AI guides, development tutorials, technical troubleshooting, search visibility documentation, and audited technology insights on the VIZRA Blog.',
+      'Explore practical AI guides, machine learning deep dives, hardware explainers, cybersecurity research, and technical tutorials on the VIZRA Blog.',
     isIndexable: true,
     robots: 'index, follow',
     ogType: 'website',
@@ -1457,7 +1479,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
         name: 'VIZRA Blog — Knowledge for a World Powered by AI',
         url: `${SITE_ORIGIN}/blog`,
         description:
-          'Explore practical AI guides, development tutorials, technical troubleshooting, search visibility documentation, and audited technology insights from VIZRA.',
+          'Explore practical AI guides, machine learning deep dives, hardware explainers, cybersecurity research, and technical tutorials on the VIZRA Blog.',
         publisher: {
           '@id': `${SITE_ORIGIN}/#organization`,
         },
@@ -1612,7 +1634,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     canonicalPath: '/terms-and-conditions',
     title: 'Terms & Conditions — Vizra AI Creative Studio',
     description:
-      'Terms and Conditions governing use of Vizra AI Creative Studio and Omnia 1.0, user responsibilities, acceptable use, intellectual property, third-party advertising, and liability limits.',
+      'Terms and Conditions governing VIZRA AI Creative Studio and Omnia 1.0, covering acceptable use, user rights, intellectual property, ads, and limits.',
     isIndexable: true,
     robots: 'index, follow',
     ogType: 'website',
@@ -1621,7 +1643,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
       buildBreadcrumbSchema('Terms & Conditions', '/terms-and-conditions'),
       buildWebPageSchema(
         'Terms & Conditions — Vizra AI Creative Studio',
-        'Terms and Conditions governing use of Vizra AI Creative Studio and Omnia 1.0, user responsibilities, acceptable use, intellectual property, third-party advertising, and liability limits.',
+        'Terms and Conditions governing VIZRA AI Creative Studio and Omnia 1.0, covering acceptable use, user rights, intellectual property, ads, and limits.',
         '/terms-and-conditions'
       ),
     ],
@@ -1676,7 +1698,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     canonicalPath: '/privacy-policy',
     title: 'Privacy Policy & Data Protection — VIZRA AI Creative Studio',
     description:
-      'VIZRA Privacy Policy detailing account authentication, AI processing, Firebase storage, advertising consent (Google AdSense pending approval), India DPDP Act, GDPR, CCPA/CPRA rights, and data deletion.',
+      'VIZRA Privacy Policy covering authentication, AI processing, Firebase storage, advertising consent, India DPDP Act, GDPR, CCPA rights, and deletion.',
     isIndexable: true,
     robots: 'index, follow',
     ogType: 'website',
@@ -1685,7 +1707,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
       buildBreadcrumbSchema('Privacy Policy', '/privacy-policy'),
       buildWebPageSchema(
         'Privacy Policy & Data Protection — VIZRA AI Creative Studio',
-        'VIZRA Privacy Policy detailing account authentication, AI processing, Firebase storage, advertising consent (Google AdSense pending approval), India DPDP Act, GDPR, CCPA/CPRA rights, and data deletion.',
+        'VIZRA Privacy Policy covering authentication, AI processing, Firebase storage, advertising consent, India DPDP Act, GDPR, CCPA rights, and deletion.',
         '/privacy-policy'
       ),
     ],
@@ -1719,7 +1741,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     canonicalPath: '/cookie-policy',
     title: 'Cookie & Storage Policy — VIZRA AI Creative Studio',
     description:
-      'Cookie and browser storage policy explaining strictly necessary, functional, analytics, and advertising technologies (Google AdSense pending approval) and consent controls.',
+      'VIZRA Cookie Policy explaining strictly necessary, functional, analytics, and consent-gated advertising storage plus browser preference controls.',
     isIndexable: true,
     robots: 'index, follow',
     ogType: 'website',
@@ -1728,7 +1750,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
       buildBreadcrumbSchema('Cookie Policy', '/cookie-policy'),
       buildWebPageSchema(
         'Cookie & Storage Policy — VIZRA AI Creative Studio',
-        'Cookie and browser storage policy explaining strictly necessary, functional, analytics, and advertising technologies (Google AdSense pending approval) and consent controls.',
+        'VIZRA Cookie Policy explaining strictly necessary, functional, analytics, and consent-gated advertising storage plus browser preference controls.',
         '/cookie-policy'
       ),
     ],

@@ -161,7 +161,7 @@ export const DocsPage: React.FC = () => {
           ? `${activeArticle.title} — VIZRA Public Documentation`
           : 'Public Documentation Centre (A–Z) — Vizra AI Creative Studio'
       }
-      description="Complete A–Z Public Documentation Centre for VIZRA and Omnia 1.0 covering platform guides, verified feature availability, prompting, privacy, security, and troubleshooting."
+      description="Public Documentation Centre for VIZRA and Omnia 1.0 covering platform guides, live feature availability, prompting, privacy, security, and support."
       canonicalPath="/docs"
     >
       {/* Mobile Slide-Over Section Drawer */}

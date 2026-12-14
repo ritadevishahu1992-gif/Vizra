@@ -77,7 +77,11 @@ export const AuthorsPage: React.FC = () => {
     return (
       <PageLayout
         title={`${selectedEditor.name} — Editorial Profile & Responsibilities — VIZRA`}
-        description={`${selectedEditor.name} (${selectedEditor.designation}): verifiable engineering contributions, editorial governance role, and final approval accountability on VIZRA.`}
+        description={
+          selectedEditor.id === 'aditya'
+            ? 'Editorial profile for Aditya, Founder of VIZRA, covering product architecture, AI research editing, and joint final human editorial approval.'
+            : 'Editorial profile for Anish, Co-Founder of VIZRA, covering technical accuracy review, QA collaboration, and joint final human editorial approval.'
+        }
         canonicalPath={`/authors/${selectedEditor.slug}`}
       >
         <section className="pt-28 md:pt-36 pb-20 px-5 sm:px-8 lg:px-12 max-w-[1060px] mx-auto space-y-12">
@@ -287,7 +291,7 @@ export const AuthorsPage: React.FC = () => {
   return (
     <PageLayout
       title="Authors, Editors & Technical Reviewers — VIZRA"
-      description="Meet Aditya and Anish—the human editors, reviewers, and final publishing authorities governing VIZRA—alongside VIZRA's transparent AI research assistant disclosure."
+      description="Meet Aditya and Anish, VIZRA named human authors, technical editors, and peer reviewers governing every AI, machine learning, and technology guide."
       canonicalPath="/authors"
     >
       <section className="pt-28 md:pt-36 pb-14 px-5 sm:px-8 lg:px-12 max-w-[1160px] mx-auto border-b border-neutral-200 dark:border-white/[0.08]">
