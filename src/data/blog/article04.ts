@@ -5,7 +5,7 @@ export const article04: BlogPost = {
   "slug": "deep-learning-understanding-modern-ai",
   "title": "Deep Learning: Understanding the Technology Behind Modern AI",
   "seoTitle": "Deep Learning Explained: How Modern AI Works | VIZRA",
-  "description": "Understand deep learning architectures, representation learning, backpropagation, residual connections, scaling laws, and modern GPU infrastructure.",
+  "description": "Understand deep learning architectures, representation learning, backpropagation, residual connections, scaling laws, and GPU compute.",
   "excerpt": "Deep learning eliminated hand-engineered feature pipelines by stacking differentiable transformations that learn hierarchical representations directly from raw pixels, waveforms, and text tokens.",
   "publishedAt": "2026-11-26",
   "updatedAt": "2026-11-30",

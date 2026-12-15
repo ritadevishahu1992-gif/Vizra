@@ -5,7 +5,7 @@ export const article09: BlogPost = {
   "slug": "natural-language-processing-how-machines-understand-human-language",
   "title": "Natural Language Processing: How Machines Understand Human Language",
   "seoTitle": "Natural Language Processing: How AI Reads Text | VIZRA",
-  "description": "Learn how natural language processing evolved from statistical n-grams and word embeddings to Transformer attention and modern language systems.",
+  "description": "Learn how natural language processing evolved from statistical n-grams and embeddings to Transformer attention and modern AI models.",
   "excerpt": "Human language is ambiguous, compositional, and steeped in unstated pragmatics. Discover how modern NLP converts text into subword geometry, why models still hallucinate, and what 2026 benchmarks reveal.",
   "publishedAt": "2026-11-30",
   "updatedAt": "2026-11-30",

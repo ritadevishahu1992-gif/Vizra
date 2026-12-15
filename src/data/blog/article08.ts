@@ -5,7 +5,7 @@ export const article08: BlogPost = {
   "slug": "how-data-powers-modern-artificial-intelligence",
   "title": "How Data Powers Modern Artificial Intelligence",
   "seoTitle": "How Data Powers Modern Artificial Intelligence | VIZRA",
-  "description": "See how training data quality, curation, deduplication, labeling, synthetic generation, and data governance shape modern AI model performance.",
+  "description": "See how training data quality, curation, deduplication, labeling, synthetic data, and governance shape modern AI model performance.",
   "excerpt": "Model architectures converge rapidly; training data remains the decisive moat and the primary source of failure. Explore how modern data pipelines curate, filter, verify, and govern trillions of tokens.",
   "publishedAt": "2026-11-29",
   "updatedAt": "2026-11-30",

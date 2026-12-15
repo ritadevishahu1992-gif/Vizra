@@ -5,7 +5,7 @@ export const article26: BlogPost = {
   "slug": "how-ai-voice-and-speech-generation-work",
   "title": "How AI Voice and Speech Generation Work",
   "seoTitle": "How AI Voice & Speech Generation Work | VIZRA",
-  "description": "Discover how AI speech synthesis converts text to lifelike audio using mel-spectrograms, neural vocoders, audio codecs, flow matching, and cloning.",
+  "description": "Discover how AI speech synthesis turns text into lifelike audio using mel-spectrograms, neural vocoders, codecs, and flow matching.",
   "excerpt": "Modern speech synthesis no longer stitches together recorded syllables. By combining neural audio codecs, flow matching, diffusion, and full-duplex speech-text transformers, contemporary voice models replicate human timbre, rhythm, and conversational turn-taking at latencies approaching 200 milliseconds—while raising urgent questions about fraud, consent, and audio provenance.",
   "publishedAt": "2026-11-30",
   "updatedAt": "2026-12-01",

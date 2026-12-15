@@ -5,7 +5,7 @@ export const article28: BlogPost = {
   "slug": "understanding-tokens-context-windows-ai-memory",
   "title": "Understanding Tokens, Context Windows and AI Memory",
   "seoTitle": "Tokens, Context Windows & AI Memory Explained | VIZRA",
-  "description": "Understand subword tokens, KV-cache memory walls, RoPE/YaRN scaling, prompt caching, lost-in-the-middle bias, and external AI memory hierarchies.",
+  "description": "Understand subword tokens, KV-cache memory walls, RoPE/YaRN scaling, prompt caching, lost-in-the-middle bias, and AI memory layers.",
   "excerpt": "Every interaction with a large language model begins with slicing language into tokens, fitting them inside a finite working memory, and managing the hardware costs of attention. This deep dive explains how tokenization, long-context engineering, and external memory systems work—and where their real-world limits lie.",
   "publishedAt": "2026-12-01",
   "updatedAt": "2026-12-01",

@@ -5,7 +5,7 @@ export const article13: BlogPost = {
   "slug": "gradient-descent-and-backpropagation-explained",
   "title": "Gradient Descent and Backpropagation Explained",
   "seoTitle": "Gradient Descent & Backpropagation Explained | VIZRA",
-  "description": "Master gradient descent, stochastic optimization, AdamW, chain-rule backpropagation, vanishing gradients, and numerical stability in neural nets.",
+  "description": "Master gradient descent, stochastic optimization, AdamW, chain-rule backpropagation, vanishing gradients, and neural net stability.",
   "excerpt": "Every modern neural network—from compact vision classifiers to 400-billion-parameter language models—learns through a quiet partnership between two mathematical ideas: gradient descent to choose the direction of improvement, and backpropagation to compute that direction across millions of layered equations. This deep dive traces their 180-year lineage, walks through the calculus and software engineering that make them scale, and examines the challengers trying to replace them.",
   "publishedAt": "2026-11-24",
   "updatedAt": "2026-11-30",

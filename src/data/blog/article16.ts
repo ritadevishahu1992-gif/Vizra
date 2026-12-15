@@ -5,7 +5,7 @@ export const article16: BlogPost = {
   "slug": "understanding-transformers-architecture-behind-modern-ai",
   "title": "Understanding Transformers: The Architecture Behind Modern AI",
   "seoTitle": "Understanding Transformers Behind Modern AI | VIZRA",
-  "description": "Dive inside the Transformer architecture: scaled dot-product self-attention, multi-head projections, positional encodings, RoPE, and FlashAttention.",
+  "description": "Dive inside Transformer architecture: scaled dot-product self-attention, multi-head projections, positional encodings, and FlashAttention.",
   "excerpt": "In June 2017, eight Google researchers stripped recurrence out of neural networks and replaced it with pure attention. Nearly a decade later, that single architectural bet underpins large language models, protein folding, speech recognition, and generative video—even as engineers push against its quadratic limits with hardware-aware kernels, sparse experts, and hybrid state-space designs.",
   "publishedAt": "2026-11-27",
   "updatedAt": "2026-11-30",

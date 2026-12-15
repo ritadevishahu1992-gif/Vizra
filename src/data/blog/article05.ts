@@ -5,7 +5,7 @@ export const article05: BlogPost = {
   "slug": "neural-networks-explained-how-ai-processes-information",
   "title": "Neural Networks Explained: How Artificial Intelligence Processes Information",
   "seoTitle": "Neural Networks Explained: How AI Processes Data | VIZRA",
-  "description": "Discover how artificial neural networks process information through perceptrons, activation functions, hidden layers, weight updates, and embeddings.",
+  "description": "Discover how neural networks process information using perceptrons, activation functions, hidden layers, weight updates, and embeddings.",
   "excerpt": "Strip away the brain metaphors and an artificial neural network is a high-dimensional geometric machine: sequences of matrix multiplications, nonlinear warps, and chain-rule error propagation sculpting vectors in space.",
   "publishedAt": "2026-11-28",
   "updatedAt": "2026-11-30",

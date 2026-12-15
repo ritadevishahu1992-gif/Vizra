@@ -5,7 +5,7 @@ export const article25: BlogPost = {
   "slug": "understanding-multimodal-artificial-intelligence",
   "title": "Understanding Multimodal Artificial Intelligence",
   "seoTitle": "Understanding Multimodal Artificial Intelligence | VIZRA",
-  "description": "Learn how multimodal AI fuses text, vision, audio, and video via Vision Transformers, contrastive learning, unified tokenizers, and cross-attention.",
+  "description": "Learn how multimodal AI fuses text, vision, audio, and video via Vision Transformers, contrastive learning, and cross-attention.",
   "excerpt": "Most early machine learning models were confined to a single sensory channel—reading text, classifying pixels, or transcribing sound in isolation. Today's multimodal AI systems map images, audio waveforms, video streams, and language into shared computational spaces, enabling real-time conversational assistants, generalist medical diagnostics, and web-grounded robotic control. This technical guide examines the mathematical foundations, architectural trade-offs, real-world deployments, and persistent failure modes shaping modern multimodal intelligence.",
   "publishedAt": "2026-11-28",
   "updatedAt": "2026-12-01",

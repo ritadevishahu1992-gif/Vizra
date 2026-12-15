@@ -5,7 +5,7 @@ export const article29: BlogPost = {
   "slug": "fine-tuning-vs-rag-adapting-ai-models",
   "title": "Fine-Tuning vs RAG: Different Ways to Adapt AI Models",
   "seoTitle": "Fine-Tuning vs RAG: Adapting AI Models | VIZRA",
-  "description": "Compare LoRA fine-tuning and Retrieval-Augmented Generation across accuracy, latency, freshness, cost, hybrid RAFT/GraphRAG patterns, and failures.",
+  "description": "Compare LoRA fine-tuning and Retrieval-Augmented Generation across accuracy, latency, freshness, cost, and hybrid GraphRAG patterns.",
   "excerpt": "Pre-trained language models know a great deal about the public internet and almost nothing about your organization. Adapting them comes down to two fundamentally different engineering philosophies: rewriting internal weights through fine-tuning or attaching external memory through Retrieval-Augmented Generation. Increasingly, production systems combine both.",
   "publishedAt": "2026-12-01",
   "updatedAt": "2026-12-02",

@@ -5,7 +5,7 @@ export const article06: BlogPost = {
   "slug": "history-of-computing-and-role-in-artificial-intelligence",
   "title": "The History of Computing and Its Role in Artificial Intelligence",
   "seoTitle": "History of Computing & Its Role in AI Hardware | VIZRA",
-  "description": "From Babbage and transistors to CUDA GPUs, Google TPU v7 (Ironwood), HBM4 memory walls, and liquid-cooled clusters powering modern AI systems.",
+  "description": "From Babbage and transistors to CUDA GPUs, Google TPU v7 (Ironwood), HBM4 memory walls, and liquid-cooled clusters powering modern AI.",
   "excerpt": "Every major breakthrough in artificial intelligence was unlocked by a shift in physical silicon. Trace the hardware lineage from mechanical gears and vacuum tubes to liquid-cooled exascale AI factories.",
   "publishedAt": "2026-11-30",
   "updatedAt": "2026-11-30",

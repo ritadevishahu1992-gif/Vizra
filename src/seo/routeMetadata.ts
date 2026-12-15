@@ -2666,6 +2666,57 @@ export function normalizePathname(rawPathname: string): string {
     : withLeadingSlash;
 }
 
+const DEFAULT_FALLBACK_META_DESCRIPTION =
+  'Explore practical AI, machine learning, hardware, and cybersecurity technical guides on the VIZRA Blog.';
+
+/**
+ * Ensures any meta description stays concise (25–155 chars by default, strictly <= 160)
+ * and never ends with truncation ellipses ("..." or "…").
+ */
+export function formatSeoMetaDescription(
+  rawDescription: string,
+  maxLength = 155
+): string {
+  const limit = Math.max(60, Math.min(160, maxLength));
+  let clean = (rawDescription || '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/(?:\u2026|\.{2,})\s*$/g, '')
+    .trim();
+
+  if (clean.length < 25) {
+    return DEFAULT_FALLBACK_META_DESCRIPTION;
+  }
+
+  if (clean.length <= limit) {
+    return clean;
+  }
+
+  // Prefer trimming cleanly at the end of a complete sentence within the limit
+  const head = clean.slice(0, limit);
+  const lastSentenceEnd = Math.max(
+    head.lastIndexOf('. '),
+    head.lastIndexOf('! '),
+    head.lastIndexOf('? ')
+  );
+  if (lastSentenceEnd >= 60) {
+    return head.slice(0, lastSentenceEnd + 1).trim();
+  }
+
+  // Otherwise trim to the last complete word boundary and end with a clean period (no ellipses)
+  const wordBudget = head.slice(0, limit - 1);
+  const lastSpace = wordBudget.lastIndexOf(' ');
+  const trimmed = (lastSpace >= 40 ? wordBudget.slice(0, lastSpace) : wordBudget)
+    .replace(/[,;:\-–—\s]+$/g, '')
+    .replace(/(?:\u2026|\.{2,})$/g, '')
+    .trim();
+
+  if (trimmed.length < 25) {
+    return DEFAULT_FALLBACK_META_DESCRIPTION;
+  }
+  return /[.!?]$/.test(trimmed) ? trimmed : `${trimmed}.`;
+}
+
 export interface SeoOverrides {
   title?: string;
   description?: string;
@@ -2699,6 +2750,7 @@ export function buildLocalizedBlogArticleSeoPayload(params: {
   const articleOg = resolveBlogArticleOgImage(post);
   const articleOgImage = articleOg.url;
   const resolvedTitle = post.seoTitle || `${post.title} — Vizra Blog`;
+  const resolvedDescription = formatSeoMetaDescription(post.description, 155);
 
   const isIndexable = isDefaultLang || isTranslatedAndPublished;
   const robots: 'index, follow' | 'noindex, follow' = isIndexable
@@ -2821,7 +2873,7 @@ export function buildLocalizedBlogArticleSeoPayload(params: {
       '@context': 'https://schema.org',
       '@type': 'BlogPosting',
       headline: post.title,
-      description: post.description,
+      description: resolvedDescription,
       inLanguage: isIndexable ? langMeta.bcp47 : 'en',
       image: articleOgImage,
       datePublished: post.publishedAt,
@@ -2893,9 +2945,9 @@ export function buildLocalizedBlogArticleSeoPayload(params: {
     hreflangAlternates,
     ogLocaleAlternates: ogLocaleAlternates.slice(0, 20),
     title: resolvedTitle,
-    description: post.description,
+    description: resolvedDescription,
     ogTitle: resolvedTitle,
-    ogDescription: post.description,
+    ogDescription: resolvedDescription,
     ogType: 'article',
     ogUrl: isIndexable ? canonicalUrl : defaultArticleUrl,
     ogImage: articleOg.url,
@@ -2910,7 +2962,7 @@ export function buildLocalizedBlogArticleSeoPayload(params: {
     articleSection: post.category || null,
     twitterCard: 'summary_large_image',
     twitterTitle: resolvedTitle,
-    twitterDescription: post.description,
+    twitterDescription: resolvedDescription,
     twitterImage: articleOg.url,
     twitterImageAlt: articleOg.alt,
     jsonLd: articleJsonLd,
@@ -3273,12 +3325,17 @@ export function applySeoToDocument(payload: RouteSeoPayload): void {
     }
   };
 
-  upsertMeta('name', 'description', payload.description);
+  const cleanMetaDesc = formatSeoMetaDescription(payload.description, 160);
+  upsertMeta('name', 'description', cleanMetaDesc);
   upsertMeta('name', 'robots', payload.robots);
   upsertMeta('name', 'googlebot', payload.robots);
 
   upsertMeta('property', 'og:title', payload.ogTitle);
-  upsertMeta('property', 'og:description', payload.ogDescription);
+  upsertMeta(
+    'property',
+    'og:description',
+    payload.ogDescription ? formatSeoMetaDescription(payload.ogDescription, 160) : null
+  );
   upsertMeta('property', 'og:type', payload.ogType);
   upsertMeta('property', 'og:url', payload.ogUrl);
   upsertMeta('property', 'og:image', payload.ogImage);
@@ -3326,7 +3383,11 @@ export function applySeoToDocument(payload: RouteSeoPayload): void {
 
   upsertMeta('name', 'twitter:card', payload.twitterCard);
   upsertMeta('name', 'twitter:title', payload.twitterTitle);
-  upsertMeta('name', 'twitter:description', payload.twitterDescription);
+  upsertMeta(
+    'name',
+    'twitter:description',
+    payload.twitterDescription ? formatSeoMetaDescription(payload.twitterDescription, 160) : null
+  );
   upsertMeta('name', 'twitter:image', payload.twitterImage);
   upsertMeta('name', 'twitter:image:alt', payload.twitterImageAlt);
 
@@ -3778,7 +3839,7 @@ export function injectSeoIntoHtml(
   payload: RouteSeoPayload
 ): string {
   const safeTitle = escapeHtmlText(payload.title);
-  const safeDesc = escapeHtmlAttr(payload.description);
+  const safeDesc = escapeHtmlAttr(formatSeoMetaDescription(payload.description, 160));
   const safeRobots = escapeHtmlAttr(payload.robots);
 
   const canonicalTag = payload.canonicalUrl
@@ -3841,7 +3902,7 @@ export function injectSeoIntoHtml(
     payload.twitterImage &&
     payload.twitterImageAlt
       ? `\n    <meta property="og:title" content="${escapeHtmlAttr(payload.ogTitle)}" />
-    <meta property="og:description" content="${escapeHtmlAttr(payload.ogDescription)}" />
+    <meta property="og:description" content="${escapeHtmlAttr(formatSeoMetaDescription(payload.ogDescription, 160))}" />
     <meta property="og:type" content="${escapeHtmlAttr(payload.ogType)}" />
     <meta property="og:url" content="${escapeHtmlAttr(payload.ogUrl)}" />
     <meta property="og:image" content="${escapeHtmlAttr(payload.ogImage)}" />
@@ -3852,7 +3913,7 @@ export function injectSeoIntoHtml(
     <meta property="og:locale" content="${escapeHtmlAttr(payload.ogLocale)}" />${ogLocaleAlternatesTags}${articleMetaTags}
     <meta name="twitter:card" content="${escapeHtmlAttr(payload.twitterCard)}" />
     <meta name="twitter:title" content="${escapeHtmlAttr(payload.twitterTitle)}" />
-    <meta name="twitter:description" content="${escapeHtmlAttr(payload.twitterDescription)}" />
+    <meta name="twitter:description" content="${escapeHtmlAttr(formatSeoMetaDescription(payload.twitterDescription, 160))}" />
     <meta name="twitter:image" content="${escapeHtmlAttr(payload.twitterImage)}" />
     <meta name="twitter:image:alt" content="${escapeHtmlAttr(payload.twitterImageAlt)}" />`
       : '';

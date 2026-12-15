@@ -5,7 +5,7 @@ export const article01: BlogPost = {
   "slug": "evolution-of-artificial-intelligence-rules-to-generative-ai",
   "title": "The Evolution of Artificial Intelligence: From Rules to Generative AI",
   "seoTitle": "Evolution of AI: From Symbolic Rules to Generative | VIZRA",
-  "description": "Trace 70 years of artificial intelligence from Dartmouth 1956, symbolic logic, and AI winters to statistical ML, deep learning, and Transformers.",
+  "description": "Trace 70 years of artificial intelligence from Dartmouth 1956 and symbolic logic to machine learning, deep learning, and Transformers.",
   "excerpt": "Over seven decades, artificial intelligence has reinvented itself five times—moving from hand-coded logical rules to statistical pattern recognition, deep neural networks, massive Transformer foundation models, and test-time reasoning agents.",
   "publishedAt": "2026-11-20",
   "updatedAt": "2026-11-30",

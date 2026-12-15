@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { PageLayout } from '../components/PageLayout';
 import { BrandStatement } from '../components/BrandStatement';
+import { StudioFeatures } from '../components/StudioFeatures';
 import { AboutDevelopersSection } from '../components/AboutDevelopersSection';
 
 export const AboutPage: React.FC = () => {
@@ -97,6 +98,9 @@ export const AboutPage: React.FC = () => {
       <div id="philosophy">
         <BrandStatement />
       </div>
+
+      {/* Studio Features Editorial Grid */}
+      <StudioFeatures />
 
       {/* About the Developers — The People Behind VIZRA */}
       <AboutDevelopersSection />

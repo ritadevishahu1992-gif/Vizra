@@ -5,7 +5,7 @@ export const article07: BlogPost = {
   "slug": "supervised-unsupervised-reinforcement-learning-explained",
   "title": "Supervised, Unsupervised and Reinforcement Learning Explained",
   "seoTitle": "Supervised, Unsupervised & Reinforcement Learning | VIZRA",
-  "description": "Compare supervised, unsupervised, self-supervised, and reinforcement learning paradigms, including objectives, trade-offs, and production use cases.",
+  "description": "Compare supervised, unsupervised, self-supervised, and reinforcement learning paradigms, objectives, trade-offs, and real use cases.",
   "excerpt": "Every learning algorithm is defined by its supervision signal. Compare the mathematical foundations, strengths, failure modes, and hybrid alignment loops that power both classical enterprise models and 2026 reasoning agents.",
   "publishedAt": "2026-11-29",
   "updatedAt": "2026-11-30",

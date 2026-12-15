@@ -5,7 +5,7 @@ export const article20: BlogPost = {
   "slug": "future-of-machine-learning-and-intelligent-computing",
   "title": "The Future of Machine Learning and Intelligent Computing",
   "seoTitle": "Future of Machine Learning & Intelligent Systems | VIZRA",
-  "description": "Analyze the next decade of machine learning: test-time compute, neuro-symbolic reasoning, energy-efficient silicon, world models, and AI governance.",
+  "description": "Analyze the next decade of machine learning: test-time compute, neuro-symbolic reasoning, efficient silicon, world models, and governance.",
   "excerpt": "For a decade, machine learning advanced along a remarkably simple axis: larger models, larger datasets, and larger clusters. As data ceilings, memory-bandwidth walls, and gigawatt- scale power grids reshape the economics of silicon, the next chapter of intelligent computing is being written in reasoning algorithms, physical world models, non-von Neumann chips, and scientific discovery.",
   "publishedAt": "2026-11-29",
   "updatedAt": "2026-11-30",

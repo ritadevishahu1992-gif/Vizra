@@ -5,7 +5,7 @@ export const article30: BlogPost = {
   "slug": "limitations-of-generative-ai-hallucinations-bias-reliability",
   "title": "The Limitations of Generative AI: Hallucinations, Bias and Reliability",
   "seoTitle": "Limitations of Generative AI: Hallucinations & Bias | VIZRA",
-  "description": "Examine why generative AI hallucinates, exhibits sycophancy and corpus bias, and fails under shift—plus grounding, abstention, and NIST governance.",
+  "description": "Examine why generative AI hallucinates, shows sycophancy and corpus bias, and fails under shift, plus grounding and NIST governance.",
   "excerpt": "Modern generative models produce fluent prose, code, and imagery at scale, yet fluency is not truth. This deep dive examines the mathematical, statistical, and structural causes of hallucinations, demographic bias, sycophancy, and non-determinism—alongside documented legal, clinical, and enterprise failures and the engineering and regulatory frameworks built to contain them.",
   "publishedAt": "2026-12-02",
   "updatedAt": "2026-12-02",

@@ -5,7 +5,7 @@ export const article10: BlogPost = {
   "slug": "computer-vision-how-ai-interprets-images-and-videos",
   "title": "Computer Vision: How AI Interprets Images and Videos",
   "seoTitle": "Computer Vision: How AI Sees Images & Video | VIZRA",
-  "description": "Explore how computer vision interprets images and video using convolutional networks, Vision Transformers, object detection, and segmentation.",
+  "description": "Explore how computer vision interprets images and video using convolutional networks, Vision Transformers, detection, and segmentation.",
   "excerpt": "To a computer, an HD video frame is just over six million raw integers. Explore how modern vision systems invert 2D light projections into 3D scene understanding, autonomous navigation, and clinical diagnostics.",
   "publishedAt": "2026-11-30",
   "updatedAt": "2026-11-30",

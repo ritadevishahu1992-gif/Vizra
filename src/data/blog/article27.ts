@@ -5,7 +5,7 @@ export const article27: BlogPost = {
   "slug": "prompt-engineering-communicating-effectively-with-ai",
   "title": "Prompt Engineering: Communicating Effectively with AI",
   "seoTitle": "Prompt Engineering: Communicating With AI | VIZRA",
-  "description": "Master prompt engineering through in-context learning, chain-of-thought, ReAct, structured decoding, systematic evals, and prompt-injection defense.",
+  "description": "Master prompt engineering with in-context learning, chain-of-thought, ReAct, structured decoding, evals, and prompt-injection defense.",
   "excerpt": "Prompt engineering began as an informal craft of coaxing useful text out of autocomplete engines. Today, it sits at the intersection of probability theory, software architecture, and security—evolving from hand-tuned phrasing into systematic evaluation, programmatic optimization, and context engineering.",
   "publishedAt": "2026-12-01",
   "updatedAt": "2026-12-01",

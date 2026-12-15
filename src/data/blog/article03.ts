@@ -5,7 +5,7 @@ export const article03: BlogPost = {
   "slug": "machine-learning-explained-how-machines-learn-from-data",
   "title": "Machine Learning Explained: How Machines Learn from Data",
   "seoTitle": "Machine Learning Explained: How Models Learn | VIZRA",
-  "description": "Learn how machine learning works from loss functions, gradient descent, and regularization to classical algorithms, production drift, and TabPFN.",
+  "description": "Learn how machine learning works from loss functions, gradient descent, and regularization to classical algorithms and model drift.",
   "excerpt": "Beneath the metaphor of \"teaching computers from examples\" lies a disciplined machinery of objective functions, calculus, regularization, and statistical validation. Learn how statistical models extract signal and where they break in production.",
   "publishedAt": "2026-11-24",
   "updatedAt": "2026-11-30",

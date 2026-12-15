@@ -5,7 +5,7 @@ export const article11: BlogPost = {
   "slug": "how-machine-learning-models-are-trained",
   "title": "How Machine Learning Models Are Trained",
   "seoTitle": "How Machine Learning Models Are Trained | VIZRA",
-  "description": "Step through the machine learning training lifecycle: data splits, forward passes, loss computation, optimization loops, and distributed scaling.",
+  "description": "Step through the machine learning training lifecycle: data splits, forward passes, loss functions, optimization, and distributed scaling.",
   "excerpt": "Every capable AI system begins as a blank grid of random numbers. Here is how modern engineering transforms raw data, mathematical objectives, and clusters of thousands of accelerators into models that fold proteins, write code, and reason through complex problems.",
   "publishedAt": "2026-11-22",
   "updatedAt": "2026-11-30",

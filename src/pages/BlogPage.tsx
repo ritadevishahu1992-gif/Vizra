@@ -489,10 +489,14 @@ export const BlogPage: React.FC = () => {
     (loadingStaticPost || loadingArticle) &&
     !articleNotFoundRemote
   ) {
+    const activeSummary = publishedPosts.find((p) => p.slug === activeSlug);
     return (
       <BlogPageShell
-        title="Loading Article — VIZRA Blog"
-        description="Loading VIZRA technical guide..."
+        title={activeSummary?.seoTitle || 'VIZRA Blog — Technical Guides & Research'}
+        description={
+          activeSummary?.description ||
+          'Explore primary-source AI, machine learning, hardware, and cybersecurity guides on the VIZRA Blog.'
+        }
         canonicalPath={getLocalizedBlogPath(activeLanguage, activeSlug)}
       >
         <section className="py-24 px-4 sm:px-6 lg:px-10 max-w-[740px] mx-auto space-y-5">

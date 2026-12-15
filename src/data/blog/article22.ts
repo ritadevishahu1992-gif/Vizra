@@ -5,7 +5,7 @@ export const article22: BlogPost = {
   "slug": "large-language-models-technology-behind-ai-chatbots",
   "title": "Large Language Models: Understanding the Technology Behind AI Chatbots",
   "seoTitle": "Large Language Models Behind AI Chatbots | VIZRA",
-  "description": "Go inside large language models: Transformer blocks, Mixture of Experts, pre-training scaling laws, SFT, RLHF/DPO alignment, and KV-cache decoding.",
+  "description": "Go inside large language models: Transformer blocks, Mixture of Experts, scaling laws, SFT, RLHF/DPO alignment, and KV-cache decoding.",
   "excerpt": "Modern AI chatbots respond with fluent reasoning and code synthesis by scaling decoder-only Transformers across trillions of tokens and aligning them via preference and reasoning optimization. This monograph traces the architecture, training stages, inference bottlenecks, empirical evidence, and open frontiers behind large language models.",
   "publishedAt": "2026-11-21",
   "updatedAt": "2026-12-01",

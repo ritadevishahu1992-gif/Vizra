@@ -5,7 +5,7 @@ export const article17: BlogPost = {
   "slug": "how-ai-models-evaluate-and-generate-predictions",
   "title": "How AI Models Evaluate and Generate Predictions",
   "seoTitle": "How AI Models Evaluate & Generate Predictions | VIZRA",
-  "description": "Learn how AI models run inference, calibrate probabilities, apply precision-recall and AUC metrics, detect drift, and score real-world reliability.",
+  "description": "Learn how AI models run inference, calibrate probabilities, apply precision-recall and AUC metrics, and detect production drift.",
   "excerpt": "Every prediction an AI system makes—whether flagging a hospital patient for sepsis, approving a loan, or selecting the next word in a sentence—is the product of raw mathematical scores, deliberate decoding rules, and rigorous evaluation. This guide unpacks how modern models turn inputs into outputs and how engineers measure whether those predictions can be trusted.",
   "publishedAt": "2026-11-28",
   "updatedAt": "2026-11-30",

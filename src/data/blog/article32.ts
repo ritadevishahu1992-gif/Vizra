@@ -5,7 +5,7 @@ export const article32: BlogPost = {
   "slug": "why-usb-c-cables-differ-in-speed",
   "title": "Why Two Identical USB-C Cables Can Differ by 160x in Speed—Inside E-Marker Chips and USB4 Tunneling",
   "seoTitle": "Why Identical USB-C Cables Differ by 160x in Speed | VIZRA",
-  "description": "Two identical USB-C cables can differ by 160x in speed. Learn how E-Marker chips, USB PD 3.1, PAM3 signaling, and USB4 tunneling control every connection.",
+  "description": "Identical USB-C cables can differ 160x in speed. Learn how E-Marker chips, USB PD 3.1, PAM3 signaling, and USB4 tunneling work.",
   "excerpt": "A deep hardware investigation into the invisible silicon, 24-pin vs. 16-pin X-ray anatomy, VCONN E-Marker negotiations, USB PD 3.1 EPR 240W physics, PAM3 three-level signaling, and packet-switched USB4 tunneling hidden inside the world's most deceptive plug.",
   "publishedAt": "2026-12-12",
   "updatedAt": "2026-12-12",

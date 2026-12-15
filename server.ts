@@ -167,6 +167,7 @@ import { getOrRunVizraSeoAudit } from './src/services/seoDiagnosticsService';
 import {
   REDIRECT_ALIASES,
   normalizePathname,
+  formatSeoMetaDescription,
   resolveRouteSeoPayload,
   buildLocalizedBlogArticleSeoPayload,
   injectSeoIntoHtml,
@@ -3661,9 +3662,14 @@ Revise only where necessary. Do not expose this checklist or describe internal r
                 ? article.seoTitle.trim().slice(0, 160)
                 : article.title.trim().slice(0, 160),
             description:
-              typeof article.description === 'string'
-                ? article.description.trim().slice(0, 320)
-                : '',
+              typeof article.description === 'string' && article.description.trim()
+                ? formatSeoMetaDescription(article.description, 155)
+                : formatSeoMetaDescription(
+                    typeof article.excerpt === 'string' && article.excerpt.trim()
+                      ? article.excerpt
+                      : article.title,
+                    155
+                  ),
             excerpt: typeof article.excerpt === 'string' ? article.excerpt.trim().slice(0, 600) : '',
             publishedAt:
               typeof article.publishedAt === 'string'

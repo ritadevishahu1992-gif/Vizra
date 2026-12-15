@@ -5,7 +5,7 @@ export const article15: BlogPost = {
   "slug": "what-are-foundation-models",
   "title": "What Are Foundation Models?",
   "seoTitle": "What Are Foundation Models? Architecture Guide | VIZRA",
-  "description": "Understand foundation models: self-supervised pre-training at scale, emergent capabilities, multimodal adaptation, licensing, and systemic AI risks.",
+  "description": "Understand foundation models: self-supervised pre-training at scale, emergent abilities, multimodal adaptation, and systemic AI risks.",
   "excerpt": "For decades, building a machine learning system meant training a narrow specialist from scratch for every task. Foundation models inverted that equation—replacing bespoke pipelines with massive, self-supervised base models adapted to language, vision, robotics, weather forecasting, and molecular biology. Here is how the paradigm works, where it breaks, and how regulators are trying to govern it.",
   "publishedAt": "2026-11-26",
   "updatedAt": "2026-11-30",

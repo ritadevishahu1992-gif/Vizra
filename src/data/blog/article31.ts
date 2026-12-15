@@ -5,7 +5,7 @@ export const article31: BlogPost = {
   "slug": "why-vpn-doesnt-make-you-anonymous",
   "title": "Why a Consumer VPN Doesn't Make You Anonymous: Trust Shifting, Browser Fingerprinting, and DNS Leaks",
   "seoTitle": "Why a Consumer VPN Doesn't Make You Anonymous | VIZRA",
-  "description": "Discover why VPNs shift trust instead of guaranteeing anonymity, how browser fingerprinting works, and how DNS, IPv6, and WebRTC leaks expose you.",
+  "description": "Discover why VPNs don't guarantee anonymity, how browser fingerprinting works, and why DNS, IPv6, WebRTC leaks, and trust shifting matter.",
   "excerpt": "An affiliate-free technical investigation into what a Layer 3 VPN tunnel genuinely protects—and the four layers of trust shifting, browser entropy, TLS handshakes, and dual-stack protocol leaks that still identify you online.",
   "publishedAt": "2026-12-12",
   "updatedAt": "2026-12-12",

@@ -5,7 +5,7 @@ export const article14: BlogPost = {
   "slug": "overfitting-and-underfitting-in-machine-learning",
   "title": "Overfitting and Underfitting in Machine Learning",
   "seoTitle": "Overfitting vs Underfitting in Machine Learning | VIZRA",
-  "description": "Diagnose overfitting and underfitting with bias-variance analysis, learning curves, L1/L2 regularization, dropout, cross-validation, and double descent.",
+  "description": "Diagnose overfitting and underfitting using bias-variance analysis, learning curves, L1/L2 regularization, dropout, and double descent.",
   "excerpt": "Every machine learning system walks a razor's edge between ignoring the pattern and memorizing the noise. Here is how statistical learning theory framed that tension—and how modern deep networks, double descent, and large language models forced researchers to rewrite the rules.",
   "publishedAt": "2026-11-25",
   "updatedAt": "2026-11-30",

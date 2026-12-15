@@ -5,7 +5,7 @@ export const article18: BlogPost = {
   "slug": "narrow-ai-vs-general-ai-vs-superintelligence",
   "title": "The Difference Between Narrow AI, General AI and Superintelligence",
   "seoTitle": "Narrow AI vs General AI vs Superintelligence | VIZRA",
-  "description": "Distinguish narrow AI, artificial general intelligence, and superintelligence through capability benchmarks, generalization limits, and safety research.",
+  "description": "Distinguish narrow AI, artificial general intelligence, and superintelligence through capability benchmarks, limits, and safety work.",
   "excerpt": "Every modern AI breakthrough—from protein-folding models to frontier reasoning systems— lives somewhere along a vast spectrum of capability. Drawing on seventy-five years of computer science, formal intelligence theory, and contemporary benchmarks, this guide separates established narrow intelligence from the scientific realities of AGI and the theoretical horizon of superintelligence.",
   "publishedAt": "2026-11-29",
   "updatedAt": "2026-11-30",

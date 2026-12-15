@@ -5,7 +5,7 @@ export const article19: BlogPost = {
   "slug": "edge-ai-bringing-artificial-intelligence-to-everyday-devices",
   "title": "Edge AI: Bringing Artificial Intelligence to Everyday Devices",
   "seoTitle": "Edge AI: Running Intelligence on Everyday Devices | VIZRA",
-  "description": "Explore how edge AI deploys compact neural networks on phones, sensors, and NPUs using quantization, pruning, distillation, and low-latency inference.",
+  "description": "Explore how edge AI runs compact neural networks on phones, sensors, and NPUs via quantization, pruning, distillation, and fast inference.",
   "excerpt": "For a decade, artificial intelligence lived almost exclusively inside warehouse-scale data centers. Today, neural networks run inside hearing aids, wristwatches, factory vibration sensors, and smartphones—often on a few milliwatts of power and without an internet connection. Here is the engineering behind moving intelligence from the cloud to the physical edge.",
   "publishedAt": "2026-11-30",
   "updatedAt": "2026-11-30",

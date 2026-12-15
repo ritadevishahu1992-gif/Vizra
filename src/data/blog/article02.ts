@@ -5,7 +5,7 @@ export const article02: BlogPost = {
   "slug": "what-is-artificial-intelligence-complete-guide",
   "title": "What Is Artificial Intelligence? A Complete Guide",
   "seoTitle": "What Is Artificial Intelligence? Complete Guide | VIZRA",
-  "description": "Explore what artificial intelligence is using OECD, NIST, and EU AI Act definitions, comparing AI, machine learning, deep learning, and AI risks.",
+  "description": "Explore what artificial intelligence is using OECD, NIST, and EU AI Act definitions, comparing AI, machine learning, and deep learning.",
   "excerpt": "Artificial intelligence is no longer an abstract research term—it is regulated infrastructure embedded in healthcare, finance, software engineering, and public policy. This guide separates precise technical definitions from marketing hype.",
   "publishedAt": "2026-11-22",
   "updatedAt": "2026-11-30",

@@ -5,7 +5,7 @@ export const article12: BlogPost = {
   "slug": "understanding-algorithms-foundation-of-intelligent-systems",
   "title": "Understanding Algorithms: The Foundation of Intelligent Systems",
   "seoTitle": "Understanding Algorithms in Intelligent Systems | VIZRA",
-  "description": "Examine how search, graph traversal, dynamic programming, complexity bounds, and probabilistic algorithms form the backbone of modern AI systems.",
+  "description": "Examine how search, graph traversal, dynamic programming, complexity bounds, and probabilistic algorithms power intelligent systems.",
   "excerpt": "Every intelligent system rests on a scaffolding of step-by-step procedures—some handwritten by mathematicians over two millennia, others now discovered by artificial intelligence itself. This guide traces the mathematics, paradigms, real-world deployments, and ethical limits of the algorithms shaping modern computing.",
   "publishedAt": "2026-11-23",
   "updatedAt": "2026-11-30",

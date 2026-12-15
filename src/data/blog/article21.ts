@@ -5,7 +5,7 @@ export const article21: BlogPost = {
   "slug": "what-is-generative-ai-and-how-does-it-work",
   "title": "What Is Generative AI and How Does It Work?",
   "seoTitle": "What Is Generative AI & How Does It Work? | VIZRA",
-  "description": "Understand how generative AI creates text, images, code, and audio using VAEs, GANs, autoregressive Transformers, diffusion models, and RLHF.",
+  "description": "Understand how generative AI creates text, images, code, and audio using VAEs, GANs, Transformers, diffusion models, and RLHF.",
   "excerpt": "Generative artificial intelligence marks a structural shift from classifying existing data to synthesizing new text, images, code, and molecular structures from learned probability distributions. This guide unpacks the history, mathematical foundations, training pipelines, real-world evidence, and open challenges behind modern generative models.",
   "publishedAt": "2026-11-20",
   "updatedAt": "2026-12-01",

@@ -5,7 +5,7 @@ export const article24: BlogPost = {
   "slug": "how-ai-video-generation-is-transforming-digital-media",
   "title": "How AI Video Generation Is Transforming Digital Media",
   "seoTitle": "How AI Video Generation Transforms Digital Media | VIZRA",
-  "description": "Explore how AI video models combine 3D causal VAEs, spacetime Diffusion Transformers, and temporal attention—and where physics still breaks down.",
+  "description": "Explore how AI video models combine 3D causal VAEs, spacetime Diffusion Transformers, and temporal attention, plus physics limits.",
   "excerpt": "Modern video generation has moved past flickering novelty clips into high-definition, audio-synchronized synthesis powered by 3D causal autoencoders and Diffusion Transformers. This deep dive unpacks the mathematics of spatiotemporal modeling, how studios deploy generative video across pre-visualization and post-production, why physical realism remains an open scientific problem, and how cryptographic provenance is evolving to keep pace.",
   "publishedAt": "2026-11-26",
   "updatedAt": "2026-12-01",

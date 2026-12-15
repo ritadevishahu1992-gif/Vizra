@@ -5,7 +5,7 @@ export const article23: BlogPost = {
   "slug": "how-ai-image-generation-works",
   "title": "How AI Image Generation Works",
   "seoTitle": "How AI Image Generation Works: Diffusion & DiTs | VIZRA",
-  "description": "Learn how AI image generators synthesize visuals using latent diffusion, VAEs, Diffusion Transformers, flow matching, ControlNet, and guidance.",
+  "description": "Learn how AI image generators synthesize visuals using latent diffusion, VAEs, Diffusion Transformers, flow matching, and ControlNet.",
   "excerpt": "Modern AI image generators turn random Gaussian static into photorealistic scenes, architectural concepts, and synthetic training data. This deep dive explains the mathematics, neural architectures, conditioning mechanisms, real-world deployments, and unresolved legal and technical challenges behind contemporary visual synthesis.",
   "publishedAt": "2026-11-24",
   "updatedAt": "2026-12-01",
