@@ -58,9 +58,9 @@ export const LandingPage: React.FC = () => {
       />
 
       {/* Final Conversion CTA */}
-      <section className="cv-auto py-16 md:py-24 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto border-t border-neutral-200 dark:border-white/[0.06]">
-        <div className="rounded-3xl bg-white dark:bg-[#111115] border border-neutral-200 dark:border-white/[0.08] p-7 sm:p-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8 shadow-sm dark:shadow-none">
-          <div className="max-w-2xl space-y-3">
+      <section className="cv-auto py-10 md:py-12 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto border-t border-neutral-200 dark:border-white/[0.06]">
+        <div className="rounded-3xl bg-white dark:bg-[#111115] border border-neutral-200 dark:border-white/[0.08] p-7 sm:p-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 shadow-sm dark:shadow-none">
+          <div className="max-w-2xl space-y-2.5">
             <div className="flex items-center gap-3 flex-wrap text-xs">
               <span className="typo-eyebrow">Ready When You Are</span>
             </div>
@@ -74,18 +74,18 @@ export const LandingPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
             <button
               type="button"
               onClick={() => handleGetStarted('landing_bottom_cta')}
-              className="px-7 py-3.5 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white font-display font-semibold text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] transition-colors inline-flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
+              className="px-7 py-3.5 rounded-xl bg-[#DC2626] text-white font-display font-semibold text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] inline-flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
             >
               <span>Get Started Free</span>
               <ArrowRight size={15} aria-hidden="true" />
             </button>
             <Link
               to="/pricing"
-              className="px-6 py-3.5 rounded-xl bg-neutral-100 dark:bg-white/[0.05] hover:bg-neutral-200 dark:hover:bg-white/[0.1] border border-neutral-300 dark:border-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] text-neutral-950 dark:text-white font-display font-medium text-sm transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+              className="px-6 py-3.5 rounded-xl bg-neutral-100 dark:bg-white/[0.05] border border-neutral-300 dark:border-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] text-neutral-950 dark:text-white font-display font-medium text-sm inline-flex items-center gap-2 whitespace-nowrap shrink-0"
             >
               <span>View Pricing</span>
               <ArrowUpRight size={15} aria-hidden="true" />

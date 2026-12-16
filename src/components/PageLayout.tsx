@@ -108,12 +108,10 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
   return (
     <div
       className={`min-h-screen bg-neutral-50 dark:bg-[#090909] text-neutral-900 dark:text-white font-inter selection:bg-[#eb3b2d] selection:text-white relative overflow-x-clip flex flex-col justify-between ${className}`}
+      style={{ paddingBottom: shouldRenderBottomNav ? undefined : 'var(--vizra-cookie-bar-offset, 0px)' }}
     >
       <Navbar onLaunchOmnia={() => navigate('/ai')} />
-      <main
-        className={`flex-1 relative z-0 ${shouldRenderBottomNav ? 'pb-20' : ''}`}
-        style={{ paddingBottom: shouldRenderBottomNav ? undefined : 'var(--vizra-cookie-bar-offset, 0px)' }}
-      >
+      <main className={`flex-1 relative z-0 ${shouldRenderBottomNav ? 'pb-20' : ''}`}>
         {children}
       </main>
       <Footer />

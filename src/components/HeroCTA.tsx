@@ -41,12 +41,12 @@ export const HeroCTA: React.FC<HeroCTAProps> = ({
         onClick={onStartCreating}
         onKeyDown={(e) => handleTriggerKey(e, onStartCreating)}
         aria-label="Get Started Free in VIZRA workspace with Omnia"
-        className="group relative w-full sm:w-auto h-12 inline-flex items-center justify-center gap-2.5 bg-[#DC2626] hover:bg-[#B91C1C] hover:-translate-y-0.5 active:scale-[0.98] text-white rounded-xl px-7 text-sm sm:text-[15px] font-display font-semibold shadow-md dark:shadow-[0_8px_28px_rgba(220,38,38,0.28)] transition-all duration-150 cursor-pointer select-none whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F8F8FA] dark:focus-visible:ring-offset-[#050505]"
+        className="relative w-full sm:w-auto h-12 inline-flex items-center justify-center gap-2.5 bg-[#DC2626] active:scale-[0.98] text-white rounded-xl px-7 text-sm sm:text-[15px] font-display font-semibold shadow-md dark:shadow-[0_8px_28px_rgba(220,38,38,0.28)] cursor-pointer select-none whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F8F8FA] dark:focus-visible:ring-offset-[#050505]"
       >
         <span>Get Started Free</span>
         <ArrowRight
           size={15}
-          className="transition-transform duration-150 group-hover:translate-x-0.5 shrink-0"
+          className="shrink-0"
           aria-hidden="true"
         />
       </button>
@@ -57,11 +57,11 @@ export const HeroCTA: React.FC<HeroCTAProps> = ({
         onClick={handleSecondary}
         onKeyDown={(e) => handleTriggerKey(e, handleSecondary)}
         aria-label="How VIZRA Works"
-        className="group relative w-full sm:w-auto h-12 inline-flex items-center justify-center gap-2.5 rounded-xl px-6 text-sm sm:text-[15px] font-display font-medium border bg-white/95 hover:bg-neutral-100 hover:-translate-y-0.5 active:scale-[0.98] border-neutral-300 hover:border-neutral-400 text-neutral-900 dark:bg-[#121216]/90 dark:hover:bg-[#19191F] dark:border-white/[0.14] dark:hover:border-white/[0.25] dark:text-neutral-100 dark:hover:text-white transition-all duration-150 cursor-pointer select-none whitespace-nowrap shrink-0 shadow-sm dark:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F8F8FA] dark:focus-visible:ring-offset-[#050505]"
+        className="relative w-full sm:w-auto h-12 inline-flex items-center justify-center gap-2.5 rounded-xl px-6 text-sm sm:text-[15px] font-display font-medium border bg-white/95 active:scale-[0.98] border-neutral-300 text-neutral-900 dark:bg-[#121216]/90 dark:border-white/[0.14] dark:text-neutral-100 cursor-pointer select-none whitespace-nowrap shrink-0 shadow-sm dark:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F8F8FA] dark:focus-visible:ring-offset-[#050505]"
       >
         <Compass
           size={15}
-          className="text-[#C81E1E] dark:text-[#FF6B5E] shrink-0 transition-transform duration-150 group-hover:rotate-12"
+          className="text-[#C81E1E] dark:text-[#FF6B5E] shrink-0"
           aria-hidden="true"
         />
         <span>How It Works</span>

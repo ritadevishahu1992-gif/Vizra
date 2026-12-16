@@ -50,65 +50,16 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<OpenDropdown>(null);
-  const [pinnedDropdown, setPinnedDropdown] = useState<OpenDropdown>(null);
   const navRef = useRef<HTMLDivElement | null>(null);
   const platformTriggerRef = useRef<HTMLButtonElement | null>(null);
   const companyTriggerRef = useRef<HTMLButtonElement | null>(null);
-  const hoverCloseTimerRef = useRef<number | null>(null);
-  const lastHoverOpenTimeRef = useRef<number>(0);
-
-  const clearHoverTimer = () => {
-    if (hoverCloseTimerRef.current !== null) {
-      window.clearTimeout(hoverCloseTimerRef.current);
-      hoverCloseTimerRef.current = null;
-    }
-  };
 
   const closeDropdownsImmediately = () => {
-    clearHoverTimer();
     setOpenDropdown(null);
-    setPinnedDropdown(null);
-  };
-
-  const handleDropdownHoverEnter = (menu: Exclude<OpenDropdown, null>) => {
-    clearHoverTimer();
-    if (openDropdown !== menu) {
-      lastHoverOpenTimeRef.current = Date.now();
-    }
-    setOpenDropdown(menu);
-  };
-
-  const handleDropdownHoverLeave = (menu: Exclude<OpenDropdown, null>) => {
-    clearHoverTimer();
-    hoverCloseTimerRef.current = window.setTimeout(() => {
-      setOpenDropdown((prev) => {
-        if (prev !== menu) return prev;
-        if (pinnedDropdown === menu) return prev;
-        return null;
-      });
-    }, 100);
   };
 
   const handleDropdownClick = (menu: Exclude<OpenDropdown, null>) => {
-    clearHoverTimer();
-    const openedJustNowViaHover =
-      openDropdown === menu &&
-      pinnedDropdown !== menu &&
-      Date.now() - lastHoverOpenTimeRef.current < 350;
-
-    if (openedJustNowViaHover) {
-      setPinnedDropdown(menu);
-      setOpenDropdown(menu);
-      return;
-    }
-
-    if (openDropdown === menu) {
-      setOpenDropdown(null);
-      setPinnedDropdown(null);
-    } else {
-      setOpenDropdown(menu);
-      setPinnedDropdown(menu);
-    }
+    setOpenDropdown((prev) => (prev === menu ? null : menu));
   };
 
   const handleLaunch = () => {
@@ -151,19 +102,16 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
   useEffect(() => {
     setMobileMenuOpen(false);
     setOpenDropdown(null);
-    setPinnedDropdown(null);
   }, [location.pathname, location.search]);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (navRef.current && !navRef.current.contains(e.target as Node)) {
         setOpenDropdown(null);
-        setPinnedDropdown(null);
       }
     };
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        clearHoverTimer();
         setOpenDropdown((prev) => {
           if (prev === 'company') {
             window.requestAnimationFrame(() => companyTriggerRef.current?.focus());
@@ -172,14 +120,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
           }
           return null;
         });
-        setPinnedDropdown(null);
         setMobileMenuOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
     window.addEventListener('keydown', handleKeyDown, true);
     return () => {
-      clearHoverTimer();
       document.removeEventListener('mousedown', handleClickOutside);
       window.removeEventListener('keydown', handleKeyDown, true);
     };
@@ -312,10 +258,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
         <div className="flex items-center gap-6 lg:gap-9 min-w-0">
           <Link
             to="/"
-            className="flex items-center gap-2 sm:gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] rounded-md shrink-0 transition-transform duration-150 hover:scale-[1.02] active:scale-[0.98]"
+            className="flex items-center gap-2 sm:gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] rounded-md shrink-0 active:scale-[0.98]"
           >
             <VizraLogo size={22} />
-            <span className="font-display text-[16px] sm:text-[17px] font-bold tracking-tight text-neutral-900 dark:text-[#F5F5F5] transition-opacity group-hover:opacity-90 whitespace-nowrap">
+            <span className="font-display text-[16px] sm:text-[17px] font-bold tracking-tight text-neutral-900 dark:text-[#F5F5F5] whitespace-nowrap">
               Vizra
             </span>
           </Link>
@@ -323,11 +269,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
           {/* Desktop Navigation: 5 Clean Top-Level Destinations */}
           <div ref={navRef} className="hidden lg:flex items-center gap-1">
             {/* Platform Dropdown */}
-            <div
-              className="relative"
-              onMouseEnter={() => handleDropdownHoverEnter('platform')}
-              onMouseLeave={() => handleDropdownHoverLeave('platform')}
-            >
+            <div className="relative">
               <button
                 ref={platformTriggerRef}
                 type="button"
@@ -336,18 +278,16 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
                   if (e.key === 'Escape' && openDropdown === 'platform') {
                     e.preventDefault();
                     e.stopPropagation();
-                    clearHoverTimer();
                     setOpenDropdown(null);
-                    setPinnedDropdown(null);
                     platformTriggerRef.current?.focus();
                   }
                 }}
                 aria-expanded={openDropdown === 'platform'}
                 aria-haspopup="menu"
-                className={`relative h-9 px-3 text-[13px] font-medium transition-all duration-150 hover:scale-[1.02] active:scale-[0.98] rounded-lg inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] ${
+                className={`relative h-9 px-3 text-[13px] font-medium active:scale-[0.98] rounded-lg inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] ${
                   openDropdown === 'platform' || isPlatformRouteActive
                     ? 'text-neutral-900 dark:text-white bg-neutral-900/[0.06] dark:bg-white/[0.06]'
-                    : 'text-neutral-700 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-900/[0.04] dark:hover:bg-white/[0.04]'
+                    : 'text-neutral-700 dark:text-neutral-300'
                 }`}
               >
                 <span>Platform</span>
@@ -385,24 +325,22 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
                             to={item.href}
                             role="menuitem"
                             onClick={closeDropdownsImmediately}
-                            className={`flex items-start gap-3 p-2.5 rounded-lg transition-all duration-150 hover:scale-[1.01] active:scale-[0.99] group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] ${
-                              active
-                                ? 'bg-neutral-100 dark:bg-white/[0.06]'
-                                : 'hover:bg-neutral-100/80 dark:hover:bg-white/[0.04]'
+                            className={`flex items-start gap-3 p-2.5 rounded-lg active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] ${
+                              active ? 'bg-neutral-100 dark:bg-white/[0.06]' : ''
                             }`}
                           >
                             <div
-                              className={`p-2 rounded-lg border transition-colors shrink-0 mt-0.5 ${
+                              className={`p-2 rounded-lg border shrink-0 mt-0.5 ${
                                 active
                                   ? 'bg-[#C81E1E]/10 dark:bg-[#F25447]/15 border-[#C81E1E]/40 text-[#C81E1E] dark:text-[#FF6B5E]'
-                                  : 'bg-neutral-100 dark:bg-[#17171C] border-neutral-200 dark:border-white/[0.08] text-neutral-600 dark:text-neutral-400 group-hover:text-[#C81E1E] dark:group-hover:text-[#FF6B5E] group-hover:border-[#C81E1E]/35'
+                                  : 'bg-neutral-100 dark:bg-[#17171C] border-neutral-200 dark:border-white/[0.08] text-neutral-600 dark:text-neutral-400'
                               }`}
                             >
                               <Icon size={14} aria-hidden="true" />
                             </div>
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between gap-2">
-                                <span className="font-display text-xs font-semibold text-neutral-950 dark:text-white transition-colors">
+                                <span className="font-display text-xs font-semibold text-neutral-950 dark:text-white">
                                   {item.label}
                                 </span>
                                 <span className="text-[10px] font-mono text-neutral-600 dark:text-neutral-400">
@@ -425,7 +363,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
                           closeDropdownsImmediately();
                           openOnboarding('navbar_platform_menu');
                         }}
-                        className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-medium text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100/80 dark:text-neutral-300 dark:hover:text-white dark:hover:bg-white/[0.04] transition-colors cursor-pointer"
+                        className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-medium text-neutral-700 dark:text-neutral-300 cursor-pointer"
                       >
                         <span className="inline-flex items-center gap-2">
                           <Compass size={13} className="text-[#C81E1E] dark:text-[#FF6B5E]" aria-hidden="true" />
@@ -448,13 +386,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
                 <Link
                   key={link.href}
                   to={link.href}
-                  onMouseEnter={closeDropdownsImmediately}
                   onClick={closeDropdownsImmediately}
                   aria-current={active ? 'page' : undefined}
-                  className={`relative h-9 px-3 text-[13px] font-medium transition-all duration-150 hover:scale-[1.02] active:scale-[0.98] rounded-lg inline-flex items-center whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] ${
+                  className={`relative h-9 px-3 text-[13px] font-medium active:scale-[0.98] rounded-lg inline-flex items-center whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] ${
                     active
                       ? 'text-neutral-900 dark:text-white bg-neutral-900/[0.06] dark:bg-white/[0.06]'
-                      : 'text-neutral-700 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-900/[0.04] dark:hover:bg-white/[0.04]'
+                      : 'text-neutral-700 dark:text-neutral-300'
                   }`}
                 >
                   <span>{link.label}</span>
@@ -466,11 +403,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
             })}
 
             {/* Company Dropdown: About, Authors, Editorial Policy & Contact */}
-            <div
-              className="relative"
-              onMouseEnter={() => handleDropdownHoverEnter('company')}
-              onMouseLeave={() => handleDropdownHoverLeave('company')}
-            >
+            <div className="relative">
               <button
                 ref={companyTriggerRef}
                 type="button"
@@ -485,10 +418,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
                 }}
                 aria-expanded={openDropdown === 'company'}
                 aria-haspopup="menu"
-                className={`relative h-9 px-3 text-[13px] font-medium transition-all duration-150 hover:scale-[1.02] active:scale-[0.98] rounded-lg inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] ${
+                className={`relative h-9 px-3 text-[13px] font-medium active:scale-[0.98] rounded-lg inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] ${
                   openDropdown === 'company' || isCompanyRouteActive
                     ? 'text-neutral-900 dark:text-white bg-neutral-900/[0.06] dark:bg-white/[0.06]'
-                    : 'text-neutral-700 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-900/[0.04] dark:hover:bg-white/[0.04]'
+                    : 'text-neutral-700 dark:text-neutral-300'
                 }`}
               >
                 <span>Company</span>
@@ -521,17 +454,15 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
                           to={item.href}
                           role="menuitem"
                           onClick={closeDropdownsImmediately}
-                          className={`flex items-start gap-3 p-2.5 rounded-lg transition-all duration-150 hover:scale-[1.01] active:scale-[0.99] group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] ${
-                            active
-                              ? 'bg-neutral-100 dark:bg-white/[0.06]'
-                              : 'hover:bg-neutral-100/80 dark:hover:bg-white/[0.04]'
+                          className={`flex items-start gap-3 p-2.5 rounded-lg active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] ${
+                            active ? 'bg-neutral-100 dark:bg-white/[0.06]' : ''
                           }`}
                         >
                           <div
-                            className={`p-2 rounded-lg border transition-colors shrink-0 mt-0.5 ${
+                            className={`p-2 rounded-lg border shrink-0 mt-0.5 ${
                               active
                                 ? 'bg-[#C81E1E]/10 dark:bg-[#F25447]/15 border-[#C81E1E]/40 text-[#C81E1E] dark:text-[#FF6B5E]'
-                                : 'bg-neutral-100 dark:bg-[#17171C] border-neutral-200 dark:border-white/[0.08] text-neutral-600 dark:text-neutral-400 group-hover:text-[#C81E1E] dark:group-hover:text-[#FF6B5E] group-hover:border-[#C81E1E]/35'
+                                : 'bg-neutral-100 dark:bg-[#17171C] border-neutral-200 dark:border-white/[0.08] text-neutral-600 dark:text-neutral-400'
                             }`}
                           >
                             <Icon size={14} aria-hidden="true" />
@@ -555,10 +486,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
         </div>
 
         {/* Right Zone: Harmonized Utility Controls, Auth & Restrained Workspace Action */}
-        <div
-          className="flex items-center gap-1.5 sm:gap-2 shrink-0"
-          onMouseEnter={closeDropdownsImmediately}
-        >
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             type="button"
             onClick={() => {
@@ -567,7 +495,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
             }}
             aria-label={`Search... (${modKey}K) — open global command palette`}
             title={`Quick Search (${modKey}K)`}
-            className="hidden sm:inline-flex items-center gap-2 min-h-[44px] px-3 rounded-lg bg-neutral-100 hover:bg-neutral-200/80 dark:bg-[#141418] dark:hover:bg-[#1B1B21] border border-neutral-200 dark:border-[#23232A] hover:border-neutral-300 dark:hover:border-white/[0.18] text-xs text-neutral-700 hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
+            className="hidden sm:inline-flex items-center gap-2 min-h-[44px] px-3 rounded-lg bg-neutral-100 dark:bg-[#141418] border border-neutral-200 dark:border-[#23232A] text-xs text-neutral-700 dark:text-neutral-300 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
           >
             <Search size={13} className="text-neutral-600 dark:text-neutral-400 shrink-0" aria-hidden="true" />
             <span className="hidden xl:inline text-neutral-700 dark:text-neutral-300">Search...</span>
@@ -590,7 +518,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
               closeDropdownsImmediately();
               handleLaunch();
             }}
-            className="min-h-[44px] px-3.5 sm:px-4 text-[12px] sm:text-[13px] font-display font-semibold rounded-full bg-[#DC2626] hover:bg-[#B91C1C] dark:bg-[#DC2626] dark:hover:bg-[#EF4444] text-white border border-[#EF4444]/40 transition-colors duration-150 inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] focus-visible:ring-offset-2 focus-visible:ring-offset-[#080808]"
+            className="min-h-[44px] px-3.5 sm:px-4 text-[12px] sm:text-[13px] font-display font-semibold rounded-full bg-[#DC2626] dark:bg-[#DC2626] text-white border border-[#EF4444]/40 inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] focus-visible:ring-offset-2 focus-visible:ring-offset-[#080808]"
           >
             <span>Launch Omnia</span>
             <ArrowUpRight size={13} className="text-white/95 shrink-0" aria-hidden="true" />
@@ -600,7 +528,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onLaunchOmnia }) => {
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden h-11 w-11 inline-flex items-center justify-center rounded-lg text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:text-white dark:hover:bg-white/[0.06] border border-transparent hover:border-neutral-200 dark:hover:border-white/[0.1] transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
+            className="lg:hidden h-11 w-11 inline-flex items-center justify-center rounded-lg text-neutral-700 dark:text-neutral-300 border border-transparent cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d]"
             aria-label="Toggle Navigation Menu"
             aria-expanded={mobileMenuOpen}
           >
