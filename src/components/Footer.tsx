@@ -104,7 +104,7 @@ export const Footer: React.FC = () => {
           <div className="lg:col-span-3 space-y-2.5">
             <Link
               to="/"
-              className="inline-flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] rounded-sm"
+              className="inline-flex items-center gap-2 transition-opacity duration-75 ease-out hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#eb3b2d] rounded-sm"
             >
               <VizraLogo size={22} />
               <span className="font-display text-base font-bold tracking-tight text-neutral-950 dark:text-white">
@@ -117,7 +117,7 @@ export const Footer: React.FC = () => {
             <button
               type="button"
               onClick={() => openOnboarding('footer_brand_column')}
-              className="inline-flex items-center text-xs font-medium text-[#C81E1E] dark:text-[#FF6B5E] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] rounded-sm"
+              className="inline-flex items-center text-xs font-medium text-[#C81E1E] dark:text-[#FF6B5E] transition-colors duration-75 ease-out hover:text-[#9B1C1C] dark:hover:text-[#FF8C82] hover:underline underline-offset-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] rounded-sm"
             >
               Take or revisit the 60-second beginner guide →
             </button>
@@ -138,7 +138,7 @@ export const Footer: React.FC = () => {
                           <button
                             type="button"
                             onClick={item.onClick}
-                            className="py-0.5 inline-flex items-center text-left text-neutral-600 dark:text-neutral-400 leading-snug cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] rounded-sm"
+                            className="py-0.5 inline-flex items-center text-left text-neutral-600 dark:text-neutral-400 transition-colors duration-75 ease-out hover:text-neutral-950 dark:hover:text-white leading-snug cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] rounded-sm"
                           >
                             {item.label}
                           </button>
@@ -157,10 +157,10 @@ export const Footer: React.FC = () => {
                         <li key={`${section.title}-${item.label}`}>
                           <Link
                             to={item.to}
-                            className={`py-0.5 inline-flex items-center leading-snug ${
+                            className={`py-0.5 inline-flex items-center leading-snug transition-colors duration-75 ease-out ${
                               isActive
-                                ? 'text-[#C81E1E] dark:text-[#FF6B5E] font-medium'
-                                : 'text-neutral-600 dark:text-neutral-400'
+                                ? 'text-[#C81E1E] dark:text-[#FF6B5E] hover:text-[#9B1C1C] dark:hover:text-[#FF8C82] font-medium'
+                                : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white'
                             }`}
                           >
                             {item.label}
@@ -175,10 +175,10 @@ export const Footer: React.FC = () => {
                           href={item.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="py-0.5 text-neutral-600 dark:text-neutral-400 inline-flex items-center gap-1 leading-snug"
+                          className="group py-0.5 text-neutral-600 dark:text-neutral-400 transition-colors duration-75 ease-out hover:text-neutral-950 dark:hover:text-white inline-flex items-center gap-1 leading-snug"
                         >
                           <span>{item.label}</span>
-                          <ArrowUpRight size={11} className="text-neutral-500" />
+                          <ArrowUpRight size={11} className="text-neutral-500 transition-transform duration-75 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                         </a>
                       </li>
                     );
@@ -194,56 +194,56 @@ export const Footer: React.FC = () => {
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span>&copy; {new Date().getFullYear()} {legalEntityDisplay}. All rights reserved.</span>
             <span aria-hidden="true">·</span>
-            <Link to="/about" className="inline-flex items-center">
+            <Link to="/about" className="inline-flex items-center transition-colors duration-75 ease-out hover:text-neutral-950 dark:hover:text-white">
               About
             </Link>
             <span aria-hidden="true">·</span>
-            <Link to="/privacy-policy" className="inline-flex items-center">
+            <Link to="/privacy-policy" className="inline-flex items-center transition-colors duration-75 ease-out hover:text-neutral-950 dark:hover:text-white">
               Privacy Policy
             </Link>
             <span aria-hidden="true">·</span>
-            <Link to="/terms-and-conditions" className="inline-flex items-center">
+            <Link to="/terms-and-conditions" className="inline-flex items-center transition-colors duration-75 ease-out hover:text-neutral-950 dark:hover:text-white">
               Terms
             </Link>
             <span aria-hidden="true">·</span>
-            <Link to="/cookie-policy" className="inline-flex items-center">
+            <Link to="/cookie-policy" className="inline-flex items-center transition-colors duration-75 ease-out hover:text-neutral-950 dark:hover:text-white">
               Cookies
             </Link>
             <span aria-hidden="true">·</span>
-            <Link to="/advertising-disclosure" className="inline-flex items-center">
+            <Link to="/advertising-disclosure" className="inline-flex items-center transition-colors duration-75 ease-out hover:text-neutral-950 dark:hover:text-white">
               Advertising
             </Link>
             <span aria-hidden="true">·</span>
-            <Link to="/ai-disclaimer" className="inline-flex items-center">
+            <Link to="/ai-disclaimer" className="inline-flex items-center transition-colors duration-75 ease-out hover:text-neutral-950 dark:hover:text-white">
               AI Disclaimer
             </Link>
             <span aria-hidden="true">·</span>
-            <Link to="/editorial-policy" className="inline-flex items-center">
+            <Link to="/editorial-policy" className="inline-flex items-center transition-colors duration-75 ease-out hover:text-neutral-950 dark:hover:text-white">
               Editorial Policy
             </Link>
             <span aria-hidden="true">·</span>
-            <Link to="/authors" className="inline-flex items-center">
+            <Link to="/authors" className="inline-flex items-center transition-colors duration-75 ease-out hover:text-neutral-950 dark:hover:text-white">
               Authors
             </Link>
             <span aria-hidden="true">·</span>
-            <Link to="/childrens-privacy" className="inline-flex items-center">
+            <Link to="/childrens-privacy" className="inline-flex items-center transition-colors duration-75 ease-out hover:text-neutral-950 dark:hover:text-white">
               Children&apos;s Privacy
             </Link>
             <span aria-hidden="true">·</span>
-            <Link to="/data-deletion" className="inline-flex items-center">
+            <Link to="/data-deletion" className="inline-flex items-center transition-colors duration-75 ease-out hover:text-neutral-950 dark:hover:text-white">
               Data Deletion
             </Link>
             <span aria-hidden="true">·</span>
             <button
               type="button"
               onClick={() => openCookiePreferencesModal('Footer Settings')}
-              className="text-neutral-700 dark:text-neutral-400 inline-flex items-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] rounded-sm"
+              className="text-neutral-700 dark:text-neutral-400 inline-flex items-center gap-1 transition-colors duration-75 ease-out hover:text-neutral-950 dark:hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#EB3B2D] rounded-sm"
             >
               <Sliders size={11} className="text-[#EB3B2D]" />
               <span>Cookie Settings</span>
             </button>
             <span aria-hidden="true">·</span>
-            <Link to="/contact" className="inline-flex items-center">
+            <Link to="/contact" className="inline-flex items-center transition-colors duration-75 ease-out hover:text-neutral-950 dark:hover:text-white">
               Contact
             </Link>
           </div>

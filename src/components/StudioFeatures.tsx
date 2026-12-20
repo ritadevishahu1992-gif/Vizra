@@ -283,10 +283,10 @@ export const StudioFeatures: React.FC = () => {
           </div>
         </div>
 
-        {/* Multi-Column Architectural Editorial Grid (Hairline-Ruled Dark Surfaces) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-px bg-white/[0.08] border border-white/[0.08] rounded-2xl overflow-hidden">
+        {/* Multi-Column Architectural Editorial Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
           {/* 01. Marquee Feature Plate: Real-time Motion Design (Full-Width 2-Column Split) */}
-          <article className="group lg:col-span-12 bg-[#0D0D11] hover:bg-[#101015] transition-colors duration-200 grid grid-cols-1 lg:grid-cols-12 items-stretch">
+          <article className="group relative z-0 hover:z-10 lg:col-span-12 rounded-2xl overflow-hidden bg-[#0D0D11] hover:bg-[#101015] border border-white/[0.08] hover:border-[#EB3B2D]/60 shadow-[0_0_0_1px_rgba(235,59,45,0)] hover:shadow-[0_0_0_1px_rgba(235,59,45,0.3),0_16px_40px_-14px_rgba(235,59,45,0.28)] transition-[transform,border-color,box-shadow,background-color] duration-300 ease-out hover:scale-[1.01] motion-reduce:hover:scale-100 grid grid-cols-1 lg:grid-cols-12 items-stretch">
             <div className="lg:col-span-5 p-7 sm:p-9 lg:p-10 flex flex-col justify-between gap-8">
               <div className="space-y-5">
                 <div className="flex items-center gap-2.5 text-xs font-mono text-neutral-400">
@@ -354,7 +354,7 @@ export const StudioFeatures: React.FC = () => {
           {secondaryFeatures.map((feature) => (
             <article
               key={feature.id}
-              className="group lg:col-span-6 bg-[#0D0D11] hover:bg-[#101015] transition-colors duration-200 flex flex-col justify-between"
+              className="group relative z-0 hover:z-10 lg:col-span-6 rounded-2xl overflow-hidden bg-[#0D0D11] hover:bg-[#101015] border border-white/[0.08] hover:border-[#EB3B2D]/60 shadow-[0_0_0_1px_rgba(235,59,45,0)] hover:shadow-[0_0_0_1px_rgba(235,59,45,0.3),0_16px_40px_-14px_rgba(235,59,45,0.28)] transition-[transform,border-color,box-shadow,background-color] duration-300 ease-out hover:scale-[1.012] motion-reduce:hover:scale-100 flex flex-col justify-between"
             >
               <div>
                 <EditorialVisualFrame
