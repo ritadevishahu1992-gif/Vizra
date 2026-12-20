@@ -1,9 +1,9 @@
 # VIZRA — Complete AI Knowledge & Model Intelligence Specification (llms-full.txt)
 
 > Official Website: https://vizra.vercel.app/
-> Schema Updated At: 2026-12-13T08:38:42.782Z
-> Last Provider Sync At: 2026-12-13T08:38:41.800Z
-> Data Integrity Verified At: 2026-12-13T08:38:42.782Z
+> Schema Updated At: 2026-12-20T09:59:36.460Z
+> Last Provider Sync At: 2026-12-20T09:59:35.395Z
+> Data Integrity Verified At: 2026-12-20T09:59:36.460Z
 > Governance Rule: Only approved_published public entries appear in this document. Unreleased products (e.g., Trade AI) and staged studio engines are explicitly labeled IN_DEVELOPMENT / STAGED and never represented as live.
 
 ---
@@ -136,8 +136,8 @@
 
 ### 4.3 OpenRouter — Verified Free Models (Two-Dataset Separation)
 - **Dataset A — VIZRA Integrated OpenRouter Free Models (1)**:
-  - `openrouter/free` — Free Models Router | Status: `integrated_live` | Context: 200000 | Capabilities: chat, streaming, vision, multimodal, tool_use, long_context | Restrictions: Subject to upstream OpenRouter free-tier rate limits, fair-use quotas, and upstream model availability; not unlimited or permanent.
-- **Dataset B — OpenRouter Provider Catalog Free Models (11 total tracked)**:
+  - `openrouter/free` — Free Models Router | Status: `integrated_pending_credentials` | Context: 200000 | Capabilities: chat, streaming, vision, multimodal, tool_use, long_context | Restrictions: Subject to upstream OpenRouter free-tier rate limits, fair-use quotas, and upstream model availability; not unlimited or permanent.
+- **Dataset B — OpenRouter Provider Catalog Free Models (13 total tracked)**:
   - `openrouter/free` (openrouter) | Integrated in VIZRA: YES | Context: 200000 | Modalities: text, image | Capabilities: chat, streaming, vision, multimodal, tool_use, long_context
   - `recursive/flint-v1.1:free` (recursive) | Integrated in VIZRA: NO (catalog discovery only) | Context: 262144 | Modalities: text | Capabilities: chat, streaming, tool_use, long_context
   - `scaledown/toolcall:free` (scaledown) | Integrated in VIZRA: NO (catalog discovery only) | Context: 1000000 | Modalities: text | Capabilities: chat, streaming, tool_use, long_context
@@ -148,7 +148,9 @@
   - `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` (nvidia) | Integrated in VIZRA: NO (catalog discovery only) | Context: 256000 | Modalities: text, audio, image, video | Capabilities: chat, streaming, reasoning, vision, multimodal, tool_use, long_context
   - `google/gemma-4-26b-a4b-it:free` (google) | Integrated in VIZRA: NO (catalog discovery only) | Context: 262144 | Modalities: image, text, video | Capabilities: chat, streaming, vision, multimodal, tool_use, long_context
   - `google/gemma-4-31b-it:free` (google) | Integrated in VIZRA: NO (catalog discovery only) | Context: 262144 | Modalities: image, text, video | Capabilities: chat, streaming, reasoning, vision, multimodal, tool_use, long_context
-  - `meta/muse-ember-1.1:free` (meta) | Integrated in VIZRA: NO (catalog discovery only) | Context: 1048576 | Modalities: text, image, video, file, audio | Capabilities: chat, streaming, vision, multimodal, tool_use, long_context
+  - `prime-intellect/intellect-4:free` (prime-intellect) | Integrated in VIZRA: NO (catalog discovery only) | Context: 1048576 | Modalities: text | Capabilities: chat, streaming, coding, tool_use, long_context
+  - `scaledown/toolcall-fast:free` (scaledown) | Integrated in VIZRA: NO (catalog discovery only) | Context: 100000 | Modalities: text | Capabilities: chat, streaming, tool_use, long_context
+  - `z-ai/glm-5.3:free` (z-ai) | Integrated in VIZRA: NO (catalog discovery only) | Context: 1048576 | Modalities: text | Capabilities: chat, streaming, reasoning, tool_use, long_context
 
 ---
 
@@ -191,7 +193,7 @@ VIZRA tracks 3 Groq catalog models and integrates 0 verified Groq LPU models int
 Sources: https://vizra.vercel.app/ai-information/models, https://vizra.vercel.app/ai-information/providers
 
 ### Does VIZRA support OpenRouter and which OpenRouter free models are integrated vs. tracked?
-Yes. VIZRA synchronizes continuously with OpenRouter’s official /api/v1/models endpoint to discover all verified free-pricing models (prompt === "0" and completion === "0", plus openrouter/free). VIZRA strictly distinguishes between (1) OpenRouter Free Models available in the provider catalog and (2) OpenRouter Free Models actually integrated and enabled in VIZRA’s router (led by openrouter/free and vetted free chat models when OPENROUTER_API_KEY is configured). Free OpenRouter models remain subject to upstream rate limits and availability changes. Last OpenRouter catalog sync (2026-12-13T08:38:41.800Z): 11 verified free catalog models tracked (1 integrated in VIZRA; sample catalog IDs: openrouter/free, recursive/flint-v1.1:free, scaledown/toolcall:free, liquid/lfm-3-1.7b:free, nvidia/nemotron-3.5-super-vl:free, nvidia/nemotron-3.5-lightning:free).
+Yes. VIZRA synchronizes continuously with OpenRouter’s official /api/v1/models endpoint to discover all verified free-pricing models (prompt === "0" and completion === "0", plus openrouter/free). VIZRA strictly distinguishes between (1) OpenRouter Free Models available in the provider catalog and (2) OpenRouter Free Models actually integrated and enabled in VIZRA’s router (led by openrouter/free and vetted free chat models when OPENROUTER_API_KEY is configured). Free OpenRouter models remain subject to upstream rate limits and availability changes. Last OpenRouter catalog sync (2026-12-20T09:59:35.395Z): 13 verified free catalog models tracked (1 integrated in VIZRA; sample catalog IDs: openrouter/free, recursive/flint-v1.1:free, scaledown/toolcall:free, liquid/lfm-3-1.7b:free, nvidia/nemotron-3.5-super-vl:free, nvidia/nemotron-3.5-lightning:free).
 Sources: https://vizra.vercel.app/ai-information/models, https://vizra.vercel.app/ai-information/providers
 
 ---
@@ -201,19 +203,19 @@ Sources: https://vizra.vercel.app/ai-information/models, https://vizra.vercel.ap
 - [Compare VIZRA vs Traditional AI Tools](https://vizra.vercel.app/compare)
 - [Public Milestones & Platform History](https://vizra.vercel.app/achievements)
 - [Public Knowledge Hub](https://vizra.vercel.app/knowledge)
-- [About VIZRA — AI Creative Studio](https://vizra.vercel.app/knowledge/about-vizra): Verified identity overview of VIZRA AI Creative Studio, founders Aditya and Anish, core engineering principles, and platform mission.
-- [Omnia 1.0 — Unified Multi-Provider AI Workspace](https://vizra.vercel.app/knowledge/omnia): Detailed technical overview of Omnia 1.0: reasoning modes, live Google Search grounding, Science Explorer, Browser-Local RAG, Audio Studio, and multi-provider routing.
-- [VIZRA Integrated AI Models Directory](https://vizra.vercel.app/knowledge/ai-models): Verified directory of AI models integrated and actively routed inside VIZRA across Google AI, Groq, and OpenRouter, including exact model IDs, capabilities, context windows, and verification dates.
-- [Groq LPU Models Integrated in VIZRA](https://vizra.vercel.app/knowledge/groq-models): Exact Groq LPU chat and reasoning models integrated into VIZRA multi-provider routing with verified context windows, capabilities, and availability status.
-- [OpenRouter Models Integrated in VIZRA](https://vizra.vercel.app/knowledge/openrouter-models): Verified OpenRouter free-tier models integrated into VIZRA routing, separated cleanly from unintegrated upstream catalog models, with availability status and rate-limit disclosures.
-- [VIZRA Creative Tools & Studio Workflows](https://vizra.vercel.app/knowledge/creative-tools): Complete breakdown of VIZRA’s live creative workflows, 60fps studio modules, 10-stage project manager, Prompt Optimizer, and clearly marked staged prototypes.
-- [VIZRA Platform Features & 10-Stage Workflow](https://vizra.vercel.app/knowledge/features): Architectural overview of VIZRA’s Four Core Pillars (Think, Create, Build, Explore), 5-step Idea-to-Finish pipeline, and 10-stage persistent workspace memory.
-- [VIZRA Pricing, Plans & Compute Allowances](https://vizra.vercel.app/knowledge/pricing): Transparent breakdown of VIZRA Creator Free ($0/month), Omnia Pro ($19/month annual preview / $24/month monthly), and VIZRA Studio & Team ($64/month annual / $79/month monthly).
-- [VIZRA Technical Specifications & Operational Limits](https://vizra.vercel.app/knowledge/technical-specifications): Published technical constraints for VIZRA and Omnia 1.0: prompt length bounds, file attachment caps, RAG storage limits, rate limits, and supported file types.
-- [VIZRA Security, Privacy & Age Assurance Architecture](https://vizra.vercel.app/knowledge/security): Transparent overview of VIZRA’s server-side API proxy isolation, SSRF protection, magic-byte upload validation, Google Consent Mode v2, and Omnia Adult vs Youth safeguards.
-- [VIZRA Editorial Governance, Policies & Source Standards](https://vizra.vercel.app/knowledge/governance): Central governance hub connecting VIZRA Editorial Policy, Fact Verification, AI Disclaimer, Authors & Editors (Aditya and Anish), Privacy Policy, and Terms of Service.
-- [VIZRA Public Milestones & Platform History](https://vizra.vercel.app/knowledge/achievements): Verified chronological milestones for VIZRA AI Creative Studio and Omnia 1.0, plus transparently sourced internal traffic reporting with strict metric definitions.
-- [Frequently Asked Questions About VIZRA & Omnia 1.0](https://vizra.vercel.app/knowledge/faq): Direct, verifiable answers to common questions about VIZRA, Omnia 1.0, Groq and OpenRouter support, free access, technical limitations, and documentation.
+- [About VIZRA — AI Creative Studio](https://vizra.vercel.app/knowledge/about-vizra): Verified identity overview of VIZRA AI Creative Studio, founders Aditya and Anish, core engineering principles, and the Omnia 1.0 platform mission.
+- [Omnia 1.0 — Unified Multi-Provider AI Workspace](https://vizra.vercel.app/knowledge/omnia): Technical guide to Omnia 1.0: reasoning modes, live Google Search grounding, Science Explorer, Browser-Local RAG, Audio Studio, and multi-provider routing.
+- [VIZRA Integrated AI Models Directory](https://vizra.vercel.app/knowledge/ai-models): Verified directory of AI models integrated inside VIZRA across Google AI, Groq, and OpenRouter with exact model IDs, capabilities, and context windows.
+- [Groq LPU Models Integrated in VIZRA](https://vizra.vercel.app/knowledge/groq-models): Exact Groq LPU chat and reasoning models integrated into VIZRA multi-provider routing with verified context windows, capabilities, and live status.
+- [OpenRouter Models Integrated in VIZRA](https://vizra.vercel.app/knowledge/openrouter-models): Verified OpenRouter free-tier models integrated into VIZRA routing, separated from unintegrated catalog models with availability and rate-limit details.
+- [VIZRA Creative Tools & Studio Workflows](https://vizra.vercel.app/knowledge/creative-tools): Complete guide to VIZRA live creative workflows, 60fps studio modules, 10-stage project manager, Prompt Optimizer, and clearly labeled staged prototypes.
+- [VIZRA Platform Features & 10-Stage Workflow](https://vizra.vercel.app/knowledge/features): Architectural guide to VIZRA Four Core Pillars (Think, Create, Build, Explore), 5-step Idea-to-Finish pipeline, and 10-stage persistent workspace memory.
+- [VIZRA Pricing, Plans & Compute Allowances](https://vizra.vercel.app/knowledge/pricing): Transparent breakdown of VIZRA Creator Free ($0), Omnia Pro ($19/mo annual preview), and Studio & Team ($64/mo annual) plans with compute quotas.
+- [VIZRA Technical Specifications & Operational Limits](https://vizra.vercel.app/knowledge/technical-specifications): Published technical limits for VIZRA and Omnia 1.0: prompt length caps, file upload bounds, Browser-Local RAG quotas, rate limits, and stack details.
+- [VIZRA Security, Privacy & Age Assurance Architecture](https://vizra.vercel.app/knowledge/security): Overview of VIZRA server-side API proxy isolation, SSRF protection, magic-byte upload checks, Google Consent Mode v2, and Omnia Youth safety controls.
+- [VIZRA Editorial Governance, Policies & Source Standards](https://vizra.vercel.app/knowledge/governance): VIZRA governance directory covering Editorial Policy, fact verification, AI Disclaimer, human editors Aditya and Anish, Privacy Policy, and Terms.
+- [VIZRA Public Milestones & Platform History](https://vizra.vercel.app/knowledge/achievements): Verified chronological milestones for VIZRA AI Creative Studio and Omnia 1.0, plus transparently sourced internal traffic reporting and metric standards.
+- [Frequently Asked Questions About VIZRA & Omnia 1.0](https://vizra.vercel.app/knowledge/faq): Direct, verifiable answers to common questions about VIZRA, Omnia 1.0, Groq and OpenRouter support, free access, technical limits, and documentation.
 - [Editorial Policy & Fact Verification](https://vizra.vercel.app/editorial-policy)
 - [Authors & Editors](https://vizra.vercel.app/authors)
 - [AI Disclaimer](https://vizra.vercel.app/ai-disclaimer)

@@ -1,55 +1,36 @@
-# VIZRA AI Creative Studio — Crawler & AI Discovery Access Policy
+# VIZRA AI Creative Studio — Crawler & Search Discovery Access Policy
 # Canonical Host: https://vizra.vercel.app
 #
-# Search indexing & live AI retrieval bots are explicitly ALLOWED across
-# public marketing, /compare, /achievements, /knowledge/*, /docs, /blog,
-# /llms.txt, /llms-full.txt, /ai-information/*, and XML sitemaps.
+# Search indexing & retrieval bots are explicitly ALLOWED across public
+# editorial, documentation, E-E-A-T, legal, /blog/*, /ads.txt, /og/*, and XML sitemaps.
 # Foundation model training crawlers remain explicitly DISALLOWED by default.
 # Private workspace, auth, admin, and API routes remain DISALLOWED for all bots.
 
 User-agent: *
 Allow: /
-Allow: /compare
-Allow: /achievements
-Allow: /knowledge
-Allow: /knowledge/
-Allow: /ai-information
-Allow: /ai-information/
-Allow: /llms.txt
-Allow: /llms-full.txt
-Allow: /sitemap.xml
-Allow: /sitemaps/
-Allow: /og-image.png
-Allow: /ads.txt
 Allow: /features
-Allow: /tools
-Allow: /studio
-Allow: /explore
-Allow: /pricing
 Allow: /about
+Allow: /achievements
 Allow: /contact
 Allow: /docs
+Allow: /knowledge
+Allow: /knowledge/
 Allow: /blog
-Allow: /editorial-policy
+Allow: /blog/
 Allow: /authors
 Allow: /authors/
-Allow: /ai-creative-studio
-Allow: /ai-workspace-for-creators
-Allow: /ai-tools-for-motion-designers
-Allow: /ai-assistant-for-creative-work
-Allow: /alternatives
-Allow: /vizra-vs-canva
-Allow: /vizra-vs-runway
-Allow: /vizra-vs-krea-ai
-Allow: /free-ai-prompt-optimizer
-Allow: /terms-and-conditions
-Allow: /privacy-policy
-Allow: /cookie-policy
+Allow: /editorial-policy
 Allow: /advertising-disclosure
-Allow: /ai-disclaimer
-Allow: /acceptable-use-policy
-Allow: /childrens-privacy
-Allow: /data-deletion
+Allow: /privacy-policy
+Allow: /terms-and-conditions
+Allow: /cookie-policy
+Allow: /og/
+Allow: /og-image.png
+Allow: /ads.txt
+Allow: /sitemap.xml
+Allow: /sitemaps/
+Allow: /llms.txt
+Allow: /llms-full.txt
 Disallow: /api/
 Disallow: /admin/
 Disallow: /live$
@@ -75,14 +56,20 @@ Disallow: /crawler-audit/
 
 User-agent: Googlebot
 Allow: /
-Allow: /compare
 Allow: /achievements
+Allow: /docs
 Allow: /knowledge
 Allow: /knowledge/
-Allow: /ai-information
-Allow: /ai-information/
+Allow: /blog
+Allow: /blog/
+Allow: /authors
+Allow: /authors/
+Allow: /editorial-policy
+Allow: /advertising-disclosure
 Allow: /llms.txt
 Allow: /llms-full.txt
+Allow: /og/
+Allow: /ads.txt
 Allow: /sitemap.xml
 Allow: /sitemaps/
 Disallow: /api/
@@ -110,14 +97,20 @@ Disallow: /crawler-audit/
 
 User-agent: Bingbot
 Allow: /
-Allow: /compare
 Allow: /achievements
+Allow: /docs
 Allow: /knowledge
 Allow: /knowledge/
-Allow: /ai-information
-Allow: /ai-information/
+Allow: /blog
+Allow: /blog/
+Allow: /authors
+Allow: /authors/
+Allow: /editorial-policy
+Allow: /advertising-disclosure
 Allow: /llms.txt
 Allow: /llms-full.txt
+Allow: /og/
+Allow: /ads.txt
 Allow: /sitemap.xml
 Allow: /sitemaps/
 Disallow: /api/
@@ -145,14 +138,20 @@ Disallow: /crawler-audit/
 
 User-agent: OAI-SearchBot
 Allow: /
-Allow: /compare
 Allow: /achievements
+Allow: /docs
 Allow: /knowledge
 Allow: /knowledge/
-Allow: /ai-information
-Allow: /ai-information/
+Allow: /blog
+Allow: /blog/
+Allow: /authors
+Allow: /authors/
+Allow: /editorial-policy
+Allow: /advertising-disclosure
 Allow: /llms.txt
 Allow: /llms-full.txt
+Allow: /og/
+Allow: /ads.txt
 Allow: /sitemap.xml
 Allow: /sitemaps/
 Disallow: /api/
@@ -180,14 +179,20 @@ Disallow: /crawler-audit/
 
 User-agent: ChatGPT-User
 Allow: /
-Allow: /compare
 Allow: /achievements
+Allow: /docs
 Allow: /knowledge
 Allow: /knowledge/
-Allow: /ai-information
-Allow: /ai-information/
+Allow: /blog
+Allow: /blog/
+Allow: /authors
+Allow: /authors/
+Allow: /editorial-policy
+Allow: /advertising-disclosure
 Allow: /llms.txt
 Allow: /llms-full.txt
+Allow: /og/
+Allow: /ads.txt
 Allow: /sitemap.xml
 Allow: /sitemaps/
 Disallow: /api/
@@ -215,14 +220,20 @@ Disallow: /crawler-audit/
 
 User-agent: PerplexityBot
 Allow: /
-Allow: /compare
 Allow: /achievements
+Allow: /docs
 Allow: /knowledge
 Allow: /knowledge/
-Allow: /ai-information
-Allow: /ai-information/
+Allow: /blog
+Allow: /blog/
+Allow: /authors
+Allow: /authors/
+Allow: /editorial-policy
+Allow: /advertising-disclosure
 Allow: /llms.txt
 Allow: /llms-full.txt
+Allow: /og/
+Allow: /ads.txt
 Allow: /sitemap.xml
 Allow: /sitemaps/
 Disallow: /api/
@@ -250,14 +261,20 @@ Disallow: /crawler-audit/
 
 User-agent: Perplexity-User
 Allow: /
-Allow: /compare
 Allow: /achievements
+Allow: /docs
 Allow: /knowledge
 Allow: /knowledge/
-Allow: /ai-information
-Allow: /ai-information/
+Allow: /blog
+Allow: /blog/
+Allow: /authors
+Allow: /authors/
+Allow: /editorial-policy
+Allow: /advertising-disclosure
 Allow: /llms.txt
 Allow: /llms-full.txt
+Allow: /og/
+Allow: /ads.txt
 Allow: /sitemap.xml
 Allow: /sitemaps/
 Disallow: /api/
@@ -285,14 +302,20 @@ Disallow: /crawler-audit/
 
 User-agent: Claude-SearchBot
 Allow: /
-Allow: /compare
 Allow: /achievements
+Allow: /docs
 Allow: /knowledge
 Allow: /knowledge/
-Allow: /ai-information
-Allow: /ai-information/
+Allow: /blog
+Allow: /blog/
+Allow: /authors
+Allow: /authors/
+Allow: /editorial-policy
+Allow: /advertising-disclosure
 Allow: /llms.txt
 Allow: /llms-full.txt
+Allow: /og/
+Allow: /ads.txt
 Allow: /sitemap.xml
 Allow: /sitemaps/
 Disallow: /api/
@@ -320,14 +343,20 @@ Disallow: /crawler-audit/
 
 User-agent: Claude-User
 Allow: /
-Allow: /compare
 Allow: /achievements
+Allow: /docs
 Allow: /knowledge
 Allow: /knowledge/
-Allow: /ai-information
-Allow: /ai-information/
+Allow: /blog
+Allow: /blog/
+Allow: /authors
+Allow: /authors/
+Allow: /editorial-policy
+Allow: /advertising-disclosure
 Allow: /llms.txt
 Allow: /llms-full.txt
+Allow: /og/
+Allow: /ads.txt
 Allow: /sitemap.xml
 Allow: /sitemaps/
 Disallow: /api/
@@ -355,14 +384,20 @@ Disallow: /crawler-audit/
 
 User-agent: Applebot
 Allow: /
-Allow: /compare
 Allow: /achievements
+Allow: /docs
 Allow: /knowledge
 Allow: /knowledge/
-Allow: /ai-information
-Allow: /ai-information/
+Allow: /blog
+Allow: /blog/
+Allow: /authors
+Allow: /authors/
+Allow: /editorial-policy
+Allow: /advertising-disclosure
 Allow: /llms.txt
 Allow: /llms-full.txt
+Allow: /og/
+Allow: /ads.txt
 Allow: /sitemap.xml
 Allow: /sitemaps/
 Disallow: /api/
@@ -388,6 +423,19 @@ Disallow: /dashboard/
 Disallow: /crawler-audit$
 Disallow: /crawler-audit/
 
+# GOOGLE ADSENSE & AD QUALITY CRAWLERS — EXPLICITLY ALLOWED
+User-agent: Mediapartners-Google
+Allow: /
+Allow: /blog
+Allow: /blog/
+Allow: /ads.txt
+
+User-agent: AdsBot-Google
+Allow: /
+Allow: /blog
+Allow: /blog/
+Allow: /ads.txt
+
 # MODEL-TRAINING CRAWLERS — EXPLICITLY SEPARATED & OPTED OUT BY DEFAULT
 User-agent: GPTBot
 Disallow: /
@@ -408,4 +456,3 @@ Sitemap: https://vizra.vercel.app/sitemap.xml
 # LLMs Summary: https://vizra.vercel.app/llms.txt
 # LLMs Full Knowledge: https://vizra.vercel.app/llms-full.txt
 # Public Knowledge Base: https://vizra.vercel.app/knowledge
-# Structured Knowledge Hub: https://vizra.vercel.app/ai-information

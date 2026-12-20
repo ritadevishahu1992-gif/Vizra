@@ -284,21 +284,22 @@ async function runTests() {
     // 7. Live HTTP Endpoint Checks on Port 3000
     const healthRes = await httpRequest('/api/health');
     const configRes = await httpRequest('/api/config/status');
+    const healthRaw = healthRes.raw || '';
     const configRaw = configRes.raw || '';
     const statusClean =
       healthRes.status === 200 &&
       healthRes.body?.coreReadyWithMinimalConfig === true &&
-      configRes.status === 200 &&
-      Array.isArray(configRes.body?.integrations) &&
-      configRes.body.integrations.length === 11 &&
+      !healthRaw.includes('BEGIN PRIVATE KEY') &&
+      !healthRaw.includes('AIza') &&
+      (configRes.status === 401 || configRes.status === 403) &&
       !configRaw.includes('BEGIN PRIVATE KEY') &&
       !configRaw.includes('AIza');
 
     record(
       'ENV-07',
-      'Live /api/health and /api/config/status respond 200 with zero leaked secrets',
+      'Live /api/health responds 200 and /api/config/status fails closed without auth (zero leaked secrets)',
       statusClean,
-      `health=${healthRes.status}, config=${configRes.status}, integrations=${configRes.body?.integrations?.length || 0}`
+      `health=${healthRes.status}, configUnauth=${configRes.status}`
     );
 
     // 8. Admin Placeholder Bypass Rejection Across Privileged Endpoints
