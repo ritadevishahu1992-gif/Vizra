@@ -108,6 +108,14 @@ export interface PersistedAuthSessionSnapshot {
   restoredFromStorageAt: number;
 }
 
+export type LoginModalReason = 'default' | 'project_submission';
+
+export interface LoginModalOptions {
+  reason?: LoginModalReason;
+  initialMode?: 'signin' | 'signup';
+  onAuthenticated?: () => void;
+}
+
 interface AuthContextType {
   user: AuthUser | null;
   authProvider: AuthProviderType;
@@ -120,7 +128,9 @@ interface AuthContextType {
   error: string | null;
   statusMessage: string | null;
   isLoginModalOpen: boolean;
-  openLoginModal: () => void;
+  loginModalReason: LoginModalReason;
+  loginModalInitialMode: 'signin' | 'signup';
+  openLoginModal: (options?: LoginModalOptions | React.MouseEvent<HTMLElement>) => void;
   closeLoginModal: () => void;
   clearAuthMessages: () => void;
   signInWithGitHub: () => Promise<void>;
@@ -154,6 +164,8 @@ const AuthContext = createContext<AuthContextType>({
   error: null,
   statusMessage: null,
   isLoginModalOpen: false,
+  loginModalReason: 'default',
+  loginModalInitialMode: 'signin',
   openLoginModal: () => {},
   closeLoginModal: () => {},
   clearAuthMessages: () => {},
@@ -216,11 +228,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [error, setError] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState<boolean>(false);
+  const [loginModalReason, setLoginModalReason] = useState<LoginModalReason>('default');
+  const [loginModalInitialMode, setLoginModalInitialMode] = useState<'signin' | 'signup'>('signin');
 
   const supabaseSessionRef = useRef<SupabaseSession | null>(null);
   const supabaseModRef = useRef<SupabaseModule | null>(null);
   const authSubscriptionRef = useRef<{ unsubscribe: () => void } | null>(null);
   const mountedRef = useRef(true);
+  const pendingAuthCallbackRef = useRef<(() => void) | null>(null);
 
   const authProvider: AuthProviderType = supabaseUser ? 'supabase' : null;
   const user: AuthUser | null = mappedUser;
@@ -229,6 +244,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     supabaseSessionRef.current = supabaseSession;
   }, [supabaseSession]);
+
+  // Run any context-triggered post-auth callback (e.g. resuming project submission) once verified
+  useEffect(() => {
+    if (user && user.emailVerified && pendingAuthCallbackRef.current) {
+      const cb = pendingAuthCallbackRef.current;
+      pendingAuthCallbackRef.current = null;
+      setLoginModalReason('default');
+      setLoginModalInitialMode('signin');
+      setIsLoginModalOpen(false);
+      cb();
+    }
+  }, [user]);
 
   const applySupabaseState = (
     mod: SupabaseModule,
@@ -369,14 +396,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setStatusMessage(null);
   };
 
-  const openLoginModal = () => {
+  const openLoginModal = (options?: LoginModalOptions | React.MouseEvent<HTMLElement>) => {
+    const resolvedOptions =
+      options && !('nativeEvent' in options) ? options : undefined;
     clearAuthMessages();
+    setLoginModalReason(resolvedOptions?.reason || 'default');
+    setLoginModalInitialMode(resolvedOptions?.initialMode || 'signin');
+    pendingAuthCallbackRef.current = resolvedOptions?.onAuthenticated || null;
     setIsLoginModalOpen(true);
     void ensureSupabaseInitialized();
   };
 
   const closeLoginModal = () => {
     setIsLoginModalOpen(false);
+    setLoginModalReason('default');
+    setLoginModalInitialMode('signin');
+    pendingAuthCallbackRef.current = null;
   };
 
   const dispatchServerLoginNotification = async (
@@ -1084,6 +1119,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         error,
         statusMessage,
         isLoginModalOpen,
+        loginModalReason,
+        loginModalInitialMode,
         openLoginModal,
         closeLoginModal,
         clearAuthMessages,

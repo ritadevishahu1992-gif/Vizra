@@ -33,6 +33,7 @@ import {
   UploadCloud,
   Sparkles,
   ShieldCheck,
+  Send,
 } from 'lucide-react';
 import { VizraLogo } from '../VizraLogo';
 import { ragVectorStore } from '../../services/ragVectorStore';
@@ -43,6 +44,7 @@ interface ProjectWorkspaceProps {
   onBackToChat: () => void;
   onProjectUpdated: (updated: Project) => void;
   onRefineWithOmnia?: (stage: ProjectWorkflowStage) => void;
+  onSubmitProject?: (project: Project) => void;
 }
 
 export const ProjectWorkspace: React.FC<ProjectWorkspaceProps> = ({
@@ -50,6 +52,7 @@ export const ProjectWorkspace: React.FC<ProjectWorkspaceProps> = ({
   onBackToChat,
   onProjectUpdated,
   onRefineWithOmnia,
+  onSubmitProject,
 }) => {
   const [activeTab, setActiveTab] = useState<'workflow' | 'memory' | 'knowledge' | 'tasks' | 'notes'>('workflow');
   const [projectDocs, setProjectDocs] = useState<RAGDocument[]>(() => {
@@ -220,6 +223,18 @@ export const ProjectWorkspace: React.FC<ProjectWorkspaceProps> = ({
             <Download size={13} className="text-[#eb3b2d]" />
             <span className="hidden sm:inline">Export Brief</span>
           </button>
+
+          {onSubmitProject && (
+            <button
+              type="button"
+              onClick={() => onSubmitProject(project)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#DC2626] hover:bg-red-700 text-xs font-semibold text-white transition-colors cursor-pointer whitespace-nowrap"
+              title="Submit this project for review and management"
+            >
+              <Send size={13} />
+              <span>Submit Project</span>
+            </button>
+          )}
         </div>
       </div>
 

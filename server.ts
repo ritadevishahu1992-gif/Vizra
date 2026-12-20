@@ -25,6 +25,7 @@ import {
   publicApiRateLimiter,
   authBruteForceRateLimiter,
   chatRateLimiter,
+  guestChatRateLimiter,
   scienceRateLimiter,
   musicRateLimiter,
   adminRateLimiter,
@@ -1725,6 +1726,50 @@ Revise only where necessary. Do not expose this checklist or describe internal r
     return { allowed: true, uid: verified.uid, auth: verified };
   }
 
+  /**
+   * Allows anonymous visitors to use AI chat under a dedicated guest rate limit
+   * with strict isolation from authenticated user credits, memory, and Firestore data.
+   * If an Authorization header IS provided, it is validated strictly (invalid/expired/unverified
+   * tokens still fail closed with 401/403).
+   */
+  async function allowGuestOrVerifiedSessionForChat(
+    req: express.Request,
+    res: express.Response,
+    requestId?: string
+  ): Promise<{ allowed: boolean; isGuest: boolean; uid?: string; auth?: VerifiedAuthEvent }> {
+    const authHeader = req.headers.authorization;
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      const verified = await requireVerifiedSessionForPaidAi(req, res, requestId);
+      if (!verified.allowed) {
+        return { allowed: false, isGuest: false };
+      }
+      return { allowed: true, isGuest: false, uid: verified.uid, auth: verified.auth };
+    }
+
+    const guestKey = `guest_chat:${resolveChatCallerKey(req)}`;
+    const guestLimit = await guestChatRateLimiter.checkAsync(guestKey, 25);
+    res.setHeader('X-Vizra-Auth-Mode', 'guest');
+    res.setHeader('X-RateLimit-Limit', String(guestLimit.limit));
+    res.setHeader('X-RateLimit-Remaining', String(guestLimit.remaining));
+    if (!guestLimit.allowed) {
+      const retryAfterSec = Math.max(1, Math.ceil(guestLimit.resetMs / 1000));
+      res.setHeader('Retry-After', String(retryAfterSec));
+      sendSafeErrorResponse(res, {
+        status: 429,
+        code: 'GUEST_CHAT_RATE_LIMITED',
+        category: 'RATE_LIMIT_EXCEEDED',
+        message:
+          'You have reached the guest chat allowance for now. Please try again shortly, or sign in for expanded access.',
+        requestId: requestId || (req as any).id || 'guest_rate_limited',
+        retryable: true,
+        extra: { retryAfterSec, guestMode: true },
+      });
+      return { allowed: false, isGuest: true };
+    }
+
+    return { allowed: true, isGuest: true };
+  }
+
   // Request status & interrupted-request recovery endpoint (strict caller ownership & capability check)
   app.get('/api/chat/status/:requestId', async (req, res) => {
     const rawId = typeof req.params.requestId === 'string' ? req.params.requestId.trim() : '';
@@ -1971,10 +2016,11 @@ Revise only where necessary. Do not expose this checklist or describe internal r
         return;
       }
 
-      const paidChatAuth = await requireVerifiedSessionForPaidAi(req, res, requestId);
-      if (!paidChatAuth.allowed || !paidChatAuth.uid) {
+      const paidChatAuth = await allowGuestOrVerifiedSessionForChat(req, res, requestId);
+      if (!paidChatAuth.allowed) {
         return;
       }
+      const isGuestChatTurn = paidChatAuth.isGuest || !paidChatAuth.uid;
 
       if (!ai && !getGroqApiKey() && !getOpenRouterApiKey()) {
         logAiRequestTelemetry({
@@ -2019,7 +2065,7 @@ Revise only where necessary. Do not expose this checklist or describe internal r
 
       // Determine verified caller identity key for per-user concurrency, durability, ownership & credits
       const userKey = resolveChatCallerKey(req, paidChatAuth.uid);
-      const chatCreditTenantKey = `uid:${paidChatAuth.uid}`;
+      const chatCreditTenantKey = paidChatAuth.uid ? `uid:${paidChatAuth.uid}` : '';
       const chatCreditCategory: 'reasoning' | 'grounding' = needWebResearch ? 'grounding' : 'reasoning';
 
       // Explicit idempotency key (from header or body) enables safe retries & replay without double-processing
@@ -2237,29 +2283,32 @@ Revise only where necessary. Do not expose this checklist or describe internal r
         }
       }
 
-      // 4b. Authoritative server-side credit reservation before live model execution
-      const chatCreditReservation = reserveServerAiCredit(
-        chatCreditTenantKey,
-        1,
-        chatCreditCategory,
-        `Omnia 1.0 ${mode} turn`
-      );
-      if (chatCreditReservation.ok === false) {
-        sendSafeErrorResponse(res, {
-          status: 402,
-          code: 'CREDIT_LIMIT_EXCEEDED',
-          category: 'PROVIDER_QUOTA',
-          message: chatCreditReservation.message,
-          requestId,
-          retryable: false,
-          extra: {
-            remaining: chatCreditReservation.remaining,
-            limit: chatCreditReservation.limit,
-          },
-        });
-        return;
+      // 4b. Authoritative server-side credit reservation before live model execution (authenticated users only; guests are isolated & rate-limited)
+      let chatCreditCharged = false;
+      if (!isGuestChatTurn && chatCreditTenantKey) {
+        const chatCreditReservation = reserveServerAiCredit(
+          chatCreditTenantKey,
+          1,
+          chatCreditCategory,
+          `Omnia 1.0 ${mode} turn`
+        );
+        if (chatCreditReservation.ok === false) {
+          sendSafeErrorResponse(res, {
+            status: 402,
+            code: 'CREDIT_LIMIT_EXCEEDED',
+            category: 'PROVIDER_QUOTA',
+            message: chatCreditReservation.message,
+            requestId,
+            retryable: false,
+            extra: {
+              remaining: chatCreditReservation.remaining,
+              limit: chatCreditReservation.limit,
+            },
+          });
+          return;
+        }
+        chatCreditCharged = true;
       }
-      let chatCreditCharged = true;
 
       // 5. Persist durable queued record immediately so the request is tracked across retries/restarts
       await durableChatRequestStore.createQueuedRecord({
@@ -7092,6 +7141,17 @@ Core Responsibilities:
       reviewedAt?: string;
       reviewedBy?: string;
     }>;
+    projectSubmissions: Array<{
+      id: string;
+      ownerUid: string;
+      sourceProjectId?: string;
+      title: string;
+      category: string;
+      description: string;
+      notes?: string;
+      status: 'submitted' | 'in_review' | 'received';
+      submittedAt: string;
+    }>;
   }
 
   function scrubSafetyPii(text: string): string {
@@ -7121,12 +7181,13 @@ Core Responsibilities:
           contacts: Array.isArray(parsed?.contacts) ? parsed.contacts : [],
           earlyAccess: Array.isArray(parsed?.earlyAccess) ? parsed.earlyAccess : [],
           safetyReports: Array.isArray(parsed?.safetyReports) ? parsed.safetyReports : [],
+          projectSubmissions: Array.isArray(parsed?.projectSubmissions) ? parsed.projectSubmissions : [],
         };
       }
     } catch (e) {
       console.warn('[Submissions Store] Failed to read store:', e);
     }
-    return { contacts: [], earlyAccess: [], safetyReports: [] };
+    return { contacts: [], earlyAccess: [], safetyReports: [], projectSubmissions: [] };
   }
 
   function saveSubmissionsStore(data: SubmissionsStoreData): void {
@@ -7140,6 +7201,92 @@ Core Responsibilities:
       console.warn('[Submissions Store] Failed to write store:', e);
     }
   }
+
+  // Protected Project Submission Endpoints (verified user authentication strictly required)
+  const ALLOWED_PROJECT_CATEGORIES = new Set([
+    'video',
+    'animation',
+    'campaign',
+    'app',
+    'research',
+    'writing',
+    'general',
+  ]);
+
+  app.post('/api/projects/submit', generalApiRateLimiter.getMiddleware(), async (req, res) => {
+    const authResult = await requireVerifiedSessionForPaidAi(req, res);
+    if (!authResult.allowed || !authResult.uid) {
+      return;
+    }
+
+    const { title, category, description, notes, sourceProjectId } = req.body || {};
+    const cleanTitle = typeof title === 'string' ? title.trim().slice(0, 160) : '';
+    const cleanDescription = typeof description === 'string' ? description.trim().slice(0, 4000) : '';
+    const cleanNotes = typeof notes === 'string' ? notes.trim().slice(0, 4000) : '';
+    const rawCategory = typeof category === 'string' ? category.trim().toLowerCase() : 'general';
+    const cleanCategory = ALLOWED_PROJECT_CATEGORIES.has(rawCategory) ? rawCategory : 'general';
+    const cleanSourceId =
+      typeof sourceProjectId === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(sourceProjectId.trim())
+        ? sourceProjectId.trim()
+        : undefined;
+
+    if (cleanTitle.length < 3 || cleanDescription.length < 10) {
+      sendSafeErrorResponse(res, {
+        status: 400,
+        code: 'INVALID_PROJECT_SUBMISSION',
+        category: 'INVALID_REQUEST',
+        message: 'Please provide a project title (at least 3 characters) and description (at least 10 characters).',
+        requestId: (req as any).id || 'invalid_project_submission',
+      });
+      return;
+    }
+
+    const store = loadSubmissionsStore();
+    const record = {
+      id: `prj_${Date.now().toString(36)}_${crypto.randomBytes(3).toString('hex')}`,
+      ownerUid: authResult.uid,
+      ...(cleanSourceId ? { sourceProjectId: cleanSourceId } : {}),
+      title: cleanTitle,
+      category: cleanCategory,
+      description: cleanDescription,
+      ...(cleanNotes ? { notes: cleanNotes } : {}),
+      status: 'submitted' as const,
+      submittedAt: new Date().toISOString(),
+    };
+
+    store.projectSubmissions.unshift(record);
+    if (store.projectSubmissions.length > 1000) {
+      store.projectSubmissions = store.projectSubmissions.slice(0, 1000);
+    }
+    saveSubmissionsStore(store);
+
+    res.status(201).json({
+      success: true,
+      submissionId: record.id,
+      status: record.status,
+      submittedAt: record.submittedAt,
+      projectTitle: record.title,
+      category: record.category,
+    });
+  });
+
+  app.get('/api/projects/submissions', generalApiRateLimiter.getMiddleware(), async (req, res) => {
+    const authResult = await requireVerifiedSessionForPaidAi(req, res);
+    if (!authResult.allowed || !authResult.uid) {
+      return;
+    }
+
+    const store = loadSubmissionsStore();
+    const owned = store.projectSubmissions
+      .filter((item) => item.ownerUid === authResult.uid)
+      .map(({ ownerUid: _ownerUid, ...safeItem }) => safeItem);
+
+    res.status(200).json({
+      success: true,
+      count: owned.length,
+      submissions: owned,
+    });
+  });
 
   app.post('/api/contact', contactRateLimiter.getMiddleware(), (req, res) => {
     const { name, email, topic, message } = req.body || {};

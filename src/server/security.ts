@@ -574,6 +574,12 @@ export const chatRateLimiter = new SlidingWindowRateLimiter({
   name: 'chat',
 });
 
+export const guestChatRateLimiter = new SlidingWindowRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 25,
+  name: 'guest_chat',
+});
+
 export const scienceRateLimiter = new SlidingWindowRateLimiter({
   windowMs: 60 * 1000,
   max: 60,

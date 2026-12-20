@@ -115,7 +115,12 @@ VISUAL: Singularity pulses into the minimalist Vizra mark. Absolute silence.`,
   },
 ];
 
-export function createProjectFromPrompt(title: string, promptText: string, category: Project['category'] = 'video'): Project {
+export function createProjectFromPrompt(
+  title: string,
+  promptText: string,
+  category: Project['category'] = 'video',
+  options?: { persist?: boolean }
+): Project {
   const stages: ProjectWorkflowStage[] = DEFAULT_STAGE_TEMPLATES.map((tmpl, idx) => ({
     id: `stage-${idx + 1}`,
     index: idx + 1,
@@ -148,7 +153,9 @@ export function createProjectFromPrompt(title: string, promptText: string, categ
     files: [],
   };
 
-  saveProject(project);
+  if (options?.persist !== false) {
+    saveProject(project);
+  }
   return project;
 }
 

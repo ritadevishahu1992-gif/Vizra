@@ -30,6 +30,8 @@ export type AuthTabMode = 'signin' | 'signup' | 'forgot';
 export const LoginModal: React.FC = () => {
   const {
     isLoginModalOpen,
+    loginModalReason,
+    loginModalInitialMode,
     closeLoginModal,
     signInWithGitHub,
     signInWithEmail,
@@ -42,6 +44,7 @@ export const LoginModal: React.FC = () => {
   } = useAuth();
 
   const [mode, setMode] = useState<AuthTabMode>('signin');
+  const isProjectSubmissionTrigger = loginModalReason === 'project_submission';
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -53,6 +56,13 @@ export const LoginModal: React.FC = () => {
   const emailInputRef = useRef<HTMLInputElement | null>(null);
 
   const isVisible = Boolean(isLoginModalOpen && !(user && user.emailVerified));
+
+  useEffect(() => {
+    if (isLoginModalOpen) {
+      setMode(loginModalInitialMode);
+      setLocalValidationError(null);
+    }
+  }, [isLoginModalOpen, loginModalInitialMode]);
 
   const passwordMetrics = useMemo(() => {
     const hasLength = password.length >= 8;
@@ -262,14 +272,23 @@ export const LoginModal: React.FC = () => {
 
             <div className="pt-4 space-y-2.5">
               <span className="inline-block px-2.5 py-0.5 rounded-md bg-[#DC2626]/20 border border-[#DC2626]/35 text-[10px] font-mono uppercase tracking-wider text-[#F87171]">
-                Powered by Omnia
+                {isProjectSubmissionTrigger ? 'Project Submission' : 'Powered by Omnia'}
               </span>
               <h3 className="text-2xl font-serif font-normal tracking-tight text-white leading-snug">
-                Think, explore, and create in one intelligent workspace.
+                {isProjectSubmissionTrigger
+                  ? 'One Last Step Before Project Submission'
+                  : 'Think, explore, and create in one intelligent workspace.'}
               </h3>
               <p className="text-xs text-neutral-300 leading-relaxed">
-                Sign in to save your Omnia conversations, keep creative projects synced across devices, and access your full studio history.
+                {isProjectSubmissionTrigger
+                  ? "You've reached the project submission stage. To help us receive, review and manage your project properly, please sign in or create an account."
+                  : 'Sign in to save your Omnia conversations, keep creative projects synced across devices, and access your full studio history.'}
               </p>
+              {isProjectSubmissionTrigger && (
+                <p className="text-[11px] text-neutral-400 leading-relaxed pt-1 border-t border-white/[0.08]">
+                  Your AI chat experience does not require an account. Authentication is only needed for project submission.
+                </p>
+              )}
             </div>
           </div>
 
@@ -348,18 +367,28 @@ export const LoginModal: React.FC = () => {
                 id="login-title"
                 className="text-xl sm:text-2xl font-serif font-normal tracking-tight text-neutral-950 dark:text-white"
               >
-                {mode === 'signin' && 'Sign in to VIZRA'}
-                {mode === 'signup' && 'Create your VIZRA account'}
-                {mode === 'forgot' && 'Reset your password'}
+                {mode === 'forgot'
+                  ? 'Reset your password'
+                  : isProjectSubmissionTrigger
+                  ? 'One Last Step Before Project Submission'
+                  : mode === 'signin'
+                  ? 'Sign in to VIZRA'
+                  : 'Create your VIZRA account'}
               </h2>
               <p className="text-xs text-neutral-600 dark:text-neutral-400 mt-1 leading-relaxed">
-                {mode === 'signin' &&
-                  'Continue with GitHub or sign in with your email and password.'}
-                {mode === 'signup' &&
-                  'Create a free account to save chats, projects, and creative preferences.'}
-                {mode === 'forgot' &&
-                  'Enter your account email and we will send a password reset link.'}
+                {mode === 'forgot'
+                  ? 'Enter your account email and we will send a password reset link.'
+                  : isProjectSubmissionTrigger
+                  ? "You've reached the project submission stage. To help us receive, review and manage your project properly, please sign in or create an account."
+                  : mode === 'signin'
+                  ? 'Continue with GitHub or sign in with your email and password.'
+                  : 'Create a free account to save chats, projects, and creative preferences.'}
               </p>
+              {isProjectSubmissionTrigger && mode !== 'forgot' && (
+                <p className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-2 px-3 py-2 rounded-lg bg-neutral-100 dark:bg-white/[0.04] border border-neutral-200 dark:border-white/[0.08] leading-relaxed">
+                  Your AI chat experience does not require an account. Authentication is only needed for project submission.
+                </p>
+              )}
             </div>
 
             {/* Error Alert */}

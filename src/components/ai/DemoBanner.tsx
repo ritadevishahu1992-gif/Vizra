@@ -60,9 +60,9 @@ export const DemoBanner: React.FC<DemoBannerProps> = ({ onOpenSettings }) => {
     <div className="bg-neutral-100 dark:bg-neutral-950 border-b border-neutral-200 dark:border-neutral-900 px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] select-none text-neutral-700 dark:text-neutral-400">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" aria-hidden="true" />
-        <span className="font-semibold text-neutral-950 dark:text-neutral-200">Guest Session:</span>
+        <span className="font-semibold text-neutral-950 dark:text-neutral-200">Guest Mode:</span>
         <span>
-          Explore Omnia right away, or sign in to save your chat history, projects, and monthly usage allowance.
+          Chat freely without an account — sign in is only required when you submit a project.
         </span>
       </div>
 

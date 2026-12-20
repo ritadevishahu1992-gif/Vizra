@@ -30,6 +30,7 @@ import { evaluateSafeMath, MathEvaluationResult } from '../utils/mathReasoning';
 import { validateCodeSnippet } from '../utils/codeValidator';
 import { fetchWithRetry, classifyApiError, HIGH_TRAFFIC_MESSAGE, getOrCreateVizraClientId } from '../utils/apiErrorHandler';
 import { getActiveSupabaseAccessToken } from '../lib/supabase';
+import { getOrCreateGuestClientId } from './pendingProjectSubmission';
 
 export type UserIntent =
   | 'CHAT'
@@ -438,26 +439,19 @@ async function postChatToServer(
 
   try {
     const idToken = await getActiveSupabaseAccessToken().catch(() => null);
-    if (!idToken) {
-      return {
-        ok: false,
-        requestId,
-        error: {
-          message:
-            'Sign in with a verified VIZRA account to run live Omnia 1.0 AI models and use studio credits.',
-          category: 'AUTH_FAILURE',
-          retryable: false,
-        },
-      };
-    }
-
     const requestHeaders: Record<string, string> = {
       'Content-Type': 'application/json',
       Accept: useStream ? 'text/event-stream, application/json' : 'application/json',
       'X-Request-Id': requestId,
       'X-Idempotency-Key': idempotencyKey,
-      Authorization: `Bearer ${idToken}`,
     };
+
+    if (idToken) {
+      requestHeaders.Authorization = `Bearer ${idToken}`;
+    } else {
+      requestHeaders['X-Vizra-Guest-Mode'] = 'true';
+      requestHeaders['X-Vizra-Client-Id'] = getOrCreateGuestClientId();
+    }
 
     const res = await fetchWithRetry(
       '/api/chat',
@@ -1614,12 +1608,11 @@ export async function sendMessage(options: SendMessageOptions): Promise<SendMess
   }
 
   // -------------------------------------------------------------
-  // INTENT: CHAT (Authenticated users route through real Omnia multi-provider AI gateway;
-  // unauthenticated users receive lightweight offline preview greetings)
+  // INTENT: CHAT (Both guests and authenticated users route through Omnia gateway)
   // -------------------------------------------------------------
   else if (intent === 'CHAT') {
     let handledByLiveServer = false;
-    if (isAuthenticatedUser) {
+    {
       const chatOutcome = await postChatToServer(
         {
           prompt: rawPrompt,
@@ -1739,8 +1732,7 @@ export async function sendMessage(options: SendMessageOptions): Promise<SendMess
       mentionsArticleOrDocument;
 
     const explicitlySelectedExternalProvider =
-      isAuthenticatedUser &&
-      (options.provider === 'groq' || options.provider === 'openrouter');
+      options.provider === 'groq' || options.provider === 'openrouter';
 
     const directAns =
       !needWebResearch && !hasRetrievedOrAttachedContext && !explicitlySelectedExternalProvider
@@ -1749,12 +1741,7 @@ export async function sendMessage(options: SendMessageOptions): Promise<SendMess
     if (directAns) {
       responseText = directAns;
     } else {
-      if (!isAuthenticatedUser) {
-        responseText =
-          lang === 'hinglish'
-            ? '**Guest Session:** Quick answers aur workspace previews guest mode mein chalte hain. Live Omnia AI reasoning, web citations, aur file analysis ke liye top bar se apna VIZRA account **Sign In** karein (free account included).'
-            : '**Guest Session:** Quick local answers and workspace previews are available right away. Click **Sign In** in the top bar with a free VIZRA account to unlock live Omnia AI responses, web-backed citations, and file analysis.';
-      } else {
+      {
         // 3. Check temporary source cache (if not time-sensitive)
         const isTimeSensitive = /\b(latest|current|recent|today|now|2025|2026|price|weather|election)\b/i.test(rawPrompt);
         const cachedSources = (!isTimeSensitive && needWebResearch) ? webResearchCache.get(rawPrompt) : null;
@@ -1885,7 +1872,7 @@ export async function sendMessage(options: SendMessageOptions): Promise<SendMess
   else if (intent === 'CREATE') {
     let serverFetched = false;
     const isVisualToolTrigger = !isAuthenticatedUser && (lower.includes('logo') || lower.includes('image'));
-    if (isAuthenticatedUser && !isVisualToolTrigger) {
+    if (!isVisualToolTrigger) {
       const createOutcome = await postChatToServer(
         {
           prompt: rawPrompt,

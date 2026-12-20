@@ -11,6 +11,12 @@ import { PromptComposer } from '../components/ai/PromptComposer';
 import { SettingsModal, SettingsModalTab } from '../components/ai/SettingsModal';
 import { DemoBanner } from '../components/ai/DemoBanner';
 import { ProjectWorkspace } from '../components/ai/ProjectWorkspace';
+import { ProjectSubmissionModal } from '../components/ai/ProjectSubmissionModal';
+import {
+  PendingProjectSubmissionDraft,
+  loadPendingProjectSubmission,
+  savePendingProjectSubmission,
+} from '../services/pendingProjectSubmission';
 import { CreationToolsModal } from '../components/ai/CreationToolsModal';
 import { IntegrationPermissionModal } from '../components/ai/IntegrationPermissionModal';
 import { CreateHubModal, CreateHubCategory } from '../components/ai/CreateHubModal';
@@ -77,6 +83,11 @@ export const AIPage: React.FC = () => {
   const [activeConversationId, setActiveConversationId] = useState<string | null>('conv-1');
   const [projects, setProjects] = useState<Project[]>([]);
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
+  const [isSubmissionModalOpen, setIsSubmissionModalOpen] = useState(false);
+  const [submissionDraft, setSubmissionDraft] = useState<PendingProjectSubmissionDraft | null>(null);
+  const conversationStorageKey = user?.uid
+    ? `omnia_conversations_v1:${user.uid}`
+    : 'omnia_guest_conversations_v1';
 
   // Temporary Chat State Machine (memory-only; never written to localStorage or Firestore)
   const [isTemporaryChat, setIsTemporaryChat] = useState(false);
@@ -139,6 +150,7 @@ export const AIPage: React.FC = () => {
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const chatScrollContainerRef = useRef<HTMLDivElement | null>(null);
   const hydrationTimerRef = useRef<number | null>(null);
+  const hydratedConversationKeyRef = useRef<string | null>(null);
 
   const openSettingsTab = (tab: SettingsModalTab = 'general') => {
     setSettingsInitialTab(tab);
@@ -424,16 +436,22 @@ export const AIPage: React.FC = () => {
   useEffect(() => {
     let availableConversations = createInitialConversations();
     try {
-      const stored = localStorage.getItem('omnia_conversations_v1');
+      const stored =
+        localStorage.getItem(conversationStorageKey) ||
+        (user?.uid ? localStorage.getItem('omnia_conversations_v1') : null);
       if (stored) {
         const parsed = JSON.parse(stored);
         if (Array.isArray(parsed) && parsed.length > 0) {
           availableConversations = parsed;
           setConversations(parsed);
+        } else {
+          setConversations(availableConversations);
         }
+      } else {
+        setConversations(availableConversations);
       }
     } catch {
-      // ignore
+      setConversations(availableConversations);
     }
 
     const requestedConvId = sessionStorage.getItem('omnia_open_conversation_id');
@@ -451,6 +469,12 @@ export const AIPage: React.FC = () => {
           setActiveConversationId(availableConversations[0].id);
         }
       }
+    } else if (availableConversations.length > 0) {
+      setActiveConversationId((prev) =>
+        prev && availableConversations.some((c) => c.id === prev)
+          ? prev
+          : availableConversations[0].id
+      );
     }
 
     const savedPrompt = sessionStorage.getItem('vizra_initial_prompt');
@@ -458,6 +482,8 @@ export const AIPage: React.FC = () => {
       sessionStorage.removeItem('vizra_initial_prompt');
       setInitialComposerPrompt(savedPrompt);
     }
+
+    hydratedConversationKeyRef.current = conversationStorageKey;
 
     hydrationTimerRef.current = window.setTimeout(() => {
       setIsInitialMessagesLoading(false);
@@ -470,25 +496,58 @@ export const AIPage: React.FC = () => {
         hydrationTimerRef.current = null;
       }
     };
-  }, []);
+  }, [conversationStorageKey, user?.uid]);
 
-  // Save conversations to localStorage whenever updated
+  // Save conversations under strict guest vs authenticated user storage key
   useEffect(() => {
+    if (hydratedConversationKeyRef.current !== conversationStorageKey) {
+      return;
+    }
     if (conversations.length > 0) {
       try {
-        localStorage.setItem('omnia_conversations_v1', JSON.stringify(conversations));
+        localStorage.setItem(conversationStorageKey, JSON.stringify(conversations));
       } catch {
         // ignore
       }
     }
-  }, [conversations]);
+  }, [conversations, conversationStorageKey]);
 
-  // Load stored projects on mount and sync with Firestore if authenticated
+  // Auto-resume pending project submission draft after successful verified authentication
   useEffect(() => {
+    if (user?.uid && user.emailVerified) {
+      const pending = loadPendingProjectSubmission();
+      if (pending) {
+        setSubmissionDraft(pending);
+        setIsSubmissionModalOpen(true);
+      }
+    }
+  }, [user?.uid, user?.emailVerified]);
+
+  // Load stored projects on mount and sync with Firestore strictly for authenticated users
+  useEffect(() => {
+    setActiveProjectId(null);
+    if (!user?.uid) {
+      // Guest sessions never load authenticated Firestore projects
+      try {
+        const rawGuestProjects = localStorage.getItem('vizra_guest_projects_v1');
+        if (rawGuestProjects) {
+          const parsed = JSON.parse(rawGuestProjects);
+          if (Array.isArray(parsed)) {
+            setProjects(parsed);
+            return;
+          }
+        }
+      } catch {
+        // ignore
+      }
+      setProjects([]);
+      return;
+    }
+
     const loadedProjects = getAllProjects();
     setProjects(loadedProjects);
 
-    if (user?.uid && user.emailVerified) {
+    if (user.emailVerified) {
       getUserProjectsFromFirestore(user.uid)
         .then((remoteProjects) => {
           if (remoteProjects && remoteProjects.length > 0) {
@@ -630,20 +689,59 @@ export const AIPage: React.FC = () => {
     const desc = draft?.description || 'Multimodal creative project generated with Omnia 1.0.';
     const cat = draft?.category || 'video';
 
-    const newProject = createProjectFromPrompt(title, desc, cat);
-    setProjects((prev) => [newProject, ...prev]);
+    const newProject = createProjectFromPrompt(title, desc, cat, {
+      persist: Boolean(user?.uid),
+    });
+    setProjects((prev) => {
+      const next = [newProject, ...prev];
+      if (!user?.uid) {
+        try {
+          localStorage.setItem('vizra_guest_projects_v1', JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+      }
+      return next;
+    });
     setActiveProjectId(newProject.id);
 
-    if (user?.uid) {
+    if (user?.uid && user.emailVerified) {
       saveUserProjectToFirestore(user.uid, newProject).catch((err) =>
         console.warn('Failed to save project to Firestore:', err)
       );
     }
   };
 
+  const handleOpenProjectSubmission = (project: Project) => {
+    const draft: PendingProjectSubmissionDraft = {
+      sourceProjectId: project.id,
+      title: project.title,
+      category: project.category,
+      description: project.description,
+      notes: project.notes || undefined,
+      returnPath: '/ai',
+      savedAt: Date.now(),
+    };
+    setSubmissionDraft(draft);
+    if (!user || !user.emailVerified) {
+      savePendingProjectSubmission(draft);
+    }
+    setIsSubmissionModalOpen(true);
+  };
+
   const handleProjectUpdated = (updated: Project) => {
-    setProjects((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
-    if (user?.uid) {
+    setProjects((prev) => {
+      const next = prev.map((p) => (p.id === updated.id ? updated : p));
+      if (!user?.uid) {
+        try {
+          localStorage.setItem('vizra_guest_projects_v1', JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+      }
+      return next;
+    });
+    if (user?.uid && user.emailVerified) {
       saveUserProjectToFirestore(user.uid, updated).catch((err) =>
         console.warn('Failed to update project in Firestore:', err)
       );
@@ -1197,6 +1295,7 @@ export const AIPage: React.FC = () => {
               onBackToChat={() => setActiveProjectId(null)}
               onProjectUpdated={handleProjectUpdated}
               onRefineWithOmnia={handleRefineStageInChat}
+              onSubmitProject={handleOpenProjectSubmission}
             />
           ) : (
             /* Main Omnia Chat Thread */
@@ -1503,6 +1602,19 @@ export const AIPage: React.FC = () => {
           handleSelectConversation(conversationId);
         }}
         onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+      />
+      {/* Project Submission Modal (preserves drafts across guest auth) */}
+      <ProjectSubmissionModal
+        isOpen={isSubmissionModalOpen}
+        initialDraft={submissionDraft}
+        onClose={() => setIsSubmissionModalOpen(false)}
+        onSubmitted={(receipt) => {
+          toast({
+            title: 'Project submitted',
+            description: `${receipt.projectTitle} (Ref: ${receipt.submissionId})`,
+            type: 'success',
+          });
+        }}
       />
     </div>
   );

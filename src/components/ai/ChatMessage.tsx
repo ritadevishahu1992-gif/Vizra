@@ -270,7 +270,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
               )}
               {message.isDemo && (
                 <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-neutral-100 border border-neutral-200 text-neutral-600 dark:bg-neutral-900 dark:border-neutral-800 dark:text-neutral-500">
-                  Interactive Demo
+                  Guest Mode
                 </span>
               )}
 
