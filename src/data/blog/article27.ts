@@ -587,7 +587,7 @@ export const article27: BlogPost = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "Prompt Engineering as Systematic Design",
       "level": 3,
       "blocks": [
         {

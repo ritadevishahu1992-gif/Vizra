@@ -589,7 +589,7 @@ export const article22: BlogPost = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "How LLMs Fit Together End to End",
       "level": 3,
       "blocks": [
         {

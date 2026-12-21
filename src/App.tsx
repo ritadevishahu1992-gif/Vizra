@@ -366,6 +366,14 @@ export default function App() {
                 <Route path="/compare" element={<ComparePage />} />
                 <Route path="/achievements" element={<AchievementsPage />} />
                 <Route path="/knowledge" element={<KnowledgePage />} />
+                <Route path="/knowledge/features" element={<RedirectAlias to="/features" />} />
+                <Route path="/knowledge/about-vizra" element={<RedirectAlias to="/about" />} />
+                <Route path="/knowledge/achievements" element={<RedirectAlias to="/achievements" />} />
+                <Route path="/knowledge/pricing" element={<RedirectAlias to="/pricing" />} />
+                <Route path="/knowledge/governance" element={<RedirectAlias to="/editorial-policy" />} />
+                <Route path="/knowledge/groq-models" element={<RedirectAlias to="/knowledge/ai-models" />} />
+                <Route path="/knowledge/openrouter-models" element={<RedirectAlias to="/knowledge/ai-models" />} />
+                <Route path="/knowledge/technical-specifications" element={<RedirectAlias to="/docs" />} />
                 <Route path="/knowledge/:topic" element={<KnowledgePage />} />
                 <Route path="/vizra-vs-canva" element={<ComparisonPage />} />
                 <Route path="/vizra-vs-runway" element={<ComparisonPage />} />

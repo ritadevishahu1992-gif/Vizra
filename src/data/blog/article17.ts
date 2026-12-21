@@ -766,7 +766,7 @@ export const article17: BlogPost = {
     },
     {
       "id": "current-developments-and-future-outlook",
-      "heading": "Current Developments and Future Outlook",
+      "heading": "Evaluation Practices Today and Emerging Directions",
       "level": 2,
       "blocks": [
         {
@@ -819,7 +819,7 @@ export const article17: BlogPost = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "Predictions as Probability, Not Intuition",
       "level": 2,
       "blocks": [
         {
@@ -1203,7 +1203,7 @@ export const article17: BlogPost = {
     "Even with calibrated logits, clever samplers, and multi-metric test suites, modern AI prediction faces deep mathematical and operational limits.",
     "Foremost among them is hallucination—the generation of fluent, authoritative, yet factually fabricated claims. While engineering teams often treat hallucinations as a data-cleaning bug, theoretical computer science reveals a deeper root cause. In \"Calibrated Language Models Must Hallucinate\" (arXiv November 2023; STOC 2024), Adam Tauman Kalai and Santosh S. Vempala proved mathematically that any statistically calibrated generative language model must hallucinate arbitrary facts (such as obscure birthdays or citations that lack a predictable rule) at a rate lower-bounded by the missing mass—the probability mass of valid facts that appeared only once or never in the training corpus [33]. Because next-token pretraining rewards a model for matching the statistical distribution of real documents rather than abstaining when uncertain, a calibrated model cannot reliably distinguish an unseen true fact from a plausible fabrication without external retrieval, verification tools, or explicit abstention training [33].",
     "A second persistent challenge is Goodhart's Law: once a benchmark becomes a marketing target, it ceases to be a good measure. Post-training models specifically to win pairwise human-preference battles can inflate style, politeness, and formatting polish while masking subtle factual errors. Similarly, distribution shift remains an unsolved vulnerability across both discriminative and generative systems. A model calibrated on 2024 financial markets, hospital protocols, or software APIs will silently drift as the real world moves underneath it. Finally, as AI systems shift from single-turn answers to multi-step autonomous agents that browse websites, execute code, and modify databases, evaluating a single static output is no longer enough; engineers must evaluate entire trajectories of actions, tool calls, and side effects.",
-    "Current Developments and Future Outlook",
+    "Evaluation Practices Today and Emerging Directions",
     "Distinguishing between what is already deployed in production and what remains speculative is essential for any honest assessment of AI engineering.",
     "Established Engineering Realities (As of Late 2026)",
     "Four practices have moved firmly from research papers into standard production stacks:",
@@ -1217,7 +1217,7 @@ export const article17: BlogPost = {
     "• Verifiable Hybrid Reasoning and Tool-Grounded Inference: Rather than relying solely on neural probability distributions for arithmetic, symbolic logic, or database queries, inference pipelines are steadily fusing neural generators with deterministic compilers, formal proof assistants, and live search verifiers—turning generation into an interactive propose-and-check loop.",
     "• Edge-to-Cloud Speculative and Split Inference: As on-device models grow more capable (see *Edge AI: Bringing Artificial Intelligence to Everyday Devices*), hybrid architectures may run lightweight draft models locally on smartphones or vehicles while offloading only high-uncertainty verification steps to cloud models.",
     "• Evaluating Autonomous Agents and Broad Intelligence: As systems move closer to general-purpose problem-solving (explored in *The Difference Between Narrow AI, General AI and Superintelligence* and *The Future of Machine Learning and Intelligent Computing*), evaluation will likely pivot from static exams to sandboxed longitudinal simulations that test reliability, calibration, safety, and recovery from errors over hours or days of operation.",
-    "Conclusion",
+    "Predictions as Probability, Not Intuition",
     "When an AI model produces a prediction, there is no moment of human intuition hidden inside the silicon. There is only a cascade of matrix multiplications yielding raw logits, a softmax curve reshaped by temperature, a threshold or sampling rule carving a single decision out of a sea of possibilities, and—increasingly—a second wave of test-time computation checking the first wave's work.",
     "Treating prediction generation and evaluation as separate afterthoughts is how hospitals end up with noisy sepsis alerts, lenders run afoul of fair-credit rules, and language models deliver polished fabrications. Conversely, treating them as a unified discipline—pairing calibrated probabilities with conformal safety nets, lossless speculative speedups with process-level verification, and holistic benchmarks with continuous real-world monitoring—is what turns statistical pattern matchers into dependable engineering systems. In artificial intelligence, generating an answer is only half the job; knowing how much to trust it is the rest."
   ]

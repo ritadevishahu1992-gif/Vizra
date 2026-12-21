@@ -833,7 +833,7 @@ export const article16: BlogPost = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "The Transformer's Enduring Engineering Lesson",
       "level": 2,
       "blocks": [
         {
@@ -1259,7 +1259,7 @@ export const article16: BlogPost = {
     "The era of the vanilla, dense, all-global-attention Transformer as the default blueprint for every frontier model appears to be nearing its twilight—not because attention failed, but because specialization is winning. Over the next three to five years, several architectural shifts look increasingly likely.",
     "First, hybrid attention–recurrence backbones will probably become the standard workhorse for long-context and agentic AI. Pure attention pays too steep a memory-bandwidth tax when models generate 50,000-token reasoning traces or ingest multi-hour video streams; pure state-space models still lose precision on exact multi-document lookup. Interleaving linear-time recurrent layers with sparse global attention layers—combined with fine-grained Mixture of Experts—offers a practical sweet spot that preserves exact recall without blowing out GPU memory budgets. Second, algorithm–hardware co-design will dictate architectural winners as much as pure mathematical elegance. As FlashAttention-4's Blackwell optimizations [20] and Mamba-3's inference-first MIMO design [38] illustrate, the gap between theoretical FLOPs and real-world wall-clock speed on modern accelerators is widening. Future architectures will likely be designed from day one around low-precision arithmetic (FP8 and FP4), asynchronous memory hierarchies, and disaggregated serving clusters that separate compute-heavy prefill nodes from bandwidth-hungry decode nodes.",
     "Third, adaptive, test-time compute could reshape how networks allocate depth and attention dynamically. Instead of routing every trivial punctuation mark through the same 100 layers of global attention as a knotty mathematical proof, emerging research points toward architectures that dynamically vary expert count, recurrence depth, and attention span token by token. Whether the resulting systems are still called \"Transformers\" or earn a new umbrella name, self-attention itself is unlikely to disappear; it is far more likely to settle into its permanent role as the high-precision random-access memory inside broader, heterogeneous neural computers.",
-    "Conclusion",
+    "The Transformer's Enduring Engineering Lesson",
     "Looking back nearly a decade after *Attention Is All You Need* [4], the Transformer's deepest lesson is deceptively understated. It did not triumph because it mimicked the human brain or encoded clever linguistic rules. It triumphed because it stripped away sequential constraints, gave every element in a sequence a direct mathematical line of sight to every other element, and expressed the entire calculation in the native language of modern parallel hardware.",
     "From BERT's bidirectional encoders and GPT's autoregressive decoders to ViT's image patches, DiT's latent video worlds, and AlphaFold's molecular geometry, that single architectural core proved adaptable enough to unify fields that had spent decades growing apart. Today, as FlashAttention kernels, latent KV compression, sparse Mixtures of Experts, and Mamba-style state spaces reshape the architecture from the inside out, the Transformer is no longer a static 2017 diagram—it is a living engineering platform, still defining the frontier of intelligent computing."
   ]

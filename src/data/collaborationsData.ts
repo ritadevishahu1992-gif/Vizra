@@ -293,7 +293,7 @@ export const COLLABORATION_PROGRAMS: CollaborationProgram[] = [
       'Delivering sub-second LPU responses and transparent multi-model choice across Omnia’s Quick, Think, and Code modes.',
     summary:
       'VIZRA routes workloads dynamically across Groq’s ultra-fast LPU hardware and OpenRouter’s open-weight model catalog so creators get speed when iterating and model breadth when specializing.',
-    accessPath: '/knowledge/groq-models',
+    accessPath: '/knowledge/ai-models',
     accessLabel: 'Inspect Routing Docs',
     userFeatures: [
       {

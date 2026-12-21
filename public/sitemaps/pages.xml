@@ -2,9 +2,22 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://vizra.vercel.app/</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://vizra.vercel.app/features</loc>
+    <lastmod>2026-12-20</lastmod>
+  </url>
+  <url>
+    <loc>https://vizra.vercel.app/pricing</loc>
+    <lastmod>2026-12-20</lastmod>
+  </url>
+  <url>
+    <loc>https://vizra.vercel.app/compare</loc>
+    <lastmod>2026-12-20</lastmod>
+  </url>
+  <url>
+    <loc>https://vizra.vercel.app/free-ai-prompt-optimizer</loc>
     <lastmod>2026-12-07</lastmod>
   </url>
   <url>
@@ -17,18 +30,15 @@
   </url>
   <url>
     <loc>https://vizra.vercel.app/contact</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://vizra.vercel.app/docs</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://vizra.vercel.app/knowledge</loc>
-    <lastmod>2026-12-07</lastmod>
-  </url>
-  <url>
-    <loc>https://vizra.vercel.app/knowledge/about-vizra</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://vizra.vercel.app/knowledge/omnia</loc>
@@ -36,43 +46,15 @@
   </url>
   <url>
     <loc>https://vizra.vercel.app/knowledge/ai-models</loc>
-    <lastmod>2026-12-07</lastmod>
-  </url>
-  <url>
-    <loc>https://vizra.vercel.app/knowledge/groq-models</loc>
-    <lastmod>2026-12-07</lastmod>
-  </url>
-  <url>
-    <loc>https://vizra.vercel.app/knowledge/openrouter-models</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://vizra.vercel.app/knowledge/creative-tools</loc>
     <lastmod>2026-12-07</lastmod>
   </url>
   <url>
-    <loc>https://vizra.vercel.app/knowledge/features</loc>
-    <lastmod>2026-12-07</lastmod>
-  </url>
-  <url>
-    <loc>https://vizra.vercel.app/knowledge/pricing</loc>
-    <lastmod>2026-12-07</lastmod>
-  </url>
-  <url>
-    <loc>https://vizra.vercel.app/knowledge/technical-specifications</loc>
-    <lastmod>2026-12-07</lastmod>
-  </url>
-  <url>
     <loc>https://vizra.vercel.app/knowledge/security</loc>
-    <lastmod>2026-12-07</lastmod>
-  </url>
-  <url>
-    <loc>https://vizra.vercel.app/knowledge/governance</loc>
-    <lastmod>2026-12-07</lastmod>
-  </url>
-  <url>
-    <loc>https://vizra.vercel.app/knowledge/achievements</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://vizra.vercel.app/knowledge/faq</loc>
@@ -84,38 +66,50 @@
   </url>
   <url>
     <loc>https://vizra.vercel.app/blog/category/ai-foundations</loc>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://vizra.vercel.app/blog/category/machine-learning-and-systems</loc>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://vizra.vercel.app/blog/category/generative-ai-and-llms</loc>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://vizra.vercel.app/blog/category/technology-and-cybersecurity</loc>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://vizra.vercel.app/authors</loc>
     <lastmod>2026-12-03</lastmod>
   </url>
   <url>
-    <loc>https://vizra.vercel.app/editorial-policy</loc>
+    <loc>https://vizra.vercel.app/authors/aditya</loc>
     <lastmod>2026-12-03</lastmod>
   </url>
   <url>
+    <loc>https://vizra.vercel.app/authors/anish</loc>
+    <lastmod>2026-12-03</lastmod>
+  </url>
+  <url>
+    <loc>https://vizra.vercel.app/editorial-policy</loc>
+    <lastmod>2026-12-20</lastmod>
+  </url>
+  <url>
     <loc>https://vizra.vercel.app/advertising-disclosure</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://vizra.vercel.app/privacy-policy</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://vizra.vercel.app/terms-and-conditions</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://vizra.vercel.app/cookie-policy</loc>
-    <lastmod>2026-12-06</lastmod>
+    <lastmod>2026-12-20</lastmod>
   </url>
 </urlset>

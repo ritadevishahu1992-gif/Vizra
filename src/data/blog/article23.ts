@@ -581,7 +581,7 @@ export const article23: BlogPost = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "The Architecture Behind AI Image Generation",
       "level": 3,
       "blocks": [
         {

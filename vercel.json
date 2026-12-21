@@ -120,6 +120,46 @@
       "source": "/blog/category/search-and-digital-visibility",
       "destination": "/blog",
       "permanent": true
+    },
+    {
+      "source": "/knowledge/features",
+      "destination": "/features",
+      "permanent": true
+    },
+    {
+      "source": "/knowledge/about-vizra",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/knowledge/achievements",
+      "destination": "/achievements",
+      "permanent": true
+    },
+    {
+      "source": "/knowledge/pricing",
+      "destination": "/pricing",
+      "permanent": true
+    },
+    {
+      "source": "/knowledge/governance",
+      "destination": "/editorial-policy",
+      "permanent": true
+    },
+    {
+      "source": "/knowledge/groq-models",
+      "destination": "/knowledge/ai-models",
+      "permanent": true
+    },
+    {
+      "source": "/knowledge/openrouter-models",
+      "destination": "/knowledge/ai-models",
+      "permanent": true
+    },
+    {
+      "source": "/knowledge/technical-specifications",
+      "destination": "/docs",
+      "permanent": true
     }
   ],
   "rewrites": [
@@ -244,7 +284,7 @@
       "destination": "/api/index?__vizra_path=/auth/callback"
     },
     {
-      "source": "/knowledge/(about-vizra|omnia|ai-models|groq-models|openrouter-models|creative-tools|features|pricing|technical-specifications|security|governance|achievements|faq)",
+      "source": "/knowledge/(omnia|ai-models|creative-tools|security|faq)",
       "destination": "/knowledge/$1/index.html"
     },
     {
@@ -424,7 +464,7 @@
       ]
     },
     {
-      "source": "/(roadmap|acceptable-use-policy|childrens-privacy|ai-disclaimer|data-deletion|vizra-vs-runway|vizra-vs-canva|vizra-vs-krea-ai|alternatives|compare|ai-creative-studio|ai-workspace-for-creators|ai-tools-for-motion-designers|ai-assistant-for-creative-work|explore)(/.*)?",
+      "source": "/(roadmap|acceptable-use-policy|childrens-privacy|ai-disclaimer|data-deletion|vizra-vs-runway|vizra-vs-canva|vizra-vs-krea-ai|alternatives|ai-creative-studio|ai-workspace-for-creators|ai-tools-for-motion-designers|ai-assistant-for-creative-work|explore)(/.*)?",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, follow" }
       ]

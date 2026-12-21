@@ -715,7 +715,7 @@ export const article14: BlogPost = {
     },
     {
       "id": "current-developments-and-future-outlook",
-      "heading": "Current Developments and Future Outlook",
+      "heading": "Modern Regularization and Generalization Research",
       "level": 2,
       "blocks": []
     },
@@ -1103,7 +1103,7 @@ export const article14: BlogPost = {
     "The Gap Between Theory and Practice: Even after breakthroughs in benign overfitting and implicit bias, no universal mathematical bound yet predicts the exact test error of a billion-parameter transformer from its architecture, optimizer, and dataset alone. Most sharp theoretical results still apply to linearized approximations, two-layer networks, or simplified data distributions [19], [22].",
     "• Distribution Shift vs. IID Generalization: Almost all classical and modern generalization theory assumes test data is drawn independently and identically distributed (IID) from the training distribution. In deployment, populations drift, sensors age, adversaries adapt, and shortcuts that held across internal splits collapse [28], [32].",
     "• The Memorization–Long-Tail Dilemma: R eal-world data distributions have heavy tails filled with rare facts, rare diseases, and rare idioms. In an overparameterized model, some degree of memorization of rare training examples can actually *improve* accuracy on similar rare test cases —creating a direct, unresolved tension between long-tail accuracy and privacy or copyright protection [25], [26].",
-    "Current Developments and Future Outlook",
+    "Modern Regularization and Generalization Research",
     "What Is Established Today",
     "Across contemporary machine learning research and engineering, several practices have matured into established consensus. Deduplicating pretraining corpora measurably reduces verbatim memorization in language models without harming perplexity [26]. Decoupled weight decay (AdamW), layer normalization, and strong data augmentation form the default regularization backbone for deep learning [11], [14], [17]. In high-stakes domains like clinical imaging, external multi-site validation combined with attribution or counterfactual auditing is recognized as mandatory to catch Clever Hans shortcuts that slip past internal test sets [28], [29], [30]. Meanwhile, mechanistic interpretability has proven on small algorithmic tasks that delayed generalization (grokking) corresponds to measurable internal circuit formation and cleanup rather than opaque chance [24].",
     "Future Outlook (Emerging Research and Open Frontiers)",

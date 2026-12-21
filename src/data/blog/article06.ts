@@ -462,7 +462,7 @@ export const article06: BlogPost = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "From Mechanical Logic to AI Compute",
       "level": 2,
       "blocks": [
         {
@@ -901,7 +901,7 @@ export const article06: BlogPost = {
     "First, extreme heterogeneous integration will become standard. Rather than chasing uniform transistor shrinks alone, chipmakers will stack logic chiplets, customized HBM4/HBM4E base dies, backside power delivery networks, and co-packaged optical engines into unified three-dimensional packages. The boundary between \"chip,\" \"board,\" and \"rack\" will continue to blur into single liquid-cooled compute fabrics.",
     "Second, algorithm-hardware co-design will tighten around efficiency per joule rather than raw peak FLOPS. As energy and capital constraints bite, quantization down to native 4-bit and mixed microscaling formats, hardware-aware sparsity, and specialized inference chips optimized for high-bandwidth memory streaming will likely matter more than brute-force dense matrix throughput.",
     "Third, specialized post-CMOS co-processors will enter production incrementally at the edges of the stack rather than displacing GPUs and TPUs wholesale. Photonic interconnects will mature first, followed potentially by hybrid optical matrix co-processors for hyperscale inference and neuromorphic sensors for always-on autonomous robotics, while fault-tolerant quantum processors—if roadmaps hold into the early 2030s—will likely serve as specialized scientific accelerators attached to classical AI supercomputers rather than general-purpose engines for training language models.",
-    "Conclusion",
+    "From Mechanical Logic to AI Compute",
     "From Ada Lovelace's recognition that mechanical symbol manipulation could extend beyond arithmetic to rack-scale accelerators streaming nearly twenty terabytes of memory per second, the history of computing is inseparable from the history of artificial intelligence. Turing proved that a universal machine could execute any computable procedure; Shannon mapped logic onto physical switches; von Neumann gave that logic a flexible stored-program home; and Bell Labs, Fairchild, and IBM turned silicon into an engine of exponential abundance.",
     "When Dennard scaling ended and forced computing into parallelism, the consequences reached far beyond microprocessor engineering. Hardware physics tipped the balance of AI away from brittle, hand-coded symbolic rules toward data-hungry, compute-scalable neural networks—validating Sutton's observation that general methods aligned with rising compute eventually prevail. Now, as artificial intelligence confronts the memory wall, copper interconnect limits, and gigawatt-scale energy demands, the next chapter of machine intelligence will once again be decided not in software alone, but in how ingeniously engineers reshape silicon, light, memory, and power to carry it."
   ]

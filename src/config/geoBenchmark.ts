@@ -38,7 +38,7 @@ export const GEO_BENCHMARK_QUERIES: GeoBenchmarkQuerySpec[] = [
     exactQuery: 'What is VIZRA?',
     expectedOfficialUrls: [
       `${SITE_ORIGIN}/`,
-      `${SITE_ORIGIN}/knowledge/about-vizra`,
+      `${SITE_ORIGIN}/about`,
       `${SITE_ORIGIN}/about`,
     ],
     expectedFacts: [
@@ -103,7 +103,7 @@ export const GEO_BENCHMARK_QUERIES: GeoBenchmarkQuerySpec[] = [
     exactQuery: 'Is VIZRA free?',
     expectedOfficialUrls: [
       `${SITE_ORIGIN}/pricing`,
-      `${SITE_ORIGIN}/knowledge/pricing`,
+      `${SITE_ORIGIN}/pricing`,
     ],
     expectedFacts: [
       'Creator Free ($0/month, no credit card required) is live now',
@@ -132,8 +132,8 @@ export const GEO_BENCHMARK_QUERIES: GeoBenchmarkQuerySpec[] = [
     id: 'q7-groq-openrouter',
     exactQuery: 'Does VIZRA support Groq and OpenRouter?',
     expectedOfficialUrls: [
-      `${SITE_ORIGIN}/knowledge/groq-models`,
-      `${SITE_ORIGIN}/knowledge/openrouter-models`,
+      `${SITE_ORIGIN}/knowledge/ai-models`,
+      `${SITE_ORIGIN}/docs`,
       `${SITE_ORIGIN}/knowledge/ai-models`,
     ],
     expectedFacts: [

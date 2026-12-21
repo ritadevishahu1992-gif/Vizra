@@ -541,7 +541,7 @@ export const article08: BlogPost = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "Data Quality as the Core of AI Systems",
       "level": 2,
       "blocks": [
         {
@@ -938,7 +938,7 @@ export const article08: BlogPost = {
     "Note: The following perspectives represent informed forward-looking analysis of emerging industry trajectories, distinct from the established empirical findings and enacted regulations documented above.",
     "Looking beyond 2026, the center of gravity in AI data is likely to shift away from static public web text toward three richer, harder-to-harvest frontiers. First, multimodal physical-world and video data — spanning egocentric video, robotics teleoperation, 3D spatial scans, and physics-grounded simulations— remains vastly less saturated than public text, making it the primary scaling runway for world models and embodied agents. Second, agentic interaction trajectories —multi-step logs of software agents writing code, querying databases, recovering from errors, and passing automated verification—will increasingly rival passive prose as the highest-leverage training signal for autonomous workflows.",
     "Third, data governance and economics are poised to become programmable. As cryptographic provenance standards like C2PA mature alongside regulatory transparency mandates, web publishers, enterprises, and open-science consortia may increasingly adopt machine-readable licensing protocols and metered APIs rather than binary robots.txt blocks. Inside regulated industries such as healthcare and finance, combining federated learning with differentially private synthetic data generation could unlock collaborative multi-institution training that today remains stalled behind privacy walls. Whether these mechanisms widen access for smaller labs or further concentrate data advantages among well-capitalized incumbents will be one of the defining policy questions of the next decade.",
-    "Conclusion",
+    "Data Quality as the Core of AI Systems",
     "Data is neither a passive commodity nor an infinite background resource; it is the active architecture through which modern artificial intelligence encounters the world. From ImageNet's structured taxonomy and Common Crawl's petabyte-scale web archives to FineWeb's classifier-filtered tokens and RLVR's verified reasoning traces, every major leap in machine capability has rested on deliberate choices about what to collect, what to discard, and how to validate truth.",
     "As the industry navigates tightening public-web supply, the statistical hazards of ungrounded synthetic loops, and binding transparency laws like the EU AI Act, competitive advantage belongs to organizations that treat data pipelines with the same rigor as model architectures. Better algorithms will continue to matter, but the reliability, fairness, and trustworthiness of modern AI will always be won or lost in the data."
   ]

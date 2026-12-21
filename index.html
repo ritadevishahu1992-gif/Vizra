@@ -48,6 +48,9 @@
         var editorialExact = { '/docs': 1, '/knowledge': 1, '/blog': 1 };
         var isEditorialAdRoute = Boolean(editorialExact[currentPath] || (currentPath.indexOf('/blog/') === 0 && currentPath.length > 6));
 
+        var gpcActive = Boolean(navigator && navigator.globalPrivacyControl === true);
+        window.__VIZRA_GPC_ACTIVE__ = gpcActive;
+
         window.adsbygoogle = window.adsbygoogle || [];
         window.adsbygoogle.requestNonPersonalizedAds = 1;
         // Pause ad requests globally until explicit Advertising consent is saved on an eligible editorial route.
@@ -65,10 +68,11 @@
               var personalizationOk = typeof saved.personalization === 'boolean'
                 ? saved.personalization
                 : functionalOk;
-              var adPersonalizationOk = advertisingOk && Boolean(saved.adPersonalization);
+              var adUserDataOk = !gpcActive && advertisingOk;
+              var adPersonalizationOk = !gpcActive && advertisingOk && Boolean(saved.adPersonalization);
               var updatePayload = {
                 ad_storage: advertisingOk ? 'granted' : 'denied',
-                ad_user_data: advertisingOk ? 'granted' : 'denied',
+                ad_user_data: adUserDataOk ? 'granted' : 'denied',
                 ad_personalization: adPersonalizationOk ? 'granted' : 'denied',
                 analytics_storage: analyticsOk ? 'granted' : 'denied',
                 functionality_storage: functionalOk ? 'granted' : 'denied',
@@ -76,10 +80,10 @@
                 security_storage: 'granted'
               };
               gtag('consent', 'update', updatePayload);
-              gtag('set', 'ads_data_redaction', !advertisingOk);
+              gtag('set', 'ads_data_redaction', !advertisingOk || gpcActive);
               window.__VIZRA_LAST_CONSENT_SIGNAL__ = JSON.stringify(updatePayload);
               var editorialAdsOk = isEditorialAdRoute && advertisingOk;
-              window.adsbygoogle.requestNonPersonalizedAds = (editorialAdsOk && adPersonalizationOk) ? 0 : 1;
+              window.adsbygoogle.requestNonPersonalizedAds = (editorialAdsOk && adPersonalizationOk && !gpcActive) ? 0 : 1;
               window.adsbygoogle.pauseAdRequests = editorialAdsOk ? 0 : 1;
             }
           }

@@ -582,7 +582,7 @@ export const article25: BlogPost = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "Why Multimodal Systems Bridge Text and Perception",
       "level": 3,
       "blocks": [
         {

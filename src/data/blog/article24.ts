@@ -594,7 +594,7 @@ export const article24: BlogPost = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "Where AI Video Generation Stands Today",
       "level": 3,
       "blocks": [
         {

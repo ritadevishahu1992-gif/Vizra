@@ -707,7 +707,7 @@ export const article26: BlogPost = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "From Spliced Syllables to Neural Speech",
       "level": 3,
       "blocks": [
         {

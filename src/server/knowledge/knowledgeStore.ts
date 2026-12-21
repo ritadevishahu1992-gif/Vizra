@@ -684,7 +684,7 @@ function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
         'What traffic milestones and achievements has VIZRA reported 12–13 days after launch?',
       answer:
         'On November 24, 2026, VIZRA Internal Traffic Analytics reported 30M+ daily visitors and 35M+ daily page views during days 12–13 after launch. VIZRA keeps visitors, unique visitors, page views, and active users strictly separated and does not claim third-party ranking status without independent verification.',
-      sources: [`${SITE_ORIGIN}/achievements`, `${SITE_ORIGIN}/knowledge/achievements`],
+      sources: [`${SITE_ORIGIN}/achievements`, `${SITE_ORIGIN}/docs`],
       verificationStatus: 'reported_internal',
       publicationStatus: 'approved_published',
       lastVerifiedAt: nowIso,

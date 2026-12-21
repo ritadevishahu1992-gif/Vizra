@@ -119,18 +119,34 @@ export function ensureGtagShim(): void {
  *  - Personalization cookies    -> personalization_storage
  *  - Necessary cookies          -> security_storage (always granted)
  */
+export function isGlobalPrivacyControlEnabled(): boolean {
+  try {
+    return (
+      typeof navigator !== 'undefined' &&
+      (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function mapConsentToGoogleSignals(
   consent: AdConsentSnapshot | null,
-  options?: { isMinorOrYouth?: boolean }
+  options?: { isMinorOrYouth?: boolean; gpcActive?: boolean }
 ): {
   analyticsGranted: boolean;
   advertisingGranted: boolean;
   adPersonalizationGranted: boolean;
   personalizationGranted: boolean;
   functionalGranted: boolean;
+  gpcActive: boolean;
   signals: GoogleConsentModeSignals;
 } {
   const isMinor = Boolean(options?.isMinorOrYouth);
+  const gpcActive =
+    typeof options?.gpcActive === 'boolean'
+      ? options.gpcActive
+      : isGlobalPrivacyControlEnabled();
   const analyticsGranted = !isMinor && Boolean(consent?.analytics);
   const advertisingGranted =
     !isMinor && Boolean(consent?.advertising ?? consent?.marketing);
@@ -140,13 +156,15 @@ export function mapConsentToGoogleSignals(
       ? consent.personalization
       : functionalGranted;
   const personalizationGranted = !isMinor && rawPersonalization;
-  // Ad personalization NEVER inherits from functional or workspace personalization consent
+  // Ad personalization NEVER inherits from functional or workspace personalization consent,
+  // and Global Privacy Control (GPC) forces ad_user_data & ad_personalization to denied.
+  const adUserDataGranted = !isMinor && !gpcActive && advertisingGranted;
   const adPersonalizationGranted =
-    !isMinor && advertisingGranted && Boolean(consent?.adPersonalization);
+    !isMinor && !gpcActive && advertisingGranted && Boolean(consent?.adPersonalization);
 
   const signals: GoogleConsentModeSignals = {
     ad_storage: advertisingGranted ? 'granted' : 'denied',
-    ad_user_data: advertisingGranted ? 'granted' : 'denied',
+    ad_user_data: adUserDataGranted ? 'granted' : 'denied',
     ad_personalization: adPersonalizationGranted ? 'granted' : 'denied',
     analytics_storage: analyticsGranted ? 'granted' : 'denied',
     functionality_storage: functionalGranted ? 'granted' : 'denied',
@@ -160,6 +178,7 @@ export function mapConsentToGoogleSignals(
     adPersonalizationGranted,
     personalizationGranted,
     functionalGranted,
+    gpcActive,
     signals,
   };
 }
@@ -188,6 +207,7 @@ export function applyGoogleConsentModeUpdate(
   adPersonalizationGranted: boolean;
   personalizationGranted: boolean;
   functionalGranted: boolean;
+  gpcActive: boolean;
   signals: GoogleConsentModeSignals;
   emittedUpdate: boolean;
 } {
@@ -212,10 +232,11 @@ export function applyGoogleConsentModeUpdate(
       const serialized = JSON.stringify(mapped.signals);
       if (options.forceUpdate || window.__VIZRA_LAST_CONSENT_SIGNAL__ !== serialized) {
         window.gtag?.('consent', 'update', mapped.signals);
-        window.gtag?.('set', 'ads_data_redaction', !mapped.advertisingGranted);
+        window.gtag?.('set', 'ads_data_redaction', !mapped.advertisingGranted || mapped.gpcActive);
         window.dataLayer?.push({
           event: 'vizra_consent_update',
           vizra_consent: mapped.signals,
+          gpc_active: mapped.gpcActive,
         });
         window.__VIZRA_LAST_CONSENT_SIGNAL__ = serialized;
         emittedUpdate = true;
@@ -224,7 +245,7 @@ export function applyGoogleConsentModeUpdate(
 
     const adsbygoogle = (window.adsbygoogle = window.adsbygoogle || []);
     adsbygoogle.requestNonPersonalizedAds =
-      editorialAdsAllowed && mapped.adPersonalizationGranted ? 0 : 1;
+      editorialAdsAllowed && mapped.adPersonalizationGranted && !mapped.gpcActive ? 0 : 1;
     // Pause ad requests whenever user is minor, on non-editorial/chat routes, or without Advertising consent
     const shouldPause =
       isMinor || isChatRoute || !isEligible || !mapped.advertisingGranted;

@@ -616,7 +616,7 @@ export const article12: BlogPost = {
     },
     {
       "id": "current-developments-and-future-outlook",
-      "heading": "Current Developments and Future Outlook",
+      "heading": "Modern Algorithmic Shifts and Open Problems",
       "level": 2,
       "blocks": [
         {
@@ -662,7 +662,7 @@ export const article12: BlogPost = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "Algorithms as the Core of Intelligent Software",
       "level": 2,
       "blocks": [
         {
@@ -1011,7 +1011,7 @@ export const article12: BlogPost = {
     "NIST AI Risk Management Framework (AI RMF 1.0): Released by NIST on January 26, 2023, this voluntary framework organizes algorithmic risk management around four continuous functions—Govern, Map, Measure, and Manage—emphasizing validity, reliability, safety, explainability, and bias mitigation throughout deployment [30].",
     "OECD AI Principles: Originally adopted in 2019 and updated on May 3, 2024, the OECD Principles establish five values-based standards for trustworthy AI, expanding their 2024 revision to address general-purpose and generative models, information integrity, privacy, lifecycle safety, and environmental sustainability [31].",
     "European Union AI Act (Regulation (EU) 2024/1689): Published in the Official Journal of the European Union on July 12, 2024, the EU AI Act is the first comprehensive binding legal regime for AI, imposing tiered risk-based obligations—banning unacceptable practices, mandating rigorous data governance, logging, and human oversight for high-risk systems, and introducing transparency rules for general-purpose AI models [32].",
-    "Current Developments and Future Outlook",
+    "Modern Algorithmic Shifts and Open Problems",
     "To evaluate where algorithmic science is heading without slipping into speculation, it helps to separate verified developments already reshaping production systems from open trajectories that remain unsettled.",
     "Established Current Developments",
     "Several major shifts are already underway across industry and academia. First, neuro-symbolic and search-augmented architectures are reuniting the two historical halves of AI. Modern reasoning models increasingly allocate additional *test-time compute*—running structured tree search, programmatic verification, and iterative self-critique at inference time rather than relying solely on a single forward pass of a neural network. Second, automated algorithm discovery has moved from board games into real compilers, data centers, and mathematical research, as demonstrated by AlphaDev's deployment in LLVM `libc++` and AlphaEvolve's improvements to matrix multiplication and accelerator circuits [18], [20]. Third, hardware-algorithm co-design is tightening: algorithms are no longer written for an abstract sequential Turing tape, but shaped around GPU memory hierarchies, tensor-core systolic arrays, and low-precision quantization formats (FP8, INT4) to overcome memory-bandwidth bottlenecks. Fourth, global enterprise security teams are executing the multi-year engineering migration from RSA and elliptic-curve protocols to NIST's finalized post-quantum lattice and hash-based standards [24].",
@@ -1021,7 +1021,7 @@ export const article12: BlogPost = {
     "• Formal Verification for Learned Systems: Classical algorithms come with proofs of worst-case bounds; frontier neural networks largely come with empirical test scores. Whether mechanistic interpretability and formal verification methods can mature enough to certify safety-critical learned algorithms (in autonomous aviation, surgical robotics, or grid control) is a defining technical challenge of the coming decade.",
     "• The Boundaries of Quantum Speedup: While Shor's algorithm proved exponential quantum advantage for factoring, practical fault-tolerant quantum computers capable of threatening 2,048-bit RSA do not yet exist at scale, and the set of everyday machine learning or optimization problems that will see decisive quantum speedups over classical approximations remains narrower than popular hype suggests [23], [24].",
     "The Enduring Mystery of P vs. NP: More than 55 years after Stephen Cook's 1971 paper, theoretical computer science still lacks a proof separating P from NP—and researchers continue to explore whether new mathematical tools from algebraic geometry or proof complexity can finally crack it [7], [8].",
-    "Conclusion",
+    "Algorithms as the Core of Intelligent Software",
     "From Euclid's remainder divisions on parchment and al-Khwarizmi's treatises in ninth-century Baghdad to Ada Lovelace's Bernoulli tables, Turing's universal tape, and today's self-evolving coding agents, algorithms form the continuous spine of computational thought. The rise of deep learning and foundation models did not make classical algorithmic literacy obsolete; it raised the stakes. Every neural network is trained by classical optimization algorithms, accelerated by decades of linear-algebraic and compiler ingenuity, constrained by asymptotic complexity and hardware memory, and governed by mathematical trade-offs between accuracy, efficiency, and fairness. Understanding algorithms means seeing past the myth of autonomous digital magic. Whether a procedure is hand-crafted in twenty lines of C++ or distilled across a hundred billion learned weights, it remains a human-initiated mathematical instrument—one whose power, limits, and consequences depend entirely on the rigor with which we design, verify, and govern it."
   ]
 };

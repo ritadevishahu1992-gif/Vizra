@@ -459,7 +459,7 @@ export const article30: BlogPost = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "Working Responsibly Within Generative AI Limits",
       "level": 3,
       "blocks": [
         {

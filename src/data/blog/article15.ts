@@ -753,7 +753,7 @@ export const article15: BlogPost = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "Why the Foundation Model Lens Endures",
       "level": 2,
       "blocks": [
         {
@@ -1116,7 +1116,7 @@ export const article15: BlogPost = {
     "Second, foundation models are likely to evolve from monolithic generalists into composable, hybrid systems. Mounting evidence from regulated industries suggests that pure next-token prediction struggles to acquire tacit operational judgment, causal world models, and calibrated meta-cognition. Future high-assurance deployments will likely pair foundation models with formal verifiers, symbolic solvers, persistent memory stores, and deterministic domain simulators—using the foundation model as a flexible semantic interface rather than an unverified oracle.",
     "Third, embodied world models represent the next major frontier beyond screen-based software. Extending Vision-Language-Action architectures like RT-2 [8] to general-purpose robotics requires solving real-time sensorimotor latency, physical safety guarantees, and data scarcity in unstructured environments—challenges far harder than scraping the open web.",
     "Finally, agentic governance remains largely unbuilt. Existing statutes such as the EU AI Act's GPAI chapter regulate upstream model providers, while voluntary frameworks like NIST AI 600-1 focus on content and system risks. Neither yet establishes clear legal liability, audit logging standards, or real-time kill-switch protocols when autonomous foundation-model agents transact money, modify production infrastructure, or interact with other agents at machine speed.",
-    "Conclusion",
+    "Why the Foundation Model Lens Endures",
     "When Stanford CRFM coined the term *foundation model* in August 2021, the phrase was meant to be an analytical lens rather than a marketing slogan. Five years later, that lens has proven remarkably durable. Foundation models did not merely make existing machine learning tasks slightly more accurate; they reorganized the entire architecture of artificial intelligence around shared, self-supervised substrates that generalize across language, vision, speech, robotics, weather physics, and molecular biology.",
     "Yet the Stanford researchers' original caveat—\"critically central yet incomplete\"—remains just as urgent today. A foundation model is an extraordinary compression of human and scientific patterns, capable of accelerating software engineering, democratizing Earth observation, and illuminating biomolecular structures once unreachable by computation. It is also an opaque, energy-intensive, statistically fallible component whose flaws propagate across every downstream system that leans on it. The defining engineering and civic challenge of the next decade is no longer proving that foundation models work—that question is settled. It is learning how to inspect, adapt, compose, and govern the structures we build on top of them."
   ]

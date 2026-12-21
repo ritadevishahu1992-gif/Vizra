@@ -578,7 +578,7 @@ export const article10: BlogPost = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "What Computer Vision Solves—and Its Remaining Limits",
       "level": 2,
       "blocks": [
         {
@@ -923,7 +923,7 @@ export const article10: BlogPost = {
     "Second, tighter hardware-algorithm co-design may reshape how visual data is captured at the edge. Neuromorphic event sensors and in-sensor compute chips—where early convolutional or spiking layers execute directly on the camera silicon before data ever hits a memory bus—could slash latency and power consumption for drones, smart glasses, and surgical robots.",
     "Third, spatial intelligence for embodied agents will demand persistent, updatable 3D scene memory. Rather than re-parsing flat video frames from scratch every second, future robotic systems are expected to maintain living 3D semantic maps—combining Gaussian splats, object-level affordances, and language grounding—that update continuously as objects are moved, opened, or occluded.",
     "Fourth, verifiable safety and provenance will grow from compliance checkboxes into core engineering requirements. As synthetic video becomes indistinguishable from camera footage, cryptographic provenance standards (such as C2PA content credentials embedded at the camera sensor) and formal out-of-distribution uncertainty bounds will be critical both for media integrity and for certifying autonomous systems in safety-critical roles.",
-    "Conclusion",
+    "What Computer Vision Solves—and Its Remaining Limits",
     "Sixty-three years after Lawrence Roberts coaxed 3D polyhedra out of monochrome MIT photographs, computer vision has solved a vast share of the perceptual puzzle—and revealed just how deep the remaining layers go. What began as hand-tuned edge filters and geometric templates matured through convolutional hierarchies, Vision Transformers, contrastive vision-language alignment, and real-time 3D Gaussian representations into a general-purpose perceptual engine.",
     "The most important lesson of that trajectory is that seeing is never merely labeling. Recognizing a tumor on a mammogram, tracking a cyclist through rain, or guiding a robotic gripper onto an unfamiliar mug requires intertwining raw pixel statistics with 3D geometry, temporal continuity, and domain-grounded verification. Modern vision models are extraordinarily capable, yet their susceptibility to physical adversarial patches, distribution shift, and demographic bias proves that high benchmark accuracy never substitutes for rigorous real-world testing and clear legal guardrails. As computer vision merges with language reasoning and physical world models, its ultimate test will be whether machines can move from recognizing what appears in a frame to reliably understanding how the physical world actually works."
   ]

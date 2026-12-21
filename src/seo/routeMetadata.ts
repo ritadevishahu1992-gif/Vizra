@@ -52,6 +52,61 @@ import {
   PROMPT_OPTIMIZER_PRESET_GUIDES,
   PROMPT_OPTIMIZER_RUBRIC_GUIDE,
 } from '../data/promptOptimizerGuide';
+import { LEGAL_DOCUMENTS, type LegalDocKey } from '../data/legalDocuments';
+
+function buildFullLegalPrehydration(docKey: LegalDocKey): RoutePrehydrationContent {
+  const doc = LEGAL_DOCUMENTS[docKey];
+  return {
+    eyebrow: `${doc.eyebrow.toUpperCase()} · POLICY V${doc.lastUpdated.toUpperCase()}`,
+    h1: doc.title,
+    lead: `Effective Date: ${doc.effectiveDate} · Updated: ${doc.lastUpdated}. ${doc.summary}`,
+    sections: doc.sections.map((sec) => {
+      const linkBullets =
+        sec.links && sec.links.length > 0
+          ? sec.links.map((l) =>
+              l.href ? `[${l.label}](${l.href})` : l.to ? `[${l.label}](${l.to})` : l.label
+            )
+          : [];
+      const calloutParagraph = sec.callout
+        ? [`${sec.callout.title}: ${sec.callout.body}`]
+        : [];
+      return {
+        heading: `${sec.number}. ${sec.title}`,
+        body: '',
+        paragraphs: [...sec.paragraphs, ...calloutParagraph],
+        ...(sec.bullets || linkBullets.length > 0
+          ? { bullets: [...(sec.bullets || []), ...linkBullets] }
+          : {}),
+        ...(sec.table ? { table: sec.table } : {}),
+      };
+    }),
+  };
+}
+
+const IMAGE_1280x720_PATHS = new Set<string>([
+  '/images/blog/how-ai-image-generation-works.jpg',
+  '/images/blog/how-ai-video-generation-is-transforming-digital-media.jpg',
+  '/images/blog/large-language-models-technology-behind-ai-chatbots.jpg',
+  '/images/blog/what-is-generative-ai-and-how-does-it-work.jpg',
+]);
+
+function resolveIntrinsicImageDims(
+  src: string,
+  explicitWidth?: number,
+  explicitHeight?: number
+): { width: number; height: number } {
+  if (explicitWidth && explicitHeight && explicitWidth > 0 && explicitHeight > 0) {
+    return { width: explicitWidth, height: explicitHeight };
+  }
+  const cleanSrc = (src || '').split('?')[0].split('#')[0];
+  if (/\.svg$/i.test(cleanSrc)) {
+    return { width: 1200, height: 675 };
+  }
+  if (IMAGE_1280x720_PATHS.has(cleanSrc)) {
+    return { width: 1280, height: 720 };
+  }
+  return { width: 1376, height: 768 };
+}
 
 export {
   SITE_URL,
@@ -84,6 +139,14 @@ export const REDIRECT_ALIASES: Record<string, string> = {
   '/blog/how-large-language-models-work':
     '/blog/large-language-models-technology-behind-ai-chatbots',
   '/blog/categories': '/blog',
+  '/knowledge/features': '/features',
+  '/knowledge/about-vizra': '/about',
+  '/knowledge/achievements': '/achievements',
+  '/knowledge/pricing': '/pricing',
+  '/knowledge/governance': '/editorial-policy',
+  '/knowledge/groq-models': '/knowledge/ai-models',
+  '/knowledge/openrouter-models': '/knowledge/ai-models',
+  '/knowledge/technical-specifications': '/docs',
   ...LEGACY_CATEGORY_REDIRECTS,
 };
 
@@ -103,6 +166,9 @@ export const UPCOMING_BLOG_CATEGORY_ROUTES: readonly string[] = BLOG_CATEGORIES.
 export const SITEMAP_CORE_PAGE_ROUTES: readonly string[] = [
   '/',
   '/features',
+  '/pricing',
+  '/compare',
+  '/free-ai-prompt-optimizer',
   '/about',
   '/achievements',
   '/contact',
@@ -112,6 +178,8 @@ export const SITEMAP_CORE_PAGE_ROUTES: readonly string[] = [
   '/blog',
   ...POPULATED_BLOG_CATEGORY_ROUTES,
   '/authors',
+  '/authors/aditya',
+  '/authors/anish',
   '/editorial-policy',
   '/advertising-disclosure',
   '/privacy-policy',
@@ -120,14 +188,9 @@ export const SITEMAP_CORE_PAGE_ROUTES: readonly string[] = [
 ];
 
 /**
- * Additional live public indexable routes (author profiles & standalone utility pages)
- * prerendered statically at HTTP 200 without bloating /sitemaps/pages.xml.
+ * Additional live public indexable routes prerendered statically at HTTP 200.
  */
-export const PUBLIC_EXTRA_PRERENDER_ROUTES: readonly string[] = [
-  '/authors/aditya',
-  '/authors/anish',
-  '/free-ai-prompt-optimizer',
-];
+export const PUBLIC_EXTRA_PRERENDER_ROUTES: readonly string[] = [];
 
 export const PUBLIC_INDEXABLE_ROUTES: readonly string[] = [
   ...SITEMAP_CORE_PAGE_ROUTES,
@@ -147,7 +210,6 @@ export const PUBLIC_NOINDEX_FOLLOW_ROUTES: readonly string[] = [
   // Interactive app, utility, and commercial surfaces excluded from sitemap
   '/studio',
   '/tools',
-  '/pricing',
   '/collaborations',
   // Dedicated upcoming R&D roadmap (transparently separated from live product pages)
   '/roadmap',
@@ -156,12 +218,11 @@ export const PUBLIC_NOINDEX_FOLLOW_ROUTES: readonly string[] = [
   '/childrens-privacy',
   '/ai-disclaimer',
   '/data-deletion',
-  // Thin comparison, doorway, and stub pages (11)
+  // Thin comparison, doorway, and stub pages
   '/vizra-vs-runway',
   '/vizra-vs-canva',
   '/vizra-vs-krea-ai',
   '/alternatives',
-  '/compare',
   '/ai-creative-studio',
   '/ai-workspace-for-creators',
   '/ai-tools-for-motion-designers',
@@ -496,7 +557,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     canonicalPath: '/features',
     title: 'Features & Architecture — Vizra AI Creative Studio',
     description:
-      'Explore the 4 Core Pillars of Vizra (Think, Create, Build, Explore), our 5-step Idea-to-Finish pipeline, and 10-stage persistent project memory in Omnia 1.0.',
+      'Explore Vizra’s 4 Core Pillars (Think, Create, Build, Explore), 5-step pipeline, and 10-stage persistent project memory in Omnia 1.0.',
     isIndexable: true,
     robots: 'index, follow',
     ogType: 'website',
@@ -505,7 +566,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
       buildBreadcrumbSchema('Features & Architecture', '/features'),
       buildWebPageSchema(
         'Features & Architecture — Vizra AI Creative Studio',
-        'Explore the 4 Core Pillars of Vizra (Think, Create, Build, Explore), our 5-step Idea-to-Finish pipeline, and 10-stage persistent project memory in Omnia 1.0.',
+        'Explore Vizra’s 4 Core Pillars (Think, Create, Build, Explore), 5-step pipeline, and 10-stage persistent project memory in Omnia 1.0.',
         '/features'
       ),
     ],
@@ -704,8 +765,8 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     title: 'Pricing & Compute Tiers — Vizra AI Creative Studio',
     description:
       'Compare Vizra’s Creator Free ($0), Omnia Pro ($19/mo), and VIZRA Studio ($64/mo) plans with transparent compute quotas and 10-stage creative workspaces.',
-    isIndexable: false,
-    robots: 'noindex, follow',
+    isIndexable: true,
+    robots: 'index, follow',
     ogType: 'website',
     breadcrumbLabel: 'Pricing & Compute Tiers',
     jsonLd: [
@@ -813,7 +874,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
   },
   '/editorial-policy': {
     canonicalPath: '/editorial-policy',
-    title: 'Editorial Policy, Fact Verification & Human Governance — VIZRA',
+    title: 'Editorial Policy & Fact Verification — VIZRA',
     description:
       'VIZRA Editorial Policy covering primary source verification, AI research assistance boundaries, corrections, and dual human review by Aditya and Anish.',
     isIndexable: true,
@@ -823,7 +884,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     jsonLd: [
       buildBreadcrumbSchema('Editorial Policy', '/editorial-policy'),
       buildWebPageSchema(
-        'Editorial Policy, Fact Verification & Human Governance — VIZRA',
+        'Editorial Policy & Fact Verification — VIZRA',
         'VIZRA Editorial Policy covering primary source verification, AI research assistance boundaries, corrections, and dual human review by Aditya and Anish.',
         '/editorial-policy'
       ),
@@ -932,9 +993,9 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
   },
   '/authors/aditya': {
     canonicalPath: '/authors/aditya',
-    title: 'Aditya — AI Research Editor & Final Editorial Approver — VIZRA',
+    title: 'Aditya — Founder, Editor & Editorial Approver — VIZRA',
     description:
-      'Editorial profile for Aditya, Founder of VIZRA, covering product architecture, AI research editing, and joint final human editorial approval responsibilities.',
+      'Editorial profile for Aditya, Founder of VIZRA, covering product architecture, AI research editing, and joint final human editorial approval.',
     isIndexable: true,
     robots: 'index, follow',
     ogType: 'website',
@@ -1208,17 +1269,17 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
   },
   '/compare': {
     canonicalPath: '/compare',
-    title: 'VIZRA vs Traditional AI Tools — Unified AI Creative Workspace',
+    title: 'VIZRA vs Traditional AI Tools — Workspace Comparison',
     description:
       'Neutral, factual comparison showing how VIZRA and Omnia 1.0 compare with fragmented AI chat, writing, design, coding, and motion workflows.',
-    isIndexable: false,
-    robots: 'noindex, follow',
+    isIndexable: true,
+    robots: 'index, follow',
     ogType: 'website',
     breadcrumbLabel: 'VIZRA vs Traditional AI Tools',
     jsonLd: [
       buildBreadcrumbSchema('VIZRA vs Traditional AI Tools', '/compare'),
       buildWebPageSchema(
-        'VIZRA vs Traditional AI Tools — Unified AI Creative Workspace',
+        'VIZRA vs Traditional AI Tools — Workspace Comparison',
         'Neutral, factual comparison showing how VIZRA and Omnia 1.0 compare with fragmented AI chat, writing, design, coding, and motion workflows.',
         '/compare'
       ),
@@ -1652,30 +1713,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
         '/terms-and-conditions'
       ),
     ],
-    prehydration: {
-      eyebrow: 'PLATFORM AGREEMENT & RULES OF USE · POLICY V2026-12-06',
-      h1: 'Terms & Conditions',
-      lead: 'Effective Date: November 11, 2026 · Updated: December 6, 2026. Official Terms and Conditions governing access to VIZRA AI Creative Studio, Omnia AI, and consent-gated Google AdSense governance.',
-      sections: [
-        {
-          heading: '1. Unified Age Policy & Fail-Closed Parental Consent Architecture',
-          body: 'VIZRA enforces one unified age policy across registration, Omnia AI, and advertising:',
-          bullets: [
-            'Active Live Accounts Require Age 18+ (Omnia Adult): Live account registration and workspace access currently require users to be 18 years of age or older. Users under 13 are strictly prohibited.',
-            'Omnia Youth (Ages 13–17 — Fail-Closed / Locked): Server-enforced youth safeguards and the /parental-consent portal (using independent Supabase Authentication and 7-point disclosures) are built in, but Omnia Youth activation remains fail-closed until an accredited external Verifiable Parental Consent (VPC) provider is configured and legally vetted.',
-            'Mandatory Safeguards & Zero Ads for Minors: Live Voice (/live), unrestricted audio synthesis, external OAuth connectors, paid upgrades, analytics, and advertising scripts remain blocked for minor-flagged sessions. Child chats are never automatically exposed to parents.',
-          ],
-        },
-        {
-          heading: '2. Intellectual Property, AI Copyrightability & DMCA Procedure',
-          body: 'Users retain ownership of original human inputs. VIZRA makes no guarantee of copyrightability or universal exclusive ownership over AI-generated outputs; copyright protection depends on jurisdiction (such as USCO human-authorship standards) and sufficient human authorship. Copyright takedown notices under 17 U.S.C. § 512 may be submitted via /contact.',
-        },
-        {
-          heading: '3. Acceptable Use, API Limits, AI Provenance & Third-Party Advertising',
-          body: 'Requests must respect the 50,000-character prompt limit (25,000 for Youth), 15MB payload cap, and safety prohibitions against CSAM/CSAE, self-harm, CBRN, and non-consensual synthetic media. Exported visuals and audio include machine-readable AI provenance aligned with EU AI Act Article 50(2). Creator Free ($0/month) is active today while upcoming paid tiers remain early-access inquiries with no live billing active. Google AdSense (`ca-pub-2808034055890408`, pending approval) is strictly consent-gated and restricted solely to public editorial pages, with zero advertising on app/tool workspaces, roadmap, legal pages, or minor sessions.',
-        },
-      ],
-    },
+    prehydration: buildFullLegalPrehydration('terms'),
   },
   '/parental-consent': {
     canonicalPath: '/parental-consent',
@@ -1716,31 +1754,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
         '/privacy-policy'
       ),
     ],
-    prehydration: {
-      eyebrow: 'DATA PROTECTION & PRIVACY NOTICE · POLICY V2026-12-06',
-      h1: 'Privacy Policy',
-      lead: 'Effective Date: November 11, 2026 · Updated: December 6, 2026. How VIZRA AI Creative Studio collects, processes, protects, and deletes personal data across Supabase Auth, Cloud Firestore, Omnia multi-provider AI, Google Tag Manager Basic Consent Mode, and Google AdSense (pending review).',
-      sections: [
-        {
-          heading: '1. Data Collected & Legal Bases',
-          body: 'VIZRA practices strict data minimization (India DPDP Act 2023 & DPDP Rules 2025, EU GDPR/ePrivacy, UK GDPR/PECR, Swiss FADP, and US state privacy laws):',
-          bullets: [
-            'Account Information (Google Sign-In or Email/Password via Supabase Auth): Supabase User ID, display name, email, verification status, and avatar (`users/{userId}`).',
-            'Workspace Prompts & Attachments: User prompts and uploaded multimodal files routed via HTTPS proxy (`/api/*`) to Google Gemini, Groq, or OpenRouter based on the selected model, with personal memories scoped per UID and scrubbed for sensitive patterns.',
-            'Consent & Security Records: Anonymous random consent UUID (`consentId`) with 365-day retention and withdrawal timestamps without raw IP logging; transactional login security alerts mask IPs (`/24` IPv4 or `/48` IPv6).',
-            'Zero Data Sales: VIZRA never sells personal data to data brokers.',
-          ],
-        },
-        {
-          heading: '2. Advertising & Analytics Gating: GTM Basic Consent Mode & Google AdSense (Pending Review)',
-          body: 'Google Consent Mode v2 initializes all optional storage signals to denied before any Google tag executes. Google Tag Manager (`GTM-PKHBJKZ2`) loads strictly after explicit Analytics or Advertising consent on non-private routes, and Google AdSense (`ca-pub-2808034055890408`, pending review) loads strictly after explicit adult Advertising consent on editorial routes (`/docs`, `/knowledge`, `/blog`, `/blog/*`). Interactive workspaces, landing pages, tools, roadmap, pricing, legal pages, `/contact`, and minor-flagged sessions (`/ai`, `/studio`, `/workspace`, `/tools`, `/roadmap`, `/explore`, `/pricing`, `/free-ai-prompt-optimizer`, `/history`, `/settings`) never load AdSense ad scripts. Serving AdSense in the EEA, UK, or Switzerland requires enabling a Google-certified IAB TCF v2.2 CMP.',
-        },
-        {
-          heading: '3. Subprocessors & Privacy Request Center',
-          body: 'Active and optional subprocessors include Supabase (Auth), Google Cloud & Firebase (Firestore), Google Gemini API & Lyria, Groq, OpenRouter, Vercel Inc. (hosting & consent-gated Web Analytics), Google Tag Manager & Google AdSense (consent-gated / pending approval), AgentMail (and optional Resend), EMBL-EBI AlphaFold DB & NCBI PubChem/PubMed (Science Hub), and optional Sentry/Upstash Redis. Authenticated users can manage consent, export JSON data, request data correction, or permanently erase account records via the Privacy Request Center on /settings (detailed at /data-deletion).',
-        },
-      ],
-    },
+    prehydration: buildFullLegalPrehydration('privacy'),
   },
   '/cookie-policy': {
     canonicalPath: '/cookie-policy',
@@ -1759,38 +1773,11 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
         '/cookie-policy'
       ),
     ],
-    prehydration: {
-      eyebrow: 'CONSENT & BROWSER STORAGE GOVERNANCE · POLICY V2026-12-06',
-      h1: 'Cookie & Storage Policy',
-      lead: 'Effective Date: November 11, 2026 · Updated: December 6, 2026. Transparent disclosure of browser localStorage, IndexedDB, HttpOnly capability cookies, consent-gated Google Tag Manager & Vercel Web Analytics, pending Google AdSense, and consent withdrawal controls.',
-      sections: [
-        {
-          heading: '1. Consent Categories, Basic Consent Mode & Advertising Gating',
-          body: 'VIZRA non-essential categories (Analytics, Advertising, and Functional) default to OFF until explicit opt-in via our Consent Management banner or modal (Schema v2.0). Google Tag Manager (`GTM-PKHBJKZ2`), `@vercel/analytics`, and Google AdSense (`ca-pub-2808034055890408`, pending approval) do not execute prior to explicit consent under Google Consent Mode v2 (Basic Consent Mode).',
-        },
-        {
-          heading: '2. Browser Storage & Technology Inventory',
-          body: 'Complete inventory of browser keys, capability cookies, analytics, and third-party advertising technologies verified in VIZRA:',
-          table: {
-            headers: ['Key / Technology', 'Category', 'Storage Type', 'Purpose'],
-            rows: [
-              ['vizra_cookie_consent_v1', 'Strictly Necessary', 'localStorage', 'Stores versioned consent state (v2.0 / 2026-12-06)'],
-              ['vizra_anonymous_consent_id_v1', 'Strictly Necessary', 'localStorage', 'Anonymous UUID linking consent audit events'],
-              ['vizra_consent_cap', 'Strictly Necessary', 'HttpOnly Cookie (365d)', 'Signed capability token for IDOR-protected consent retrieval'],
-              ['sb-*-auth-token', 'Strictly Necessary', 'localStorage / Session', 'Maintains authenticated Supabase sign-in session'],
-              ['Google Tag Manager (GTM-PKHBJKZ2) & @vercel/analytics', 'Analytics (Consent-Gated)', 'Script / Beacon', 'Deferred until explicit Analytics consent (Basic Consent Mode)'],
-              ['vizra_theme_mode_v1', 'Functional', 'localStorage', 'Remembers Dark/Light/System UI theme across reloads'],
-              ['omnia_conversations_v1', 'Functional', 'localStorage', 'Local Omnia chat threads for /history and /ai'],
-              ['Google AdSense (ca-pub-2808034055890408)', 'Advertising (Pending Approval, Consent-Gated)', 'Third-Party Script / Cookies', 'Pending approval; blocked until explicit Advertising consent; EEA/UK/CH serving requires Google-certified IAB TCF v2.2 CMP'],
-            ],
-          },
-        },
-      ],
-    },
+    prehydration: buildFullLegalPrehydration('cookies'),
   },
   '/advertising-disclosure': {
     canonicalPath: '/advertising-disclosure',
-    title: 'Advertising & Third-Party Disclosure — VIZRA AI Creative Studio',
+    title: 'Advertising & Third-Party Disclosure — VIZRA',
     description:
       'Transparent disclosure of advertising on VIZRA, covering Google AdSense application status, ad consent controls, and ad-free protected surfaces.',
     isIndexable: true,
@@ -1800,26 +1787,12 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     jsonLd: [
       buildBreadcrumbSchema('Advertising Disclosure', '/advertising-disclosure'),
       buildWebPageSchema(
-        'Advertising & Third-Party Disclosure — VIZRA AI Creative Studio',
+        'Advertising & Third-Party Disclosure — VIZRA',
         'Transparent disclosure of advertising on VIZRA, covering Google AdSense application status, ad consent controls, and ad-free protected surfaces.',
         '/advertising-disclosure'
       ),
     ],
-    prehydration: {
-      eyebrow: 'MONETIZATION & AD PARTNER TRANSPARENCY · POLICY V2026-12-06',
-      h1: 'Advertising & Third-Party Disclosure',
-      lead: 'Effective Date: November 11, 2026 · Updated: December 6, 2026. How VIZRA governs Google AdSense (pending approval, consent-gated) on eligible public pages while keeping AI workspaces, legal pages, contact forms, and minor accounts ad-free.',
-      sections: [
-        {
-          heading: '1. Google AdSense (Pending Approval)',
-          body: 'VIZRA has applied for Google AdSense (ca-pub-2808034055890408, currently pending approval and subject to activation). Google Consent Mode v2 defaults to denied until explicit consent is granted.',
-        },
-        {
-          heading: '2. Protected Ad-Free Surfaces & Third-Party Disclaimer',
-          body: 'Interactive workspaces, tools, roadmap, pricing, forms, legal pages, and minor sessions (`/ai`, `/studio`, `/workspace`, `/tools`, `/roadmap`, `/explore`, `/pricing`, `/free-ai-prompt-optimizer`, `/history`, `/settings`, `/contact`, and all legal routes) never load third-party ad tags or Auto Ads containers. Advertising is restricted exclusively to public editorial routes after explicit adult consent. VIZRA does not endorse third-party advertised products or external websites.',
-        },
-      ],
-    },
+    prehydration: buildFullLegalPrehydration('advertising'),
   },
   '/ai-disclaimer': {
     canonicalPath: '/ai-disclaimer',
@@ -1838,21 +1811,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
         '/ai-disclaimer'
       ),
     ],
-    prehydration: {
-      eyebrow: 'ARTIFICIAL INTELLIGENCE TRANSPARENCY · POLICY V2026-12-06',
-      h1: 'AI Content Disclaimer',
-      lead: 'Effective Date: November 11, 2026 · Updated: December 6, 2026. Important notice regarding probabilistic AI outputs across Google Gemini, Groq, and OpenRouter, mandatory human verification, and non-professional advice boundaries.',
-      sections: [
-        {
-          heading: '1. Probabilistic Outputs & Independent Verification',
-          body: 'Omnia 1.0 generates probabilistic text, code, visual concepts, research summaries, and audio via server-side Gemini/Lyria APIs. Outputs may be inaccurate, incomplete, or outdated and must be independently verified before publication or deployment.',
-        },
-        {
-          heading: '2. No Professional Medical, Legal, or Financial Advice',
-          body: 'VIZRA AI outputs are strictly informational and creative. They do not constitute medical, legal, financial, tax, or safety-critical professional advice.',
-        },
-      ],
-    },
+    prehydration: buildFullLegalPrehydration('ai-disclaimer'),
   },
   '/acceptable-use-policy': {
     canonicalPath: '/acceptable-use-policy',
@@ -1871,17 +1830,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
         '/acceptable-use-policy'
       ),
     ],
-    prehydration: {
-      eyebrow: 'PLATFORM SAFETY & CONDUCT STANDARDS · POLICY V2026-12-06',
-      h1: 'Acceptable Use Policy',
-      lead: 'Effective Date: November 11, 2026 · Updated: December 6, 2026. Conduct standards protecting VIZRA users, minors, intellectual property, and infrastructure.',
-      sections: [
-        {
-          heading: '1. Prohibited Conduct & Security Boundaries',
-          body: 'VIZRA strictly prohibits illegal or harmful generation (CSAM/CSAE, self-harm, CBRN, non-consensual synthetic media), adversarial jailbreaks, SSRF/XSS/CSRF exploitation, automated scraping, rate-limit evasion, IP infringement, and bypassing age or parental-consent safeguards.',
-        },
-      ],
-    },
+    prehydration: buildFullLegalPrehydration('acceptable-use'),
   },
   '/childrens-privacy': {
     canonicalPath: '/childrens-privacy',
@@ -1900,17 +1849,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
         '/childrens-privacy'
       ),
     ],
-    prehydration: {
-      eyebrow: 'YOUTH SAFETY & AGE ELIGIBILITY NOTICE · POLICY V2026-12-06',
-      h1: "Children's Privacy Policy",
-      lead: 'Effective Date: November 11, 2026 · Updated: December 6, 2026. Age eligibility boundaries, fail-closed parental consent safeguards, and zero targeted advertising for minors.',
-      sections: [
-        {
-          heading: '1. Age Eligibility & Zero Advertising for Minors',
-          body: 'Children under 13 are strictly prohibited from creating accounts on VIZRA. Omnia Youth sessions enforce server-side feature restrictions, zero behavioral age inference, and full suppression of third-party advertising and analytics scripts.',
-        },
-      ],
-    },
+    prehydration: buildFullLegalPrehydration('childrens-privacy'),
   },
   '/data-deletion': {
     canonicalPath: '/data-deletion',
@@ -1929,21 +1868,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
         '/data-deletion'
       ),
     ],
-    prehydration: {
-      eyebrow: 'RIGHT TO ERASURE & SELF-SERVICE PURGE · POLICY V2026-12-06',
-      h1: 'Account & Data Deletion Guide',
-      lead: 'Effective Date: November 11, 2026 · Updated: December 6, 2026. How to permanently erase your VIZRA Supabase account, Firestore workspace, consent records, server stores, and local browser data.',
-      sections: [
-        {
-          heading: '1. Self-Service Account & Data Erasure (/settings)',
-          body: 'Sign in, open /settings, click "Delete Account & Data", type DELETE, and confirm. VIZRA executes DELETE /api/account/data, cascades Firestore profile/project/message/preference deletion, removes the Supabase Authentication account, and clears local browser storage. Manual requests may be submitted via /contact (processed within 30 days).',
-        },
-        {
-          heading: '2. Retained Non-PII Receipt & Third-Party Limitations',
-          body: 'Only a non-personal cryptographic deletion receipt hash and timestamp remain in server audit logs. Transient cloud infrastructure logs and third-party browser cookies roll off or can be cleared in browser settings.',
-        },
-      ],
-    },
+    prehydration: buildFullLegalPrehydration('data-deletion'),
   },
 
   // Utility, User-Specific & Private Diagnostic Routes (excluded from sitemap, noindex, nofollow)
@@ -3609,7 +3534,10 @@ function renderPrehydrationInlineHtml(input: string): string {
   return out;
 }
 
-function renderPrehydrationBlogBlockHtml(block: BlogBlock): string {
+function renderPrehydrationBlogBlockHtml(
+  block: BlogBlock,
+  imageCounter?: { count: number }
+): string {
   switch (block.type) {
     case 'paragraph':
       return `<p style="font-size:0.95rem;line-height:1.65;color:#d4d4d4;margin:0.75rem 0 0;">${renderPrehydrationInlineHtml(block.text)}</p>`;
@@ -3643,8 +3571,17 @@ function renderPrehydrationBlogBlockHtml(block: BlogBlock): string {
       return `<aside style="margin:1rem 0;padding:1rem;border-left:3px solid #eb3b2d;background:#161616;"><p style="margin:0 0 0.35rem;font-weight:600;color:#ffffff;">${renderPrehydrationInlineHtml(block.title)}</p><p style="margin:0;font-size:0.92rem;line-height:1.6;color:#d4d4d4;">${renderPrehydrationInlineHtml(block.text)}</p></aside>`;
     case 'code':
       return `<figure style="margin:1rem 0;padding:0.9rem;border:1px solid #262626;border-radius:8px;background:#0a0a0a;"><pre style="margin:0;white-space:pre-wrap;font-family:monospace;color:#e5e5e5;font-size:0.85rem;"><code>${escapeHtmlText(block.code)}</code></pre>${block.caption ? `<figcaption style="margin-top:0.4rem;font-size:0.8rem;color:#a3a3a3;">${renderPrehydrationInlineHtml(block.caption)}</figcaption>` : ''}</figure>`;
-    case 'image':
-      return `<figure style="margin:1rem 0;"><img src="${escapeHtmlAttr(block.src)}" alt="${escapeHtmlAttr(block.alt)}" loading="lazy" style="max-width:100%;height:auto;border-radius:8px;" />${block.caption ? `<figcaption style="margin-top:0.4rem;font-size:0.8rem;color:#a3a3a3;">${renderPrehydrationInlineHtml(block.caption)}</figcaption>` : ''}</figure>`;
+    case 'image': {
+      const dims = resolveIntrinsicImageDims(block.src, block.width, block.height);
+      const isHero = imageCounter ? imageCounter.count === 0 : false;
+      if (imageCounter) {
+        imageCounter.count += 1;
+      }
+      const loadingAttrs = isHero
+        ? 'fetchpriority="high" decoding="sync"'
+        : 'loading="lazy" decoding="async"';
+      return `<figure style="margin:1rem 0;"><img src="${escapeHtmlAttr(block.src)}" alt="${escapeHtmlAttr(block.alt)}" width="${dims.width}" height="${dims.height}" ${loadingAttrs} style="max-width:100%;height:auto;border-radius:8px;" />${block.caption ? `<figcaption style="margin-top:0.4rem;font-size:0.8rem;color:#a3a3a3;">${renderPrehydrationInlineHtml(block.caption)}</figcaption>` : ''}</figure>`;
+    }
   }
 }
 
@@ -3693,8 +3630,10 @@ export function buildPrehydrationRootHtml(payload: RouteSeoPayload): string {
     )
     .join('');
 
-  const sectionsHtml = payload.prehydration.sections
-    .map((sec) => {
+  const isArticleRoute = payload.ogType === 'article';
+  const imageCounter = { count: 0 };
+
+  const renderSectionHtml = (sec: RoutePrehydrationSection): string => {
       const headingTag = sec.level === 3 ? 'h3' : 'h2';
       const headingStyle =
         sec.level === 3
@@ -3716,7 +3655,9 @@ export function buildPrehydrationRootHtml(payload: RouteSeoPayload): string {
 
       const blocksHtml =
         sec.blocks && sec.blocks.length > 0
-          ? sec.blocks.map((block) => renderPrehydrationBlogBlockHtml(block)).join('')
+          ? sec.blocks
+              .map((block) => renderPrehydrationBlogBlockHtml(block, imageCounter))
+              .join('')
           : '';
 
       const bulletsHtml =
@@ -3741,7 +3682,7 @@ export function buildPrehydrationRootHtml(payload: RouteSeoPayload): string {
           ? `<ul style="list-style:none;margin:0.9rem 0 0;padding:0;display:grid;gap:0.85rem;">${sec.articleLinks
               .map(
                 (art) =>
-                  `<li style="padding:0.9rem 1rem;border:1px solid #262626;border-radius:10px;background:#0c0c0c;"><article><a href="${escapeHtmlAttr(art.href)}" style="color:#ffffff;font-weight:600;text-decoration:underline;font-size:1rem;">${escapeHtmlText(art.title)}</a>${art.category || art.date ? `<p style="margin:0.35rem 0 0;font-size:0.8rem;color:#a3a3a3;">${art.category ? `<span style="color:#ff6b5e;font-weight:600;">${escapeHtmlText(art.category)}</span>` : ''}${art.category && art.date ? ' · ' : ''}${art.date ? `<time datetime="${escapeHtmlAttr(art.date)}">${escapeHtmlText(art.date)}</time>` : ''}</p>` : ''}${art.excerpt ? `<p style="margin:0.4rem 0 0;font-size:0.9rem;line-height:1.55;color:#d4d4d4;">${escapeHtmlText(art.excerpt)}</p>` : ''}</article></li>`
+                  `<li style="padding:0.9rem 1rem;border:1px solid #262626;border-radius:10px;background:#0c0c0c;"><a href="${escapeHtmlAttr(art.href)}" style="color:#ffffff;font-weight:600;text-decoration:underline;font-size:1rem;">${escapeHtmlText(art.title)}</a>${art.category || art.date ? `<p style="margin:0.35rem 0 0;font-size:0.8rem;color:#a3a3a3;">${art.category ? `<span style="color:#ff6b5e;font-weight:600;">${escapeHtmlText(art.category)}</span>` : ''}${art.category && art.date ? ' · ' : ''}${art.date ? `<time datetime="${escapeHtmlAttr(art.date)}">${escapeHtmlText(art.date)}</time>` : ''}</p>` : ''}${art.excerpt ? `<p style="margin:0.4rem 0 0;font-size:0.9rem;line-height:1.55;color:#d4d4d4;">${escapeHtmlText(art.excerpt)}</p>` : ''}</li>`
               )
               .join('')}</ul>`
           : '';
@@ -3791,12 +3732,38 @@ export function buildPrehydrationRootHtml(payload: RouteSeoPayload): string {
               .join('')}</dl>`
           : '';
 
-      return `<section style="margin-top:2rem;padding:1.5rem;border:1px solid #1f1f1f;border-radius:12px;background:#111111;">
+      const isRelatedReading = isArticleRoute && sec.heading.toLowerCase() === 'related reading';
+      const wrapperTag = isRelatedReading ? 'aside aria-label="Related reading"' : 'section';
+      const wrapperCloseTag = isRelatedReading ? 'aside' : 'section';
+
+      return `<${wrapperTag} style="margin-top:2rem;padding:1.5rem;border:1px solid #1f1f1f;border-radius:12px;background:#111111;">
           <${headingTag} style="${headingStyle}">${escapeHtmlText(sec.heading)}</${headingTag}>
           ${bodyHtml}${paragraphsHtml}${blocksHtml}${bulletsHtml}${categoryLinksHtml}${articleLinksHtml}${sourceLinksHtml}${tableHtml}${faqsHtml}
-        </section>`;
-    })
-    .join('\n');
+        </${wrapperCloseTag}>`;
+  };
+
+  const primarySections = isArticleRoute
+    ? payload.prehydration.sections.filter((s) => s.heading.toLowerCase() !== 'related reading')
+    : payload.prehydration.sections;
+  const relatedSections = isArticleRoute
+    ? payload.prehydration.sections.filter((s) => s.heading.toLowerCase() === 'related reading')
+    : [];
+
+  const sectionsHtml = primarySections.map(renderSectionHtml).join('\n');
+  const relatedAsideHtml = relatedSections.map(renderSectionHtml).join('\n');
+
+  const mainInnerHtml = isArticleRoute
+    ? `<article>
+        <p style="font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:#ff6b5e;margin:0 0 0.75rem;">${escapeHtmlText(payload.prehydration.eyebrow)}</p>
+        <h1 style="font-size:2.25rem;line-height:1.15;color:#ffffff;margin:0 0 1rem;">${escapeHtmlText(payload.prehydration.h1)}</h1>
+        <p style="font-size:1.05rem;line-height:1.65;color:#d4d4d4;margin:0 0 2rem;max-width:52rem;">${escapeHtmlText(payload.prehydration.lead)}</p>
+        ${sectionsHtml}
+      </article>
+      ${relatedAsideHtml}`
+    : `<p style="font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:#ff6b5e;margin:0 0 0.75rem;">${escapeHtmlText(payload.prehydration.eyebrow)}</p>
+        <h1 style="font-size:2.25rem;line-height:1.15;color:#ffffff;margin:0 0 1rem;">${escapeHtmlText(payload.prehydration.h1)}</h1>
+        <p style="font-size:1.05rem;line-height:1.65;color:#d4d4d4;margin:0 0 2rem;max-width:52rem;">${escapeHtmlText(payload.prehydration.lead)}</p>
+        ${sectionsHtml}`;
 
   return `<!-- VIZRA_PRERENDER_START -->
       <header style="background:#050505;border-bottom:1px solid #1a1a1a;padding:18px 24px;">
@@ -3806,10 +3773,7 @@ export function buildPrehydrationRootHtml(payload: RouteSeoPayload): string {
         </nav>
       </header>
       <main style="background:#050505;color:#e5e5e5;font-family:Inter,system-ui,sans-serif;max-width:68rem;margin:0 auto;padding:48px 24px 56px;">
-        <p style="font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:#ff6b5e;margin:0 0 0.75rem;">${escapeHtmlText(payload.prehydration.eyebrow)}</p>
-        <h1 style="font-size:2.25rem;line-height:1.15;color:#ffffff;margin:0 0 1rem;">${escapeHtmlText(payload.prehydration.h1)}</h1>
-        <p style="font-size:1.05rem;line-height:1.65;color:#d4d4d4;margin:0 0 2rem;max-width:52rem;">${escapeHtmlText(payload.prehydration.lead)}</p>
-        ${sectionsHtml}
+        ${mainInnerHtml}
       </main>
       <footer style="background:#050505;border-top:1px solid #1a1a1a;padding:24px;color:#a3a3a3;font-size:12px;">
         <nav aria-label="Footer navigation" style="max-width:68rem;margin:0 auto;display:flex;flex-wrap:wrap;gap:16px;">

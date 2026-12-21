@@ -8145,7 +8145,6 @@ Core Responsibilities:
       p.startsWith('/api/') ||
       p === '/ai-information' ||
       p.startsWith('/ai-information/') ||
-      p === '/live' ||
       p.startsWith('/@') ||
       p.startsWith('/src/') ||
       p.startsWith('/node_modules/') ||
@@ -8265,8 +8264,7 @@ Core Responsibilities:
       if (
         reqPath.startsWith('/api/') ||
         reqPath === '/ai-information' ||
-        reqPath.startsWith('/ai-information/') ||
-        reqPath === '/live'
+        reqPath.startsWith('/ai-information/')
       ) {
         return next();
       }

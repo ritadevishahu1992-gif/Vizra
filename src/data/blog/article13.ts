@@ -721,7 +721,7 @@ export const article13: BlogPost = {
     },
     {
       "id": "current-developments-and-future-outlook",
-      "heading": "Current Developments and Future Outlook",
+      "heading": "Optimization Advances and Active Research",
       "level": 2,
       "blocks": []
     },
@@ -1158,7 +1158,7 @@ export const article13: BlogPost = {
     "• The Forward-Forward Algorithm (2022): Proposed by Geoffrey Hinton in December 2022, Forward-Forward replaces the forward-and-backward passes with two forward passes —one on real (\"positive\") data and one on corrupted or mismatched (\"negative\") data [30]. Each layer optimizes its own local \"goodness\" objective (such as the sum of squared neural activities) to score positive data above a threshold and negative data below it, eliminating global backward error transport and enabling training through unknown black-box analog hardware [30].",
     "• Equilibrium Propagation (2017): Introduced by Benjamin Scellier and Yoshua Bengio in *Frontiers in Computational Neuroscience*, Equilibrium Propagation trains energy-based recurrent networks in two physical phases [31]. In the \"free\" phase, the network relaxes to a low-energy steady state; in the \"nudged\" phase, output neurons are gently pushed toward the target, and the network settles into a nearby equilibrium. The difference in local pre-and post-synaptic activities between those two steady states yields a mathematically valid gradient estimate using purely local Hebbian updates—making it attractive for analog and memristor-based neuromorphic chips [31].",
     "• Memory-Efficient Zeroth-Order Optimization (MeZO, 2023): At NeurIPS 2023, Sadhika Malladi and colleagues at Princeton showed that classical zeroth-order optimization (estimating directional derivatives via random weight perturbations using *only* forward passes) can fine-tune massive pre-trained language models when implemented in-place with a single random see d [32]. On a single 80 GB NVIDIA A100 GPU, MeZO fine-tuned a 30-billion-parameter language model where standard backpropagation ran out of memory above 2.7 billion parameters—cutting memory usage by up to 12× and even optimizing non-differentiable objectives like accuracy or F1 directly [32].",
-    "Current Developments and Future Outlook",
+    "Optimization Advances and Active Research",
     "Established Current Developments (2024–2026)",
     "For nearly a decade, AdamW and cosine decay felt almost untouchable. Between 2024 and 2026, however, optimization research broke out of that stasis along three concrete fronts:",
     "Matrix-Aware Optimizers (Muon): Standard optimizers like AdamW treat a neural network's weight matrices as flat, unstructured lists of independent scalars. In late 2024, Keller Jordan and collaborators introduced Muon (MomentUm Orthogonalized by Newton-Schulz), which updates 2D hidden weight matrices by applying fast Newton-Schulz iterations to orthogonalize the momentum matrix—effectively normalizing updates across singular values rather than individual coordinates [35]. In February 2025, Jingyuan Liu and collaborators demonstrated in Muon is Scalable for LLM Training that adding weight decay and RMS scaling allows Muon to train a 16-billion-parameter MoE model (Moonlight) with roughly half the optimizer-state memory of AdamW and substantially improved compute efficiency [35].",

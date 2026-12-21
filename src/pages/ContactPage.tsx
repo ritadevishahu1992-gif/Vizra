@@ -215,7 +215,7 @@ export const ContactPage: React.FC = () => {
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="elena@obsidianstudio.ai"
+                      placeholder="you@example.com"
                       className="w-full px-4 py-2.5 rounded-xl bg-neutral-50 dark:bg-[#090909] border border-neutral-300 dark:border-white/[0.1] focus:border-[#DC2626] dark:focus:border-[#EB3B2D] focus:outline-none text-sm text-neutral-950 dark:text-white placeholder-neutral-400 dark:placeholder-neutral-500"
                     />
                   </div>

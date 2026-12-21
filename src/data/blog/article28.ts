@@ -569,7 +569,7 @@ export const article28: BlogPost = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "Managing Tokens, Context, and Memory Effectively",
       "level": 3,
       "blocks": [
         {

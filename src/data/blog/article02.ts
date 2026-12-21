@@ -795,7 +795,7 @@ export const article02: BlogPost = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "AI Fundamentals in Perspective",
       "level": 2,
       "blocks": [
         {
@@ -1198,7 +1198,7 @@ export const article02: BlogPost = {
     "• **Whether current scaling paradigms yield AGI:** Some researchers argue that combining multimodal pre-training, reinforcement learning, and test-time reasoning will steadily bridge remaining gaps in planning, causal world modeling, and physical dexterity. Others contend that autoregressive statistical models lack fundamental mechanisms for grounded causal reasoning and continual learning, meaning genuine AGI may require architectural breakthroughs not yet invented.",
     "• **Long-run labor equilibrium:** While early entry-level compression in software and customer support is already measurable [2], economists remain divided on whether AI will ultimately resemble past general-purpose technologies like electricity—creating more new categories of work than it displaces—or concentrate productivity gains more narrowly without deliberate institutional and educational redesign [28].",
     "• **Loss-of-control scenarios:** As the International AI Safety Report 2026 explicitly notes, expert opinion diverges widely on whether future autonomous systems could evade human oversight or resist shutdown [12]. Early precursors of specification gaming have been observed in laboratory evaluations, yet current systems are not capable of executing sustained, independent loss-of-control strategies—leaving this an active area of precautionary safety research rather than a settled forecast [12].",
-    "Conclusion",
+    "AI Fundamentals in Perspective",
     "Artificial intelligence is best understood neither as an approaching silicon mind nor as an overhyped software fad, but as a broad, maturing engineering discipline built around inference under uncertainty. Across international legal texts, technical standards, and computer science theory, the defining thread is consistent: AI systems perceive structured or unstructured inputs, infer models and relationships, and generate predictions, content, recommendations, or actions that shape real and virtual environments.",
     "What makes AI uniquely consequential in 2026 is not that it has achieved human-like general intelligence —it has not—but that narrow and unevenly general systems have crossed economic and scientific thresholds across medicine, chemistry, software, finance, and mobility. Every major challenge surrounding the technology today, from confabulation and proxy bias to grid strain and entry-level job displacement, stems from concrete human choices: what objectives we optimize, what data we curate, how rigorously we test reliability before granting autonomy, and how transparently we govern systems whose outputs affect millions of lives. Mastering those foundations is where informed AI literacy—and responsible engineering—begins."
   ]

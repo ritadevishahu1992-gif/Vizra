@@ -1255,7 +1255,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
 
             {/* 13. Related Articles */}
             {relatedPosts.length > 0 && (
-              <section className="mt-14 pt-8 border-t border-[#E5E7EB] space-y-5">
+              <aside aria-label="Related articles" className="mt-14 pt-8 border-t border-[#E5E7EB] space-y-5">
                 <h2 className="font-display text-[1.35rem] font-semibold tracking-[-0.02em] text-[#1F2328]">
                   Related articles
                 </h2>
@@ -1296,7 +1296,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                     );
                   })}
                 </div>
-              </section>
+              </aside>
             )}
 
             {/* Previous / Next Navigation */}

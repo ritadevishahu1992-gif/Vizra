@@ -57,7 +57,6 @@ const FOOTER_SECTIONS: { title: string; links: FooterLinkItem[] }[] = [
       { label: 'Editorial Policy', to: '/editorial-policy' },
       { label: 'Authors & Editors', to: '/authors' },
       { label: 'Security & Architecture', to: '/knowledge/security' },
-      { label: 'Trust & Governance', to: '/knowledge/governance' },
       { label: 'About VIZRA', to: '/about' },
     ],
   },

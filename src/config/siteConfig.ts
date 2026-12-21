@@ -173,29 +173,7 @@ export function buildRobotsTxt(origin: string = SITE_URL): string {
 
   for (const agent of searchAgents) {
     lines.push(`User-agent: ${agent}`);
-    if (agent === '*') {
-      lines.push(...sharedAllowRoutes);
-    } else {
-      lines.push(
-        'Allow: /',
-        'Allow: /achievements',
-        'Allow: /docs',
-        'Allow: /knowledge',
-        'Allow: /knowledge/',
-        'Allow: /blog',
-        'Allow: /blog/',
-        'Allow: /authors',
-        'Allow: /authors/',
-        'Allow: /editorial-policy',
-        'Allow: /advertising-disclosure',
-        'Allow: /llms.txt',
-        'Allow: /llms-full.txt',
-        'Allow: /og/',
-        'Allow: /ads.txt',
-        'Allow: /sitemap.xml',
-        'Allow: /sitemaps/'
-      );
-    }
+    lines.push(...sharedAllowRoutes);
     lines.push(...sharedDisallowPrivate, ``);
   }
 

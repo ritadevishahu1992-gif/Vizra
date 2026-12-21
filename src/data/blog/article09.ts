@@ -797,7 +797,7 @@ export const article09: BlogPost = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "What Modern NLP Achieves—and What Remains Open",
       "level": 2,
       "blocks": [
         {
@@ -1190,7 +1190,7 @@ export const article09: BlogPost = {
     "The following outlook represents editorial synthesis and forward-looking projection based on current research trajectories, clearly separated from established empirical results above.",
     "Over the next three to five years, NLP is likely to diverge along two complementary tracks rather than converging on a single monolithic model size. At the edge, highly distilled, domain-specialized language models—running locally on laptops, phones, and hospital servers—will handle routine drafting, translation, transcription, and structured data extraction with low latency and strict privacy. At the frontier, reasoning-centric systems will increasingly pair neural language generation with neuro-symbolic verification: invoking formal theorem provers, statutory rule engines, and deterministic code sandboxes so that high-stakes claims are checked mathematically rather than accepted on statistical confidence alone.",
     "We should also expect text-only NLP to dissolve progressively into native multimodal language processing. Models that ingest raw audio, video, spatial layouts, and text end-to-end—bypassing lossy transcription steps—stand a better chance of capturing prosody, tone, visual deictic cues (\"hand me that wrench\"), and partial grounding in physical environments. Yet two deep scientific obstacles remain unresolved: continual learning (updating a model's knowledge dynamically from ongoing interaction without catastrophic forgetting) and genuine symbol grounding. Progress on those fronts will determine whether the next generation of language machines remains sophisticated statistical collaborators or crosses into something closer to resilient, adaptable comprehension.",
-    "Conclusion",
+    "What Modern NLP Achieves—and What Remains Open",
     "Natural Language Processing has achieved something that seemed implausible even a decade ago: building general-purpose software that communicates fluently in the messy, idiomatic medium of human speech and writing. Tracing that journey—from Shannon's entropy equations and Weizenbaum's parlor-trick scripts through Word2Vec, Bahdanau attention, RoPE-encoded Transformers, RAG, and reinforcement-learned reasoning—reveals that the breakthroughs were never magic. They were disciplined mathematical solutions to concrete bottlenecks: representing context dynamically, parallelizing sequence computation, grounding parametric memory in external evidence, and trading inference compute for deliberate verification.",
     "Recognizing how those mechanisms work is the best antidote to both cynicism and hype. Language models do not read with human consciousness, nor are they immune to confident fabrication or adversarial manipulation. Yet as tools for bridging linguistic barriers, structuring unstructured human knowledge, and translating natural intent into executable software, modern NLP has permanently altered the interface between people and machines."
   ]

@@ -527,7 +527,7 @@ export const article29: BlogPost = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "Choosing Between Fine-Tuning and RAG",
       "level": 3,
       "blocks": [
         {

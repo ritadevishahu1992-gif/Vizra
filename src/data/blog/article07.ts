@@ -665,7 +665,7 @@ export const article07: BlogPost = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "Combining Learning Paradigms in Practice",
       "level": 3,
       "blocks": [
         {
@@ -1019,7 +1019,7 @@ export const article07: BlogPost = {
     "• **World models as universal RL simulators:** MuZero demonstrated the power of planning inside learned latent dynamics for games [10]. A major frontier for the late 2020s is combining video- and physics-grounded world models with model-based RL so agents can rehearse complex physical, biological, or economic interventions safely in imagination before acting in the real world. Accurate long-horizon simulation without compounding model error, however, remains a formidable technical hurdle.",
     "• Unifying continual unsupervised representation learning with online RL: Current foundation models still separate static self-supervised pre-training from frozen post-training and deployment. Future architectures may blur that divide, allowing deployed agents to continuously reorganize internal representations from unlabeled experience while updating policies safely under strict operational guardrails.",
     "• **Data efficiency over raw scale:** As high-quality public web text approaches saturation, competitive advantage is shifting from sheer dataset volume toward feedback efficiency—combining semi-supervised curation, synthetic verifiable environments, and active learning so models extract more generalization from each watt of compute and each hour of human expertise.",
-    "Conclusion",
+    "Combining Learning Paradigms in Practice",
     "Supervised, unsupervised, and reinforcement learning are often taught as three separate chapters in the story of artificial intelligence, as if an engineer must pledge allegiance to one and discard the others. In practice, they represent three fundamentally different answers to the same question: how does a system extract signal from the world? Supervised learning excels when human or physical ground truth can be recorded cleanly and consistently. Unsupervised learning illuminates the geometry of raw data before anyone knows which questions to ask. Reinforcement learning unlocks sequential strategy, long-horizon credit assignment, and autonomous control wherever actions reshape the environment.",
     "The most capable systems of 2026 do not choose among these paradigms—they orchestrate them. Self-supervised pre-training absorbs the statistical fabric of language, code, and perception; supervised fine-tuning anchors that knowledge in human conventions; and reinforcement learning—guided by preferences, constitutions, or verifiable environments—teaches models to reason, verify, and act. Mastering where each paradigm excels, where its mathematical assumptions break, and how its failure modes compound is the real craft of modern AI engineering."
   ]

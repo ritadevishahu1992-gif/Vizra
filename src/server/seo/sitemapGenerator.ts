@@ -64,42 +64,37 @@ export interface SitemapBundle {
  * modification date intentionally omit <lastmod> rather than fabricating dates.
  */
 const VERIFIED_STATIC_PAGE_LASTMOD: Readonly<Record<string, string>> = {
+  '/': '2026-12-20', // Latest consent/SEO/compliance remediation update
+  '/docs': '2026-12-20', // Consolidated technical docs & operational specifications
+  '/pricing': '2026-12-20', // Canonical indexable pricing page
   '/about': '2026-11-27', // Updated with The People Behind VIZRA founder profiles
-  '/editorial-policy': '2026-12-03', // Editorial governance, multi-model verification & dual approval policy
+  '/editorial-policy': '2026-12-20', // Editorial governance, trimmed SERP metadata
   '/authors': '2026-12-03', // Editorial team directory
   '/authors/aditya': '2026-12-03', // Founder & AI Research Editor profile
   '/authors/anish': '2026-12-03', // Co-Founder & Technical Accuracy Reviewer profile
-  '/terms-and-conditions': '2026-12-06', // Policy v2026-12-06 compliance upgrade
-  '/privacy-policy': '2026-12-06', // Policy v2026-12-06 compliance upgrade
-  '/cookie-policy': '2026-12-06', // Policy v2026-12-06 compliance upgrade
-  '/advertising-disclosure': '2026-12-06', // Consent-gated AdSense advertising disclosures
+  '/terms-and-conditions': '2026-12-20', // Policy v2026-12-06 compliance & subprocessor update
+  '/privacy-policy': '2026-12-20', // Policy v2026-12-06 compliance & GPC/retention update
+  '/cookie-policy': '2026-12-20', // Reclassified theme key & concrete retention limits
+  '/advertising-disclosure': '2026-12-20', // Added industry opt-out links & trimmed title
   '/ai-disclaimer': '2026-12-06', // Omnia multi-provider AI disclaimer
   '/acceptable-use-policy': '2026-12-06', // Platform AUP
   '/childrens-privacy': '2026-12-06', // Children's Privacy Policy & Age Eligibility
-  '/data-deletion': '2026-12-06', // Account & data deletion guide
+  '/data-deletion': '2026-12-20', // Added studio@vizra.ai & FIFO receipt retention
   '/ai-creative-studio': '2026-11-28',
   '/ai-workspace-for-creators': '2026-11-28',
   '/ai-tools-for-motion-designers': '2026-11-28',
   '/ai-assistant-for-creative-work': '2026-11-28',
   '/alternatives': '2026-11-28',
-  '/compare': '2026-12-07',
+  '/compare': '2026-12-20',
   '/achievements': '2026-12-07',
-  '/knowledge': '2026-12-07',
-  '/knowledge/about-vizra': '2026-12-07',
+  '/knowledge': '2026-12-20',
   '/knowledge/omnia': '2026-12-07',
-  '/knowledge/ai-models': '2026-12-07',
-  '/knowledge/groq-models': '2026-12-07',
-  '/knowledge/openrouter-models': '2026-12-07',
+  '/knowledge/ai-models': '2026-12-20',
   '/knowledge/creative-tools': '2026-12-07',
-  '/knowledge/features': '2026-12-07',
-  '/knowledge/pricing': '2026-12-07',
-  '/knowledge/technical-specifications': '2026-12-07',
-  '/knowledge/security': '2026-12-07',
-  '/knowledge/governance': '2026-12-07',
-  '/knowledge/achievements': '2026-12-07',
+  '/knowledge/security': '2026-12-20',
   '/knowledge/faq': '2026-12-07',
-  '/features': '2026-12-07',
-  '/contact': '2026-12-07',
+  '/features': '2026-12-20',
+  '/contact': '2026-12-20',
   '/vizra-vs-canva': '2026-11-28',
   '/vizra-vs-runway': '2026-12-07',
   '/vizra-vs-krea-ai': '2026-11-28',
@@ -345,7 +340,13 @@ export function buildSitemapBundle(
       continue;
     }
 
-    const lastmod = normalizeIsoDate(VERIFIED_STATIC_PAGE_LASTMOD[routePath]);
+    const categoryFallbackLastmod = routePath.startsWith('/blog/category/')
+      ? latestArticleMod
+      : undefined;
+    const lastmod =
+      normalizeIsoDate(VERIFIED_STATIC_PAGE_LASTMOD[routePath]) ||
+      categoryFallbackLastmod ||
+      latestArticleMod;
     pageEntries.push(lastmod ? { loc, lastmod } : { loc });
   }
 

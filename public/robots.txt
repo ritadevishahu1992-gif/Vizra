@@ -56,7 +56,10 @@ Disallow: /crawler-audit/
 
 User-agent: Googlebot
 Allow: /
+Allow: /features
+Allow: /about
 Allow: /achievements
+Allow: /contact
 Allow: /docs
 Allow: /knowledge
 Allow: /knowledge/
@@ -66,12 +69,16 @@ Allow: /authors
 Allow: /authors/
 Allow: /editorial-policy
 Allow: /advertising-disclosure
-Allow: /llms.txt
-Allow: /llms-full.txt
+Allow: /privacy-policy
+Allow: /terms-and-conditions
+Allow: /cookie-policy
 Allow: /og/
+Allow: /og-image.png
 Allow: /ads.txt
 Allow: /sitemap.xml
 Allow: /sitemaps/
+Allow: /llms.txt
+Allow: /llms-full.txt
 Disallow: /api/
 Disallow: /admin/
 Disallow: /live$
@@ -97,7 +104,10 @@ Disallow: /crawler-audit/
 
 User-agent: Bingbot
 Allow: /
+Allow: /features
+Allow: /about
 Allow: /achievements
+Allow: /contact
 Allow: /docs
 Allow: /knowledge
 Allow: /knowledge/
@@ -107,12 +117,16 @@ Allow: /authors
 Allow: /authors/
 Allow: /editorial-policy
 Allow: /advertising-disclosure
-Allow: /llms.txt
-Allow: /llms-full.txt
+Allow: /privacy-policy
+Allow: /terms-and-conditions
+Allow: /cookie-policy
 Allow: /og/
+Allow: /og-image.png
 Allow: /ads.txt
 Allow: /sitemap.xml
 Allow: /sitemaps/
+Allow: /llms.txt
+Allow: /llms-full.txt
 Disallow: /api/
 Disallow: /admin/
 Disallow: /live$
@@ -138,7 +152,10 @@ Disallow: /crawler-audit/
 
 User-agent: OAI-SearchBot
 Allow: /
+Allow: /features
+Allow: /about
 Allow: /achievements
+Allow: /contact
 Allow: /docs
 Allow: /knowledge
 Allow: /knowledge/
@@ -148,12 +165,16 @@ Allow: /authors
 Allow: /authors/
 Allow: /editorial-policy
 Allow: /advertising-disclosure
-Allow: /llms.txt
-Allow: /llms-full.txt
+Allow: /privacy-policy
+Allow: /terms-and-conditions
+Allow: /cookie-policy
 Allow: /og/
+Allow: /og-image.png
 Allow: /ads.txt
 Allow: /sitemap.xml
 Allow: /sitemaps/
+Allow: /llms.txt
+Allow: /llms-full.txt
 Disallow: /api/
 Disallow: /admin/
 Disallow: /live$
@@ -179,7 +200,10 @@ Disallow: /crawler-audit/
 
 User-agent: ChatGPT-User
 Allow: /
+Allow: /features
+Allow: /about
 Allow: /achievements
+Allow: /contact
 Allow: /docs
 Allow: /knowledge
 Allow: /knowledge/
@@ -189,12 +213,16 @@ Allow: /authors
 Allow: /authors/
 Allow: /editorial-policy
 Allow: /advertising-disclosure
-Allow: /llms.txt
-Allow: /llms-full.txt
+Allow: /privacy-policy
+Allow: /terms-and-conditions
+Allow: /cookie-policy
 Allow: /og/
+Allow: /og-image.png
 Allow: /ads.txt
 Allow: /sitemap.xml
 Allow: /sitemaps/
+Allow: /llms.txt
+Allow: /llms-full.txt
 Disallow: /api/
 Disallow: /admin/
 Disallow: /live$
@@ -220,7 +248,10 @@ Disallow: /crawler-audit/
 
 User-agent: PerplexityBot
 Allow: /
+Allow: /features
+Allow: /about
 Allow: /achievements
+Allow: /contact
 Allow: /docs
 Allow: /knowledge
 Allow: /knowledge/
@@ -230,12 +261,16 @@ Allow: /authors
 Allow: /authors/
 Allow: /editorial-policy
 Allow: /advertising-disclosure
-Allow: /llms.txt
-Allow: /llms-full.txt
+Allow: /privacy-policy
+Allow: /terms-and-conditions
+Allow: /cookie-policy
 Allow: /og/
+Allow: /og-image.png
 Allow: /ads.txt
 Allow: /sitemap.xml
 Allow: /sitemaps/
+Allow: /llms.txt
+Allow: /llms-full.txt
 Disallow: /api/
 Disallow: /admin/
 Disallow: /live$
@@ -261,7 +296,10 @@ Disallow: /crawler-audit/
 
 User-agent: Perplexity-User
 Allow: /
+Allow: /features
+Allow: /about
 Allow: /achievements
+Allow: /contact
 Allow: /docs
 Allow: /knowledge
 Allow: /knowledge/
@@ -271,12 +309,16 @@ Allow: /authors
 Allow: /authors/
 Allow: /editorial-policy
 Allow: /advertising-disclosure
-Allow: /llms.txt
-Allow: /llms-full.txt
+Allow: /privacy-policy
+Allow: /terms-and-conditions
+Allow: /cookie-policy
 Allow: /og/
+Allow: /og-image.png
 Allow: /ads.txt
 Allow: /sitemap.xml
 Allow: /sitemaps/
+Allow: /llms.txt
+Allow: /llms-full.txt
 Disallow: /api/
 Disallow: /admin/
 Disallow: /live$
@@ -302,7 +344,10 @@ Disallow: /crawler-audit/
 
 User-agent: Claude-SearchBot
 Allow: /
+Allow: /features
+Allow: /about
 Allow: /achievements
+Allow: /contact
 Allow: /docs
 Allow: /knowledge
 Allow: /knowledge/
@@ -312,12 +357,16 @@ Allow: /authors
 Allow: /authors/
 Allow: /editorial-policy
 Allow: /advertising-disclosure
-Allow: /llms.txt
-Allow: /llms-full.txt
+Allow: /privacy-policy
+Allow: /terms-and-conditions
+Allow: /cookie-policy
 Allow: /og/
+Allow: /og-image.png
 Allow: /ads.txt
 Allow: /sitemap.xml
 Allow: /sitemaps/
+Allow: /llms.txt
+Allow: /llms-full.txt
 Disallow: /api/
 Disallow: /admin/
 Disallow: /live$
@@ -343,7 +392,10 @@ Disallow: /crawler-audit/
 
 User-agent: Claude-User
 Allow: /
+Allow: /features
+Allow: /about
 Allow: /achievements
+Allow: /contact
 Allow: /docs
 Allow: /knowledge
 Allow: /knowledge/
@@ -353,12 +405,16 @@ Allow: /authors
 Allow: /authors/
 Allow: /editorial-policy
 Allow: /advertising-disclosure
-Allow: /llms.txt
-Allow: /llms-full.txt
+Allow: /privacy-policy
+Allow: /terms-and-conditions
+Allow: /cookie-policy
 Allow: /og/
+Allow: /og-image.png
 Allow: /ads.txt
 Allow: /sitemap.xml
 Allow: /sitemaps/
+Allow: /llms.txt
+Allow: /llms-full.txt
 Disallow: /api/
 Disallow: /admin/
 Disallow: /live$
@@ -384,7 +440,10 @@ Disallow: /crawler-audit/
 
 User-agent: Applebot
 Allow: /
+Allow: /features
+Allow: /about
 Allow: /achievements
+Allow: /contact
 Allow: /docs
 Allow: /knowledge
 Allow: /knowledge/
@@ -394,12 +453,16 @@ Allow: /authors
 Allow: /authors/
 Allow: /editorial-policy
 Allow: /advertising-disclosure
-Allow: /llms.txt
-Allow: /llms-full.txt
+Allow: /privacy-policy
+Allow: /terms-and-conditions
+Allow: /cookie-policy
 Allow: /og/
+Allow: /og-image.png
 Allow: /ads.txt
 Allow: /sitemap.xml
 Allow: /sitemaps/
+Allow: /llms.txt
+Allow: /llms-full.txt
 Disallow: /api/
 Disallow: /admin/
 Disallow: /live$

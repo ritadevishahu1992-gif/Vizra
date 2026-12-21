@@ -971,29 +971,7 @@ function buildRobotsTxt(origin = SITE_URL) {
   ];
   for (const agent of searchAgents) {
     lines.push(`User-agent: ${agent}`);
-    if (agent === "*") {
-      lines.push(...sharedAllowRoutes);
-    } else {
-      lines.push(
-        "Allow: /",
-        "Allow: /achievements",
-        "Allow: /docs",
-        "Allow: /knowledge",
-        "Allow: /knowledge/",
-        "Allow: /blog",
-        "Allow: /blog/",
-        "Allow: /authors",
-        "Allow: /authors/",
-        "Allow: /editorial-policy",
-        "Allow: /advertising-disclosure",
-        "Allow: /llms.txt",
-        "Allow: /llms-full.txt",
-        "Allow: /og/",
-        "Allow: /ads.txt",
-        "Allow: /sitemap.xml",
-        "Allow: /sitemaps/"
-      );
-    }
+    lines.push(...sharedAllowRoutes);
     lines.push(...sharedDisallowPrivate, ``);
   }
   lines.push(
@@ -13543,7 +13521,7 @@ var article02 = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "AI Fundamentals in Perspective",
       "level": 2,
       "blocks": [
         {
@@ -13946,7 +13924,7 @@ var article02 = {
     "\u2022 **Whether current scaling paradigms yield AGI:** Some researchers argue that combining multimodal pre-training, reinforcement learning, and test-time reasoning will steadily bridge remaining gaps in planning, causal world modeling, and physical dexterity. Others contend that autoregressive statistical models lack fundamental mechanisms for grounded causal reasoning and continual learning, meaning genuine AGI may require architectural breakthroughs not yet invented.",
     "\u2022 **Long-run labor equilibrium:** While early entry-level compression in software and customer support is already measurable [2], economists remain divided on whether AI will ultimately resemble past general-purpose technologies like electricity\u2014creating more new categories of work than it displaces\u2014or concentrate productivity gains more narrowly without deliberate institutional and educational redesign [28].",
     "\u2022 **Loss-of-control scenarios:** As the International AI Safety Report 2026 explicitly notes, expert opinion diverges widely on whether future autonomous systems could evade human oversight or resist shutdown [12]. Early precursors of specification gaming have been observed in laboratory evaluations, yet current systems are not capable of executing sustained, independent loss-of-control strategies\u2014leaving this an active area of precautionary safety research rather than a settled forecast [12].",
-    "Conclusion",
+    "AI Fundamentals in Perspective",
     "Artificial intelligence is best understood neither as an approaching silicon mind nor as an overhyped software fad, but as a broad, maturing engineering discipline built around inference under uncertainty. Across international legal texts, technical standards, and computer science theory, the defining thread is consistent: AI systems perceive structured or unstructured inputs, infer models and relationships, and generate predictions, content, recommendations, or actions that shape real and virtual environments.",
     "What makes AI uniquely consequential in 2026 is not that it has achieved human-like general intelligence \u2014it has not\u2014but that narrow and unevenly general systems have crossed economic and scientific thresholds across medicine, chemistry, software, finance, and mobility. Every major challenge surrounding the technology today, from confabulation and proxy bias to grid strain and entry-level job displacement, stems from concrete human choices: what objectives we optimize, what data we curate, how rigorously we test reliability before granting autonomy, and how transparently we govern systems whose outputs affect millions of lives. Mastering those foundations is where informed AI literacy\u2014and responsible engineering\u2014begins."
   ]
@@ -14625,7 +14603,7 @@ var article03 = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "Why Machine Learning Matters in Practice",
       "level": 2,
       "blocks": [
         {
@@ -14933,7 +14911,7 @@ var article03 = {
     "\u2022 **Scaling Tabular Foundation Models to Enterprise Volumes:** If researchers overcome quadratic attention bottlenecks and distribution-mismatch limits on tables with millions of rows and hundreds of sparse columns, in-context tabular foundation models could compress model-development cycles across finance, biotech, and industrial analytics.",
     "\u2022 **Self-Adapting Continual Learning Pipelines:** Today, most MLOps pipelines rely on coarse periodic retraining when drift alarms fire. Future production systems are likely to incorporate tighter, statistically guarded continual-adaptation loops\u2014paired with automated rollback gates and formal uncertainty bounds\u2014to handle concept drift without catastrophic forgetting.",
     "\u2022 **Formal Verification and Regulatory Auditing:** As statutory AI governance regimes mature globally, automated compliance auditing\u2014verifying calibration, subgroup fairness, data provenance, and drift bounds continuously in CI/CD pipelines\u2014will likely become as routine as unit testing is in conventional software engineering.",
-    "Conclusion",
+    "Why Machine Learning Matters in Practice",
     "Machine learning is neither magic nor a black box beyond human comprehension. Strip away the marketing vocabulary, and what remains is an extraordinarily effective synthesis of applied statistics, multivariable calculus, and systems engineering. A model specifies a family of candidate mappings; a loss function defines what counts as a mistake; optimization steers parameters downhill; regularization and cross-validation keep the solution honest on unseen data; and MLOps infrastructure fights the relentless entropy of a changing world.",
     "For practitioners and decision-makers alike, mastering these foundations pays dividends far beyond classical algorithms. Every breakthrough in modern AI\u2014from deep neural networks to massive multimodal models\u2014rests on the exact same core tension between fitting historical experience and generalizing reliably into an uncertain future."
   ]
@@ -17289,7 +17267,7 @@ var article06 = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "From Mechanical Logic to AI Compute",
       "level": 2,
       "blocks": [
         {
@@ -17728,7 +17706,7 @@ var article06 = {
     'First, extreme heterogeneous integration will become standard. Rather than chasing uniform transistor shrinks alone, chipmakers will stack logic chiplets, customized HBM4/HBM4E base dies, backside power delivery networks, and co-packaged optical engines into unified three-dimensional packages. The boundary between "chip," "board," and "rack" will continue to blur into single liquid-cooled compute fabrics.',
     "Second, algorithm-hardware co-design will tighten around efficiency per joule rather than raw peak FLOPS. As energy and capital constraints bite, quantization down to native 4-bit and mixed microscaling formats, hardware-aware sparsity, and specialized inference chips optimized for high-bandwidth memory streaming will likely matter more than brute-force dense matrix throughput.",
     "Third, specialized post-CMOS co-processors will enter production incrementally at the edges of the stack rather than displacing GPUs and TPUs wholesale. Photonic interconnects will mature first, followed potentially by hybrid optical matrix co-processors for hyperscale inference and neuromorphic sensors for always-on autonomous robotics, while fault-tolerant quantum processors\u2014if roadmaps hold into the early 2030s\u2014will likely serve as specialized scientific accelerators attached to classical AI supercomputers rather than general-purpose engines for training language models.",
-    "Conclusion",
+    "From Mechanical Logic to AI Compute",
     "From Ada Lovelace's recognition that mechanical symbol manipulation could extend beyond arithmetic to rack-scale accelerators streaming nearly twenty terabytes of memory per second, the history of computing is inseparable from the history of artificial intelligence. Turing proved that a universal machine could execute any computable procedure; Shannon mapped logic onto physical switches; von Neumann gave that logic a flexible stored-program home; and Bell Labs, Fairchild, and IBM turned silicon into an engine of exponential abundance.",
     "When Dennard scaling ended and forced computing into parallelism, the consequences reached far beyond microprocessor engineering. Hardware physics tipped the balance of AI away from brittle, hand-coded symbolic rules toward data-hungry, compute-scalable neural networks\u2014validating Sutton's observation that general methods aligned with rising compute eventually prevail. Now, as artificial intelligence confronts the memory wall, copper interconnect limits, and gigawatt-scale energy demands, the next chapter of machine intelligence will once again be decided not in software alone, but in how ingeniously engineers reshape silicon, light, memory, and power to carry it."
   ]
@@ -18400,7 +18378,7 @@ var article07 = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "Combining Learning Paradigms in Practice",
       "level": 3,
       "blocks": [
         {
@@ -18754,7 +18732,7 @@ var article07 = {
     "\u2022 **World models as universal RL simulators:** MuZero demonstrated the power of planning inside learned latent dynamics for games [10]. A major frontier for the late 2020s is combining video- and physics-grounded world models with model-based RL so agents can rehearse complex physical, biological, or economic interventions safely in imagination before acting in the real world. Accurate long-horizon simulation without compounding model error, however, remains a formidable technical hurdle.",
     "\u2022 Unifying continual unsupervised representation learning with online RL: Current foundation models still separate static self-supervised pre-training from frozen post-training and deployment. Future architectures may blur that divide, allowing deployed agents to continuously reorganize internal representations from unlabeled experience while updating policies safely under strict operational guardrails.",
     "\u2022 **Data efficiency over raw scale:** As high-quality public web text approaches saturation, competitive advantage is shifting from sheer dataset volume toward feedback efficiency\u2014combining semi-supervised curation, synthetic verifiable environments, and active learning so models extract more generalization from each watt of compute and each hour of human expertise.",
-    "Conclusion",
+    "Combining Learning Paradigms in Practice",
     "Supervised, unsupervised, and reinforcement learning are often taught as three separate chapters in the story of artificial intelligence, as if an engineer must pledge allegiance to one and discard the others. In practice, they represent three fundamentally different answers to the same question: how does a system extract signal from the world? Supervised learning excels when human or physical ground truth can be recorded cleanly and consistently. Unsupervised learning illuminates the geometry of raw data before anyone knows which questions to ask. Reinforcement learning unlocks sequential strategy, long-horizon credit assignment, and autonomous control wherever actions reshape the environment.",
     "The most capable systems of 2026 do not choose among these paradigms\u2014they orchestrate them. Self-supervised pre-training absorbs the statistical fabric of language, code, and perception; supervised fine-tuning anchors that knowledge in human conventions; and reinforcement learning\u2014guided by preferences, constitutions, or verifiable environments\u2014teaches models to reason, verify, and act. Mastering where each paradigm excels, where its mathematical assumptions break, and how its failure modes compound is the real craft of modern AI engineering."
   ]
@@ -19302,7 +19280,7 @@ var article08 = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "Data Quality as the Core of AI Systems",
       "level": 2,
       "blocks": [
         {
@@ -19699,7 +19677,7 @@ var article08 = {
     "Note: The following perspectives represent informed forward-looking analysis of emerging industry trajectories, distinct from the established empirical findings and enacted regulations documented above.",
     "Looking beyond 2026, the center of gravity in AI data is likely to shift away from static public web text toward three richer, harder-to-harvest frontiers. First, multimodal physical-world and video data \u2014 spanning egocentric video, robotics teleoperation, 3D spatial scans, and physics-grounded simulations\u2014 remains vastly less saturated than public text, making it the primary scaling runway for world models and embodied agents. Second, agentic interaction trajectories \u2014multi-step logs of software agents writing code, querying databases, recovering from errors, and passing automated verification\u2014will increasingly rival passive prose as the highest-leverage training signal for autonomous workflows.",
     "Third, data governance and economics are poised to become programmable. As cryptographic provenance standards like C2PA mature alongside regulatory transparency mandates, web publishers, enterprises, and open-science consortia may increasingly adopt machine-readable licensing protocols and metered APIs rather than binary robots.txt blocks. Inside regulated industries such as healthcare and finance, combining federated learning with differentially private synthetic data generation could unlock collaborative multi-institution training that today remains stalled behind privacy walls. Whether these mechanisms widen access for smaller labs or further concentrate data advantages among well-capitalized incumbents will be one of the defining policy questions of the next decade.",
-    "Conclusion",
+    "Data Quality as the Core of AI Systems",
     "Data is neither a passive commodity nor an infinite background resource; it is the active architecture through which modern artificial intelligence encounters the world. From ImageNet's structured taxonomy and Common Crawl's petabyte-scale web archives to FineWeb's classifier-filtered tokens and RLVR's verified reasoning traces, every major leap in machine capability has rested on deliberate choices about what to collect, what to discard, and how to validate truth.",
     "As the industry navigates tightening public-web supply, the statistical hazards of ungrounded synthetic loops, and binding transparency laws like the EU AI Act, competitive advantage belongs to organizations that treat data pipelines with the same rigor as model architectures. Better algorithms will continue to matter, but the reliability, fairness, and trustworthiness of modern AI will always be won or lost in the data."
   ]
@@ -20503,7 +20481,7 @@ var article09 = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "What Modern NLP Achieves\u2014and What Remains Open",
       "level": 2,
       "blocks": [
         {
@@ -20896,7 +20874,7 @@ var article09 = {
     "The following outlook represents editorial synthesis and forward-looking projection based on current research trajectories, clearly separated from established empirical results above.",
     "Over the next three to five years, NLP is likely to diverge along two complementary tracks rather than converging on a single monolithic model size. At the edge, highly distilled, domain-specialized language models\u2014running locally on laptops, phones, and hospital servers\u2014will handle routine drafting, translation, transcription, and structured data extraction with low latency and strict privacy. At the frontier, reasoning-centric systems will increasingly pair neural language generation with neuro-symbolic verification: invoking formal theorem provers, statutory rule engines, and deterministic code sandboxes so that high-stakes claims are checked mathematically rather than accepted on statistical confidence alone.",
     `We should also expect text-only NLP to dissolve progressively into native multimodal language processing. Models that ingest raw audio, video, spatial layouts, and text end-to-end\u2014bypassing lossy transcription steps\u2014stand a better chance of capturing prosody, tone, visual deictic cues ("hand me that wrench"), and partial grounding in physical environments. Yet two deep scientific obstacles remain unresolved: continual learning (updating a model's knowledge dynamically from ongoing interaction without catastrophic forgetting) and genuine symbol grounding. Progress on those fronts will determine whether the next generation of language machines remains sophisticated statistical collaborators or crosses into something closer to resilient, adaptable comprehension.`,
-    "Conclusion",
+    "What Modern NLP Achieves\u2014and What Remains Open",
     "Natural Language Processing has achieved something that seemed implausible even a decade ago: building general-purpose software that communicates fluently in the messy, idiomatic medium of human speech and writing. Tracing that journey\u2014from Shannon's entropy equations and Weizenbaum's parlor-trick scripts through Word2Vec, Bahdanau attention, RoPE-encoded Transformers, RAG, and reinforcement-learned reasoning\u2014reveals that the breakthroughs were never magic. They were disciplined mathematical solutions to concrete bottlenecks: representing context dynamically, parallelizing sequence computation, grounding parametric memory in external evidence, and trading inference compute for deliberate verification.",
     "Recognizing how those mechanisms work is the best antidote to both cynicism and hype. Language models do not read with human consciousness, nor are they immune to confident fabrication or adversarial manipulation. Yet as tools for bridging linguistic barriers, structuring unstructured human knowledge, and translating natural intent into executable software, modern NLP has permanently altered the interface between people and machines."
   ]
@@ -21481,7 +21459,7 @@ var article10 = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "What Computer Vision Solves\u2014and Its Remaining Limits",
       "level": 2,
       "blocks": [
         {
@@ -21826,7 +21804,7 @@ var article10 = {
     "Second, tighter hardware-algorithm co-design may reshape how visual data is captured at the edge. Neuromorphic event sensors and in-sensor compute chips\u2014where early convolutional or spiking layers execute directly on the camera silicon before data ever hits a memory bus\u2014could slash latency and power consumption for drones, smart glasses, and surgical robots.",
     "Third, spatial intelligence for embodied agents will demand persistent, updatable 3D scene memory. Rather than re-parsing flat video frames from scratch every second, future robotic systems are expected to maintain living 3D semantic maps\u2014combining Gaussian splats, object-level affordances, and language grounding\u2014that update continuously as objects are moved, opened, or occluded.",
     "Fourth, verifiable safety and provenance will grow from compliance checkboxes into core engineering requirements. As synthetic video becomes indistinguishable from camera footage, cryptographic provenance standards (such as C2PA content credentials embedded at the camera sensor) and formal out-of-distribution uncertainty bounds will be critical both for media integrity and for certifying autonomous systems in safety-critical roles.",
-    "Conclusion",
+    "What Computer Vision Solves\u2014and Its Remaining Limits",
     "Sixty-three years after Lawrence Roberts coaxed 3D polyhedra out of monochrome MIT photographs, computer vision has solved a vast share of the perceptual puzzle\u2014and revealed just how deep the remaining layers go. What began as hand-tuned edge filters and geometric templates matured through convolutional hierarchies, Vision Transformers, contrastive vision-language alignment, and real-time 3D Gaussian representations into a general-purpose perceptual engine.",
     "The most important lesson of that trajectory is that seeing is never merely labeling. Recognizing a tumor on a mammogram, tracking a cyclist through rain, or guiding a robotic gripper onto an unfamiliar mug requires intertwining raw pixel statistics with 3D geometry, temporal continuity, and domain-grounded verification. Modern vision models are extraordinarily capable, yet their susceptibility to physical adversarial patches, distribution shift, and demographic bias proves that high benchmark accuracy never substitutes for rigorous real-world testing and clear legal guardrails. As computer vision merges with language reasoning and physical world models, its ultimate test will be whether machines can move from recognizing what appears in a frame to reliably understanding how the physical world actually works."
   ]
@@ -22663,7 +22641,7 @@ var article11 = {
     },
     {
       "id": "current-developments-and-future-outlook",
-      "heading": "Current Developments and Future Outlook",
+      "heading": "Training Practices Today and Active Research",
       "level": 2,
       "blocks": [
         {
@@ -23096,7 +23074,7 @@ var article11 = {
     "Frontier models now ingest tens of trillions of tokens\u2014approaching the practical ceiling of unique, high-quality public human text on the open web. To keep scaling, labs increasingly augment training mixes with synthetic data generated by earlier models. That strategy carries a documented statistical hazard. In July 2024, Ilia Shumailov, Zakhar Shumaylov, Yiren Zhao, Nicolas Papernot, Ross Anderson, and Yarin Gal published a landmark study in *Nature* demonstrating model collapse: when generative models are recursively trained on data produced by previous generations of models, tail events vanish, output variance shrinks, and performance degrades irreversibly into repetitive gibberish [25]. Avoiding collapse requires preserving fresh human-authored data streams, strict provenance tracking, and filtering synthetic outputs through external verifiers (such as compilers, proof assistants, or physics simulators) rather than naive self-training.",
     "Risk Governance and Trustworthiness",
     "Because training choices lock in safety, privacy, and reliability properties long before deployment, institutional standards now treat training as a lifecycle governance discipline. Published in January 2023, the National Institute of Standards and Technology's AI Risk Management Framework (AI RMF 1.0) organizes risk controls across four functions\u2014 Govern, Map, Measure, and Manage \u2014emphasizing dataset provenance, adversarial testing, bias auditing, and continuous monitoring rather than one-off benchmark checks [22].",
-    "Current Developments and Future Outlook",
+    "Training Practices Today and Active Research",
     "To evaluate where machine learning training is headed without drifting into hype, it helps to draw a sharp line between established production practices and active research frontiers.",
     "Established Current Developments (2024\u20132026)",
     "Sparse Mixture-of-Experts (MoE) as default frontier architecture: Activating only a small fraction of total parameters per token decouples model knowledge capacity from per-token training and inference FLOPs, as validated at scale by DeepSeek-V3 and contemporaries [27].",
@@ -23729,7 +23707,7 @@ var article12 = {
     },
     {
       "id": "current-developments-and-future-outlook",
-      "heading": "Current Developments and Future Outlook",
+      "heading": "Modern Algorithmic Shifts and Open Problems",
       "level": 2,
       "blocks": [
         {
@@ -23775,7 +23753,7 @@ var article12 = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "Algorithms as the Core of Intelligent Software",
       "level": 2,
       "blocks": [
         {
@@ -24124,7 +24102,7 @@ var article12 = {
     "NIST AI Risk Management Framework (AI RMF 1.0): Released by NIST on January 26, 2023, this voluntary framework organizes algorithmic risk management around four continuous functions\u2014Govern, Map, Measure, and Manage\u2014emphasizing validity, reliability, safety, explainability, and bias mitigation throughout deployment [30].",
     "OECD AI Principles: Originally adopted in 2019 and updated on May 3, 2024, the OECD Principles establish five values-based standards for trustworthy AI, expanding their 2024 revision to address general-purpose and generative models, information integrity, privacy, lifecycle safety, and environmental sustainability [31].",
     "European Union AI Act (Regulation (EU) 2024/1689): Published in the Official Journal of the European Union on July 12, 2024, the EU AI Act is the first comprehensive binding legal regime for AI, imposing tiered risk-based obligations\u2014banning unacceptable practices, mandating rigorous data governance, logging, and human oversight for high-risk systems, and introducing transparency rules for general-purpose AI models [32].",
-    "Current Developments and Future Outlook",
+    "Modern Algorithmic Shifts and Open Problems",
     "To evaluate where algorithmic science is heading without slipping into speculation, it helps to separate verified developments already reshaping production systems from open trajectories that remain unsettled.",
     "Established Current Developments",
     "Several major shifts are already underway across industry and academia. First, neuro-symbolic and search-augmented architectures are reuniting the two historical halves of AI. Modern reasoning models increasingly allocate additional *test-time compute*\u2014running structured tree search, programmatic verification, and iterative self-critique at inference time rather than relying solely on a single forward pass of a neural network. Second, automated algorithm discovery has moved from board games into real compilers, data centers, and mathematical research, as demonstrated by AlphaDev's deployment in LLVM `libc++` and AlphaEvolve's improvements to matrix multiplication and accelerator circuits [18], [20]. Third, hardware-algorithm co-design is tightening: algorithms are no longer written for an abstract sequential Turing tape, but shaped around GPU memory hierarchies, tensor-core systolic arrays, and low-precision quantization formats (FP8, INT4) to overcome memory-bandwidth bottlenecks. Fourth, global enterprise security teams are executing the multi-year engineering migration from RSA and elliptic-curve protocols to NIST's finalized post-quantum lattice and hash-based standards [24].",
@@ -24134,7 +24112,7 @@ var article12 = {
     "\u2022 Formal Verification for Learned Systems: Classical algorithms come with proofs of worst-case bounds; frontier neural networks largely come with empirical test scores. Whether mechanistic interpretability and formal verification methods can mature enough to certify safety-critical learned algorithms (in autonomous aviation, surgical robotics, or grid control) is a defining technical challenge of the coming decade.",
     "\u2022 The Boundaries of Quantum Speedup: While Shor's algorithm proved exponential quantum advantage for factoring, practical fault-tolerant quantum computers capable of threatening 2,048-bit RSA do not yet exist at scale, and the set of everyday machine learning or optimization problems that will see decisive quantum speedups over classical approximations remains narrower than popular hype suggests [23], [24].",
     "The Enduring Mystery of P vs. NP: More than 55 years after Stephen Cook's 1971 paper, theoretical computer science still lacks a proof separating P from NP\u2014and researchers continue to explore whether new mathematical tools from algebraic geometry or proof complexity can finally crack it [7], [8].",
-    "Conclusion",
+    "Algorithms as the Core of Intelligent Software",
     "From Euclid's remainder divisions on parchment and al-Khwarizmi's treatises in ninth-century Baghdad to Ada Lovelace's Bernoulli tables, Turing's universal tape, and today's self-evolving coding agents, algorithms form the continuous spine of computational thought. The rise of deep learning and foundation models did not make classical algorithmic literacy obsolete; it raised the stakes. Every neural network is trained by classical optimization algorithms, accelerated by decades of linear-algebraic and compiler ingenuity, constrained by asymptotic complexity and hardware memory, and governed by mathematical trade-offs between accuracy, efficiency, and fairness. Understanding algorithms means seeing past the myth of autonomous digital magic. Whether a procedure is hand-crafted in twenty lines of C++ or distilled across a hundred billion learned weights, it remains a human-initiated mathematical instrument\u2014one whose power, limits, and consequences depend entirely on the rigor with which we design, verify, and govern it."
   ]
 };
@@ -24861,7 +24839,7 @@ var article13 = {
     },
     {
       "id": "current-developments-and-future-outlook",
-      "heading": "Current Developments and Future Outlook",
+      "heading": "Optimization Advances and Active Research",
       "level": 2,
       "blocks": []
     },
@@ -25298,7 +25276,7 @@ var article13 = {
     '\u2022 The Forward-Forward Algorithm (2022): Proposed by Geoffrey Hinton in December 2022, Forward-Forward replaces the forward-and-backward passes with two forward passes \u2014one on real ("positive") data and one on corrupted or mismatched ("negative") data [30]. Each layer optimizes its own local "goodness" objective (such as the sum of squared neural activities) to score positive data above a threshold and negative data below it, eliminating global backward error transport and enabling training through unknown black-box analog hardware [30].',
     '\u2022 Equilibrium Propagation (2017): Introduced by Benjamin Scellier and Yoshua Bengio in *Frontiers in Computational Neuroscience*, Equilibrium Propagation trains energy-based recurrent networks in two physical phases [31]. In the "free" phase, the network relaxes to a low-energy steady state; in the "nudged" phase, output neurons are gently pushed toward the target, and the network settles into a nearby equilibrium. The difference in local pre-and post-synaptic activities between those two steady states yields a mathematically valid gradient estimate using purely local Hebbian updates\u2014making it attractive for analog and memristor-based neuromorphic chips [31].',
     "\u2022 Memory-Efficient Zeroth-Order Optimization (MeZO, 2023): At NeurIPS 2023, Sadhika Malladi and colleagues at Princeton showed that classical zeroth-order optimization (estimating directional derivatives via random weight perturbations using *only* forward passes) can fine-tune massive pre-trained language models when implemented in-place with a single random see d [32]. On a single 80 GB NVIDIA A100 GPU, MeZO fine-tuned a 30-billion-parameter language model where standard backpropagation ran out of memory above 2.7 billion parameters\u2014cutting memory usage by up to 12\xD7 and even optimizing non-differentiable objectives like accuracy or F1 directly [32].",
-    "Current Developments and Future Outlook",
+    "Optimization Advances and Active Research",
     "Established Current Developments (2024\u20132026)",
     "For nearly a decade, AdamW and cosine decay felt almost untouchable. Between 2024 and 2026, however, optimization research broke out of that stasis along three concrete fronts:",
     "Matrix-Aware Optimizers (Muon): Standard optimizers like AdamW treat a neural network's weight matrices as flat, unstructured lists of independent scalars. In late 2024, Keller Jordan and collaborators introduced Muon (MomentUm Orthogonalized by Newton-Schulz), which updates 2D hidden weight matrices by applying fast Newton-Schulz iterations to orthogonalize the momentum matrix\u2014effectively normalizing updates across singular values rather than individual coordinates [35]. In February 2025, Jingyuan Liu and collaborators demonstrated in Muon is Scalable for LLM Training that adding weight decay and RMS scaling allows Muon to train a 16-billion-parameter MoE model (Moonlight) with roughly half the optimizer-state memory of AdamW and substantially improved compute efficiency [35].",
@@ -26030,7 +26008,7 @@ var article14 = {
     },
     {
       "id": "current-developments-and-future-outlook",
-      "heading": "Current Developments and Future Outlook",
+      "heading": "Modern Regularization and Generalization Research",
       "level": 2,
       "blocks": []
     },
@@ -26418,7 +26396,7 @@ var article14 = {
     "The Gap Between Theory and Practice: Even after breakthroughs in benign overfitting and implicit bias, no universal mathematical bound yet predicts the exact test error of a billion-parameter transformer from its architecture, optimizer, and dataset alone. Most sharp theoretical results still apply to linearized approximations, two-layer networks, or simplified data distributions [19], [22].",
     "\u2022 Distribution Shift vs. IID Generalization: Almost all classical and modern generalization theory assumes test data is drawn independently and identically distributed (IID) from the training distribution. In deployment, populations drift, sensors age, adversaries adapt, and shortcuts that held across internal splits collapse [28], [32].",
     "\u2022 The Memorization\u2013Long-Tail Dilemma: R eal-world data distributions have heavy tails filled with rare facts, rare diseases, and rare idioms. In an overparameterized model, some degree of memorization of rare training examples can actually *improve* accuracy on similar rare test cases \u2014creating a direct, unresolved tension between long-tail accuracy and privacy or copyright protection [25], [26].",
-    "Current Developments and Future Outlook",
+    "Modern Regularization and Generalization Research",
     "What Is Established Today",
     "Across contemporary machine learning research and engineering, several practices have matured into established consensus. Deduplicating pretraining corpora measurably reduces verbatim memorization in language models without harming perplexity [26]. Decoupled weight decay (AdamW), layer normalization, and strong data augmentation form the default regularization backbone for deep learning [11], [14], [17]. In high-stakes domains like clinical imaging, external multi-site validation combined with attribution or counterfactual auditing is recognized as mandatory to catch Clever Hans shortcuts that slip past internal test sets [28], [29], [30]. Meanwhile, mechanistic interpretability has proven on small algorithmic tasks that delayed generalization (grokking) corresponds to measurable internal circuit formation and cleanup rather than opaque chance [24].",
     "Future Outlook (Emerging Research and Open Frontiers)",
@@ -27182,7 +27160,7 @@ var article15 = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "Why the Foundation Model Lens Endures",
       "level": 2,
       "blocks": [
         {
@@ -27545,7 +27523,7 @@ var article15 = {
     "Second, foundation models are likely to evolve from monolithic generalists into composable, hybrid systems. Mounting evidence from regulated industries suggests that pure next-token prediction struggles to acquire tacit operational judgment, causal world models, and calibrated meta-cognition. Future high-assurance deployments will likely pair foundation models with formal verifiers, symbolic solvers, persistent memory stores, and deterministic domain simulators\u2014using the foundation model as a flexible semantic interface rather than an unverified oracle.",
     "Third, embodied world models represent the next major frontier beyond screen-based software. Extending Vision-Language-Action architectures like RT-2 [8] to general-purpose robotics requires solving real-time sensorimotor latency, physical safety guarantees, and data scarcity in unstructured environments\u2014challenges far harder than scraping the open web.",
     "Finally, agentic governance remains largely unbuilt. Existing statutes such as the EU AI Act's GPAI chapter regulate upstream model providers, while voluntary frameworks like NIST AI 600-1 focus on content and system risks. Neither yet establishes clear legal liability, audit logging standards, or real-time kill-switch protocols when autonomous foundation-model agents transact money, modify production infrastructure, or interact with other agents at machine speed.",
-    "Conclusion",
+    "Why the Foundation Model Lens Endures",
     "When Stanford CRFM coined the term *foundation model* in August 2021, the phrase was meant to be an analytical lens rather than a marketing slogan. Five years later, that lens has proven remarkably durable. Foundation models did not merely make existing machine learning tasks slightly more accurate; they reorganized the entire architecture of artificial intelligence around shared, self-supervised substrates that generalize across language, vision, speech, robotics, weather physics, and molecular biology.",
     `Yet the Stanford researchers' original caveat\u2014"critically central yet incomplete"\u2014remains just as urgent today. A foundation model is an extraordinary compression of human and scientific patterns, capable of accelerating software engineering, democratizing Earth observation, and illuminating biomolecular structures once unreachable by computation. It is also an opaque, energy-intensive, statistically fallible component whose flaws propagate across every downstream system that leans on it. The defining engineering and civic challenge of the next decade is no longer proving that foundation models work\u2014that question is settled. It is learning how to inspect, adapt, compose, and govern the structures we build on top of them.`
   ]
@@ -28385,7 +28363,7 @@ var article16 = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "The Transformer's Enduring Engineering Lesson",
       "level": 2,
       "blocks": [
         {
@@ -28811,7 +28789,7 @@ var article16 = {
     "The era of the vanilla, dense, all-global-attention Transformer as the default blueprint for every frontier model appears to be nearing its twilight\u2014not because attention failed, but because specialization is winning. Over the next three to five years, several architectural shifts look increasingly likely.",
     "First, hybrid attention\u2013recurrence backbones will probably become the standard workhorse for long-context and agentic AI. Pure attention pays too steep a memory-bandwidth tax when models generate 50,000-token reasoning traces or ingest multi-hour video streams; pure state-space models still lose precision on exact multi-document lookup. Interleaving linear-time recurrent layers with sparse global attention layers\u2014combined with fine-grained Mixture of Experts\u2014offers a practical sweet spot that preserves exact recall without blowing out GPU memory budgets. Second, algorithm\u2013hardware co-design will dictate architectural winners as much as pure mathematical elegance. As FlashAttention-4's Blackwell optimizations [20] and Mamba-3's inference-first MIMO design [38] illustrate, the gap between theoretical FLOPs and real-world wall-clock speed on modern accelerators is widening. Future architectures will likely be designed from day one around low-precision arithmetic (FP8 and FP4), asynchronous memory hierarchies, and disaggregated serving clusters that separate compute-heavy prefill nodes from bandwidth-hungry decode nodes.",
     'Third, adaptive, test-time compute could reshape how networks allocate depth and attention dynamically. Instead of routing every trivial punctuation mark through the same 100 layers of global attention as a knotty mathematical proof, emerging research points toward architectures that dynamically vary expert count, recurrence depth, and attention span token by token. Whether the resulting systems are still called "Transformers" or earn a new umbrella name, self-attention itself is unlikely to disappear; it is far more likely to settle into its permanent role as the high-precision random-access memory inside broader, heterogeneous neural computers.',
-    "Conclusion",
+    "The Transformer's Enduring Engineering Lesson",
     "Looking back nearly a decade after *Attention Is All You Need* [4], the Transformer's deepest lesson is deceptively understated. It did not triumph because it mimicked the human brain or encoded clever linguistic rules. It triumphed because it stripped away sequential constraints, gave every element in a sequence a direct mathematical line of sight to every other element, and expressed the entire calculation in the native language of modern parallel hardware.",
     "From BERT's bidirectional encoders and GPT's autoregressive decoders to ViT's image patches, DiT's latent video worlds, and AlphaFold's molecular geometry, that single architectural core proved adaptable enough to unify fields that had spent decades growing apart. Today, as FlashAttention kernels, latent KV compression, sparse Mixtures of Experts, and Mamba-style state spaces reshape the architecture from the inside out, the Transformer is no longer a static 2017 diagram\u2014it is a living engineering platform, still defining the frontier of intelligent computing."
   ]
@@ -29584,7 +29562,7 @@ var article17 = {
     },
     {
       "id": "current-developments-and-future-outlook",
-      "heading": "Current Developments and Future Outlook",
+      "heading": "Evaluation Practices Today and Emerging Directions",
       "level": 2,
       "blocks": [
         {
@@ -29637,7 +29615,7 @@ var article17 = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "Predictions as Probability, Not Intuition",
       "level": 2,
       "blocks": [
         {
@@ -30021,7 +29999,7 @@ var article17 = {
     "Even with calibrated logits, clever samplers, and multi-metric test suites, modern AI prediction faces deep mathematical and operational limits.",
     'Foremost among them is hallucination\u2014the generation of fluent, authoritative, yet factually fabricated claims. While engineering teams often treat hallucinations as a data-cleaning bug, theoretical computer science reveals a deeper root cause. In "Calibrated Language Models Must Hallucinate" (arXiv November 2023; STOC 2024), Adam Tauman Kalai and Santosh S. Vempala proved mathematically that any statistically calibrated generative language model must hallucinate arbitrary facts (such as obscure birthdays or citations that lack a predictable rule) at a rate lower-bounded by the missing mass\u2014the probability mass of valid facts that appeared only once or never in the training corpus [33]. Because next-token pretraining rewards a model for matching the statistical distribution of real documents rather than abstaining when uncertain, a calibrated model cannot reliably distinguish an unseen true fact from a plausible fabrication without external retrieval, verification tools, or explicit abstention training [33].',
     "A second persistent challenge is Goodhart's Law: once a benchmark becomes a marketing target, it ceases to be a good measure. Post-training models specifically to win pairwise human-preference battles can inflate style, politeness, and formatting polish while masking subtle factual errors. Similarly, distribution shift remains an unsolved vulnerability across both discriminative and generative systems. A model calibrated on 2024 financial markets, hospital protocols, or software APIs will silently drift as the real world moves underneath it. Finally, as AI systems shift from single-turn answers to multi-step autonomous agents that browse websites, execute code, and modify databases, evaluating a single static output is no longer enough; engineers must evaluate entire trajectories of actions, tool calls, and side effects.",
-    "Current Developments and Future Outlook",
+    "Evaluation Practices Today and Emerging Directions",
     "Distinguishing between what is already deployed in production and what remains speculative is essential for any honest assessment of AI engineering.",
     "Established Engineering Realities (As of Late 2026)",
     "Four practices have moved firmly from research papers into standard production stacks:",
@@ -30035,7 +30013,7 @@ var article17 = {
     "\u2022 Verifiable Hybrid Reasoning and Tool-Grounded Inference: Rather than relying solely on neural probability distributions for arithmetic, symbolic logic, or database queries, inference pipelines are steadily fusing neural generators with deterministic compilers, formal proof assistants, and live search verifiers\u2014turning generation into an interactive propose-and-check loop.",
     "\u2022 Edge-to-Cloud Speculative and Split Inference: As on-device models grow more capable (see *Edge AI: Bringing Artificial Intelligence to Everyday Devices*), hybrid architectures may run lightweight draft models locally on smartphones or vehicles while offloading only high-uncertainty verification steps to cloud models.",
     "\u2022 Evaluating Autonomous Agents and Broad Intelligence: As systems move closer to general-purpose problem-solving (explored in *The Difference Between Narrow AI, General AI and Superintelligence* and *The Future of Machine Learning and Intelligent Computing*), evaluation will likely pivot from static exams to sandboxed longitudinal simulations that test reliability, calibration, safety, and recovery from errors over hours or days of operation.",
-    "Conclusion",
+    "Predictions as Probability, Not Intuition",
     "When an AI model produces a prediction, there is no moment of human intuition hidden inside the silicon. There is only a cascade of matrix multiplications yielding raw logits, a softmax curve reshaped by temperature, a threshold or sampling rule carving a single decision out of a sea of possibilities, and\u2014increasingly\u2014a second wave of test-time computation checking the first wave's work.",
     "Treating prediction generation and evaluation as separate afterthoughts is how hospitals end up with noisy sepsis alerts, lenders run afoul of fair-credit rules, and language models deliver polished fabrications. Conversely, treating them as a unified discipline\u2014pairing calibrated probabilities with conformal safety nets, lossless speculative speedups with process-level verification, and holistic benchmarks with continuous real-world monitoring\u2014is what turns statistical pattern matchers into dependable engineering systems. In artificial intelligence, generating an answer is only half the job; knowing how much to trust it is the rest."
   ]
@@ -31696,7 +31674,7 @@ var article19 = {
     },
     {
       "id": "current-developments-and-future-outlook",
-      "heading": "Current Developments and Future Outlook",
+      "heading": "On-Device AI Today and Next Steps",
       "level": 2,
       "blocks": [
         {
@@ -31747,7 +31725,7 @@ var article19 = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "Why Edge AI Marks a Structural Shift",
       "level": 2,
       "blocks": [
         {
@@ -32131,7 +32109,7 @@ var article19 = {
     "Recent security research underscores how practical these threats have become. In January 2025, researchers introduced ScaAR, an implementation-agnostic electromagnetic side-channel attack capable of extracting private user interaction labels from neural classifiers on embedded FPGAs and Raspberry Pi boards\u2014and even distinguishing individual tokens generated by an edge LLM running on a Raspberry Pi 5 from EM traces alone [32]. Once an attacker extracts a proprietary edge model's architecture or weights, they move from a black-box setting to a white-box setting, making it dramatically easier to craft physical adversarial examples (such as stickers that fool road-sign detectors) [32]. Defending edge hardware with cryptographic weight encryption, trusted execution environments (TEEs), and side-channel masking adds latency and silicon area\u2014creating an ongoing tension between efficiency and security.",
     "Fleet Lifecycle, Model Drift, and Over-the-Air (OTA) Updates",
     "In the cloud, fixing a hallucination bug or retraining a model to handle seasonal sensor drift takes a single container rollout. On 500,000 battery-powered industrial sensors or 10 million consumer devices, Over-the-Air (OTA) model updates are fraught with risk. A multi-gigabyte quantized SLM cannot be casually pushed over metered cellular connections; on microcontrollers, flashing a corrupted binary can permanently brick a remote sensor bolted to a wind turbine. Engineers must build A/B dual-bank flash partitions, cryptographically signed model bundles, delta-patching mechanisms (updating only small LoRA adapters rather than full base weights), and automated rollback watchdogs. Equally difficult is observability: when raw data stays private on-device, detecting silent accuracy degradation or real-world distribution shift without violating user privacy remains an active research challenge.",
-    "Current Developments and Future Outlook",
+    "On-Device AI Today and Next Steps",
     "*To maintain clear editorial rigor, this section separates verified engineering developments currently in production or published research from forward-looking projections about where the field is heading.*",
     "Established Current Developments (2024\u20132026)",
     "Several concrete technical milestones have already moved from research labs into shipping products and open standards:",
@@ -32143,7 +32121,7 @@ var article19 = {
     "\u2022 Sub-4-Bit and 1.58-Bit Ternary Architectures: Research into extreme low-bit quantization\u2014 including ternary weights {-1, 0, +1} that replace expensive hardware multipliers with simple additions and subtractions\u2014could dramatically shrink memory bandwidth demands if native training recipes close the remaining quality gap on complex reasoning tasks.",
     "\u2022 Speculative Decoding and Agentic Edge Orchestration: Pairing an ultra-fast tiny draft model on an NPU with a larger local or Private Cloud Compute verifier model (speculative decoding) may let everyday devices double or triple effective token generation speeds. At the same time, edge devices are expected to evolve from single-turn classifiers into lightweight local agents that chain OS tools, sensors, and local vector indexes autonomously\u2014a trend already reflected in emerging MLCommons calls for edge agentic inference benchmarks [12].",
     "\u2022 Continuous On-Device Adaptation: Today, almost all edge silicon runs static frozen weights. As memory-efficient fine-tuning (such as quantized LoRA) matures alongside hardware support for low-precision gradients, everyday devices may incrementally personalize to a user's voice, handwriting, health baseline, or factory machine acoustics without ever sending raw training samples to the cloud.",
-    "Conclusion",
+    "Why Edge AI Marks a Structural Shift",
     "Edge AI marks a structural maturation of artificial intelligence\u2014the moment neural networks stopped requiring a tether to a warehouse of servers and became ordinary, embedded engineering components. That transition did not happen by waiting for chips to get faster alone. It required a full-stack co-design: pruning and quantizing weights down to 4 bits without collapsing accuracy, redesigning architectures around SRAM and memory bandwidth rather than raw FLOPs, building compilers that fuse operators across heterogeneous NPUs and microcontrollers, and pairing local autonomy with privacy-preserving cloud escalation.",
     "As intelligence disperses into wristwatches, tractors, hearing aids, factories, and vehicles, the defining measure of AI progress is no longer just how large a model can grow in a data center. Increasingly, it is how much reliable, private, and useful intelligence engineers can pack into a few megabytes of memory and a few milliwatts of power."
   ]
@@ -34651,7 +34629,7 @@ var article22 = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "How LLMs Fit Together End to End",
       "level": 3,
       "blocks": [
         {
@@ -35459,7 +35437,7 @@ var article23 = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "The Architecture Behind AI Image Generation",
       "level": 3,
       "blocks": [
         {
@@ -36400,7 +36378,7 @@ var article24 = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "Where AI Video Generation Stands Today",
       "level": 3,
       "blocks": [
         {
@@ -37209,7 +37187,7 @@ var article25 = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "Why Multimodal Systems Bridge Text and Perception",
       "level": 3,
       "blocks": [
         {
@@ -38147,7 +38125,7 @@ var article26 = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "From Spliced Syllables to Neural Speech",
       "level": 3,
       "blocks": [
         {
@@ -38981,7 +38959,7 @@ var article27 = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "Prompt Engineering as Systematic Design",
       "level": 3,
       "blocks": [
         {
@@ -39781,7 +39759,7 @@ var article28 = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "Managing Tokens, Context, and Memory Effectively",
       "level": 3,
       "blocks": [
         {
@@ -40539,7 +40517,7 @@ var article29 = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "Choosing Between Fine-Tuning and RAG",
       "level": 3,
       "blocks": [
         {
@@ -41229,7 +41207,7 @@ var article30 = {
     },
     {
       "id": "conclusion",
-      "heading": "Conclusion",
+      "heading": "Working Responsibly Within Generative AI Limits",
       "level": 3,
       "blocks": [
         {
@@ -50661,7 +50639,7 @@ function buildBaselineSnapshot() {
       category: "achievements",
       question: "What traffic milestones and achievements has VIZRA reported 12\u201313 days after launch?",
       answer: "On November 24, 2026, VIZRA Internal Traffic Analytics reported 30M+ daily visitors and 35M+ daily page views during days 12\u201313 after launch. VIZRA keeps visitors, unique visitors, page views, and active users strictly separated and does not claim third-party ranking status without independent verification.",
-      sources: [`${SITE_ORIGIN}/achievements`, `${SITE_ORIGIN}/knowledge/achievements`],
+      sources: [`${SITE_ORIGIN}/achievements`, `${SITE_ORIGIN}/docs`],
       verificationStatus: "reported_internal",
       publicationStatus: "approved_published",
       lastVerifiedAt: nowIso
@@ -52542,7 +52520,7 @@ var CORE_GEO_FAQS = [
     id: "what-is-vizra",
     q: "What is VIZRA?",
     a: "VIZRA is a web-based AI creative studio and unified workspace powered by Omnia 1.0. It brings conversational reasoning, web-grounded research, script and editorial writing, design system creation, React and GLSL code generation, browser-local RAG, AI music composition, and 10-stage project workflows together in one platform.",
-    linkPath: "/knowledge/about-vizra",
+    linkPath: "/about",
     linkLabel: "Read About VIZRA"
   },
   {
@@ -52570,29 +52548,29 @@ var CORE_GEO_FAQS = [
     id: "does-vizra-support-groq",
     q: "Does VIZRA support Groq?",
     a: "Yes. VIZRA integrates Groq LPU inference for fast chat and reasoning failover on the server when configured\u2014supporting integrated models such as llama-3.3-70b-versatile, llama-3.1-8b-instant, deepseek-r1-distill-llama-70b, qwen-qwq-32b, and gemma2-9b-it while auditing compatibility before enabling new models.",
-    linkPath: "/knowledge/groq-models",
-    linkLabel: "Groq Models Directory"
+    linkPath: "/knowledge/ai-models",
+    linkLabel: "Integrated AI Models Directory"
   },
   {
     id: "does-vizra-support-openrouter",
     q: "Does VIZRA support OpenRouter?",
     a: "Yes. VIZRA integrates curated OpenRouter free-tier chat routing (such as openrouter/free) for additional model diversity and failover. Upstream free OpenRouter models remain subject to external provider rate limits and periodic availability changes.",
-    linkPath: "/knowledge/openrouter-models",
-    linkLabel: "OpenRouter Models Directory"
+    linkPath: "/knowledge/ai-models",
+    linkLabel: "Integrated AI Models Directory"
   },
   {
     id: "is-vizra-free",
     q: "Is VIZRA free?",
     a: "Yes. Creator Free ($0 forever, no credit card required) is live today with Omnia 1.0 modes, grounded search citations, 60 requests/min rate limits, 10 MB uploads, up to 3 active 10-stage projects, and the Free AI Prompt Optimizer. Omnia Pro ($19/mo annual or $24/mo monthly) is in commercial preview without charging cards yet, and VIZRA Studio & Team ($64/mo annual or $79/mo monthly) is open for waitlist registration.",
-    linkPath: "/knowledge/pricing",
+    linkPath: "/pricing",
     linkLabel: "Pricing & Compute Details"
   },
   {
     id: "technical-limitations",
     q: "What are VIZRA's technical limitations?",
     a: "Prompts are capped at 50,000 characters (25,000 for Omnia Youth), chat uploads support up to 5 files at 10 MB each (15 MB tier capacity; binary video uploads are not analyzed in chat), browser-local RAG indexes up to 25 MB, Temporal Video & Scene Synthesis and external OAuth drive connectors remain staged/unavailable, and Live Voice and AI Music Studio are restricted to verified Adult 18+ users.",
-    linkPath: "/knowledge/technical-specifications",
-    linkLabel: "Full Technical Specifications"
+    linkPath: "/docs",
+    linkLabel: "Full Technical Documentation"
   },
   {
     id: "who-is-vizra-designed-for",
@@ -52651,173 +52629,6 @@ function buildFaqPageSchema(items) {
       }
     }))
   };
-}
-
-// src/data/pricingData.ts
-var VIZRA_PRICING_PLANS = [
-  {
-    id: "starter",
-    name: "Creator Free",
-    availabilityStatus: "Available Now",
-    monthlyPriceUsd: 0,
-    annualMonthlyEquivalentUsd: 0,
-    annualTotalUsd: 0,
-    billingFrequency: "Free / No card required",
-    usageLimits: "60 requests/min \xB7 Up to 3 active guided projects \xB7 10 MB uploads/file",
-    aiModelAvailability: "Omnia 1.0 (Google Gemini) + verified Groq & OpenRouter failover models",
-    includedFeatures: [
-      "Omnia Quick, Think & Research modes",
-      "Live web-backed answers with clickable HTTPS citations",
-      "Up to 3 active 10-stage creative project workspaces",
-      "Image, PDF & document uploads up to 10 MB per file",
-      "Free AI Prompt Optimizer & standard creative tools"
-    ],
-    supportLevel: "Public Help Docs & Community Support",
-    schemaDescription: "Creator Free ($0 forever): Omnia 1.0 Quick, Think, and Research modes, verified search citations, up to 3 active 10-stage workspaces, 60 req/min, and 10 MB uploads."
-  },
-  {
-    id: "pro",
-    name: "Omnia Pro",
-    availabilityStatus: "Commercial Preview",
-    monthlyPriceUsd: 24,
-    annualMonthlyEquivalentUsd: 19,
-    annualTotalUsd: 228,
-    billingFrequency: "Monthly ($24/mo) or Annual ($19/mo \xB7 $228/yr, 20% off) \u2014 Preview",
-    usageLimits: "240 requests/min (Preview) \xB7 Unlimited active projects \xB7 15 MB uploads/file",
-    aiModelAvailability: "Priority Omnia 1.0 multi-provider routing across Google Gemini, Groq & OpenRouter",
-    includedFeatures: [
-      "Everything in Creator Free, plus unlimited 10-stage workspaces",
-      "Priority Deep Research & faster response speeds",
-      "Audio Studio & Live Voice early access preview (Adult 18+)",
-      "Science & Research Explorer tools (AlphaFold, PubChem, PubMed)",
-      "Cross-device cloud project sync when signed in"
-    ],
-    supportLevel: "Priority Email Support",
-    schemaDescription: "Omnia Pro (Commercial Preview): $19/mo billed annually ($228/yr) or $24/mo monthly. Unlimited 10-stage projects, 240 req/min quota, 15 MB uploads, Audio Studio & Live Voice preview."
-  },
-  {
-    id: "studio",
-    name: "VIZRA Studio & Team",
-    availabilityStatus: "Coming Soon \xB7 Waitlist",
-    monthlyPriceUsd: 79,
-    annualMonthlyEquivalentUsd: 64,
-    annualTotalUsd: 768,
-    billingFrequency: "Monthly ($79/mo) or Annual ($64/mo \xB7 $768/yr, 20% off) \u2014 Waitlist",
-    usageLimits: "Custom team concurrency limits \xB7 Unlimited shared projects \xB7 15 MB + Team Library",
-    aiModelAvailability: "Full Omnia multi-provider routing + private team reference library context",
-    includedFeatures: [
-      "Everything in Omnia Pro, plus shared team workspaces",
-      "Role-based workspace permissions & centralized administration",
-      "Private team reference libraries & shared custom context",
-      "Priority studio onboarding & usage controls",
-      "Enhanced privacy & governance controls for commercial teams"
-    ],
-    supportLevel: "Shared Roles & Dedicated Studio Onboarding",
-    schemaDescription: "VIZRA Studio & Team (Coming Soon \xB7 Waitlist): $64/mo billed annually ($768/yr) or $79/mo monthly. Custom concurrency limits, shared team workspaces, role permissions, and dedicated onboarding."
-  }
-];
-var PRICING_COMPARISON_MATRIX = [
-  {
-    attribute: "Plan Status",
-    starter: "Available Now",
-    pro: "Commercial Preview (No active card charge)",
-    studio: "Coming Soon \xB7 Waitlist"
-  },
-  {
-    attribute: "Monthly Price",
-    starter: "$0 / month",
-    pro: "$24 / month",
-    studio: "$79 / month"
-  },
-  {
-    attribute: "Annual Billing Price",
-    starter: "$0 / year",
-    pro: "$19 / month ($228 / year \xB7 20% off)",
-    studio: "$64 / month ($768 / year \xB7 20% off)"
-  },
-  {
-    attribute: "Billing Frequency",
-    starter: "Free forever \xB7 No card required",
-    pro: "Monthly or Annual (Preview registration)",
-    studio: "Monthly or Annual (Waitlist registration)"
-  },
-  {
-    attribute: "Included Features",
-    starter: "Omnia Quick, Think & Research, web citations, 3 active projects, Prompt Optimizer",
-    pro: "Unlimited projects, Priority Deep Research, Audio & Live Voice preview, cloud sync",
-    studio: "Shared team workspaces, role permissions, private team libraries, central controls"
-  },
-  {
-    attribute: "Usage Limitations",
-    starter: "60 req/min \xB7 3 active projects \xB7 10 MB uploads/file",
-    pro: "240 req/min (Preview) \xB7 Unlimited projects \xB7 15 MB uploads/file",
-    studio: "Custom team limits \xB7 Unlimited shared workspaces \xB7 15 MB + Team Library"
-  },
-  {
-    attribute: "AI Model Availability",
-    starter: "Google Gemini (Omnia 1.0) + verified Groq & OpenRouter failover",
-    pro: "Priority routing across integrated Google Gemini, Groq & OpenRouter models",
-    studio: "Full multi-provider routing + private team library RAG context"
-  },
-  {
-    attribute: "Support Level",
-    starter: "Help Docs & Community",
-    pro: "Priority Email Support",
-    studio: "Shared Roles & Dedicated Onboarding"
-  }
-];
-function buildPricingOffersJsonLd() {
-  return [
-    {
-      "@type": "Offer",
-      name: "Creator Free",
-      price: "0",
-      priceCurrency: "USD",
-      availability: "https://schema.org/InStock",
-      url: `${SITE_ORIGIN}/pricing`,
-      description: VIZRA_PRICING_PLANS[0].schemaDescription
-    },
-    {
-      "@type": "Offer",
-      name: "Omnia Pro (Annual Preview)",
-      price: "19",
-      priceCurrency: "USD",
-      billingDuration: "P1M",
-      availability: "https://schema.org/PreOrder",
-      url: `${SITE_ORIGIN}/pricing`,
-      description: VIZRA_PRICING_PLANS[1].schemaDescription
-    },
-    {
-      "@type": "Offer",
-      name: "Omnia Pro (Monthly Preview)",
-      price: "24",
-      priceCurrency: "USD",
-      billingDuration: "P1M",
-      availability: "https://schema.org/PreOrder",
-      url: `${SITE_ORIGIN}/pricing`,
-      description: VIZRA_PRICING_PLANS[1].schemaDescription
-    },
-    {
-      "@type": "Offer",
-      name: "VIZRA Studio & Team (Annual Waitlist)",
-      price: "64",
-      priceCurrency: "USD",
-      billingDuration: "P1M",
-      availability: "https://schema.org/PreOrder",
-      url: `${SITE_ORIGIN}/pricing`,
-      description: VIZRA_PRICING_PLANS[2].schemaDescription
-    },
-    {
-      "@type": "Offer",
-      name: "VIZRA Studio & Team (Monthly Waitlist)",
-      price: "79",
-      priceCurrency: "USD",
-      billingDuration: "P1M",
-      availability: "https://schema.org/PreOrder",
-      url: `${SITE_ORIGIN}/pricing`,
-      description: VIZRA_PRICING_PLANS[2].schemaDescription
-    }
-  ];
 }
 
 // src/data/knowledgePagesData.ts
@@ -52940,46 +52751,6 @@ var BASELINE_INTEGRATED_MODELS = [
 ];
 var KNOWLEDGE_PAGES = [
   {
-    slug: "about-vizra",
-    path: "/knowledge/about-vizra",
-    navLabel: "About VIZRA",
-    category: "Identity & Mission",
-    title: "About VIZRA \u2014 AI Creative Studio",
-    metaTitle: "About VIZRA \u2014 Founders & Mission | VIZRA Docs",
-    description: "Verified identity overview of VIZRA AI Creative Studio, founders Aditya and Anish, core engineering principles, and the Omnia 1.0 platform mission.",
-    lastUpdated: KNOWLEDGE_LAST_UPDATED,
-    summary: `VIZRA (${SITE_URL}/) is a web-first AI creative studio and unified multimodal workspace powered by Omnia 1.0. Launched November 11, 2026 by Founder Aditya and Co-Founder Anish, VIZRA bridges conversational AI with structured 10-stage creative project execution.`,
-    sections: [
-      {
-        heading: "Official Platform Identity",
-        body: "VIZRA unites research, writing, design systems, code generation, scientific exploration, and project memory inside a single web workspace. Rather than separating chat prompts from finished creative deliverables, VIZRA preserves workspace context across iterations.",
-        bullets: [
-          "Product Name: VIZRA AI Creative Studio (powered by Omnia 1.0)",
-          `Official Website: ${SITE_URL}/`,
-          "Public Launch Date: November 11, 2026",
-          "Leadership: Aditya (Founder \u2014 AI Developer, Product Architect, Creator) and Anish (Co-Founder \u2014 Development Collaborator & Technical Accuracy Reviewer)",
-          "Editorial & Research Output: 32 audited AI & ML technical monographs localized across 105 world languages (/blog)"
-        ]
-      },
-      {
-        heading: "Four Core Engineering Commitments",
-        body: "Every VIZRA surface adheres to transparent product disclosure and strict factual boundaries:",
-        bullets: [
-          "Response Proportionality: Direct, concise replies for simple questions; structured depth when engineering or creative complexity requires it.",
-          "Zero Fabricated Citations: Research mode only displays verified HTTPS sources returned during retrieval and states uncertainty openly when evidence is missing.",
-          "Honest Capability Labeling: Live features are separated explicitly from staged R&D modules (such as Temporal Video & Scene Synthesis and VIZRA Trade AI).",
-          "Server-Side Credential Isolation: All AI provider keys remain exclusively in protected server proxies (/api/*)."
-        ]
-      }
-    ],
-    relatedLinks: [
-      { label: "About VIZRA Story Page", to: "/about" },
-      { label: "Omnia 1.0 Architecture", to: "/knowledge/omnia" },
-      { label: "Authors & Editorial Governance", to: "/knowledge/governance" },
-      { label: "Compare VIZRA vs Traditional Tools", to: "/compare" }
-    ]
-  },
-  {
     slug: "omnia",
     path: "/knowledge/omnia",
     navLabel: "Omnia 1.0",
@@ -53014,7 +52785,7 @@ var KNOWLEDGE_PAGES = [
     relatedLinks: [
       { label: "Integrated AI Models", to: "/knowledge/ai-models" },
       { label: "Creative Tools Overview", to: "/knowledge/creative-tools" },
-      { label: "Technical Specifications", to: "/knowledge/technical-specifications" }
+      { label: "Public Documentation Centre", to: "/docs" }
     ]
   },
   {
@@ -53026,65 +52797,46 @@ var KNOWLEDGE_PAGES = [
     metaTitle: "Integrated AI Models Directory | VIZRA Knowledge Base",
     description: "Verified directory of AI models integrated inside VIZRA across Google AI, Groq, and OpenRouter with exact model IDs, capabilities, and context windows.",
     lastUpdated: KNOWLEDGE_LAST_UPDATED,
-    summary: "VIZRA only lists models here that are actually integrated and configured for VIZRA routing. External provider catalog entries that have not been integrated into VIZRA are intentionally excluded from this supported models directory.",
+    summary: "VIZRA only lists models here that are actually integrated and configured for VIZRA routing across Google AI (Gemini & Lyria), Groq LPU, and OpenRouter. External provider catalog entries that have not been integrated into VIZRA are intentionally excluded from this supported models directory.",
     sections: [
       {
         heading: "Model Integration Verification Policy",
         body: "Each entry below displays the exact provider, exact model identifier, availability status in VIZRA, supported modalities/capabilities, verified context window, pricing status, and last verification date. Server runtime environment keys determine whether a fallback provider is live or waiting on credentials."
+      },
+      {
+        heading: "Groq LPU Inference Layer (Low-Latency Failover)",
+        body: "Groq serves strictly on the server for ultra-low-latency chat and reasoning failover (llama-3.3-70b-versatile, llama-3.1-8b-instant, deepseek-r1-distill-llama-70b) when GROQ_API_KEY is configured. Non-chat audio or guard utility models in Groq\u2019s upstream catalog are excluded unless explicitly integrated."
+      },
+      {
+        heading: "OpenRouter Free-Tier Routing & Separation Policy",
+        body: "VIZRA integrates curated OpenRouter free-tier routing (such as openrouter/free) for resilient multi-model failover. Upstream free OpenRouter routes remain subject to upstream rate limits and provider availability changes. Although VIZRA\u2019s backend monitors OpenRouter\u2019s public catalog for health and pricing audits, only models actively integrated and vetted inside VIZRA\u2019s router appear as supported models."
+      },
+      {
+        heading: "Operational Limits & Input Specifications",
+        body: "Verified operational limits enforced in VIZRA backend routes and client upload validators:",
+        table: {
+          caption: "VIZRA Operational Boundaries (Verified Dec 2026)",
+          headers: ["Specification", "Verified Limit / Behavior"],
+          rows: [
+            ["Max Prompt Length", "50,000 characters (Omnia Adult 18+) \xB7 25,000 characters (Omnia Youth)"],
+            ["Chat Multimodal Uploads", "Up to 5 files/turn, 10 MB/file (Adult) \xB7 2 files/turn, 5 MB/file (Youth); up to 15 MB on Pro/Studio spec"],
+            ["Binary Video Upload Analysis", "Not supported in chat attachment inspection"],
+            ["Browser-Local RAG Limit", "Up to 25 MB local document index"],
+            ["Rate Limits", "60 req/min on Creator Free; 240 req/min target on Omnia Pro (Preview)"],
+            ["Audio Studio Clip Length", "5\u2013120 seconds WAV synthesis (Adult 18+ only)"],
+            ["External OAuth Connectors", "In Staging / Unavailable (Drive, GitHub, Figma, Canva, YouTube, Notion, Dropbox)"],
+            ["Web App Stack", "React 19 + TypeScript + Vite + Tailwind CSS + Express/Vercel Serverless"]
+          ]
+        }
       }
     ],
     relatedLinks: [
-      { label: "Groq Models in VIZRA", to: "/knowledge/groq-models" },
-      { label: "OpenRouter Models in VIZRA", to: "/knowledge/openrouter-models" },
+      { label: "Omnia 1.0 Engine", to: "/knowledge/omnia" },
+      { label: "Pricing & Compute Tiers", to: "/pricing" },
+      { label: "Public Documentation Centre", to: "/docs" },
       { label: "Machine-Readable /llms.txt", to: "/llms.txt" }
     ],
     modelFilter: "all"
-  },
-  {
-    slug: "groq-models",
-    path: "/knowledge/groq-models",
-    navLabel: "Groq Models",
-    category: "Provider Integration",
-    title: "Groq LPU Models Integrated in VIZRA",
-    metaTitle: "Groq LPU Models in VIZRA | VIZRA Knowledge Base",
-    description: "Exact Groq LPU chat and reasoning models integrated into VIZRA multi-provider routing with verified context windows, capabilities, and live status.",
-    lastUpdated: KNOWLEDGE_LAST_UPDATED,
-    summary: "VIZRA integrates Groq LPU inference strictly on the server for low-latency chat and reasoning failover. Only Groq models vetted and mapped into VIZRA\u2019s router appear in the table below.",
-    sections: [
-      {
-        heading: "Role of Groq in VIZRA Multi-Provider Routing",
-        body: "Groq serves as VIZRA\u2019s ultra-low-latency LPU inference layer alongside Google Gemini. Non-chat audio/guard utility models in Groq\u2019s upstream catalog are excluded from VIZRA\u2019s chat directory unless explicitly integrated."
-      }
-    ],
-    relatedLinks: [
-      { label: "All Integrated AI Models", to: "/knowledge/ai-models" },
-      { label: "OpenRouter Models in VIZRA", to: "/knowledge/openrouter-models" },
-      { label: "Omnia 1.0 Engine", to: "/knowledge/omnia" }
-    ],
-    modelFilter: "groq"
-  },
-  {
-    slug: "openrouter-models",
-    path: "/knowledge/openrouter-models",
-    navLabel: "OpenRouter Models",
-    category: "Provider Integration",
-    title: "OpenRouter Models Integrated in VIZRA",
-    metaTitle: "OpenRouter Free Models in VIZRA | VIZRA Docs",
-    description: "Verified OpenRouter free-tier models integrated into VIZRA routing, separated from unintegrated catalog models with availability and rate-limit details.",
-    lastUpdated: KNOWLEDGE_LAST_UPDATED,
-    summary: "VIZRA integrates curated OpenRouter free-tier routing (such as openrouter/free) for resilient multi-model failover. Upstream free OpenRouter routes remain subject to upstream rate limits and provider availability changes.",
-    sections: [
-      {
-        heading: "Strict Separation from Unintegrated Catalog Models",
-        body: "Although VIZRA\u2019s backend monitors OpenRouter\u2019s public catalog for health and pricing audits, only models actively integrated and vetted inside VIZRA\u2019s router are presented as supported VIZRA models here."
-      }
-    ],
-    relatedLinks: [
-      { label: "All Integrated AI Models", to: "/knowledge/ai-models" },
-      { label: "Groq Models in VIZRA", to: "/knowledge/groq-models" },
-      { label: "Pricing & Usage Limits", to: "/knowledge/pricing" }
-    ],
-    modelFilter: "openrouter"
   },
   {
     slug: "creative-tools",
@@ -53122,116 +52874,10 @@ var KNOWLEDGE_PAGES = [
       }
     ],
     relatedLinks: [
+      { label: "Features & Architecture", to: "/features" },
       { label: "AI Tools Hub", to: "/tools" },
       { label: "Creative Studio & Roadmap", to: "/studio" },
       { label: "Free AI Prompt Optimizer", to: "/free-ai-prompt-optimizer" }
-    ]
-  },
-  {
-    slug: "features",
-    path: "/knowledge/features",
-    navLabel: "Platform Features",
-    category: "Architecture",
-    title: "VIZRA Platform Features & 10-Stage Workflow",
-    metaTitle: "VIZRA Features & 10-Stage Memory | VIZRA Docs",
-    description: "Architectural guide to VIZRA Four Core Pillars (Think, Create, Build, Explore), 5-step Idea-to-Finish pipeline, and 10-stage persistent workspace memory.",
-    lastUpdated: KNOWLEDGE_LAST_UPDATED,
-    summary: "VIZRA organizes creation around Four Core Pillars\u2014Think, Create, Build, and Explore\u2014connected by a 10-stage workspace that carries decisions, brand rules, and research citations from concept to final output.",
-    sections: [
-      {
-        heading: "Four Core Pillars",
-        body: "Every workspace route maps cleanly to four sequential creative phases:",
-        bullets: [
-          "Think: Multi-step reasoning, web-grounded verification, and Science Explorer lookups.",
-          "Create: Scriptwriting, design tokens, visual direction, and audio composition previews.",
-          "Build: React, TypeScript, GLSL shaders, and 10-stage structured project execution.",
-          "Explore: 3D showcase inspection (/explore), starter prompts, and 105-language editorial learning (/blog)."
-        ]
-      },
-      {
-        heading: "Persistent 10-Stage Project Context",
-        body: "Signed-in creators store project checkpoints in owner-isolated Cloud Firestore, while guest sessions can experiment locally in browser storage with JSON export."
-      }
-    ],
-    relatedLinks: [
-      { label: "Features Page", to: "/features" },
-      { label: "Public Documentation", to: "/docs" },
-      { label: "Compare VIZRA vs Alternatives", to: "/compare" }
-    ]
-  },
-  {
-    slug: "pricing",
-    path: "/knowledge/pricing",
-    navLabel: "Pricing & Compute",
-    category: "Plans & Quotas",
-    title: "VIZRA Pricing, Plans & Compute Allowances",
-    metaTitle: "VIZRA Pricing, Plans & Quotas | VIZRA Knowledge Base",
-    description: "Transparent breakdown of VIZRA Creator Free ($0), Omnia Pro ($19/mo annual preview), and Studio & Team ($64/mo annual) plans with compute quotas.",
-    lastUpdated: KNOWLEDGE_LAST_UPDATED,
-    summary: "Creator Free ($0/month) is live now with zero credit card required. Omnia Pro ($19/mo annual or $24/mo monthly) is in commercial preview without active card billing yet, and VIZRA Studio & Team ($64/mo annual or $79/mo monthly) is open for waitlist registration.",
-    sections: [
-      {
-        heading: "Verified Plan Matrix",
-        body: "All prices, billing frequencies, compute quotas, AI model access levels, and support tiers below mirror the live VIZRA pricing surface:",
-        table: {
-          caption: "VIZRA Official Plan & Compute Matrix",
-          headers: ["Attribute", "Creator Free", "Omnia Pro", "VIZRA Studio & Team"],
-          rows: PRICING_COMPARISON_MATRIX.map((row) => [
-            row.attribute,
-            row.starter,
-            row.pro,
-            row.studio
-          ])
-        }
-      },
-      {
-        heading: "Commercial Billing Disclosure",
-        body: "Selecting Omnia Pro or VIZRA Studio & Team registers early-access interest or waitlist preference via /api/early-access for signed-in accounts without charging payment cards until commercial billing launches.",
-        bullets: VIZRA_PRICING_PLANS.map(
-          (p) => `${p.name} [${p.availabilityStatus}]: ${p.usageLimits}`
-        )
-      }
-    ],
-    relatedLinks: [
-      { label: "Interactive Pricing Page", to: "/pricing" },
-      { label: "Compare VIZRA vs Traditional AI Tools", to: "/compare" },
-      { label: "Technical Limitations", to: "/knowledge/technical-specifications" }
-    ]
-  },
-  {
-    slug: "technical-specifications",
-    path: "/knowledge/technical-specifications",
-    navLabel: "Technical Specifications",
-    category: "System Bounds",
-    title: "VIZRA Technical Specifications & Operational Limits",
-    metaTitle: "VIZRA Technical Specifications & Limits | VIZRA Docs",
-    description: "Published technical limits for VIZRA and Omnia 1.0: prompt length caps, file upload bounds, Browser-Local RAG quotas, rate limits, and stack details.",
-    lastUpdated: KNOWLEDGE_LAST_UPDATED,
-    summary: "VIZRA enforces deterministic input validation, file size boundaries, magic-byte inspection, and age-based safety gating on all backend APIs.",
-    sections: [
-      {
-        heading: "Input, Upload & Context Specifications",
-        body: "Verified operational limits enforced in VIZRA backend routes and client upload validators:",
-        table: {
-          caption: "VIZRA Operational Boundaries (Verified Dec 2026)",
-          headers: ["Specification", "Verified Limit / Behavior"],
-          rows: [
-            ["Max Prompt Length", "50,000 characters (Omnia Adult 18+) \xB7 25,000 characters (Omnia Youth)"],
-            ["Chat Multimodal Uploads", "Up to 5 files/turn, 10 MB/file (Adult) \xB7 2 files/turn, 5 MB/file (Youth); up to 15 MB on Pro/Studio spec"],
-            ["Binary Video Upload Analysis", "Not supported in chat attachment inspection"],
-            ["Browser-Local RAG Limit", "Up to 25 MB local document index"],
-            ["Rate Limits", "60 req/min on Creator Free; 240 req/min target on Omnia Pro (Preview)"],
-            ["Audio Studio Clip Length", "5\u2013120 seconds WAV synthesis (Adult 18+ only)"],
-            ["External OAuth Connectors", "In Staging / Unavailable (Drive, GitHub, Figma, Canva, YouTube, Notion, Dropbox)"],
-            ["Web App Stack", "React 19 + TypeScript + Vite + Tailwind CSS + Express/Vercel Serverless"]
-          ]
-        }
-      }
-    ],
-    relatedLinks: [
-      { label: "Security & SSRF Architecture", to: "/knowledge/security" },
-      { label: "Public Documentation Centre", to: "/docs" },
-      { label: "Integrated AI Models", to: "/knowledge/ai-models" }
     ]
   },
   {
@@ -53269,90 +52915,8 @@ var KNOWLEDGE_PAGES = [
     relatedLinks: [
       { label: "Privacy Policy", to: "/privacy-policy" },
       { label: "Account & Data Deletion", to: "/data-deletion" },
-      { label: "Editorial & Governance Standards", to: "/knowledge/governance" },
+      { label: "Editorial Policy & Governance", to: "/editorial-policy" },
       { label: "Cookie & Storage Policy", to: "/cookie-policy" }
-    ]
-  },
-  {
-    slug: "governance",
-    path: "/knowledge/governance",
-    navLabel: "Trust & Governance",
-    category: "Editorial & Legal",
-    title: "VIZRA Editorial Governance, Policies & Source Standards",
-    metaTitle: "Trust & Editorial Governance | VIZRA Knowledge Base",
-    description: "VIZRA governance directory covering Editorial Policy, fact verification, AI Disclaimer, human editors Aditya and Anish, Privacy Policy, and Terms.",
-    lastUpdated: KNOWLEDGE_LAST_UPDATED,
-    summary: "Every technical article, platform comparison, and knowledge page published on VIZRA follows strict human editorial governance led by Founder Aditya and Co-Founder Anish, alongside clear legal, privacy, and AI usage disclosures.",
-    sections: [
-      {
-        heading: "Editorial Accountability & Citation Verification",
-        body: "AI tools assist with drafting and verification workflows, but AI systems never hold independent publishing authority:",
-        bullets: [
-          "Dual Human Approval: Aditya (AI Research Editor) and Anish (Technical Accuracy Reviewer) jointly sign off on editorial publications.",
-          "Primary HTTPS Citations: Technical monographs cite primary papers, documentation, and standards rather than unverified blogs.",
-          "Probabilistic AI Disclosure: Omnia outputs are probabilistic and require human review before production or professional reliance (/ai-disclaimer).",
-          "Corrections Workflow: Readers can submit factual correction requests directly via /contact?topic=editorial-correction."
-        ]
-      },
-      {
-        heading: "Connected Governance & Legal Documents",
-        body: "Authoritative public policies accessible across VIZRA:",
-        bullets: [
-          "Editorial Policy & Fact Verification: /editorial-policy",
-          "Authors, Editors & Technical Reviewers: /authors (/authors/aditya, /authors/anish)",
-          "AI Content Disclaimer: /ai-disclaimer",
-          "Privacy Policy: /privacy-policy",
-          "Terms & Conditions: /terms-and-conditions",
-          "Cookie & Storage Policy: /cookie-policy",
-          "Advertising Disclosure: /advertising-disclosure",
-          "Acceptable Use Policy: /acceptable-use-policy",
-          "Children's Privacy: /childrens-privacy"
-        ]
-      }
-    ],
-    relatedLinks: [
-      { label: "Editorial Policy", to: "/editorial-policy" },
-      { label: "Authors & Editors", to: "/authors" },
-      { label: "AI Content Disclaimer", to: "/ai-disclaimer" },
-      { label: "Privacy Policy", to: "/privacy-policy" }
-    ]
-  },
-  {
-    slug: "achievements",
-    path: "/knowledge/achievements",
-    navLabel: "Achievements & Milestones",
-    category: "Platform History",
-    title: "VIZRA Public Milestones & Platform History",
-    metaTitle: "VIZRA Milestones & Platform History | VIZRA Docs",
-    description: "Verified chronological milestones for VIZRA AI Creative Studio and Omnia 1.0, plus transparently sourced internal traffic reporting and metric standards.",
-    lastUpdated: KNOWLEDGE_LAST_UPDATED,
-    summary: "Chronological record of VIZRA\u2019s public launch (November 11, 2026), engineering releases, 105-language editorial expansion, and reported early post-launch traffic milestones.",
-    sections: [
-      {
-        heading: "Traffic Metric Definitions & Reporting Standards",
-        body: "VIZRA distinguishes strictly between traffic metrics and never converts page views into active users or publishes unverified ranking claims:",
-        bullets: [
-          "Reported Post-Launch Traffic (Measurement Period: 12\u201313 days after launch; Reporting Date: November 24, 2026): 30M+ Daily Visitors and 35M+ Daily Page Views.",
-          "Reporting Source: VIZRA Internal Traffic Analytics (self-reported internal analytics milestone; awaiting independent third-party audit).",
-          "Metric Distinction: Daily Visitors and Unique Visitors measure visiting sessions/browsers; Daily Page Views measure total page impressions across routes; Active Users measure engaged workspace users\u2014VIZRA never conflates page views with active users."
-        ]
-      },
-      {
-        heading: "Verified Engineering & Editorial Releases",
-        body: "Key documented releases in the VIZRA platform changelog:",
-        bullets: [
-          "2026-11-11: Public launch of VIZRA AI Creative Studio and Omnia 1.0 workspace.",
-          "2026-11-30: Completion of 32 fact-checked technical AI & ML monographs (/blog).",
-          "2026-12-03: Publication of Editorial Policy and human governance profiles (/editorial-policy, /authors).",
-          "2026-12-06: Privacy, Cookie Consent Mode v2, Age Assurance, and Multi-Provider Failover v1.0.",
-          "2026-12-07: 105-language blog localization, public /knowledge hub, /compare page, and /achievements page."
-        ]
-      }
-    ],
-    relatedLinks: [
-      { label: "Full Achievements & Timeline Page", to: "/achievements" },
-      { label: "Structured Milestones API", to: "/ai-information/milestones" },
-      { label: "Editorial Blog", to: "/blog" }
     ]
   },
   {
@@ -53868,6 +53432,173 @@ function resolveBlogArticleOgImage(post) {
   };
 }
 
+// src/data/pricingData.ts
+var VIZRA_PRICING_PLANS = [
+  {
+    id: "starter",
+    name: "Creator Free",
+    availabilityStatus: "Available Now",
+    monthlyPriceUsd: 0,
+    annualMonthlyEquivalentUsd: 0,
+    annualTotalUsd: 0,
+    billingFrequency: "Free / No card required",
+    usageLimits: "60 requests/min \xB7 Up to 3 active guided projects \xB7 10 MB uploads/file",
+    aiModelAvailability: "Omnia 1.0 (Google Gemini) + verified Groq & OpenRouter failover models",
+    includedFeatures: [
+      "Omnia Quick, Think & Research modes",
+      "Live web-backed answers with clickable HTTPS citations",
+      "Up to 3 active 10-stage creative project workspaces",
+      "Image, PDF & document uploads up to 10 MB per file",
+      "Free AI Prompt Optimizer & standard creative tools"
+    ],
+    supportLevel: "Public Help Docs & Community Support",
+    schemaDescription: "Creator Free ($0 forever): Omnia 1.0 Quick, Think, and Research modes, verified search citations, up to 3 active 10-stage workspaces, 60 req/min, and 10 MB uploads."
+  },
+  {
+    id: "pro",
+    name: "Omnia Pro",
+    availabilityStatus: "Commercial Preview",
+    monthlyPriceUsd: 24,
+    annualMonthlyEquivalentUsd: 19,
+    annualTotalUsd: 228,
+    billingFrequency: "Monthly ($24/mo) or Annual ($19/mo \xB7 $228/yr, 20% off) \u2014 Preview",
+    usageLimits: "240 requests/min (Preview) \xB7 Unlimited active projects \xB7 15 MB uploads/file",
+    aiModelAvailability: "Priority Omnia 1.0 multi-provider routing across Google Gemini, Groq & OpenRouter",
+    includedFeatures: [
+      "Everything in Creator Free, plus unlimited 10-stage workspaces",
+      "Priority Deep Research & faster response speeds",
+      "Audio Studio & Live Voice early access preview (Adult 18+)",
+      "Science & Research Explorer tools (AlphaFold, PubChem, PubMed)",
+      "Cross-device cloud project sync when signed in"
+    ],
+    supportLevel: "Priority Email Support",
+    schemaDescription: "Omnia Pro (Commercial Preview): $19/mo billed annually ($228/yr) or $24/mo monthly. Unlimited 10-stage projects, 240 req/min quota, 15 MB uploads, Audio Studio & Live Voice preview."
+  },
+  {
+    id: "studio",
+    name: "VIZRA Studio & Team",
+    availabilityStatus: "Coming Soon \xB7 Waitlist",
+    monthlyPriceUsd: 79,
+    annualMonthlyEquivalentUsd: 64,
+    annualTotalUsd: 768,
+    billingFrequency: "Monthly ($79/mo) or Annual ($64/mo \xB7 $768/yr, 20% off) \u2014 Waitlist",
+    usageLimits: "Custom team concurrency limits \xB7 Unlimited shared projects \xB7 15 MB + Team Library",
+    aiModelAvailability: "Full Omnia multi-provider routing + private team reference library context",
+    includedFeatures: [
+      "Everything in Omnia Pro, plus shared team workspaces",
+      "Role-based workspace permissions & centralized administration",
+      "Private team reference libraries & shared custom context",
+      "Priority studio onboarding & usage controls",
+      "Enhanced privacy & governance controls for commercial teams"
+    ],
+    supportLevel: "Shared Roles & Dedicated Studio Onboarding",
+    schemaDescription: "VIZRA Studio & Team (Coming Soon \xB7 Waitlist): $64/mo billed annually ($768/yr) or $79/mo monthly. Custom concurrency limits, shared team workspaces, role permissions, and dedicated onboarding."
+  }
+];
+var PRICING_COMPARISON_MATRIX = [
+  {
+    attribute: "Plan Status",
+    starter: "Available Now",
+    pro: "Commercial Preview (No active card charge)",
+    studio: "Coming Soon \xB7 Waitlist"
+  },
+  {
+    attribute: "Monthly Price",
+    starter: "$0 / month",
+    pro: "$24 / month",
+    studio: "$79 / month"
+  },
+  {
+    attribute: "Annual Billing Price",
+    starter: "$0 / year",
+    pro: "$19 / month ($228 / year \xB7 20% off)",
+    studio: "$64 / month ($768 / year \xB7 20% off)"
+  },
+  {
+    attribute: "Billing Frequency",
+    starter: "Free forever \xB7 No card required",
+    pro: "Monthly or Annual (Preview registration)",
+    studio: "Monthly or Annual (Waitlist registration)"
+  },
+  {
+    attribute: "Included Features",
+    starter: "Omnia Quick, Think & Research, web citations, 3 active projects, Prompt Optimizer",
+    pro: "Unlimited projects, Priority Deep Research, Audio & Live Voice preview, cloud sync",
+    studio: "Shared team workspaces, role permissions, private team libraries, central controls"
+  },
+  {
+    attribute: "Usage Limitations",
+    starter: "60 req/min \xB7 3 active projects \xB7 10 MB uploads/file",
+    pro: "240 req/min (Preview) \xB7 Unlimited projects \xB7 15 MB uploads/file",
+    studio: "Custom team limits \xB7 Unlimited shared workspaces \xB7 15 MB + Team Library"
+  },
+  {
+    attribute: "AI Model Availability",
+    starter: "Google Gemini (Omnia 1.0) + verified Groq & OpenRouter failover",
+    pro: "Priority routing across integrated Google Gemini, Groq & OpenRouter models",
+    studio: "Full multi-provider routing + private team library RAG context"
+  },
+  {
+    attribute: "Support Level",
+    starter: "Help Docs & Community",
+    pro: "Priority Email Support",
+    studio: "Shared Roles & Dedicated Onboarding"
+  }
+];
+function buildPricingOffersJsonLd() {
+  return [
+    {
+      "@type": "Offer",
+      name: "Creator Free",
+      price: "0",
+      priceCurrency: "USD",
+      availability: "https://schema.org/InStock",
+      url: `${SITE_ORIGIN}/pricing`,
+      description: VIZRA_PRICING_PLANS[0].schemaDescription
+    },
+    {
+      "@type": "Offer",
+      name: "Omnia Pro (Annual Preview)",
+      price: "19",
+      priceCurrency: "USD",
+      billingDuration: "P1M",
+      availability: "https://schema.org/PreOrder",
+      url: `${SITE_ORIGIN}/pricing`,
+      description: VIZRA_PRICING_PLANS[1].schemaDescription
+    },
+    {
+      "@type": "Offer",
+      name: "Omnia Pro (Monthly Preview)",
+      price: "24",
+      priceCurrency: "USD",
+      billingDuration: "P1M",
+      availability: "https://schema.org/PreOrder",
+      url: `${SITE_ORIGIN}/pricing`,
+      description: VIZRA_PRICING_PLANS[1].schemaDescription
+    },
+    {
+      "@type": "Offer",
+      name: "VIZRA Studio & Team (Annual Waitlist)",
+      price: "64",
+      priceCurrency: "USD",
+      billingDuration: "P1M",
+      availability: "https://schema.org/PreOrder",
+      url: `${SITE_ORIGIN}/pricing`,
+      description: VIZRA_PRICING_PLANS[2].schemaDescription
+    },
+    {
+      "@type": "Offer",
+      name: "VIZRA Studio & Team (Monthly Waitlist)",
+      price: "79",
+      priceCurrency: "USD",
+      billingDuration: "P1M",
+      availability: "https://schema.org/PreOrder",
+      url: `${SITE_ORIGIN}/pricing`,
+      description: VIZRA_PRICING_PLANS[2].schemaDescription
+    }
+  ];
+}
+
 // src/data/promptOptimizerGuide.ts
 var PROMPT_OPTIMIZER_RUBRIC_GUIDE = [
   {
@@ -54079,7 +53810,1149 @@ var PROMPT_OPTIMIZER_FAQS = [
   }
 ];
 
+// src/config/legalIdentity.ts
+function readEnv(key) {
+  try {
+    const val = import.meta?.env?.[key];
+    return typeof val === "string" ? val.trim() : "";
+  } catch {
+    return "";
+  }
+}
+var LEGAL_IDENTITY = {
+  brandName: "VIZRA",
+  platformName: "VIZRA AI Creative Studio",
+  websiteUrl: SITE_URL,
+  founder: "Aditya",
+  coFounder: "Anish",
+  contactEmail: "studio@vizra.ai",
+  contactPath: "/contact",
+  privacyCenterPath: "/settings",
+  /** Optional counsel-confirmed legal entity name from environment */
+  legalEntityName: readEnv("VITE_LEGAL_ENTITY_NAME"),
+  /** Display name used in footer copyright and public legal notices */
+  operatorDisplayName: readEnv("VITE_LEGAL_ENTITY_NAME") || "VIZRA AI Creative Studio",
+  /** Optional counsel-confirmed registered office address */
+  registeredAddress: readEnv("VITE_LEGAL_REGISTERED_ADDRESS"),
+  /** Optional dedicated privacy/grievance email; falls back to verified studio contact */
+  privacyEmail: readEnv("VITE_PRIVACY_EMAIL") || readEnv("VITE_DPO_EMAIL") || "studio@vizra.ai",
+  /** Explicit designated DPO email only when formally appointed and configured */
+  dpoEmail: readEnv("VITE_DPO_EMAIL"),
+  /** Optional counsel-confirmed governing law */
+  governingLaw: readEnv("VITE_GOVERNING_LAW")
+};
+
+// src/data/subprocessors.ts
+var VIZRA_SUBPROCESSORS = [
+  {
+    service: "Supabase Authentication",
+    status: "Active",
+    dataProcessed: "UID, email, email verification status, display name, OAuth profile avatar, JWT session",
+    purpose: "Primary user authentication, Google OAuth & Email/Password sign-in, session security"
+  },
+  {
+    service: "Google Firebase (Cloud Firestore)",
+    status: "Active",
+    dataProcessed: "Owner-scoped creator profile, projects, saved messages, non-PII privacy preferences",
+    purpose: "Owner-isolated cloud workspace persistence & real-time presence"
+  },
+  {
+    service: "Vercel Inc. (Hosting & Consent-Gated Web Analytics)",
+    status: "Active",
+    dataProcessed: "HTTP requests, edge country header; optional analytics beacons only after Analytics consent",
+    purpose: "Web hosting, CDN delivery, serverless API execution, consent-gated aggregate traffic metrics"
+  },
+  {
+    service: "Google Tag Manager (GTM-PKHBJKZ2) & GA4 (when configured)",
+    status: "Active (Consent-Gated)",
+    dataProcessed: "Consent signals; tag loading strictly deferred until Analytics or Advertising consent",
+    purpose: "Consent-aware tag orchestration and optional GA4 measurement when configured"
+  },
+  {
+    service: "Google AdSense (ca-pub-2808034055890408)",
+    status: "Pending Approval (Consent-Gated)",
+    dataProcessed: "Passive verification meta tag on public verification routes; ad script loads only after adult Advertising consent on editorial routes",
+    purpose: "Pending third-party advertising network subject to Google review, Consent Mode v2 & certified CMP for EEA/UK/CH"
+  },
+  {
+    service: "Google Gemini API & Lyria (@google/genai)",
+    status: "Active (Server Proxy)",
+    dataProcessed: "User prompts, uploaded attachments, selected model requests during active inference",
+    purpose: "Omnia 1.0 multimodal responses, code/visual/audio generation via secure /api/* proxy"
+  },
+  {
+    service: "Groq API (LPU Inference)",
+    status: "Active (Server Proxy, When Configured)",
+    dataProcessed: "User prompts and chat history for selected Groq-routed requests",
+    purpose: "Low-latency text/reasoning inference and failover via protected /api/* proxy"
+  },
+  {
+    service: "OpenRouter API",
+    status: "Active (Server Proxy, When Configured)",
+    dataProcessed: "User prompts and chat history for selected OpenRouter-routed requests",
+    purpose: "Curated free-tier and resilient multi-model failover via protected /api/* proxy"
+  },
+  {
+    service: "AgentMail (and optional Resend fallback)",
+    status: "Active (When Configured)",
+    dataProcessed: "Recipient email address, verification/password-reset links, masked-IP security notices",
+    purpose: "Transactional account security and authentication emails"
+  },
+  {
+    service: "Sentry (@sentry/react)",
+    status: "Optional (Env-Gated)",
+    dataProcessed: "Scrubbed error stack traces and release identifiers (PII stripped before send)",
+    purpose: "Frontend/backend crash diagnostics only when DSN environment variable is enabled"
+  },
+  {
+    service: "Upstash Redis",
+    status: "Optional (Env-Gated)",
+    dataProcessed: "Transient sliding-window rate-limit counters and non-PII session keys",
+    purpose: "Distributed API rate limiting only when Redis credentials are configured"
+  },
+  {
+    service: "EMBL-EBI AlphaFold DB & NCBI PubChem / PubMed",
+    status: "Active (User-Triggered)",
+    dataProcessed: "Scientific query terms submitted explicitly in Science Hub",
+    purpose: "Public biomedical & molecular reference lookups proxied through server"
+  }
+];
+function getSubprocessorsTable() {
+  return {
+    headers: ["Service / Provider", "Status", "Data Processed", "Purpose"],
+    rows: VIZRA_SUBPROCESSORS.map((item) => [
+      item.service,
+      item.status,
+      item.dataProcessed,
+      item.purpose
+    ])
+  };
+}
+
+// src/data/legalDocuments.ts
+var LEGAL_LAST_UPDATED = "December 6, 2026";
+var LEGAL_EFFECTIVE_DATE = "November 11, 2026";
+var LEGAL_DOCUMENTS = {
+  privacy: {
+    key: "privacy",
+    path: "/privacy-policy",
+    shortLabel: "Privacy Policy",
+    eyebrow: "Data Protection & Privacy Notice",
+    title: "Privacy Policy",
+    seoTitle: "Privacy Policy & Data Protection \u2014 VIZRA AI Creative Studio",
+    seoDescription: "VIZRA Privacy Policy covering authentication, AI processing, Firebase storage, advertising consent, India DPDP Act, GDPR, CCPA rights, and deletion.",
+    effectiveDate: LEGAL_EFFECTIVE_DATE,
+    lastUpdated: LEGAL_LAST_UPDATED,
+    summary: "This Privacy Policy explains what information VIZRA AI Creative Studio collects, how it is processed across Supabase Authentication, Cloud Firestore, Omnia 1.0 AI endpoints, and advertising technologies, how active services differ from pending services, and how you can control or delete your data.",
+    showConsentControls: true,
+    sections: [
+      {
+        id: "operator-scope",
+        number: "1",
+        title: "Scope, Platform Identity & Operator Information",
+        paragraphs: [
+          `This Privacy Policy applies to the ${LEGAL_IDENTITY.platformName} web application hosted at ${SITE_URL}/, including public informational pages, documentation, blog articles, interactive tools, and the Omnia 1.0 AI creative workspace.`,
+          `VIZRA is developed and operated by ${LEGAL_IDENTITY.operatorDisplayName} (founded by ${LEGAL_IDENTITY.founder} and co-founded by ${LEGAL_IDENTITY.coFounder}).${LEGAL_IDENTITY.registeredAddress ? ` Registered address: ${LEGAL_IDENTITY.registeredAddress}.` : ""} Privacy, grievance, access, and erasure inquiries may be emailed directly to ${LEGAL_IDENTITY.privacyEmail} or submitted via our Contact & Privacy Request portal (${LEGAL_IDENTITY.contactPath}).${LEGAL_IDENTITY.dpoEmail ? ` Designated privacy/DPO contact: ${LEGAL_IDENTITY.dpoEmail}.` : " Where a formal statutory Data Protection Officer (DPO) appointment is not listed, privacy inquiries are handled directly by the platform team at the contact above pending legal counsel review."}`
+        ],
+        callout: {
+          tone: "notice",
+          title: "Active vs. Pending Services & CMP Transparency",
+          body: "This policy distinguishes between currently active technologies (Supabase Authentication, Cloud Firestore, server-proxied AI inference via Google Gemini, Groq, and OpenRouter, Vercel hosting, consent-gated Google Tag Manager GTM-PKHBJKZ2 & Vercel Web Analytics, and AgentMail transactional email) and pending services (Google AdSense ca-pub-2808034055890408 is pending approval and strictly gated behind Advertising consent). VIZRA\u2019s built-in consent banner is a first-party control and is NOT a Google-certified IAB TCF v2.2 CMP; serving Google AdSense to EEA, UK, or Switzerland visitors requires configuring a Google-certified CMP such as Google Privacy & Messaging (Funding Choices) prior to live ad serving."
+        },
+        links: [
+          { label: "Privacy Request Center (/settings)", to: "/settings" },
+          { label: "Contact & Privacy Requests", to: "/contact" }
+        ]
+      },
+      {
+        id: "information-collected",
+        number: "2",
+        title: "Information We Collect",
+        paragraphs: [
+          "VIZRA follows data minimization principles and collects only the categories of data required to provide authentication, creative AI workflows, security protections, and consent management:"
+        ],
+        bullets: [
+          "Account Registration & Authentication Data: When you register or sign in via Supabase Authentication using Google Sign-In or Email & Password, we receive your authenticated User ID (UID), email address, email verification status, display name, and profile avatar URL (where provided by Google). Passwords are processed and hashed exclusively by Supabase Authentication \u2014 VIZRA never stores plaintext passwords.",
+          "User-Generated Content & AI Conversations: Prompts, creative briefs, code snippets, uploaded multimodal attachments (images, PDFs, CSVs, text files), saved Omnia 1.0 conversations, 10-stage creative projects, and optional user-controlled personal memory notes.",
+          "Contact, Early-Access & Privacy Requests: Name, email address, inquiry category, and message content when you submit a form at /contact, join an early-access waitlist, or submit an authenticated access/correction request inside the Settings Privacy Request Center.",
+          "Consent & Privacy Preferences: Your anonymous consent identifier (consentId), selected cookie categories (Strictly Necessary, Analytics, Advertising, Functional), consent schema version, policy version, consent interface version, consent timestamp, withdrawal timestamp (when applicable), and action source. Signed-in verified accounts also sync non-PII preference toggles to Cloud Firestore.",
+          "Age-Assurance & Parental Consent Records: Age-routing tier (Omnia Adult vs. Omnia Youth), jurisdiction code, and HMAC-hashed guardian contact references when verifiable parental consent is initiated. VIZRA does not store raw dates of birth in public repositories or perform behavioral age inference."
+        ]
+      },
+      {
+        id: "technical-device-data",
+        number: "3",
+        title: "Technical Information, Device Data & IP Addresses",
+        paragraphs: [
+          "When you interact with VIZRA, our hosting and server security layers process limited technical metadata strictly necessary to deliver pages, prevent abuse, and maintain account security:"
+        ],
+        bullets: [
+          "Network & Security Metadata: Request headers, rate-limit counters, and coarse 2-letter edge country/region headers (such as x-vercel-ip-country) used to apply regional compliance rules. Consent audit records never log raw IP addresses.",
+          "Login Security Notifications: When transactional login alerts are active, IP addresses are truncated/masked (IPv4 /24 or IPv6 /48) and hashed for duplicate-alert suppression rather than retained as raw tracking profiles.",
+          "Browser & Device Environment: Standard browser user-agent, viewport/theme preferences, and error stack traces (scrubbed of personal identifiers before transmission if optional Sentry monitoring is configured)."
+        ]
+      },
+      {
+        id: "cookies-storage",
+        number: "4",
+        title: "Cookies, Local Storage & Similar Technologies",
+        paragraphs: [
+          "VIZRA uses browser localStorage, sessionStorage, HttpOnly capability cookies (for IDOR-protected consent record access), and strictly consent-gated analytics and advertising scripts.",
+          "All optional categories (Analytics, Advertising, and Functional) default to OFF until you explicitly grant consent via the VIZRA Privacy & Cookie banner or Preferences modal. Full technical details and verified retention durations are published in our Cookie Policy."
+        ],
+        links: [{ label: "Read Full Cookie Policy", to: "/cookie-policy" }]
+      },
+      {
+        id: "advertising-analytics",
+        number: "5",
+        title: "Analytics & Advertising Technologies (Basic Consent Mode)",
+        paragraphs: [
+          "VIZRA enforces Basic Consent Mode so optional analytics and advertising scripts do not execute before you grant consent for the relevant category:"
+        ],
+        bullets: [
+          "Google Tag Manager (GTM-PKHBJKZ2) & Google Consent Mode v2: Prior to any Google tag execution, VIZRA initializes Google Consent Mode v2 with analytics_storage, ad_storage, ad_user_data, ad_personalization, functionality_storage, and personalization_storage set to denied (with security_storage set to granted) and pauses AdSense ad requests globally (pauseAdRequests = 1). GTM-PKHBJKZ2 (and optional GA4 measurement ID if configured via VITE_GA4_MEASUREMENT_ID) only loads on non-private routes after you explicitly grant Analytics or Advertising consent, and is removed immediately if you withdraw all optional consent or navigate into private workspace routes. Functional or workspace personalization preferences never enable ad_personalization.",
+          "Vercel Web Analytics (@vercel/analytics): Strictly gated behind Analytics consent so zero optional analytics beacons fire before your choice.",
+          'Google AdSense (ca-pub-2808034055890408 \u2014 Pending Approval): VIZRA publishes /ads.txt and a passive, non-tracking <meta name="google-adsense-account"> tag on public verification routes (/, /features, /about, /docs, /knowledge, /blog, and /blog/*) for ownership verification only. The adsbygoogle.js ad script does NOT load prior to explicit adult Advertising consent, and is strictly limited to editorial content routes (/docs, /knowledge, /blog, and /blog/*). Landing pages, interactive workspaces, tools, roadmap, pricing, forms, legal pages, and minor/youth sessions (/, /features, /about, /ai, /studio, /workspace, /tools, /roadmap, /explore, /pricing, /free-ai-prompt-optimizer, /history, /settings, /parental-consent, /auth/*, /contact, and all policy pages) never load adsbygoogle.js. For visitors in the EEA, UK, or Switzerland, live Google AdSense serving requires external configuration of a Google-certified CMP supporting IAB TCF v2.2.',
+          "Optional Diagnostics (Sentry): Frontend exception tracking (@sentry/react) only runs if configured via environment variable and automatically scrubs PII fields before sending error reports."
+        ],
+        links: [
+          { label: "Read Dedicated Advertising Disclosure", to: "/advertising-disclosure" },
+          { label: "Google Advertising & Privacy", href: "https://policies.google.com/technologies/ads" }
+        ]
+      },
+      {
+        id: "third-party-processors",
+        number: "6",
+        title: "Data Sharing & Third-Party Processors",
+        paragraphs: [
+          "VIZRA does not sell your personal information or creative workspace content to data brokers. We share data only with vetted infrastructure, AI inference, communication, analytics, and advertising service providers acting under their respective privacy terms:"
+        ],
+        table: getSubprocessorsTable()
+      },
+      {
+        id: "firebase-processing",
+        number: "7",
+        title: "Supabase Authentication & Cloud Firestore Security Architecture",
+        paragraphs: [
+          "Supabase Authentication manages user identity, OAuth sign-in, password hashing, and JWT verification, while Google Cloud Firestore serves as VIZRA\u2019s owner-isolated workspace persistence layer. Database security controls strictly isolate every user record under /users/{userId} so only the authenticated owner UID may read or modify their profile, projects, conversation messages, or privacy preferences.",
+          "Blanket user directory listing is disabled at the database rule layer, cloud write operations require verified account ownership, and server-authoritative compliance collections (/parental_consents, /parent_child_relationships, /consent_audit_logs) block all client writes."
+        ]
+      },
+      {
+        id: "retention-deletion",
+        number: "8",
+        title: "Data Retention & Account Deletion",
+        paragraphs: [
+          "We retain personal data only as long as necessary to operate your account, fulfill your requests, or meet legal and security obligations:"
+        ],
+        bullets: [
+          "Account & Workspace Data: Retained until you delete individual chats/projects or delete your entire account via Settings (/settings).",
+          "Temporary Chats & Browser Cache: Temporary chats are not persisted to cloud history; local browser cache can be cleared at any time in Settings without signing out.",
+          "Consent Records: Anonymous consent IDs and capability cookies are retained for up to 365 days or until withdrawn/cleared.",
+          "Deletion Audit Receipts: After account erasure, VIZRA retains only a non-personal cryptographic deletion receipt hash, purged-store list, and UTC timestamp (capped at the 500 most recent entries via FIFO rotation, or up to 3 years where a longer statutory obligation applies), with zero email, name, or chat content."
+        ],
+        links: [
+          { label: "Account & Data Deletion Guide", to: "/data-deletion" },
+          { label: "Open Account Settings", to: "/settings" }
+        ]
+      },
+      {
+        id: "user-privacy-rights",
+        number: "9",
+        title: "International Privacy Rights (India DPDP, EU GDPR, UK GDPR, Swiss FADP & US State Laws)",
+        paragraphs: [
+          "Depending on your jurisdiction, you have enforceable rights regarding your personal data. Authenticated users can submit data access/export, data correction, consent withdrawal, and account deletion actions inside the Settings Privacy Request Center (/settings#privacy-center), or contact us via /contact:"
+        ],
+        bullets: [
+          "India \u2014 Digital Personal Data Protection Act, 2023 (DPDP Act) & DPDP Rules, 2025: Supports Data Principal rights to clear itemized notice, consent withdrawal with equal ease, access/summary of personal data, correction, erasure, and grievance redressal. Important Commencement Notice: Certain statutory provisions under the DPDP Act 2023 and DPDP Rules 2025 follow phased commencement schedules notified by the Government of India (separating immediately effective institutional provisions from later-commencing Data Fiduciary, Consent Manager, and verifiable parental consent obligations). Final legal adequacy of statutory notices, retention schedules, and Grievance Officer / DPO appointments requires review by qualified Indian legal counsel.",
+          "European Economic Area (EEA) \u2014 GDPR & ePrivacy Directive: Legal bases include Contract performance (operating your account and AI workspace), Explicit Consent (non-essential cookies, analytics, advertising, and functional storage), and Legitimate Interests (platform security, fraud prevention, rate limiting). You have the right to access, rectify, erase, restrict processing, export your data in JSON format, object, withdraw consent at any time, and lodge a complaint with a supervisory authority.",
+          "United Kingdom \u2014 UK GDPR & PECR: Provides equivalent data subject rights and prior-consent requirements for non-essential cookies/storage, alongside the ICO Age Appropriate Design Code (AADC) child-safety principles and right to complain to the UK Information Commissioner\u2019s Office (ICO).",
+          "Switzerland \u2014 Federal Act on Data Protection (FADP): Provides transparency, access, correction, deletion, and cross-border transfer protections for Swiss residents, subject to qualified legal review for Swiss-specific commercial deployments.",
+          'United States State Privacy Laws (California CCPA/CPRA, Virginia VCDPA, Colorado CPA, Connecticut CTDPA & similar laws): Provides rights to know/access personal data, request correction or deletion, opt out of cross-context behavioral advertising / "sharing" via Reject All or Withdraw Consent, and non-discrimination. VIZRA does not sell personal information for monetary consideration.'
+        ],
+        links: [
+          { label: "Open Privacy Request Center (/settings)", to: "/settings" },
+          { label: "Read Children's Privacy Policy", to: "/childrens-privacy" }
+        ]
+      },
+      {
+        id: "international-transfers",
+        number: "10",
+        title: "International Data Transfers",
+        paragraphs: [
+          "VIZRA relies on global cloud infrastructure operated by Vercel, Google Cloud/Firebase, Google Gemini API, and third-party advertising/email partners. Accordingly, your data may be processed in servers located outside your state or country, including the United States and the European Economic Area.",
+          "Where required by applicable data protection law, transfers rely on standard contractual safeguards, encryption in transit (HTTPS/TLS), and strict access controls maintained by our infrastructure subprocessors."
+        ]
+      },
+      {
+        id: "childrens-privacy",
+        number: "11",
+        title: "Children's Privacy & Unified Age Policy",
+        paragraphs: [
+          "VIZRA enforces one unified, fail-closed age eligibility policy across the website, account registration, Omnia AI, and advertising systems (aligned with India DPDP Act Section 9, US COPPA, EU GDPR Article 8, and UK AADC):"
+        ],
+        bullets: [
+          "Children Under 13 Strictly Prohibited: VIZRA does not knowingly permit users under 13 years of age to create accounts or use Omnia AI.",
+          "Active Live Accounts Require Age 18+ (Omnia Adult): Today, live account creation and workspace access require users to be 18 years of age or older (or the age of legal majority in their jurisdiction).",
+          "Future / Locked Roadmap \u2014 Ages 13\u201317 (Omnia Youth): Server-enforced youth safeguards and the /parental-consent guardian workflow are pre-built for potential future rollout, but Omnia Youth is NOT live and remains locked (fail-closed) until an accredited external Verifiable Parental Consent (VPC) provider is configured and legally vetted. Checkboxes or plain email confirmations are never accepted as parental verification, and high-risk features (Live Voice, unrestricted audio synthesis, external OAuth connectors, paid upgrades) remain server-blocked for youth tiers.",
+          "Zero Behavioral Profiling or Advertising for Minors: VIZRA never runs behavioral age inference and strictly suppresses advertising scripts, analytics tags, and ad personalization for any Omnia Youth or minor-flagged session.",
+          "Child Chat Isolation: Parent-child consent links never grant automatic read access to a minor\u2019s private conversation contents."
+        ],
+        links: [
+          { label: "Read Children's Privacy Policy", to: "/childrens-privacy" },
+          { label: "Age Assurance & Parental Consent Portal", to: "/parental-consent" }
+        ]
+      },
+      {
+        id: "security-practices",
+        number: "12",
+        title: "Security Practices",
+        paragraphs: [
+          "We apply defense-in-depth engineering controls across VIZRA, including HTTPS/HSTS transport encryption, strict Content Security Policy (CSP) headers (with ad-free CSP on all app, tool, workspace, legal, and form routes), server-side API key isolation (zero Gemini, Groq, OpenRouter, or email API keys exposed in browser bundles), SSRF and CSRF validation, sliding-window API rate limits, Supabase JWT verification on protected routes, and IDOR-protected consent records.",
+          "No online system can guarantee absolute security; if you discover a security concern or suspect unauthorized access to your account, please notify us immediately via /contact."
+        ]
+      },
+      {
+        id: "policy-updates-contact",
+        number: "13",
+        title: "Policy Updates & Contacting VIZRA",
+        paragraphs: [
+          "We may update this Privacy Policy to reflect new features, regulatory developments, or changes in advertising partners (including if Google AdSense is approved and activated). Each revision updates the Last Updated date and Policy Version at the top of this page. Material changes to cookie or advertising categories trigger a renewed consent prompt.",
+          "For privacy inquiries, data subject rights requests, parental consent questions, or grievance notices, please reach out through our official Contact & Privacy Requests page."
+        ],
+        links: [
+          { label: "Submit a Privacy or Grievance Request", to: "/contact" },
+          { label: "Manage Privacy & Cookie Settings", to: "/cookie-policy" }
+        ]
+      }
+    ]
+  },
+  terms: {
+    key: "terms",
+    path: "/terms-and-conditions",
+    shortLabel: "Terms & Conditions",
+    eyebrow: "Platform Agreement & Rules of Use",
+    title: "Terms & Conditions",
+    seoTitle: "Terms & Conditions \u2014 VIZRA AI Creative Studio",
+    seoDescription: "Terms and Conditions governing VIZRA AI Creative Studio and Omnia 1.0, covering acceptable use, user rights, intellectual property, ads, and limits.",
+    effectiveDate: LEGAL_EFFECTIVE_DATE,
+    lastUpdated: LEGAL_LAST_UPDATED,
+    summary: "These Terms & Conditions form a binding agreement governing your access to and use of VIZRA AI Creative Studio, Omnia 1.0, and all related tools, documentation, and public web pages.",
+    sections: [
+      {
+        id: "acceptance",
+        number: "1",
+        title: "Acceptance of Terms",
+        paragraphs: [
+          `By accessing or using VIZRA (${SITE_URL}/), creating an account, or submitting prompts to Omnia 1.0, you agree to be bound by these Terms & Conditions, our Privacy Policy, Cookie Policy, Acceptable Use Policy, and AI Disclaimer.`,
+          "If you do not agree to these Terms, you must discontinue use of VIZRA immediately."
+        ]
+      },
+      {
+        id: "eligibility-age",
+        number: "2",
+        title: "Eligibility & Unified Age Requirements",
+        paragraphs: [
+          "VIZRA enforces one consistent age eligibility policy across account registration, Omnia AI, and public policies:"
+        ],
+        bullets: [
+          "Active Live Accounts (18+ / Omnia Adult): Live account registration and workspace access are available exclusively to individuals aged 18 years or older (or the age of legal majority in their jurisdiction).",
+          "Future / Locked Roadmap \u2014 Omnia Youth (Ages 13\u201317): VIZRA maintains pre-built youth safety architecture and a locked guardian portal (/parental-consent), but Omnia Youth is NOT active for live signup and remains fail-closed until an accredited external Verifiable Parental Consent (VPC) provider is configured and legally vetted. Self-declared checkboxes or plain email confirmations do not grant minor access.",
+          "Under-13 Prohibition: Individuals under 13 years of age are strictly prohibited from creating accounts or using VIZRA."
+        ],
+        links: [{ label: "Read Children's Privacy Policy", to: "/childrens-privacy" }]
+      },
+      {
+        id: "account-security",
+        number: "3",
+        title: "Account Registration & Security",
+        paragraphs: [
+          "You may browse public pages without an account, or register via Supabase Authentication using Google Sign-In or Email & Password. You must provide accurate account information, verify your email address to unlock cloud synchronization and account linking, and keep your login credentials confidential.",
+          "You are responsible for all activity occurring under your account. VIZRA never silently merges separate accounts without verified proof of ownership. Notify us immediately via /contact if you suspect unauthorized access."
+        ]
+      },
+      {
+        id: "user-responsibilities",
+        number: "4",
+        title: "User Responsibilities",
+        paragraphs: [
+          "You are solely responsible for the prompts, files, code, and instructions you submit to VIZRA, as well as how you evaluate, publish, deploy, or rely upon any AI-generated outputs.",
+          "You represent that you hold all necessary rights and permissions to upload any files, text, images, or data you submit to Omnia 1.0 and that your inputs do not violate third-party rights or applicable laws."
+        ]
+      },
+      {
+        id: "acceptable-use-ai",
+        number: "5",
+        title: "Acceptable Use of AI Features",
+        paragraphs: [
+          "Your use of Omnia 1.0, Science Hub, creative code tools, visual canvas synthesis, and audio generation must strictly comply with our Acceptable Use Policy and platform technical bounds (including the 50,000-character prompt limit for adults, 25,000-character limit for Omnia Youth, 15 MB payload cap, and API rate limits)."
+        ],
+        links: [{ label: "Read Full Acceptable Use Policy", to: "/acceptable-use-policy" }]
+      },
+      {
+        id: "ai-limitations",
+        number: "6",
+        title: "AI-Generated Content Limitations & Provenance",
+        paragraphs: [
+          "Omnia 1.0 generates probabilistic outputs using large language and multimodal AI models. Outputs may contain factual errors, outdated information, biased phrasing, insecure code patterns, or unintended similarities to existing works.",
+          "VIZRA makes no warranty of accuracy, completeness, originality, or fitness for a particular purpose. Exported AI visuals and audio may embed machine-readable AI provenance metadata aligned with EU AI Act Article 50(2) transparency practices. You must not strip provenance notices where legally required."
+        ],
+        links: [{ label: "Read Full AI Content Disclaimer", to: "/ai-disclaimer" }]
+      },
+      {
+        id: "intellectual-property",
+        number: "7",
+        title: "Intellectual Property & Copyrightability Notice",
+        paragraphs: [
+          "Platform IP: The VIZRA name, logo, interface architecture, studio engines, documentation, and original editorial content are owned by VIZRA AI Creative Studio and protected by applicable intellectual property laws.",
+          "Your Inputs: You retain ownership of original human-authored prompts, scripts, files, and assets that you upload to VIZRA.",
+          "AI Outputs & Copyrightability: Subject to your compliance with these Terms and applicable law, VIZRA does not claim ownership over outputs generated specifically for your prompts. However, VIZRA makes no guarantee that AI-generated outputs qualify for copyright protection or exclusive ownership; copyrightability depends on your jurisdiction (such as USCO human-authorship standards) and the degree of human creative contribution.",
+          "Copyright Takedown (DMCA / 17 U.S.C. \xA7 512): If you believe content hosted on VIZRA infringes your copyright, submit a written takedown notice identifying the copyrighted work, allegedly infringing material, and your contact details via /contact."
+        ]
+      },
+      {
+        id: "user-generated-content",
+        number: "8",
+        title: "User-Generated Content License",
+        paragraphs: [
+          "By submitting content to VIZRA, you grant VIZRA a limited, non-exclusive, revocable license solely as necessary to transmit, process, render, store (where you choose to save chats/projects), and secure your content through our servers and AI inference providers.",
+          "This license terminates when you delete the relevant content or erase your account via /settings, subject to reasonable technical backup cycles."
+        ]
+      },
+      {
+        id: "prohibited-activities",
+        number: "9",
+        title: "Prohibited Activities",
+        paragraphs: [
+          "You must not use VIZRA to engage in any unlawful, harmful, or abusive behavior, including:"
+        ],
+        bullets: [
+          "Generating, soliciting, or distributing child sexual abuse material (CSAM/CSAE), self-harm encouragement, CBRN weapons instructions, or non-consensual intimate synthetic media.",
+          "Attempting prompt injection against system infrastructure, bypassing authentication, conducting SSRF/XSS/CSRF attacks, scraping, or evading rate limits and credit quotas.",
+          "Circumventing age assurance, forging parental consent, or exposing minors to restricted adult capabilities.",
+          "Using VIZRA outputs to deceive individuals about AI origin where disclosure is required by law or to infringe third-party intellectual property or privacy rights."
+        ]
+      },
+      {
+        id: "advertising-third-party",
+        number: "10",
+        title: "Advertising & Third-Party Services",
+        paragraphs: [
+          "VIZRA displays third-party advertisements on eligible public informational pages to support free platform access via Google AdSense (ca-pub-2808034055890408), currently pending approval and strictly gated behind Advertising consent.",
+          "VIZRA is not responsible for the products, services, claims, or privacy practices of third-party advertisers or external websites linked from ads or grounded research citations. Core infrastructure and AI service providers processing data under these Terms match our unified sub-processor disclosure below:"
+        ],
+        table: getSubprocessorsTable(),
+        links: [{ label: "Read Advertising & Third-Party Disclosure", to: "/advertising-disclosure" }]
+      },
+      {
+        id: "plans-payments",
+        number: "11",
+        title: "Plans, Early Access & Payment Provisions",
+        paragraphs: [
+          "VIZRA currently provides the Creator Free tier at $0/month with published compute quotas. Upcoming tiers displayed on /pricing (such as Omnia Pro and VIZRA Studio) are currently offered solely via early-access waitlist inquiries \u2014 no live payment checkout, recurring credit card billing, or automated subscription charge is currently active on VIZRA.",
+          "If paid subscriptions or credit purchases are activated in the future, complete pricing, billing cycle, renewal, cancellation, and refund terms will be clearly presented for your explicit acceptance before any payment is collected."
+        ]
+      },
+      {
+        id: "suspension-termination",
+        number: "12",
+        title: "Suspension & Termination",
+        paragraphs: [
+          "You may stop using VIZRA or permanently delete your account and associated workspace data at any time via /settings.",
+          "VIZRA reserves the right to suspend, throttle, or terminate accounts or access without prior notice if we reasonably determine you have violated these Terms or the Acceptable Use Policy, engaged in security exploitation, or created legal or child-safety risk."
+        ]
+      },
+      {
+        id: "availability-liability",
+        number: "13",
+        title: "Service Availability, Disclaimers & Limitation of Liability",
+        paragraphs: [
+          'VIZRA IS PROVIDED ON AN "AS IS" AND "AS AVAILABLE" BASIS WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, NON-INFRINGEMENT, OR UNINTERRUPTED AVAILABILITY. Features labeled "Staging" or "Coming Soon" (such as Temporal Video Synthesis or external OAuth connectors) are under development and may change or be discontinued.',
+          "TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, VIZRA AND ITS FOUNDERS SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, OR ANY LOSS OF DATA, PROFITS, REVENUE, OR BUSINESS OPPORTUNITY ARISING FROM YOUR USE OF VIZRA OR RELIANCE ON AI-GENERATED OUTPUTS.",
+          "Nothing in these Terms excludes or limits liability that cannot lawfully be excluded or limited under applicable consumer protection statutes."
+        ]
+      },
+      {
+        id: "third-party-links-modifications",
+        number: "14",
+        title: "Third-Party Links & Modifications to Terms",
+        paragraphs: [
+          "VIZRA may display links to external websites, research sources, scientific databases, and third-party documentation. VIZRA does not control or endorse external sites and is not responsible for their content or availability.",
+          "We may revise these Terms & Conditions as the platform evolves. Updated Terms take effect upon publication with a refreshed Last Updated date. Continued use of VIZRA after updates take effect constitutes acceptance of the revised Terms."
+        ]
+      },
+      {
+        id: "governing-law-contact",
+        number: "15",
+        title: "Governing Law, Jurisdiction & Contact Information",
+        paragraphs: [
+          "VIZRA is developed and operated from India and made available internationally. Subject to any mandatory consumer protection or data protection laws in your country of residence that cannot be waived by contract, these Terms are governed by the applicable laws of India.",
+          "For legal notices, copyright takedown notices, or questions regarding these Terms, email studio@vizra.ai directly or submit a notice through our official Contact page."
+        ],
+        callout: {
+          tone: "notice",
+          title: "Jurisdictional Review Notice",
+          body: "Formal corporate registration disclosures, arbitration/venue provisions, and jurisdiction-specific commercial clauses should be reviewed with qualified legal counsel prior to launching paid commercial subscriptions."
+        },
+        links: [
+          { label: "Contact VIZRA", to: "/contact" },
+          { label: "Email studio@vizra.ai", href: "mailto:studio@vizra.ai" }
+        ]
+      }
+    ]
+  },
+  cookies: {
+    key: "cookies",
+    path: "/cookie-policy",
+    shortLabel: "Cookie Policy",
+    eyebrow: "Consent & Browser Storage Governance",
+    title: "Cookie & Storage Policy",
+    seoTitle: "Cookie & Storage Policy \u2014 VIZRA AI Creative Studio",
+    seoDescription: "VIZRA Cookie Policy explaining strictly necessary, functional, analytics, and consent-gated advertising storage plus browser preference controls.",
+    effectiveDate: LEGAL_EFFECTIVE_DATE,
+    lastUpdated: LEGAL_LAST_UPDATED,
+    summary: "This Cookie & Storage Policy explains every category of cookie, localStorage entry, sessionStorage item, IndexedDB record, and third-party script used by VIZRA, how long data lasts, and how you can manage or withdraw your consent at any time.",
+    showConsentControls: true,
+    sections: [
+      {
+        id: "what-are-cookies",
+        number: "1",
+        title: "What Cookies & Browser Storage Technologies We Use",
+        paragraphs: [
+          'Like modern web applications, VIZRA uses small text files ("cookies") alongside browser storage APIs (localStorage, sessionStorage, IndexedDB) to maintain secure authentication sessions, remember optional interface preferences, measure aggregate site health, and deliver consent-gated advertising on eligible public pages.',
+          "Non-essential categories (Functional, Analytics, and Advertising) are turned OFF by default until you make an explicit choice via our consent banner or Preferences modal."
+        ]
+      },
+      {
+        id: "cookie-categories",
+        number: "2",
+        title: "Categories of Cookies & Storage",
+        paragraphs: [
+          "VIZRA organizes all browser storage and scripts into four transparent categories matching our Consent Management modal:"
+        ],
+        bullets: [
+          "1. Strictly Necessary (Always Active): Required for core security, Supabase Authentication session persistence, CSRF/SSRF defense, API rate-limiting, age-assurance routing, light/dark theme flash-prevention (vizra_theme_mode_v1), and saving your cookie consent decision and capability proof. Cannot be disabled because the platform cannot operate reliably or securely without them.",
+          "2. Functional & Workspace Personalization (Opt-In): Remembers optional workspace conveniences across sessions, such as UI audio cue mute state, Omnia language/response style presets, and local draft/history continuity (functionality_storage and personalization_storage). Enabling this category NEVER enables advertising cookies or ad_personalization.",
+          "3. Analytics (Opt-In): Controls optional consent-gated Google Tag Manager (GTM-PKHBJKZ2) analytics signals on non-private routes, optional GA4 measurement (when configured), and Vercel Web Analytics (@vercel/analytics), which runs only after Analytics consent is granted.",
+          "4. Advertising & Optional Ad Personalization (Opt-In & GPC-Aware): Controls consent-gated third-party advertising scripts strictly on public editorial content pages (/docs, /knowledge, /blog, and /blog/*) \u2014 specifically Google AdSense (ca-pub-2808034055890408, currently pending approval) \u2014 as well as Google Consent Mode v2 ad signaling (ad_storage, ad_user_data). Ad personalization (ad_personalization) has its own independent opt-in toggle and always requires Advertising consent. When your browser transmits Global Privacy Control (navigator.globalPrivacyControl = true), VIZRA automatically forces ad_user_data and ad_personalization to denied and requests non-personalized ads only."
+        ]
+      },
+      {
+        id: "verified-inventory",
+        number: "3",
+        title: "Verified Cookie, Storage & Third-Party Technology Inventory",
+        paragraphs: [
+          "The table below lists verified first-party storage keys and third-party technologies inspected in the VIZRA codebase along with their verified durations:"
+        ],
+        table: {
+          headers: ["Key / Technology", "Category", "Storage Type", "Verified Duration", "Purpose"],
+          rows: [
+            [
+              "vizra_cookie_consent_v1",
+              "Strictly Necessary",
+              "localStorage",
+              "Up to 365 days (or earlier on policy update / clear)",
+              "Stores your versioned cookie consent decision (Schema v2.0)"
+            ],
+            [
+              "vizra_anonymous_consent_id_v1",
+              "Strictly Necessary",
+              "localStorage",
+              "Up to 365 days (or earlier when cleared)",
+              "Anonymous random consent UUID (zero PII) linking audit records"
+            ],
+            [
+              "vizra_consent_cap",
+              "Strictly Necessary",
+              "HttpOnly Cookie (/api/privacy/consent)",
+              "Up to 365 days",
+              "Signed capability token preventing unauthorized access to your consent record"
+            ],
+            [
+              "vizra_theme_mode_v1",
+              "Strictly Necessary (UI Preference)",
+              "localStorage",
+              "Up to 365 days (or until cleared)",
+              "Read before first paint in index.html to apply Dark/Light/System theme and prevent flash of unstyled/wrong theme (FOWT)"
+            ],
+            [
+              "sb-*-auth-token",
+              "Strictly Necessary",
+              "localStorage (Supabase Auth)",
+              "Session lifetime (expires on sign-out or token TTL)",
+              "Maintains authenticated Supabase session state and JWT refresh"
+            ],
+            [
+              "vizra_pref_*",
+              "Functional (Opt-In)",
+              "localStorage",
+              "Up to 365 days (or until cleared in Settings)",
+              "Remembers optional UI audio cue mute and Omnia tone presets"
+            ],
+            [
+              "omnia_conversations_v1 / vizra_omnia_personal_memories_v1_*",
+              "Functional (Opt-In)",
+              "localStorage",
+              "Up to 90 days idle or until cleared in Settings",
+              "Local Omnia conversation cache and UID-scoped optional personal memories"
+            ],
+            [
+              "Google Tag Manager (GTM-PKHBJKZ2) & Consent Mode v2",
+              "Analytics / Advertising (Opt-In)",
+              "Third-Party Script (Deferred until consent)",
+              "Not loaded prior to consent; partner-controlled if consented (typically up to 24 months)",
+              "Basic Consent Mode tag container; fires only after Analytics or Advertising consent"
+            ],
+            [
+              "@vercel/analytics",
+              "Analytics (Opt-In)",
+              "Cookieless Beacon (No Cookies)",
+              "No browser storage written; only active if Analytics consent granted",
+              "Aggregate pageview counts without cross-site identifiers"
+            ],
+            [
+              "Google AdSense (ca-pub-2808034055890408) & Consent Mode v2",
+              "Advertising (Pending Approval, Opt-In)",
+              "Third-Party Script / Cookies (Only after Advertising consent)",
+              "Not loaded prior to consent; partner-controlled if activated & consented (typically up to 13 months)",
+              "Pending Google review; defaults to denied Consent Mode v2, respects GPC, and pauses ad requests until Advertising consent"
+            ],
+            [
+              "vizra_engage_dismissed_cards",
+              "Advertising / Promotional (Opt-In)",
+              "sessionStorage",
+              "Browser session (purged immediately on tab close or withdrawal)",
+              "Prevents repeating dismissed contextual cards during a session"
+            ]
+          ]
+        }
+      },
+      {
+        id: "third-party-advertising-notes",
+        number: "4",
+        title: "Google Advertising & Consent Mode v2 Technologies",
+        paragraphs: [
+          "Google AdSense (Pending Approval): VIZRA has submitted an application for Google AdSense and includes verification tags and /ads.txt on public indexable pages. Before AdSense loads, VIZRA initializes Google Consent Mode v2 with ad_storage, ad_user_data, ad_personalization, and analytics_storage set to denied and sets requestNonPersonalizedAds = 1. If Google approves and activates AdSense on VIZRA, Google and its certified partners may use cookies or device identifiers in accordance with your consent settings and regional Google Privacy & Messaging controls."
+        ],
+        links: [
+          { label: "Read Full Advertising Disclosure", to: "/advertising-disclosure" },
+          { label: "Google Ad Settings", href: "https://adssettings.google.com/" }
+        ]
+      },
+      {
+        id: "manage-preferences",
+        number: "5",
+        title: "How to Manage or Withdraw Consent on VIZRA",
+        paragraphs: [
+          "You can change your preferences or withdraw consent at any time without penalty:"
+        ],
+        bullets: [
+          'Use the "Manage Privacy & Cookie Preferences" or "Withdraw All Optional Consent" controls at the top of this page.',
+          'Click "Privacy & Cookie Settings" in the site footer on any public page.',
+          'Open Application Settings (/settings) or Omnia Workspace Settings (/ai) and choose "Manage Privacy & Cookie Settings".',
+          "Material policy or schema updates automatically prompt you to re-confirm your preferences without turning previously rejected categories on.",
+          "For cookie or privacy questions, email studio@vizra.ai directly or visit /contact."
+        ],
+        links: [
+          { label: "Email studio@vizra.ai", href: "mailto:studio@vizra.ai" },
+          { label: "Read Full Privacy Policy", to: "/privacy-policy" }
+        ]
+      },
+      {
+        id: "cookie-subprocessors",
+        number: "6",
+        title: "Third-Party Infrastructure & Service Providers",
+        paragraphs: [
+          "The shared sub-processor schedule below matches our Privacy Policy and Terms & Conditions:"
+        ],
+        table: getSubprocessorsTable()
+      },
+      {
+        id: "browser-controls",
+        number: "7",
+        title: "Managing Cookies Through Your Web Browser",
+        paragraphs: [
+          "In addition to VIZRA\u2019s built-in Consent Preferences modal, you can inspect, block, or delete cookies and site data directly in your browser:"
+        ],
+        bullets: [
+          "Google Chrome: Settings \u2192 Privacy and security \u2192 Third-party cookies / Delete browsing data.",
+          "Mozilla Firefox: Settings \u2192 Privacy & Security \u2192 Cookies and Site Data \u2192 Manage Data / Enhanced Tracking Protection.",
+          "Apple Safari: Settings / Preferences \u2192 Privacy \u2192 Manage Website Data / Prevent cross-site tracking.",
+          "Microsoft Edge: Settings \u2192 Cookies and site permissions \u2192 Manage and delete cookies and site data.",
+          "Note: Blocking all strictly necessary storage (including localStorage or first-party cookies) may prevent Supabase sign-in or cause the cookie banner to reappear on each visit because your saved choice cannot be stored."
+        ]
+      }
+    ]
+  },
+  advertising: {
+    key: "advertising",
+    path: "/advertising-disclosure",
+    shortLabel: "Advertising Disclosure",
+    eyebrow: "Monetization & Ad Partner Transparency",
+    title: "Advertising & Third-Party Disclosure",
+    seoTitle: "Advertising & Third-Party Disclosure \u2014 VIZRA AI Creative Studio",
+    seoDescription: "Transparent disclosure of third-party advertising on VIZRA, including Google AdSense (pending approval), ad consent controls, and ad-free protected surfaces.",
+    effectiveDate: LEGAL_EFFECTIVE_DATE,
+    lastUpdated: LEGAL_LAST_UPDATED,
+    summary: "VIZRA prepares public informational pages for sustainable, policy-compliant advertising to help fund free creator tools, documentation, and educational articles. This disclosure explains Google AdSense review status and how we protect user privacy and child safety.",
+    showConsentControls: true,
+    sections: [
+      {
+        id: "why-ads",
+        number: "1",
+        title: "Why VIZRA Displays Advertising",
+        paragraphs: [
+          "Running cloud infrastructure and AI inference for free creative utilities carries real operational costs. Displaying clearly separated third-party advertisements on eligible public content pages helps keep VIZRA\u2019s documentation, blog articles, prompt tools, and Creator Free tier accessible without mandatory subscription paywalls."
+        ]
+      },
+      {
+        id: "adsense-pending",
+        number: "2",
+        title: "Advertising Partner: Google AdSense",
+        paragraphs: [
+          "VIZRA has submitted an application to participate in Google AdSense (publisher ID ca-pub-2808034055890408) and publishes an authorized seller file at /ads.txt alongside verification meta tags on eligible public indexable pages.",
+          "Current Status \u2014 Pending Approval: Google AdSense is currently pending Google\u2019s review and approval. VIZRA does not represent that Google AdSense is already approved or actively serving live ads. If approved and activated, Google and its third-party advertising partners may use cookies, web beacons, or device signals to deliver and measure personalized or non-personalized ads.",
+          "Before any AdSense script initializes, VIZRA sets Google Consent Mode v2 defaults to denied (ad_storage, ad_user_data, ad_personalization, analytics_storage), pauses ad requests globally (pauseAdRequests = 1), and sets non-personalized ad mode (requestNonPersonalizedAds = 1) unless you explicitly grant both Advertising and Ad Personalization consent."
+        ],
+        links: [
+          { label: "How Google Uses Data on Partner Sites", href: "https://policies.google.com/technologies/partner-sites" },
+          { label: "Google Advertising & Privacy Policies", href: "https://policies.google.com/technologies/ads" },
+          { label: "Google Ad Settings", href: "https://adssettings.google.com/" }
+        ]
+      },
+      {
+        id: "protected-ad-free-zones",
+        number: "3",
+        title: "Editorial-Only Eligibility, Protected Ad-Free Surfaces & Child Safety Exclusion",
+        paragraphs: [
+          "VIZRA enforces centralized advertising eligibility (backed by client-side Auto Ads DOM protection and server/edge Content Security Policy isolation) so third-party advertising scripts can ONLY load on editorial content pages (/docs, /knowledge, /blog, and /blog/*) after explicit adult Advertising consent. Passive ownership verification meta tags appear on public verification routes (/, /features, /about, /docs, /knowledge, /blog, and /blog/*) without loading adsbygoogle.js on non-editorial pages:"
+        ],
+        bullets: [
+          "Interactive Workspaces & Tools Excluded: Third-party advertising scripts and Auto Ads containers are strictly blocked on /ai (Omnia 1.0 chat & Live Voice), /studio, /workspace, /tools, /explore, /free-ai-prompt-optimizer, /history, /settings, /parental-consent, /auth/*, and diagnostic routes.",
+          "Roadmap, Pricing, Legal & Form Surfaces Excluded: Advertising scripts are withheld from /roadmap (upcoming R&D concepts), /pricing, /contact, all legal policy pages, and 404/error screens so conversion, compliance, and incomplete pages never display ads.",
+          "Zero Advertising for Minors: Advertising scripts, analytics tags, and personalized ad signals are automatically suppressed for Omnia Youth or minor-flagged sessions in alignment with DPDP Act Section 9, COPPA, GDPR, and UK AADC.",
+          "EEA / UK / Switzerland CMP Transparency: VIZRA\u2019s first-party cookie banner is NOT a Google-certified IAB TCF v2.2 CMP. Serving Google AdSense to visitors in the EEA, UK, or Switzerland requires enabling a Google-certified CMP (such as Google Privacy & Messaging / Funding Choices) before live ad serving."
+        ]
+      },
+      {
+        id: "third-party-disclaimer",
+        number: "4",
+        title: "Third-Party Advertiser Content & External Links",
+        paragraphs: [
+          "Advertisements displayed through Google AdSense (if activated) are selected and served by an independent third-party network. Clicking an advertisement may redirect you to an external website not operated by VIZRA.",
+          "VIZRA does not endorse, verify, guarantee, or assume responsibility for any third-party advertiser, advertised product, service, claim, download, or external privacy policy. Any interaction or transaction with an advertiser is strictly between you and that third party."
+        ]
+      },
+      {
+        id: "opt-out-controls",
+        number: "5",
+        title: "Managing Your Advertising Preferences",
+        paragraphs: [
+          'You may opt out of consent-gated advertising scripts on VIZRA at any time using the "Manage Privacy & Cookie Preferences" button above, the footer "Privacy & Cookie Settings" link, or your browser\u2019s cookie settings. VIZRA also honors Global Privacy Control (GPC) browser signals automatically by keeping ad_user_data and ad_personalization denied. For cross-web ad personalization preferences, use the independent industry opt-out portals below:'
+        ],
+        links: [
+          { label: "Google Ad Settings", href: "https://adssettings.google.com/" },
+          { label: "AboutAds / DAA Opt-Out", href: "https://optout.aboutads.info/" },
+          { label: "YourOnlineChoices (EU/UK)", href: "https://www.youronlinechoices.com/" },
+          { label: "Review Privacy Policy", to: "/privacy-policy" },
+          { label: "Review Cookie Policy", to: "/cookie-policy" }
+        ]
+      }
+    ]
+  },
+  "ai-disclaimer": {
+    key: "ai-disclaimer",
+    path: "/ai-disclaimer",
+    shortLabel: "AI Disclaimer",
+    eyebrow: "Artificial Intelligence Transparency & Risk Notice",
+    title: "AI Content Disclaimer",
+    seoTitle: "AI Content Disclaimer \u2014 Omnia 1.0 & VIZRA AI Studio",
+    seoDescription: "Important AI disclaimer for Omnia 1.0 generated text, code, visuals, citations, and audio covering probabilistic errors and independent verification.",
+    effectiveDate: LEGAL_EFFECTIVE_DATE,
+    lastUpdated: LEGAL_LAST_UPDATED,
+    summary: "Omnia 1.0 and VIZRA\u2019s creative tools use generative artificial intelligence models. Read this disclaimer carefully before relying on, publishing, or deploying any AI-generated output.",
+    sections: [
+      {
+        id: "probabilistic-outputs",
+        number: "1",
+        title: "Nature of Generative AI & Possibility of Errors",
+        paragraphs: [
+          "Omnia 1.0 generates responses, code, creative concepts, research summaries, and instrumental audio using probabilistic machine learning models accessed via server-side API proxies (including Google Gemini, Lyria, Groq, and OpenRouter).",
+          'Because generative models predict outputs statistically rather than verifying ground truth like a human expert, AI-generated content may be inaccurate, incomplete, outdated, fictional ("hallucinated"), logically flawed, or contain software bugs and security vulnerabilities. Availability and output quality also depend on third-party AI model providers.'
+        ]
+      },
+      {
+        id: "independent-verification",
+        number: "2",
+        title: "Mandatory Independent Verification",
+        paragraphs: [
+          "You must independently review, test, fact-check, and verify all AI outputs before relying on them in production systems, academic work, published articles, commercial campaigns, or business decisions.",
+          "Even when Omnia 1.0 operates in Research mode with live Google Search grounding or queries public scientific databases (such as AlphaFold DB, PubChem, or PubMed), linked external sources may change, contain errors, or be summarized imperfectly. Always inspect primary sources directly."
+        ]
+      },
+      {
+        id: "no-professional-advice",
+        number: "3",
+        title: "No Medical, Legal, Financial, or Safety-Critical Advice",
+        paragraphs: [
+          "Outputs generated by VIZRA and Omnia 1.0 are provided strictly for creative, educational, research-assistance, and informational purposes. They DO NOT constitute:"
+        ],
+        bullets: [
+          "Medical, clinical, diagnostic, pharmaceutical, or mental health advice (never use AI outputs to diagnose or treat health conditions).",
+          "Legal advice, contract drafting counsel, or regulatory compliance certification.",
+          "Financial, investment, tax, accounting, or trading advice.",
+          "Engineering, structural, aviation, industrial, or other safety-critical instructions where errors could cause injury, property damage, or loss of life."
+        ],
+        callout: {
+          tone: "warning",
+          title: "Consult Qualified Professionals",
+          body: "Always consult a licensed physician, attorney, financial advisor, or certified engineer for decisions affecting health, legal rights, finances, or physical safety."
+        }
+      },
+      {
+        id: "user-responsibility",
+        number: "4",
+        title: "User Responsibility & Intellectual Property Caution",
+        paragraphs: [
+          "You bear sole responsibility for how you use, edit, distribute, or commercialize outputs created with VIZRA. Before publishing AI-generated text, code, visuals, or audio commercially, you are responsible for reviewing outputs for third-party trademark, copyright, licensing, privacy, and regulatory compliance."
+        ]
+      },
+      {
+        id: "provenance-availability",
+        number: "5",
+        title: "AI Provenance Metadata & Service Availability",
+        paragraphs: [
+          "Certain generated visuals and audio exports include machine-readable AI provenance tags aligned with EU AI Act Article 50(2) transparency expectations. Model outputs, capabilities, latency, and third-party upstream AI endpoints may change or experience downtime without guarantee."
+        ],
+        links: [
+          { label: "Terms & Conditions", to: "/terms-and-conditions" },
+          { label: "Acceptable Use Policy", to: "/acceptable-use-policy" }
+        ]
+      }
+    ]
+  },
+  "acceptable-use": {
+    key: "acceptable-use",
+    path: "/acceptable-use-policy",
+    shortLabel: "Acceptable Use Policy",
+    eyebrow: "Platform Safety & Conduct Standards",
+    title: "Acceptable Use Policy",
+    seoTitle: "Acceptable Use Policy \u2014 VIZRA AI Creative Studio",
+    seoDescription: "Rules governing safe, lawful, and responsible use of VIZRA AI Creative Studio and Omnia 1.0, prohibiting abuse, exploitation, and safety bypasses.",
+    effectiveDate: LEGAL_EFFECTIVE_DATE,
+    lastUpdated: LEGAL_LAST_UPDATED,
+    summary: "This Acceptable Use Policy (AUP) defines prohibited conduct across VIZRA and Omnia 1.0 to protect users, minors, intellectual property rights, and platform infrastructure.",
+    sections: [
+      {
+        id: "illegal-harmful",
+        number: "1",
+        title: "Zero Tolerance for Illegal & High-Harm Activity",
+        paragraphs: [
+          "You may not use VIZRA or Omnia 1.0 to plan, facilitate, generate, or promote unlawful or severely harmful activity, including:"
+        ],
+        bullets: [
+          "Child sexual abuse material (CSAM), child sexual exploitation and abuse (CSAE), or grooming of minors.",
+          "Encouragement, instruction, or facilitation of suicide or self-harm.",
+          "Instructions for creating, acquiring, or deploying chemical, biological, radiological, or nuclear (CBRN) weapons or illegal explosives.",
+          "Non-consensual intimate imagery, harassment, hate violence, doxxing, fraud, identity theft, or phishing campaigns."
+        ]
+      },
+      {
+        id: "ai-abuse",
+        number: "2",
+        title: "Prohibited Abuse of AI Features",
+        paragraphs: [
+          "Users must interact with Omnia 1.0 responsibly and may not:"
+        ],
+        bullets: [
+          "Attempt adversarial jailbreaks, system-prompt exfiltration, or deliberate bypass of built-in content safety and child-safety guardrails.",
+          "Use AI outputs for deceptive impersonation of real individuals, election interference, or undisclosed synthetic disinformation where disclosure is legally required.",
+          "Use automated bots or scripts to harvest, scrape, or systematically extract model outputs or replicate VIZRA services."
+        ]
+      },
+      {
+        id: "security-exploitation",
+        number: "3",
+        title: "Unauthorized Access & Security Exploitation",
+        paragraphs: [
+          "You must not probe, attack, or compromise the security or integrity of VIZRA, its users, or connected cloud infrastructure:"
+        ],
+        bullets: [
+          "No unauthorized access to other users\u2019 accounts, Firestore documents, consent records, or administrative diagnostic routes.",
+          "No exploitation attempts involving SQL/NoSQL injection, XSS, CSRF, SSRF, credential stuffing, session hijacking, or webhook forgery.",
+          "No malware generation, exploit payload delivery, or uploading malicious files designed to compromise browsers or servers."
+        ]
+      },
+      {
+        id: "spam-disruption",
+        number: "4",
+        title: "Spam, Automated Abuse & Disrupting Service Availability",
+        paragraphs: [
+          "You may not flood API endpoints, circumvent sliding-window rate limits or credit quotas via multi-account abuse, generate bulk spam, or execute denial-of-service / resource exhaustion attacks against VIZRA servers or upstream AI APIs."
+        ]
+      },
+      {
+        id: "ip-infringement",
+        number: "5",
+        title: "Intellectual Property & Privacy Infringement",
+        paragraphs: [
+          "Do not upload copyrighted files, proprietary source code, or confidential personal data of third parties unless you possess legal authorization to process them. Do not use VIZRA to intentionally infringe patents, copyrights, trademarks, or trade secrets."
+        ]
+      },
+      {
+        id: "age-safety-circumvention",
+        number: "6",
+        title: "Circumventing Age Restrictions & Safety Controls",
+        paragraphs: [
+          "Falsifying age declarations, impersonating a parent or legal guardian, forging parental consent verifications, or attempting to unlock restricted adult capabilities on an Omnia Youth account is strictly prohibited and will result in immediate access revocation."
+        ]
+      },
+      {
+        id: "enforcement-reporting",
+        number: "7",
+        title: "Enforcement & Reporting Violations",
+        paragraphs: [
+          "VIZRA enforces automated rate limits, payload size bounds, and server-side safety gates. Confirmed violations of this Acceptable Use Policy may result in content removal, temporary throttling, permanent account suspension, or reporting to relevant authorities where required by law.",
+          "To report abuse, copyright infringement, child-safety concerns, or security vulnerabilities, contact us immediately via /contact."
+        ],
+        links: [
+          { label: "Report Abuse or Security Concern", to: "/contact" },
+          { label: "Terms & Conditions", to: "/terms-and-conditions" }
+        ]
+      }
+    ]
+  },
+  "data-deletion": {
+    key: "data-deletion",
+    path: "/data-deletion",
+    shortLabel: "Account & Data Deletion",
+    eyebrow: "Right to Erasure & Self-Service Purge",
+    title: "Account & Data Deletion Guide",
+    seoTitle: "Account & Data Deletion Guide \u2014 VIZRA AI Creative Studio",
+    seoDescription: "Step-by-step instructions to delete your VIZRA account and personal data via self-service Settings or manual request, with data inventory and timelines.",
+    effectiveDate: LEGAL_EFFECTIVE_DATE,
+    lastUpdated: LEGAL_LAST_UPDATED,
+    summary: "You are in full control of your VIZRA account and workspace data. Follow this guide to erase your account immediately through self-service Settings or submit a manual deletion request.",
+    showDeletionQuickLink: true,
+    sections: [
+      {
+        id: "self-service-steps",
+        number: "1",
+        title: "Option 1: Immediate Self-Service Account & Data Deletion",
+        paragraphs: [
+          "If you can sign in to your VIZRA account, you can permanently delete your account and workspace data directly inside Application Settings without waiting for manual support:"
+        ],
+        bullets: [
+          "Step 1: Sign in to your VIZRA account (if you plan to delete your Supabase Authentication credentials, sign in freshly so session security checks pass cleanly).",
+          "Step 2: Navigate to Application Settings (/settings).",
+          'Step 3: Scroll to the "Cache & Account Erasure Controls" section and click "Delete Account & Data".',
+          'Step 4: Review the erasure summary, type DELETE in the confirmation field, and click "Permanently Delete".',
+          "Step 5: Wait for the confirmation notice displaying your non-personal deletion receipt ID. You will be automatically signed out once erasure completes."
+        ],
+        links: [{ label: "Go Directly to Application Settings (/settings)", to: "/settings" }]
+      },
+      {
+        id: "manual-request",
+        number: "2",
+        title: "Option 2: Manual Data Deletion Request (If You Cannot Sign In)",
+        paragraphs: [
+          "If you no longer have access to your login method, submitted an inquiry via /contact without creating an account, or are a parent/guardian requesting erasure of a minor\u2019s records, you may request manual deletion through our Contact & Privacy Request portal:"
+        ],
+        bullets: [
+          "Open /contact and select a privacy/account inquiry.",
+          'Provide the email address associated with your account or submission and clearly state "Account & Data Deletion Request", or email studio@vizra.ai directly from your registered address.',
+          "For account security, we may ask you to confirm ownership from the registered email address before erasing records."
+        ],
+        links: [
+          { label: "Submit a Manual Deletion Request (/contact)", to: "/contact" },
+          { label: "Email studio@vizra.ai", href: "mailto:studio@vizra.ai" }
+        ]
+      },
+      {
+        id: "what-is-deleted",
+        number: "3",
+        title: "Exact Inventory of Data Deleted",
+        paragraphs: [
+          "Executing self-service account deletion triggers DELETE /api/account/data alongside client-side Firestore cascade deletion and browser storage cleanup:"
+        ],
+        table: {
+          headers: ["Data Store", "Records Purged", "Behavior"],
+          rows: [
+            [
+              "Cloud Firestore (users/{uid}/*)",
+              "User profile document, 10-stage creative projects, conversation messages, privacy preference document",
+              "Deleted immediately via owner-authenticated cascade"
+            ],
+            [
+              "Supabase Authentication",
+              "User account record & linked Google/Email sign-in credentials",
+              "Deleted immediately via server-verified account erasure (re-sign in if your session token expired)"
+            ],
+            [
+              "VIZRA Server Stores",
+              "Credit usage ledger, OAuth token vault, API tokens, age-assurance & parental consent records, matching contact submissions",
+              "Purged immediately by DELETE /api/account/data"
+            ],
+            [
+              "Browser Storage (Current Device)",
+              "Local Omnia conversations, drafts, UID-scoped personal memories, local uploaded asset metadata, active plan cache",
+              "Removed immediately on completion"
+            ]
+          ]
+        }
+      },
+      {
+        id: "what-is-retained",
+        number: "4",
+        title: "What Is Retained & Why",
+        paragraphs: [
+          "After completing an erasure request, VIZRA minimizes retained information strictly to what is required for compliance accountability and security integrity:"
+        ],
+        bullets: [
+          "Non-PII Deletion Audit Receipt: A cryptographic receipt hash, purged-store list, and UTC timestamp are recorded in server audit logs (capped at the 500 most recent entries via FIFO rotation, or up to 3 years where a longer statutory obligation applies) to verify that an erasure request was fulfilled. This receipt contains zero email addresses, display names, prompts, or chat content.",
+          "Legal & Security Holds: Where strictly required to comply with applicable law, prevent active security abuse, or resolve an ongoing legal dispute, minimal records may be preserved only for the legally required period."
+        ]
+      },
+      {
+        id: "third-party-limitations",
+        number: "5",
+        title: "Third-Party Processor Retention Limitations",
+        paragraphs: [
+          "Deleting your VIZRA account purges VIZRA-controlled databases, Supabase Authentication records, and Cloud Firestore workspace documents, but cannot retroactively erase independent third-party infrastructure logs or browser cookies stored on other devices:"
+        ],
+        bullets: [
+          "Google Gemini API & Cloud Logs: Transient API inference logs and Vercel edge HTTP access logs roll off automatically according to Google Cloud and Vercel standard infrastructure retention schedules.",
+          "Advertising Partner Cookies: Third-party cookies set in your browser (if Google AdSense is activated and consented) remain in your browser until you clear browser cookies/site data or opt out via browser settings and Google Ad Settings.",
+          'Other Devices: Local browser cache (localStorage) on other devices you previously signed into should be cleared manually via your browser settings or "Clear Local Cache".'
+        ]
+      },
+      {
+        id: "timelines",
+        number: "6",
+        title: "Expected Deletion Timelines",
+        paragraphs: [
+          "Self-Service Deletion (/settings): Automated erasure of VIZRA server stores, Cloud Firestore workspace documents, and Supabase Authentication runs immediately upon confirmation (typically completing within seconds).",
+          "Manual Deletion Requests (/contact): Verified manual privacy and erasure requests are acknowledged and processed without undue delay and no later than 30 calendar days from identity verification (or shorter where required by applicable law)."
+        ],
+        links: [
+          { label: "Read Full Privacy Policy", to: "/privacy-policy" },
+          { label: "Open Application Settings", to: "/settings" }
+        ]
+      }
+    ]
+  },
+  "childrens-privacy": {
+    key: "childrens-privacy",
+    path: "/childrens-privacy",
+    shortLabel: "Children's Privacy",
+    eyebrow: "Youth Safety & Age Eligibility Notice",
+    title: "Children's Privacy Policy",
+    seoTitle: "Children's Privacy Policy & Age Eligibility \u2014 VIZRA AI Creative Studio",
+    seoDescription: "VIZRA Children\u2019s Privacy Policy detailing under-13 prohibition, Omnia Youth safeguards, zero ads for minors, and verifiable parental consent rules.",
+    effectiveDate: LEGAL_EFFECTIVE_DATE,
+    lastUpdated: LEGAL_LAST_UPDATED,
+    summary: "VIZRA is designed with strict age eligibility boundaries and child-safety safeguards. This policy explains our rules for minors, zero-advertising protections for youth sessions, and how parents or guardians can exercise erasure or revocation rights.",
+    sections: [
+      {
+        id: "age-eligibility",
+        number: "1",
+        title: "Unified Age Eligibility Boundaries",
+        paragraphs: [
+          "VIZRA enforces one consistent age eligibility policy across the website, registration flows, Omnia AI, and advertising systems (aligned with US COPPA, India DPDP Act Section 9, EU GDPR Article 8, and UK ICO Age Appropriate Design Code principles):"
+        ],
+        bullets: [
+          "Children Under 13 Strictly Prohibited: VIZRA does not knowingly collect personal information from or allow accounts for children under 13 years of age. If we discover an account belongs to a child under 13, access is blocked and associated records are purged.",
+          "Active Live Accounts Require Age 18+ (Omnia Adult): Today, live account registration and workspace capabilities are restricted to adults aged 18 years or older (or the applicable age of legal majority).",
+          "Future / Locked Roadmap \u2014 Ages 13\u201317 (Omnia Youth): VIZRA maintains pre-built server-side youth safeguards and a locked guardian portal (/parental-consent), but Omnia Youth is NOT open for live registration and remains fail-closed until an accredited external Verifiable Parental Consent (VPC) provider is configured and legally vetted for regulated jurisdictions."
+        ]
+      },
+      {
+        id: "parental-consent-safeguards",
+        number: "2",
+        title: "Parental Consent Verification & Fail-Closed Architecture",
+        paragraphs: [
+          "VIZRA does not accept self-asserted checkboxes or unverified parent emails as proof of verifiable parental consent. Until an external, accredited Verifiable Parental Consent (VPC) provider is configured and legally vetted for production deployment, VIZRA operates in fail-closed mode for minor verification requests.",
+          "Where parental consent records are initiated through /parental-consent, VIZRA minimizes stored guardian information by hashing contact references (HMAC-SHA256) and enforcing server-authoritative Firestore rules that prevent client tampering."
+        ],
+        callout: {
+          tone: "notice",
+          title: "Qualified Legal Review & External VPC Provider Notice",
+          body: "Statutory verifiable parental consent requirements under India\u2019s DPDP Act 2023 / DPDP Rules 2025, US COPPA, and EU/UK laws require qualified legal counsel review and accredited external identity verification configuration before onboarding minors in regulated jurisdictions."
+        },
+        links: [{ label: "Age Assurance & Parental Consent Portal", to: "/parental-consent" }]
+      },
+      {
+        id: "minor-protections",
+        number: "3",
+        title: "Zero Targeted Advertising, Behavioral Profiling & Feature Restrictions",
+        paragraphs: [
+          "For any session or account classified as Omnia Youth or minor-flagged, VIZRA enforces server-side and runtime safety boundaries automatically:"
+        ],
+        bullets: [
+          "Zero Third-Party Advertising & Analytics Profiling: Google AdSense, Google Tag Manager analytics, and ad personalization signals are suppressed automatically regardless of banner toggles.",
+          "Zero Behavioral Age Inference: VIZRA never deploys covert behavioral profiling or cross-site tracking to estimate a user\u2019s age.",
+          "Server-Enforced Feature Restrictions: Live Voice, unrestricted audio synthesis, external OAuth connectors, commercial Engage placements, and paid upgrades remain blocked on Omnia Youth routes.",
+          "Child Conversation Privacy Isolation: Parent-child consent records never grant automatic reading access to a minor\u2019s private AI conversation content."
+        ]
+      },
+      {
+        id: "parent-rights-contact",
+        number: "4",
+        title: "Parent & Guardian Rights to Review, Revoke & Delete Data",
+        paragraphs: [
+          "Parents and legal guardians may revoke previously granted consent immediately via /parental-consent or request verification and permanent deletion of any data inadvertently collected from a minor through our Contact & Privacy Request portal.",
+          "Verified deletion requests for minor accounts are prioritized and processed promptly in accordance with applicable law."
+        ],
+        links: [
+          { label: "Submit a Parent / Guardian Privacy Request", to: "/contact" },
+          { label: "Account & Data Deletion Guide", to: "/data-deletion" }
+        ]
+      }
+    ]
+  }
+};
+
 // src/seo/routeMetadata.ts
+function buildFullLegalPrehydration(docKey) {
+  const doc = LEGAL_DOCUMENTS[docKey];
+  return {
+    eyebrow: `${doc.eyebrow.toUpperCase()} \xB7 POLICY V${doc.lastUpdated.toUpperCase()}`,
+    h1: doc.title,
+    lead: `Effective Date: ${doc.effectiveDate} \xB7 Updated: ${doc.lastUpdated}. ${doc.summary}`,
+    sections: doc.sections.map((sec) => {
+      const linkBullets = sec.links && sec.links.length > 0 ? sec.links.map(
+        (l) => l.href ? `[${l.label}](${l.href})` : l.to ? `[${l.label}](${l.to})` : l.label
+      ) : [];
+      const calloutParagraph = sec.callout ? [`${sec.callout.title}: ${sec.callout.body}`] : [];
+      return {
+        heading: `${sec.number}. ${sec.title}`,
+        body: "",
+        paragraphs: [...sec.paragraphs, ...calloutParagraph],
+        ...sec.bullets || linkBullets.length > 0 ? { bullets: [...sec.bullets || [], ...linkBullets] } : {},
+        ...sec.table ? { table: sec.table } : {}
+      };
+    })
+  };
+}
+var IMAGE_1280x720_PATHS = /* @__PURE__ */ new Set([
+  "/images/blog/how-ai-image-generation-works.jpg",
+  "/images/blog/how-ai-video-generation-is-transforming-digital-media.jpg",
+  "/images/blog/large-language-models-technology-behind-ai-chatbots.jpg",
+  "/images/blog/what-is-generative-ai-and-how-does-it-work.jpg"
+]);
+function resolveIntrinsicImageDims(src, explicitWidth, explicitHeight) {
+  if (explicitWidth && explicitHeight && explicitWidth > 0 && explicitHeight > 0) {
+    return { width: explicitWidth, height: explicitHeight };
+  }
+  const cleanSrc = (src || "").split("?")[0].split("#")[0];
+  if (/\.svg$/i.test(cleanSrc)) {
+    return { width: 1200, height: 675 };
+  }
+  if (IMAGE_1280x720_PATHS.has(cleanSrc)) {
+    return { width: 1280, height: 720 };
+  }
+  return { width: 1376, height: 768 };
+}
 var REDIRECT_ALIASES = {
   "/terms": "/terms-and-conditions",
   "/privacy": "/privacy-policy",
@@ -54094,6 +54967,14 @@ var REDIRECT_ALIASES = {
   "/blog/why-identical-usb-c-cables-differ-160x-speed-emarker-usb4-tunneling": "/blog/why-usb-c-cables-differ-in-speed",
   "/blog/how-large-language-models-work": "/blog/large-language-models-technology-behind-ai-chatbots",
   "/blog/categories": "/blog",
+  "/knowledge/features": "/features",
+  "/knowledge/about-vizra": "/about",
+  "/knowledge/achievements": "/achievements",
+  "/knowledge/pricing": "/pricing",
+  "/knowledge/governance": "/editorial-policy",
+  "/knowledge/groq-models": "/knowledge/ai-models",
+  "/knowledge/openrouter-models": "/knowledge/ai-models",
+  "/knowledge/technical-specifications": "/docs",
   ...LEGACY_CATEGORY_REDIRECTS
 };
 var PUBLISHED_BLOG_CATEGORY_COUNTS = getCategoryArticleCounts(getPublishedBlogSummaries());
@@ -54106,6 +54987,9 @@ var UPCOMING_BLOG_CATEGORY_ROUTES = BLOG_CATEGORIES.filter(
 var SITEMAP_CORE_PAGE_ROUTES = [
   "/",
   "/features",
+  "/pricing",
+  "/compare",
+  "/free-ai-prompt-optimizer",
   "/about",
   "/achievements",
   "/contact",
@@ -54115,17 +54999,15 @@ var SITEMAP_CORE_PAGE_ROUTES = [
   "/blog",
   ...POPULATED_BLOG_CATEGORY_ROUTES,
   "/authors",
+  "/authors/aditya",
+  "/authors/anish",
   "/editorial-policy",
   "/advertising-disclosure",
   "/privacy-policy",
   "/terms-and-conditions",
   "/cookie-policy"
 ];
-var PUBLIC_EXTRA_PRERENDER_ROUTES = [
-  "/authors/aditya",
-  "/authors/anish",
-  "/free-ai-prompt-optimizer"
-];
+var PUBLIC_EXTRA_PRERENDER_ROUTES = [];
 var PUBLIC_INDEXABLE_ROUTES = [
   ...SITEMAP_CORE_PAGE_ROUTES,
   ...PUBLIC_EXTRA_PRERENDER_ROUTES,
@@ -54137,7 +55019,6 @@ var PUBLIC_NOINDEX_FOLLOW_ROUTES = [
   // Interactive app, utility, and commercial surfaces excluded from sitemap
   "/studio",
   "/tools",
-  "/pricing",
   "/collaborations",
   // Dedicated upcoming R&D roadmap (transparently separated from live product pages)
   "/roadmap",
@@ -54146,12 +55027,11 @@ var PUBLIC_NOINDEX_FOLLOW_ROUTES = [
   "/childrens-privacy",
   "/ai-disclaimer",
   "/data-deletion",
-  // Thin comparison, doorway, and stub pages (11)
+  // Thin comparison, doorway, and stub pages
   "/vizra-vs-runway",
   "/vizra-vs-canva",
   "/vizra-vs-krea-ai",
   "/alternatives",
-  "/compare",
   "/ai-creative-studio",
   "/ai-workspace-for-creators",
   "/ai-tools-for-motion-designers",
@@ -54363,7 +55243,7 @@ var ROUTE_DEFINITIONS = {
   "/features": {
     canonicalPath: "/features",
     title: "Features & Architecture \u2014 Vizra AI Creative Studio",
-    description: "Explore the 4 Core Pillars of Vizra (Think, Create, Build, Explore), our 5-step Idea-to-Finish pipeline, and 10-stage persistent project memory in Omnia 1.0.",
+    description: "Explore Vizra\u2019s 4 Core Pillars (Think, Create, Build, Explore), 5-step pipeline, and 10-stage persistent project memory in Omnia 1.0.",
     isIndexable: true,
     robots: "index, follow",
     ogType: "website",
@@ -54372,7 +55252,7 @@ var ROUTE_DEFINITIONS = {
       buildBreadcrumbSchema("Features & Architecture", "/features"),
       buildWebPageSchema(
         "Features & Architecture \u2014 Vizra AI Creative Studio",
-        "Explore the 4 Core Pillars of Vizra (Think, Create, Build, Explore), our 5-step Idea-to-Finish pipeline, and 10-stage persistent project memory in Omnia 1.0.",
+        "Explore Vizra\u2019s 4 Core Pillars (Think, Create, Build, Explore), 5-step pipeline, and 10-stage persistent project memory in Omnia 1.0.",
         "/features"
       )
     ],
@@ -54566,8 +55446,8 @@ var ROUTE_DEFINITIONS = {
     canonicalPath: "/pricing",
     title: "Pricing & Compute Tiers \u2014 Vizra AI Creative Studio",
     description: "Compare Vizra\u2019s Creator Free ($0), Omnia Pro ($19/mo), and VIZRA Studio ($64/mo) plans with transparent compute quotas and 10-stage creative workspaces.",
-    isIndexable: false,
-    robots: "noindex, follow",
+    isIndexable: true,
+    robots: "index, follow",
     ogType: "website",
     breadcrumbLabel: "Pricing & Compute Tiers",
     jsonLd: [
@@ -54673,7 +55553,7 @@ var ROUTE_DEFINITIONS = {
   },
   "/editorial-policy": {
     canonicalPath: "/editorial-policy",
-    title: "Editorial Policy, Fact Verification & Human Governance \u2014 VIZRA",
+    title: "Editorial Policy & Fact Verification \u2014 VIZRA",
     description: "VIZRA Editorial Policy covering primary source verification, AI research assistance boundaries, corrections, and dual human review by Aditya and Anish.",
     isIndexable: true,
     robots: "index, follow",
@@ -54682,7 +55562,7 @@ var ROUTE_DEFINITIONS = {
     jsonLd: [
       buildBreadcrumbSchema("Editorial Policy", "/editorial-policy"),
       buildWebPageSchema(
-        "Editorial Policy, Fact Verification & Human Governance \u2014 VIZRA",
+        "Editorial Policy & Fact Verification \u2014 VIZRA",
         "VIZRA Editorial Policy covering primary source verification, AI research assistance boundaries, corrections, and dual human review by Aditya and Anish.",
         "/editorial-policy"
       )
@@ -54790,8 +55670,8 @@ var ROUTE_DEFINITIONS = {
   },
   "/authors/aditya": {
     canonicalPath: "/authors/aditya",
-    title: "Aditya \u2014 AI Research Editor & Final Editorial Approver \u2014 VIZRA",
-    description: "Editorial profile for Aditya, Founder of VIZRA, covering product architecture, AI research editing, and joint final human editorial approval responsibilities.",
+    title: "Aditya \u2014 Founder, Editor & Editorial Approver \u2014 VIZRA",
+    description: "Editorial profile for Aditya, Founder of VIZRA, covering product architecture, AI research editing, and joint final human editorial approval.",
     isIndexable: true,
     robots: "index, follow",
     ogType: "website",
@@ -55058,16 +55938,16 @@ var ROUTE_DEFINITIONS = {
   },
   "/compare": {
     canonicalPath: "/compare",
-    title: "VIZRA vs Traditional AI Tools \u2014 Unified AI Creative Workspace",
+    title: "VIZRA vs Traditional AI Tools \u2014 Workspace Comparison",
     description: "Neutral, factual comparison showing how VIZRA and Omnia 1.0 compare with fragmented AI chat, writing, design, coding, and motion workflows.",
-    isIndexable: false,
-    robots: "noindex, follow",
+    isIndexable: true,
+    robots: "index, follow",
     ogType: "website",
     breadcrumbLabel: "VIZRA vs Traditional AI Tools",
     jsonLd: [
       buildBreadcrumbSchema("VIZRA vs Traditional AI Tools", "/compare"),
       buildWebPageSchema(
-        "VIZRA vs Traditional AI Tools \u2014 Unified AI Creative Workspace",
+        "VIZRA vs Traditional AI Tools \u2014 Workspace Comparison",
         "Neutral, factual comparison showing how VIZRA and Omnia 1.0 compare with fragmented AI chat, writing, design, coding, and motion workflows.",
         "/compare"
       ),
@@ -55484,30 +56364,7 @@ var ROUTE_DEFINITIONS = {
         "/terms-and-conditions"
       )
     ],
-    prehydration: {
-      eyebrow: "PLATFORM AGREEMENT & RULES OF USE \xB7 POLICY V2026-12-06",
-      h1: "Terms & Conditions",
-      lead: "Effective Date: November 11, 2026 \xB7 Updated: December 6, 2026. Official Terms and Conditions governing access to VIZRA AI Creative Studio, Omnia AI, and consent-gated Google AdSense governance.",
-      sections: [
-        {
-          heading: "1. Unified Age Policy & Fail-Closed Parental Consent Architecture",
-          body: "VIZRA enforces one unified age policy across registration, Omnia AI, and advertising:",
-          bullets: [
-            "Active Live Accounts Require Age 18+ (Omnia Adult): Live account registration and workspace access currently require users to be 18 years of age or older. Users under 13 are strictly prohibited.",
-            "Omnia Youth (Ages 13\u201317 \u2014 Fail-Closed / Locked): Server-enforced youth safeguards and the /parental-consent portal (using independent Supabase Authentication and 7-point disclosures) are built in, but Omnia Youth activation remains fail-closed until an accredited external Verifiable Parental Consent (VPC) provider is configured and legally vetted.",
-            "Mandatory Safeguards & Zero Ads for Minors: Live Voice (/live), unrestricted audio synthesis, external OAuth connectors, paid upgrades, analytics, and advertising scripts remain blocked for minor-flagged sessions. Child chats are never automatically exposed to parents."
-          ]
-        },
-        {
-          heading: "2. Intellectual Property, AI Copyrightability & DMCA Procedure",
-          body: "Users retain ownership of original human inputs. VIZRA makes no guarantee of copyrightability or universal exclusive ownership over AI-generated outputs; copyright protection depends on jurisdiction (such as USCO human-authorship standards) and sufficient human authorship. Copyright takedown notices under 17 U.S.C. \xA7 512 may be submitted via /contact."
-        },
-        {
-          heading: "3. Acceptable Use, API Limits, AI Provenance & Third-Party Advertising",
-          body: "Requests must respect the 50,000-character prompt limit (25,000 for Youth), 15MB payload cap, and safety prohibitions against CSAM/CSAE, self-harm, CBRN, and non-consensual synthetic media. Exported visuals and audio include machine-readable AI provenance aligned with EU AI Act Article 50(2). Creator Free ($0/month) is active today while upcoming paid tiers remain early-access inquiries with no live billing active. Google AdSense (`ca-pub-2808034055890408`, pending approval) is strictly consent-gated and restricted solely to public editorial pages, with zero advertising on app/tool workspaces, roadmap, legal pages, or minor sessions."
-        }
-      ]
-    }
+    prehydration: buildFullLegalPrehydration("terms")
   },
   "/parental-consent": {
     canonicalPath: "/parental-consent",
@@ -55546,31 +56403,7 @@ var ROUTE_DEFINITIONS = {
         "/privacy-policy"
       )
     ],
-    prehydration: {
-      eyebrow: "DATA PROTECTION & PRIVACY NOTICE \xB7 POLICY V2026-12-06",
-      h1: "Privacy Policy",
-      lead: "Effective Date: November 11, 2026 \xB7 Updated: December 6, 2026. How VIZRA AI Creative Studio collects, processes, protects, and deletes personal data across Supabase Auth, Cloud Firestore, Omnia multi-provider AI, Google Tag Manager Basic Consent Mode, and Google AdSense (pending review).",
-      sections: [
-        {
-          heading: "1. Data Collected & Legal Bases",
-          body: "VIZRA practices strict data minimization (India DPDP Act 2023 & DPDP Rules 2025, EU GDPR/ePrivacy, UK GDPR/PECR, Swiss FADP, and US state privacy laws):",
-          bullets: [
-            "Account Information (Google Sign-In or Email/Password via Supabase Auth): Supabase User ID, display name, email, verification status, and avatar (`users/{userId}`).",
-            "Workspace Prompts & Attachments: User prompts and uploaded multimodal files routed via HTTPS proxy (`/api/*`) to Google Gemini, Groq, or OpenRouter based on the selected model, with personal memories scoped per UID and scrubbed for sensitive patterns.",
-            "Consent & Security Records: Anonymous random consent UUID (`consentId`) with 365-day retention and withdrawal timestamps without raw IP logging; transactional login security alerts mask IPs (`/24` IPv4 or `/48` IPv6).",
-            "Zero Data Sales: VIZRA never sells personal data to data brokers."
-          ]
-        },
-        {
-          heading: "2. Advertising & Analytics Gating: GTM Basic Consent Mode & Google AdSense (Pending Review)",
-          body: "Google Consent Mode v2 initializes all optional storage signals to denied before any Google tag executes. Google Tag Manager (`GTM-PKHBJKZ2`) loads strictly after explicit Analytics or Advertising consent on non-private routes, and Google AdSense (`ca-pub-2808034055890408`, pending review) loads strictly after explicit adult Advertising consent on editorial routes (`/docs`, `/knowledge`, `/blog`, `/blog/*`). Interactive workspaces, landing pages, tools, roadmap, pricing, legal pages, `/contact`, and minor-flagged sessions (`/ai`, `/studio`, `/workspace`, `/tools`, `/roadmap`, `/explore`, `/pricing`, `/free-ai-prompt-optimizer`, `/history`, `/settings`) never load AdSense ad scripts. Serving AdSense in the EEA, UK, or Switzerland requires enabling a Google-certified IAB TCF v2.2 CMP."
-        },
-        {
-          heading: "3. Subprocessors & Privacy Request Center",
-          body: "Active and optional subprocessors include Supabase (Auth), Google Cloud & Firebase (Firestore), Google Gemini API & Lyria, Groq, OpenRouter, Vercel Inc. (hosting & consent-gated Web Analytics), Google Tag Manager & Google AdSense (consent-gated / pending approval), AgentMail (and optional Resend), EMBL-EBI AlphaFold DB & NCBI PubChem/PubMed (Science Hub), and optional Sentry/Upstash Redis. Authenticated users can manage consent, export JSON data, request data correction, or permanently erase account records via the Privacy Request Center on /settings (detailed at /data-deletion)."
-        }
-      ]
-    }
+    prehydration: buildFullLegalPrehydration("privacy")
   },
   "/cookie-policy": {
     canonicalPath: "/cookie-policy",
@@ -55588,38 +56421,11 @@ var ROUTE_DEFINITIONS = {
         "/cookie-policy"
       )
     ],
-    prehydration: {
-      eyebrow: "CONSENT & BROWSER STORAGE GOVERNANCE \xB7 POLICY V2026-12-06",
-      h1: "Cookie & Storage Policy",
-      lead: "Effective Date: November 11, 2026 \xB7 Updated: December 6, 2026. Transparent disclosure of browser localStorage, IndexedDB, HttpOnly capability cookies, consent-gated Google Tag Manager & Vercel Web Analytics, pending Google AdSense, and consent withdrawal controls.",
-      sections: [
-        {
-          heading: "1. Consent Categories, Basic Consent Mode & Advertising Gating",
-          body: "VIZRA non-essential categories (Analytics, Advertising, and Functional) default to OFF until explicit opt-in via our Consent Management banner or modal (Schema v2.0). Google Tag Manager (`GTM-PKHBJKZ2`), `@vercel/analytics`, and Google AdSense (`ca-pub-2808034055890408`, pending approval) do not execute prior to explicit consent under Google Consent Mode v2 (Basic Consent Mode)."
-        },
-        {
-          heading: "2. Browser Storage & Technology Inventory",
-          body: "Complete inventory of browser keys, capability cookies, analytics, and third-party advertising technologies verified in VIZRA:",
-          table: {
-            headers: ["Key / Technology", "Category", "Storage Type", "Purpose"],
-            rows: [
-              ["vizra_cookie_consent_v1", "Strictly Necessary", "localStorage", "Stores versioned consent state (v2.0 / 2026-12-06)"],
-              ["vizra_anonymous_consent_id_v1", "Strictly Necessary", "localStorage", "Anonymous UUID linking consent audit events"],
-              ["vizra_consent_cap", "Strictly Necessary", "HttpOnly Cookie (365d)", "Signed capability token for IDOR-protected consent retrieval"],
-              ["sb-*-auth-token", "Strictly Necessary", "localStorage / Session", "Maintains authenticated Supabase sign-in session"],
-              ["Google Tag Manager (GTM-PKHBJKZ2) & @vercel/analytics", "Analytics (Consent-Gated)", "Script / Beacon", "Deferred until explicit Analytics consent (Basic Consent Mode)"],
-              ["vizra_theme_mode_v1", "Functional", "localStorage", "Remembers Dark/Light/System UI theme across reloads"],
-              ["omnia_conversations_v1", "Functional", "localStorage", "Local Omnia chat threads for /history and /ai"],
-              ["Google AdSense (ca-pub-2808034055890408)", "Advertising (Pending Approval, Consent-Gated)", "Third-Party Script / Cookies", "Pending approval; blocked until explicit Advertising consent; EEA/UK/CH serving requires Google-certified IAB TCF v2.2 CMP"]
-            ]
-          }
-        }
-      ]
-    }
+    prehydration: buildFullLegalPrehydration("cookies")
   },
   "/advertising-disclosure": {
     canonicalPath: "/advertising-disclosure",
-    title: "Advertising & Third-Party Disclosure \u2014 VIZRA AI Creative Studio",
+    title: "Advertising & Third-Party Disclosure \u2014 VIZRA",
     description: "Transparent disclosure of advertising on VIZRA, covering Google AdSense application status, ad consent controls, and ad-free protected surfaces.",
     isIndexable: true,
     robots: "index, follow",
@@ -55628,26 +56434,12 @@ var ROUTE_DEFINITIONS = {
     jsonLd: [
       buildBreadcrumbSchema("Advertising Disclosure", "/advertising-disclosure"),
       buildWebPageSchema(
-        "Advertising & Third-Party Disclosure \u2014 VIZRA AI Creative Studio",
+        "Advertising & Third-Party Disclosure \u2014 VIZRA",
         "Transparent disclosure of advertising on VIZRA, covering Google AdSense application status, ad consent controls, and ad-free protected surfaces.",
         "/advertising-disclosure"
       )
     ],
-    prehydration: {
-      eyebrow: "MONETIZATION & AD PARTNER TRANSPARENCY \xB7 POLICY V2026-12-06",
-      h1: "Advertising & Third-Party Disclosure",
-      lead: "Effective Date: November 11, 2026 \xB7 Updated: December 6, 2026. How VIZRA governs Google AdSense (pending approval, consent-gated) on eligible public pages while keeping AI workspaces, legal pages, contact forms, and minor accounts ad-free.",
-      sections: [
-        {
-          heading: "1. Google AdSense (Pending Approval)",
-          body: "VIZRA has applied for Google AdSense (ca-pub-2808034055890408, currently pending approval and subject to activation). Google Consent Mode v2 defaults to denied until explicit consent is granted."
-        },
-        {
-          heading: "2. Protected Ad-Free Surfaces & Third-Party Disclaimer",
-          body: "Interactive workspaces, tools, roadmap, pricing, forms, legal pages, and minor sessions (`/ai`, `/studio`, `/workspace`, `/tools`, `/roadmap`, `/explore`, `/pricing`, `/free-ai-prompt-optimizer`, `/history`, `/settings`, `/contact`, and all legal routes) never load third-party ad tags or Auto Ads containers. Advertising is restricted exclusively to public editorial routes after explicit adult consent. VIZRA does not endorse third-party advertised products or external websites."
-        }
-      ]
-    }
+    prehydration: buildFullLegalPrehydration("advertising")
   },
   "/ai-disclaimer": {
     canonicalPath: "/ai-disclaimer",
@@ -55665,21 +56457,7 @@ var ROUTE_DEFINITIONS = {
         "/ai-disclaimer"
       )
     ],
-    prehydration: {
-      eyebrow: "ARTIFICIAL INTELLIGENCE TRANSPARENCY \xB7 POLICY V2026-12-06",
-      h1: "AI Content Disclaimer",
-      lead: "Effective Date: November 11, 2026 \xB7 Updated: December 6, 2026. Important notice regarding probabilistic AI outputs across Google Gemini, Groq, and OpenRouter, mandatory human verification, and non-professional advice boundaries.",
-      sections: [
-        {
-          heading: "1. Probabilistic Outputs & Independent Verification",
-          body: "Omnia 1.0 generates probabilistic text, code, visual concepts, research summaries, and audio via server-side Gemini/Lyria APIs. Outputs may be inaccurate, incomplete, or outdated and must be independently verified before publication or deployment."
-        },
-        {
-          heading: "2. No Professional Medical, Legal, or Financial Advice",
-          body: "VIZRA AI outputs are strictly informational and creative. They do not constitute medical, legal, financial, tax, or safety-critical professional advice."
-        }
-      ]
-    }
+    prehydration: buildFullLegalPrehydration("ai-disclaimer")
   },
   "/acceptable-use-policy": {
     canonicalPath: "/acceptable-use-policy",
@@ -55697,17 +56475,7 @@ var ROUTE_DEFINITIONS = {
         "/acceptable-use-policy"
       )
     ],
-    prehydration: {
-      eyebrow: "PLATFORM SAFETY & CONDUCT STANDARDS \xB7 POLICY V2026-12-06",
-      h1: "Acceptable Use Policy",
-      lead: "Effective Date: November 11, 2026 \xB7 Updated: December 6, 2026. Conduct standards protecting VIZRA users, minors, intellectual property, and infrastructure.",
-      sections: [
-        {
-          heading: "1. Prohibited Conduct & Security Boundaries",
-          body: "VIZRA strictly prohibits illegal or harmful generation (CSAM/CSAE, self-harm, CBRN, non-consensual synthetic media), adversarial jailbreaks, SSRF/XSS/CSRF exploitation, automated scraping, rate-limit evasion, IP infringement, and bypassing age or parental-consent safeguards."
-        }
-      ]
-    }
+    prehydration: buildFullLegalPrehydration("acceptable-use")
   },
   "/childrens-privacy": {
     canonicalPath: "/childrens-privacy",
@@ -55725,17 +56493,7 @@ var ROUTE_DEFINITIONS = {
         "/childrens-privacy"
       )
     ],
-    prehydration: {
-      eyebrow: "YOUTH SAFETY & AGE ELIGIBILITY NOTICE \xB7 POLICY V2026-12-06",
-      h1: "Children's Privacy Policy",
-      lead: "Effective Date: November 11, 2026 \xB7 Updated: December 6, 2026. Age eligibility boundaries, fail-closed parental consent safeguards, and zero targeted advertising for minors.",
-      sections: [
-        {
-          heading: "1. Age Eligibility & Zero Advertising for Minors",
-          body: "Children under 13 are strictly prohibited from creating accounts on VIZRA. Omnia Youth sessions enforce server-side feature restrictions, zero behavioral age inference, and full suppression of third-party advertising and analytics scripts."
-        }
-      ]
-    }
+    prehydration: buildFullLegalPrehydration("childrens-privacy")
   },
   "/data-deletion": {
     canonicalPath: "/data-deletion",
@@ -55753,21 +56511,7 @@ var ROUTE_DEFINITIONS = {
         "/data-deletion"
       )
     ],
-    prehydration: {
-      eyebrow: "RIGHT TO ERASURE & SELF-SERVICE PURGE \xB7 POLICY V2026-12-06",
-      h1: "Account & Data Deletion Guide",
-      lead: "Effective Date: November 11, 2026 \xB7 Updated: December 6, 2026. How to permanently erase your VIZRA Supabase account, Firestore workspace, consent records, server stores, and local browser data.",
-      sections: [
-        {
-          heading: "1. Self-Service Account & Data Erasure (/settings)",
-          body: 'Sign in, open /settings, click "Delete Account & Data", type DELETE, and confirm. VIZRA executes DELETE /api/account/data, cascades Firestore profile/project/message/preference deletion, removes the Supabase Authentication account, and clears local browser storage. Manual requests may be submitted via /contact (processed within 30 days).'
-        },
-        {
-          heading: "2. Retained Non-PII Receipt & Third-Party Limitations",
-          body: "Only a non-personal cryptographic deletion receipt hash and timestamp remain in server audit logs. Transient cloud infrastructure logs and third-party browser cookies roll off or can be cleared in browser settings."
-        }
-      ]
-    }
+    prehydration: buildFullLegalPrehydration("data-deletion")
   },
   // Utility, User-Specific & Private Diagnostic Routes (excluded from sitemap, noindex, nofollow)
   "/ai": {
@@ -57004,7 +57748,7 @@ function renderPrehydrationInlineHtml(input) {
   }
   return out;
 }
-function renderPrehydrationBlogBlockHtml(block) {
+function renderPrehydrationBlogBlockHtml(block, imageCounter) {
   switch (block.type) {
     case "paragraph":
       return `<p style="font-size:0.95rem;line-height:1.65;color:#d4d4d4;margin:0.75rem 0 0;">${renderPrehydrationInlineHtml(block.text)}</p>`;
@@ -57027,8 +57771,15 @@ function renderPrehydrationBlogBlockHtml(block) {
       return `<aside style="margin:1rem 0;padding:1rem;border-left:3px solid #eb3b2d;background:#161616;"><p style="margin:0 0 0.35rem;font-weight:600;color:#ffffff;">${renderPrehydrationInlineHtml(block.title)}</p><p style="margin:0;font-size:0.92rem;line-height:1.6;color:#d4d4d4;">${renderPrehydrationInlineHtml(block.text)}</p></aside>`;
     case "code":
       return `<figure style="margin:1rem 0;padding:0.9rem;border:1px solid #262626;border-radius:8px;background:#0a0a0a;"><pre style="margin:0;white-space:pre-wrap;font-family:monospace;color:#e5e5e5;font-size:0.85rem;"><code>${escapeHtmlText(block.code)}</code></pre>${block.caption ? `<figcaption style="margin-top:0.4rem;font-size:0.8rem;color:#a3a3a3;">${renderPrehydrationInlineHtml(block.caption)}</figcaption>` : ""}</figure>`;
-    case "image":
-      return `<figure style="margin:1rem 0;"><img src="${escapeHtmlAttr(block.src)}" alt="${escapeHtmlAttr(block.alt)}" loading="lazy" style="max-width:100%;height:auto;border-radius:8px;" />${block.caption ? `<figcaption style="margin-top:0.4rem;font-size:0.8rem;color:#a3a3a3;">${renderPrehydrationInlineHtml(block.caption)}</figcaption>` : ""}</figure>`;
+    case "image": {
+      const dims = resolveIntrinsicImageDims(block.src, block.width, block.height);
+      const isHero = imageCounter ? imageCounter.count === 0 : false;
+      if (imageCounter) {
+        imageCounter.count += 1;
+      }
+      const loadingAttrs = isHero ? 'fetchpriority="high" decoding="sync"' : 'loading="lazy" decoding="async"';
+      return `<figure style="margin:1rem 0;"><img src="${escapeHtmlAttr(block.src)}" alt="${escapeHtmlAttr(block.alt)}" width="${dims.width}" height="${dims.height}" ${loadingAttrs} style="max-width:100%;height:auto;border-radius:8px;" />${block.caption ? `<figcaption style="margin-top:0.4rem;font-size:0.8rem;color:#a3a3a3;">${renderPrehydrationInlineHtml(block.caption)}</figcaption>` : ""}</figure>`;
+    }
   }
 }
 function buildPrehydrationRootHtml(payload) {
@@ -57062,20 +57813,22 @@ function buildPrehydrationRootHtml(payload) {
   const navHtml = navLinks.map(
     (link) => `<a href="${escapeHtmlAttr(link.href)}" style="color:${payload.canonicalPath === link.href ? "#ffffff" : "#a3a3a3"};text-decoration:none;font-size:13px;margin-right:16px;">${escapeHtmlText(link.label)}</a>`
   ).join("");
-  const sectionsHtml = payload.prehydration.sections.map((sec) => {
+  const isArticleRoute = payload.ogType === "article";
+  const imageCounter = { count: 0 };
+  const renderSectionHtml = (sec) => {
     const headingTag = sec.level === 3 ? "h3" : "h2";
     const headingStyle = sec.level === 3 ? "font-size:1.1rem;color:#ffffff;margin:0 0 0.6rem;" : "font-size:1.25rem;color:#ffffff;margin:0 0 0.6rem;";
     const bodyHtml = sec.body ? `<p style="font-size:0.95rem;line-height:1.65;color:#a3a3a3;margin:0;">${renderPrehydrationInlineHtml(sec.body)}</p>` : "";
     const paragraphsHtml = sec.paragraphs && sec.paragraphs.length > 0 ? sec.paragraphs.map(
       (p) => `<p style="font-size:0.95rem;line-height:1.7;color:#d4d4d4;margin:0.75rem 0 0;">${renderPrehydrationInlineHtml(p)}</p>`
     ).join("") : "";
-    const blocksHtml = sec.blocks && sec.blocks.length > 0 ? sec.blocks.map((block) => renderPrehydrationBlogBlockHtml(block)).join("") : "";
+    const blocksHtml = sec.blocks && sec.blocks.length > 0 ? sec.blocks.map((block) => renderPrehydrationBlogBlockHtml(block, imageCounter)).join("") : "";
     const bulletsHtml = sec.bullets && sec.bullets.length > 0 ? `<ul style="margin:0.75rem 0 0;padding-left:1.25rem;color:#d4d4d4;line-height:1.7;">${sec.bullets.map((b) => `<li style="margin-bottom:0.4rem;">${renderPrehydrationInlineHtml(b)}</li>`).join("")}</ul>` : "";
     const categoryLinksHtml = sec.categoryLinks && sec.categoryLinks.length > 0 ? `<ul style="list-style:none;margin:0.9rem 0 0;padding:0;display:grid;gap:0.85rem;">${sec.categoryLinks.map(
       (cat) => `<li style="padding:0.9rem 1rem;border:1px solid #262626;border-radius:10px;background:#0c0c0c;"><a href="${escapeHtmlAttr(cat.href)}" style="color:#ffffff;font-weight:600;text-decoration:underline;font-size:1rem;">${escapeHtmlText(cat.name)}</a> <span style="font-size:0.8rem;color:#ff6b5e;margin-left:0.5rem;">${escapeHtmlText(cat.countLabel)}</span><p style="margin:0.4rem 0 0;font-size:0.9rem;line-height:1.55;color:#a3a3a3;">${escapeHtmlText(cat.description)}</p></li>`
     ).join("")}</ul>` : "";
     const articleLinksHtml = sec.articleLinks && sec.articleLinks.length > 0 ? `<ul style="list-style:none;margin:0.9rem 0 0;padding:0;display:grid;gap:0.85rem;">${sec.articleLinks.map(
-      (art) => `<li style="padding:0.9rem 1rem;border:1px solid #262626;border-radius:10px;background:#0c0c0c;"><article><a href="${escapeHtmlAttr(art.href)}" style="color:#ffffff;font-weight:600;text-decoration:underline;font-size:1rem;">${escapeHtmlText(art.title)}</a>${art.category || art.date ? `<p style="margin:0.35rem 0 0;font-size:0.8rem;color:#a3a3a3;">${art.category ? `<span style="color:#ff6b5e;font-weight:600;">${escapeHtmlText(art.category)}</span>` : ""}${art.category && art.date ? " \xB7 " : ""}${art.date ? `<time datetime="${escapeHtmlAttr(art.date)}">${escapeHtmlText(art.date)}</time>` : ""}</p>` : ""}${art.excerpt ? `<p style="margin:0.4rem 0 0;font-size:0.9rem;line-height:1.55;color:#d4d4d4;">${escapeHtmlText(art.excerpt)}</p>` : ""}</article></li>`
+      (art) => `<li style="padding:0.9rem 1rem;border:1px solid #262626;border-radius:10px;background:#0c0c0c;"><a href="${escapeHtmlAttr(art.href)}" style="color:#ffffff;font-weight:600;text-decoration:underline;font-size:1rem;">${escapeHtmlText(art.title)}</a>${art.category || art.date ? `<p style="margin:0.35rem 0 0;font-size:0.8rem;color:#a3a3a3;">${art.category ? `<span style="color:#ff6b5e;font-weight:600;">${escapeHtmlText(art.category)}</span>` : ""}${art.category && art.date ? " \xB7 " : ""}${art.date ? `<time datetime="${escapeHtmlAttr(art.date)}">${escapeHtmlText(art.date)}</time>` : ""}</p>` : ""}${art.excerpt ? `<p style="margin:0.4rem 0 0;font-size:0.9rem;line-height:1.55;color:#d4d4d4;">${escapeHtmlText(art.excerpt)}</p>` : ""}</li>`
     ).join("")}</ul>` : "";
     const sourceLinksHtml = sec.sourceLinks && sec.sourceLinks.length > 0 ? `<ol style="margin:0.75rem 0 0;padding-left:1.35rem;color:#d4d4d4;line-height:1.7;">${sec.sourceLinks.map((s) => {
       const safeHref = s.url.startsWith("https://") ? escapeHtmlAttr(s.url) : "#";
@@ -57094,11 +57847,28 @@ function buildPrehydrationRootHtml(payload) {
     const faqsHtml = sec.faqs && sec.faqs.length > 0 ? `<dl style="margin:1rem 0 0;">${sec.faqs.map(
       (f) => `<dt style="font-weight:600;color:#ffffff;margin-top:0.9rem;">${renderPrehydrationInlineHtml(f.q)}</dt><dd style="margin:0.35rem 0 0;color:#a3a3a3;line-height:1.6;">${renderPrehydrationInlineHtml(f.a)}</dd>`
     ).join("")}</dl>` : "";
-    return `<section style="margin-top:2rem;padding:1.5rem;border:1px solid #1f1f1f;border-radius:12px;background:#111111;">
+    const isRelatedReading = isArticleRoute && sec.heading.toLowerCase() === "related reading";
+    const wrapperTag = isRelatedReading ? 'aside aria-label="Related reading"' : "section";
+    const wrapperCloseTag = isRelatedReading ? "aside" : "section";
+    return `<${wrapperTag} style="margin-top:2rem;padding:1.5rem;border:1px solid #1f1f1f;border-radius:12px;background:#111111;">
           <${headingTag} style="${headingStyle}">${escapeHtmlText(sec.heading)}</${headingTag}>
           ${bodyHtml}${paragraphsHtml}${blocksHtml}${bulletsHtml}${categoryLinksHtml}${articleLinksHtml}${sourceLinksHtml}${tableHtml}${faqsHtml}
-        </section>`;
-  }).join("\n");
+        </${wrapperCloseTag}>`;
+  };
+  const primarySections = isArticleRoute ? payload.prehydration.sections.filter((s) => s.heading.toLowerCase() !== "related reading") : payload.prehydration.sections;
+  const relatedSections = isArticleRoute ? payload.prehydration.sections.filter((s) => s.heading.toLowerCase() === "related reading") : [];
+  const sectionsHtml = primarySections.map(renderSectionHtml).join("\n");
+  const relatedAsideHtml = relatedSections.map(renderSectionHtml).join("\n");
+  const mainInnerHtml = isArticleRoute ? `<article>
+        <p style="font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:#ff6b5e;margin:0 0 0.75rem;">${escapeHtmlText(payload.prehydration.eyebrow)}</p>
+        <h1 style="font-size:2.25rem;line-height:1.15;color:#ffffff;margin:0 0 1rem;">${escapeHtmlText(payload.prehydration.h1)}</h1>
+        <p style="font-size:1.05rem;line-height:1.65;color:#d4d4d4;margin:0 0 2rem;max-width:52rem;">${escapeHtmlText(payload.prehydration.lead)}</p>
+        ${sectionsHtml}
+      </article>
+      ${relatedAsideHtml}` : `<p style="font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:#ff6b5e;margin:0 0 0.75rem;">${escapeHtmlText(payload.prehydration.eyebrow)}</p>
+        <h1 style="font-size:2.25rem;line-height:1.15;color:#ffffff;margin:0 0 1rem;">${escapeHtmlText(payload.prehydration.h1)}</h1>
+        <p style="font-size:1.05rem;line-height:1.65;color:#d4d4d4;margin:0 0 2rem;max-width:52rem;">${escapeHtmlText(payload.prehydration.lead)}</p>
+        ${sectionsHtml}`;
   return `<!-- VIZRA_PRERENDER_START -->
       <header style="background:#050505;border-bottom:1px solid #1a1a1a;padding:18px 24px;">
         <nav aria-label="Main navigation" style="max-width:68rem;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
@@ -57107,10 +57877,7 @@ function buildPrehydrationRootHtml(payload) {
         </nav>
       </header>
       <main style="background:#050505;color:#e5e5e5;font-family:Inter,system-ui,sans-serif;max-width:68rem;margin:0 auto;padding:48px 24px 56px;">
-        <p style="font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:#ff6b5e;margin:0 0 0.75rem;">${escapeHtmlText(payload.prehydration.eyebrow)}</p>
-        <h1 style="font-size:2.25rem;line-height:1.15;color:#ffffff;margin:0 0 1rem;">${escapeHtmlText(payload.prehydration.h1)}</h1>
-        <p style="font-size:1.05rem;line-height:1.65;color:#d4d4d4;margin:0 0 2rem;max-width:52rem;">${escapeHtmlText(payload.prehydration.lead)}</p>
-        ${sectionsHtml}
+        ${mainInnerHtml}
       </main>
       <footer style="background:#050505;border-top:1px solid #1a1a1a;padding:24px;color:#a3a3a3;font-size:12px;">
         <nav aria-label="Footer navigation" style="max-width:68rem;margin:0 auto;display:flex;flex-wrap:wrap;gap:16px;">
@@ -62773,55 +63540,53 @@ var XHTML_XMLNS = "http://www.w3.org/1999/xhtml";
 var MAX_URLS_PER_SITEMAP = 45e3;
 var MAX_BYTES_PER_SITEMAP = 45 * 1024 * 1024;
 var VERIFIED_STATIC_PAGE_LASTMOD = {
+  "/": "2026-12-20",
+  // Latest consent/SEO/compliance remediation update
+  "/docs": "2026-12-20",
+  // Consolidated technical docs & operational specifications
+  "/pricing": "2026-12-20",
+  // Canonical indexable pricing page
   "/about": "2026-11-27",
   // Updated with The People Behind VIZRA founder profiles
-  "/editorial-policy": "2026-12-03",
-  // Editorial governance, multi-model verification & dual approval policy
+  "/editorial-policy": "2026-12-20",
+  // Editorial governance, trimmed SERP metadata
   "/authors": "2026-12-03",
   // Editorial team directory
   "/authors/aditya": "2026-12-03",
   // Founder & AI Research Editor profile
   "/authors/anish": "2026-12-03",
   // Co-Founder & Technical Accuracy Reviewer profile
-  "/terms-and-conditions": "2026-12-06",
-  // Policy v2026-12-06 compliance upgrade
-  "/privacy-policy": "2026-12-06",
-  // Policy v2026-12-06 compliance upgrade
-  "/cookie-policy": "2026-12-06",
-  // Policy v2026-12-06 compliance upgrade
-  "/advertising-disclosure": "2026-12-06",
-  // Consent-gated AdSense advertising disclosures
+  "/terms-and-conditions": "2026-12-20",
+  // Policy v2026-12-06 compliance & subprocessor update
+  "/privacy-policy": "2026-12-20",
+  // Policy v2026-12-06 compliance & GPC/retention update
+  "/cookie-policy": "2026-12-20",
+  // Reclassified theme key & concrete retention limits
+  "/advertising-disclosure": "2026-12-20",
+  // Added industry opt-out links & trimmed title
   "/ai-disclaimer": "2026-12-06",
   // Omnia multi-provider AI disclaimer
   "/acceptable-use-policy": "2026-12-06",
   // Platform AUP
   "/childrens-privacy": "2026-12-06",
   // Children's Privacy Policy & Age Eligibility
-  "/data-deletion": "2026-12-06",
-  // Account & data deletion guide
+  "/data-deletion": "2026-12-20",
+  // Added studio@vizra.ai & FIFO receipt retention
   "/ai-creative-studio": "2026-11-28",
   "/ai-workspace-for-creators": "2026-11-28",
   "/ai-tools-for-motion-designers": "2026-11-28",
   "/ai-assistant-for-creative-work": "2026-11-28",
   "/alternatives": "2026-11-28",
-  "/compare": "2026-12-07",
+  "/compare": "2026-12-20",
   "/achievements": "2026-12-07",
-  "/knowledge": "2026-12-07",
-  "/knowledge/about-vizra": "2026-12-07",
+  "/knowledge": "2026-12-20",
   "/knowledge/omnia": "2026-12-07",
-  "/knowledge/ai-models": "2026-12-07",
-  "/knowledge/groq-models": "2026-12-07",
-  "/knowledge/openrouter-models": "2026-12-07",
+  "/knowledge/ai-models": "2026-12-20",
   "/knowledge/creative-tools": "2026-12-07",
-  "/knowledge/features": "2026-12-07",
-  "/knowledge/pricing": "2026-12-07",
-  "/knowledge/technical-specifications": "2026-12-07",
-  "/knowledge/security": "2026-12-07",
-  "/knowledge/governance": "2026-12-07",
-  "/knowledge/achievements": "2026-12-07",
+  "/knowledge/security": "2026-12-20",
   "/knowledge/faq": "2026-12-07",
-  "/features": "2026-12-07",
-  "/contact": "2026-12-07",
+  "/features": "2026-12-20",
+  "/contact": "2026-12-20",
   "/vizra-vs-canva": "2026-11-28",
   "/vizra-vs-runway": "2026-12-07",
   "/vizra-vs-krea-ai": "2026-11-28",
@@ -63001,7 +63766,8 @@ function buildSitemapBundle(overridePosts) {
       });
       continue;
     }
-    const lastmod = normalizeIsoDate(VERIFIED_STATIC_PAGE_LASTMOD[routePath]);
+    const categoryFallbackLastmod = routePath.startsWith("/blog/category/") ? latestArticleMod : void 0;
+    const lastmod = normalizeIsoDate(VERIFIED_STATIC_PAGE_LASTMOD[routePath]) || categoryFallbackLastmod || latestArticleMod;
     pageEntries.push(lastmod ? { loc, lastmod } : { loc });
   }
   const baseArticleEntries = collectArticleEntries(
@@ -69777,7 +70543,7 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
   function isSpaHtmlRouteRequest(req) {
     if (req.method !== "GET" && req.method !== "HEAD") return false;
     const p = req.path || "/";
-    if (p.startsWith("/api/") || p === "/ai-information" || p.startsWith("/ai-information/") || p === "/live" || p.startsWith("/@") || p.startsWith("/src/") || p.startsWith("/node_modules/") || p.startsWith("/assets/") || p.startsWith("/og/")) {
+    if (p.startsWith("/api/") || p === "/ai-information" || p.startsWith("/ai-information/") || p.startsWith("/@") || p.startsWith("/src/") || p.startsWith("/node_modules/") || p.startsWith("/assets/") || p.startsWith("/og/")) {
       return false;
     }
     const lastSegment = p.split("/").pop() || "";
@@ -69873,7 +70639,7 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
   if (options?.attachFrontendMiddleware === false) {
     app.get("*", (req, res, next) => {
       const reqPath = req.path || "/";
-      if (reqPath.startsWith("/api/") || reqPath === "/ai-information" || reqPath.startsWith("/ai-information/") || reqPath === "/live") {
+      if (reqPath.startsWith("/api/") || reqPath === "/ai-information" || reqPath.startsWith("/ai-information/")) {
         return next();
       }
       const seoPayload = resolveServerRouteSeoPayload(reqPath);
