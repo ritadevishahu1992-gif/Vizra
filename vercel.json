@@ -42,6 +42,11 @@
       "permanent": true
     },
     {
+      "source": "/disclaimer",
+      "destination": "/ai-disclaimer",
+      "permanent": true
+    },
+    {
       "source": "/dashboard",
       "destination": "/workspace",
       "permanent": true

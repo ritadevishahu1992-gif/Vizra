@@ -200,25 +200,29 @@ export function isAdEligibleRoute(pathname: string): boolean {
   return getAdExclusionReason(pathname) === null;
 }
 
+const ADSENSE_VERIFICATION_META_EXACT_PATHS: ReadonlySet<string> = new Set<string>([
+  '/',
+  '/features',
+  '/about',
+  '/docs',
+  '/knowledge',
+  '/blog',
+]);
+
 /**
  * Allows the passive `<meta name="google-adsense-account">` site-ownership tag
- * across all public routes (including homepage, all blog articles, category hubs,
- * documentation, and E-E-A-T/legal pages), while keeping actual ad units and
- * `adsbygoogle.js` strictly gated to `isAdEligibleRoute()` + user consent and
- * excluding private/interactive/admin/API/error routes.
+ * strictly on public verification routes (`/`, `/features`, `/about`, `/docs`,
+ * `/knowledge`, `/blog`, `/blog/*`), matching VIZRA's published privacy &
+ * advertising disclosures. Actual `adsbygoogle.js` execution remains further
+ * restricted to `isAdEligibleRoute()` (`/docs`, `/knowledge`, `/blog`, `/blog/*`)
+ * with explicit adult Advertising consent.
  */
 export function isAdSenseVerificationMetaAllowed(pathname: string): boolean {
   const normalized = normalizeRoutePath(pathname);
-  if (
-    !normalized ||
-    normalized === '/__404__' ||
-    normalized === '/api' ||
-    normalized.startsWith('/api/') ||
-    normalized === '/ai-information' ||
-    normalized.startsWith('/ai-information/') ||
-    isInteractiveAppRoute(normalized)
-  ) {
-    return false;
+  if (ADSENSE_VERIFICATION_META_EXACT_PATHS.has(normalized)) {
+    return true;
   }
-  return true;
+  return AD_ELIGIBLE_EDITORIAL_PREFIXES.some(
+    (prefix) => normalized.startsWith(prefix) && normalized.length > prefix.length
+  );
 }

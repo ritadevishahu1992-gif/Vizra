@@ -4,6 +4,7 @@ import { VizraLogo } from './VizraLogo';
 import { ArrowUpRight, Sliders } from 'lucide-react';
 import { openCookiePreferencesModal } from './ui/CookieConsent';
 import { useOnboarding } from '../context/OnboardingContext';
+import { LEGAL_IDENTITY } from '../config/legalIdentity';
 
 interface FooterLinkItem {
   label: string;
@@ -92,8 +93,7 @@ const FOOTER_SECTIONS: { title: string; links: FooterLinkItem[] }[] = [
 export const Footer: React.FC = () => {
   const location = useLocation();
   const { openOnboarding } = useOnboarding();
-  const legalEntityDisplay =
-    (import.meta as any).env?.VITE_LEGAL_ENTITY_NAME || 'VIZRA AI Creative Studio';
+  const legalEntityDisplay = LEGAL_IDENTITY.operatorDisplayName;
 
   return (
     <footer className="cv-auto w-full border-t border-neutral-200 dark:border-white/[0.08] bg-neutral-50 dark:bg-[#090909] text-neutral-600 dark:text-neutral-400 py-8 px-6 sm:px-10 lg:px-16 select-none">

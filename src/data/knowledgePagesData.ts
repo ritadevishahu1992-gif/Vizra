@@ -104,7 +104,7 @@ export const BASELINE_INTEGRATED_MODELS: IntegratedModelRow[] = [
     contextWindow: 131072,
     pricingCategory: 'tiered_platform',
     lastVerifiedAt: KNOWLEDGE_LAST_UPDATED,
-    usageRestrictions: 'Authenticated Omnia Adult (18+) only via /live',
+    usageRestrictions: 'Authenticated Omnia Adult (18+) only inside /ai',
   },
   {
     uid: 'google_gemini:lyria-3-clip-preview',
@@ -199,7 +199,7 @@ export const KNOWLEDGE_PAGES: KnowledgePageRecord[] = [
           `Official Website: ${SITE_URL}/`,
           'Public Launch Date: November 11, 2026',
           'Leadership: Aditya (Founder — AI Developer, Product Architect, Creator) and Anish (Co-Founder — Development Collaborator & Technical Accuracy Reviewer)',
-          'Editorial & Research Output: 30 audited AI & ML technical monographs localized across 105 world languages (/blog)',
+          'Editorial & Research Output: 32 audited AI & ML technical monographs localized across 105 world languages (/blog)',
         ],
       },
       {
@@ -605,7 +605,7 @@ export const KNOWLEDGE_PAGES: KnowledgePageRecord[] = [
         body: 'Key documented releases in the VIZRA platform changelog:',
         bullets: [
           '2026-11-11: Public launch of VIZRA AI Creative Studio and Omnia 1.0 workspace.',
-          '2026-11-30: Completion of 30 fact-checked technical AI & ML monographs (/blog).',
+          '2026-11-30: Completion of 32 fact-checked technical AI & ML monographs (/blog).',
           '2026-12-03: Publication of Editorial Policy and human governance profiles (/editorial-policy, /authors).',
           '2026-12-06: Privacy, Cookie Consent Mode v2, Age Assurance, and Multi-Provider Failover v1.0.',
           '2026-12-07: 105-language blog localization, public /knowledge hub, /compare page, and /achievements page.',

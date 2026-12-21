@@ -35,6 +35,7 @@ export interface CookiePreferences {
   personalization: boolean;
   analytics: boolean;
   advertising: boolean;
+  adPersonalization?: boolean;
   marketing: boolean;
   action: ConsentActionType;
   timestamp: string;
@@ -102,10 +103,14 @@ export function getSavedCookieConsent(): CookiePreferences | null {
         ? parsed.advertising
         : Boolean(parsed.marketing);
 
+    const functional = Boolean(parsed.functional);
     const personalization =
       typeof parsed.personalization === 'boolean'
         ? parsed.personalization
-        : Boolean(parsed.functional);
+        : functional;
+
+    // Ad personalization is strictly independent from functional/workspace personalization
+    const adPersonalization = advertising && Boolean(parsed.adPersonalization);
 
     return {
       consentVersion: CURRENT_CONSENT_VERSION,
@@ -116,10 +121,11 @@ export function getSavedCookieConsent(): CookiePreferences | null {
           : CONSENT_INTERFACE_VERSION,
       necessary: true,
       essential: true,
-      functional: personalization,
+      functional,
       personalization,
       analytics: Boolean(parsed.analytics),
       advertising,
+      adPersonalization,
       marketing: advertising,
       action:
         parsed.action === 'ACCEPT_ALL' ||
@@ -155,28 +161,32 @@ function getPreviousRawToggles(): {
   personalization: boolean;
   analytics: boolean;
   advertising: boolean;
+  adPersonalization: boolean;
 } {
   try {
     const raw = localStorage.getItem(CONSENT_STORAGE_KEY);
     if (!raw) {
-      return { functional: false, personalization: false, analytics: false, advertising: false };
+      return { functional: false, personalization: false, analytics: false, advertising: false, adPersonalization: false };
     }
     const parsed = JSON.parse(raw);
+    const functional = Boolean(parsed?.functional);
     const personalization =
       typeof parsed?.personalization === 'boolean'
         ? parsed.personalization
-        : Boolean(parsed?.functional);
+        : functional;
+    const advertising =
+      typeof parsed?.advertising === 'boolean'
+        ? parsed.advertising
+        : Boolean(parsed?.marketing);
     return {
-      functional: personalization,
+      functional,
       personalization,
       analytics: Boolean(parsed?.analytics),
-      advertising:
-        typeof parsed?.advertising === 'boolean'
-          ? parsed.advertising
-          : Boolean(parsed?.marketing),
+      advertising,
+      adPersonalization: advertising && Boolean(parsed?.adPersonalization),
     };
   } catch {
-    return { functional: false, personalization: false, analytics: false, advertising: false };
+    return { functional: false, personalization: false, analytics: false, advertising: false, adPersonalization: false };
   }
 }
 
@@ -334,6 +344,7 @@ export function commitCookieConsentDecision(params: {
   functional?: boolean;
   personalization?: boolean;
   advertising?: boolean;
+  adPersonalization?: boolean;
   marketing?: boolean;
   source: ConsentSourceType;
 }): CookiePreferences {
@@ -351,10 +362,11 @@ export function commitCookieConsentDecision(params: {
       ? params.advertising
       : Boolean(params.marketing);
 
+  const requestedFunctional = Boolean(params.functional);
   const requestedPersonalization =
     typeof params.personalization === 'boolean'
       ? params.personalization
-      : Boolean(params.functional);
+      : requestedFunctional;
 
   const resolvedAdvertising = isRejectOrWithdraw
     ? false
@@ -362,7 +374,18 @@ export function commitCookieConsentDecision(params: {
       ? true
       : requestedAdvertising;
 
+  const resolvedAdPersonalization = isRejectOrWithdraw
+    ? false
+    : params.action === 'ACCEPT_ALL'
+      ? true
+      : resolvedAdvertising && Boolean((params as { adPersonalization?: boolean }).adPersonalization);
+
   const previous = getSavedCookieConsent();
+  const resolvedFunctional = isRejectOrWithdraw
+    ? false
+    : params.action === 'ACCEPT_ALL'
+      ? true
+      : requestedFunctional;
   const resolvedPersonalization = isRejectOrWithdraw
     ? false
     : params.action === 'ACCEPT_ALL'
@@ -377,9 +400,10 @@ export function commitCookieConsentDecision(params: {
   const revokedPreviouslyGranted =
     Boolean(previous) &&
     ((previous!.personalization && !resolvedPersonalization) ||
-      (previous!.functional && !resolvedPersonalization) ||
+      (previous!.functional && !resolvedFunctional) ||
       (previous!.analytics && !resolvedAnalytics) ||
-      (previous!.advertising && !resolvedAdvertising));
+      (previous!.advertising && !resolvedAdvertising) ||
+      (Boolean(previous!.adPersonalization) && !resolvedAdPersonalization));
 
   const withdrawnAt =
     params.action === 'WITHDRAW' || revokedPreviouslyGranted ? timestamp : null;
@@ -390,10 +414,11 @@ export function commitCookieConsentDecision(params: {
     consentInterfaceVersion: CONSENT_INTERFACE_VERSION,
     necessary: true,
     essential: true,
-    functional: resolvedPersonalization,
+    functional: resolvedFunctional,
     personalization: resolvedPersonalization,
     analytics: resolvedAnalytics,
     advertising: resolvedAdvertising,
+    adPersonalization: resolvedAdPersonalization,
     marketing: resolvedAdvertising,
     action: params.action,
     timestamp,
@@ -446,6 +471,7 @@ export async function commitCookieConsentDecisionWithConfirmation(params: {
   functional?: boolean;
   personalization?: boolean;
   advertising?: boolean;
+  adPersonalization?: boolean;
   marketing?: boolean;
   source: ConsentSourceType;
 }): Promise<{
@@ -464,15 +490,26 @@ export async function commitCookieConsentDecisionWithConfirmation(params: {
     typeof params.advertising === 'boolean'
       ? params.advertising
       : Boolean(params.marketing);
+  const requestedFunctional = Boolean(params.functional);
   const requestedPersonalization =
     typeof params.personalization === 'boolean'
       ? params.personalization
-      : Boolean(params.functional);
+      : requestedFunctional;
   const resolvedAdvertising = isRejectOrWithdraw
     ? false
     : params.action === 'ACCEPT_ALL'
       ? true
       : requestedAdvertising;
+  const resolvedAdPersonalization = isRejectOrWithdraw
+    ? false
+    : params.action === 'ACCEPT_ALL'
+      ? true
+      : resolvedAdvertising && Boolean(params.adPersonalization);
+  const resolvedFunctional = isRejectOrWithdraw
+    ? false
+    : params.action === 'ACCEPT_ALL'
+      ? true
+      : requestedFunctional;
   const resolvedPersonalization = isRejectOrWithdraw
     ? false
     : params.action === 'ACCEPT_ALL'
@@ -487,9 +524,10 @@ export async function commitCookieConsentDecisionWithConfirmation(params: {
   const revokedPreviouslyGranted =
     Boolean(previous) &&
     ((previous!.personalization && !resolvedPersonalization) ||
-      (previous!.functional && !resolvedPersonalization) ||
+      (previous!.functional && !resolvedFunctional) ||
       (previous!.analytics && !resolvedAnalytics) ||
-      (previous!.advertising && !resolvedAdvertising));
+      (previous!.advertising && !resolvedAdvertising) ||
+      (Boolean(previous!.adPersonalization) && !resolvedAdPersonalization));
 
   const record: CookiePreferences = {
     consentVersion: CURRENT_CONSENT_VERSION,
@@ -497,10 +535,11 @@ export async function commitCookieConsentDecisionWithConfirmation(params: {
     consentInterfaceVersion: CONSENT_INTERFACE_VERSION,
     necessary: true,
     essential: true,
-    functional: resolvedPersonalization,
+    functional: resolvedFunctional,
     personalization: resolvedPersonalization,
     analytics: resolvedAnalytics,
     advertising: resolvedAdvertising,
+    adPersonalization: resolvedAdPersonalization,
     marketing: resolvedAdvertising,
     action: params.action,
     timestamp,
@@ -550,6 +589,7 @@ export const CookieConsent: React.FC<{
   const [personalizationEnabled, setPersonalizationEnabled] = useState(false);
   const [analyticsEnabled, setAnalyticsEnabled] = useState(false);
   const [advertisingEnabled, setAdvertisingEnabled] = useState(false);
+  const [adPersonalizationEnabled, setAdPersonalizationEnabled] = useState(false);
   const [hasExistingConsent, setHasExistingConsent] = useState(false);
 
   const syncFromStorage = useCallback(() => {
@@ -558,6 +598,7 @@ export const CookieConsent: React.FC<{
       setPersonalizationEnabled(existing.personalization);
       setAnalyticsEnabled(existing.analytics);
       setAdvertisingEnabled(existing.advertising);
+      setAdPersonalizationEnabled(Boolean(existing.advertising && existing.adPersonalization));
       setHasExistingConsent(true);
       setIsBannerVisible(false);
       onConsentChange?.(existing);
@@ -567,6 +608,7 @@ export const CookieConsent: React.FC<{
       setPersonalizationEnabled(prev.personalization);
       setAnalyticsEnabled(prev.analytics);
       setAdvertisingEnabled(prev.advertising);
+      setAdPersonalizationEnabled(prev.adPersonalization);
       setHasExistingConsent(false);
       // Avoid displaying two simultaneous overlapping consent dialogs if Google Funding Choices CMP is open
       const googleCmpActive =
@@ -619,6 +661,7 @@ export const CookieConsent: React.FC<{
           personalization: hydratedPersonalization,
           analytics: Boolean(remote.analytics),
           advertising: Boolean(remote.advertising),
+          adPersonalization: false,
           marketing: Boolean(remote.advertising),
           action: remote.action,
           timestamp: remote.updatedAt,
@@ -642,6 +685,7 @@ export const CookieConsent: React.FC<{
         setPersonalizationEnabled(hydrated.personalization);
         setAnalyticsEnabled(hydrated.analytics);
         setAdvertisingEnabled(hydrated.advertising);
+        setAdPersonalizationEnabled(false);
         setHasExistingConsent(true);
         setIsBannerVisible(false);
         onConsentChange?.(hydrated);
@@ -665,11 +709,13 @@ export const CookieConsent: React.FC<{
         setPersonalizationEnabled(existing.personalization);
         setAnalyticsEnabled(existing.analytics);
         setAdvertisingEnabled(existing.advertising);
+        setAdPersonalizationEnabled(Boolean(existing.advertising && existing.adPersonalization));
         setHasExistingConsent(true);
       } else {
         setPersonalizationEnabled(false);
         setAnalyticsEnabled(false);
         setAdvertisingEnabled(false);
+        setAdPersonalizationEnabled(false);
       }
       setModalSource(src);
       setIsCustomizeOpen(true);
@@ -678,15 +724,15 @@ export const CookieConsent: React.FC<{
     const handleExternalUpdate = (event: Event) => {
       const customEvt = event as CustomEvent<CookiePreferences>;
       if (customEvt.detail) {
+        const adv = Boolean(customEvt.detail.advertising ?? customEvt.detail.marketing);
         setPersonalizationEnabled(
           typeof customEvt.detail.personalization === 'boolean'
             ? customEvt.detail.personalization
             : Boolean(customEvt.detail.functional)
         );
         setAnalyticsEnabled(customEvt.detail.analytics);
-        setAdvertisingEnabled(
-          Boolean(customEvt.detail.advertising ?? customEvt.detail.marketing)
-        );
+        setAdvertisingEnabled(adv);
+        setAdPersonalizationEnabled(adv && Boolean(customEvt.detail.adPersonalization));
         setHasExistingConsent(true);
         setIsBannerVisible(false);
         onConsentChange?.(customEvt.detail);
@@ -716,12 +762,14 @@ export const CookieConsent: React.FC<{
       personalization: personalizationEnabled,
       analytics: analyticsEnabled,
       advertising: advertisingEnabled,
+      adPersonalization: advertisingEnabled && adPersonalizationEnabled,
       marketing: advertisingEnabled,
       source: sourceOverride || modalSource,
-    });
+    } as Parameters<typeof commitCookieConsentDecision>[0]);
     setPersonalizationEnabled(record.personalization);
     setAnalyticsEnabled(record.analytics);
     setAdvertisingEnabled(record.advertising);
+    setAdPersonalizationEnabled(Boolean(record.advertising && record.adPersonalization));
     setHasExistingConsent(true);
     setIsBannerVisible(false);
     setIsCustomizeOpen(false);
@@ -738,6 +786,7 @@ export const CookieConsent: React.FC<{
     setPersonalizationEnabled(false);
     setAnalyticsEnabled(false);
     setAdvertisingEnabled(false);
+    setAdPersonalizationEnabled(false);
     setIsBannerVisible(false);
   };
 
@@ -998,48 +1047,72 @@ export const CookieConsent: React.FC<{
           </label>
 
           {/* Category 3: Advertising cookies */}
-          <label className="p-3.5 rounded-xl bg-neutral-50 dark:bg-[#090909] border border-neutral-200 dark:border-white/[0.08] flex items-start justify-between gap-4 cursor-pointer hover:border-neutral-300 dark:hover:border-white/[0.16] transition-colors">
-            <div>
-              <div className="text-xs font-semibold text-neutral-900 dark:text-white">
-                3. Advertising cookies
+          <div className="p-3.5 rounded-xl bg-neutral-50 dark:bg-[#090909] border border-neutral-200 dark:border-white/[0.08] space-y-3">
+            <label className="flex items-start justify-between gap-4 cursor-pointer">
+              <div>
+                <div className="text-xs font-semibold text-neutral-900 dark:text-white">
+                  3. Advertising cookies
+                </div>
+                <p className="text-[11px] text-neutral-600 dark:text-neutral-400 mt-1 leading-relaxed">
+                  Controls Google Consent Mode v2 ad_storage and ad_user_data signals, and enables Google AdSense (ca-pub-2808034055890408) strictly on public editorial pages (/docs, /knowledge, /blog, /blog/*). Off by default. Manage Google settings at{' '}
+                  <a
+                    href="https://adssettings.google.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-neutral-900 dark:text-neutral-200 underline hover:text-[#DC2626] dark:hover:text-white"
+                  >
+                    Google Ad Settings
+                  </a>
+                  .
+                </p>
               </div>
-              <p className="text-[11px] text-neutral-600 dark:text-neutral-400 mt-1 leading-relaxed">
-                Controls Google Consent Mode v2 ad_storage and ad_user_data signals, and enables Google AdSense (ca-pub-2808034055890408) strictly on public editorial pages (/docs, /knowledge, /blog, /blog/*). Off by default. Manage Google settings at{' '}
-                <a
-                  href="https://adssettings.google.com/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-neutral-900 dark:text-neutral-200 underline hover:text-[#DC2626] dark:hover:text-white"
-                >
-                  Google Ad Settings
-                </a>
-                .
-              </p>
-            </div>
-            <input
-              type="checkbox"
-              checked={advertisingEnabled}
-              onChange={(e) => setAdvertisingEnabled(e.target.checked)}
-              aria-label="Enable optional Advertising cookies"
-              className="mt-1 w-4 h-4 accent-[#DC2626] cursor-pointer shrink-0"
-            />
-          </label>
+              <input
+                type="checkbox"
+                checked={advertisingEnabled}
+                onChange={(e) => {
+                  const checked = e.target.checked;
+                  setAdvertisingEnabled(checked);
+                  if (!checked) setAdPersonalizationEnabled(false);
+                }}
+                aria-label="Enable optional Advertising cookies"
+                className="mt-1 w-4 h-4 accent-[#DC2626] cursor-pointer shrink-0"
+              />
+            </label>
+            <label className="pt-2.5 border-t border-neutral-200 dark:border-white/[0.06] flex items-start justify-between gap-4 cursor-pointer">
+              <div>
+                <div className="text-[11px] font-semibold text-neutral-800 dark:text-neutral-200">
+                  Ad Personalization (ad_personalization)
+                </div>
+                <p className="text-[11px] text-neutral-600 dark:text-neutral-400 mt-0.5 leading-relaxed">
+                  Optional personalized ads on eligible editorial routes. Independent from workspace preferences and requires Advertising cookies above to be enabled. Off by default.
+                </p>
+              </div>
+              <input
+                type="checkbox"
+                checked={advertisingEnabled && adPersonalizationEnabled}
+                disabled={!advertisingEnabled}
+                onChange={(e) => setAdPersonalizationEnabled(e.target.checked)}
+                aria-label="Enable optional Ad Personalization"
+                className="mt-1 w-4 h-4 accent-[#DC2626] cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 shrink-0"
+              />
+            </label>
+          </div>
 
-          {/* Category 4: Personalization cookies */}
+          {/* Category 4: Functional & Workspace Personalization cookies */}
           <label className="p-3.5 rounded-xl bg-neutral-50 dark:bg-[#090909] border border-neutral-200 dark:border-white/[0.08] flex items-start justify-between gap-4 cursor-pointer hover:border-neutral-300 dark:hover:border-white/[0.16] transition-colors">
             <div>
               <div className="text-xs font-semibold text-neutral-900 dark:text-white">
-                4. Personalization cookies
+                4. Functional &amp; Personalization preferences
               </div>
               <p className="text-[11px] text-neutral-600 dark:text-neutral-400 mt-1 leading-relaxed">
-                Controls Google Consent Mode v2 ad_personalization, personalization_storage, and functionality_storage signals, plus optional workspace customization preferences (theme, audio cues, and Omnia response style). Off by default.
+                Controls Google Consent Mode v2 functionality_storage and personalization_storage signals, plus optional workspace customization preferences (theme, audio cues, and Omnia response style). Never grants advertising or ad_personalization consent. Off by default.
               </p>
             </div>
             <input
               type="checkbox"
               checked={personalizationEnabled}
               onChange={(e) => setPersonalizationEnabled(e.target.checked)}
-              aria-label="Enable optional Personalization cookies"
+              aria-label="Enable optional Functional and Personalization preferences"
               className="mt-1 w-4 h-4 accent-[#DC2626] cursor-pointer shrink-0"
             />
           </label>

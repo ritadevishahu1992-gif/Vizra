@@ -41,6 +41,7 @@ export interface AdConsentSnapshot {
   analytics: boolean;
   functional: boolean;
   advertising: boolean;
+  adPersonalization?: boolean;
   personalization?: boolean;
   marketing?: boolean;
 }
@@ -111,10 +112,12 @@ export function ensureGtagShim(): void {
 
 /**
  * Maps VIZRA consent preferences to exact Google Consent Mode v2 signals:
- *  - Analytics cookies       -> analytics_storage
- *  - Advertising cookies     -> ad_storage, ad_user_data
- *  - Personalization cookies -> ad_personalization, personalization_storage, functionality_storage
- *  - Necessary cookies       -> security_storage (always granted)
+ *  - Analytics cookies          -> analytics_storage
+ *  - Advertising cookies        -> ad_storage, ad_user_data
+ *  - Ad Personalization         -> ad_personalization (requires explicit advertising AND adPersonalization consent; NEVER functional alone)
+ *  - Functional cookies         -> functionality_storage
+ *  - Personalization cookies    -> personalization_storage
+ *  - Necessary cookies          -> security_storage (always granted)
  */
 export function mapConsentToGoogleSignals(
   consent: AdConsentSnapshot | null,
@@ -122,6 +125,7 @@ export function mapConsentToGoogleSignals(
 ): {
   analyticsGranted: boolean;
   advertisingGranted: boolean;
+  adPersonalizationGranted: boolean;
   personalizationGranted: boolean;
   functionalGranted: boolean;
   signals: GoogleConsentModeSignals;
@@ -130,17 +134,20 @@ export function mapConsentToGoogleSignals(
   const analyticsGranted = !isMinor && Boolean(consent?.analytics);
   const advertisingGranted =
     !isMinor && Boolean(consent?.advertising ?? consent?.marketing);
+  const functionalGranted = !isMinor && Boolean(consent?.functional);
   const rawPersonalization =
     typeof consent?.personalization === 'boolean'
       ? consent.personalization
-      : Boolean(consent?.functional);
+      : functionalGranted;
   const personalizationGranted = !isMinor && rawPersonalization;
-  const functionalGranted = personalizationGranted;
+  // Ad personalization NEVER inherits from functional or workspace personalization consent
+  const adPersonalizationGranted =
+    !isMinor && advertisingGranted && Boolean(consent?.adPersonalization);
 
   const signals: GoogleConsentModeSignals = {
     ad_storage: advertisingGranted ? 'granted' : 'denied',
     ad_user_data: advertisingGranted ? 'granted' : 'denied',
-    ad_personalization: personalizationGranted ? 'granted' : 'denied',
+    ad_personalization: adPersonalizationGranted ? 'granted' : 'denied',
     analytics_storage: analyticsGranted ? 'granted' : 'denied',
     functionality_storage: functionalGranted ? 'granted' : 'denied',
     personalization_storage: personalizationGranted ? 'granted' : 'denied',
@@ -150,6 +157,7 @@ export function mapConsentToGoogleSignals(
   return {
     analyticsGranted,
     advertisingGranted,
+    adPersonalizationGranted,
     personalizationGranted,
     functionalGranted,
     signals,
@@ -177,6 +185,7 @@ export function applyGoogleConsentModeUpdate(
 ): {
   analyticsGranted: boolean;
   advertisingGranted: boolean;
+  adPersonalizationGranted: boolean;
   personalizationGranted: boolean;
   functionalGranted: boolean;
   signals: GoogleConsentModeSignals;
@@ -185,7 +194,6 @@ export function applyGoogleConsentModeUpdate(
   const isMinor = Boolean(options.isMinorOrYouth);
   const isChatRoute = isChatInterfaceRoute(options.pathname);
   const isEligible = isAdEligibleRoute(options.pathname);
-  const consentRequiredRegion = isConsentRequiredRegion(options.timeZoneOverride);
 
   const mapped = mapConsentToGoogleSignals(consent, { isMinorOrYouth: isMinor });
   const editorialAdsAllowed =
@@ -216,11 +224,10 @@ export function applyGoogleConsentModeUpdate(
 
     const adsbygoogle = (window.adsbygoogle = window.adsbygoogle || []);
     adsbygoogle.requestNonPersonalizedAds =
-      editorialAdsAllowed && mapped.personalizationGranted ? 0 : 1;
+      editorialAdsAllowed && mapped.adPersonalizationGranted ? 0 : 1;
+    // Pause ad requests whenever user is minor, on non-editorial/chat routes, or without Advertising consent
     const shouldPause =
-      isMinor ||
-      isChatRoute ||
-      (consentRequiredRegion && !mapped.advertisingGranted);
+      isMinor || isChatRoute || !isEligible || !mapped.advertisingGranted;
     adsbygoogle.pauseAdRequests = shouldPause ? 1 : 0;
   } catch {
     // Non-fatal if browser extensions block globals
@@ -453,9 +460,30 @@ export function ensureGa4Loaded(): boolean {
 }
 
 /**
+ * Removes Google Tag Manager script tags when optional Analytics and Advertising
+ * consent are both withdrawn, on minor sessions, or on private application routes.
+ * Consent Mode v2 `denied` commands remain preserved in window.dataLayer.
+ */
+export function removeGtmTags(): number {
+  if (typeof document === 'undefined') return 0;
+  let removed = 0;
+  const matches = Array.from(document.querySelectorAll('script')).filter((el) => {
+    const src = el.getAttribute?.('src') || '';
+    return (
+      el.getAttribute?.('data-vizra-gtm') === GTM_CONTAINER_ID ||
+      el.getAttribute?.('data-vizra-gtm-loader') === GTM_CONTAINER_ID ||
+      src.includes('googletagmanager.com/gtm.js')
+    );
+  });
+  for (const node of matches) {
+    node.parentNode?.removeChild(node);
+    removed += 1;
+  }
+  return removed;
+}
+
+/**
  * Removes optional direct GA4 script tags when Analytics consent is withdrawn.
- * Preserves the primary GTM-PKHBJKZ2 container so Google Consent Mode v2 `denied`
- * updates remain observable in Google Tag Assistant without introducing duplicate containers.
  */
 export function removeOptionalDirectGa4Tags(): number {
   if (typeof document === 'undefined') return 0;
@@ -611,6 +639,7 @@ export function syncAdvertisingAndConsentRuntime(params: {
   const isMinorOrYouth = Boolean(params.isMinorOrYouth);
   const isAuthenticated = Boolean(params.isAuthenticated);
   const isChatRoute = isChatInterfaceRoute(params.pathname);
+  const isPrivateRoute = isInteractiveAppRoute(params.pathname);
   const exclusionReason = getAdExclusionReason(params.pathname);
   const routeEligible = exclusionReason === null;
   const allowVerificationMeta = isAdSenseVerificationMetaAllowed(params.pathname);
@@ -626,12 +655,14 @@ export function syncAdvertisingAndConsentRuntime(params: {
   // Sync passive publisher verification meta tag on homepage (for AdSense ownership check) & eligible editorial routes
   syncAdSenseMetaTag(allowVerificationMeta && !isChatRoute && !isMinorOrYouth);
 
-  // Keep the single GTM container present (Consent Mode v2 defaults/updates govern tag execution)
-  const gtmActive = !isMinorOrYouth ? ensureGtmLoaded() : false;
+  // Basic Consent Mode: load GTM strictly on non-private routes AFTER explicit Analytics or Advertising consent
+  const canLoadGtm =
+    !isMinorOrYouth && !isPrivateRoute && (analyticsGranted || advertisingGranted);
+  const gtmActive = canLoadGtm ? ensureGtmLoaded() : (removeGtmTags(), false);
 
-  // Optional direct GA4 & SPA page_view emission remain strictly gated behind Analytics consent
+  // Optional direct GA4 & SPA page_view emission remain strictly gated behind Analytics consent & non-private routes
   let ga4Active = false;
-  if (!isMinorOrYouth && analyticsGranted) {
+  if (!isMinorOrYouth && !isPrivateRoute && analyticsGranted) {
     ga4Active = ensureGa4Loaded();
     emitConsentAwarePageView(params.pathname, params.consent, isMinorOrYouth);
   } else {

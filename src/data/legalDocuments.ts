@@ -8,6 +8,7 @@
  */
 
 import { SITE_URL } from '../config/siteConfig';
+import { LEGAL_IDENTITY } from '../config/legalIdentity';
 
 export type LegalDocKey =
   | 'privacy'
@@ -115,8 +116,8 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
         number: '1',
         title: 'Scope, Platform Identity & Operator Information',
         paragraphs: [
-          `This Privacy Policy applies to the VIZRA AI Creative Studio web application hosted at ${SITE_URL}/, including public informational pages, documentation, blog articles, interactive tools, and the Omnia 1.0 AI creative workspace.`,
-          'VIZRA is developed and operated by VIZRA AI Creative Studio (founded by Aditya and co-founded by Anish). All privacy inquiries, data access requests, erasure requests, and grievance communications may be submitted through our official Contact & Privacy Request portal.',
+          `This Privacy Policy applies to the ${LEGAL_IDENTITY.platformName} web application hosted at ${SITE_URL}/, including public informational pages, documentation, blog articles, interactive tools, and the Omnia 1.0 AI creative workspace.`,
+          `VIZRA is developed and operated by ${LEGAL_IDENTITY.operatorDisplayName} (founded by ${LEGAL_IDENTITY.founder} and co-founded by ${LEGAL_IDENTITY.coFounder}).${LEGAL_IDENTITY.registeredAddress ? ` Registered address: ${LEGAL_IDENTITY.registeredAddress}.` : ''} Privacy, grievance, access, and erasure inquiries may be emailed directly to ${LEGAL_IDENTITY.privacyEmail} or submitted via our Contact & Privacy Request portal (${LEGAL_IDENTITY.contactPath}).${LEGAL_IDENTITY.dpoEmail ? ` Designated privacy/DPO contact: ${LEGAL_IDENTITY.dpoEmail}.` : ' Where a formal statutory Data Protection Officer (DPO) appointment is not listed, privacy inquiries are handled directly by the platform team at the contact above pending legal counsel review.'}`,
         ],
         callout: {
           tone: 'notice',
@@ -174,9 +175,9 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
           'VIZRA enforces Basic Consent Mode so optional analytics and advertising scripts do not execute before you grant consent for the relevant category:',
         ],
         bullets: [
-          'Google Tag Manager (GTM-PKHBJKZ2) & Google Consent Mode v2: Prior to any Google tag execution, VIZRA initializes Google Consent Mode v2 with analytics_storage, ad_storage, ad_user_data, ad_personalization, functionality_storage, and personalization_storage set to denied (with security_storage set to granted). GTM-PKHBJKZ2 (and optional GA4 measurement ID if configured via VITE_GA4_MEASUREMENT_ID) only loads after you explicitly grant Analytics or Advertising consent, and updates immediately if you withdraw consent.',
+          'Google Tag Manager (GTM-PKHBJKZ2) & Google Consent Mode v2: Prior to any Google tag execution, VIZRA initializes Google Consent Mode v2 with analytics_storage, ad_storage, ad_user_data, ad_personalization, functionality_storage, and personalization_storage set to denied (with security_storage set to granted) and pauses AdSense ad requests globally (pauseAdRequests = 1). GTM-PKHBJKZ2 (and optional GA4 measurement ID if configured via VITE_GA4_MEASUREMENT_ID) only loads on non-private routes after you explicitly grant Analytics or Advertising consent, and is removed immediately if you withdraw all optional consent or navigate into private workspace routes. Functional or workspace personalization preferences never enable ad_personalization.',
           'Vercel Web Analytics (@vercel/analytics): Strictly gated behind Analytics consent so zero optional analytics beacons fire before your choice.',
-          'Google AdSense (ca-pub-2808034055890408 — Pending Approval): VIZRA publishes /ads.txt and a non-tracking <meta name="google-adsense-account"> tag strictly on eligible public editorial pages (/, /features, /about, /docs, /knowledge, /blog, and /blog/*) for ownership verification. The adsbygoogle.js script does NOT load prior to explicit Advertising consent, and is strictly excluded from interactive workspaces, tools, roadmap, pricing, forms, legal pages, and minor/youth sessions (/ai, /studio, /workspace, /tools, /roadmap, /explore, /pricing, /free-ai-prompt-optimizer, /history, /settings, /parental-consent, /auth/*, /contact, and all policy pages). For visitors in the EEA, UK, or Switzerland, live Google AdSense serving requires external configuration of a Google-certified CMP supporting IAB TCF v2.2.',
+          'Google AdSense (ca-pub-2808034055890408 — Pending Approval): VIZRA publishes /ads.txt and a passive, non-tracking <meta name="google-adsense-account"> tag on public verification routes (/, /features, /about, /docs, /knowledge, /blog, and /blog/*) for ownership verification only. The adsbygoogle.js ad script does NOT load prior to explicit adult Advertising consent, and is strictly limited to editorial content routes (/docs, /knowledge, /blog, and /blog/*). Landing pages, interactive workspaces, tools, roadmap, pricing, forms, legal pages, and minor/youth sessions (/, /features, /about, /ai, /studio, /workspace, /tools, /roadmap, /explore, /pricing, /free-ai-prompt-optimizer, /history, /settings, /parental-consent, /auth/*, /contact, and all policy pages) never load adsbygoogle.js. For visitors in the EEA, UK, or Switzerland, live Google AdSense serving requires external configuration of a Google-certified CMP supporting IAB TCF v2.2.',
           'Optional Diagnostics (Sentry): Frontend exception tracking (@sentry/react) only runs if configured via environment variable and automatically scrubs PII fields before sending error reports.',
         ],
         links: [
@@ -556,9 +557,9 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
         ],
         bullets: [
           '1. Strictly Necessary (Always Active): Required for core security, Supabase Authentication session persistence, CSRF/SSRF defense, API rate-limiting, age-assurance routing, and saving your cookie consent decision and capability proof. Cannot be disabled because the platform cannot operate securely without them.',
-          '2. Functional (Opt-In): Remembers optional workspace conveniences across sessions, such as Dark/Light/System theme selection, UI audio cue mute state, Omnia language/response style presets, and local draft/history continuity.',
-          '3. Analytics (Opt-In): Controls optional consent-gated Google Tag Manager (GTM-PKHBJKZ2) analytics signals, optional GA4 measurement (when configured), and Vercel Web Analytics (@vercel/analytics), which runs cookieless and only after Analytics consent is granted.',
-          '4. Advertising (Opt-In): Controls consent-gated third-party advertising scripts strictly on eligible public editorial pages (/, /features, /about, /docs, /knowledge, /blog, and /blog/*) — specifically Google AdSense (ca-pub-2808034055890408, currently pending approval) — as well as Google Consent Mode v2 ad signaling (ad_storage, ad_user_data, ad_personalization). Advertising technologies are strictly excluded from interactive workspaces, tools, roadmap, pricing, forms, legal pages (/ai, /studio, /workspace, /tools, /roadmap, /explore, /pricing, /free-ai-prompt-optimizer, /history, /settings, /parental-consent, /auth/*, /contact, and all legal routes), and minor-flagged sessions.',
+          '2. Functional & Workspace Personalization (Opt-In): Remembers optional workspace conveniences across sessions, such as Dark/Light/System theme selection, UI audio cue mute state, Omnia language/response style presets, and local draft/history continuity (functionality_storage and personalization_storage). Enabling this category NEVER enables advertising cookies or ad_personalization.',
+          '3. Analytics (Opt-In): Controls optional consent-gated Google Tag Manager (GTM-PKHBJKZ2) analytics signals on non-private routes, optional GA4 measurement (when configured), and Vercel Web Analytics (@vercel/analytics), which runs only after Analytics consent is granted.',
+          '4. Advertising & Optional Ad Personalization (Opt-In): Controls consent-gated third-party advertising scripts strictly on public editorial content pages (/docs, /knowledge, /blog, and /blog/*) — specifically Google AdSense (ca-pub-2808034055890408, currently pending approval) — as well as Google Consent Mode v2 ad signaling (ad_storage, ad_user_data). Ad personalization (ad_personalization) has its own independent opt-in toggle and always requires Advertising consent. Advertising scripts are strictly excluded from landing pages, interactive workspaces, tools, roadmap, pricing, forms, legal pages (/, /features, /about, /ai, /studio, /workspace, /tools, /roadmap, /explore, /pricing, /free-ai-prompt-optimizer, /history, /settings, /parental-consent, /auth/*, /contact, and all legal routes), and minor-flagged sessions.',
         ],
       },
       {
@@ -718,7 +719,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
         paragraphs: [
           'VIZRA has submitted an application to participate in Google AdSense (publisher ID ca-pub-2808034055890408) and publishes an authorized seller file at /ads.txt alongside verification meta tags on eligible public indexable pages.',
           'Current Status — Pending Approval: Google AdSense is currently pending Google’s review and approval. VIZRA does not represent that Google AdSense is already approved or actively serving live ads. If approved and activated, Google and its third-party advertising partners may use cookies, web beacons, or device signals to deliver and measure personalized or non-personalized ads.',
-          'Before any AdSense script initializes, VIZRA sets Google Consent Mode v2 defaults to denied (ad_storage, ad_user_data, ad_personalization, analytics_storage) and sets non-personalized ad mode (requestNonPersonalizedAds = 1) unless you explicitly grant Advertising consent.',
+          'Before any AdSense script initializes, VIZRA sets Google Consent Mode v2 defaults to denied (ad_storage, ad_user_data, ad_personalization, analytics_storage), pauses ad requests globally (pauseAdRequests = 1), and sets non-personalized ad mode (requestNonPersonalizedAds = 1) unless you explicitly grant both Advertising and Ad Personalization consent.',
         ],
         links: [
           { label: 'How Google Uses Data on Partner Sites', href: 'https://policies.google.com/technologies/partner-sites' },
@@ -731,7 +732,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocKey, LegalDocumentDefinition> = {
         number: '3',
         title: 'Editorial-Only Eligibility, Protected Ad-Free Surfaces & Child Safety Exclusion',
         paragraphs: [
-          'VIZRA enforces centralized advertising eligibility (backed by client-side Auto Ads DOM protection and server/edge Content Security Policy isolation) so third-party advertising can ONLY load on meaningful public editorial pages (/, /features, /about, /docs, /knowledge, /blog, and /blog/*) after explicit adult Advertising consent:',
+          'VIZRA enforces centralized advertising eligibility (backed by client-side Auto Ads DOM protection and server/edge Content Security Policy isolation) so third-party advertising scripts can ONLY load on editorial content pages (/docs, /knowledge, /blog, and /blog/*) after explicit adult Advertising consent. Passive ownership verification meta tags appear on public verification routes (/, /features, /about, /docs, /knowledge, /blog, and /blog/*) without loading adsbygoogle.js on non-editorial pages:',
         ],
         bullets: [
           'Interactive Workspaces & Tools Excluded: Third-party advertising scripts and Auto Ads containers are strictly blocked on /ai (Omnia 1.0 chat & Live Voice), /studio, /workspace, /tools, /explore, /free-ai-prompt-optimizer, /history, /settings, /parental-consent, /auth/*, and diagnostic routes.',

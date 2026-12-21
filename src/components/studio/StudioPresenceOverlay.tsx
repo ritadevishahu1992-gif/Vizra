@@ -82,6 +82,10 @@ const RemoteCollaboratorCursor: React.FC<{
           <img
             src={peer.photoURL}
             alt=""
+            width={14}
+            height={14}
+            loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
             className="w-3.5 h-3.5 rounded-sm object-cover shrink-0 bg-black/20"
           />
@@ -266,6 +270,10 @@ export const StudioPresenceIndicator: React.FC<StudioPresenceIndicatorProps> = (
                   <img
                     src={peer.photoURL}
                     alt={peer.displayName}
+                    width={20}
+                    height={20}
+                    loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"
                   />
@@ -406,6 +414,10 @@ export const StudioPresenceIndicator: React.FC<StudioPresenceIndicatorProps> = (
                             <img
                               src={peer.photoURL}
                               alt={peer.displayName}
+                              width={20}
+                              height={20}
+                              loading="lazy"
+                              decoding="async"
                               referrerPolicy="no-referrer"
                               className="w-full h-full object-cover"
                             />

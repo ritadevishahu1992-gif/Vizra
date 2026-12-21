@@ -71,6 +71,7 @@ export const REDIRECT_ALIASES: Record<string, string> = {
   '/terms': '/terms-and-conditions',
   '/privacy': '/privacy-policy',
   '/cookies': '/cookie-policy',
+  '/disclaimer': '/ai-disclaimer',
   '/dashboard': '/workspace',
   '/crawler-audit': '/seo-diagnostics',
   '/canva-alternative': '/vizra-vs-canva',
@@ -1003,7 +1004,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
   },
   '/authors/anish': {
     canonicalPath: '/authors/anish',
-    title: 'Anish — Technical Accuracy Reviewer & Final Editorial Approver — VIZRA',
+    title: 'Anish — Technical Reviewer & Editorial Approver — VIZRA',
     description:
       'Editorial profile for Anish, Co-Founder of VIZRA, covering technical accuracy review, QA collaboration, and joint final human editorial approval responsibilities.',
     isIndexable: true,
@@ -1311,7 +1312,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     canonicalPath: '/collaborations',
     title: 'Collaborations & Running Partnerships — VIZRA AI Creative Studio',
     description:
-      'Explore VIZRA’s running collaborations including VIZRA × ChatGPT, with transparent breakdowns of the features users get and the strategic features VIZRA gets in every partnership.',
+      'Explore VIZRA collaborations including VIZRA × ChatGPT, with clear breakdowns of user features and strategic partnership benefits.',
     isIndexable: false,
     robots: 'noindex, follow',
     ogType: 'website',
@@ -1374,9 +1375,13 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
         {
           heading: 'Explore All 13 Knowledge Guides',
           body: 'Each page provides canonical metadata, last updated dates, verified operational facts, and related documentation links:',
-          bullets: KNOWLEDGE_PAGES.map(
-            (page) => `${page.title} (${page.path}): ${page.description}`
-          ),
+          articleLinks: KNOWLEDGE_PAGES.map((page) => ({
+            href: page.path,
+            title: page.title,
+            category: page.category,
+            date: page.lastUpdated,
+            excerpt: page.description,
+          })),
         },
       ],
     },
@@ -1728,7 +1733,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
         },
         {
           heading: '2. Advertising & Analytics Gating: GTM Basic Consent Mode & Google AdSense (Pending Review)',
-          body: 'Google Consent Mode v2 initializes all optional storage signals to denied before any Google tag executes. Google Tag Manager (`GTM-PKHBJKZ2`) and Google AdSense (`ca-pub-2808034055890408`, pending review) only execute after explicit adult user consent, and AdSense is restricted exclusively to public editorial routes (`/`, `/features`, `/about`, `/docs`, `/knowledge`, `/blog`, `/blog/*`). Interactive workspaces, tools, roadmap, pricing, legal pages, `/contact`, and minor-flagged sessions (`/ai`, `/studio`, `/workspace`, `/tools`, `/roadmap`, `/explore`, `/pricing`, `/free-ai-prompt-optimizer`, `/history`, `/settings`) are strictly excluded. Serving AdSense in the EEA, UK, or Switzerland requires enabling a Google-certified IAB TCF v2.2 CMP.',
+          body: 'Google Consent Mode v2 initializes all optional storage signals to denied before any Google tag executes. Google Tag Manager (`GTM-PKHBJKZ2`) loads strictly after explicit Analytics or Advertising consent on non-private routes, and Google AdSense (`ca-pub-2808034055890408`, pending review) loads strictly after explicit adult Advertising consent on editorial routes (`/docs`, `/knowledge`, `/blog`, `/blog/*`). Interactive workspaces, landing pages, tools, roadmap, pricing, legal pages, `/contact`, and minor-flagged sessions (`/ai`, `/studio`, `/workspace`, `/tools`, `/roadmap`, `/explore`, `/pricing`, `/free-ai-prompt-optimizer`, `/history`, `/settings`) never load AdSense ad scripts. Serving AdSense in the EEA, UK, or Switzerland requires enabling a Google-certified IAB TCF v2.2 CMP.',
         },
         {
           heading: '3. Subprocessors & Privacy Request Center',
@@ -1820,7 +1825,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     canonicalPath: '/ai-disclaimer',
     title: 'AI Content Disclaimer — Omnia 1.0 & VIZRA AI Creative Studio',
     description:
-      'AI disclaimer explaining probabilistic Omnia 1.0 outputs, independent verification requirements, no medical/legal/financial advice, user responsibility, and AI provenance.',
+      'AI disclaimer detailing probabilistic Omnia 1.0 outputs, verification rules, no professional advice, user responsibility, and provenance.',
     isIndexable: false,
     robots: 'noindex, follow',
     ogType: 'website',
@@ -1853,7 +1858,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     canonicalPath: '/acceptable-use-policy',
     title: 'Acceptable Use Policy — VIZRA AI Creative Studio',
     description:
-      'Platform safety standards and Acceptable Use Policy for VIZRA and Omnia 1.0, prohibiting illegal content, AI abuse, security exploitation, spam, IP infringement, and safety bypasses.',
+      'Acceptable Use Policy for VIZRA and Omnia 1.0, prohibiting illegal content, AI abuse, exploits, spam, IP infringement, and safety bypasses.',
     isIndexable: false,
     robots: 'noindex, follow',
     ogType: 'website',
@@ -1880,9 +1885,9 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
   },
   '/childrens-privacy': {
     canonicalPath: '/childrens-privacy',
-    title: "Children's Privacy Policy & Age Eligibility — VIZRA AI Creative Studio",
+    title: "Children's Privacy & Age Eligibility — VIZRA",
     description:
-      'VIZRA Children’s Privacy Policy detailing under-13 prohibition, Omnia Youth safeguards, zero behavioral profiling or targeted advertising for minors, and verifiable parental consent boundaries.',
+      'VIZRA Children’s Privacy Policy: under-13 ban, Omnia Youth safeguards, zero targeted ads or profiling for minors, and parental consent.',
     isIndexable: false,
     robots: 'noindex, follow',
     ogType: 'website',
@@ -1911,7 +1916,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     canonicalPath: '/data-deletion',
     title: 'Account & Data Deletion Guide — VIZRA AI Creative Studio',
     description:
-      'Step-by-step guide to permanently delete your VIZRA account and workspace data via self-service Settings or manual request, including exact deleted stores and retention limits.',
+      'Guide to permanently deleting your VIZRA account and workspace data via Settings or manual request, with deleted stores and retention limits.',
     isIndexable: false,
     robots: 'noindex, follow',
     ogType: 'website',
@@ -2082,7 +2087,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     canonicalPath: '/ai-creative-studio',
     title: 'AI Creative Studio for Modern Workflows — VIZRA',
     description:
-      'Discover VIZRA, a browser-based AI creative studio uniting Omnia 1.0 chat, verified citations, React/GLSL shaders, visual synthesis, Lyria 3 audio, and 10-stage workflows.',
+      'Browser-based AI creative studio uniting Omnia 1.0 chat, verified citations, React/GLSL shaders, visuals, Lyria 3 audio, and 10-stage workflows.',
     isIndexable: false,
     robots: 'noindex, follow',
     ogType: 'website',
@@ -2152,7 +2157,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     canonicalPath: '/ai-workspace-for-creators',
     title: 'AI Workspace for Creators & Multi-Stage Projects — VIZRA',
     description:
-      'Replace scattered AI chats with VIZRA’s unified AI workspace for creators: 10-stage project pipelines, 5-file brief audits, 25 MB local RAG, and verified search citations.',
+      'Replace scattered AI chats with VIZRA’s creator workspace: 10-stage pipelines, 5-file brief audits, 25 MB local RAG, and verified citations.',
     isIndexable: false,
     robots: 'noindex, follow',
     ogType: 'website',
@@ -2266,7 +2271,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     canonicalPath: '/ai-assistant-for-creative-work',
     title: 'AI Assistant for Creative Work — Omnia 1.0 by VIZRA',
     description:
-      'Meet Omnia 1.0, an AI assistant for creative and technical work with Quick, Think, Research, Code, and Analyze modes, verified HTTPS citations, and EN/HI/Hinglish fluency.',
+      'Omnia 1.0 AI assistant with Quick, Think, Research, Code, and Analyze modes, verified HTTPS citations, and EN/HI/Hinglish fluency.',
     isIndexable: false,
     robots: 'noindex, follow',
     ogType: 'website',
@@ -2323,7 +2328,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     canonicalPath: '/alternatives',
     title: 'VIZRA Alternatives & Creative AI Comparisons (2026)',
     description:
-      'Honest, verified 2026 comparisons of VIZRA vs Canva, Runway, Krea AI, and Adobe Express. See pricing, live capabilities, tradeoffs, and which platform fits your workflow.',
+      'Honest 2026 comparisons of VIZRA vs Canva, Runway, Krea AI, and Adobe Express covering pricing, live features, tradeoffs, and workflows.',
     isIndexable: false,
     robots: 'noindex, follow',
     ogType: 'website',
@@ -2417,7 +2422,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     canonicalPath: '/vizra-vs-runway',
     title: 'VIZRA vs Runway (2026): Creative Studio vs AI Video',
     description:
-      'Transparent VIZRA vs Runway comparison (verified Nov 2026): Runway leads in live Gen-4.5 AI video ($15–$95/mo), while VIZRA leads in unified reasoning, shaders, research & audio.',
+      'VIZRA vs Runway (2026): Runway leads in live Gen-4.5 AI video ($15–$95/mo), while VIZRA leads in reasoning, shaders, research, and audio.',
     isIndexable: false,
     robots: 'noindex, follow',
     ogType: 'website',
@@ -2476,7 +2481,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     canonicalPath: '/vizra-vs-krea-ai',
     title: 'VIZRA vs Krea AI (2026): Workspace vs Real-Time Canvas',
     description:
-      'Compare VIZRA vs Krea AI with verified 2026 pricing (~$9–$105/mo Krea compute units) and honest tradeoffs between real-time LoRA painting and VIZRA’s multimodal creative studio.',
+      'Compare VIZRA vs Krea AI with 2026 pricing (~$9–$105/mo) and tradeoffs between real-time LoRA canvas and VIZRA’s multimodal studio.',
     isIndexable: false,
     robots: 'noindex, follow',
     ogType: 'website',
@@ -2535,7 +2540,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     canonicalPath: '/free-ai-prompt-optimizer',
     title: 'Free AI Prompt Optimizer for Creators (No Sign-Up) — VIZRA',
     description:
-      'Optimize creative AI prompts free with zero sign-up. Structure motion design, art direction, GLSL shader, storyboard, research, and Lyria 3 music prompts with instant copy.',
+      'Optimize creative AI prompts free without sign-up. Structure motion, art direction, GLSL shader, storyboard, research, and music prompts.',
     isIndexable: true,
     robots: 'index, follow',
     ogType: 'website',

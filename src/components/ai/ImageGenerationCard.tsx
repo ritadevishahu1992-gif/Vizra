@@ -317,6 +317,10 @@ export const ImageGenerationCard: React.FC<ImageGenerationCardProps> = ({
           <img
             src={imageUrl}
             alt={prompt}
+            width={1024}
+            height={576}
+            loading="lazy"
+            decoding="async"
             className="w-full max-h-[380px] object-cover block"
           />
         ) : (

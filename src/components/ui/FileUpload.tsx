@@ -409,6 +409,10 @@ export const FileUpload: React.FC<FileUploadProps> = ({
                       <img
                         src={rec.attachment.previewUrl}
                         alt={rec.name}
+                        width={36}
+                        height={36}
+                        loading="lazy"
+                        decoding="async"
                         className="w-9 h-9 rounded-lg object-cover border border-white/[0.1] shrink-0"
                       />
                     ) : (

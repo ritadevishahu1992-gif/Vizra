@@ -6,6 +6,7 @@ import { VizraLogo } from '../VizraLogo';
 import { openCookiePreferencesModal } from '../ui/CookieConsent';
 import { useOnboarding } from '../../context/OnboardingContext';
 import type { RouteSeoPayload } from '../../seo/routeMetadata';
+import { LEGAL_IDENTITY } from '../../config/legalIdentity';
 
 export interface BlogPageShellProps {
   title: string;
@@ -98,9 +99,7 @@ export const BlogPageShell: React.FC<BlogPageShellProps> = ({
   const location = useLocation();
   const { openOnboarding } = useOnboarding();
   const isInitialMountRef = useRef(true);
-  const legalEntityDisplay =
-    (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_LEGAL_ENTITY_NAME ||
-    'VIZRA AI Creative Studio';
+  const legalEntityDisplay = LEGAL_IDENTITY.operatorDisplayName;
 
   useEffect(() => {
     const isInitial = isInitialMountRef.current;
@@ -241,12 +240,12 @@ export const BlogPageShell: React.FC<BlogPageShellProps> = ({
               &copy; {new Date().getFullYear()} {legalEntityDisplay}. All rights reserved.
             </p>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-              <Link
-                to="/sitemap.xml"
+              <a
+                href="/sitemap.xml"
                 className="min-h-[44px] sm:min-h-[36px] inline-flex items-center hover:text-[#1F2328] transition-colors"
               >
                 Sitemap
-              </Link>
+              </a>
               <Link
                 to="/editorial-policy"
                 className="min-h-[44px] sm:min-h-[36px] inline-flex items-center hover:text-[#1F2328] transition-colors"

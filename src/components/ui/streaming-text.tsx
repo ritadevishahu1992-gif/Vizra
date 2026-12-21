@@ -126,6 +126,10 @@ function SourceChip({ source }: { source: StreamingSource }) {
         <img
           src={source.image}
           alt=""
+          width={12}
+          height={12}
+          loading="lazy"
+          decoding="async"
           className="source-avatar size-3 rounded-[3px] object-cover"
         />
       ) : (
@@ -284,6 +288,10 @@ function StreamingTextPreview({ className }: { className?: string }) {
                 key={source.domain}
                 src={source.image}
                 alt=""
+                width={14}
+                height={14}
+                loading="lazy"
+                decoding="async"
                 className="source-avatar size-3.5 rounded-full bg-surface shadow-[0_0_0_1.5px_var(--canvas)]"
               />
             ))}
@@ -315,6 +323,10 @@ function StreamingTextPreview({ className }: { className?: string }) {
                 <img
                   src={source.image}
                   alt=""
+                  width={16}
+                  height={16}
+                  loading="lazy"
+                  decoding="async"
                   className="source-avatar size-4 rounded-[4px]"
                 />
                 <span className="animated-underline">{source.name}</span>
@@ -563,6 +575,10 @@ function LiveStreamingText({
                         key={source.domain + source.href}
                         src={source.image}
                         alt=""
+                        width={14}
+                        height={14}
+                        loading="lazy"
+                        decoding="async"
                         className="source-avatar size-3.5 rounded-full bg-surface shadow-[0_0_0_1.5px_var(--canvas)] object-cover"
                       />
                     ) : (
@@ -605,6 +621,10 @@ function LiveStreamingText({
                         <img
                           src={source.image}
                           alt=""
+                          width={16}
+                          height={16}
+                          loading="lazy"
+                          decoding="async"
                           className="source-avatar size-4 rounded-[4px] object-cover"
                         />
                       ) : (

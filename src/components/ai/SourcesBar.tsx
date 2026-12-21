@@ -140,6 +140,10 @@ export const SourcesBar: React.FC<SourcesBarProps> = ({
                       <img
                         src={src.favicon}
                         alt=""
+                        width={14}
+                        height={14}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-contain"
                         onError={(e) => {
                           // Hide image and fall back to globe icon

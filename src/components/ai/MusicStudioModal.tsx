@@ -286,6 +286,10 @@ export const MusicStudioModal: React.FC<MusicStudioModalProps> = ({
                   <img
                     src={imagePreview}
                     alt="Inspiration"
+                    width={56}
+                    height={56}
+                    loading="lazy"
+                    decoding="async"
                     className="w-14 h-14 rounded-xl object-cover border border-neutral-800"
                   />
                   <div className="flex-1 min-w-0 text-xs">

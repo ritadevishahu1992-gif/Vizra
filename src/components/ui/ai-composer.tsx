@@ -329,6 +329,10 @@ export function ComposerFileChip({
         <img
           src={previewUrl}
           alt={file.name}
+          width={24}
+          height={24}
+          loading="lazy"
+          decoding="async"
           className="size-6 shrink-0 rounded-lg object-cover border border-line"
         />
       ) : (

@@ -5,6 +5,7 @@ import { PageLayout } from '../components/PageLayout';
 
 export const NotFoundPage: React.FC = () => {
   const location = useLocation();
+  const isLiveRoute = /^\/live(\/|$)/i.test(location.pathname);
 
   const quickDestinations = [
     {
@@ -43,12 +44,28 @@ export const NotFoundPage: React.FC = () => {
       <section className="pt-32 md:pt-40 pb-24 px-6 sm:px-10 lg:px-16 max-w-5xl mx-auto">
         <div className="p-8 sm:p-12 rounded-3xl bg-[#111111] border border-white/[0.08] space-y-8">
           <div className="space-y-4 max-w-2xl">
-            <div className="typo-eyebrow">HTTP 404 · Route Not Found</div>
+            <div className="typo-eyebrow">
+              {isLiveRoute ? 'HTTP 404 · Live Voice Moved' : 'HTTP 404 · Route Not Found'}
+            </div>
             <h1 className="typo-page-title">
-              This route does not exist in the Vizra workspace.
+              {isLiveRoute
+                ? 'Live Voice is now inside the Omnia workspace.'
+                : 'This route does not exist in the Vizra workspace.'}
             </h1>
             <p className="typo-body">
-              The path <code className="px-2 py-0.5 rounded bg-[#090909] border border-white/[0.1] font-mono text-xs text-[#EB3B2D]">{location.pathname}</code> could not be resolved. Choose a verified destination below or return home.
+              {isLiveRoute ? (
+                <>
+                  There is no standalone page at{' '}
+                  <code className="px-2 py-0.5 rounded bg-[#090909] border border-white/[0.1] font-mono text-xs text-[#EB3B2D]">{location.pathname}</code>.
+                  Real-time Live Voice runs directly inside <strong className="text-white">Omnia AI (/ai)</strong> for verified adult (18+) accounts.
+                </>
+              ) : (
+                <>
+                  The path{' '}
+                  <code className="px-2 py-0.5 rounded bg-[#090909] border border-white/[0.1] font-mono text-xs text-[#EB3B2D]">{location.pathname}</code>{' '}
+                  could not be resolved. Choose a verified destination below or return home.
+                </>
+              )}
             </p>
 
             <div className="pt-2 flex flex-wrap items-center gap-3">

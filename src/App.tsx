@@ -401,6 +401,10 @@ export default function App() {
                 />
                 <Route path="/advertising-disclosure" element={<LegalPage />} />
                 <Route path="/ai-disclaimer" element={<LegalPage />} />
+                <Route
+                  path="/disclaimer"
+                  element={<RedirectAlias to="/ai-disclaimer" />}
+                />
                 <Route path="/acceptable-use-policy" element={<LegalPage />} />
                 <Route path="/childrens-privacy" element={<LegalPage />} />
                 <Route path="/data-deletion" element={<LegalPage />} />

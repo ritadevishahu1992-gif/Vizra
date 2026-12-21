@@ -3019,6 +3019,11 @@ var chatRateLimiter = new SlidingWindowRateLimiter({
   max: 60,
   name: "chat"
 });
+var guestChatRateLimiter = new SlidingWindowRateLimiter({
+  windowMs: 15 * 60 * 1e3,
+  max: 25,
+  name: "guest_chat"
+});
 var scienceRateLimiter = new SlidingWindowRateLimiter({
   windowMs: 60 * 1e3,
   max: 60,
@@ -52475,32 +52480,6 @@ function normalizeRoutePath(pathname) {
   const clean = (pathname || "/").split("?")[0].split("#")[0].replace(/\/+$/, "");
   return clean === "" ? "/" : clean.toLowerCase();
 }
-function isInteractiveAppRoute(pathname) {
-  const normalized = normalizeRoutePath(pathname);
-  const interactivePrefixes = [
-    "/ai",
-    "/live",
-    "/workspace",
-    "/studio",
-    "/tools",
-    "/explore",
-    "/free-ai-prompt-optimizer",
-    "/history",
-    "/settings",
-    "/dashboard",
-    "/auth",
-    "/login",
-    "/signup",
-    "/register",
-    "/parental-consent",
-    "/admin",
-    "/seo-diagnostics",
-    "/crawler-audit"
-  ];
-  return interactivePrefixes.some(
-    (prefix) => normalized === prefix || normalized.startsWith(`${prefix}/`)
-  );
-}
 function getAdExclusionReason(pathname) {
   const normalized = normalizeRoutePath(pathname);
   if (normalized === "/") {
@@ -52524,12 +52503,22 @@ function getAdExclusionReason(pathname) {
 function isAdEligibleRoute(pathname) {
   return getAdExclusionReason(pathname) === null;
 }
+var ADSENSE_VERIFICATION_META_EXACT_PATHS = /* @__PURE__ */ new Set([
+  "/",
+  "/features",
+  "/about",
+  "/docs",
+  "/knowledge",
+  "/blog"
+]);
 function isAdSenseVerificationMetaAllowed(pathname) {
   const normalized = normalizeRoutePath(pathname);
-  if (!normalized || normalized === "/__404__" || normalized === "/api" || normalized.startsWith("/api/") || normalized === "/ai-information" || normalized.startsWith("/ai-information/") || isInteractiveAppRoute(normalized)) {
-    return false;
+  if (ADSENSE_VERIFICATION_META_EXACT_PATHS.has(normalized)) {
+    return true;
   }
-  return true;
+  return AD_ELIGIBLE_EDITORIAL_PREFIXES.some(
+    (prefix) => normalized.startsWith(prefix) && normalized.length > prefix.length
+  );
 }
 
 // src/utils/adConsentController.ts
@@ -52876,7 +52865,7 @@ var BASELINE_INTEGRATED_MODELS = [
     contextWindow: 131072,
     pricingCategory: "tiered_platform",
     lastVerifiedAt: KNOWLEDGE_LAST_UPDATED,
-    usageRestrictions: "Authenticated Omnia Adult (18+) only via /live"
+    usageRestrictions: "Authenticated Omnia Adult (18+) only inside /ai"
   },
   {
     uid: "google_gemini:lyria-3-clip-preview",
@@ -52969,7 +52958,7 @@ var KNOWLEDGE_PAGES = [
           `Official Website: ${SITE_URL}/`,
           "Public Launch Date: November 11, 2026",
           "Leadership: Aditya (Founder \u2014 AI Developer, Product Architect, Creator) and Anish (Co-Founder \u2014 Development Collaborator & Technical Accuracy Reviewer)",
-          "Editorial & Research Output: 30 audited AI & ML technical monographs localized across 105 world languages (/blog)"
+          "Editorial & Research Output: 32 audited AI & ML technical monographs localized across 105 world languages (/blog)"
         ]
       },
       {
@@ -53353,7 +53342,7 @@ var KNOWLEDGE_PAGES = [
         body: "Key documented releases in the VIZRA platform changelog:",
         bullets: [
           "2026-11-11: Public launch of VIZRA AI Creative Studio and Omnia 1.0 workspace.",
-          "2026-11-30: Completion of 30 fact-checked technical AI & ML monographs (/blog).",
+          "2026-11-30: Completion of 32 fact-checked technical AI & ML monographs (/blog).",
           "2026-12-03: Publication of Editorial Policy and human governance profiles (/editorial-policy, /authors).",
           "2026-12-06: Privacy, Cookie Consent Mode v2, Age Assurance, and Multi-Provider Failover v1.0.",
           "2026-12-07: 105-language blog localization, public /knowledge hub, /compare page, and /achievements page."
@@ -54095,6 +54084,7 @@ var REDIRECT_ALIASES = {
   "/terms": "/terms-and-conditions",
   "/privacy": "/privacy-policy",
   "/cookies": "/cookie-policy",
+  "/disclaimer": "/ai-disclaimer",
   "/dashboard": "/workspace",
   "/crawler-audit": "/seo-diagnostics",
   "/canva-alternative": "/vizra-vs-canva",
@@ -54870,7 +54860,7 @@ var ROUTE_DEFINITIONS = {
   },
   "/authors/anish": {
     canonicalPath: "/authors/anish",
-    title: "Anish \u2014 Technical Accuracy Reviewer & Final Editorial Approver \u2014 VIZRA",
+    title: "Anish \u2014 Technical Reviewer & Editorial Approver \u2014 VIZRA",
     description: "Editorial profile for Anish, Co-Founder of VIZRA, covering technical accuracy review, QA collaboration, and joint final human editorial approval responsibilities.",
     isIndexable: true,
     robots: "index, follow",
@@ -55169,7 +55159,7 @@ var ROUTE_DEFINITIONS = {
   "/collaborations": {
     canonicalPath: "/collaborations",
     title: "Collaborations & Running Partnerships \u2014 VIZRA AI Creative Studio",
-    description: "Explore VIZRA\u2019s running collaborations including VIZRA \xD7 ChatGPT, with transparent breakdowns of the features users get and the strategic features VIZRA gets in every partnership.",
+    description: "Explore VIZRA collaborations including VIZRA \xD7 ChatGPT, with clear breakdowns of user features and strategic partnership benefits.",
     isIndexable: false,
     robots: "noindex, follow",
     ogType: "website",
@@ -55230,9 +55220,13 @@ var ROUTE_DEFINITIONS = {
         {
           heading: "Explore All 13 Knowledge Guides",
           body: "Each page provides canonical metadata, last updated dates, verified operational facts, and related documentation links:",
-          bullets: KNOWLEDGE_PAGES.map(
-            (page) => `${page.title} (${page.path}): ${page.description}`
-          )
+          articleLinks: KNOWLEDGE_PAGES.map((page) => ({
+            href: page.path,
+            title: page.title,
+            category: page.category,
+            date: page.lastUpdated,
+            excerpt: page.description
+          }))
         }
       ]
     }
@@ -55569,7 +55563,7 @@ var ROUTE_DEFINITIONS = {
         },
         {
           heading: "2. Advertising & Analytics Gating: GTM Basic Consent Mode & Google AdSense (Pending Review)",
-          body: "Google Consent Mode v2 initializes all optional storage signals to denied before any Google tag executes. Google Tag Manager (`GTM-PKHBJKZ2`) and Google AdSense (`ca-pub-2808034055890408`, pending review) only execute after explicit adult user consent, and AdSense is restricted exclusively to public editorial routes (`/`, `/features`, `/about`, `/docs`, `/knowledge`, `/blog`, `/blog/*`). Interactive workspaces, tools, roadmap, pricing, legal pages, `/contact`, and minor-flagged sessions (`/ai`, `/studio`, `/workspace`, `/tools`, `/roadmap`, `/explore`, `/pricing`, `/free-ai-prompt-optimizer`, `/history`, `/settings`) are strictly excluded. Serving AdSense in the EEA, UK, or Switzerland requires enabling a Google-certified IAB TCF v2.2 CMP."
+          body: "Google Consent Mode v2 initializes all optional storage signals to denied before any Google tag executes. Google Tag Manager (`GTM-PKHBJKZ2`) loads strictly after explicit Analytics or Advertising consent on non-private routes, and Google AdSense (`ca-pub-2808034055890408`, pending review) loads strictly after explicit adult Advertising consent on editorial routes (`/docs`, `/knowledge`, `/blog`, `/blog/*`). Interactive workspaces, landing pages, tools, roadmap, pricing, legal pages, `/contact`, and minor-flagged sessions (`/ai`, `/studio`, `/workspace`, `/tools`, `/roadmap`, `/explore`, `/pricing`, `/free-ai-prompt-optimizer`, `/history`, `/settings`) never load AdSense ad scripts. Serving AdSense in the EEA, UK, or Switzerland requires enabling a Google-certified IAB TCF v2.2 CMP."
         },
         {
           heading: "3. Subprocessors & Privacy Request Center",
@@ -55658,7 +55652,7 @@ var ROUTE_DEFINITIONS = {
   "/ai-disclaimer": {
     canonicalPath: "/ai-disclaimer",
     title: "AI Content Disclaimer \u2014 Omnia 1.0 & VIZRA AI Creative Studio",
-    description: "AI disclaimer explaining probabilistic Omnia 1.0 outputs, independent verification requirements, no medical/legal/financial advice, user responsibility, and AI provenance.",
+    description: "AI disclaimer detailing probabilistic Omnia 1.0 outputs, verification rules, no professional advice, user responsibility, and provenance.",
     isIndexable: false,
     robots: "noindex, follow",
     ogType: "website",
@@ -55690,7 +55684,7 @@ var ROUTE_DEFINITIONS = {
   "/acceptable-use-policy": {
     canonicalPath: "/acceptable-use-policy",
     title: "Acceptable Use Policy \u2014 VIZRA AI Creative Studio",
-    description: "Platform safety standards and Acceptable Use Policy for VIZRA and Omnia 1.0, prohibiting illegal content, AI abuse, security exploitation, spam, IP infringement, and safety bypasses.",
+    description: "Acceptable Use Policy for VIZRA and Omnia 1.0, prohibiting illegal content, AI abuse, exploits, spam, IP infringement, and safety bypasses.",
     isIndexable: false,
     robots: "noindex, follow",
     ogType: "website",
@@ -55717,8 +55711,8 @@ var ROUTE_DEFINITIONS = {
   },
   "/childrens-privacy": {
     canonicalPath: "/childrens-privacy",
-    title: "Children's Privacy Policy & Age Eligibility \u2014 VIZRA AI Creative Studio",
-    description: "VIZRA Children\u2019s Privacy Policy detailing under-13 prohibition, Omnia Youth safeguards, zero behavioral profiling or targeted advertising for minors, and verifiable parental consent boundaries.",
+    title: "Children's Privacy & Age Eligibility \u2014 VIZRA",
+    description: "VIZRA Children\u2019s Privacy Policy: under-13 ban, Omnia Youth safeguards, zero targeted ads or profiling for minors, and parental consent.",
     isIndexable: false,
     robots: "noindex, follow",
     ogType: "website",
@@ -55746,7 +55740,7 @@ var ROUTE_DEFINITIONS = {
   "/data-deletion": {
     canonicalPath: "/data-deletion",
     title: "Account & Data Deletion Guide \u2014 VIZRA AI Creative Studio",
-    description: "Step-by-step guide to permanently delete your VIZRA account and workspace data via self-service Settings or manual request, including exact deleted stores and retention limits.",
+    description: "Guide to permanently deleting your VIZRA account and workspace data via Settings or manual request, with deleted stores and retention limits.",
     isIndexable: false,
     robots: "noindex, follow",
     ogType: "website",
@@ -55910,7 +55904,7 @@ var ROUTE_DEFINITIONS = {
   "/ai-creative-studio": {
     canonicalPath: "/ai-creative-studio",
     title: "AI Creative Studio for Modern Workflows \u2014 VIZRA",
-    description: "Discover VIZRA, a browser-based AI creative studio uniting Omnia 1.0 chat, verified citations, React/GLSL shaders, visual synthesis, Lyria 3 audio, and 10-stage workflows.",
+    description: "Browser-based AI creative studio uniting Omnia 1.0 chat, verified citations, React/GLSL shaders, visuals, Lyria 3 audio, and 10-stage workflows.",
     isIndexable: false,
     robots: "noindex, follow",
     ogType: "website",
@@ -55979,7 +55973,7 @@ var ROUTE_DEFINITIONS = {
   "/ai-workspace-for-creators": {
     canonicalPath: "/ai-workspace-for-creators",
     title: "AI Workspace for Creators & Multi-Stage Projects \u2014 VIZRA",
-    description: "Replace scattered AI chats with VIZRA\u2019s unified AI workspace for creators: 10-stage project pipelines, 5-file brief audits, 25 MB local RAG, and verified search citations.",
+    description: "Replace scattered AI chats with VIZRA\u2019s creator workspace: 10-stage pipelines, 5-file brief audits, 25 MB local RAG, and verified citations.",
     isIndexable: false,
     robots: "noindex, follow",
     ogType: "website",
@@ -56091,7 +56085,7 @@ var ROUTE_DEFINITIONS = {
   "/ai-assistant-for-creative-work": {
     canonicalPath: "/ai-assistant-for-creative-work",
     title: "AI Assistant for Creative Work \u2014 Omnia 1.0 by VIZRA",
-    description: "Meet Omnia 1.0, an AI assistant for creative and technical work with Quick, Think, Research, Code, and Analyze modes, verified HTTPS citations, and EN/HI/Hinglish fluency.",
+    description: "Omnia 1.0 AI assistant with Quick, Think, Research, Code, and Analyze modes, verified HTTPS citations, and EN/HI/Hinglish fluency.",
     isIndexable: false,
     robots: "noindex, follow",
     ogType: "website",
@@ -56147,7 +56141,7 @@ var ROUTE_DEFINITIONS = {
   "/alternatives": {
     canonicalPath: "/alternatives",
     title: "VIZRA Alternatives & Creative AI Comparisons (2026)",
-    description: "Honest, verified 2026 comparisons of VIZRA vs Canva, Runway, Krea AI, and Adobe Express. See pricing, live capabilities, tradeoffs, and which platform fits your workflow.",
+    description: "Honest 2026 comparisons of VIZRA vs Canva, Runway, Krea AI, and Adobe Express covering pricing, live features, tradeoffs, and workflows.",
     isIndexable: false,
     robots: "noindex, follow",
     ogType: "website",
@@ -56239,7 +56233,7 @@ var ROUTE_DEFINITIONS = {
   "/vizra-vs-runway": {
     canonicalPath: "/vizra-vs-runway",
     title: "VIZRA vs Runway (2026): Creative Studio vs AI Video",
-    description: "Transparent VIZRA vs Runway comparison (verified Nov 2026): Runway leads in live Gen-4.5 AI video ($15\u2013$95/mo), while VIZRA leads in unified reasoning, shaders, research & audio.",
+    description: "VIZRA vs Runway (2026): Runway leads in live Gen-4.5 AI video ($15\u2013$95/mo), while VIZRA leads in reasoning, shaders, research, and audio.",
     isIndexable: false,
     robots: "noindex, follow",
     ogType: "website",
@@ -56297,7 +56291,7 @@ var ROUTE_DEFINITIONS = {
   "/vizra-vs-krea-ai": {
     canonicalPath: "/vizra-vs-krea-ai",
     title: "VIZRA vs Krea AI (2026): Workspace vs Real-Time Canvas",
-    description: "Compare VIZRA vs Krea AI with verified 2026 pricing (~$9\u2013$105/mo Krea compute units) and honest tradeoffs between real-time LoRA painting and VIZRA\u2019s multimodal creative studio.",
+    description: "Compare VIZRA vs Krea AI with 2026 pricing (~$9\u2013$105/mo) and tradeoffs between real-time LoRA canvas and VIZRA\u2019s multimodal studio.",
     isIndexable: false,
     robots: "noindex, follow",
     ogType: "website",
@@ -56355,7 +56349,7 @@ var ROUTE_DEFINITIONS = {
   "/free-ai-prompt-optimizer": {
     canonicalPath: "/free-ai-prompt-optimizer",
     title: "Free AI Prompt Optimizer for Creators (No Sign-Up) \u2014 VIZRA",
-    description: "Optimize creative AI prompts free with zero sign-up. Structure motion design, art direction, GLSL shader, storyboard, research, and Lyria 3 music prompts with instant copy.",
+    description: "Optimize creative AI prompts free without sign-up. Structure motion, art direction, GLSL shader, storyboard, research, and music prompts.",
     isIndexable: true,
     robots: "index, follow",
     ogType: "website",
@@ -64457,6 +64451,36 @@ data: ${JSON.stringify(data)}
     req.user = verified;
     return { allowed: true, uid: verified.uid, auth: verified };
   }
+  async function allowGuestOrVerifiedSessionForChat(req, res, requestId) {
+    const authHeader = req.headers.authorization;
+    if (authHeader && authHeader.startsWith("Bearer ")) {
+      const verified = await requireVerifiedSessionForPaidAi(req, res, requestId);
+      if (!verified.allowed) {
+        return { allowed: false, isGuest: false };
+      }
+      return { allowed: true, isGuest: false, uid: verified.uid, auth: verified.auth };
+    }
+    const guestKey = `guest_chat:${resolveChatCallerKey(req)}`;
+    const guestLimit = await guestChatRateLimiter.checkAsync(guestKey, 25);
+    res.setHeader("X-Vizra-Auth-Mode", "guest");
+    res.setHeader("X-RateLimit-Limit", String(guestLimit.limit));
+    res.setHeader("X-RateLimit-Remaining", String(guestLimit.remaining));
+    if (!guestLimit.allowed) {
+      const retryAfterSec = Math.max(1, Math.ceil(guestLimit.resetMs / 1e3));
+      res.setHeader("Retry-After", String(retryAfterSec));
+      sendSafeErrorResponse(res, {
+        status: 429,
+        code: "GUEST_CHAT_RATE_LIMITED",
+        category: "RATE_LIMIT_EXCEEDED",
+        message: "You have reached the guest chat allowance for now. Please try again shortly, or sign in for expanded access.",
+        requestId: requestId || req.id || "guest_rate_limited",
+        retryable: true,
+        extra: { retryAfterSec, guestMode: true }
+      });
+      return { allowed: false, isGuest: true };
+    }
+    return { allowed: true, isGuest: true };
+  }
   app.get("/api/chat/status/:requestId", async (req, res) => {
     const rawId = typeof req.params.requestId === "string" ? req.params.requestId.trim() : "";
     if (!/^[a-zA-Z0-9_.:-]{4,128}$/.test(rawId)) {
@@ -64644,10 +64668,11 @@ data: ${JSON.stringify(data)}
         });
         return;
       }
-      const paidChatAuth = await requireVerifiedSessionForPaidAi(req, res, requestId);
-      if (!paidChatAuth.allowed || !paidChatAuth.uid) {
+      const paidChatAuth = await allowGuestOrVerifiedSessionForChat(req, res, requestId);
+      if (!paidChatAuth.allowed) {
         return;
       }
+      const isGuestChatTurn = paidChatAuth.isGuest || !paidChatAuth.uid;
       if (!ai && !getGroqApiKey() && !getOpenRouterApiKey()) {
         logAiRequestTelemetry({
           requestId,
@@ -64684,7 +64709,7 @@ data: ${JSON.stringify(data)}
         historyCheck.turns
       );
       const userKey = resolveChatCallerKey(req, paidChatAuth.uid);
-      const chatCreditTenantKey = `uid:${paidChatAuth.uid}`;
+      const chatCreditTenantKey = paidChatAuth.uid ? `uid:${paidChatAuth.uid}` : "";
       const chatCreditCategory = needWebResearch ? "grounding" : "reasoning";
       const rawExplicitIdem = typeof req.headers["x-idempotency-key"] === "string" && req.headers["x-idempotency-key"].trim() || typeof req.body?.idempotencyKey === "string" && req.body.idempotencyKey.trim() || "";
       const hasExplicitIdempotency = rawExplicitIdem.length >= 6;
@@ -64874,28 +64899,31 @@ data: ${JSON.stringify(data)}
           return;
         }
       }
-      const chatCreditReservation = reserveServerAiCredit(
-        chatCreditTenantKey,
-        1,
-        chatCreditCategory,
-        `Omnia 1.0 ${mode} turn`
-      );
-      if (chatCreditReservation.ok === false) {
-        sendSafeErrorResponse(res, {
-          status: 402,
-          code: "CREDIT_LIMIT_EXCEEDED",
-          category: "PROVIDER_QUOTA",
-          message: chatCreditReservation.message,
-          requestId,
-          retryable: false,
-          extra: {
-            remaining: chatCreditReservation.remaining,
-            limit: chatCreditReservation.limit
-          }
-        });
-        return;
+      let chatCreditCharged = false;
+      if (!isGuestChatTurn && chatCreditTenantKey) {
+        const chatCreditReservation = reserveServerAiCredit(
+          chatCreditTenantKey,
+          1,
+          chatCreditCategory,
+          `Omnia 1.0 ${mode} turn`
+        );
+        if (chatCreditReservation.ok === false) {
+          sendSafeErrorResponse(res, {
+            status: 402,
+            code: "CREDIT_LIMIT_EXCEEDED",
+            category: "PROVIDER_QUOTA",
+            message: chatCreditReservation.message,
+            requestId,
+            retryable: false,
+            extra: {
+              remaining: chatCreditReservation.remaining,
+              limit: chatCreditReservation.limit
+            }
+          });
+          return;
+        }
+        chatCreditCharged = true;
       }
-      let chatCreditCharged = true;
       await durableChatRequestStore.createQueuedRecord({
         requestId,
         idempotencyKey,
@@ -68941,13 +68969,14 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
         return {
           contacts: Array.isArray(parsed?.contacts) ? parsed.contacts : [],
           earlyAccess: Array.isArray(parsed?.earlyAccess) ? parsed.earlyAccess : [],
-          safetyReports: Array.isArray(parsed?.safetyReports) ? parsed.safetyReports : []
+          safetyReports: Array.isArray(parsed?.safetyReports) ? parsed.safetyReports : [],
+          projectSubmissions: Array.isArray(parsed?.projectSubmissions) ? parsed.projectSubmissions : []
         };
       }
     } catch (e) {
       console.warn("[Submissions Store] Failed to read store:", e);
     }
-    return { contacts: [], earlyAccess: [], safetyReports: [] };
+    return { contacts: [], earlyAccess: [], safetyReports: [], projectSubmissions: [] };
   }
   function saveSubmissionsStore(data) {
     try {
@@ -68960,6 +68989,76 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
       console.warn("[Submissions Store] Failed to write store:", e);
     }
   }
+  const ALLOWED_PROJECT_CATEGORIES = /* @__PURE__ */ new Set([
+    "video",
+    "animation",
+    "campaign",
+    "app",
+    "research",
+    "writing",
+    "general"
+  ]);
+  app.post("/api/projects/submit", generalApiRateLimiter.getMiddleware(), async (req, res) => {
+    const authResult = await requireVerifiedSessionForPaidAi(req, res);
+    if (!authResult.allowed || !authResult.uid) {
+      return;
+    }
+    const { title, category, description, notes, sourceProjectId } = req.body || {};
+    const cleanTitle = typeof title === "string" ? title.trim().slice(0, 160) : "";
+    const cleanDescription = typeof description === "string" ? description.trim().slice(0, 4e3) : "";
+    const cleanNotes = typeof notes === "string" ? notes.trim().slice(0, 4e3) : "";
+    const rawCategory = typeof category === "string" ? category.trim().toLowerCase() : "general";
+    const cleanCategory = ALLOWED_PROJECT_CATEGORIES.has(rawCategory) ? rawCategory : "general";
+    const cleanSourceId = typeof sourceProjectId === "string" && /^[a-zA-Z0-9_-]{1,128}$/.test(sourceProjectId.trim()) ? sourceProjectId.trim() : void 0;
+    if (cleanTitle.length < 3 || cleanDescription.length < 10) {
+      sendSafeErrorResponse(res, {
+        status: 400,
+        code: "INVALID_PROJECT_SUBMISSION",
+        category: "INVALID_REQUEST",
+        message: "Please provide a project title (at least 3 characters) and description (at least 10 characters).",
+        requestId: req.id || "invalid_project_submission"
+      });
+      return;
+    }
+    const store = loadSubmissionsStore();
+    const record = {
+      id: `prj_${Date.now().toString(36)}_${crypto21.randomBytes(3).toString("hex")}`,
+      ownerUid: authResult.uid,
+      ...cleanSourceId ? { sourceProjectId: cleanSourceId } : {},
+      title: cleanTitle,
+      category: cleanCategory,
+      description: cleanDescription,
+      ...cleanNotes ? { notes: cleanNotes } : {},
+      status: "submitted",
+      submittedAt: (/* @__PURE__ */ new Date()).toISOString()
+    };
+    store.projectSubmissions.unshift(record);
+    if (store.projectSubmissions.length > 1e3) {
+      store.projectSubmissions = store.projectSubmissions.slice(0, 1e3);
+    }
+    saveSubmissionsStore(store);
+    res.status(201).json({
+      success: true,
+      submissionId: record.id,
+      status: record.status,
+      submittedAt: record.submittedAt,
+      projectTitle: record.title,
+      category: record.category
+    });
+  });
+  app.get("/api/projects/submissions", generalApiRateLimiter.getMiddleware(), async (req, res) => {
+    const authResult = await requireVerifiedSessionForPaidAi(req, res);
+    if (!authResult.allowed || !authResult.uid) {
+      return;
+    }
+    const store = loadSubmissionsStore();
+    const owned = store.projectSubmissions.filter((item) => item.ownerUid === authResult.uid).map(({ ownerUid: _ownerUid, ...safeItem }) => safeItem);
+    res.status(200).json({
+      success: true,
+      count: owned.length,
+      submissions: owned
+    });
+  });
   app.post("/api/contact", contactRateLimiter.getMiddleware(), (req, res) => {
     const { name, email, topic, message } = req.body || {};
     if (typeof name !== "string" || name.trim().length < 2 || typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || typeof message !== "string" || message.trim().length < 10) {

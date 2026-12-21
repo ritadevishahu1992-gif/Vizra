@@ -412,9 +412,21 @@ async function run() {
       const pvEvents = env.dataLayer.filter((entry) => entry && !Array.isArray(entry) && entry.event === 'vizra_page_view');
       assert.equal(pvEvents.length, 3);
 
-      // D. Customize -> Advertising ON, Analytics OFF (on eligible public route `/`)
-      const adOnly = syncAdvertisingAndConsentRuntime({ pathname: '/', consent: advertisingOnly, isMinorOrYouth: false });
-      assert.equal(adOnly.adSenseActive, true, 'AdSense script must load on eligible public route when Advertising consent is ON');
+      // C2. Functional/workspace personalization ON alone must NEVER grant ad_personalization
+      const funcOnly = syncAdvertisingAndConsentRuntime({
+        pathname: '/blog',
+        consent: { functional: true, personalization: true, analytics: false, marketing: false, advertising: false },
+        isMinorOrYouth: false,
+      });
+      assert.equal(funcOnly.gtmActive, false, 'Functional-only consent must NOT load GTM');
+      assert.equal(funcOnly.adSenseActive, false, 'Functional-only consent must NOT load AdSense');
+      const funcConsentUpdate = [...env.gtagCalls].reverse().find((c) => c[0] === 'consent' && c[1] === 'update');
+      assert.ok(funcConsentUpdate, 'Expected gtag consent update call for functional-only choice');
+      assert.equal(funcConsentUpdate[2].ad_personalization, 'denied', 'Functional consent must NEVER grant ad_personalization');
+
+      // D. Customize -> Advertising ON, Analytics OFF (on eligible editorial route `/blog`)
+      const adOnly = syncAdvertisingAndConsentRuntime({ pathname: '/blog', consent: advertisingOnly, isMinorOrYouth: false });
+      assert.equal(adOnly.adSenseActive, true, 'AdSense script must load on eligible editorial route when Advertising consent is ON');
       assert.equal(adOnly.gtmActive, true, 'GTM may load for Advertising consent');
       assert.equal(env.window.adsbygoogle.pauseAdRequests, 0);
       assert.equal(env.document.querySelectorAll(`script[src*="${ADSENSE_CLIENT_ID}"]`).length, 1, 'Exactly one AdSense script must be injected');
@@ -453,10 +465,10 @@ async function run() {
       assert.equal(env.document.querySelectorAll('script').length, 0);
 
       // E. Restore Accept All then Withdraw Consent -> strips all optional tags & reverts Consent Mode to denied
-      syncAdvertisingAndConsentRuntime({ pathname: '/', consent: acceptAll, isMinorOrYouth: false });
+      syncAdvertisingAndConsentRuntime({ pathname: '/blog', consent: acceptAll, isMinorOrYouth: false });
       assert.equal(env.document.querySelectorAll('script').length, 2); // 1 GTM + 1 AdSense
 
-      const withdrawn = syncAdvertisingAndConsentRuntime({ pathname: '/', consent: denied, isMinorOrYouth: false });
+      const withdrawn = syncAdvertisingAndConsentRuntime({ pathname: '/blog', consent: denied, isMinorOrYouth: false });
       assert.equal(withdrawn.gtmActive, false);
       assert.equal(withdrawn.adSenseActive, false);
       assert.equal(env.document.querySelectorAll('script').length, 0, 'Withdrawing consent must remove all optional scripts');

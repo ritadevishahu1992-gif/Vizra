@@ -47,19 +47,13 @@
         var currentPath = (window.location.pathname || '/').replace(/\/+$/, '').toLowerCase() || '/';
         var editorialExact = { '/docs': 1, '/knowledge': 1, '/blog': 1 };
         var isEditorialAdRoute = Boolean(editorialExact[currentPath] || (currentPath.indexOf('/blog/') === 0 && currentPath.length > 6));
-        var inConsentRegion = false;
-        try {
-          var tz = (Intl && Intl.DateTimeFormat && Intl.DateTimeFormat().resolvedOptions().timeZone || '').toLowerCase();
-          var eeaExtra = { 'atlantic/reykjavik': 1, 'atlantic/azores': 1, 'atlantic/canary': 1, 'atlantic/madeira': 1, 'atlantic/faroe': 1, 'arctic/longyearbyen': 1 };
-          inConsentRegion = tz.indexOf('europe/') === 0 || Boolean(eeaExtra[tz]);
-        } catch (e) {}
 
         window.adsbygoogle = window.adsbygoogle || [];
         window.adsbygoogle.requestNonPersonalizedAds = 1;
-        // Restrict ad-request pausing strictly to consent-required regions (EEA/UK/CH) before a choice is saved.
-        window.adsbygoogle.pauseAdRequests = inConsentRegion ? 1 : 0;
+        // Pause ad requests globally until explicit Advertising consent is saved on an eligible editorial route.
+        window.adsbygoogle.pauseAdRequests = 1;
 
-        // 3. Synchronously restore saved preferences for returning visitors BEFORE GTM loads
+        // 3. Synchronously restore saved preferences for returning visitors (GTM itself loads only after consent in runtime controller)
         try {
           var raw = localStorage.getItem('vizra_cookie_consent_v1');
           if (raw) {
@@ -67,15 +61,17 @@
             if (saved && saved.consentVersion === '2.0' && saved.policyVersion === '2026-12-06') {
               var analyticsOk = Boolean(saved.analytics);
               var advertisingOk = Boolean(saved.advertising || saved.marketing);
+              var functionalOk = Boolean(saved.functional);
               var personalizationOk = typeof saved.personalization === 'boolean'
                 ? saved.personalization
-                : Boolean(saved.functional);
+                : functionalOk;
+              var adPersonalizationOk = advertisingOk && Boolean(saved.adPersonalization);
               var updatePayload = {
                 ad_storage: advertisingOk ? 'granted' : 'denied',
                 ad_user_data: advertisingOk ? 'granted' : 'denied',
-                ad_personalization: personalizationOk ? 'granted' : 'denied',
+                ad_personalization: adPersonalizationOk ? 'granted' : 'denied',
                 analytics_storage: analyticsOk ? 'granted' : 'denied',
-                functionality_storage: personalizationOk ? 'granted' : 'denied',
+                functionality_storage: functionalOk ? 'granted' : 'denied',
                 personalization_storage: personalizationOk ? 'granted' : 'denied',
                 security_storage: 'granted'
               };
@@ -83,27 +79,14 @@
               gtag('set', 'ads_data_redaction', !advertisingOk);
               window.__VIZRA_LAST_CONSENT_SIGNAL__ = JSON.stringify(updatePayload);
               var editorialAdsOk = isEditorialAdRoute && advertisingOk;
-              window.adsbygoogle.requestNonPersonalizedAds = (editorialAdsOk && personalizationOk) ? 0 : 1;
-              window.adsbygoogle.pauseAdRequests = (inConsentRegion && !advertisingOk) ? 1 : 0;
+              window.adsbygoogle.requestNonPersonalizedAds = (editorialAdsOk && adPersonalizationOk) ? 0 : 1;
+              window.adsbygoogle.pauseAdRequests = editorialAdsOk ? 0 : 1;
             }
           }
         } catch (e) {}
       })();
     </script>
-    <!-- Google Tag Manager (loads strictly AFTER Consent Mode v2 defaults are initialized) -->
-    <script data-vizra-gtm-loader="GTM-PKHBJKZ2">
-      (function (w, d, s, l, i) {
-        w[l] = w[l] || [];
-        w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
-        var f = d.getElementsByTagName(s)[0];
-        var j = d.createElement(s);
-        var dl = l !== 'dataLayer' ? '&l=' + l : '';
-        j.async = true;
-        j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
-        j.setAttribute('data-vizra-gtm', i);
-        f.parentNode.insertBefore(j, f);
-      })(window, document, 'script', 'dataLayer', 'GTM-PKHBJKZ2');
-    </script>
+    <!-- Basic Consent Mode: GTM-PKHBJKZ2 loads dynamically via adConsentController only after explicit Analytics or Advertising consent on non-private routes -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- VIZRA_SEO_HEAD_START -->

@@ -189,6 +189,8 @@ const EditorialVisualFrame: React.FC<{
         <img
           src={feature.image}
           alt={feature.imageAlt}
+          width={1200}
+          height={675}
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"

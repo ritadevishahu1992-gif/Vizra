@@ -344,6 +344,10 @@ export const ScienceHubModal: React.FC<ScienceHubModalProps> = ({ isOpen, onClos
                     <img
                       src={compoundResult.structureImageUrl}
                       alt={compoundResult.name}
+                      width={300}
+                      height={300}
+                      loading="lazy"
+                      decoding="async"
                       className="max-h-36 object-contain"
                     />
                   </div>
