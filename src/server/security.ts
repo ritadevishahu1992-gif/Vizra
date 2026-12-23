@@ -1022,18 +1022,7 @@ const PUBLIC_CONTENT_CSP = [
  * hash-only script-src (no 'unsafe-inline') before cutting public routes over.
  */
 const PUBLIC_CONTENT_CSP_REPORT_ONLY = [
-  "default-src 'self'",
   `script-src 'self' ${VIZRA_INLINE_SCRIPT_HASHES} https://www.googletagmanager.com https://apis.google.com https://www.gstatic.com https://accounts.google.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google`,
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' data: https://fonts.gstatic.com",
-  "img-src 'self' data: blob: https:",
-  "media-src 'self' data: blob: https:",
-  `connect-src 'self' ${WS_CONNECT_ORIGINS} https://*.supabase.co wss://*.supabase.co https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://*.web.app https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://alphafold.ebi.ac.uk https://pubchem.ncbi.nlm.nih.gov https://eutils.ncbi.nlm.nih.gov https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://*.doubleclick.net https://fundingchoicesmessages.google.com https://*.adtrafficquality.google https://www.google.com https://csi.gstatic.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io`,
-  "frame-src 'self' https://*.firebaseapp.com https://*.web.app https://accounts.google.com https://apis.google.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://*.doubleclick.net https://fundingchoicesmessages.google.com https://*.adtrafficquality.google https://www.google.com",
-  TRUSTED_FRAME_ANCESTORS,
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
 ].join('; ');
 
 /**

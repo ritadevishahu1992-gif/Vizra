@@ -56,6 +56,7 @@ import {
   authLockoutTracker,
   safeFetchExternalUrl,
 } from './src/server/security';
+import { botIdProtectionMiddleware } from './src/server/botProtection';
 import {
   observabilityMiddleware,
   recordModelCall,
@@ -3566,15 +3567,15 @@ Revise only where necessary. Do not expose this checklist or describe internal r
   }
 
   // Proxy endpoints for AI chat, SSE streaming & async durable enqueue
-  app.post('/api/chat', chatRateLimiter.getMiddleware(), (req, res) => {
+  app.post('/api/chat', chatRateLimiter.getMiddleware(), botIdProtectionMiddleware, (req, res) => {
     void handleChatRequest(req, res, 'sync_or_stream');
   });
 
-  app.post('/api/chat/stream', chatRateLimiter.getMiddleware(), (req, res) => {
+  app.post('/api/chat/stream', chatRateLimiter.getMiddleware(), botIdProtectionMiddleware, (req, res) => {
     void handleChatRequest(req, res, 'sync_or_stream');
   });
 
-  app.post('/api/chat/enqueue', chatRateLimiter.getMiddleware(), (req, res) => {
+  app.post('/api/chat/enqueue', chatRateLimiter.getMiddleware(), botIdProtectionMiddleware, (req, res) => {
     void handleChatRequest(req, res, 'enqueue');
   });
 
@@ -3588,7 +3589,7 @@ Revise only where necessary. Do not expose this checklist or describe internal r
   const newsletterSubscribersMemory = new Set<string>();
   const NEWSLETTER_STORE_PATH = path.resolve(process.cwd(), 'data', 'blog_newsletter_subscribers.json');
 
-  app.post('/api/blog/newsletter', contactRateLimiter.getMiddleware(), (req, res) => {
+  app.post('/api/blog/newsletter', contactRateLimiter.getMiddleware(), botIdProtectionMiddleware, (req, res) => {
     const rawEmail = typeof req.body?.email === 'string' ? req.body.email.trim() : '';
     const source =
       typeof req.body?.source === 'string' && req.body.source.trim()
@@ -3861,7 +3862,7 @@ Revise only where necessary. Do not expose this checklist or describe internal r
   // Unified VIZRA Article Agent Endpoint:
   // Combines (1) General-Purpose AI Assistant, (2) Published VIZRA Blog Knowledge Base,
   // (3) Current Article Context Awareness, and (4) Live Web Research Grounding.
-  app.post('/api/blog/agent', chatRateLimiter.getMiddleware(), async (req, res) => {
+  app.post('/api/blog/agent', chatRateLimiter.getMiddleware(), botIdProtectionMiddleware, async (req, res) => {
     const requestId = (req as any).id || `blog_agent_${Date.now()}`;
     try {
       const { slug, question, history = [], articleContext } = req.body || {};
@@ -4467,7 +4468,7 @@ Core Responsibilities:
   });
 
   // Dedicated Web Research Endpoint
-  app.post('/api/research', chatRateLimiter.getMiddleware(), async (req, res) => {
+  app.post('/api/research', chatRateLimiter.getMiddleware(), botIdProtectionMiddleware, async (req, res) => {
     const requestId = (req as any).id || `req_${Date.now()}`;
     try {
       const { query } = req.body;
@@ -5065,7 +5066,7 @@ Core Responsibilities:
   });
 
   // Dedicated AI Music Generation Endpoint (Lyria 3 Clip & Pro)
-  app.post('/api/music/generate', musicRateLimiter.getMiddleware(), async (req, res) => {
+  app.post('/api/music/generate', musicRateLimiter.getMiddleware(), botIdProtectionMiddleware, async (req, res) => {
     try {
       const {
         prompt,
@@ -7213,7 +7214,7 @@ Core Responsibilities:
     'general',
   ]);
 
-  app.post('/api/projects/submit', generalApiRateLimiter.getMiddleware(), async (req, res) => {
+  app.post('/api/projects/submit', generalApiRateLimiter.getMiddleware(), botIdProtectionMiddleware, async (req, res) => {
     const authResult = await requireVerifiedSessionForPaidAi(req, res);
     if (!authResult.allowed || !authResult.uid) {
       return;
@@ -7288,7 +7289,7 @@ Core Responsibilities:
     });
   });
 
-  app.post('/api/contact', contactRateLimiter.getMiddleware(), (req, res) => {
+  app.post('/api/contact', contactRateLimiter.getMiddleware(), botIdProtectionMiddleware, (req, res) => {
     const { name, email, topic, message } = req.body || {};
     if (
       typeof name !== 'string' ||
@@ -7337,7 +7338,7 @@ Core Responsibilities:
     });
   });
 
-  app.post('/api/early-access', contactRateLimiter.getMiddleware(), (req, res) => {
+  app.post('/api/early-access', contactRateLimiter.getMiddleware(), botIdProtectionMiddleware, (req, res) => {
     const { email, interest } = req.body || {};
     if (
       typeof email !== 'string' ||
@@ -7383,7 +7384,7 @@ Core Responsibilities:
     });
   });
 
-  app.post('/api/safety/report', feedbackRateLimiter.getMiddleware(), async (req, res) => {
+  app.post('/api/safety/report', feedbackRateLimiter.getMiddleware(), botIdProtectionMiddleware, async (req, res) => {
     const { messageId, reason, details, modelId } = req.body || {};
     if (typeof reason !== 'string' || reason.trim().length < 3 || reason.length > 300) {
       res.status(400).json({

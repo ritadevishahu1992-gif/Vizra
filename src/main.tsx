@@ -2,8 +2,25 @@ import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
+import { initBotId } from 'botid/client/core';
 import { initFrontendMonitoring } from './lib/monitoring';
 import { preloadInitialRoute } from './routes/preloadInitialRoute';
+import { BOT_ID_PROTECTED_ROUTES } from './shared/botIdRoutes';
+
+function initVizraBotId(): void {
+  if (typeof window === 'undefined' || !import.meta.env.PROD) return;
+  const host = window.location.hostname;
+  if (host === 'localhost' || host === '127.0.0.1' || host.endsWith('.run.app')) {
+    return;
+  }
+  try {
+    initBotId({ protect: BOT_ID_PROTECTED_ROUTES });
+  } catch (err) {
+    console.warn('[BotID] Client initialization skipped:', err);
+  }
+}
+
+initVizraBotId();
 
 function cleanupLegacyServiceWorkers(): void {
   if (typeof window === 'undefined' || typeof navigator === 'undefined') return;
