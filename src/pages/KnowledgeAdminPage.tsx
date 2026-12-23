@@ -21,6 +21,11 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import {
+  clearInMemoryAdminKey,
+  getInMemoryAdminKey,
+  setInMemoryAdminKey,
+} from '../utils/adminSession';
 import { applySeoToDocument, resolveRouteSeoPayload } from '../seo/routeMetadata';
 import type {
   AIModelIntelligenceRecord,
@@ -132,7 +137,7 @@ export const KnowledgeAdminPage: React.FC = () => {
         // fallback to session admin passkey
       }
     }
-    return sessionStorage.getItem('vizra_admin_key');
+    return getInMemoryAdminKey();
   }, [user]);
 
   const adminFetch = useCallback(
@@ -170,7 +175,7 @@ export const KnowledgeAdminPage: React.FC = () => {
 
       if (res.status === 401 || res.status === 403) {
         setIsAuthenticated(false);
-        sessionStorage.removeItem('vizra_admin_key');
+        clearInMemoryAdminKey();
         setAuthError('Unauthorized: Valid administrator credentials required.');
         setLoading(false);
         return;
@@ -200,13 +205,13 @@ export const KnowledgeAdminPage: React.FC = () => {
   const handlePasskeySubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!adminPasskey.trim()) return;
-    sessionStorage.setItem('vizra_admin_key', adminPasskey.trim());
+    setInMemoryAdminKey(adminPasskey.trim());
     setAdminPasskey('');
     loadDashboard();
   };
 
   const handleLockSession = async () => {
-    sessionStorage.removeItem('vizra_admin_key');
+    clearInMemoryAdminKey();
     if (user) {
       await signOutUser();
     }

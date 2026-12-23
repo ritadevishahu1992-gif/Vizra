@@ -8,6 +8,7 @@ import React, {
   useState,
 } from 'react';
 import { Link } from 'react-router-dom';
+import { hasInMemoryAdminKey } from '../../utils/adminSession';
 import {
   AlertCircle,
   ArrowLeft,
@@ -1194,7 +1195,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                     Report a correction
                   </Link>
                   {typeof window !== 'undefined' &&
-                    Boolean(sessionStorage.getItem('vizra_admin_key')) && (
+                    hasInMemoryAdminKey() && (
                       <span className="font-mono text-[11px] text-[#B45309]">
                         ({getWorkflowStateLabel(editorialRecord.workflowState)})
                       </span>

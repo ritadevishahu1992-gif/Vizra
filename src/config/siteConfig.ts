@@ -116,27 +116,16 @@ export function buildRobotsTxt(origin: string = SITE_URL): string {
 
   const sharedDisallowPrivate = [
     'Disallow: /api/',
-    'Disallow: /admin/',
-    'Disallow: /live$',
-    'Disallow: /live/',
     'Disallow: /ai$',
     'Disallow: /ai/',
     'Disallow: /history$',
     'Disallow: /history/',
     'Disallow: /settings$',
     'Disallow: /settings/',
-    'Disallow: /parental-consent$',
-    'Disallow: /parental-consent/',
     'Disallow: /auth$',
     'Disallow: /auth/',
     'Disallow: /workspace$',
     'Disallow: /workspace/',
-    'Disallow: /seo-diagnostics$',
-    'Disallow: /seo-diagnostics/',
-    'Disallow: /dashboard$',
-    'Disallow: /dashboard/',
-    'Disallow: /crawler-audit$',
-    'Disallow: /crawler-audit/',
   ];
 
   const searchAgents = [

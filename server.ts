@@ -7949,15 +7949,18 @@ Core Responsibilities:
       .replace(/\u2028/g, '\\u2028')
       .replace(/\u2029/g, '\\u2029');
 
+    const scriptNonce = crypto.randomBytes(16).toString('base64');
+
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
     res.setHeader('Pragma', 'no-cache');
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-XSS-Protection', '0');
     res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
     res.setHeader(
       'Content-Security-Policy',
-      "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'self'; object-src 'none'"
+      `default-src 'self'; script-src 'self' 'nonce-${scriptNonce}'; style-src 'self' 'unsafe-inline'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'`
     );
 
     const html = `<!doctype html>
@@ -7979,7 +7982,7 @@ Core Responsibilities:
     <h1>Completing GitHub Sign-In</h1>
     <p id="status">Returning you securely to VIZRA…</p>
   </div>
-  <script>
+  <script nonce="${scriptNonce}">
     (function () {
       var payload = ${safePayloadJson};
       try {

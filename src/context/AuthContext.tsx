@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { setMonitoringUser } from '../lib/monitoring';
+import { clearInMemoryAdminKey } from '../utils/adminSession';
 import type {
   Session as SupabaseSession,
   SupabaseUser,
@@ -202,11 +203,7 @@ export function purgeUserSessionStorage(): void {
   } catch {
     // Ignore storage access errors
   }
-  try {
-    sessionStorage.removeItem('vizra_admin_key');
-  } catch {
-    // Ignore sessionStorage access errors
-  }
+  clearInMemoryAdminKey();
 }
 
 function isEmbeddedIframe(): boolean {

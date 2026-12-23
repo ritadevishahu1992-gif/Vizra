@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { getInMemoryAdminKey } from '../utils/adminSession';
 import {
   Sparkles,
   Plus,
@@ -302,12 +303,7 @@ export const WorkspaceDashboardPage: React.FC = () => {
         setHealthStatus(hJson);
       }
 
-      let storedAdminKey: string | null = null;
-      try {
-        storedAdminKey = sessionStorage.getItem('vizra_admin_key');
-      } catch {
-        // Ignore sessionStorage restrictions
-      }
+      const storedAdminKey = getInMemoryAdminKey();
 
       if (storedAdminKey) {
         const adminHeaders: Record<string, string> = {

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { hasInMemoryAdminKey } from '../../utils/adminSession';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   LayoutDashboard,
@@ -87,8 +88,7 @@ export const DashboardShell: React.FC<DashboardShellProps> = ({
   const isExpanded = isPinnedExpanded || isHovered;
   const hasAdminAccess =
     Boolean(user) ||
-    (typeof window !== 'undefined' &&
-      Boolean(sessionStorage.getItem('vizra_admin_key')));
+    (typeof window !== 'undefined' && hasInMemoryAdminKey());
 
   const navItems: DashboardNavItem[] = [
     { id: 'overview', label: 'Workspace', icon: LayoutDashboard },

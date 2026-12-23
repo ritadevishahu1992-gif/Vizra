@@ -373,7 +373,8 @@ export function applyCriticalDeliveryOptimizations(
       const replacement = [
         `<style id="vizra-critical-css">${options.criticalCss}</style>`,
         `<link rel="preload" as="style" crossorigin href="${options.mainCssHref}" />`,
-        `<link rel="stylesheet" crossorigin href="${options.mainCssHref}" media="print" onload="this.media='all'" />`,
+        `<link id="vizra-main-css" rel="stylesheet" crossorigin href="${options.mainCssHref}" media="print" />`,
+        `<script>(function(){var l=document.getElementById('vizra-main-css');if(!l)return;if(l.sheet){l.media='all';return;}l.addEventListener('load',function(){l.media='all';},{once:true});})();</script>`,
         `<noscript><link rel="stylesheet" crossorigin href="${options.mainCssHref}" /></noscript>`,
       ].join('\n    ');
 

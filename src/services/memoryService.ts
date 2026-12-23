@@ -3,7 +3,6 @@ import { PersonalMemoryItem, ProjectMemory } from '../types/ai';
 const PERSONAL_MEMORY_KEY_PREFIX = 'vizra_omnia_personal_memories_v1';
 const MEMORY_ENABLED_KEY = 'vizra_omnia_memory_enabled_v1';
 const ACTIVE_SESSION_STORAGE_KEY = 'vizra_active_auth_session_v1';
-const PERSISTED_SESSION_STORAGE_KEY = 'vizra_persisted_auth_session_v1';
 const ACTIVE_UID_STORAGE_KEY = 'vizra_active_user_uid_v1';
 
 function resolveScopedMemoryKey(explicitUid?: string): string {
@@ -16,14 +15,12 @@ function resolveScopedMemoryKey(explicitUid?: string): string {
       if (directUid && directUid.trim()) {
         return `${PERSONAL_MEMORY_KEY_PREFIX}_${directUid.trim()}`;
       }
-      for (const sessionKey of [ACTIVE_SESSION_STORAGE_KEY, PERSISTED_SESSION_STORAGE_KEY]) {
-        const rawSession = localStorage.getItem(sessionKey);
-        if (rawSession) {
-          const parsed = JSON.parse(rawSession);
-          const candidateUid = parsed?.uid || parsed?.user?.uid;
-          if (candidateUid && typeof candidateUid === 'string') {
-            return `${PERSONAL_MEMORY_KEY_PREFIX}_${candidateUid}`;
-          }
+      const rawSession = localStorage.getItem(ACTIVE_SESSION_STORAGE_KEY);
+      if (rawSession) {
+        const parsed = JSON.parse(rawSession);
+        const candidateUid = parsed?.uid || parsed?.user?.uid;
+        if (candidateUid && typeof candidateUid === 'string') {
+          return `${PERSONAL_MEMORY_KEY_PREFIX}_${candidateUid}`;
         }
       }
     }

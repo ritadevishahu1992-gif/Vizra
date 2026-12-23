@@ -989,6 +989,19 @@ export function cronAuthMiddleware(req: Request, res: Response, next: NextFuncti
 // 4. SECURITY HEADERS, CORS & INPUT SANITIZATION
 // ============================================================================
 
+const VIZRA_INLINE_SCRIPT_HASHES = [
+  "'sha256-GudnIgxbts/k0QIqES+TgcmkN8ApvBM6PDQ1dqPtrXE='",
+  "'sha256-a4xtlO5+nMkYpLkrkLVcwp5/+x+RVoKPq9+7PBssJVk='",
+  "'sha256-qMEbUyBY0/nOBn+dCC0bRV1R+Alew+j4lIS7v//t0Lw='",
+].join(' ');
+
+const TRUSTED_FRAME_ANCESTORS =
+  "frame-ancestors 'self' https://aistudio.google.com https://ais-dev-7z3s5yefvrkweoqfe2a3dd-152962723123.asia-southeast1.run.app https://ais-pre-7z3s5yefvrkweoqfe2a3dd-152962723123.asia-southeast1.run.app";
+
+const WS_CONNECT_ORIGINS = isProductionEnv()
+  ? 'wss:'
+  : 'wss: ws://localhost:* ws://127.0.0.1:*';
+
 const PUBLIC_CONTENT_CSP = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://apis.google.com https://www.gstatic.com https://accounts.google.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google",
@@ -996,31 +1009,57 @@ const PUBLIC_CONTENT_CSP = [
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob: https:",
   "media-src 'self' data: blob: https:",
-  "connect-src 'self' ws: wss: https://*.supabase.co wss://*.supabase.co https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://*.web.app https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://alphafold.ebi.ac.uk https://pubchem.ncbi.nlm.nih.gov https://eutils.ncbi.nlm.nih.gov https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://*.doubleclick.net https://fundingchoicesmessages.google.com https://*.adtrafficquality.google https://www.google.com https://csi.gstatic.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io",
+  `connect-src 'self' ${WS_CONNECT_ORIGINS} https://*.supabase.co wss://*.supabase.co https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://*.web.app https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://alphafold.ebi.ac.uk https://pubchem.ncbi.nlm.nih.gov https://eutils.ncbi.nlm.nih.gov https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://*.doubleclick.net https://fundingchoicesmessages.google.com https://*.adtrafficquality.google https://www.google.com https://csi.gstatic.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io`,
   "frame-src 'self' https://*.firebaseapp.com https://*.web.app https://accounts.google.com https://apis.google.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://*.doubleclick.net https://fundingchoicesmessages.google.com https://*.adtrafficquality.google https://www.google.com",
-  "frame-ancestors 'self' https://*.run.app https://*.google.com https://aistudio.google.com https://*.googleusercontent.com https://*.usercontent.goog",
+  TRUSTED_FRAME_ANCESTORS,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
 ].join('; ');
 
 /**
- * Strict CSP for authenticated workspaces, AI chat, auth flows, settings, legal pages, contact, and API endpoints:
- * strictly excludes all third-party advertising networks (AdSense, DoubleClick).
+ * Staged Report-Only CSP for public content routes verifying compatibility with
+ * hash-only script-src (no 'unsafe-inline') before cutting public routes over.
  */
-const PRIVATE_ISOLATED_CSP = [
+const PUBLIC_CONTENT_CSP_REPORT_ONLY = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://apis.google.com https://www.gstatic.com https://accounts.google.com",
+  `script-src 'self' ${VIZRA_INLINE_SCRIPT_HASHES} https://www.googletagmanager.com https://apis.google.com https://www.gstatic.com https://accounts.google.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google`,
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob: https:",
   "media-src 'self' data: blob: https:",
-  "connect-src 'self' ws: wss: https://*.supabase.co wss://*.supabase.co https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://*.web.app https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://alphafold.ebi.ac.uk https://pubchem.ncbi.nlm.nih.gov https://eutils.ncbi.nlm.nih.gov https://www.google.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io",
-  "frame-src 'self' https://*.firebaseapp.com https://*.web.app https://accounts.google.com https://apis.google.com",
-  "frame-ancestors 'self' https://*.run.app https://*.google.com https://aistudio.google.com https://*.googleusercontent.com https://*.usercontent.goog",
+  `connect-src 'self' ${WS_CONNECT_ORIGINS} https://*.supabase.co wss://*.supabase.co https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://*.web.app https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://alphafold.ebi.ac.uk https://pubchem.ncbi.nlm.nih.gov https://eutils.ncbi.nlm.nih.gov https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://*.doubleclick.net https://fundingchoicesmessages.google.com https://*.adtrafficquality.google https://www.google.com https://csi.gstatic.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io`,
+  "frame-src 'self' https://*.firebaseapp.com https://*.web.app https://accounts.google.com https://apis.google.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://*.doubleclick.net https://fundingchoicesmessages.google.com https://*.adtrafficquality.google https://www.google.com",
+  TRUSTED_FRAME_ANCESTORS,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
+].join('; ');
+
+/**
+ * Strict CSP for authenticated workspaces, AI chat, auth flows, settings, legal pages, and contact:
+ * uses SHA-256 hashes (no 'unsafe-inline' in script-src) and excludes all advertising networks.
+ */
+const PRIVATE_ISOLATED_CSP = [
+  "default-src 'self'",
+  `script-src 'self' ${VIZRA_INLINE_SCRIPT_HASHES} https://www.googletagmanager.com https://apis.google.com https://www.gstatic.com https://accounts.google.com`,
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  "img-src 'self' data: blob: https:",
+  "media-src 'self' data: blob: https:",
+  `connect-src 'self' ${WS_CONNECT_ORIGINS} https://*.supabase.co wss://*.supabase.co https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://*.web.app https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://alphafold.ebi.ac.uk https://pubchem.ncbi.nlm.nih.gov https://eutils.ncbi.nlm.nih.gov https://www.google.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io`,
+  "frame-src 'self' https://*.firebaseapp.com https://*.web.app https://accounts.google.com https://apis.google.com",
+  TRUSTED_FRAME_ANCESTORS,
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join('; ');
+
+const API_ISOLATED_CSP = [
+  "default-src 'none'",
+  "frame-ancestors 'none'",
+  "base-uri 'none'",
+  "form-action 'none'",
 ].join('; ');
 
 const STRICT_CSP_PATH_PREFIXES = [
@@ -1183,7 +1222,7 @@ export function isTrustedOrigin(origin: string | undefined): boolean {
 export function securityHeadersMiddleware(req: Request, res: Response, next: NextFunction): void {
   res.removeHeader('X-Powered-By');
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-XSS-Protection', '1; mode=block');
+  res.setHeader('X-XSS-Protection', '0');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
   res.setHeader(
@@ -1192,10 +1231,15 @@ export function securityHeadersMiddleware(req: Request, res: Response, next: Nex
   );
   res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
-  res.setHeader(
-    'Content-Security-Policy',
-    shouldApplyStrictPrivateCsp(req.path) ? PRIVATE_ISOLATED_CSP : PUBLIC_CONTENT_CSP
-  );
+  const isApiRoute = req.path.startsWith('/api/');
+  if (isApiRoute) {
+    res.setHeader('Content-Security-Policy', API_ISOLATED_CSP);
+  } else if (shouldApplyStrictPrivateCsp(req.path)) {
+    res.setHeader('Content-Security-Policy', PRIVATE_ISOLATED_CSP);
+  } else {
+    res.setHeader('Content-Security-Policy', PUBLIC_CONTENT_CSP);
+    res.setHeader('Content-Security-Policy-Report-Only', PUBLIC_CONTENT_CSP_REPORT_ONLY);
+  }
 
   // Apply X-Robots-Tag: noindex, nofollow, CORP, and no-store cache policy strictly to API and private routes
   if (req.path.startsWith('/api/') || req.path.startsWith('/live')) {
@@ -1230,7 +1274,8 @@ export function corsSecurityMiddleware(req: Request, res: Response, next: NextFu
   }
 
   const origin = req.headers.origin;
-  if (origin) {
+  const isApiPath = req.path.startsWith('/api/');
+  if (origin && isApiPath) {
     if (isTrustedOrigin(origin)) {
       res.setHeader('Access-Control-Allow-Origin', origin);
       res.setHeader('Vary', 'Origin');
@@ -1239,7 +1284,9 @@ export function corsSecurityMiddleware(req: Request, res: Response, next: NextFu
         'Access-Control-Allow-Headers',
         'Content-Type, Authorization, X-Admin-Key, X-Vizra-Client-Id, X-Idempotency-Key, X-Request-Id'
       );
-    } else if (req.path.startsWith('/api/')) {
+      // Auth uses explicit Authorization: Bearer tokens rather than ambient cookies;
+      // Access-Control-Allow-Credentials is intentionally omitted.
+    } else {
       res.status(403).json({
         error: {
           code: 'CORS_ORIGIN_FORBIDDEN',

@@ -918,27 +918,16 @@ function buildRobotsTxt(origin = SITE_URL) {
   ];
   const sharedDisallowPrivate = [
     "Disallow: /api/",
-    "Disallow: /admin/",
-    "Disallow: /live$",
-    "Disallow: /live/",
     "Disallow: /ai$",
     "Disallow: /ai/",
     "Disallow: /history$",
     "Disallow: /history/",
     "Disallow: /settings$",
     "Disallow: /settings/",
-    "Disallow: /parental-consent$",
-    "Disallow: /parental-consent/",
     "Disallow: /auth$",
     "Disallow: /auth/",
     "Disallow: /workspace$",
-    "Disallow: /workspace/",
-    "Disallow: /seo-diagnostics$",
-    "Disallow: /seo-diagnostics/",
-    "Disallow: /dashboard$",
-    "Disallow: /dashboard/",
-    "Disallow: /crawler-audit$",
-    "Disallow: /crawler-audit/"
+    "Disallow: /workspace/"
   ];
   const searchAgents = [
     "*",
@@ -3314,6 +3303,13 @@ function cronAuthMiddleware(req, res, next) {
   }
   next();
 }
+var VIZRA_INLINE_SCRIPT_HASHES = [
+  "'sha256-GudnIgxbts/k0QIqES+TgcmkN8ApvBM6PDQ1dqPtrXE='",
+  "'sha256-a4xtlO5+nMkYpLkrkLVcwp5/+x+RVoKPq9+7PBssJVk='",
+  "'sha256-qMEbUyBY0/nOBn+dCC0bRV1R+Alew+j4lIS7v//t0Lw='"
+].join(" ");
+var TRUSTED_FRAME_ANCESTORS = "frame-ancestors 'self' https://aistudio.google.com https://ais-dev-7z3s5yefvrkweoqfe2a3dd-152962723123.asia-southeast1.run.app https://ais-pre-7z3s5yefvrkweoqfe2a3dd-152962723123.asia-southeast1.run.app";
+var WS_CONNECT_ORIGINS = isProductionEnv() ? "wss:" : "wss: ws://localhost:* ws://127.0.0.1:*";
 var PUBLIC_CONTENT_CSP = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://apis.google.com https://www.gstatic.com https://accounts.google.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google",
@@ -3321,26 +3317,46 @@ var PUBLIC_CONTENT_CSP = [
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob: https:",
   "media-src 'self' data: blob: https:",
-  "connect-src 'self' ws: wss: https://*.supabase.co wss://*.supabase.co https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://*.web.app https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://alphafold.ebi.ac.uk https://pubchem.ncbi.nlm.nih.gov https://eutils.ncbi.nlm.nih.gov https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://*.doubleclick.net https://fundingchoicesmessages.google.com https://*.adtrafficquality.google https://www.google.com https://csi.gstatic.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io",
+  `connect-src 'self' ${WS_CONNECT_ORIGINS} https://*.supabase.co wss://*.supabase.co https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://*.web.app https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://alphafold.ebi.ac.uk https://pubchem.ncbi.nlm.nih.gov https://eutils.ncbi.nlm.nih.gov https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://*.doubleclick.net https://fundingchoicesmessages.google.com https://*.adtrafficquality.google https://www.google.com https://csi.gstatic.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io`,
   "frame-src 'self' https://*.firebaseapp.com https://*.web.app https://accounts.google.com https://apis.google.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://*.doubleclick.net https://fundingchoicesmessages.google.com https://*.adtrafficquality.google https://www.google.com",
-  "frame-ancestors 'self' https://*.run.app https://*.google.com https://aistudio.google.com https://*.googleusercontent.com https://*.usercontent.goog",
+  TRUSTED_FRAME_ANCESTORS,
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'"
+].join("; ");
+var PUBLIC_CONTENT_CSP_REPORT_ONLY = [
+  "default-src 'self'",
+  `script-src 'self' ${VIZRA_INLINE_SCRIPT_HASHES} https://www.googletagmanager.com https://apis.google.com https://www.gstatic.com https://accounts.google.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google`,
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  "img-src 'self' data: blob: https:",
+  "media-src 'self' data: blob: https:",
+  `connect-src 'self' ${WS_CONNECT_ORIGINS} https://*.supabase.co wss://*.supabase.co https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://*.web.app https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://alphafold.ebi.ac.uk https://pubchem.ncbi.nlm.nih.gov https://eutils.ncbi.nlm.nih.gov https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://*.doubleclick.net https://fundingchoicesmessages.google.com https://*.adtrafficquality.google https://www.google.com https://csi.gstatic.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io`,
+  "frame-src 'self' https://*.firebaseapp.com https://*.web.app https://accounts.google.com https://apis.google.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://*.doubleclick.net https://fundingchoicesmessages.google.com https://*.adtrafficquality.google https://www.google.com",
+  TRUSTED_FRAME_ANCESTORS,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'"
 ].join("; ");
 var PRIVATE_ISOLATED_CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://apis.google.com https://www.gstatic.com https://accounts.google.com",
+  `script-src 'self' ${VIZRA_INLINE_SCRIPT_HASHES} https://www.googletagmanager.com https://apis.google.com https://www.gstatic.com https://accounts.google.com`,
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob: https:",
   "media-src 'self' data: blob: https:",
-  "connect-src 'self' ws: wss: https://*.supabase.co wss://*.supabase.co https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://*.web.app https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://alphafold.ebi.ac.uk https://pubchem.ncbi.nlm.nih.gov https://eutils.ncbi.nlm.nih.gov https://www.google.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io",
+  `connect-src 'self' ${WS_CONNECT_ORIGINS} https://*.supabase.co wss://*.supabase.co https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://*.web.app https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://alphafold.ebi.ac.uk https://pubchem.ncbi.nlm.nih.gov https://eutils.ncbi.nlm.nih.gov https://www.google.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io`,
   "frame-src 'self' https://*.firebaseapp.com https://*.web.app https://accounts.google.com https://apis.google.com",
-  "frame-ancestors 'self' https://*.run.app https://*.google.com https://aistudio.google.com https://*.googleusercontent.com https://*.usercontent.goog",
+  TRUSTED_FRAME_ANCESTORS,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'"
+].join("; ");
+var API_ISOLATED_CSP = [
+  "default-src 'none'",
+  "frame-ancestors 'none'",
+  "base-uri 'none'",
+  "form-action 'none'"
 ].join("; ");
 var STRICT_CSP_PATH_PREFIXES = [
   "/ai",
@@ -3457,7 +3473,7 @@ function isTrustedOrigin(origin) {
 function securityHeadersMiddleware(req, res, next) {
   res.removeHeader("X-Powered-By");
   res.setHeader("X-Content-Type-Options", "nosniff");
-  res.setHeader("X-XSS-Protection", "1; mode=block");
+  res.setHeader("X-XSS-Protection", "0");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   res.setHeader("Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload");
   res.setHeader(
@@ -3466,10 +3482,15 @@ function securityHeadersMiddleware(req, res, next) {
   );
   res.setHeader("X-Permitted-Cross-Domain-Policies", "none");
   res.setHeader("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
-  res.setHeader(
-    "Content-Security-Policy",
-    shouldApplyStrictPrivateCsp(req.path) ? PRIVATE_ISOLATED_CSP : PUBLIC_CONTENT_CSP
-  );
+  const isApiRoute = req.path.startsWith("/api/");
+  if (isApiRoute) {
+    res.setHeader("Content-Security-Policy", API_ISOLATED_CSP);
+  } else if (shouldApplyStrictPrivateCsp(req.path)) {
+    res.setHeader("Content-Security-Policy", PRIVATE_ISOLATED_CSP);
+  } else {
+    res.setHeader("Content-Security-Policy", PUBLIC_CONTENT_CSP);
+    res.setHeader("Content-Security-Policy-Report-Only", PUBLIC_CONTENT_CSP_REPORT_ONLY);
+  }
   if (req.path.startsWith("/api/") || req.path.startsWith("/live")) {
     res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
     res.setHeader("X-Robots-Tag", "noindex, nofollow");
@@ -3496,7 +3517,8 @@ function corsSecurityMiddleware(req, res, next) {
     return;
   }
   const origin = req.headers.origin;
-  if (origin) {
+  const isApiPath = req.path.startsWith("/api/");
+  if (origin && isApiPath) {
     if (isTrustedOrigin(origin)) {
       res.setHeader("Access-Control-Allow-Origin", origin);
       res.setHeader("Vary", "Origin");
@@ -3505,7 +3527,7 @@ function corsSecurityMiddleware(req, res, next) {
         "Access-Control-Allow-Headers",
         "Content-Type, Authorization, X-Admin-Key, X-Vizra-Client-Id, X-Idempotency-Key, X-Request-Id"
       );
-    } else if (req.path.startsWith("/api/")) {
+    } else {
       res.status(403).json({
         error: {
           code: "CORS_ORIGIN_FORBIDDEN",
@@ -70375,15 +70397,17 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
       errorDescription: readQueryStr(req.query.error_description)
     };
     const safePayloadJson = JSON.stringify(payload).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+    const scriptNonce = crypto21.randomBytes(16).toString("base64");
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
     res.setHeader("Pragma", "no-cache");
     res.setHeader("X-Robots-Tag", "noindex, nofollow");
     res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-XSS-Protection", "0");
     res.setHeader("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
     res.setHeader(
       "Content-Security-Policy",
-      "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'self'; object-src 'none'"
+      `default-src 'self'; script-src 'self' 'nonce-${scriptNonce}'; style-src 'self' 'unsafe-inline'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'`
     );
     const html = `<!doctype html>
 <html lang="en">
@@ -70404,7 +70428,7 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
     <h1>Completing GitHub Sign-In</h1>
     <p id="status">Returning you securely to VIZRA\u2026</p>
   </div>
-  <script>
+  <script nonce="${scriptNonce}">
     (function () {
       var payload = ${safePayloadJson};
       try {

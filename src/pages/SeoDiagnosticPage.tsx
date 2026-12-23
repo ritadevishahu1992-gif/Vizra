@@ -1,6 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  clearInMemoryAdminKey,
+  getInMemoryAdminKey,
+  setInMemoryAdminKey,
+} from '../utils/adminSession';
+import {
   ShieldAlert,
   CheckCircle2,
   AlertTriangle,
@@ -57,7 +62,7 @@ export const SeoDiagnosticPage: React.FC = () => {
         console.warn('Could not get user ID token:', e);
       }
     }
-    const sessionKey = sessionStorage.getItem('vizra_admin_key');
+    const sessionKey = getInMemoryAdminKey();
     if (sessionKey) return sessionKey;
     return null;
   };
@@ -90,7 +95,7 @@ export const SeoDiagnosticPage: React.FC = () => {
 
       if (res.status === 401 || res.status === 403) {
         setIsAuthenticated(false);
-        sessionStorage.removeItem('vizra_admin_key');
+        clearInMemoryAdminKey();
         throw new Error('Unauthorized: Valid administrator authentication required.');
       }
 
@@ -125,12 +130,13 @@ export const SeoDiagnosticPage: React.FC = () => {
       return;
     }
     setPasskeyError(null);
-    sessionStorage.setItem('vizra_admin_key', adminPasskey.trim());
+    setInMemoryAdminKey(adminPasskey.trim());
+    setAdminPasskey('');
     fetchAudit(false);
   };
 
   const handleLockPortal = async () => {
-    sessionStorage.removeItem('vizra_admin_key');
+    clearInMemoryAdminKey();
     setIsAuthenticated(false);
     setReport(null);
     if (user) {

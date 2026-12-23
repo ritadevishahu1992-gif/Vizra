@@ -299,7 +299,6 @@ async function runVerification() {
     'Disallow: /api/',
     'Disallow: /ai',
     'Disallow: /workspace',
-    'Disallow: /seo-diagnostics',
     'Sitemap: https://vizra.vercel.app/sitemap.xml',
   ];
   const robotsHasRequiredRules = requiredBotTokens.every(

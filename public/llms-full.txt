@@ -1,9 +1,9 @@
 # VIZRA — Complete AI Knowledge & Model Intelligence Specification (llms-full.txt)
 
 > Official Website: https://vizra.vercel.app/
-> Schema Updated At: 2026-12-21T06:54:49.374Z
-> Last Provider Sync At: 2026-12-21T06:54:48.853Z
-> Data Integrity Verified At: 2026-12-21T06:54:49.374Z
+> Schema Updated At: 2026-12-22T13:19:57.546Z
+> Last Provider Sync At: 2026-12-22T13:19:57.332Z
+> Data Integrity Verified At: 2026-12-22T13:19:57.546Z
 > Governance Rule: Only approved_published public entries appear in this document. Unreleased products (e.g., Trade AI) and staged studio engines are explicitly labeled IN_DEVELOPMENT / STAGED and never represented as live.
 
 ---
@@ -137,11 +137,12 @@
 ### 4.3 OpenRouter — Verified Free Models (Two-Dataset Separation)
 - **Dataset A — VIZRA Integrated OpenRouter Free Models (1)**:
   - `openrouter/free` — Free Models Router | Status: `integrated_pending_credentials` | Context: 200000 | Capabilities: chat, streaming, vision, multimodal, tool_use, long_context | Restrictions: Subject to upstream OpenRouter free-tier rate limits, fair-use quotas, and upstream model availability; not unlimited or permanent.
-- **Dataset B — OpenRouter Provider Catalog Free Models (13 total tracked)**:
+- **Dataset B — OpenRouter Provider Catalog Free Models (14 total tracked)**:
   - `openrouter/free` (openrouter) | Integrated in VIZRA: YES | Context: 200000 | Modalities: text, image | Capabilities: chat, streaming, vision, multimodal, tool_use, long_context
   - `recursive/flint-v1.1:free` (recursive) | Integrated in VIZRA: NO (catalog discovery only) | Context: 262144 | Modalities: text | Capabilities: chat, streaming, tool_use, long_context
   - `scaledown/toolcall:free` (scaledown) | Integrated in VIZRA: NO (catalog discovery only) | Context: 1000000 | Modalities: text | Capabilities: chat, streaming, tool_use, long_context
   - `liquid/lfm-3-1.7b:free` (liquid) | Integrated in VIZRA: NO (catalog discovery only) | Context: 262144 | Modalities: text | Capabilities: chat, streaming, reasoning, tool_use, long_context
+  - `particle-ai/particle-1:free` (particle-ai) | Integrated in VIZRA: NO (catalog discovery only) | Context: 1048576 | Modalities: text, image | Capabilities: chat, streaming, coding, vision, multimodal, tool_use, long_context
   - `nvidia/nemotron-3.5-super-vl:free` (nvidia) | Integrated in VIZRA: NO (catalog discovery only) | Context: 1000000 | Modalities: text, image, video | Capabilities: chat, streaming, vision, multimodal, tool_use, long_context
   - `nvidia/nemotron-3.5-lightning:free` (nvidia) | Integrated in VIZRA: NO (catalog discovery only) | Context: 1000000 | Modalities: text | Capabilities: chat, streaming, tool_use, long_context
   - `nvidia/nemotron-3-ultra-550b-a55b:free` (nvidia) | Integrated in VIZRA: NO (catalog discovery only) | Context: 1000000 | Modalities: text | Capabilities: chat, streaming, reasoning, tool_use, long_context
@@ -193,7 +194,7 @@ VIZRA tracks 3 Groq catalog models and integrates 0 verified Groq LPU models int
 Sources: https://vizra.vercel.app/ai-information/models, https://vizra.vercel.app/ai-information/providers
 
 ### Does VIZRA support OpenRouter and which OpenRouter free models are integrated vs. tracked?
-Yes. VIZRA synchronizes continuously with OpenRouter’s official /api/v1/models endpoint to discover all verified free-pricing models (prompt === "0" and completion === "0", plus openrouter/free). VIZRA strictly distinguishes between (1) OpenRouter Free Models available in the provider catalog and (2) OpenRouter Free Models actually integrated and enabled in VIZRA’s router (led by openrouter/free and vetted free chat models when OPENROUTER_API_KEY is configured). Free OpenRouter models remain subject to upstream rate limits and availability changes. Last OpenRouter catalog sync (2026-12-21T06:54:48.853Z): 13 verified free catalog models tracked (1 integrated in VIZRA; sample catalog IDs: openrouter/free, recursive/flint-v1.1:free, scaledown/toolcall:free, liquid/lfm-3-1.7b:free, nvidia/nemotron-3.5-super-vl:free, nvidia/nemotron-3.5-lightning:free).
+Yes. VIZRA synchronizes continuously with OpenRouter’s official /api/v1/models endpoint to discover all verified free-pricing models (prompt === "0" and completion === "0", plus openrouter/free). VIZRA strictly distinguishes between (1) OpenRouter Free Models available in the provider catalog and (2) OpenRouter Free Models actually integrated and enabled in VIZRA’s router (led by openrouter/free and vetted free chat models when OPENROUTER_API_KEY is configured). Free OpenRouter models remain subject to upstream rate limits and availability changes. Last OpenRouter catalog sync (2026-12-22T13:19:57.323Z): 14 verified free catalog models tracked (1 integrated in VIZRA; sample catalog IDs: openrouter/free, recursive/flint-v1.1:free, scaledown/toolcall:free, liquid/lfm-3-1.7b:free, particle-ai/particle-1:free, nvidia/nemotron-3.5-super-vl:free).
 Sources: https://vizra.vercel.app/ai-information/models, https://vizra.vercel.app/ai-information/providers
 
 ---
