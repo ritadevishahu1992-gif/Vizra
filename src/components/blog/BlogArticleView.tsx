@@ -239,9 +239,9 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
         const top = targetEl.getBoundingClientRect().top + window.scrollY - 110;
         window.scrollTo({ top, behavior: 'smooth' });
         window.history.replaceState(null, '', `#${targetId}`);
-        targetEl.classList.add('ring-2', 'ring-[#C81E1E]', 'bg-[#FEF2F2]');
+        targetEl.classList.add('ring-2', 'ring-[#C81E1E]', 'bg-[#FEF2F2]', 'dark:bg-[#EB3B2D]/20');
         window.setTimeout(() => {
-          targetEl.classList.remove('ring-2', 'ring-[#C81E1E]', 'bg-[#FEF2F2]');
+          targetEl.classList.remove('ring-2', 'ring-[#C81E1E]', 'bg-[#FEF2F2]', 'dark:bg-[#EB3B2D]/20');
         }, 1800);
       }
     },
@@ -395,7 +395,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
         return (
           <p
             key={blockIdx}
-            className="text-[16.5px] sm:text-[17px] leading-[1.78] text-[#202124]"
+            className="text-[16.5px] sm:text-[17px] leading-[1.78] text-[#202124] dark:text-neutral-200"
           >
             <BlogRichText
               text={block.text}
@@ -411,7 +411,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
           <div key={blockIdx} dir="ltr">
             <Suspense
               fallback={
-                <div className="my-6 h-16 rounded-lg border border-[#E5E7EB] bg-[#F8F9FA] animate-pulse" />
+                <div className="my-6 h-16 rounded-lg border border-[#E5E7EB] dark:border-white/[0.08] bg-[#F8F9FA] dark:bg-[#111115] animate-pulse" />
               }
             >
               <BlogMathBlock latex={block.latex} caption={block.caption} />
@@ -424,9 +424,9 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
         return (
           <ListTag
             key={blockIdx}
-            className={`my-5 space-y-2.5 pl-6 text-[16px] sm:text-[16.5px] leading-[1.74] text-[#202124] ${
+            className={`my-5 space-y-2.5 pl-6 text-[16px] sm:text-[16.5px] leading-[1.74] text-[#202124] dark:text-neutral-200 ${
               block.ordered ? 'list-decimal' : 'list-disc'
-            } marker:text-[#C81E1E]`}
+            } marker:text-[#C81E1E] dark:marker:text-[#FF6B5E]`}
           >
             {block.items.map((item, i) => (
               <li key={i} className="pl-1">
@@ -445,34 +445,34 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
       case 'table':
         return (
           <figure key={blockIdx} className="my-8">
-            <div className="w-full overflow-x-auto rounded-lg border border-[#E5E7EB] bg-white">
+            <div className="w-full overflow-x-auto rounded-lg border border-[#E5E7EB] dark:border-white/[0.08] bg-white dark:bg-[#111115]">
               <table className="w-full min-w-[520px] border-collapse text-left text-[14px] leading-relaxed tabular-nums">
                 <thead>
-                  <tr className="border-b border-[#E5E7EB] bg-[#F8F9FA]">
+                  <tr className="border-b border-[#E5E7EB] dark:border-white/[0.08] bg-[#F8F9FA] dark:bg-[#16161B]">
                     {block.headers.map((header, hIdx) => (
                       <th
                         key={hIdx}
                         scope="col"
-                        className="px-4 py-3 text-[12.5px] font-semibold text-[#1F2328] whitespace-nowrap"
+                        className="px-4 py-3 text-[12.5px] font-semibold text-[#1F2328] dark:text-neutral-100 whitespace-nowrap"
                       >
                         <BlogRichText text={header} />
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F1F3F4]">
+                <tbody className="divide-y divide-[#F1F3F4] dark:divide-white/[0.06]">
                   {block.rows.map((row, rIdx) => (
                     <tr
                       key={rIdx}
-                      className="hover:bg-[#FAFAFB] transition-colors"
+                      className="hover:bg-[#FAFAFB] dark:hover:bg-white/[0.03] transition-colors"
                     >
                       {row.map((cell, cIdx) => (
                         <td
                           key={cIdx}
                           className={`px-4 py-3 align-top ${
                             cIdx === 0
-                              ? 'font-medium text-[#1F2328]'
-                              : 'text-[#3C4043]'
+                              ? 'font-medium text-[#1F2328] dark:text-neutral-100'
+                              : 'text-[#3C4043] dark:text-neutral-300'
                           }`}
                         >
                           <BlogRichText
@@ -489,7 +489,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
               </table>
             </div>
             {block.caption && (
-              <figcaption className="mt-2 text-[12.5px] text-[#5F6368]">
+              <figcaption className="mt-2 text-[12.5px] text-[#5F6368] dark:text-neutral-400">
                 <BlogRichText
                   text={block.caption}
                   sources={post.sources}
@@ -506,17 +506,17 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
         return (
           <aside
             key={blockIdx}
-            className="my-7 rounded-lg border border-[#E5E7EB] bg-[#F8F9FA] p-5 space-y-2"
+            className="my-7 rounded-lg border border-[#E5E7EB] dark:border-white/[0.08] bg-[#F8F9FA] dark:bg-[#111115] p-5 space-y-2"
           >
-            <div className="flex items-center gap-2 text-[13px] font-semibold text-[#1F2328]">
+            <div className="flex items-center gap-2 text-[13px] font-semibold text-[#1F2328] dark:text-neutral-100">
               {isVerification ? (
-                <AlertCircle size={15} className="text-[#C81E1E] shrink-0" aria-hidden="true" />
+                <AlertCircle size={15} className="text-[#C81E1E] dark:text-[#FF6B5E] shrink-0" aria-hidden="true" />
               ) : (
-                <CheckCircle2 size={15} className="text-[#C81E1E] shrink-0" aria-hidden="true" />
+                <CheckCircle2 size={15} className="text-[#C81E1E] dark:text-[#FF6B5E] shrink-0" aria-hidden="true" />
               )}
               <span>{block.title}</span>
             </div>
-            <p className="text-[15px] leading-[1.7] text-[#3C4043]">
+            <p className="text-[15px] leading-[1.7] text-[#3C4043] dark:text-neutral-300">
               <BlogRichText
                 text={block.text}
                 sources={post.sources}
@@ -543,7 +543,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
           <figure key={blockIdx} className="my-8">
             <div
               onContextMenu={(e) => e.preventDefault()}
-              className="aspect-[16/9] w-full overflow-hidden rounded-xl border border-[#E5E7EB] bg-[#0B0D12] select-none"
+              className="aspect-[16/9] w-full overflow-hidden rounded-xl border border-[#E5E7EB] dark:border-white/[0.08] bg-[#0B0D12] select-none"
             >
               <img
                 src={block.src}
@@ -558,7 +558,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
               />
             </div>
             {block.caption && (
-              <figcaption className="mt-2.5 text-[13px] text-[#5F6368]">
+              <figcaption className="mt-2.5 text-[13px] text-[#5F6368] dark:text-neutral-400">
                 <BlogRichText
                   text={block.caption}
                   sources={post.sources}
@@ -573,7 +573,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
   };
 
   return (
-    <div className="relative bg-white text-[#202124]">
+    <div className="relative bg-white dark:bg-[#090909] text-[#202124] dark:text-neutral-100">
       {/* Subtle reading progress hairline (GPU-composited scaleX) */}
       <div
         aria-hidden="true"
@@ -581,7 +581,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
       >
         <div
           ref={progressBarRef}
-          className="h-full w-full origin-left bg-[#C81E1E] will-change-transform [transform:scaleX(0)]"
+          className="h-full w-full origin-left bg-[#C81E1E] dark:bg-[#EB3B2D] will-change-transform [transform:scaleX(0)]"
         />
       </div>
 
@@ -593,26 +593,26 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
         {/* 1. Breadcrumb Navigation & Language Selector */}
         <div
           dir="ltr"
-          className="mb-6 flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#E5E7EB]"
+          className="mb-6 flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#E5E7EB] dark:border-white/[0.08]"
         >
           <nav
             aria-label="Breadcrumb"
-            className="flex flex-wrap items-center gap-1.5 text-[13px] text-[#5F6368]"
+            className="flex flex-wrap items-center gap-1.5 text-[13px] text-[#5F6368] dark:text-neutral-400"
           >
-            <Link to="/" className="hover:text-[#1F2328] transition-colors">
+            <Link to="/" className="hover:text-[#1F2328] dark:hover:text-white transition-colors">
               Home
             </Link>
-            <ChevronRight size={13} className="text-[#9CA3AF]" aria-hidden="true" />
+            <ChevronRight size={13} className="text-[#9CA3AF] dark:text-neutral-600" aria-hidden="true" />
             <Link
               to={getLocalizedBlogPath(requestedLangMeta.code)}
-              className="hover:text-[#1F2328] transition-colors"
+              className="hover:text-[#1F2328] dark:hover:text-white transition-colors"
             >
               Blog
             </Link>
-            <ChevronRight size={13} className="text-[#9CA3AF]" aria-hidden="true" />
+            <ChevronRight size={13} className="text-[#9CA3AF] dark:text-neutral-600" aria-hidden="true" />
             <Link
               to={`/blog/category/${editorialCategory.slug}`}
-              className="hover:text-[#C81E1E] transition-colors"
+              className="hover:text-[#C81E1E] dark:hover:text-[#FF6B5E] transition-colors"
             >
               {editorialCategory.name}
             </Link>
@@ -632,11 +632,11 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
         {loadingTranslation && requestedLangMeta.code !== DEFAULT_BLOG_LANGUAGE && (
           <div
             dir="ltr"
-            className="mb-6 rounded-lg border border-[#E5E7EB] bg-[#F8F9FA] px-4 py-3 flex items-center gap-2.5 text-[13px] text-[#3C4043]"
+            className="mb-6 rounded-lg border border-[#E5E7EB] dark:border-white/[0.08] bg-[#F8F9FA] dark:bg-[#111115] px-4 py-3 flex items-center gap-2.5 text-[13px] text-[#3C4043] dark:text-neutral-300"
           >
-            <Loader2 size={15} className="animate-spin text-[#C81E1E] shrink-0" aria-hidden="true" />
+            <Loader2 size={15} className="animate-spin text-[#C81E1E] dark:text-[#FF6B5E] shrink-0" aria-hidden="true" />
             <span>
-              Loading <strong className="text-[#1F2328]">{requestedLangMeta.englishName}</strong> ({requestedLangMeta.nativeName}) edition...
+              Loading <strong className="text-[#1F2328] dark:text-white">{requestedLangMeta.englishName}</strong> ({requestedLangMeta.nativeName}) edition...
             </span>
           </div>
         )}
@@ -646,10 +646,10 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
           isFallbackToSource && (
             <div
               dir="ltr"
-              className="mb-6 rounded-lg border border-[#F5D0A9] bg-[#FFFBEB] px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[13px]"
+              className="mb-6 rounded-lg border border-[#F5D0A9] dark:border-amber-500/30 bg-[#FFFBEB] dark:bg-amber-950/30 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[13px]"
             >
-              <div className="flex items-start gap-2.5 text-[#78350F]">
-                <Clock size={15} className="shrink-0 mt-0.5 text-[#B45309]" aria-hidden="true" />
+              <div className="flex items-start gap-2.5 text-[#78350F] dark:text-amber-200">
+                <Clock size={15} className="shrink-0 mt-0.5 text-[#B45309] dark:text-amber-400" aria-hidden="true" />
                 <div>
                   <div className="font-semibold">
                     {requestedLangMeta.englishName} ({requestedLangMeta.nativeName}) translation is{' '}
@@ -660,14 +660,14 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                       : 'queued in the localization pipeline'}
                     .
                   </div>
-                  <p className="text-[#92400E] mt-0.5">
+                  <p className="text-[#92400E] dark:text-amber-300/90 mt-0.5">
                     Showing the verified English source guide below so you can read immediately.
                   </p>
                 </div>
               </div>
               <Link
                 to={`/blog/${post.slug}`}
-                className="shrink-0 inline-flex items-center gap-1.5 font-medium text-[#92400E] hover:text-[#78350F] underline underline-offset-4"
+                className="shrink-0 inline-flex items-center gap-1.5 font-medium text-[#92400E] dark:text-amber-300 hover:text-[#78350F] dark:hover:text-amber-100 underline underline-offset-4"
               >
                 <span>Open English version</span>
                 <ArrowRight size={13} aria-hidden="true" />
@@ -678,17 +678,17 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
         {!loadingTranslation && isTranslatedActive && (
           <div
             dir="ltr"
-            className="mb-6 rounded-lg border border-[#BBF7D0] bg-[#F0FDF4] px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-[13px] text-[#14532D]"
+            className="mb-6 rounded-lg border border-[#BBF7D0] dark:border-emerald-500/30 bg-[#F0FDF4] dark:bg-emerald-950/30 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-[13px] text-[#14532D] dark:text-emerald-200"
           >
             <div className="flex items-center gap-2">
-              <Globe size={14} className="text-[#15803D] shrink-0" aria-hidden="true" />
+              <Globe size={14} className="text-[#15803D] dark:text-emerald-400 shrink-0" aria-hidden="true" />
               <span>
                 Localized edition:{' '}
                 <strong>
                   {requestedLangMeta.nativeName} ({requestedLangMeta.englishName})
                 </strong>
                 {typeof translationMeta?.qualityScore === 'number' && (
-                  <span className="ml-2 text-[#166534] tabular-nums">
+                  <span className="ml-2 text-[#166534] dark:text-emerald-300/90 tabular-nums">
                     · Quality score {translationMeta.qualityScore}/100
                   </span>
                 )}
@@ -696,7 +696,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
             </div>
             <Link
               to={`/blog/${post.slug}`}
-              className="font-medium text-[#C81E1E] hover:underline underline-offset-4"
+              className="font-medium text-[#C81E1E] dark:text-[#FF6B5E] hover:underline underline-offset-4"
             >
               View English original
             </Link>
@@ -708,46 +708,46 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
           {/* Main Reading Column */}
           <div className="min-w-0">
             {/* 2–6. Category Label, H1, Introduction, Author/Date Metadata & Helpfulness Bar */}
-            <header className="space-y-4 pb-8 border-b border-[#E5E7EB]">
+            <header className="space-y-4 pb-8 border-b border-[#E5E7EB] dark:border-white/[0.08]">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] tabular-nums">
                 <Link
                   to={`/blog/category/${editorialCategory.slug}`}
-                  className="font-semibold text-[#C81E1E] hover:underline underline-offset-4"
+                  className="font-semibold text-[#C81E1E] dark:text-[#FF6B5E] hover:underline underline-offset-4"
                 >
                   {editorialCategory.name}
                 </Link>
                 {subcategoryLabel && (
                   <>
-                    <span aria-hidden="true" className="text-[#D1D5DB]">·</span>
-                    <span className="font-medium text-[#3C4043]">{subcategoryLabel}</span>
+                    <span aria-hidden="true" className="text-[#D1D5DB] dark:text-neutral-600">·</span>
+                    <span className="font-medium text-[#3C4043] dark:text-neutral-300">{subcategoryLabel}</span>
                   </>
                 )}
-                <span aria-hidden="true" className="text-[#D1D5DB]">·</span>
-                <time dateTime={post.publishedAt} className="text-[#5F6368]">
+                <span aria-hidden="true" className="text-[#D1D5DB] dark:text-neutral-600">·</span>
+                <time dateTime={post.publishedAt} className="text-[#5F6368] dark:text-neutral-400">
                   Published {formatEditorialDate(post.publishedAt)}
                 </time>
                 {post.updatedAt && post.updatedAt !== post.publishedAt && (
                   <>
-                    <span aria-hidden="true" className="text-[#D1D5DB]">·</span>
-                    <time dateTime={post.updatedAt} className="text-[#5F6368]">
+                    <span aria-hidden="true" className="text-[#D1D5DB] dark:text-neutral-600">·</span>
+                    <time dateTime={post.updatedAt} className="text-[#5F6368] dark:text-neutral-400">
                       Updated {formatEditorialDate(post.updatedAt)}
                     </time>
                   </>
                 )}
-                <span aria-hidden="true" className="text-[#D1D5DB]">·</span>
-                <span className="text-[#5F6368]">{post.readTimeMinutes} min read</span>
+                <span aria-hidden="true" className="text-[#D1D5DB] dark:text-neutral-600">·</span>
+                <span className="text-[#5F6368] dark:text-neutral-400">{post.readTimeMinutes} min read</span>
               </div>
 
-              <h1 className="font-display text-[1.9rem] sm:text-[2.35rem] lg:text-[2.6rem] font-semibold tracking-[-0.025em] leading-[1.15] text-[#1F2328] [text-wrap:balance]">
+              <h1 className="font-display text-[1.9rem] sm:text-[2.35rem] lg:text-[2.6rem] font-semibold tracking-[-0.025em] leading-[1.15] text-[#1F2328] dark:text-white [text-wrap:balance]">
                 {post.title}
               </h1>
 
-              <p className="text-[16.5px] sm:text-[17.5px] leading-[1.68] text-[#5F6368]">
+              <p className="text-[16.5px] sm:text-[17.5px] leading-[1.68] text-[#5F6368] dark:text-neutral-400">
                 {post.excerpt}
               </p>
 
-              {/* Author, Review & Helpfulness Bar (Google Search Central inspired) */}
-              <div className="pt-2 flex flex-wrap items-center justify-between gap-4 text-[13px] text-[#5F6368]">
+              {/* Author, Review & Helpfulness Bar */}
+              <div className="pt-2 flex flex-wrap items-center justify-between gap-4 text-[13px] text-[#5F6368] dark:text-neutral-400">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span>By</span>
                   <Link
@@ -758,12 +758,12 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                         ? '/authors/aditya'
                         : '/authors'
                     }
-                    className="font-medium text-[#1F2328] hover:text-[#C81E1E] transition-colors"
+                    className="font-medium text-[#1F2328] dark:text-neutral-100 hover:text-[#C81E1E] dark:hover:text-[#FF6B5E] transition-colors"
                   >
                     {post.author}
                   </Link>
-                  <span className="text-[#5F6368]">({post.authorRole})</span>
-                  <span aria-hidden="true" className="text-[#D1D5DB]">·</span>
+                  <span className="text-[#5F6368] dark:text-neutral-400">({post.authorRole})</span>
+                  <span aria-hidden="true" className="text-[#D1D5DB] dark:text-neutral-600">·</span>
                   <span>Technical review by</span>
                   <Link
                     to={
@@ -771,7 +771,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                         ? '/authors/aditya'
                         : '/authors/anish'
                     }
-                    className="font-medium text-[#1F2328] hover:text-[#C81E1E] transition-colors"
+                    className="font-medium text-[#1F2328] dark:text-neutral-100 hover:text-[#C81E1E] dark:hover:text-[#FF6B5E] transition-colors"
                   >
                     {post.author.toLowerCase().includes('anish') ? 'Aditya' : 'Anish'}
                   </Link>
@@ -793,8 +793,8 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                     aria-pressed={helpfulVote === 'yes'}
                     className={`h-11 w-11 rounded-lg border inline-flex items-center justify-center transition-colors cursor-pointer ${
                       helpfulVote === 'yes'
-                        ? 'border-[#C81E1E] bg-[#FEF2F2] text-[#C81E1E]'
-                        : 'border-[#E5E7EB] bg-white text-[#5F6368] hover:text-[#1F2328] hover:bg-[#F8F9FA]'
+                        ? 'border-[#C81E1E] dark:border-[#FF6B5E] bg-[#FEF2F2] dark:bg-[#EB3B2D]/15 text-[#C81E1E] dark:text-[#FF6B5E]'
+                        : 'border-[#E5E7EB] dark:border-white/[0.12] bg-white dark:bg-[#111115] text-[#5F6368] dark:text-neutral-400 hover:text-[#1F2328] dark:hover:text-white hover:bg-[#F8F9FA] dark:hover:bg-white/[0.06]'
                     }`}
                   >
                     <ThumbsUp size={16} aria-hidden="true" />
@@ -812,8 +812,8 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                     aria-pressed={helpfulVote === 'no'}
                     className={`h-11 w-11 rounded-lg border inline-flex items-center justify-center transition-colors cursor-pointer ${
                       helpfulVote === 'no'
-                        ? 'border-[#C81E1E] bg-[#FEF2F2] text-[#C81E1E]'
-                        : 'border-[#E5E7EB] bg-white text-[#5F6368] hover:text-[#1F2328] hover:bg-[#F8F9FA]'
+                        ? 'border-[#C81E1E] dark:border-[#FF6B5E] bg-[#FEF2F2] dark:bg-[#EB3B2D]/15 text-[#C81E1E] dark:text-[#FF6B5E]'
+                        : 'border-[#E5E7EB] dark:border-white/[0.12] bg-white dark:bg-[#111115] text-[#5F6368] dark:text-neutral-400 hover:text-[#1F2328] dark:hover:text-white hover:bg-[#F8F9FA] dark:hover:bg-white/[0.06]'
                     }`}
                   >
                     <ThumbsDown size={16} aria-hidden="true" />
@@ -824,8 +824,8 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                     aria-label="Share this article"
                     className={`min-h-[44px] px-3.5 rounded-lg border inline-flex items-center gap-2 text-[13px] transition-colors cursor-pointer ${
                       linkCopied
-                        ? 'border-[#C81E1E] bg-[#FEF2F2] text-[#C81E1E]'
-                        : 'border-[#E5E7EB] bg-white text-[#5F6368] hover:text-[#1F2328] hover:bg-[#F8F9FA]'
+                        ? 'border-[#C81E1E] dark:border-[#FF6B5E] bg-[#FEF2F2] dark:bg-[#EB3B2D]/15 text-[#C81E1E] dark:text-[#FF6B5E]'
+                        : 'border-[#E5E7EB] dark:border-white/[0.12] bg-white dark:bg-[#111115] text-[#5F6368] dark:text-neutral-400 hover:text-[#1F2328] dark:hover:text-white hover:bg-[#F8F9FA] dark:hover:bg-white/[0.06]'
                     }`}
                   >
                     {linkCopied ? (
@@ -841,12 +841,12 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                     )}
                   </button>
                   {helpfulVote && (
-                    <span className="text-[12px] text-[#3C4043]">
+                    <span className="text-[12px] text-[#3C4043] dark:text-neutral-300">
                       {helpfulVote === 'yes' ? 'Thank you.' : 'Noted — '}
                       {helpfulVote === 'no' && (
                         <Link
                           to={`/contact?topic=editorial-correction&article=${encodeURIComponent(post.slug)}`}
-                          className="text-[#C81E1E] hover:underline"
+                          className="text-[#C81E1E] dark:text-[#FF6B5E] hover:underline"
                         >
                           send feedback
                         </Link>
@@ -857,7 +857,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
               </div>
 
               {post.editorialDisclosure && (
-                <p className="mt-2 border-l-2 border-[#C81E1E]/60 pl-3 text-[13px] leading-relaxed text-[#5F6368]">
+                <p className="mt-2 border-l-2 border-[#C81E1E]/60 dark:border-[#FF6B5E]/60 pl-3 text-[13px] leading-relaxed text-[#5F6368] dark:text-neutral-400">
                   {post.editorialDisclosure}
                 </p>
               )}
@@ -872,7 +872,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
             <figure className="my-8">
               <div
                 onContextMenu={(e) => e.preventDefault()}
-                className="aspect-[16/9] w-full overflow-hidden rounded-xl border border-[#E5E7EB] bg-[#F3F4F6] select-none"
+                className="aspect-[16/9] w-full overflow-hidden rounded-xl border border-[#E5E7EB] dark:border-white/[0.08] bg-[#F3F4F6] dark:bg-[#16161B] select-none"
               >
                 {!heroImgFailed ? (
                   <img
@@ -889,31 +889,31 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                     className="w-full h-full object-cover select-none"
                   />
                 ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-[#F8F9FA]">
-                    <BookOpen size={24} className="text-[#C81E1E] mb-2" aria-hidden="true" />
-                    <span className="font-display text-lg font-medium text-[#1F2328] max-w-md">
+                  <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-[#F8F9FA] dark:bg-[#111115]">
+                    <BookOpen size={24} className="text-[#C81E1E] dark:text-[#FF6B5E] mb-2" aria-hidden="true" />
+                    <span className="font-display text-lg font-medium text-[#1F2328] dark:text-neutral-100 max-w-md">
                       {post.title}
                     </span>
                   </div>
                 )}
               </div>
               {post.featuredImageCaption && (
-                <figcaption className="mt-2.5 text-[13px] text-[#5F6368]">
+                <figcaption className="mt-2.5 text-[13px] text-[#5F6368] dark:text-neutral-400">
                   {post.featuredImageCaption}
                 </figcaption>
               )}
             </figure>
 
-            {/* Key Takeaways Summary (before body for standard guides; after Introduction when section[0] is introduction) */}
+            {/* Key Takeaways Summary */}
             {post.keyTakeaways.length > 0 && post.sections[0]?.id !== 'introduction' && (
               <section
                 aria-label="Key Takeaways"
-                className="mb-10 rounded-lg border border-[#E5E7EB] bg-[#F8F9FA] p-5 sm:p-6 space-y-3"
+                className="mb-10 rounded-lg border border-[#E5E7EB] dark:border-white/[0.08] bg-[#F8F9FA] dark:bg-[#111115] p-5 sm:p-6 space-y-3"
               >
-                <h2 className="font-display text-[15px] font-semibold text-[#1F2328]">
+                <h2 className="font-display text-[15px] font-semibold text-[#1F2328] dark:text-neutral-100">
                   Key Takeaways
                 </h2>
-                <ul className="space-y-2 text-[15px] leading-[1.68] text-[#3C4043] list-disc pl-5 marker:text-[#C81E1E]">
+                <ul className="space-y-2 text-[15px] leading-[1.68] text-[#3C4043] dark:text-neutral-300 list-disc pl-5 marker:text-[#C81E1E] dark:marker:text-[#FF6B5E]">
                   {post.keyTakeaways.map((point, idx) => (
                     <li key={idx}>
                       <BlogRichText
@@ -937,11 +937,11 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                     className="scroll-mt-24 space-y-4"
                   >
                     {section.level === 2 ? (
-                      <h2 className="font-display text-[1.45rem] sm:text-[1.65rem] font-semibold tracking-[-0.02em] leading-[1.25] text-[#1F2328] pt-6 border-t border-[#F1F3F4] [text-wrap:balance]">
+                      <h2 className="font-display text-[1.45rem] sm:text-[1.65rem] font-semibold tracking-[-0.02em] leading-[1.25] text-[#1F2328] dark:text-white pt-6 border-t border-[#F1F3F4] dark:border-white/[0.06] [text-wrap:balance]">
                         {section.heading}
                       </h2>
                     ) : (
-                      <h3 className="font-display text-[1.2rem] sm:text-[1.3rem] font-semibold tracking-[-0.015em] leading-[1.3] text-[#1F2328] pt-2">
+                      <h3 className="font-display text-[1.2rem] sm:text-[1.3rem] font-semibold tracking-[-0.015em] leading-[1.3] text-[#1F2328] dark:text-neutral-100 pt-2">
                         {section.heading}
                       </h3>
                     )}
@@ -959,12 +959,12 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                       <section
                         id="key-takeaways"
                         aria-label="Key Takeaways"
-                        className="scroll-mt-24 rounded-lg border border-[#E5E7EB] border-l-[3px] border-l-[#C81E1E] bg-[#F8F9FA] p-5 sm:p-6 space-y-3"
+                        className="scroll-mt-24 rounded-lg border border-[#E5E7EB] dark:border-white/[0.08] border-l-[3px] border-l-[#C81E1E] dark:border-l-[#EB3B2D] bg-[#F8F9FA] dark:bg-[#111115] p-5 sm:p-6 space-y-3"
                       >
-                        <h2 className="font-display text-[16px] font-semibold text-[#1F2328]">
+                        <h2 className="font-display text-[16px] font-semibold text-[#1F2328] dark:text-neutral-100">
                           Key Takeaways
                         </h2>
-                        <ul className="space-y-2 text-[15px] leading-[1.68] text-[#3C4043] list-disc pl-5 marker:text-[#C81E1E]">
+                        <ul className="space-y-2 text-[15px] leading-[1.68] text-[#3C4043] dark:text-neutral-300 list-disc pl-5 marker:text-[#C81E1E] dark:marker:text-[#FF6B5E]">
                           {post.keyTakeaways.map((point, idx) => (
                             <li key={idx}>
                               <BlogRichText
@@ -986,13 +986,13 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
             {post.faqs.length > 0 && (
               <section
                 id="frequently-asked-questions"
-                className="mt-14 pt-8 border-t border-[#E5E7EB] scroll-mt-24 space-y-5"
+                className="mt-14 pt-8 border-t border-[#E5E7EB] dark:border-white/[0.08] scroll-mt-24 space-y-5"
               >
-                <h2 className="font-display text-[1.5rem] sm:text-[1.65rem] font-semibold tracking-[-0.02em] text-[#1F2328]">
+                <h2 className="font-display text-[1.5rem] sm:text-[1.65rem] font-semibold tracking-[-0.02em] text-[#1F2328] dark:text-white">
                   Frequently asked questions
                 </h2>
 
-                <div className="divide-y divide-[#E5E7EB] border-y border-[#E5E7EB]">
+                <div className="divide-y divide-[#E5E7EB] dark:divide-white/[0.08] border-y border-[#E5E7EB] dark:border-white/[0.08]">
                   {post.faqs.map((faq, idx) => {
                     const isOpen = openFaqIndex === idx;
                     return (
@@ -1003,10 +1003,10 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                           aria-expanded={isOpen}
                           className="w-full min-h-[44px] py-2 flex items-center justify-between gap-4 text-left cursor-pointer"
                         >
-                          <span className="font-display text-[16px] sm:text-[17px] font-medium text-[#1F2328] leading-snug">
+                          <span className="font-display text-[16px] sm:text-[17px] font-medium text-[#1F2328] dark:text-neutral-100 leading-snug">
                             {faq.question}
                           </span>
-                          <span className="shrink-0 text-[#5F6368]">
+                          <span className="shrink-0 text-[#5F6368] dark:text-neutral-400">
                             {isOpen ? (
                               <ChevronUp size={18} aria-hidden="true" />
                             ) : (
@@ -1015,7 +1015,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                           </span>
                         </button>
                         {isOpen && (
-                          <p className="mt-3 text-[15.5px] leading-[1.72] text-[#3C4043] pr-6">
+                          <p className="mt-3 text-[15.5px] leading-[1.72] text-[#3C4043] dark:text-neutral-300 pr-6">
                             <BlogRichText
                               text={faq.answer}
                               sources={post.sources}
@@ -1035,15 +1035,15 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
             {post.sources.length > 0 && (
               <section
                 id="sources"
-                className="mt-14 pt-8 border-t border-[#E5E7EB] scroll-mt-24 space-y-5"
+                className="mt-14 pt-8 border-t border-[#E5E7EB] dark:border-white/[0.08] scroll-mt-24 space-y-5"
               >
                 <div className="flex flex-wrap items-end justify-between gap-3">
-                  <h2 className="font-display text-[1.5rem] sm:text-[1.65rem] font-semibold tracking-[-0.02em] text-[#1F2328]">
+                  <h2 className="font-display text-[1.5rem] sm:text-[1.65rem] font-semibold tracking-[-0.02em] text-[#1F2328] dark:text-white">
                     Sources &amp; Further Reading
                   </h2>
                   <Link
                     to="/editorial-policy"
-                    className="text-[13px] font-medium text-[#C81E1E] hover:underline underline-offset-4"
+                    className="text-[13px] font-medium text-[#C81E1E] dark:text-[#FF6B5E] hover:underline underline-offset-4"
                   >
                     Verification standards
                   </Link>
@@ -1058,24 +1058,24 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                       <li
                         key={source.id}
                         id={`source-${source.id}`}
-                        className={`scroll-mt-24 grid grid-cols-[2.25rem_minmax(0,1fr)] gap-2 text-[13.5px] leading-relaxed text-[#5F6368] rounded-lg border p-3 transition-colors ${
+                        className={`scroll-mt-24 grid grid-cols-[2.25rem_minmax(0,1fr)] gap-2 text-[13.5px] leading-relaxed text-[#5F6368] dark:text-neutral-400 rounded-lg border p-3 transition-colors ${
                           isHighlighted
-                            ? 'bg-[#FEF2F2] border-[#C81E1E]/50 ring-1 ring-[#C81E1E]/30'
-                            : 'bg-[#FAFAFB] border-[#ECEEF1] hover:border-[#D8DCE2]'
+                            ? 'bg-[#FEF2F2] dark:bg-[#EB3B2D]/15 border-[#C81E1E]/50 dark:border-[#FF6B5E]/50 ring-1 ring-[#C81E1E]/30 dark:ring-[#FF6B5E]/30'
+                            : 'bg-[#FAFAFB] dark:bg-[#111115] border-[#ECEEF1] dark:border-white/[0.08] hover:border-[#D8DCE2] dark:hover:border-white/[0.16]'
                         }`}
                       >
-                        <span className="font-mono text-[12px] font-semibold text-[#C81E1E] pt-0.5 tabular-nums">
+                        <span className="font-mono text-[12px] font-semibold text-[#C81E1E] dark:text-[#FF6B5E] pt-0.5 tabular-nums">
                           [{source.id}]
                         </span>
                         <div className="space-y-1.5 min-w-0">
-                          <div className="text-[#1F2328]">
+                          <div className="text-[#1F2328] dark:text-neutral-100">
                             {source.authors ? `${source.authors}. ` : ''}
                             <span className="font-medium">{source.title}</span>
                             {source.venue ? ` — ${source.venue}` : ''}
                             {source.date ? ` (${source.date})` : ''}.
                           </div>
                           {source.verificationNote && (
-                            <p className="text-[12.5px] leading-relaxed text-[#4B5563]">
+                            <p className="text-[12.5px] leading-relaxed text-[#4B5563] dark:text-neutral-400">
                               {source.verificationNote}
                             </p>
                           )}
@@ -1085,13 +1085,13 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                                 href={toSafeExternalHref(source.url)}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 font-mono text-[12px] text-[#3C4043] hover:text-[#C81E1E] transition-colors break-all underline-offset-2 hover:underline"
+                                className="inline-flex items-center gap-1.5 font-mono text-[12px] text-[#3C4043] dark:text-neutral-300 hover:text-[#C81E1E] dark:hover:text-[#FF6B5E] transition-colors break-all underline-offset-2 hover:underline"
                               >
                                 <span>{source.url}</span>
                                 <ExternalLink size={11} className="shrink-0" aria-hidden="true" />
                               </a>
                             ) : (
-                              <span className="font-mono text-[12px] text-[#5F6368] break-all">
+                              <span className="font-mono text-[12px] text-[#5F6368] dark:text-neutral-400 break-all">
                                 {source.url}
                               </span>
                             )}
@@ -1101,7 +1101,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                                 href={`#${returnAnchorId}`}
                                 onClick={(e) => handleReturnToCitation(e, returnAnchorId)}
                                 aria-label={`Return to citation [${source.id}] in article`}
-                                className="inline-flex items-center gap-1.5 min-h-[44px] px-2 -mx-2 text-[12px] font-medium text-[#C81E1E] hover:underline shrink-0"
+                                className="inline-flex items-center gap-1.5 min-h-[44px] px-2 -mx-2 text-[12px] font-medium text-[#C81E1E] dark:text-[#FF6B5E] hover:underline shrink-0"
                               >
                                 <CornerUpLeft size={12} aria-hidden="true" />
                                 <span>Return to text</span>
@@ -1113,7 +1113,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                               onClick={(e) =>
                                 handleOpenSourcePreview(source, e.currentTarget)
                               }
-                              className="inline-flex items-center gap-1.5 min-h-[44px] px-2 -mx-2 text-[12px] text-[#5F6368] hover:text-[#1F2328] transition-colors cursor-pointer shrink-0"
+                              className="inline-flex items-center gap-1.5 min-h-[44px] px-2 -mx-2 text-[12px] text-[#5F6368] dark:text-neutral-400 hover:text-[#1F2328] dark:hover:text-white transition-colors cursor-pointer shrink-0"
                             >
                               <Info size={12} aria-hidden="true" />
                               <span>Details</span>
@@ -1130,19 +1130,19 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
             {/* 14. Author & Editorial Governance Card */}
             <section
               aria-label="Author and editorial oversight"
-              className="mt-14 pt-8 border-t border-[#E5E7EB]"
+              className="mt-14 pt-8 border-t border-[#E5E7EB] dark:border-white/[0.08]"
             >
-              <div className="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-5 sm:p-6 space-y-4">
+              <div className="rounded-xl border border-[#E5E7EB] dark:border-white/[0.08] bg-[#F8F9FA] dark:bg-[#111115] p-5 sm:p-6 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h2 className="font-display text-[16px] font-semibold text-[#1F2328]">
+                    <h2 className="font-display text-[16px] font-semibold text-[#1F2328] dark:text-neutral-100">
                       Author &amp; editorial oversight
                     </h2>
-                    <p className="text-[13.5px] text-[#5F6368] mt-0.5">
+                    <p className="text-[13.5px] text-[#5F6368] dark:text-neutral-400 mt-0.5">
                       Prepared by {editorialRecord.writtenBy} with dual human review and {post.sources.length} cited primary sources.
                     </p>
                     {post.editorialDisclosure && (
-                      <p className="text-[12.5px] font-medium text-[#3C4043] mt-1">
+                      <p className="text-[12.5px] font-medium text-[#3C4043] dark:text-neutral-300 mt-1">
                         {post.editorialDisclosure}
                       </p>
                     )}
@@ -1150,7 +1150,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowVerificationDetails((prev) => !prev)}
-                    className="min-h-[44px] px-2 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#C81E1E] hover:underline underline-offset-4 cursor-pointer"
+                    className="min-h-[44px] px-2 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#C81E1E] dark:text-[#FF6B5E] hover:underline underline-offset-4 cursor-pointer"
                   >
                     <ShieldCheck size={14} aria-hidden="true" />
                     <span>
@@ -1159,52 +1159,52 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                   </button>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#E5E7EB]">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#E5E7EB] dark:border-white/[0.08]">
                   {Object.values(VIZRA_HUMAN_EDITORS).map((editor) => (
                     <div key={editor.slug} className="space-y-1 text-[13.5px]">
                       <Link
                         to={`/authors/${editor.slug}`}
-                        className="font-semibold text-[#1F2328] hover:text-[#C81E1E] transition-colors"
+                        className="font-semibold text-[#1F2328] dark:text-neutral-100 hover:text-[#C81E1E] dark:hover:text-[#FF6B5E] transition-colors"
                       >
                         {editor.name} — {editor.identity}
                       </Link>
-                      <p className="text-[13px] text-[#5F6368] leading-relaxed">
+                      <p className="text-[13px] text-[#5F6368] dark:text-neutral-400 leading-relaxed">
                         {editor.shortCredential}
                       </p>
                     </div>
                   ))}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 border-t border-[#E5E7EB] text-[12.5px] text-[#5F6368]">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 border-t border-[#E5E7EB] dark:border-white/[0.08] text-[12.5px] text-[#5F6368] dark:text-neutral-400">
                   <a
                     href="mailto:studio@vizra.ai"
-                    className="text-[#1F2328] hover:text-[#C81E1E] underline underline-offset-2"
+                    className="text-[#1F2328] dark:text-neutral-200 hover:text-[#C81E1E] dark:hover:text-[#FF6B5E] underline underline-offset-2"
                   >
                     studio@vizra.ai
                   </a>
                   <Link
                     to="/editorial-policy"
-                    className="hover:text-[#1F2328] underline underline-offset-2"
+                    className="hover:text-[#1F2328] dark:hover:text-white underline underline-offset-2"
                   >
                     Editorial Policy
                   </Link>
                   <Link
                     to={`/contact?topic=editorial-correction&article=${encodeURIComponent(post.slug)}`}
-                    className="hover:text-[#1F2328] underline underline-offset-2"
+                    className="hover:text-[#1F2328] dark:hover:text-white underline underline-offset-2"
                   >
                     Report a correction
                   </Link>
                   {typeof window !== 'undefined' &&
                     hasInMemoryAdminKey() && (
-                      <span className="font-mono text-[11px] text-[#B45309]">
+                      <span className="font-mono text-[11px] text-[#B45309] dark:text-amber-400">
                         ({getWorkflowStateLabel(editorialRecord.workflowState)})
                       </span>
                     )}
                 </div>
 
                 {showVerificationDetails && (
-                  <div className="pt-3 border-t border-[#E5E7EB] space-y-1.5 text-[12.5px] text-[#3C4043]">
-                    <div className="font-mono text-[11.5px] text-[#5F6368]">
+                  <div className="pt-3 border-t border-[#E5E7EB] dark:border-white/[0.08] space-y-1.5 text-[12.5px] text-[#3C4043] dark:text-neutral-300">
+                    <div className="font-mono text-[11.5px] text-[#5F6368] dark:text-neutral-400">
                       ID: {editorialRecord.articleId.toUpperCase()} · Version:{' '}
                       {editorialRecord.articleVersion} · Audited:{' '}
                       {editorialRecord.verificationDate} · Claims examined:{' '}
@@ -1226,10 +1226,10 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
               <section
                 dir="ltr"
                 aria-label="Available language editions"
-                className="mt-12 pt-8 border-t border-[#E5E7EB] space-y-3"
+                className="mt-12 pt-8 border-t border-[#E5E7EB] dark:border-white/[0.08] space-y-3"
               >
-                <div className="text-[13px] font-semibold text-[#1F2328] flex items-center gap-2">
-                  <Globe size={14} className="text-[#C81E1E]" aria-hidden="true" />
+                <div className="text-[13px] font-semibold text-[#1F2328] dark:text-neutral-100 flex items-center gap-2">
+                  <Globe size={14} className="text-[#C81E1E] dark:text-[#FF6B5E]" aria-hidden="true" />
                   <span>Available languages ({publishedAlternateLanguages.length})</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -1243,7 +1243,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                         className={`px-3 py-1.5 rounded-lg text-[12.5px] border transition-colors ${
                           isCurrent
                             ? 'bg-[#C81E1E] border-[#C81E1E] text-white font-medium'
-                            : 'bg-white border-[#E5E7EB] text-[#3C4043] hover:border-[#9CA3AF] hover:text-[#1F2328]'
+                            : 'bg-white dark:bg-[#111115] border-[#E5E7EB] dark:border-white/[0.12] text-[#3C4043] dark:text-neutral-300 hover:border-[#9CA3AF] dark:hover:border-white/[0.24] hover:text-[#1F2328] dark:hover:text-white'
                         }`}
                       >
                         <span dir={lang.dir}>{lang.nativeName}</span>
@@ -1256,8 +1256,8 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
 
             {/* 13. Related Articles */}
             {relatedPosts.length > 0 && (
-              <aside aria-label="Related articles" className="mt-14 pt-8 border-t border-[#E5E7EB] space-y-5">
-                <h2 className="font-display text-[1.35rem] font-semibold tracking-[-0.02em] text-[#1F2328]">
+              <aside aria-label="Related articles" className="mt-14 pt-8 border-t border-[#E5E7EB] dark:border-white/[0.08] space-y-5">
+                <h2 className="font-display text-[1.35rem] font-semibold tracking-[-0.02em] text-[#1F2328] dark:text-white">
                   Related articles
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -1267,9 +1267,9 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                       <Link
                         key={rel.slug}
                         to={getLocalizedBlogPath(requestedLangMeta.code, rel.slug)}
-                        className="group rounded-xl border border-[#E5E7EB] bg-white hover:border-[#BDBDBD] transition-colors overflow-hidden flex flex-col"
+                        className="group rounded-xl border border-[#E5E7EB] dark:border-white/[0.08] bg-white dark:bg-[#111115] hover:border-[#BDBDBD] dark:hover:border-white/[0.18] transition-colors overflow-hidden flex flex-col"
                       >
-                        <div className="aspect-[16/9] w-full overflow-hidden bg-[#F3F4F6] border-b border-[#E5E7EB]">
+                        <div className="aspect-[16/9] w-full overflow-hidden bg-[#F3F4F6] dark:bg-[#16161B] border-b border-[#E5E7EB] dark:border-white/[0.08]">
                           <img
                             src={rel.featuredImage}
                             alt={rel.featuredImageAlt}
@@ -1283,12 +1283,12 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                         </div>
                         <div className="p-4 space-y-1.5 flex-1 flex flex-col justify-between">
                           <div className="space-y-1.5">
-                            <div className="text-[12px] text-[#5F6368] tabular-nums">
-                              <span className="font-medium text-[#C81E1E]">{relCat.shortName}</span>
+                            <div className="text-[12px] text-[#5F6368] dark:text-neutral-400 tabular-nums">
+                              <span className="font-medium text-[#C81E1E] dark:text-[#FF6B5E]">{relCat.shortName}</span>
                               {' · '}
                               {rel.readTimeMinutes} min read
                             </div>
-                            <h3 className="font-display text-[15.5px] font-semibold leading-snug text-[#1F2328] group-hover:text-[#C81E1E] transition-colors">
+                            <h3 className="font-display text-[15.5px] font-semibold leading-snug text-[#1F2328] dark:text-neutral-100 group-hover:text-[#C81E1E] dark:group-hover:text-[#FF6B5E] transition-colors">
                               {rel.title}
                             </h3>
                           </div>
@@ -1303,31 +1303,31 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
             {/* Previous / Next Navigation */}
             <nav
               aria-label="Article sequence navigation"
-              className="mt-12 pt-8 border-t border-[#E5E7EB] grid grid-cols-1 sm:grid-cols-2 gap-4"
+              className="mt-12 pt-8 border-t border-[#E5E7EB] dark:border-white/[0.08] grid grid-cols-1 sm:grid-cols-2 gap-4"
             >
               {prevPost ? (
                 <Link
                   to={getLocalizedBlogPath(requestedLangMeta.code, prevPost.slug)}
-                  className="p-4 rounded-xl border border-[#E5E7EB] bg-white hover:border-[#BDBDBD] transition-colors group space-y-1"
+                  className="p-4 rounded-xl border border-[#E5E7EB] dark:border-white/[0.08] bg-white dark:bg-[#111115] hover:border-[#BDBDBD] dark:hover:border-white/[0.18] transition-colors group space-y-1"
                 >
-                  <div className="inline-flex items-center gap-1.5 text-[12px] text-[#5F6368]">
+                  <div className="inline-flex items-center gap-1.5 text-[12px] text-[#5F6368] dark:text-neutral-400">
                     <ArrowLeft size={13} aria-hidden="true" />
                     <span>Previous article</span>
                   </div>
-                  <div className="font-display text-[14.5px] font-semibold text-[#1F2328] group-hover:text-[#C81E1E] transition-colors leading-snug">
+                  <div className="font-display text-[14.5px] font-semibold text-[#1F2328] dark:text-neutral-100 group-hover:text-[#C81E1E] dark:group-hover:text-[#FF6B5E] transition-colors leading-snug">
                     {prevPost.title}
                   </div>
                 </Link>
               ) : (
                 <Link
                   to={getLocalizedBlogPath(requestedLangMeta.code)}
-                  className="p-4 rounded-xl border border-[#E5E7EB] bg-white hover:border-[#BDBDBD] transition-colors group space-y-1"
+                  className="p-4 rounded-xl border border-[#E5E7EB] dark:border-white/[0.08] bg-white dark:bg-[#111115] hover:border-[#BDBDBD] dark:hover:border-white/[0.18] transition-colors group space-y-1"
                 >
-                  <div className="inline-flex items-center gap-1.5 text-[12px] text-[#5F6368]">
+                  <div className="inline-flex items-center gap-1.5 text-[12px] text-[#5F6368] dark:text-neutral-400">
                     <BookOpen size={13} aria-hidden="true" />
                     <span>All articles</span>
                   </div>
-                  <div className="font-display text-[14.5px] font-semibold text-[#1F2328] group-hover:text-[#C81E1E] transition-colors leading-snug">
+                  <div className="font-display text-[14.5px] font-semibold text-[#1F2328] dark:text-neutral-100 group-hover:text-[#C81E1E] dark:group-hover:text-[#FF6B5E] transition-colors leading-snug">
                     Browse the VIZRA Blog library
                   </div>
                 </Link>
@@ -1336,26 +1336,26 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
               {nextPost ? (
                 <Link
                   to={getLocalizedBlogPath(requestedLangMeta.code, nextPost.slug)}
-                  className="p-4 rounded-xl border border-[#E5E7EB] bg-white hover:border-[#BDBDBD] transition-colors group space-y-1 sm:text-right"
+                  className="p-4 rounded-xl border border-[#E5E7EB] dark:border-white/[0.08] bg-white dark:bg-[#111115] hover:border-[#BDBDBD] dark:hover:border-white/[0.18] transition-colors group space-y-1 sm:text-right"
                 >
-                  <div className="inline-flex items-center gap-1.5 text-[12px] text-[#5F6368] sm:justify-end w-full">
+                  <div className="inline-flex items-center gap-1.5 text-[12px] text-[#5F6368] dark:text-neutral-400 sm:justify-end w-full">
                     <span>Next article</span>
                     <ArrowRight size={13} aria-hidden="true" />
                   </div>
-                  <div className="font-display text-[14.5px] font-semibold text-[#1F2328] group-hover:text-[#C81E1E] transition-colors leading-snug">
+                  <div className="font-display text-[14.5px] font-semibold text-[#1F2328] dark:text-neutral-100 group-hover:text-[#C81E1E] dark:group-hover:text-[#FF6B5E] transition-colors leading-snug">
                     {nextPost.title}
                   </div>
                 </Link>
               ) : (
                 <Link
                   to="/docs"
-                  className="p-4 rounded-xl border border-[#E5E7EB] bg-white hover:border-[#BDBDBD] transition-colors group space-y-1 sm:text-right"
+                  className="p-4 rounded-xl border border-[#E5E7EB] dark:border-white/[0.08] bg-white dark:bg-[#111115] hover:border-[#BDBDBD] dark:hover:border-white/[0.18] transition-colors group space-y-1 sm:text-right"
                 >
-                  <div className="inline-flex items-center gap-1.5 text-[12px] text-[#5F6368] sm:justify-end w-full">
+                  <div className="inline-flex items-center gap-1.5 text-[12px] text-[#5F6368] dark:text-neutral-400 sm:justify-end w-full">
                     <span>Documentation</span>
                     <ArrowRight size={13} aria-hidden="true" />
                   </div>
-                  <div className="font-display text-[14.5px] font-semibold text-[#1F2328] group-hover:text-[#C81E1E] transition-colors leading-snug">
+                  <div className="font-display text-[14.5px] font-semibold text-[#1F2328] dark:text-neutral-100 group-hover:text-[#C81E1E] dark:group-hover:text-[#FF6B5E] transition-colors leading-snug">
                     Explore VIZRA Documentation
                   </div>
                 </Link>

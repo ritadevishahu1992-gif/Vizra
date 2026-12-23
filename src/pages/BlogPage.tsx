@@ -453,10 +453,10 @@ export const BlogPage: React.FC = () => {
         <Suspense
           fallback={
             <section className="py-24 px-4 sm:px-6 lg:px-10 max-w-[740px] mx-auto space-y-5">
-              <div className="h-4 w-40 rounded bg-[#F1F3F4] animate-pulse" />
-              <div className="h-10 w-5/6 rounded bg-[#F1F3F4] animate-pulse" />
-              <div className="h-5 w-3/4 rounded bg-[#F1F3F4] animate-pulse" />
-              <div className="aspect-[16/9] w-full rounded-xl bg-[#F3F4F6] animate-pulse" />
+              <div className="h-4 w-40 rounded bg-[#F1F3F4] dark:bg-[#16161B] animate-pulse" />
+              <div className="h-10 w-5/6 rounded bg-[#F1F3F4] dark:bg-[#16161B] animate-pulse" />
+              <div className="h-5 w-3/4 rounded bg-[#F1F3F4] dark:bg-[#16161B] animate-pulse" />
+              <div className="aspect-[16/9] w-full rounded-xl bg-[#F3F4F6] dark:bg-[#16161B] animate-pulse" />
             </section>
           }
         >
@@ -500,10 +500,10 @@ export const BlogPage: React.FC = () => {
         canonicalPath={getLocalizedBlogPath(activeLanguage, activeSlug)}
       >
         <section className="py-24 px-4 sm:px-6 lg:px-10 max-w-[740px] mx-auto space-y-5">
-          <div className="h-4 w-40 rounded bg-[#F1F3F4] animate-pulse" />
-          <div className="h-10 w-5/6 rounded bg-[#F1F3F4] animate-pulse" />
-          <div className="h-5 w-3/4 rounded bg-[#F1F3F4] animate-pulse" />
-          <div className="aspect-[16/9] w-full rounded-xl bg-[#F3F4F6] animate-pulse" />
+          <div className="h-4 w-40 rounded bg-[#F1F3F4] dark:bg-[#16161B] animate-pulse" />
+          <div className="h-10 w-5/6 rounded bg-[#F1F3F4] dark:bg-[#16161B] animate-pulse" />
+          <div className="h-5 w-3/4 rounded bg-[#F1F3F4] dark:bg-[#16161B] animate-pulse" />
+          <div className="aspect-[16/9] w-full rounded-xl bg-[#F3F4F6] dark:bg-[#16161B] animate-pulse" />
         </section>
       </BlogPageShell>
     );
@@ -522,30 +522,30 @@ export const BlogPage: React.FC = () => {
         onFocusSearch={handleFocusSearch}
       >
         {/* Category Header */}
-        <section className="border-b border-[#E5E7EB] bg-white">
+        <section className="border-b border-[#E5E7EB] dark:border-white/[0.08] bg-white dark:bg-[#090909]">
           <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-10 pt-8 pb-10 sm:pt-10 sm:pb-12">
             {/* Breadcrumb Navigation */}
             <nav
               aria-label="Breadcrumb"
-              className="mb-6 flex flex-wrap items-center gap-1.5 text-[13px] text-[#5F6368]"
+              className="mb-6 flex flex-wrap items-center gap-1.5 text-[13px] text-[#5F6368] dark:text-neutral-400"
             >
-              <Link to="/" className="hover:text-[#1F2328] transition-colors">
+              <Link to="/" className="hover:text-[#1F2328] dark:hover:text-white transition-colors">
                 Home
               </Link>
-              <ChevronRight size={13} className="text-[#9CA3AF]" aria-hidden="true" />
-              <Link to="/blog" className="hover:text-[#1F2328] transition-colors">
+              <ChevronRight size={13} className="text-[#9CA3AF] dark:text-neutral-600" aria-hidden="true" />
+              <Link to="/blog" className="hover:text-[#1F2328] dark:hover:text-white transition-colors">
                 Blog
               </Link>
-              <ChevronRight size={13} className="text-[#9CA3AF]" aria-hidden="true" />
-              <span className="text-[#1F2328] font-medium">{activeCategoryDef.name}</span>
+              <ChevronRight size={13} className="text-[#9CA3AF] dark:text-neutral-600" aria-hidden="true" />
+              <span className="text-[#1F2328] dark:text-neutral-100 font-medium">{activeCategoryDef.name}</span>
             </nav>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
               <div className="lg:col-span-7 space-y-4">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] tabular-nums">
-                  <span className="font-semibold text-[#C81E1E]">Category</span>
-                  <span aria-hidden="true" className="text-[#D1D5DB]">·</span>
-                  <span className="text-[#5F6368]">
+                  <span className="font-semibold text-[#C81E1E] dark:text-[#FF6B5E]">Category</span>
+                  <span aria-hidden="true" className="text-[#D1D5DB] dark:text-neutral-600">·</span>
+                  <span className="text-[#5F6368] dark:text-neutral-400">
                     {totalInCategory === 1
                       ? '1 published article'
                       : totalInCategory > 1
@@ -554,19 +554,19 @@ export const BlogPage: React.FC = () => {
                   </span>
                 </div>
 
-                <h1 className="font-display text-[2rem] sm:text-[2.5rem] font-semibold tracking-[-0.025em] leading-[1.15] text-[#1F2328] [text-wrap:balance]">
+                <h1 className="font-display text-[2rem] sm:text-[2.5rem] font-semibold tracking-[-0.025em] leading-[1.15] text-[#1F2328] dark:text-white [text-wrap:balance]">
                   {activeCategoryDef.name}
                 </h1>
 
-                <p className="text-[16px] leading-[1.65] text-[#5F6368] max-w-[60ch]">
+                <p className="text-[16px] leading-[1.65] text-[#5F6368] dark:text-neutral-400 max-w-[60ch]">
                   {activeCategoryDef.description}
                 </p>
 
                 <div className="pt-1 space-y-1">
-                  <div className="text-[12px] font-semibold text-[#3C4043]">
+                  <div className="text-[12px] font-semibold text-[#3C4043] dark:text-neutral-300">
                     Topics covered
                   </div>
-                  <p className="text-[13.5px] text-[#5F6368] leading-relaxed">
+                  <p className="text-[13.5px] text-[#5F6368] dark:text-neutral-400 leading-relaxed">
                     {activeCategoryDef.topics.join(' · ')}
                   </p>
                 </div>
@@ -578,7 +578,7 @@ export const BlogPage: React.FC = () => {
                     </label>
                     <Search
                       size={15}
-                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5F6368] pointer-events-none"
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5F6368] dark:text-neutral-400 pointer-events-none"
                       aria-hidden="true"
                     />
                     <input
@@ -588,14 +588,14 @@ export const BlogPage: React.FC = () => {
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder={`Search in ${activeCategoryDef.name}...`}
-                      className="w-full h-11 pl-10 pr-12 rounded-lg bg-[#F8F9FA] focus:bg-white border border-[#D1D5DB] focus:border-[#C81E1E] focus:outline-none focus:ring-2 focus:ring-[#C81E1E]/15 text-[14px] text-[#1F2328] placeholder:text-[#70757A]"
+                      className="w-full h-11 pl-10 pr-12 rounded-lg bg-[#F8F9FA] dark:bg-[#111115] focus:bg-white dark:focus:bg-[#16161B] border border-[#D1D5DB] dark:border-white/[0.14] focus:border-[#C81E1E] dark:focus:border-[#EB3B2D] focus:outline-none focus:ring-2 focus:ring-[#C81E1E]/15 dark:focus:ring-[#EB3B2D]/25 text-[14px] text-[#1F2328] dark:text-neutral-100 placeholder:text-[#70757A] dark:placeholder:text-neutral-500"
                     />
                     {searchQuery && (
                       <button
                         type="button"
                         onClick={() => setSearchQuery('')}
                         aria-label="Clear search"
-                        className="absolute right-0 top-1/2 -translate-y-1/2 h-11 w-11 rounded-md inline-flex items-center justify-center text-[#5F6368] hover:text-[#1F2328] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E]"
+                        className="absolute right-0 top-1/2 -translate-y-1/2 h-11 w-11 rounded-md inline-flex items-center justify-center text-[#5F6368] dark:text-neutral-400 hover:text-[#1F2328] dark:hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E]"
                       >
                         <X size={16} aria-hidden="true" />
                       </button>
@@ -605,7 +605,7 @@ export const BlogPage: React.FC = () => {
               </div>
 
               <div className="lg:col-span-5">
-                <div className="aspect-[16/9] w-full overflow-hidden rounded-xl border border-[#E5E7EB] bg-[#F3F4F6]">
+                <div className="aspect-[16/9] w-full overflow-hidden rounded-xl border border-[#E5E7EB] dark:border-white/[0.08] bg-[#F3F4F6] dark:bg-[#16161B]">
                   <img
                     src={activeCategoryDef.image}
                     alt={activeCategoryDef.imageAlt}
@@ -624,16 +624,16 @@ export const BlogPage: React.FC = () => {
         </section>
 
         {/* Category Editorial Introduction & Curated Reading Order */}
-        <section className="py-10 sm:py-12 border-b border-[#E5E7EB] bg-[#FAFAFB]">
+        <section className="py-10 sm:py-12 border-b border-[#E5E7EB] dark:border-white/[0.08] bg-[#FAFAFB] dark:bg-[#0D0D10]">
           <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
             <div className="lg:col-span-7 space-y-4">
-              <h2 className="font-display text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#1F2328]">
+              <h2 className="font-display text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#1F2328] dark:text-neutral-100">
                 Editorial Guide to {activeCategoryDef.name}
               </h2>
               {activeCategoryDef.editorialIntro.map((para, idx) => (
                 <p
                   key={idx}
-                  className="text-[15px] leading-[1.72] text-[#3C4043]"
+                  className="text-[15px] leading-[1.72] text-[#3C4043] dark:text-neutral-300"
                 >
                   {para}
                 </p>
@@ -641,12 +641,12 @@ export const BlogPage: React.FC = () => {
             </div>
 
             {activeCategoryDef.curatedReadingOrder.length > 0 && (
-              <aside className="lg:col-span-5 rounded-xl border border-[#E5E7EB] bg-white p-5 sm:p-6 space-y-4">
+              <aside className="lg:col-span-5 rounded-xl border border-[#E5E7EB] dark:border-white/[0.08] bg-white dark:bg-[#111115] p-5 sm:p-6 space-y-4">
                 <div className="space-y-1">
-                  <div className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[#C81E1E]">
+                  <div className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[#C81E1E] dark:text-[#FF6B5E]">
                     Recommended Sequence
                   </div>
-                  <h3 className="font-display text-lg font-semibold text-[#1F2328]">
+                  <h3 className="font-display text-lg font-semibold text-[#1F2328] dark:text-neutral-100">
                     Curated Reading Order
                   </h3>
                 </div>
@@ -654,19 +654,19 @@ export const BlogPage: React.FC = () => {
                   {activeCategoryDef.curatedReadingOrder.map((step, idx) => (
                     <li
                       key={step.slug}
-                      className="flex items-start gap-3 pb-3 border-b border-[#F1F3F4] last:border-b-0 last:pb-0"
+                      className="flex items-start gap-3 pb-3 border-b border-[#F1F3F4] dark:border-white/[0.06] last:border-b-0 last:pb-0"
                     >
-                      <span className="shrink-0 w-6 h-6 rounded-md bg-[#FEF2F2] text-[#C81E1E] text-[12px] font-semibold inline-flex items-center justify-center tabular-nums mt-0.5">
+                      <span className="shrink-0 w-6 h-6 rounded-md bg-[#FEF2F2] dark:bg-[#EB3B2D]/15 text-[#C81E1E] dark:text-[#FF6B5E] text-[12px] font-semibold inline-flex items-center justify-center tabular-nums mt-0.5">
                         {idx + 1}
                       </span>
                       <div className="min-w-0 space-y-0.5">
                         <Link
                           to={`/blog/${step.slug}`}
-                          className="text-[14px] font-semibold text-[#1F2328] hover:text-[#C81E1E] transition-colors leading-snug block"
+                          className="text-[14px] font-semibold text-[#1F2328] dark:text-neutral-100 hover:text-[#C81E1E] dark:hover:text-[#FF6B5E] transition-colors leading-snug block"
                         >
                           {step.label}
                         </Link>
-                        <p className="text-[12.5px] text-[#5F6368] leading-relaxed">
+                        <p className="text-[12.5px] text-[#5F6368] dark:text-neutral-400 leading-relaxed">
                           {step.rationale}
                         </p>
                       </div>
@@ -682,17 +682,17 @@ export const BlogPage: React.FC = () => {
         <section className="py-12 sm:py-16 max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-10 space-y-14">
           {totalInCategory === 0 ? (
             <div className="space-y-10">
-              <div className="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-8 sm:p-10 max-w-3xl space-y-4">
-                <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#1F2328]">
+              <div className="rounded-xl border border-[#E5E7EB] dark:border-white/[0.08] bg-[#F8F9FA] dark:bg-[#111115] p-8 sm:p-10 max-w-3xl space-y-4">
+                <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#1F2328] dark:text-neutral-100">
                   New {activeCategoryDef.name} guides are in editorial preparation
                 </h2>
-                <p className="text-[15px] leading-relaxed text-[#5F6368]">
+                <p className="text-[15px] leading-relaxed text-[#5F6368] dark:text-neutral-400">
                   Every article published on VIZRA undergoes primary-source verification and dual human technical review before going live. No articles are published in {activeCategoryDef.name} yet—subscribe below or browse our currently published technical guides in the meantime.
                 </p>
                 <div className="pt-1">
                   <Link
                     to="/blog"
-                    className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#C81E1E] hover:underline underline-offset-4"
+                    className="inline-flex items-center gap-1.5 text-[14px] font-medium text-[#C81E1E] dark:text-[#FF6B5E] hover:underline underline-offset-4"
                   >
                     <ArrowLeft size={14} aria-hidden="true" />
                     <span>Browse all {publishedPosts.length} published articles</span>
@@ -701,7 +701,7 @@ export const BlogPage: React.FC = () => {
               </div>
 
               <div className="space-y-5">
-                <h2 className="font-display text-xl font-semibold text-[#1F2328]">
+                <h2 className="font-display text-xl font-semibold text-[#1F2328] dark:text-neutral-100">
                   Recommended reading from other categories
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -716,8 +716,8 @@ export const BlogPage: React.FC = () => {
               </div>
             </div>
           ) : categoryPagePosts.length === 0 ? (
-            <div className="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-8 sm:p-10 text-center space-y-4">
-              <h2 className="font-display text-xl font-semibold text-[#1F2328]">
+            <div className="rounded-xl border border-[#E5E7EB] dark:border-white/[0.08] bg-[#F8F9FA] dark:bg-[#111115] p-8 sm:p-10 text-center space-y-4">
+              <h2 className="font-display text-xl font-semibold text-[#1F2328] dark:text-neutral-100">
                 No articles matched &ldquo;{searchQuery}&rdquo; in {activeCategoryDef.name}
               </h2>
               <button
@@ -730,7 +730,7 @@ export const BlogPage: React.FC = () => {
             </div>
           ) : (
             <div className="space-y-6">
-              <h2 className="font-display text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#1F2328]">
+              <h2 className="font-display text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[#1F2328] dark:text-neutral-100">
                 All Articles in {activeCategoryDef.name} ({categoryPagePosts.length})
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -746,8 +746,8 @@ export const BlogPage: React.FC = () => {
           )}
 
           {/* Other Categories Navigation */}
-          <div className="pt-10 border-t border-[#E5E7EB] space-y-5">
-            <h2 className="font-display text-lg font-semibold text-[#1F2328]">
+          <div className="pt-10 border-t border-[#E5E7EB] dark:border-white/[0.08] space-y-5">
+            <h2 className="font-display text-lg font-semibold text-[#1F2328] dark:text-neutral-100">
               Explore other categories
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -757,16 +757,16 @@ export const BlogPage: React.FC = () => {
                   <Link
                     key={cat.slug}
                     to={`/blog/category/${cat.slug}`}
-                    className="group p-4 rounded-xl border border-[#E5E7EB] bg-white hover:border-[#BDBDBD] transition-colors flex flex-col justify-between gap-2"
+                    className="group p-4 rounded-xl border border-[#E5E7EB] dark:border-white/[0.08] bg-white dark:bg-[#111115] hover:border-[#BDBDBD] dark:hover:border-white/[0.18] transition-colors flex flex-col justify-between gap-2"
                   >
-                    <div className="text-[14px] font-semibold text-[#1F2328] group-hover:text-[#C81E1E] transition-colors">
+                    <div className="text-[14px] font-semibold text-[#1F2328] dark:text-neutral-100 group-hover:text-[#C81E1E] dark:group-hover:text-[#FF6B5E] transition-colors">
                       {cat.name}
                     </div>
-                    <div className="flex items-center justify-between text-[12px] text-[#5F6368] tabular-nums">
+                    <div className="flex items-center justify-between text-[12px] text-[#5F6368] dark:text-neutral-400 tabular-nums">
                       <span>{cnt > 0 ? `${cnt} articles` : 'Upcoming'}</span>
                       <ArrowRight
                         size={13}
-                        className="group-hover:text-[#C81E1E] transition-transform group-hover:translate-x-0.5"
+                        className="group-hover:text-[#C81E1E] dark:group-hover:text-[#FF6B5E] transition-transform group-hover:translate-x-0.5"
                         aria-hidden="true"
                       />
                     </div>
@@ -796,15 +796,15 @@ export const BlogPage: React.FC = () => {
         noindex={true}
       >
         <section className="py-20 px-4 sm:px-6 lg:px-10 max-w-2xl mx-auto">
-          <div className="p-8 sm:p-10 rounded-xl bg-[#F8F9FA] border border-[#E5E7EB] space-y-5 text-center">
-            <div className="w-11 h-11 rounded-lg bg-white border border-[#E5E7EB] flex items-center justify-center text-[#C81E1E] mx-auto">
+          <div className="p-8 sm:p-10 rounded-xl bg-[#F8F9FA] dark:bg-[#111115] border border-[#E5E7EB] dark:border-white/[0.08] space-y-5 text-center">
+            <div className="w-11 h-11 rounded-lg bg-white dark:bg-[#16161B] border border-[#E5E7EB] dark:border-white/[0.1] flex items-center justify-center text-[#C81E1E] dark:text-[#FF6B5E] mx-auto">
               <FileText size={20} aria-hidden="true" />
             </div>
             <div className="space-y-2">
-              <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#1F2328]">
+              <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#1F2328] dark:text-white">
                 Content not found
               </h1>
-              <p className="text-[15px] text-[#5F6368] leading-relaxed">
+              <p className="text-[15px] text-[#5F6368] dark:text-neutral-400 leading-relaxed">
                 The requested address does not match a published article, category, or supported language edition.
               </p>
             </div>
@@ -818,9 +818,9 @@ export const BlogPage: React.FC = () => {
               </Link>
               <Link
                 to="/docs"
-                className="px-4 py-2.5 rounded-lg bg-white border border-[#D1D5DB] hover:border-[#9CA3AF] text-[13.5px] font-medium text-[#1F2328] inline-flex items-center gap-2 transition-colors"
+                className="px-4 py-2.5 rounded-lg bg-white dark:bg-[#16161B] border border-[#D1D5DB] dark:border-white/[0.14] hover:border-[#9CA3AF] dark:hover:border-white/[0.26] text-[13.5px] font-medium text-[#1F2328] dark:text-neutral-100 inline-flex items-center gap-2 transition-colors"
               >
-                <BookOpen size={14} className="text-[#C81E1E]" aria-hidden="true" />
+                <BookOpen size={14} className="text-[#C81E1E] dark:text-[#FF6B5E]" aria-hidden="true" />
                 <span>Documentation</span>
               </Link>
             </div>
@@ -870,18 +870,18 @@ export const BlogPage: React.FC = () => {
 
       {/* Non-English Localized Catalog Banner */}
       {isNonDefaultLang && (
-        <div className="border-b border-[#E5E7EB] bg-[#F8F9FA]">
-          <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-10 py-3 flex flex-wrap items-center justify-between gap-3 text-[13px] text-[#3C4043]">
+        <div className="border-b border-[#E5E7EB] dark:border-white/[0.08] bg-[#F8F9FA] dark:bg-[#0D0D10]">
+          <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-10 py-3 flex flex-wrap items-center justify-between gap-3 text-[13px] text-[#3C4043] dark:text-neutral-300">
             <div className="flex items-center gap-2 min-w-0">
               {translatedCount > 0 ? (
-                <Globe size={15} className="text-[#15803D] shrink-0" aria-hidden="true" />
+                <Globe size={15} className="text-[#15803D] dark:text-emerald-400 shrink-0" aria-hidden="true" />
               ) : (
-                <Clock size={15} className="text-[#B45309] shrink-0" aria-hidden="true" />
+                <Clock size={15} className="text-[#B45309] dark:text-amber-400 shrink-0" aria-hidden="true" />
               )}
               <span>
-                Viewing <strong className="text-[#1F2328]">{langMeta.englishName}</strong> (
+                Viewing <strong className="text-[#1F2328] dark:text-white">{langMeta.englishName}</strong> (
                 <span dir={langMeta.dir}>{langMeta.nativeName}</span>):{' '}
-                <strong className="tabular-nums">
+                <strong className="tabular-nums text-[#1F2328] dark:text-white">
                   {translatedCount}/{publishedPosts.length}
                 </strong>{' '}
                 articles published in {langMeta.englishName}.
@@ -889,7 +889,7 @@ export const BlogPage: React.FC = () => {
             </div>
             <Link
               to="/blog"
-              className="text-[13px] font-medium text-[#C81E1E] hover:underline underline-offset-4 whitespace-nowrap"
+              className="text-[13px] font-medium text-[#C81E1E] dark:text-[#FF6B5E] hover:underline underline-offset-4 whitespace-nowrap"
             >
               Switch to English
             </Link>
@@ -904,24 +904,24 @@ export const BlogPage: React.FC = () => {
       {!isSearching && featuredSelection.lead && (
         <section
           aria-labelledby="featured-articles-heading"
-          className="py-12 sm:py-16 border-b border-[#E5E7EB] bg-[#FAFAFB]"
+          className="py-12 sm:py-16 border-b border-[#E5E7EB] dark:border-white/[0.08] bg-[#FAFAFB] dark:bg-[#0D0D10]"
         >
           <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-10 space-y-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
               <div className="space-y-1.5">
                 <h2
                   id="featured-articles-heading"
-                  className="font-display text-2xl sm:text-[1.75rem] font-semibold tracking-[-0.02em] text-[#1F2328]"
+                  className="font-display text-2xl sm:text-[1.75rem] font-semibold tracking-[-0.02em] text-[#1F2328] dark:text-neutral-100"
                 >
                   Featured articles
                 </h2>
-                <p className="text-[14.5px] text-[#5F6368]">
+                <p className="text-[14.5px] text-[#5F6368] dark:text-neutral-400">
                   Essential starting guides across artificial intelligence, model adaptation, reliability, and future computing.
                 </p>
               </div>
               <Link
                 to="/editorial-policy"
-                className="text-[13.5px] font-medium text-[#C81E1E] hover:underline underline-offset-4 whitespace-nowrap"
+                className="text-[13.5px] font-medium text-[#C81E1E] dark:text-[#FF6B5E] hover:underline underline-offset-4 whitespace-nowrap"
               >
                 Editorial standards
               </Link>
@@ -953,7 +953,7 @@ export const BlogPage: React.FC = () => {
       <section
         id="latest-articles"
         aria-labelledby="latest-articles-heading"
-        className="py-12 sm:py-16 bg-white scroll-mt-20"
+        className="py-12 sm:py-16 bg-white dark:bg-[#090909] scroll-mt-20"
       >
         <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-10 space-y-8">
           <div className="space-y-5">
@@ -961,11 +961,11 @@ export const BlogPage: React.FC = () => {
               <div className="space-y-1">
                 <h2
                   id="latest-articles-heading"
-                  className="font-display text-2xl sm:text-[1.75rem] font-semibold tracking-[-0.02em] text-[#1F2328]"
+                  className="font-display text-2xl sm:text-[1.75rem] font-semibold tracking-[-0.02em] text-[#1F2328] dark:text-neutral-100"
                 >
                   {isSearching ? `Search results for “${searchQuery.trim()}”` : 'Latest articles'}
                 </h2>
-                <p className="text-[14.5px] text-[#5F6368] tabular-nums">
+                <p className="text-[14.5px] text-[#5F6368] dark:text-neutral-400 tabular-nums">
                   Showing {paginatedLatestPosts.length} of {filteredLatestPosts.length}{' '}
                   {filteredLatestPosts.length === 1 ? 'article' : 'articles'}
                   {selectedCategory !== 'ALL'
@@ -984,7 +984,7 @@ export const BlogPage: React.FC = () => {
                       setVisibleCount(ARTICLES_PER_PAGE);
                     });
                   }}
-                  className="self-start sm:self-auto min-h-[44px] px-4 py-2 rounded-lg border border-[#D1D5DB] hover:border-[#9CA3AF] text-[13px] font-medium text-[#3C4043] hover:text-[#1F2328] transition-colors cursor-pointer whitespace-nowrap"
+                  className="self-start sm:self-auto min-h-[44px] px-4 py-2 rounded-lg border border-[#D1D5DB] dark:border-white/[0.14] hover:border-[#9CA3AF] dark:hover:border-white/[0.26] text-[13px] font-medium text-[#3C4043] dark:text-neutral-300 hover:text-[#1F2328] dark:hover:text-white transition-colors cursor-pointer whitespace-nowrap"
                 >
                   Reset filters
                 </button>
@@ -995,7 +995,7 @@ export const BlogPage: React.FC = () => {
             <div
               role="tablist"
               aria-label="Filter latest articles by category"
-              className="flex flex-wrap items-center gap-2 pb-1 border-b border-[#E5E7EB]"
+              className="flex flex-wrap items-center gap-2 pb-1 border-b border-[#E5E7EB] dark:border-white/[0.08]"
             >
               <button
                 type="button"
@@ -1009,8 +1009,8 @@ export const BlogPage: React.FC = () => {
                 }}
                 className={`min-h-[44px] px-3.5 py-2.5 text-[13.5px] font-medium border-b-2 -mb-[5px] transition-colors cursor-pointer whitespace-nowrap ${
                   selectedCategory === 'ALL'
-                    ? 'border-[#C81E1E] text-[#C81E1E]'
-                    : 'border-transparent text-[#5F6368] hover:text-[#1F2328]'
+                    ? 'border-[#C81E1E] dark:border-[#FF6B5E] text-[#C81E1E] dark:text-[#FF6B5E]'
+                    : 'border-transparent text-[#5F6368] dark:text-neutral-400 hover:text-[#1F2328] dark:hover:text-white'
                 }`}
               >
                 All ({publishedPosts.length})
@@ -1032,8 +1032,8 @@ export const BlogPage: React.FC = () => {
                     }}
                     className={`min-h-[44px] px-3.5 py-2.5 text-[13.5px] font-medium border-b-2 -mb-[5px] transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
                       active
-                        ? 'border-[#C81E1E] text-[#C81E1E]'
-                        : 'border-transparent text-[#5F6368] hover:text-[#1F2328]'
+                        ? 'border-[#C81E1E] dark:border-[#FF6B5E] text-[#C81E1E] dark:text-[#FF6B5E]'
+                        : 'border-transparent text-[#5F6368] dark:text-neutral-400 hover:text-[#1F2328] dark:hover:text-white'
                     }`}
                   >
                     {cat.shortName} ({count})
@@ -1044,14 +1044,14 @@ export const BlogPage: React.FC = () => {
           </div>
 
           {filteredLatestPosts.length === 0 ? (
-            <div className="rounded-xl border border-[#E5E7EB] bg-[#F8F9FA] p-8 sm:p-12 text-center space-y-5">
+            <div className="rounded-xl border border-[#E5E7EB] dark:border-white/[0.08] bg-[#F8F9FA] dark:bg-[#111115] p-8 sm:p-12 text-center space-y-5">
               <div className="space-y-2">
-                <h3 className="font-display text-xl font-semibold text-[#1F2328]">
+                <h3 className="font-display text-xl font-semibold text-[#1F2328] dark:text-neutral-100">
                   {isSearching
                     ? `No articles matched “${searchQuery.trim()}”`
                     : `No published articles in ${getBlogCategoryBySlug(selectedCategory)?.name} yet`}
                 </h3>
-                <p className="text-[14.5px] text-[#5F6368] max-w-lg mx-auto leading-relaxed">
+                <p className="text-[14.5px] text-[#5F6368] dark:text-neutral-400 max-w-lg mx-auto leading-relaxed">
                   {isSearching
                     ? 'Try a different keyword or select one of the suggested technical topics below.'
                     : 'New guides for this category are currently under technical review. Browse all published articles or try another category.'}
@@ -1071,7 +1071,7 @@ export const BlogPage: React.FC = () => {
                           setVisibleCount(ARTICLES_PER_PAGE);
                         });
                       }}
-                      className="min-h-[44px] px-4 py-2 rounded-lg bg-white border border-[#D1D5DB] hover:border-[#C81E1E] text-[13px] text-[#3C4043] hover:text-[#C81E1E] transition-colors cursor-pointer"
+                      className="min-h-[44px] px-4 py-2 rounded-lg bg-white dark:bg-[#16161B] border border-[#D1D5DB] dark:border-white/[0.14] hover:border-[#C81E1E] dark:hover:border-[#FF6B5E] text-[13px] text-[#3C4043] dark:text-neutral-300 hover:text-[#C81E1E] dark:hover:text-[#FF6B5E] transition-colors cursor-pointer"
                     >
                       {topic}
                     </button>
@@ -1112,7 +1112,7 @@ export const BlogPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setVisibleCount((prev) => prev + ARTICLES_PER_PAGE)}
-                    className="h-11 px-6 rounded-lg border border-[#D1D5DB] bg-white hover:bg-[#F8F9FA] hover:border-[#9CA3AF] text-[14px] font-medium text-[#1F2328] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E]"
+                    className="h-11 px-6 rounded-lg border border-[#D1D5DB] dark:border-white/[0.14] bg-white dark:bg-[#111115] hover:bg-[#F8F9FA] dark:hover:bg-[#16161B] hover:border-[#9CA3AF] dark:hover:border-white/[0.26] text-[14px] font-medium text-[#1F2328] dark:text-neutral-100 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E]"
                   >
                     Load more articles ({filteredLatestPosts.length - paginatedLatestPosts.length} remaining)
                   </button>

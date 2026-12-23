@@ -22,9 +22,9 @@ const CategoryCardImage: React.FC<CategoryCardImageProps> = ({ src, alt, name })
 
   if (failed || !src) {
     return (
-      <div className="w-full h-full bg-[#F3F4F6] flex flex-col items-center justify-center p-6 text-center">
-        <BookOpen size={22} className="text-[#C81E1E] mb-2" aria-hidden="true" />
-        <span className="text-[13px] font-medium text-[#3C4043]">{name}</span>
+      <div className="w-full h-full bg-[#F3F4F6] dark:bg-[#16161B] flex flex-col items-center justify-center p-6 text-center">
+        <BookOpen size={22} className="text-[#C81E1E] dark:text-[#FF6B5E] mb-2" aria-hidden="true" />
+        <span className="text-[13px] font-medium text-[#3C4043] dark:text-neutral-300">{name}</span>
       </div>
     );
   }
@@ -61,10 +61,10 @@ const CategoryCard: React.FC<CategoryCardProps> = ({ category, articleCount }) =
   return (
     <Link
       to={`/blog/category/${category.slug}`}
-      className="group h-full flex flex-col rounded-xl border border-[#E5E7EB] bg-white hover:border-[#BDBDBD] hover:shadow-[0_6px_24px_rgba(15,23,42,0.06)] transition-all duration-200 overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E]"
+      className="group h-full flex flex-col rounded-xl border border-[#E5E7EB] dark:border-white/[0.08] bg-white dark:bg-[#111115] hover:border-[#BDBDBD] dark:hover:border-white/[0.18] hover:shadow-[0_6px_24px_rgba(15,23,42,0.06)] dark:hover:shadow-[0_12px_32px_rgba(0,0,0,0.45)] transition-all duration-200 overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E]"
     >
       {/* 16:9 Category Editorial Cover */}
-      <div className="aspect-[16/9] w-full overflow-hidden bg-[#F3F4F6] border-b border-[#E5E7EB] shrink-0">
+      <div className="aspect-[16/9] w-full overflow-hidden bg-[#F3F4F6] dark:bg-[#16161B] border-b border-[#E5E7EB] dark:border-white/[0.08] shrink-0">
         <CategoryCardImage
           src={category.image}
           alt={category.imageAlt}
@@ -75,35 +75,35 @@ const CategoryCard: React.FC<CategoryCardProps> = ({ category, articleCount }) =
       {/* Structured Text Body */}
       <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-5 min-w-0">
         <div className="space-y-3">
-          <h3 className="font-display text-[19px] sm:text-[20px] font-semibold tracking-[-0.015em] leading-[1.25] text-[#1F2328] group-hover:text-[#C81E1E] transition-colors">
+          <h3 className="font-display text-[19px] sm:text-[20px] font-semibold tracking-[-0.015em] leading-[1.25] text-[#1F2328] dark:text-neutral-100 group-hover:text-[#C81E1E] dark:group-hover:text-[#FF6B5E] transition-colors">
             {category.name}
           </h3>
 
-          <p className="text-[14px] leading-[1.6] text-[#5F6368]">
+          <p className="text-[14px] leading-[1.6] text-[#5F6368] dark:text-neutral-400">
             {category.description}
           </p>
 
           {/* Included Topics — Clean Unboxed Typographic List */}
           <div className="pt-1.5 space-y-1">
-            <div className="text-[11.5px] font-semibold text-[#3C4043]">
+            <div className="text-[11.5px] font-semibold text-[#3C4043] dark:text-neutral-300">
               Topics included
             </div>
-            <p className="text-[13px] leading-[1.55] text-[#5F6368]">
+            <p className="text-[13px] leading-[1.55] text-[#5F6368] dark:text-neutral-400">
               {category.topics.join(' · ')}
             </p>
           </div>
         </div>
 
         {/* Footer Row: Real Article Count + Navigation Arrow */}
-        <div className="pt-4 border-t border-[#F1F3F4] flex items-center justify-between gap-3 text-[13px]">
+        <div className="pt-4 border-t border-[#F1F3F4] dark:border-white/[0.06] flex items-center justify-between gap-3 text-[13px]">
           <span
             className={`tabular-nums font-medium ${
-              articleCount > 0 ? 'text-[#3C4043]' : 'text-[#70757A]'
+              articleCount > 0 ? 'text-[#3C4043] dark:text-neutral-300' : 'text-[#70757A] dark:text-neutral-500'
             }`}
           >
             {countLabel}
           </span>
-          <span className="inline-flex items-center gap-1 font-medium text-[#C81E1E] whitespace-nowrap">
+          <span className="inline-flex items-center gap-1 font-medium text-[#C81E1E] dark:text-[#FF6B5E] whitespace-nowrap">
             <span>Explore</span>
             <ArrowRight
               size={14}
@@ -122,17 +122,17 @@ export const BlogCategorySection: React.FC<BlogCategorySectionProps> = ({ counts
     <section
       id="explore-categories"
       aria-labelledby="explore-categories-heading"
-      className="py-12 sm:py-16 border-b border-[#E5E7EB] bg-white scroll-mt-20"
+      className="py-12 sm:py-16 border-b border-[#E5E7EB] dark:border-white/[0.08] bg-white dark:bg-[#090909] scroll-mt-20"
     >
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-10 space-y-8">
         <div className="max-w-[680px] space-y-2">
           <h2
             id="explore-categories-heading"
-            className="font-display text-2xl sm:text-[1.85rem] font-semibold tracking-[-0.02em] text-[#1F2328]"
+            className="font-display text-2xl sm:text-[1.85rem] font-semibold tracking-[-0.02em] text-[#1F2328] dark:text-neutral-100"
           >
             Explore categories
           </h2>
-          <p className="text-[15px] leading-relaxed text-[#5F6368]">
+          <p className="text-[15px] leading-relaxed text-[#5F6368] dark:text-neutral-400">
             Browse VIZRA&apos;s knowledge library by discipline. Each category organizes guides, documentation, and technical analysis around a clear subject area.
           </p>
         </div>

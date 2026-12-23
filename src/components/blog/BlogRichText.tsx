@@ -218,7 +218,7 @@ export const BlogRichText: React.FC<BlogRichTextProps> = ({
           return (
             <code
               key={idx}
-              className="font-mono text-[0.86em] px-1.5 py-0.5 rounded bg-[#F3F4F6] text-[#1F2328] border border-[#E5E7EB]"
+              className="font-mono text-[0.86em] px-1.5 py-0.5 rounded bg-[#F3F4F6] dark:bg-white/[0.08] text-[#1F2328] dark:text-neutral-100 border border-[#E5E7EB] dark:border-white/[0.12]"
             >
               {token.value}
             </code>
@@ -229,7 +229,7 @@ export const BlogRichText: React.FC<BlogRichTextProps> = ({
           return (
             <strong
               key={idx}
-              className="font-semibold text-[#18181B]"
+              className="font-semibold text-[#18181B] dark:text-white"
             >
               <em className="italic">
                 <BlogRichText
@@ -247,7 +247,7 @@ export const BlogRichText: React.FC<BlogRichTextProps> = ({
           return (
             <strong
               key={idx}
-              className="font-semibold text-[#18181B]"
+              className="font-semibold text-[#18181B] dark:text-white"
             >
               <BlogRichText
                 text={token.value}
@@ -264,7 +264,7 @@ export const BlogRichText: React.FC<BlogRichTextProps> = ({
             <Link
               key={idx}
               to={token.href}
-              className="text-[#C81E1E] font-medium underline underline-offset-4 decoration-[#C81E1E]/40 hover:decoration-[#C81E1E] transition-colors"
+              className="text-[#C81E1E] dark:text-[#FF6B5E] font-medium underline underline-offset-4 decoration-[#C81E1E]/40 dark:decoration-[#FF6B5E]/40 hover:decoration-[#C81E1E] dark:hover:decoration-[#FF6B5E] transition-colors"
             >
               {token.label}
             </Link>
@@ -273,7 +273,7 @@ export const BlogRichText: React.FC<BlogRichTextProps> = ({
 
         if (token.kind === 'italic') {
           return (
-            <em key={idx} className="italic text-[#202124]">
+            <em key={idx} className="italic text-[#202124] dark:text-neutral-200">
               <BlogRichText
                 text={token.value}
                 sources={sources}
@@ -297,7 +297,7 @@ export const BlogRichText: React.FC<BlogRichTextProps> = ({
 
               return (
                 <React.Fragment key={`${id}-${occ}`}>
-                  {i > 0 && <span className="text-[#5F6368]">,</span>}
+                  {i > 0 && <span className="text-[#5F6368] dark:text-neutral-500">,</span>}
                   <a
                     id={citeAnchorId}
                     href={targetHref}
@@ -318,7 +318,7 @@ export const BlogRichText: React.FC<BlogRichTextProps> = ({
                     }}
                     title={label}
                     aria-label={`Jump to citation ${label}`}
-                    className="scroll-mt-28 inline-block px-0.5 py-0.5 text-[#C81E1E] font-semibold hover:text-[#18181B] hover:bg-[#FEF2F2] transition-colors underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E] rounded-sm"
+                    className="scroll-mt-28 inline-block px-0.5 py-0.5 text-[#C81E1E] dark:text-[#FF6B5E] font-semibold hover:text-[#18181B] dark:hover:text-white hover:bg-[#FEF2F2] dark:hover:bg-[#EB3B2D]/20 transition-colors underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E] rounded-sm"
                   >
                     [{id}]
                   </a>

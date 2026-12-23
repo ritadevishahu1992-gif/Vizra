@@ -249,18 +249,18 @@ export const BlogLanguageSelector: React.FC<BlogLanguageSelectorProps> = ({
           compact
             ? 'h-8 px-2.5 text-xs'
             : 'h-11 px-3.5 text-[13.5px]'
-        } border-[#D1D5DB] bg-white text-[#1F2328] hover:border-[#9CA3AF] hover:bg-[#F8F9FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E]`}
+        } border-[#D1D5DB] dark:border-white/[0.14] bg-white dark:bg-[#111115] text-[#1F2328] dark:text-neutral-100 hover:border-[#9CA3AF] dark:hover:border-white/[0.26] hover:bg-[#F8F9FA] dark:hover:bg-[#16161B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E]`}
       >
-        <Globe size={compact ? 14 : 15} className="text-[#C81E1E] shrink-0" aria-hidden="true" />
+        <Globe size={compact ? 14 : 15} className="text-[#C81E1E] dark:text-[#FF6B5E] shrink-0" aria-hidden="true" />
         <span className="font-medium truncate max-w-[135px]" dir={currentMeta.dir}>
           {currentMeta.nativeName}
         </span>
-        <span className="font-mono text-[10px] uppercase tracking-wider text-[#5F6368]">
+        <span className="font-mono text-[10px] uppercase tracking-wider text-[#5F6368] dark:text-neutral-400">
           {currentMeta.bcp47}
         </span>
         <ChevronDown
           size={14}
-          className={`text-[#5F6368] transition-transform shrink-0 ${open ? 'rotate-180' : ''}`}
+          className={`text-[#5F6368] dark:text-neutral-400 transition-transform shrink-0 ${open ? 'rotate-180' : ''}`}
           aria-hidden="true"
         />
       </button>
@@ -269,7 +269,7 @@ export const BlogLanguageSelector: React.FC<BlogLanguageSelectorProps> = ({
         <>
           {/* Mobile backdrop */}
           <div
-            className="fixed inset-0 bg-black/35 backdrop-blur-xs z-40 sm:hidden"
+            className="fixed inset-0 bg-black/35 dark:bg-black/65 backdrop-blur-xs z-40 sm:hidden"
             onClick={() => setOpen(false)}
           />
 
@@ -277,16 +277,16 @@ export const BlogLanguageSelector: React.FC<BlogLanguageSelectorProps> = ({
             role="dialog"
             aria-label="Select blog language (105 languages supported)"
             dir="ltr"
-            className="fixed inset-x-3 bottom-3 top-16 sm:inset-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 z-[110] sm:w-[440px] max-h-[82vh] sm:max-h-[540px] flex flex-col rounded-xl border border-[#E5E7EB] bg-white shadow-[0_16px_40px_rgba(15,23,42,0.14)] overflow-hidden text-[#1F2328]"
+            className="fixed inset-x-3 bottom-3 top-16 sm:inset-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 z-[110] sm:w-[440px] max-h-[82vh] sm:max-h-[540px] flex flex-col rounded-xl border border-[#E5E7EB] dark:border-white/[0.1] bg-white dark:bg-[#111115] shadow-[0_16px_40px_rgba(15,23,42,0.14)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.7)] overflow-hidden text-[#1F2328] dark:text-neutral-100"
           >
             {/* Header */}
-            <div className="px-4 py-3 border-b border-[#E5E7EB] flex items-center justify-between gap-2 bg-[#F8F9FA]">
+            <div className="px-4 py-3 border-b border-[#E5E7EB] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-[#F8F9FA] dark:bg-[#16161B]">
               <div>
-                <div className="text-xs font-semibold text-[#1F2328] flex items-center gap-2">
-                  <Globe size={14} className="text-[#C81E1E]" aria-hidden="true" />
+                <div className="text-xs font-semibold text-[#1F2328] dark:text-neutral-100 flex items-center gap-2">
+                  <Globe size={14} className="text-[#C81E1E] dark:text-[#FF6B5E]" aria-hidden="true" />
                   <span>Reading Languages ({BLOG_LANGUAGES.length})</span>
                 </div>
-                <p className="text-[11px] text-[#5F6368] mt-0.5">
+                <p className="text-[11px] text-[#5F6368] dark:text-neutral-400 mt-0.5">
                   {articleSlug
                     ? `${publishedAvailableCount} published versions ready for this article`
                     : `${publishedAvailableCount} languages with published articles`}
@@ -296,18 +296,18 @@ export const BlogLanguageSelector: React.FC<BlogLanguageSelectorProps> = ({
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close language selector"
-                className="p-1.5 rounded-lg text-[#5F6368] hover:text-[#1F2328] hover:bg-[#E5E7EB]/60 transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-[#5F6368] dark:text-neutral-400 hover:text-[#1F2328] dark:hover:text-white hover:bg-[#E5E7EB]/60 dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
               >
                 <X size={16} aria-hidden="true" />
               </button>
             </div>
 
             {/* Search Input */}
-            <div className="p-3 border-b border-[#E5E7EB] space-y-2.5 bg-white">
+            <div className="p-3 border-b border-[#E5E7EB] dark:border-white/[0.08] space-y-2.5 bg-white dark:bg-[#111115]">
               <div className="relative">
                 <Search
                   size={14}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[#5F6368] pointer-events-none"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[#5F6368] dark:text-neutral-400 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
@@ -316,14 +316,14 @@ export const BlogLanguageSelector: React.FC<BlogLanguageSelectorProps> = ({
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search 105 languages (e.g. हिन्दी, Español, العربية, ja)..."
-                  className="w-full pl-9 pr-8 py-2 text-xs rounded-lg border border-[#D1D5DB] bg-[#F8F9FA] text-[#1F2328] placeholder:text-[#70757A] focus:outline-none focus:bg-white focus:border-[#C81E1E]"
+                  className="w-full pl-9 pr-8 py-2 text-xs rounded-lg border border-[#D1D5DB] dark:border-white/[0.14] bg-[#F8F9FA] dark:bg-[#16161B] text-[#1F2328] dark:text-neutral-100 placeholder:text-[#70757A] dark:placeholder:text-neutral-500 focus:outline-none focus:bg-white dark:focus:bg-[#18181F] focus:border-[#C81E1E] dark:focus:border-[#EB3B2D]"
                 />
                 {query && (
                   <button
                     type="button"
                     onClick={() => setQuery('')}
                     aria-label="Clear language search"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#5F6368] hover:text-[#1F2328] cursor-pointer"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#5F6368] dark:text-neutral-400 hover:text-[#1F2328] dark:hover:text-white cursor-pointer"
                   >
                     <X size={13} aria-hidden="true" />
                   </button>
@@ -340,7 +340,7 @@ export const BlogLanguageSelector: React.FC<BlogLanguageSelectorProps> = ({
                     className={`shrink-0 px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
                       activeTab === tab.id
                         ? 'bg-[#C81E1E] text-white'
-                        : 'bg-[#F3F4F6] text-[#3C4043] hover:bg-[#E5E7EB]'
+                        : 'bg-[#F3F4F6] dark:bg-white/[0.06] text-[#3C4043] dark:text-neutral-300 hover:bg-[#E5E7EB] dark:hover:bg-white/[0.12]'
                     }`}
                   >
                     {tab.label}
@@ -350,9 +350,9 @@ export const BlogLanguageSelector: React.FC<BlogLanguageSelectorProps> = ({
             </div>
 
             {/* Language List */}
-            <div className="flex-1 overflow-y-auto divide-y divide-[#F1F3F4] bg-white">
+            <div className="flex-1 overflow-y-auto divide-y divide-[#F1F3F4] dark:divide-white/[0.06] bg-white dark:bg-[#111115]">
               {filteredLanguages.length === 0 ? (
-                <div className="py-10 px-4 text-center text-xs text-[#5F6368]">
+                <div className="py-10 px-4 text-center text-xs text-[#5F6368] dark:text-neutral-400">
                   No supported language matched &ldquo;{query}&rdquo;.
                 </div>
               ) : (
@@ -364,7 +364,9 @@ export const BlogLanguageSelector: React.FC<BlogLanguageSelectorProps> = ({
                       type="button"
                       onClick={() => handleSelectLanguage(lang)}
                       className={`w-full px-4 py-2.5 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
-                        isActive ? 'bg-[#FEF2F2]' : 'hover:bg-[#F8F9FA]'
+                        isActive
+                          ? 'bg-[#FEF2F2] dark:bg-[#EB3B2D]/15'
+                          : 'hover:bg-[#F8F9FA] dark:hover:bg-white/[0.05]'
                       }`}
                     >
                       <div className="min-w-0 flex-1">
@@ -372,18 +374,20 @@ export const BlogLanguageSelector: React.FC<BlogLanguageSelectorProps> = ({
                           <span
                             dir={lang.dir}
                             className={`text-sm font-medium truncate ${
-                              isActive ? 'text-[#C81E1E]' : 'text-[#1F2328]'
+                              isActive
+                                ? 'text-[#C81E1E] dark:text-[#FF6B5E]'
+                                : 'text-[#1F2328] dark:text-neutral-100'
                             }`}
                           >
                             {lang.nativeName}
                           </span>
                           {lang.dir === 'rtl' && (
-                            <span className="text-[10px] font-mono uppercase text-[#5F6368]">
+                            <span className="text-[10px] font-mono uppercase text-[#5F6368] dark:text-neutral-400">
                               RTL
                             </span>
                           )}
                         </div>
-                        <div className="text-[11px] text-[#5F6368] truncate">
+                        <div className="text-[11px] text-[#5F6368] dark:text-neutral-400 truncate">
                           {lang.englishName} · <span className="font-mono">{lang.bcp47}</span> ·{' '}
                           {lang.region}
                         </div>
@@ -391,7 +395,7 @@ export const BlogLanguageSelector: React.FC<BlogLanguageSelectorProps> = ({
 
                       <div className="shrink-0 flex items-center gap-2">
                         {renderStatusBadge(lang)}
-                        {isActive && <Check size={14} className="text-[#C81E1E]" aria-hidden="true" />}
+                        {isActive && <Check size={14} className="text-[#C81E1E] dark:text-[#FF6B5E]" aria-hidden="true" />}
                       </div>
                     </button>
                   );

@@ -61,15 +61,15 @@ export const BlogTableOfContents: React.FC<BlogTableOfContentsProps> = ({
     const hasHidden = entries.length > 4;
 
     return (
-      <div className="lg:hidden rounded-lg border border-[#E5E7EB] bg-[#FAFAFB] px-4 py-2">
+      <div className="lg:hidden rounded-lg border border-[#E5E7EB] dark:border-white/[0.08] bg-[#FAFAFB] dark:bg-[#111115] px-4 py-2">
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-expanded={mobileOpen}
-          className="w-full min-h-[44px] flex items-center justify-between gap-3 text-left text-[13.5px] font-semibold text-[#1F2328] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E] rounded-sm"
+          className="w-full min-h-[44px] flex items-center justify-between gap-3 text-left text-[13.5px] font-semibold text-[#1F2328] dark:text-neutral-100 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E] rounded-sm"
         >
           <span>On this page</span>
-          <span className="inline-flex items-center gap-1 text-[12px] font-normal text-[#5F6368]">
+          <span className="inline-flex items-center gap-1 text-[12px] font-normal text-[#5F6368] dark:text-neutral-400">
             <span>{entries.length} sections</span>
             {mobileOpen ? (
               <ChevronUp size={15} aria-hidden="true" />
@@ -79,7 +79,7 @@ export const BlogTableOfContents: React.FC<BlogTableOfContentsProps> = ({
           </span>
         </button>
 
-        <nav aria-label="On this page" className="mt-1 pt-2 border-t border-[#E5E7EB]">
+        <nav aria-label="On this page" className="mt-1 pt-2 border-t border-[#E5E7EB] dark:border-white/[0.08]">
           <ol className="space-y-1 text-[13.5px] leading-snug">
             {previewEntries.map((entry) => {
               const isActive = activeId === entry.id;
@@ -93,8 +93,8 @@ export const BlogTableOfContents: React.FC<BlogTableOfContentsProps> = ({
                     onClick={(e) => handleJump(e, entry.id)}
                     className={`min-h-[44px] py-2 flex items-center transition-colors ${
                       isActive
-                        ? 'text-[#C81E1E] font-medium'
-                        : 'text-[#3C4043] hover:text-[#18181B]'
+                        ? 'text-[#C81E1E] dark:text-[#FF6B5E] font-medium'
+                        : 'text-[#3C4043] dark:text-neutral-300 hover:text-[#18181B] dark:hover:text-white'
                     }`}
                   >
                     {entry.heading}
@@ -108,7 +108,7 @@ export const BlogTableOfContents: React.FC<BlogTableOfContentsProps> = ({
             <button
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
-              className="mt-1 min-h-[44px] inline-flex items-center text-[13px] font-medium text-[#C81E1E] hover:underline underline-offset-4 cursor-pointer"
+              className="mt-1 min-h-[44px] inline-flex items-center text-[13px] font-medium text-[#C81E1E] dark:text-[#FF6B5E] hover:underline underline-offset-4 cursor-pointer"
             >
               {mobileOpen
                 ? 'Show fewer sections'
@@ -124,9 +124,9 @@ export const BlogTableOfContents: React.FC<BlogTableOfContentsProps> = ({
   return (
     <aside
       aria-label="On this page"
-      className="hidden lg:block sticky top-24 self-start max-h-[calc(100vh-7rem)] overflow-y-auto pl-5 border-l border-[#E5E7EB]"
+      className="hidden lg:block sticky top-24 self-start max-h-[calc(100vh-7rem)] overflow-y-auto pl-5 border-l border-[#E5E7EB] dark:border-white/[0.08]"
     >
-      <div className="mb-3 text-[12.5px] font-semibold text-[#1F2328]">
+      <div className="mb-3 text-[12.5px] font-semibold text-[#1F2328] dark:text-neutral-100">
         On this page
       </div>
       <nav aria-label="Article sections">
@@ -143,8 +143,8 @@ export const BlogTableOfContents: React.FC<BlogTableOfContentsProps> = ({
                   onClick={(e) => handleJump(e, entry.id)}
                   className={`block py-0.5 transition-colors ${
                     isActive
-                      ? 'text-[#C81E1E] font-medium'
-                      : 'text-[#5F6368] hover:text-[#1F2328]'
+                      ? 'text-[#C81E1E] dark:text-[#FF6B5E] font-medium'
+                      : 'text-[#5F6368] dark:text-neutral-400 hover:text-[#1F2328] dark:hover:text-white'
                   }`}
                 >
                   {entry.heading}

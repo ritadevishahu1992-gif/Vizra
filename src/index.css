@@ -390,25 +390,10 @@ html.light ::-webkit-scrollbar-thumb:hover {
   border: 1px solid rgba(38, 38, 38, 0.8);
 }
 
-html.light .katex-display,
-.vizra-blog-light .katex-display {
+html.light .katex-display {
   background: #f8f9fa;
   border-color: #e5e7eb;
   color: #1f2328;
-}
-
-.vizra-blog-light {
-  --vizra-bg: #ffffff;
-  --vizra-surface: #ffffff;
-  --vizra-surface-elevated: #f8f9fa;
-  --vizra-text: #1f2328;
-  --vizra-text-secondary: #3c4043;
-  --vizra-text-muted: #5f6368;
-  --vizra-border: #e5e7eb;
-  --vizra-accent: #c81e1e;
-  --vizra-accent-text: #b91c1c;
-  --vizra-logo-fill: #18181b;
-  color-scheme: light;
 }
 
 .katex-display > .katex {

@@ -96,12 +96,12 @@ function tokenizeCode(source: string): CodeToken[] {
 }
 
 const TOKEN_CLASSES: Record<CodeTokenKind, string> = {
-  plain: 'text-[#1F2328]',
-  comment: 'text-[#6A737D] italic',
-  string: 'text-[#0A5C36]',
-  keyword: 'text-[#B91C1C] font-medium',
-  number: 'text-[#0550AE]',
-  type: 'text-[#6F42C1]',
+  plain: 'text-[#1F2328] dark:text-neutral-100',
+  comment: 'text-[#6A737D] dark:text-neutral-400 italic',
+  string: 'text-[#0A5C36] dark:text-emerald-400',
+  keyword: 'text-[#B91C1C] dark:text-[#FF6B5E] font-medium',
+  number: 'text-[#0550AE] dark:text-sky-400',
+  type: 'text-[#6F42C1] dark:text-violet-400',
 };
 
 export const BlogCodeBlock: React.FC<BlogCodeBlockProps> = ({
@@ -126,21 +126,21 @@ export const BlogCodeBlock: React.FC<BlogCodeBlockProps> = ({
 
   return (
     <figure dir="ltr" className="my-7 text-left">
-      <div className="rounded-lg border border-[#E5E7EB] bg-[#F8F9FA] overflow-hidden">
-        <div className="px-4 py-2 border-b border-[#E5E7EB] bg-[#F1F3F4]/70 flex items-center justify-between gap-2 text-[12px] text-[#5F6368]">
+      <div className="rounded-lg border border-[#E5E7EB] dark:border-white/[0.08] bg-[#F8F9FA] dark:bg-[#111115] overflow-hidden">
+        <div className="px-4 py-2 border-b border-[#E5E7EB] dark:border-white/[0.08] bg-[#F1F3F4]/70 dark:bg-white/[0.04] flex items-center justify-between gap-2 text-[12px] text-[#5F6368] dark:text-neutral-400">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="font-mono font-medium text-[#3C4043]">{language}</span>
+            <span className="font-mono font-medium text-[#3C4043] dark:text-neutral-200">{language}</span>
             {caption && <span className="truncate">{caption}</span>}
           </div>
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md hover:bg-white border border-transparent hover:border-[#D1D5DB] text-[#3C4043] hover:text-[#1F2328] transition-colors cursor-pointer shrink-0 text-[12px] font-medium"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md hover:bg-white dark:hover:bg-white/[0.08] border border-transparent hover:border-[#D1D5DB] dark:hover:border-white/[0.16] text-[#3C4043] dark:text-neutral-300 hover:text-[#1F2328] dark:hover:text-white transition-colors cursor-pointer shrink-0 text-[12px] font-medium"
           >
             {copied ? (
               <>
-                <Check size={13} className="text-[#15803D]" aria-hidden="true" />
-                <span className="text-[#15803D]">Copied</span>
+                <Check size={13} className="text-[#15803D] dark:text-emerald-400" aria-hidden="true" />
+                <span className="text-[#15803D] dark:text-emerald-400">Copied</span>
               </>
             ) : (
               <>
