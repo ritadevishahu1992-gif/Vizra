@@ -26,7 +26,10 @@
         "role": "Founder — AI Developer, Product Architect, Creator",
         "editorialRole": "AI Research Editor & Joint Human Final Editorial Approver",
         "bio": "Aditya is an AI enthusiast, developer, and creator working at the intersection of artificial intelligence, software engineering, and creative technology. He leads VIZRA's product vision, architecture, AI development, and engineering direction.",
-        "profileUrl": "https://vizra.vercel.app/authors/aditya"
+        "profileUrl": "https://vizra.vercel.app/authors/aditya",
+        "sameAs": [
+          "https://www.instagram.com/aditya.noxis"
+        ]
       },
       {
         "id": "anish",
@@ -36,7 +39,7 @@
         "bio": "Anish is the Co-Founder of VIZRA and contributes to the platform's development through technical collaboration, bug discovery, QA testing, technical accuracy auditing, and joint final editorial sign-off.",
         "profileUrl": "https://vizra.vercel.app/authors/anish",
         "sameAs": [
-          "https://www.instagram.com/__anish._exe?bqrl=MWl5MnIyd3YxbmRzaQ=="
+          "https://www.instagram.com/__anish._exe"
         ]
       }
     ],

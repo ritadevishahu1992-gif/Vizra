@@ -155,6 +155,7 @@ function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
         editorialRole: 'AI Research Editor & Joint Human Final Editorial Approver',
         bio: "Aditya is an AI enthusiast, developer, and creator working at the intersection of artificial intelligence, software engineering, and creative technology. He leads VIZRA's product vision, architecture, AI development, and engineering direction.",
         profileUrl: `${SITE_URL}/authors/aditya`,
+        sameAs: ['https://www.instagram.com/aditya.noxis'],
       },
       {
         id: 'anish',
@@ -163,7 +164,7 @@ function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
         editorialRole: 'Technical Accuracy Reviewer & Joint Human Final Editorial Approver',
         bio: "Anish is the Co-Founder of VIZRA and contributes to the platform's development through technical collaboration, bug discovery, QA testing, technical accuracy auditing, and joint final editorial sign-off.",
         profileUrl: `${SITE_URL}/authors/anish`,
-        sameAs: ['https://www.instagram.com/__anish._exe?bqrl=MWl5MnIyd3YxbmRzaQ=='],
+        sameAs: ['https://www.instagram.com/__anish._exe'],
       },
     ],
     operatingPrinciples: [

@@ -135,6 +135,13 @@ export const VIZRA_HUMAN_EDITORS: Readonly<Record<HumanApproverId, HumanAuthorPr
       { label: 'VIZRA Editorial Policy', href: '/editorial-policy', kind: 'policy' },
       { label: 'VIZRA Public Knowledge Base', href: '/knowledge', kind: 'profile' },
       { label: 'VIZRA AI Research Blog', href: '/blog', kind: 'profile' },
+      {
+        label: 'Instagram',
+        href: 'https://www.instagram.com/aditya.noxis',
+        external: true,
+        handle: '@aditya.noxis',
+        kind: 'social',
+      },
     ],
   },
   anish: {
@@ -177,9 +184,9 @@ export const VIZRA_HUMAN_EDITORS: Readonly<Record<HumanApproverId, HumanAuthorPr
       { label: 'VIZRA AI Research Blog', href: '/blog', kind: 'profile' },
       {
         label: 'Instagram',
-        href: 'https://www.instagram.com/__anish._exe?bqrl=MWl5MnIyd3YxbmRzaQ==',
+        href: 'https://www.instagram.com/__anish._exe',
         external: true,
-        handle: '@_anish._exe',
+        handle: '@__anish._exe',
         kind: 'social',
       },
     ],

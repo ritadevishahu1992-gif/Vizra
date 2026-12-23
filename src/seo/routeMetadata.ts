@@ -415,6 +415,7 @@ const ORGANIZATION_SCHEMA: Record<string, unknown> = {
       jobTitle: 'Founder — AI Developer, Product Architect, Creator',
       description:
         "Aditya is an AI enthusiast, developer, and creator working at the intersection of artificial intelligence, software engineering, and creative technology. He leads VIZRA's product vision, architecture, AI development, and overall engineering direction.",
+      sameAs: ['https://www.instagram.com/aditya.noxis'],
     },
     {
       '@type': 'Person',
@@ -422,7 +423,7 @@ const ORGANIZATION_SCHEMA: Record<string, unknown> = {
       jobTitle: 'Co-Founder — Development Collaborator',
       description:
         "Anish is the Co-Founder of VIZRA and contributes to the platform's development through technical collaboration, identifying and reporting bugs, testing features, and helping develop and improve the overall product.",
-      sameAs: ['https://www.instagram.com/__anish._exe?bqrl=MWl5MnIyd3YxbmRzaQ=='],
+      sameAs: ['https://www.instagram.com/__anish._exe'],
     },
   ],
   description:
@@ -1021,7 +1022,11 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
             'WebGL & Procedural Creative Systems',
             'Technical AI Research Editing',
           ],
-          sameAs: [`${SITE_ORIGIN}/authors/aditya`, `${SITE_ORIGIN}/about#developers`],
+          sameAs: [
+            `${SITE_ORIGIN}/authors/aditya`,
+            `${SITE_ORIGIN}/about#developers`,
+            'https://www.instagram.com/aditya.noxis',
+          ],
           description:
             "Aditya is the Founder of VIZRA AI Creative Studio—an AI developer, product architect, and creator leading VIZRA's product vision, Omnia 1.0 architecture, full-stack engineering direction, AI research editing, and joint final human editorial approval.",
         },
@@ -1054,7 +1059,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
           heading: 'Official VIZRA Profiles & Overseen Publications',
           body: 'Explore verified platform pages and selected monographs governed under Aditya and Anish’s joint editorial oversight:',
           bullets: [
-            '[The People Behind VIZRA](/about#developers) · [VIZRA Editorial Policy](/editorial-policy) · [VIZRA Public Knowledge Base](/knowledge)',
+            '[The People Behind VIZRA](/about#developers) · [VIZRA Editorial Policy](/editorial-policy) · [VIZRA Public Knowledge Base](/knowledge) · [Instagram (@aditya.noxis)](https://www.instagram.com/aditya.noxis)',
             '[What Is Artificial Intelligence? Complete Guide](/blog/what-is-artificial-intelligence-complete-guide)',
             '[Large Language Models: Technology Behind AI Chatbots](/blog/large-language-models-technology-behind-ai-chatbots)',
             '[Fine-Tuning vs RAG: Adapting AI Models](/blog/fine-tuning-vs-rag-adapting-ai-models)',
@@ -1096,7 +1101,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
           sameAs: [
             `${SITE_ORIGIN}/authors/anish`,
             `${SITE_ORIGIN}/about#developers`,
-            'https://www.instagram.com/__anish._exe?bqrl=MWl5MnIyd3YxbmRzaQ==',
+            'https://www.instagram.com/__anish._exe',
           ],
           description:
             'Anish is the Co-Founder of VIZRA AI Creative Studio and collaborates on platform engineering, bug discovery, feature testing, technical accuracy auditing, and joint final human editorial approval alongside Founder Aditya.',
@@ -1130,7 +1135,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
           heading: 'Official Profiles & Overseen Publications',
           body: 'Connect via Anish’s verified public profile or inspect monographs overseen under joint editorial review:',
           bullets: [
-            '[The People Behind VIZRA](/about#developers) · [VIZRA Editorial Policy](/editorial-policy) · [Instagram (@_anish._exe)](https://www.instagram.com/__anish._exe?bqrl=MWl5MnIyd3YxbmRzaQ==)',
+            '[The People Behind VIZRA](/about#developers) · [VIZRA Editorial Policy](/editorial-policy) · [Instagram (@__anish._exe)](https://www.instagram.com/__anish._exe)',
             '[What Is Artificial Intelligence? Complete Guide](/blog/what-is-artificial-intelligence-complete-guide)',
             '[Large Language Models: Technology Behind AI Chatbots](/blog/large-language-models-technology-behind-ai-chatbots)',
             '[Fine-Tuning vs RAG: Adapting AI Models](/blog/fine-tuning-vs-rag-adapting-ai-models)',
