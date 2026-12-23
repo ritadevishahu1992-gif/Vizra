@@ -28,9 +28,35 @@ import { ScienceHubModal } from '../components/ai/ScienceHubModal';
 import { CommandPaletteModal } from '../components/ai/CommandPaletteModal';
 import { ShortcutsModal } from '../components/ai/ShortcutsModal';
 import { EngageAdminModal } from '../components/ai/engage/EngageAdminModal';
+import { OmniaPlanCard } from '../components/ai/OmniaPlanCard';
+import { OmniaExecutionPanel } from '../components/ai/OmniaExecutionPanel';
+import { OmniaBrandBrainDrawer } from '../components/ai/OmniaBrandBrainDrawer';
+import { OmniaClarificationCard } from '../components/ai/OmniaClarificationCard';
+import {
+  classifyIntentRequest,
+  clearGuestPlanDraft,
+  createOmniaExecution,
+  fetchOmniaExecution,
+  fetchOmniaQuota,
+  generatePlanRequest,
+  listBrandProfiles,
+  listOmniaExecutions,
+  loadGuestPlanDraft,
+  saveGuestPlanDraft,
+  saveOmniaPlan,
+  type GeneratePlanResponse,
+} from '../services/omniaAgentService';
+import type {
+  BrandProfile,
+  OmniaExecution,
+  OmniaExecutionSummary,
+  OmniaPlan,
+  OutputVersionMeta,
+  QuotaSnapshot,
+} from '../shared/omniaAgentTypes';
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 import { CitationItem } from '../types/rag';
-import { ArrowDown, ExternalLink, EyeOff, Trash2 } from 'lucide-react';
+import { ArrowDown, ExternalLink, EyeOff, History, Layers, SlidersHorizontal, Trash2 } from 'lucide-react';
 import {
   resolveRouteSeoPayload,
   applySeoToDocument,
@@ -75,7 +101,7 @@ import {
 } from '../services/modelCatalogService';
 
 export const AIPage: React.FC = () => {
-  const { user, isVerificationPending } = useAuth();
+  const { user, isVerificationPending, openLoginModal } = useAuth();
   const { toast } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
   const [conversations, setConversations] = useState<Conversation[]>(() => createInitialConversations());
@@ -84,6 +110,27 @@ export const AIPage: React.FC = () => {
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
   const [isSubmissionModalOpen, setIsSubmissionModalOpen] = useState(false);
   const [submissionDraft, setSubmissionDraft] = useState<PendingProjectSubmissionDraft | null>(null);
+  // Omnia 1.0 Agentic Creative Workspace state
+  const [activePlan, setActivePlan] = useState<OmniaPlan | null>(null);
+  const [activePlanQuotaEstimate, setActivePlanQuotaEstimate] =
+    useState<GeneratePlanResponse['quotaEstimate'] | null>(null);
+  const [activeClarification, setActiveClarification] = useState<{
+    goal: string;
+    reason: string;
+    questions: string[];
+    attachments: Attachment[];
+  } | null>(null);
+  const [activeExecution, setActiveExecution] = useState<OmniaExecution | null>(null);
+  const [activeVersions, setActiveVersions] = useState<OutputVersionMeta[]>([]);
+  const [omniaQuota, setOmniaQuota] = useState<QuotaSnapshot | null>(null);
+  const [brandProfiles, setBrandProfiles] = useState<BrandProfile[]>([]);
+  const [activeBrandProfileId, setActiveBrandProfileId] = useState<string | null>(null);
+  const [isBrandBrainOpen, setIsBrandBrainOpen] = useState(false);
+  const [recentExecutions, setRecentExecutions] = useState<OmniaExecutionSummary[]>([]);
+  const [showRecentRuns, setShowRecentRuns] = useState(false);
+  const [isAgenticBusy, setIsAgenticBusy] = useState(false);
+  const [agenticError, setAgenticError] = useState<string | null>(null);
+  const bypassIntentOnceRef = useRef(false);
   const conversationStorageKey = user?.uid
     ? `omnia_conversations_v1:${user.uid}`
     : 'omnia_guest_conversations_v1';
@@ -169,7 +216,16 @@ export const AIPage: React.FC = () => {
     else if (hub === 'knowledge') setIsKnowledgeBaseOpen(true);
     else if (hub === 'tools') setIsCreationToolsOpen(true);
 
-    if (
+    if (requestedMode === 'plan') {
+      setCurrentMode('think');
+      setInitialComposerPrompt(
+        'Build a 4-step creative launch plan with copy, editable SVG hero visual, landing section, and motion spec for my project'
+      );
+      window.setTimeout(() => {
+        const input = document.querySelector<HTMLTextAreaElement>('textarea[aria-label], textarea');
+        input?.focus();
+      }, 150);
+    } else if (
       requestedMode &&
       ['quick', 'think', 'research', 'science', 'create', 'code', 'analyze'].includes(
         requestedMode
@@ -857,6 +913,196 @@ export const AIPage: React.FC = () => {
 
   const lastInFlightSubmissionRef = useRef<{ signature: string; at: number } | null>(null);
 
+  const isOmniaAuthenticated = Boolean(user && !isVerificationPending);
+
+  const refreshOmniaQuota = async (executionId?: string) => {
+    if (!isOmniaAuthenticated) return;
+    try {
+      const snap = await fetchOmniaQuota(executionId);
+      setOmniaQuota(snap);
+    } catch {
+      // Fail quietly in background UI; explicit actions surface exact errors
+    }
+  };
+
+  const openExecutionById = async (executionId: string) => {
+    if (!isOmniaAuthenticated) return;
+    setIsAgenticBusy(true);
+    setAgenticError(null);
+    try {
+      const data = await fetchOmniaExecution(executionId);
+      setActiveExecution(data.execution);
+      setActiveVersions(data.versions);
+      setOmniaQuota(data.quota);
+      setActivePlan(null);
+      setShowRecentRuns(false);
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev);
+        next.set('exec', executionId);
+        return next;
+      });
+    } catch (err) {
+      setAgenticError(err instanceof Error ? err.message : 'Could not restore execution.');
+    } finally {
+      setIsAgenticBusy(false);
+    }
+  };
+
+  const handleSaveOmniaPlan = async (plan: OmniaPlan) => {
+    if (!isOmniaAuthenticated) {
+      saveGuestPlanDraft(plan, 'save');
+      openLoginModal({
+        reason: 'default',
+        onAuthenticated: () => {
+          const draft = loadGuestPlanDraft();
+          if (draft?.plan) {
+            setActivePlan(draft.plan);
+          }
+        },
+      });
+      return;
+    }
+    setIsAgenticBusy(true);
+    setAgenticError(null);
+    try {
+      const saved = await saveOmniaPlan(plan);
+      setActivePlan(saved);
+      clearGuestPlanDraft();
+      toast({
+        title: 'Plan saved',
+        description: 'Your Omnia execution plan has been saved to your workspace.',
+        type: 'success',
+      });
+    } catch (err) {
+      setAgenticError(err instanceof Error ? err.message : 'Could not save plan.');
+    } finally {
+      setIsAgenticBusy(false);
+    }
+  };
+
+  const handleRunOmniaPlan = async (plan: OmniaPlan) => {
+    if (!isOmniaAuthenticated) {
+      saveGuestPlanDraft(plan, 'run');
+      openLoginModal({
+        reason: 'default',
+        onAuthenticated: () => {
+          const draft = loadGuestPlanDraft();
+          if (draft?.plan) {
+            setActivePlan(draft.plan);
+          }
+        },
+      });
+      return;
+    }
+    setIsAgenticBusy(true);
+    setAgenticError(null);
+    try {
+      const res = await createOmniaExecution(plan, plan.autonomyMode);
+      clearGuestPlanDraft();
+      setActiveExecution(res.execution);
+      setActiveVersions([]);
+      setOmniaQuota(res.quota);
+      setActivePlan(null);
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev);
+        next.set('exec', res.execution.executionId);
+        return next;
+      });
+      void listOmniaExecutions(15).then(setRecentExecutions).catch(() => {});
+    } catch (err) {
+      setAgenticError(err instanceof Error ? err.message : 'Could not start plan execution.');
+    } finally {
+      setIsAgenticBusy(false);
+    }
+  };
+
+  const handleBuildPlanFromGoal = async (
+    goal: string,
+    intent: 'MULTI_STEP' | 'CAMPAIGN' = 'MULTI_STEP',
+    options: { clarificationAnswers?: string; campaignPreset?: boolean } = {}
+  ) => {
+    setIsAgenticBusy(true);
+    setAgenticError(null);
+    try {
+      const generated = await generatePlanRequest({
+        goal,
+        intent,
+        clarificationAnswers: options.clarificationAnswers,
+        brandProfileId: activeBrandProfileId,
+        campaignPreset: options.campaignPreset,
+      });
+      setActivePlan(generated.plan);
+      setActivePlanQuotaEstimate(generated.quotaEstimate);
+      setActiveClarification(null);
+      if (!isOmniaAuthenticated) {
+        saveGuestPlanDraft(generated.plan, null);
+      }
+      setTimeout(() => scrollToBottom('smooth'), 120);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Could not generate plan right now.';
+      setAgenticError(msg);
+      toast({
+        title: 'Plan Mode unavailable',
+        description: msg,
+        type: 'error',
+      });
+    } finally {
+      setIsAgenticBusy(false);
+    }
+  };
+
+  // Load Brand Brain profiles, quota, recent executions, and recover ?exec=<id> or guest draft
+  useEffect(() => {
+    if (!isOmniaAuthenticated) {
+      setBrandProfiles([]);
+      setOmniaQuota(null);
+      setRecentExecutions([]);
+      const draft = loadGuestPlanDraft();
+      if (draft?.plan && !activePlan) {
+        setActivePlan(draft.plan);
+      }
+      return;
+    }
+
+    let cancelled = false;
+    void listBrandProfiles()
+      .then((list) => {
+        if (!cancelled) setBrandProfiles(list);
+      })
+      .catch(() => {});
+    void fetchOmniaQuota()
+      .then((snap) => {
+        if (!cancelled) setOmniaQuota(snap);
+      })
+      .catch(() => {});
+    void listOmniaExecutions(15)
+      .then((runs) => {
+        if (!cancelled) setRecentExecutions(runs);
+      })
+      .catch(() => {});
+
+    const execParam = searchParams.get('exec');
+    if (execParam && (!activeExecution || activeExecution.executionId !== execParam)) {
+      void openExecutionById(execParam);
+    }
+
+    const draft = loadGuestPlanDraft();
+    if (draft?.plan) {
+      setActivePlan(draft.plan);
+      if (draft.autoAction === 'save') {
+        clearGuestPlanDraft();
+        void handleSaveOmniaPlan(draft.plan);
+      } else if (draft.autoAction === 'run') {
+        clearGuestPlanDraft();
+        void handleRunOmniaPlan(draft.plan);
+      }
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOmniaAuthenticated, user?.uid]);
+
   const handleSendMessage = async (
     text: string,
     attachments: Attachment[] = [],
@@ -880,6 +1126,54 @@ export const AIPage: React.FC = () => {
     lastInFlightSubmissionRef.current = { signature: submissionSignature, at: nowMs };
 
     const inTempMode = isTemporaryChat;
+
+    // Module 1: Omnia Intent Router (DIRECT tasks skip Plan Mode completely)
+    const shouldCheckIntent =
+      !bypassIntentOnceRef.current &&
+      overrideBaseMessages === undefined &&
+      !inTempMode &&
+      currentMode !== 'research' &&
+      currentMode !== 'science' &&
+      trimmedText.length >= 12;
+
+    if (bypassIntentOnceRef.current) {
+      bypassIntentOnceRef.current = false;
+    }
+
+    if (shouldCheckIntent) {
+      try {
+        const controller = new AbortController();
+        const timer = window.setTimeout(() => controller.abort(), 4000);
+        const intentResult = await classifyIntentRequest({
+          prompt: trimmedText,
+          hasAttachments: attachments.length > 0,
+          activeBrandProfileId,
+          signal: controller.signal,
+        });
+        window.clearTimeout(timer);
+
+        if (intentResult.intent === 'CLARIFICATION_REQUIRED') {
+          setActiveClarification({
+            goal: trimmedText,
+            reason: intentResult.reason,
+            questions: intentResult.clarificationQuestions || [],
+            attachments,
+          });
+          setActivePlan(null);
+          setTimeout(() => scrollToBottom('smooth'), 100);
+          return;
+        }
+        if (intentResult.intent === 'CAMPAIGN' || intentResult.intent === 'MULTI_STEP') {
+          await handleBuildPlanFromGoal(trimmedText, intentResult.intent, {
+            campaignPreset: intentResult.intent === 'CAMPAIGN',
+          });
+          return;
+        }
+      } catch {
+        // Fail open ONLY to legacy DIRECT chat when the planner/quota service is unconfigured
+        // (direct Omnia plan/execution routes remain strictly fail-closed 503).
+      }
+    }
     let targetConvId = activeConversationId;
     let currentMessages: Message[] = [];
 
@@ -1412,6 +1706,155 @@ export const AIPage: React.FC = () => {
                     <div ref={messagesEndRef} className="h-6" />
                   </div>
                 )}
+
+                {/* Quiet Agentic Workspace controls (inside scroll region: 0px sticky mobile chrome) */}
+                {!isTemporaryChat && (
+                  <div className={`w-full ${threadWidthClass} mx-auto pb-4`}>
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--vizra-border)]/70 pt-3 text-xs text-[var(--vizra-text-muted)]">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <button
+                          type="button"
+                          onClick={() => setIsBrandBrainOpen(true)}
+                          className="inline-flex min-h-[34px] items-center gap-1.5 font-medium text-[var(--vizra-text-secondary)] transition hover:text-[var(--vizra-text)]"
+                        >
+                          <SlidersHorizontal className="h-3.5 w-3.5" />
+                          <span>
+                            Brand Brain
+                            {activeBrandProfileId
+                              ? `: ${brandProfiles.find((b) => b.id === activeBrandProfileId)?.name || 'Active'}`
+                              : ''}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void handleBuildPlanFromGoal(
+                              'Build a coordinated multi-asset launch campaign',
+                              'CAMPAIGN',
+                              { campaignPreset: true }
+                            )
+                          }
+                          disabled={isAgenticBusy}
+                          className="inline-flex min-h-[34px] items-center gap-1.5 font-medium text-[var(--vizra-text-secondary)] transition hover:text-[var(--vizra-accent)] disabled:opacity-45"
+                        >
+                          <Layers className="h-3.5 w-3.5" />
+                          <span>Campaign flow</span>
+                        </button>
+                        {isOmniaAuthenticated && recentExecutions.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setShowRecentRuns((v) => !v)}
+                            className="inline-flex min-h-[34px] items-center gap-1.5 font-medium text-[var(--vizra-text-secondary)] transition hover:text-[var(--vizra-text)]"
+                          >
+                            <History className="h-3.5 w-3.5" />
+                            <span>Runs ({recentExecutions.length})</span>
+                          </button>
+                        )}
+                      </div>
+                      {omniaQuota && (
+                        <span className="tabular-nums text-[11px] text-[var(--vizra-text-subtle)]">
+                          {omniaQuota.dailyRemaining}/{omniaQuota.dailyLimit} Omnia units left today
+                        </span>
+                      )}
+                    </div>
+
+                    {showRecentRuns && recentExecutions.length > 0 && (
+                      <div className="mt-2 divide-y divide-[var(--vizra-border)] rounded-xl border border-[var(--vizra-border)] bg-[var(--vizra-surface)]">
+                        {recentExecutions.slice(0, 6).map((run) => (
+                          <button
+                            key={run.executionId}
+                            type="button"
+                            onClick={() => void openExecutionById(run.executionId)}
+                            className="flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left text-xs transition hover:bg-[var(--vizra-surface-hover)]"
+                          >
+                            <span className="truncate font-medium text-[var(--vizra-text)]">
+                              {run.goal}
+                            </span>
+                            <span className="shrink-0 tabular-nums text-[11px] text-[var(--vizra-text-muted)]">
+                              {run.completedSteps}/{run.totalSteps} · {run.status}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    {activeClarification && (
+                      <OmniaClarificationCard
+                        goal={activeClarification.goal}
+                        reason={activeClarification.reason}
+                        questions={activeClarification.questions}
+                        isSubmitting={isAgenticBusy}
+                        onSubmitAnswers={(combined) =>
+                          void handleBuildPlanFromGoal(activeClarification.goal, 'MULTI_STEP', {
+                            clarificationAnswers: combined,
+                          })
+                        }
+                        onRunDirectAnyway={() => {
+                          const { goal, attachments: origAtt } = activeClarification;
+                          setActiveClarification(null);
+                          bypassIntentOnceRef.current = true;
+                          void handleSendMessage(goal, origAtt);
+                        }}
+                        onDismiss={() => setActiveClarification(null)}
+                      />
+                    )}
+
+                    {activePlan && (
+                      <OmniaPlanCard
+                        plan={activePlan}
+                        quota={omniaQuota}
+                        quotaEstimate={activePlanQuotaEstimate}
+                        brandProfiles={brandProfiles}
+                        isAuthenticated={isOmniaAuthenticated}
+                        isBusy={isAgenticBusy}
+                        errorMessage={agenticError}
+                        onPlanChange={(next) => {
+                          setActivePlan(next);
+                          if (!isOmniaAuthenticated) saveGuestPlanDraft(next, null);
+                        }}
+                        onRunPlan={(p) => void handleRunOmniaPlan(p)}
+                        onSavePlan={(p) => void handleSaveOmniaPlan(p)}
+                        onOpenBrandBrain={() => setIsBrandBrainOpen(true)}
+                        onSwitchToCampaign={() =>
+                          void handleBuildPlanFromGoal(activePlan.goal, 'CAMPAIGN', {
+                            campaignPreset: true,
+                          })
+                        }
+                        onDismiss={() => {
+                          setActivePlan(null);
+                          clearGuestPlanDraft();
+                        }}
+                      />
+                    )}
+
+                    {activeExecution && (
+                      <OmniaExecutionPanel
+                        execution={activeExecution}
+                        versions={activeVersions}
+                        quota={omniaQuota}
+                        onExecutionUpdate={(nextExec, nextVers, nextQuota) => {
+                          setActiveExecution(nextExec);
+                          if (nextVers) setActiveVersions(nextVers);
+                          if (nextQuota) setOmniaQuota(nextQuota);
+                        }}
+                        onRefreshQuota={(id) => void refreshOmniaQuota(id)}
+                        onClose={() => {
+                          setActiveExecution(null);
+                          setActiveVersions([]);
+                          setSearchParams((prev) => {
+                            const next = new URLSearchParams(prev);
+                            next.delete('exec');
+                            return next;
+                          });
+                        }}
+                      />
+                    )}
+
+                    {!activePlan && agenticError && (
+                      <p className="mt-2 text-xs text-[var(--vizra-accent)]">{agenticError}</p>
+                    )}
+                  </div>
+                )}
               </div>
 
               {/* Scroll-to-Latest Floating Control */}
@@ -1589,6 +2032,21 @@ export const AIPage: React.FC = () => {
             type: 'success',
           });
         }}
+      />
+
+      {/* Omnia 1.0 Brand Brain Drawer */}
+      <OmniaBrandBrainDrawer
+        isOpen={isBrandBrainOpen}
+        isAuthenticated={isOmniaAuthenticated}
+        profiles={brandProfiles}
+        activeProfileId={activeBrandProfileId}
+        onSelectProfile={setActiveBrandProfileId}
+        onProfilesChanged={setBrandProfiles}
+        onRequireSignIn={() => {
+          setIsBrandBrainOpen(false);
+          openLoginModal({ reason: 'default' });
+        }}
+        onClose={() => setIsBrandBrainOpen(false)}
       />
     </div>
   );

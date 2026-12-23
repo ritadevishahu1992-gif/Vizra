@@ -679,30 +679,40 @@ async function main() {
     // -------------------------------------------------------------------------
     // TEST 19: Developer Profile Update Integrity Check (Phase 12)
     // -------------------------------------------------------------------------
-    await runTest(19, 'Anish Instagram URL updated exactly across UI, routeMetadata & index.html; Aditya untouched', async () => {
-      const exactNewUrl = 'https://www.instagram.com/__anish._exe?bqrl=MWl5MnIyd3YxbmRzaQ==';
-      const oldUrl = 'https://www.instagram.com/_anish._exe/';
+    await runTest(19, 'Founder Instagram URLs (@aditya.noxis & @__anish._exe) synced across data, routeMetadata & index.html', async () => {
+      const anishUrl = 'https://www.instagram.com/__anish._exe';
+      const adityaUrl = 'https://www.instagram.com/aditya.noxis';
+      const oldAnishUrl = 'https://www.instagram.com/_anish._exe/';
 
       const devComp = fs.readFileSync(
         path.resolve(process.cwd(), 'src/components/AboutDevelopersSection.tsx'),
         'utf-8'
       );
-      assert.ok(devComp.includes(exactNewUrl), 'AboutDevelopersSection must contain exact new Instagram URL');
-      assert.ok(!devComp.includes(oldUrl), 'AboutDevelopersSection must not contain old Instagram URL');
-      assert.ok(devComp.includes("handle: '@_anish._exe'"), 'Must preserve @_anish._exe handle');
-      assert.ok(devComp.includes("designation: 'Co-Founder'"), 'Must preserve Co-Founder designation');
-      assert.ok(devComp.includes("name: 'Aditya'") && devComp.includes("designation: 'Founder'"), 'Must preserve Aditya profile');
+      assert.ok(devComp.includes('VIZRA_HUMAN_EDITORS'), 'AboutDevelopersSection must read from VIZRA_HUMAN_EDITORS');
+
+      const editorialData = fs.readFileSync(
+        path.resolve(process.cwd(), 'src/data/editorialGovernance.ts'),
+        'utf-8'
+      );
+      assert.ok(editorialData.includes(anishUrl), 'editorialGovernance must contain Anish Instagram URL');
+      assert.ok(editorialData.includes("handle: '@__anish._exe'"), 'Must preserve @__anish._exe handle');
+      assert.ok(editorialData.includes(adityaUrl), 'editorialGovernance must contain Aditya Instagram URL');
+      assert.ok(editorialData.includes("handle: '@aditya.noxis'"), 'Must preserve @aditya.noxis handle');
+      assert.ok(!editorialData.includes(oldAnishUrl), 'editorialGovernance must not contain old Anish Instagram URL');
 
       const routeMeta = fs.readFileSync(
         path.resolve(process.cwd(), 'src/seo/routeMetadata.ts'),
         'utf-8'
       );
-      assert.ok(routeMeta.includes(exactNewUrl));
-      assert.ok(!routeMeta.includes(oldUrl));
+      assert.ok(routeMeta.includes(anishUrl), 'routeMetadata must contain Anish Instagram URL');
+      assert.ok(routeMeta.includes(adityaUrl), 'routeMetadata must contain Aditya Instagram URL');
+      assert.ok(!routeMeta.includes(oldAnishUrl), 'routeMetadata must not contain old Anish Instagram URL');
 
       const indexHtml = fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf-8');
-      assert.ok(indexHtml.includes(exactNewUrl));
-      assert.ok(!indexHtml.includes(oldUrl));
+      assert.ok(indexHtml.includes(anishUrl), 'index.html must contain Anish Instagram URL');
+      assert.ok(indexHtml.includes(adityaUrl), 'index.html must contain Aditya Instagram URL');
+      assert.ok(!indexHtml.includes(oldAnishUrl), 'index.html must not contain old Anish Instagram URL');
+      assert.ok(!indexHtml.includes('bqrl='), 'index.html must not contain stale tracking query param');
     });
   } finally {
     // Cleanup synthetic test records so local stores stay completely clean

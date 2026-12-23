@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowUpRight, ArrowRight } from 'lucide-react';
 import { PageLayout } from '../components/PageLayout';
 import { HeroSection } from '../components/HeroSection';
+import { OmniaPlanModeAnnouncement } from '../components/OmniaPlanModeAnnouncement';
 import { useOnboarding } from '../context/OnboardingContext';
 import {
   hasCompletedFirstTask,
@@ -93,6 +94,9 @@ export const LandingPage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {/* Omnia 1.0 Plan Mode Feature Announcement (immediately before Footer) */}
+      <OmniaPlanModeAnnouncement />
     </PageLayout>
   );
 };

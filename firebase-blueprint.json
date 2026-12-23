@@ -390,6 +390,106 @@
         "action",
         "updatedAt"
       ]
+    },
+    "BrandProfile": {
+      "title": "BrandProfile",
+      "description": "Optional user-owned Brand Brain profile for Omnia 1.0. Written server-side via Supabase-JWT-verified Admin SDK.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 80 },
+        "colorPalette": { "type": "array", "maxItems": 12 },
+        "typography": { "type": "object" },
+        "logoRules": { "type": "string", "maxLength": 1000 },
+        "brandTone": { "type": "string", "maxLength": 500 },
+        "targetAudience": { "type": "string", "maxLength": 500 },
+        "designGuidelines": { "type": "string", "maxLength": 2000 },
+        "referenceExamples": { "type": "array", "maxItems": 10 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "name", "createdAt", "updatedAt"]
+    },
+    "OmniaPlan": {
+      "title": "OmniaPlan",
+      "description": "Saved Omnia 1.0 execution plan validated against strict LIVE tool allowlist.",
+      "type": "object",
+      "properties": {
+        "planId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "schemaVersion": { "type": "string", "maxLength": 16 },
+        "intent": { "type": "string", "enum": ["MULTI_STEP", "CAMPAIGN", "CLARIFICATION_REQUIRED"] },
+        "goal": { "type": "string", "maxLength": 1000 },
+        "brandProfileId": { "type": "string", "maxLength": 128 },
+        "autonomyMode": { "type": "string", "enum": ["ask_per_step", "run_pause_on_flags", "just_run"] },
+        "steps": { "type": "array", "maxItems": 8 },
+        "estimatedOutputs": { "type": "integer" },
+        "estimatedTotalUnits": { "type": "integer" },
+        "model": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["planId", "ownerUid", "intent", "goal", "autonomyMode", "steps", "model", "createdAt", "updatedAt"]
+    },
+    "OmniaExecution": {
+      "title": "OmniaExecution",
+      "description": "Persistent Omnia 1.0 step-by-step execution record with refresh recovery and steering state.",
+      "type": "object",
+      "properties": {
+        "executionId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "planId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "goal": { "type": "string", "maxLength": 1000 },
+        "intent": { "type": "string", "enum": ["MULTI_STEP", "CAMPAIGN", "CLARIFICATION_REQUIRED"] },
+        "status": { "type": "string", "enum": ["running", "paused", "awaiting_approval", "stopped", "completed", "failed"] },
+        "autonomyMode": { "type": "string", "enum": ["ask_per_step", "run_pause_on_flags", "just_run"] },
+        "consumedUnits": { "type": "integer" },
+        "reservedUnits": { "type": "integer" },
+        "model": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["executionId", "planId", "ownerUid", "goal", "status", "autonomyMode", "model", "createdAt", "updatedAt"]
+    },
+    "OutputVersionMeta": {
+      "title": "OutputVersionMeta",
+      "description": "Immutable output version metadata pointing to a versioned Firebase Storage artifact object.",
+      "type": "object",
+      "properties": {
+        "versionId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "executionId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "stepId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "versionNumber": { "type": "integer" },
+        "format": { "type": "string", "enum": ["svg", "html_css", "json", "markdown", "code", "motion_spec", "research_brief", "audio_meta", "png_export"] },
+        "label": { "type": "string", "maxLength": 80 },
+        "storagePath": { "type": "string", "maxLength": 512 },
+        "contentType": { "type": "string", "maxLength": 120 },
+        "byteSize": { "type": "integer" },
+        "sha256": { "type": "string", "maxLength": 64 },
+        "isOriginal": { "type": "boolean" },
+        "model": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["versionId", "executionId", "stepId", "ownerUid", "versionNumber", "format", "storagePath", "sha256", "model", "createdAt"]
+    },
+    "QuotaAuditLogEvent": {
+      "title": "QuotaAuditLogEvent",
+      "description": "Append-only server-written quota ledger audit event (RESERVE, SETTLE, RELEASE, REJECTED_LIMIT). Zero client access.",
+      "type": "object",
+      "properties": {
+        "eventId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "executionId": { "type": "string", "maxLength": 128 },
+        "stepId": { "type": "string", "maxLength": 128 },
+        "eventType": { "type": "string", "enum": ["RESERVE", "SETTLE", "RELEASE", "REJECTED_LIMIT"] },
+        "units": { "type": "integer" },
+        "dailyBucket": { "type": "string", "maxLength": 16 },
+        "model": { "type": "string", "maxLength": 64 },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["eventId", "ownerUid", "executionId", "eventType", "units", "dailyBucket", "model", "timestamp"]
     }
   },
   "firestore": {
@@ -408,6 +508,26 @@
     "/users/{userId}/privacy_preferences/{prefId}": {
       "schema": "PrivacyPreferences",
       "description": "Owner-only non-PII cookie and advertising consent preference sync document (prefId == cookie_consent)"
+    },
+    "/users/{userId}/brand_profiles/{profileId}": {
+      "schema": "BrandProfile",
+      "description": "Owner-only Brand Brain profiles (server-written via Supabase-JWT-verified Admin SDK)"
+    },
+    "/users/{userId}/omnia_plans/{planId}": {
+      "schema": "OmniaPlan",
+      "description": "Owner-only saved Omnia execution plans (server-written via Supabase-JWT-verified Admin SDK)"
+    },
+    "/users/{userId}/omnia_executions/{executionId}": {
+      "schema": "OmniaExecution",
+      "description": "Owner-only Omnia execution records with pause/stop/steer/recovery state"
+    },
+    "/users/{userId}/omnia_executions/{executionId}/versions/{versionId}": {
+      "schema": "OutputVersionMeta",
+      "description": "Immutable output version metadata pointing to Firebase Storage objects (update/delete denied)"
+    },
+    "/users/{userId}/quota_audit_logs/{eventId}": {
+      "schema": "QuotaAuditLogEvent",
+      "description": "Append-only server-written quota audit trail (all client writes and reads denied)"
     },
     "/parental_consents/{consentId}": {
       "schema": "ParentalConsent",

@@ -8,6 +8,7 @@
 
 import { getApps, getApp, initializeApp, cert, type App } from 'firebase-admin/app';
 import { getFirestore, type Firestore } from 'firebase-admin/firestore';
+import { getStorage, type Storage } from 'firebase-admin/storage';
 import fs from 'fs';
 import path from 'path';
 import { getFirebaseProjectId, isRealEnvValue } from './config/envConfig';
@@ -15,6 +16,7 @@ import { getFirebaseProjectId, isRealEnvValue } from './config/envConfig';
 interface FirebaseAppletConfig {
   projectId?: string;
   firestoreDatabaseId?: string;
+  storageBucket?: string;
 }
 
 interface ParsedServiceAccountCredentials {
@@ -34,6 +36,22 @@ function loadFirebaseAppletConfig(): FirebaseAppletConfig {
     // Fallback to envConfig projectId
   }
   return {};
+}
+
+export function getFirebaseStorageBucketName(): string {
+  const fromEnv = process.env.FIREBASE_STORAGE_BUCKET?.trim();
+  if (fromEnv && isRealEnvValue(fromEnv)) return fromEnv;
+  const appletConfig = loadFirebaseAppletConfig();
+  if (appletConfig.storageBucket?.trim()) return appletConfig.storageBucket.trim();
+  const projectId = getFirebaseProjectId().projectId;
+  return `${projectId}.firebasestorage.app`;
+}
+
+export function getFirebaseDatabaseId(): string {
+  const fromEnv = process.env.FIREBASE_FIRESTORE_DATABASE_ID?.trim();
+  if (fromEnv && isRealEnvValue(fromEnv)) return fromEnv;
+  const appletConfig = loadFirebaseAppletConfig();
+  return appletConfig.firestoreDatabaseId?.trim() || '(default)';
 }
 
 export function parseConfiguredFirebaseServiceAccount(): ParsedServiceAccountCredentials | null {
@@ -126,6 +144,7 @@ export function getFirebaseAdminApp(): App {
   const configuredCreds = parseConfiguredFirebaseServiceAccount();
   const projectId =
     configuredCreds?.projectId || appletConfig.projectId || getFirebaseProjectId().projectId;
+  const storageBucket = getFirebaseStorageBucketName();
 
   if (configuredCreds) {
     cachedCredentialMode = 'service_account_env';
@@ -136,21 +155,26 @@ export function getFirebaseAdminApp(): App {
         privateKey: configuredCreds.privateKey,
       }),
       projectId,
+      storageBucket,
     });
     return cachedAdminApp;
   }
 
   cachedCredentialMode = 'application_default_credentials';
-  cachedAdminApp = initializeApp({ projectId });
+  cachedAdminApp = initializeApp({ projectId, storageBucket });
   return cachedAdminApp;
 }
 
 export function getFirebaseAdminFirestore(): Firestore {
   const app = getFirebaseAdminApp();
-  const appletConfig = loadFirebaseAppletConfig();
-  const dbId = appletConfig.firestoreDatabaseId?.trim();
+  const dbId = getFirebaseDatabaseId();
   if (dbId && dbId !== '(default)') {
     return getFirestore(app, dbId);
   }
   return getFirestore(app);
+}
+
+export function getFirebaseAdminStorage(): Storage {
+  const app = getFirebaseAdminApp();
+  return getStorage(app);
 }

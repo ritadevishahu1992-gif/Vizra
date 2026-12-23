@@ -144,6 +144,38 @@ service cloud.firestore {
           && incoming().diff(existing()).affectedKeys().hasOnly(['consentId', 'consentVersion', 'policyVersion', 'analytics', 'functional', 'advertising', 'action', 'updatedAt']);
         allow delete: if isOwner(userId) && isValidId(userId) && prefId == 'cookie_consent';
       }
+
+      // Omnia 1.0 Brand Brain Profiles (server-written via Supabase-JWT-verified Admin SDK; direct client writes denied)
+      match /brand_profiles/{profileId} {
+        allow get: if isOwner(userId) && isVerifiedEmail() && isValidId(profileId);
+        allow list: if isOwner(userId) && isVerifiedEmail();
+        allow create, update, delete: if false;
+      }
+
+      // Omnia 1.0 Saved Execution Plans (server-written; direct client writes denied)
+      match /omnia_plans/{planId} {
+        allow get: if isOwner(userId) && isVerifiedEmail() && isValidId(planId);
+        allow list: if isOwner(userId) && isVerifiedEmail();
+        allow create, update, delete: if false;
+      }
+
+      // Omnia 1.0 Execution Records & Immutable Output Version Metadata (server-written)
+      match /omnia_executions/{executionId} {
+        allow get: if isOwner(userId) && isVerifiedEmail() && isValidId(executionId);
+        allow list: if isOwner(userId) && isVerifiedEmail();
+        allow create, update, delete: if false;
+
+        match /versions/{versionId} {
+          allow get: if isOwner(userId) && isVerifiedEmail() && isValidId(executionId) && isValidId(versionId);
+          allow list: if isOwner(userId) && isVerifiedEmail() && isValidId(executionId);
+          allow create, update, delete: if false; // Immutable output version records
+        }
+      }
+
+      // Omnia 1.0 Append-Only Quota Audit Logs (server-only; zero client read or write access)
+      match /quota_audit_logs/{eventId} {
+        allow read, write: if false;
+      }
     }
 
     // Parental Consent Records: Server-authoritative writes only; strictly party-scoped reads

@@ -107,6 +107,7 @@ import { setupOperatorComplianceRoutes } from './src/server/compliance/operatorC
 import { registerEditorialRoutes } from './src/server/editorial/editorialRoutes';
 import { registerBlogLocalizationRoutes } from './src/server/blog/translationRoutes';
 import { registerKnowledgeInfrastructureRoutes } from './src/server/knowledge/knowledgeRoutes';
+import { registerOmniaAgentRoutes } from './src/server/omnia/omniaAgentRoutes';
 import {
   generateLlmsFullTxt,
   generateLlmsTxt,
@@ -8189,6 +8190,8 @@ Core Responsibilities:
       }
     },
   });
+
+  registerOmniaAgentRoutes(app);
 
   function resolveServerRouteSeoPayload(reqPath: string): RouteSeoPayload {
     const parsedBlog = parseBlogRoutePath(reqPath);

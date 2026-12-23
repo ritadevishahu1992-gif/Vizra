@@ -1,18 +1,18 @@
 // server.ts
 import express from "express";
-import fs19 from "fs";
+import fs20 from "fs";
 import http2 from "http";
 import { WebSocketServer } from "ws";
 import {
-  GoogleGenAI as GoogleGenAI3,
+  GoogleGenAI as GoogleGenAI4,
   Modality,
   ThinkingLevel as ThinkingLevel2,
   HarmCategory as HarmCategory3,
   HarmBlockThreshold as HarmBlockThreshold3
 } from "@google/genai";
 import dotenv from "dotenv";
-import path19 from "path";
-import crypto21 from "crypto";
+import path20 from "path";
+import crypto25 from "crypto";
 import { fileURLToPath as fileURLToPath2 } from "url";
 
 // src/services/serverOmniaLearning.ts
@@ -2054,17 +2054,17 @@ function sanitizeLogPath(rawPath) {
   const withoutQuery = (rawPath || "/").split("?")[0].split("#")[0];
   return withoutQuery.replace(/\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?=\/|$)/gi, "/:uuid").replace(/\/(?:tok|req|usr|ws|proj|chat)_[a-zA-Z0-9_-]{4,}(?=\/|$)/g, "/:id").replace(/\/\d{4,}(?=\/|$)/g, "/:id").slice(0, 140);
 }
-function classifyApiPath(path20) {
-  if (path20.startsWith("/api/chat") || path20.startsWith("/api/ai") || path20.startsWith("/api/image") || path20.startsWith("/api/music") || path20.startsWith("/live")) {
+function classifyApiPath(path21) {
+  if (path21.startsWith("/api/chat") || path21.startsWith("/api/ai") || path21.startsWith("/api/image") || path21.startsWith("/api/music") || path21.startsWith("/live")) {
     return "ai";
   }
-  if (path20.startsWith("/api/health") || path20.startsWith("/api/metrics") || path20.startsWith("/api/config")) {
+  if (path21.startsWith("/api/health") || path21.startsWith("/api/metrics") || path21.startsWith("/api/config")) {
     return "health";
   }
-  if (path20.startsWith("/api/workspace") || path20.startsWith("/api/credits") || path20.startsWith("/api/auth") || path20.startsWith("/api/account")) {
+  if (path21.startsWith("/api/workspace") || path21.startsWith("/api/credits") || path21.startsWith("/api/auth") || path21.startsWith("/api/account")) {
     return "workspace";
   }
-  if (path20.startsWith("/api/blog") || path20.startsWith("/api/science") || path20.startsWith("/api/engage")) {
+  if (path21.startsWith("/api/blog") || path21.startsWith("/api/science") || path21.startsWith("/api/engage")) {
     return "content";
   }
   return "other";
@@ -2324,10 +2324,10 @@ function observabilityMiddleware(req, res, next) {
   const authTokenHint = typeof req.headers.authorization === "string" && req.headers.authorization.startsWith("Bearer ") ? req.headers.authorization.slice(7).trim() : "";
   res.on("finish", () => {
     const durationMs = Date.now() - startTime;
-    const path20 = req.baseUrl || req.path || "/";
+    const path21 = req.baseUrl || req.path || "/";
     const status = res.statusCode;
     metricsStore.totalRequests += 1;
-    metricsStore.routes[path20] = (metricsStore.routes[path20] || 0) + 1;
+    metricsStore.routes[path21] = (metricsStore.routes[path21] || 0) + 1;
     metricsStore.statusCodes[status.toString()] = (metricsStore.statusCodes[status.toString()] || 0) + 1;
     metricsStore.totalLatencyMs += durationMs;
     recentLatencies.push(durationMs);
@@ -2336,11 +2336,11 @@ function observabilityMiddleware(req, res, next) {
     }
     metricsStore.averageLatencyMs = Math.round(metricsStore.totalLatencyMs / metricsStore.totalRequests);
     metricsStore.p95LatencyMs = calculateP95(recentLatencies);
-    const isApi = path20.startsWith("/api") || path20.startsWith("/live");
+    const isApi = path21.startsWith("/api") || path21.startsWith("/live");
     if (isApi) {
       const level = status >= 500 ? "error" : status >= 400 ? "warn" : "info";
       const timestamp = (/* @__PURE__ */ new Date()).toISOString();
-      const sanitizedPath = sanitizeLogPath(path20);
+      const sanitizedPath = sanitizeLogPath(path21);
       if (!isSensitiveInternalPath(sanitizedPath)) {
         const verifiedUid = req.user?.uid;
         const scopeSeed = verifiedUid ? `uid:${verifiedUid}` : rawClientId ? `client:${rawClientId}` : authTokenHint ? `tok:${authTokenHint.slice(-24)}` : `ip:${getTrustedClientIp(req)}`;
@@ -3203,8 +3203,8 @@ function derivePrivacySessionHashCandidates(rawIdentifier) {
   return Array.from(hashes);
 }
 async function adminAuthMiddleware(req, res, next) {
-  const lockKey = `admin:${authLockoutTracker.resolveIp(req)}`;
-  const lockStatus = await authLockoutTracker.checkLockedAsync(lockKey);
+  const lockKey2 = `admin:${authLockoutTracker.resolveIp(req)}`;
+  const lockStatus = await authLockoutTracker.checkLockedAsync(lockKey2);
   if (lockStatus.locked) {
     res.setHeader("Retry-After", String(lockStatus.retryAfterSeconds));
     res.status(429).json({
@@ -3226,7 +3226,7 @@ async function adminAuthMiddleware(req, res, next) {
     token = xAdminKey.trim();
   }
   if (!token) {
-    await authLockoutTracker.recordFailureAsync(lockKey);
+    await authLockoutTracker.recordFailureAsync(lockKey2);
     res.status(401).json({
       error: {
         code: "UNAUTHORIZED_ADMIN",
@@ -3236,7 +3236,7 @@ async function adminAuthMiddleware(req, res, next) {
     return;
   }
   if (configuredAdminKey && safeCompare(token, configuredAdminKey)) {
-    await authLockoutTracker.recordSuccessAsync(lockKey);
+    await authLockoutTracker.recordSuccessAsync(lockKey2);
     req.adminActor = "admin_api_key";
     next();
     return;
@@ -3253,7 +3253,7 @@ async function adminAuthMiddleware(req, res, next) {
     const allowedEmails = getAdminAllowlistEmails();
     const userEmail = (authResult.email || "").trim().toLowerCase();
     if (!userEmail || allowedEmails.length === 0 || !allowedEmails.includes(userEmail) || authResult.emailVerified !== true) {
-      await authLockoutTracker.recordFailureAsync(lockKey);
+      await authLockoutTracker.recordFailureAsync(lockKey2);
       res.status(403).json({
         error: {
           code: "FORBIDDEN_ADMIN",
@@ -3262,13 +3262,13 @@ async function adminAuthMiddleware(req, res, next) {
       });
       return;
     }
-    await authLockoutTracker.recordSuccessAsync(lockKey);
+    await authLockoutTracker.recordSuccessAsync(lockKey2);
     req.user = authResult;
     req.adminActor = userEmail;
     next();
     return;
   }
-  await authLockoutTracker.recordFailureAsync(lockKey);
+  await authLockoutTracker.recordFailureAsync(lockKey2);
   res.status(401).json({
     error: {
       code: "UNAUTHORIZED_ADMIN",
@@ -3325,18 +3325,7 @@ var PUBLIC_CONTENT_CSP = [
   "form-action 'self'"
 ].join("; ");
 var PUBLIC_CONTENT_CSP_REPORT_ONLY = [
-  "default-src 'self'",
-  `script-src 'self' ${VIZRA_INLINE_SCRIPT_HASHES} https://www.googletagmanager.com https://apis.google.com https://www.gstatic.com https://accounts.google.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google`,
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' data: https://fonts.gstatic.com",
-  "img-src 'self' data: blob: https:",
-  "media-src 'self' data: blob: https:",
-  `connect-src 'self' ${WS_CONNECT_ORIGINS} https://*.supabase.co wss://*.supabase.co https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://*.web.app https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://alphafold.ebi.ac.uk https://pubchem.ncbi.nlm.nih.gov https://eutils.ncbi.nlm.nih.gov https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://*.doubleclick.net https://fundingchoicesmessages.google.com https://*.adtrafficquality.google https://www.google.com https://csi.gstatic.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io`,
-  "frame-src 'self' https://*.firebaseapp.com https://*.web.app https://accounts.google.com https://apis.google.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://googleads.g.doubleclick.net https://*.doubleclick.net https://fundingchoicesmessages.google.com https://*.adtrafficquality.google https://www.google.com",
-  TRUSTED_FRAME_ANCESTORS,
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'"
+  `script-src 'self' ${VIZRA_INLINE_SCRIPT_HASHES} https://www.googletagmanager.com https://apis.google.com https://www.gstatic.com https://accounts.google.com https://pagead2.googlesyndication.com https://*.googlesyndication.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google`
 ].join("; ");
 var PRIVATE_ISOLATED_CSP = [
   "default-src 'self'",
@@ -4973,6 +4962,57 @@ function setupOmniaLearningRoutes(app, ai) {
   };
   app.get("/api/cron/omnia-sync", cronAuthMiddleware, handleCronSync);
   app.post("/api/cron/omnia-sync", cronAuthMiddleware, handleCronSync);
+}
+
+// src/server/botProtection.ts
+import { checkBotId } from "botid/server";
+var VERCEL_BOT_ID_CHECK_LEVEL = "basic";
+function isVercelProductionRuntime() {
+  return Boolean(process.env.VERCEL) && process.env.NODE_ENV === "production";
+}
+async function botIdProtectionMiddleware(req, res, next) {
+  if (!isVercelProductionRuntime()) {
+    next();
+    return;
+  }
+  try {
+    const result = await checkBotId({
+      advancedOptions: {
+        checkLevel: VERCEL_BOT_ID_CHECK_LEVEL,
+        headers: req.headers
+      }
+    });
+    if (result.isBot) {
+      console.warn("[BotID] Blocked automated request", {
+        path: req.path,
+        method: req.method,
+        classificationCategory: result.classificationCategory ?? null
+      });
+      res.status(403).json({
+        error: {
+          code: "BOT_DETECTED",
+          message: "Access denied: automated traffic detected."
+        }
+      });
+      return;
+    }
+    next();
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    const isUnconfigured = message.includes("x-vercel-oidc-token") || message.includes("VERCEL_OIDC_TOKEN") || message.includes("Must be deployed on Vercel");
+    if (isUnconfigured) {
+      console.warn("[BotID] Skipping verification (not configured on this deployment):", message);
+      next();
+      return;
+    }
+    console.error("[BotID] Verification error:", message);
+    res.status(503).json({
+      error: {
+        code: "BOT_VERIFICATION_UNAVAILABLE",
+        message: "Security verification is temporarily unavailable. Please try again."
+      }
+    });
+  }
 }
 
 // src/server/email/loginNotificationService.ts
@@ -10349,8 +10389,8 @@ function safeCompareStrings(a, b) {
   return crypto11.timingSafeEqual(bufA, bufB);
 }
 async function engageAdminAuthMiddleware(req, res, next) {
-  const lockKey = `engage_admin:${authLockoutTracker.resolveIp(req)}`;
-  const lockStatus = await authLockoutTracker.checkLockedAsync(lockKey);
+  const lockKey2 = `engage_admin:${authLockoutTracker.resolveIp(req)}`;
+  const lockStatus = await authLockoutTracker.checkLockedAsync(lockKey2);
   if (lockStatus.locked) {
     res.setHeader("Retry-After", String(lockStatus.retryAfterSeconds));
     res.status(429).json({
@@ -10368,13 +10408,13 @@ async function engageAdminAuthMiddleware(req, res, next) {
   const authHeader = req.headers.authorization || "";
   const bearerToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
   if (configuredAdminKey && (xAdminKey && safeCompareStrings(xAdminKey, configuredAdminKey) || bearerToken && safeCompareStrings(bearerToken, configuredAdminKey))) {
-    await authLockoutTracker.recordSuccessAsync(lockKey);
+    await authLockoutTracker.recordSuccessAsync(lockKey2);
     req.engageActor = "admin-key@vizra.ai";
     next();
     return;
   }
   if (xAdminKey) {
-    await authLockoutTracker.recordFailureAsync(lockKey);
+    await authLockoutTracker.recordFailureAsync(lockKey2);
     res.status(401).json({
       error: {
         code: "UNAUTHORIZED_ENGAGE_ADMIN",
@@ -10386,7 +10426,7 @@ async function engageAdminAuthMiddleware(req, res, next) {
   if (bearerToken) {
     const verified = await verifySupabaseAccessToken(bearerToken);
     if (!verified.valid || !verified.email) {
-      await authLockoutTracker.recordFailureAsync(lockKey);
+      await authLockoutTracker.recordFailureAsync(lockKey2);
       res.status(401).json({
         error: {
           code: "UNAUTHORIZED_ENGAGE_TOKEN",
@@ -10396,7 +10436,7 @@ async function engageAdminAuthMiddleware(req, res, next) {
       return;
     }
     if (verified.emailVerified !== true || allowedAdminEmails.length === 0 || !allowedAdminEmails.includes(verified.email.toLowerCase())) {
-      await authLockoutTracker.recordFailureAsync(lockKey);
+      await authLockoutTracker.recordFailureAsync(lockKey2);
       res.status(403).json({
         error: {
           code: "FORBIDDEN_ENGAGE_ROLE",
@@ -10405,12 +10445,12 @@ async function engageAdminAuthMiddleware(req, res, next) {
       });
       return;
     }
-    await authLockoutTracker.recordSuccessAsync(lockKey);
+    await authLockoutTracker.recordSuccessAsync(lockKey2);
     req.engageActor = verified.email.toLowerCase();
     next();
     return;
   }
-  await authLockoutTracker.recordFailureAsync(lockKey);
+  await authLockoutTracker.recordFailureAsync(lockKey2);
   res.status(401).json({
     error: {
       code: "ENGAGE_AUTH_REQUIRED",
@@ -45038,7 +45078,7 @@ var VIZRA_HUMAN_EDITORS = {
       "Joint Human Final Editorial Approver"
     ],
     finalAuthorityNote: "Aditya holds joint final human editorial approval authority alongside Anish. Neither role alone grants full approval under the VIZRA dual-approval workflow.",
-    bio: "Aditya is the Founder of VIZRA AI Creative Studio, an AI developer, product architect, and creative technologist working at the intersection of artificial intelligence, full-stack web engineering, and multimodal creative software. Since launching VIZRA on November 11, 2026 from India, he has architected the platform's overall product vision, Omnia 1.0 multi-provider routing engine across Google Gemini, Groq LPU, and OpenRouter, server-side API isolation, browser-local retrieval systems, and VIZRA's 10-stage persistent creative workspace memory. His engineering focus spans React and TypeScript application architecture, real-time WebGL and GLSL shader workflows, verifiable search-grounded citations, and transparent capability labeling that distinguishes production tools from experimental research modules. Within VIZRA's publishing organization, Aditya serves as AI Research Editor and joint Human Final Editorial Approver alongside Co-Founder Anish. He oversees editorial framing, mathematical notation accuracy, primary-source HTTPS citation standards, and explicit AI limitation disclosures across VIZRA's thirty published AI and machine learning monographs and public technical documentation. Under VIZRA's dual-approval governance standard, no editorial monograph reaches final approval on a single sign-off, and automated AI verification tools never hold author status or publishing authority.",
+    bio: "Aditya is the Founder of VIZRA AI Creative Studio, an AI developer, product architect, and creative technologist working at the intersection of artificial intelligence, full-stack web engineering, and multimodal creative software. Since officially launching VIZRA on November 25, 2026 from India, he has architected the platform's overall product vision, Omnia 1.0 multi-provider routing engine across Google Gemini, Groq LPU, and OpenRouter, server-side API isolation, browser-local retrieval systems, and VIZRA's 10-stage persistent creative workspace memory. His engineering focus spans React and TypeScript application architecture, real-time WebGL and GLSL shader workflows, verifiable search-grounded citations, and transparent capability labeling that distinguishes production tools from experimental research modules. Within VIZRA's publishing organization, Aditya serves as AI Research Editor and joint Human Final Editorial Approver alongside Co-Founder Anish. He oversees editorial framing, mathematical notation accuracy, primary-source HTTPS citation standards, and explicit AI limitation disclosures across VIZRA's thirty published AI and machine learning monographs and public technical documentation. Under VIZRA's dual-approval governance standard, no editorial monograph reaches final approval on a single sign-off, and automated AI verification tools never hold author status or publishing authority.",
     contributionAreas: [
       "Product vision, Omnia 1.0 multi-provider AI architecture, and server-side proxy routing",
       "Full-stack React, TypeScript, WebGL/GLSL shader tooling, and 10-stage creative workspace memory",
@@ -45052,7 +45092,14 @@ var VIZRA_HUMAN_EDITORS = {
       { label: "The People Behind VIZRA", href: "/about#developers", kind: "profile" },
       { label: "VIZRA Editorial Policy", href: "/editorial-policy", kind: "policy" },
       { label: "VIZRA Public Knowledge Base", href: "/knowledge", kind: "profile" },
-      { label: "VIZRA AI Research Blog", href: "/blog", kind: "profile" }
+      { label: "VIZRA AI Research Blog", href: "/blog", kind: "profile" },
+      {
+        label: "Instagram",
+        href: "https://www.instagram.com/aditya.noxis",
+        external: true,
+        handle: "@aditya.noxis",
+        kind: "social"
+      }
     ]
   },
   anish: {
@@ -45094,9 +45141,9 @@ var VIZRA_HUMAN_EDITORS = {
       { label: "VIZRA AI Research Blog", href: "/blog", kind: "profile" },
       {
         label: "Instagram",
-        href: "https://www.instagram.com/__anish._exe?bqrl=MWl5MnIyd3YxbmRzaQ==",
+        href: "https://www.instagram.com/__anish._exe",
         external: true,
-        handle: "@_anish._exe",
+        handle: "@__anish._exe",
         kind: "social"
       }
     ]
@@ -50148,7 +50195,7 @@ function sanitizeSlugOrId(raw, fallbackPrefix = "item") {
 }
 function buildBaselineSnapshot() {
   const nowIso = (/* @__PURE__ */ new Date()).toISOString();
-  const launchDate = "2026-11-11";
+  const launchDate = "2026-11-25";
   const company = {
     name: "VIZRA",
     alternateNames: ["VIZRA AI Creative Studio", "Vizra Studio", "Vizra Omnia"],
@@ -50168,7 +50215,8 @@ function buildBaselineSnapshot() {
         role: "Founder \u2014 AI Developer, Product Architect, Creator",
         editorialRole: "AI Research Editor & Joint Human Final Editorial Approver",
         bio: "Aditya is an AI enthusiast, developer, and creator working at the intersection of artificial intelligence, software engineering, and creative technology. He leads VIZRA's product vision, architecture, AI development, and engineering direction.",
-        profileUrl: `${SITE_URL}/authors/aditya`
+        profileUrl: `${SITE_URL}/authors/aditya`,
+        sameAs: ["https://www.instagram.com/aditya.noxis"]
       },
       {
         id: "anish",
@@ -50177,7 +50225,7 @@ function buildBaselineSnapshot() {
         editorialRole: "Technical Accuracy Reviewer & Joint Human Final Editorial Approver",
         bio: "Anish is the Co-Founder of VIZRA and contributes to the platform's development through technical collaboration, bug discovery, QA testing, technical accuracy auditing, and joint final editorial sign-off.",
         profileUrl: `${SITE_URL}/authors/anish`,
-        sameAs: ["https://www.instagram.com/__anish._exe?bqrl=MWl5MnIyd3YxbmRzaQ=="]
+        sameAs: ["https://www.instagram.com/__anish._exe"]
       }
     ],
     operatingPrinciples: [
@@ -50359,7 +50407,7 @@ function buildBaselineSnapshot() {
         creativeWorkflows: "7 live + 1 staged",
         projectStages: "10 persistent workflow stages"
       },
-      source: "VIZRA Official Release History & Terms Effective Date",
+      source: "VIZRA Official Launch Record",
       evidenceUrl: `${SITE_URL}/`,
       verificationStatus: "verified",
       publicationStatus: "approved_published",
@@ -50561,12 +50609,12 @@ function buildBaselineSnapshot() {
   ];
   const history = [
     {
-      id: "hist-2026-11-11",
-      date: "2026-11-11",
+      id: "hist-2026-11-25",
+      date: "2026-11-25",
       title: "Official Launch of VIZRA AI Creative Studio & Omnia 1.0",
-      description: "Public release of the web-based AI Creative Studio, Omnia 1.0 workspace, and 10-stage project manager.",
+      description: "Official public launch of the web-based AI Creative Studio, Omnia 1.0 workspace, and 10-stage project manager.",
       category: "launch",
-      source: "VIZRA Release & Policy Baseline",
+      source: "VIZRA Official Launch Record",
       verificationStatus: "verified",
       publicationStatus: "approved_published"
     },
@@ -50646,7 +50694,7 @@ function buildBaselineSnapshot() {
       id: "faq-who-founded-vizra",
       category: "company",
       question: "Who founded VIZRA and when was it launched?",
-      answer: "VIZRA was founded by Aditya (Founder \u2014 AI Developer, Product Architect, Creator) with Co-Founder Anish (Development Collaborator & Technical Accuracy Reviewer). VIZRA AI Creative Studio and Omnia 1.0 publicly launched in November 2026 (baseline release/effective date: November 11, 2026).",
+      answer: "VIZRA was founded by Aditya (Founder \u2014 AI Developer, Product Architect, Creator) with Co-Founder Anish (Development Collaborator & Technical Accuracy Reviewer). VIZRA AI Creative Studio and Omnia 1.0 officially launched to the public on November 25, 2026.",
       sources: [
         `${SITE_URL}/about`,
         `${SITE_URL}/authors/aditya`,
@@ -52553,6 +52601,13 @@ var CORE_GEO_FAQS = [
     linkLabel: "Explore Omnia 1.0"
   },
   {
+    id: "when-did-vizra-launch",
+    q: "When did VIZRA officially launch?",
+    a: "VIZRA AI Creative Studio and Omnia 1.0 officially launched to the public on November 25, 2026, which is also the effective date for VIZRA\u2019s legal and policy documents. Earlier documentation milestones (such as the November 17, 2026 v2.0.0 baseline) reflect pre-launch revisions.",
+    linkPath: "/about",
+    linkLabel: "View Launch History"
+  },
+  {
     id: "what-can-users-create",
     q: "What can users create with VIZRA?",
     a: "Users can draft long-form articles, scripts, and presentation decks; architect dark/light design systems; generate procedural canvas and SVG graphics; write React, TypeScript, and WebGL/GLSL shaders; conduct source-cited web and scientific research; compose short AI music clips (Adult 18+); and track 10-stage creative projects. Temporal Video & Scene Synthesis remains clearly labeled in staging.",
@@ -53953,7 +54008,7 @@ function getSubprocessorsTable() {
 
 // src/data/legalDocuments.ts
 var LEGAL_LAST_UPDATED = "December 6, 2026";
-var LEGAL_EFFECTIVE_DATE = "November 11, 2026";
+var LEGAL_EFFECTIVE_DATE = "November 25, 2026";
 var LEGAL_DOCUMENTS = {
   privacy: {
     key: "privacy",
@@ -55071,7 +55126,7 @@ var PRIVATE_OR_UTILITY_ROUTES = [
   "/admin/knowledge",
   "/auth/action"
 ];
-function buildBreadcrumbSchema(name, path20) {
+function buildBreadcrumbSchema(name, path21) {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -55086,13 +55141,13 @@ function buildBreadcrumbSchema(name, path20) {
         "@type": "ListItem",
         position: 2,
         name,
-        item: `${SITE_ORIGIN}${path20}`
+        item: `${SITE_ORIGIN}${path21}`
       }
     ]
   };
 }
-function buildWebPageSchema(name, description, path20) {
-  const fullUrl = `${SITE_ORIGIN}${path20 === "/" ? "/" : path20}`;
+function buildWebPageSchema(name, description, path21) {
+  const fullUrl = `${SITE_ORIGIN}${path21 === "/" ? "/" : path21}`;
   return {
     "@context": "https://schema.org",
     "@type": "WebPage",
@@ -55135,14 +55190,15 @@ var ORGANIZATION_SCHEMA = {
       "@type": "Person",
       name: "Aditya",
       jobTitle: "Founder \u2014 AI Developer, Product Architect, Creator",
-      description: "Aditya is an AI enthusiast, developer, and creator working at the intersection of artificial intelligence, software engineering, and creative technology. He leads VIZRA's product vision, architecture, AI development, and overall engineering direction."
+      description: "Aditya is an AI enthusiast, developer, and creator working at the intersection of artificial intelligence, software engineering, and creative technology. He leads VIZRA's product vision, architecture, AI development, and overall engineering direction.",
+      sameAs: ["https://www.instagram.com/aditya.noxis"]
     },
     {
       "@type": "Person",
       name: "Anish",
       jobTitle: "Co-Founder \u2014 Development Collaborator",
       description: "Anish is the Co-Founder of VIZRA and contributes to the platform's development through technical collaboration, identifying and reporting bugs, testing features, and helping develop and improve the overall product.",
-      sameAs: ["https://www.instagram.com/__anish._exe?bqrl=MWl5MnIyd3YxbmRzaQ=="]
+      sameAs: ["https://www.instagram.com/__anish._exe"]
     }
   ],
   description: "An intelligent AI creative studio and multimodal workflow platform powered by Omnia 1.0."
@@ -55170,6 +55226,7 @@ var SOFTWARE_APPLICATION_SCHEMA = {
   operatingSystem: "Web",
   url: `${SITE_ORIGIN}/`,
   image: DEFAULT_OG_IMAGE,
+  datePublished: "2026-11-25",
   description: "Unified AI creative studio and multi-provider Omnia 1.0 workspace combining conversational reasoning, grounded web search, script and design workflows, React/GLSL code generation, Science Explorer, and 10-stage creative project memory.",
   creator: {
     "@id": `${SITE_ORIGIN}/#organization`
@@ -55543,7 +55600,7 @@ var ROUTE_DEFINITIONS = {
           heading: "Our Mission: Clarity, Grounded Execution & Technical Depth",
           body: "",
           paragraphs: [
-            "VIZRA launched on November 11, 2026 to solve two recurring frustrations across modern technology platforms: fragmented AI chat tools that drop context the moment a session ends, and shallow online explainers that recycle marketing claims without checking primary specifications or peer-reviewed research.",
+            "VIZRA officially launched to the public on November 25, 2026 to solve two recurring frustrations across modern technology platforms: fragmented AI chat tools that drop context the moment a session ends, and shallow online explainers that recycle marketing claims without checking primary specifications or peer-reviewed research.",
             "On the product side, VIZRA brings conversational reasoning, live Google Search grounding with HTTPS citation validation, 10-stage persistent project memory, browser-local document indexing, React/TypeScript and WebGL shader prototyping, and creative direction together under Omnia 1.0. Every capability clearly displays whether it is live in production today, in beta, or tracked on our public roadmap (/roadmap) so users never have to guess what works right now.",
             "On the editorial side, the VIZRA Blog (/blog) publishes long-form, affiliate-free technical guides spanning four structured disciplines: AI Foundations (/blog/category/ai-foundations), Machine Learning & Systems (/blog/category/machine-learning-and-systems), Generative AI & LLMs (/blog/category/generative-ai-and-llms), and Technology & Cybersecurity (/blog/category/technology-and-cybersecurity). Every article is written and technically peer-reviewed by human leadership before release."
           ]
@@ -55718,7 +55775,11 @@ var ROUTE_DEFINITIONS = {
             "WebGL & Procedural Creative Systems",
             "Technical AI Research Editing"
           ],
-          sameAs: [`${SITE_ORIGIN}/authors/aditya`, `${SITE_ORIGIN}/about#developers`],
+          sameAs: [
+            `${SITE_ORIGIN}/authors/aditya`,
+            `${SITE_ORIGIN}/about#developers`,
+            "https://www.instagram.com/aditya.noxis"
+          ],
           description: "Aditya is the Founder of VIZRA AI Creative Studio\u2014an AI developer, product architect, and creator leading VIZRA's product vision, Omnia 1.0 architecture, full-stack engineering direction, AI research editing, and joint final human editorial approval."
         }
       }
@@ -55726,7 +55787,7 @@ var ROUTE_DEFINITIONS = {
     prehydration: {
       eyebrow: "FOUNDER \xB7 AI RESEARCH EDITOR & FINAL EDITORIAL APPROVER",
       h1: "Aditya \u2014 Founder & AI Research Editor at VIZRA",
-      lead: "Aditya is the Founder of VIZRA AI Creative Studio\u2014an AI developer, product architect, and creator working at the intersection of artificial intelligence, full-stack software engineering, and creative technology. Since launching VIZRA on November 11, 2026, he has led product vision, Omnia 1.0 multi-provider routing architecture, workspace design, and security engineering.",
+      lead: "Aditya is the Founder of VIZRA AI Creative Studio\u2014an AI developer, product architect, and creator working at the intersection of artificial intelligence, full-stack software engineering, and creative technology. Since officially launching VIZRA on November 25, 2026, he has led product vision, Omnia 1.0 multi-provider routing architecture, workspace design, and security engineering.",
       sections: [
         {
           heading: "Official Editorial Responsibilities & Dual Human Approval",
@@ -55750,7 +55811,7 @@ var ROUTE_DEFINITIONS = {
           heading: "Official VIZRA Profiles & Overseen Publications",
           body: "Explore verified platform pages and selected monographs governed under Aditya and Anish\u2019s joint editorial oversight:",
           bullets: [
-            "[The People Behind VIZRA](/about#developers) \xB7 [VIZRA Editorial Policy](/editorial-policy) \xB7 [VIZRA Public Knowledge Base](/knowledge)",
+            "[The People Behind VIZRA](/about#developers) \xB7 [VIZRA Editorial Policy](/editorial-policy) \xB7 [VIZRA Public Knowledge Base](/knowledge) \xB7 [Instagram (@aditya.noxis)](https://www.instagram.com/aditya.noxis)",
             "[What Is Artificial Intelligence? Complete Guide](/blog/what-is-artificial-intelligence-complete-guide)",
             "[Large Language Models: Technology Behind AI Chatbots](/blog/large-language-models-technology-behind-ai-chatbots)",
             "[Fine-Tuning vs RAG: Adapting AI Models](/blog/fine-tuning-vs-rag-adapting-ai-models)",
@@ -55791,7 +55852,7 @@ var ROUTE_DEFINITIONS = {
           sameAs: [
             `${SITE_ORIGIN}/authors/anish`,
             `${SITE_ORIGIN}/about#developers`,
-            "https://www.instagram.com/__anish._exe?bqrl=MWl5MnIyd3YxbmRzaQ=="
+            "https://www.instagram.com/__anish._exe"
           ],
           description: "Anish is the Co-Founder of VIZRA AI Creative Studio and collaborates on platform engineering, bug discovery, feature testing, technical accuracy auditing, and joint final human editorial approval alongside Founder Aditya."
         }
@@ -55824,7 +55885,7 @@ var ROUTE_DEFINITIONS = {
           heading: "Official Profiles & Overseen Publications",
           body: "Connect via Anish\u2019s verified public profile or inspect monographs overseen under joint editorial review:",
           bullets: [
-            "[The People Behind VIZRA](/about#developers) \xB7 [VIZRA Editorial Policy](/editorial-policy) \xB7 [Instagram (@_anish._exe)](https://www.instagram.com/__anish._exe?bqrl=MWl5MnIyd3YxbmRzaQ==)",
+            "[The People Behind VIZRA](/about#developers) \xB7 [VIZRA Editorial Policy](/editorial-policy) \xB7 [Instagram (@__anish._exe)](https://www.instagram.com/__anish._exe)",
             "[What Is Artificial Intelligence? Complete Guide](/blog/what-is-artificial-intelligence-complete-guide)",
             "[Large Language Models: Technology Behind AI Chatbots](/blog/large-language-models-technology-behind-ai-chatbots)",
             "[Fine-Tuning vs RAG: Adapting AI Models](/blog/fine-tuning-vs-rag-adapting-ai-models)",
@@ -56034,7 +56095,7 @@ var ROUTE_DEFINITIONS = {
     prehydration: {
       eyebrow: "VIZRA HISTORY & VERIFIED MILESTONES",
       h1: "VIZRA Public Milestones & Platform History",
-      lead: "A chronological record of VIZRA\u2019s November 11, 2026 launch, Omnia 1.0 engineering milestones, 105-language editorial expansion, and self-reported early traffic metrics with explicit source attribution.",
+      lead: "A chronological record of VIZRA\u2019s November 25, 2026 official public launch, Omnia 1.0 engineering milestones, 105-language editorial expansion, and self-reported early traffic metrics with explicit source attribution.",
       sections: [
         {
           heading: "Reported Early Post-Launch Traffic Milestone",
@@ -56049,7 +56110,7 @@ var ROUTE_DEFINITIONS = {
           heading: "Product & Engineering Releases",
           body: "Documented platform releases verified against codebase history:",
           bullets: [
-            "2026-11-11: Public launch of VIZRA AI Creative Studio and Omnia 1.0.",
+            "2026-11-25: Official public launch of VIZRA AI Creative Studio and Omnia 1.0.",
             "2026-11-30: Completed 30 technical AI & ML monographs across Batches 1\u20133 (/blog).",
             "2026-12-06: Privacy, Cookie Consent Mode v2, Age Assurance, and Gemini + Groq + OpenRouter routing.",
             "2026-12-07: 105-language blog localization, /knowledge base, /compare, and /achievements launch."
@@ -58169,8 +58230,9 @@ function generateLlmsTxt() {
   const lines = [
     `# VIZRA \u2014 AI Creative Studio, Omnia 1.0 & Public Knowledge Index`,
     ``,
-    `> VIZRA (\`${SITE_ORIGIN}/\`) is a web-based AI creative studio and multi-provider workspace powered by Omnia 1.0. Founded by Aditya and Co-Founder Anish (launched November 11, 2026), it unifies conversational reasoning, grounded web search, scriptwriting, design systems, React/TypeScript & GLSL shader code synthesis, browser-local RAG, AI music previews (18+), 10-stage creative project memory, and a 105-language technical AI blog.`,
+    `> VIZRA (\`${SITE_ORIGIN}/\`) is a web-based AI creative studio and multi-provider workspace powered by Omnia 1.0. Founded by Aditya and Co-Founder Anish (officially launched November 25, 2026), it unifies conversational reasoning, grounded web search, scriptwriting, design systems, React/TypeScript & GLSL shader code synthesis, browser-local RAG, AI music previews (18+), 10-stage creative project memory, and a 105-language technical AI blog.`,
     ``,
+    `> Official Public Launch Date: ${data.company.publicLaunchDate} (November 25, 2026)`,
     `> Last Knowledge Update: ${data.generatedAt}`,
     `> Last Model Sync: ${data.lastSyncAt || "On-demand / scheduled every 6 hours"}`,
     ``,
@@ -59110,11 +59172,3269 @@ function registerKnowledgeInfrastructureRoutes(app, deps = {}) {
   });
 }
 
-// src/server/omnia/retrievalOrchestrator.ts
+// src/server/omnia/omniaAgentRoutes.ts
+import crypto19 from "crypto";
+
+// src/shared/omniaAgentTypes.ts
+var OMNIA_AGENT_MODEL = "gemini-helium";
+var OMNIA_SCHEMA_VERSION = "1.0";
+var OMNIA_DEFAULT_DAILY_QUOTA_UNITS = 25;
+var OMNIA_DEFAULT_PROJECT_QUOTA_UNITS = 12;
+var OMNIA_AUTONOMY_MODES = [
+  "ask_per_step",
+  "run_pause_on_flags",
+  "just_run"
+];
+var OMNIA_DEFAULT_AUTONOMY_MODE = "run_pause_on_flags";
+var OMNIA_OUTPUT_FORMATS = [
+  "svg",
+  "html_css",
+  "json",
+  "markdown",
+  "code",
+  "motion_spec",
+  "research_brief",
+  "audio_meta",
+  "png_export"
+];
+var OMNIA_LIVE_TOOL_IDS = [
+  "omnia_copywriting",
+  "omnia_code_and_specs",
+  "omnia_svg_visual",
+  "omnia_html_css_layout",
+  "omnia_motion_spec",
+  "omnia_web_research",
+  "omnia_science_lookup",
+  "omnia_file_analysis",
+  "omnia_audio_music_cue"
+];
+var OMNIA_LIVE_TOOL_REGISTRY = {
+  omnia_copywriting: {
+    toolId: "omnia_copywriting",
+    displayName: "Copywriting & Positioning",
+    description: "Drafts messaging, briefs, landing copy, scripts, and social distribution content.",
+    registryCapabilityId: "omnia_core_chat",
+    unitCost: 1,
+    defaultFormat: "markdown",
+    allowedFormats: ["markdown", "json"],
+    adultOnly: false,
+    flagByDefault: false
+  },
+  omnia_code_and_specs: {
+    toolId: "omnia_code_and_specs",
+    displayName: "Code & Structured Specs",
+    description: "Generates clean TypeScript/React/CSS code, schemas, and technical specifications.",
+    registryCapabilityId: "omnia_educational_and_coding",
+    unitCost: 1,
+    defaultFormat: "code",
+    allowedFormats: ["code", "json", "markdown", "html_css"],
+    adultOnly: false,
+    flagByDefault: false
+  },
+  omnia_svg_visual: {
+    toolId: "omnia_svg_visual",
+    displayName: "Editable Vector SVG Visual",
+    description: "Produces editable SVG hero artwork, badges, diagrams, and thumbnails with optional flattened PNG export.",
+    registryCapabilityId: "omnia_educational_and_coding",
+    unitCost: 1,
+    defaultFormat: "svg",
+    allowedFormats: ["svg"],
+    adultOnly: false,
+    flagByDefault: false
+  },
+  omnia_html_css_layout: {
+    toolId: "omnia_html_css_layout",
+    displayName: "Editable HTML & CSS Layout",
+    description: "Generates standalone semantic HTML/CSS sections, cards, and responsive layouts.",
+    registryCapabilityId: "omnia_educational_and_coding",
+    unitCost: 1,
+    defaultFormat: "html_css",
+    allowedFormats: ["html_css"],
+    adultOnly: false,
+    flagByDefault: false
+  },
+  omnia_motion_spec: {
+    toolId: "omnia_motion_spec",
+    displayName: "Motion Storyboard & Spec",
+    description: "Outputs structured shot-by-shot storyboards, easing curves, CSS/Framer specs, and timing JSON (not rendered video).",
+    registryCapabilityId: "omnia_educational_and_coding",
+    unitCost: 1,
+    defaultFormat: "motion_spec",
+    allowedFormats: ["motion_spec", "json", "markdown", "code"],
+    adultOnly: false,
+    flagByDefault: false
+  },
+  omnia_web_research: {
+    toolId: "omnia_web_research",
+    displayName: "Grounded Web Research",
+    description: "Performs live search-grounded research with verified HTTPS citations.",
+    registryCapabilityId: "omnia_web_research",
+    unitCost: 2,
+    defaultFormat: "research_brief",
+    allowedFormats: ["research_brief", "markdown", "json"],
+    adultOnly: false,
+    flagByDefault: true
+  },
+  omnia_science_lookup: {
+    toolId: "omnia_science_lookup",
+    displayName: "Science Reference Lookup",
+    description: "Queries public AlphaFold DB, PubChem, and PubMed references for technical briefs.",
+    registryCapabilityId: "omnia_science_hub",
+    unitCost: 1,
+    defaultFormat: "json",
+    allowedFormats: ["json", "markdown"],
+    adultOnly: false,
+    flagByDefault: false
+  },
+  omnia_file_analysis: {
+    toolId: "omnia_file_analysis",
+    displayName: "Uploaded Reference Analysis",
+    description: "Synthesizes user-attached documents and brand references into structured direction.",
+    registryCapabilityId: "omnia_file_analysis",
+    unitCost: 1,
+    defaultFormat: "markdown",
+    allowedFormats: ["markdown", "json"],
+    adultOnly: false,
+    flagByDefault: false
+  },
+  omnia_audio_music_cue: {
+    toolId: "omnia_audio_music_cue",
+    displayName: "Audio Direction / Music Cue (18+)",
+    description: "Produces structured music cue metadata or connects to adult-only audio synthesis when eligible.",
+    registryCapabilityId: "omnia_audio_music_synthesis",
+    unitCost: 3,
+    defaultFormat: "audio_meta",
+    allowedFormats: ["audio_meta", "json", "markdown"],
+    adultOnly: true,
+    flagByDefault: true
+  }
+};
+var OMNIA_PER_TOOL_COSTS = Object.fromEntries(
+  OMNIA_LIVE_TOOL_IDS.map((id) => [id, OMNIA_LIVE_TOOL_REGISTRY[id].unitCost])
+);
+var OMNIA_FORMAT_EXTENSIONS = {
+  svg: "svg",
+  html_css: "html",
+  json: "json",
+  markdown: "md",
+  code: "ts",
+  motion_spec: "json",
+  research_brief: "md",
+  audio_meta: "json",
+  png_export: "png"
+};
+var OMNIA_FORMAT_CONTENT_TYPES = {
+  svg: "image/svg+xml; charset=utf-8",
+  html_css: "text/html; charset=utf-8",
+  json: "application/json; charset=utf-8",
+  markdown: "text/markdown; charset=utf-8",
+  code: "text/plain; charset=utf-8",
+  motion_spec: "application/json; charset=utf-8",
+  research_brief: "text/markdown; charset=utf-8",
+  audio_meta: "application/json; charset=utf-8",
+  png_export: "image/png"
+};
+var SAFE_ID_REGEX = /^[a-zA-Z0-9_-]{1,128}$/;
+var HEX_COLOR_REGEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
+function isValidSafeId(value) {
+  return typeof value === "string" && SAFE_ID_REGEX.test(value);
+}
+function cleanText(value, maxLen) {
+  if (typeof value !== "string") return "";
+  return value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim().slice(0, maxLen);
+}
+function isSafeHttpsUrl(value) {
+  if (typeof value !== "string") return false;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > 2048) return false;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+function isOmniaLiveToolId(value) {
+  return typeof value === "string" && OMNIA_LIVE_TOOL_IDS.includes(value);
+}
+function isOmniaOutputFormat(value) {
+  return typeof value === "string" && OMNIA_OUTPUT_FORMATS.includes(value);
+}
+function isOmniaAutonomyMode(value) {
+  return typeof value === "string" && OMNIA_AUTONOMY_MODES.includes(value);
+}
+function summarizeBrandProfile(profile) {
+  if (!profile) return null;
+  const summary = {
+    profileId: profile.id,
+    name: profile.name
+  };
+  if (profile.colorPalette.length > 0) summary.colorPalette = profile.colorPalette.slice(0, 12);
+  if (profile.typography.heading || profile.typography.body || profile.typography.mono) {
+    summary.typography = { ...profile.typography };
+  }
+  if (profile.logoRules) summary.logoRules = profile.logoRules;
+  if (profile.brandTone) summary.brandTone = profile.brandTone;
+  if (profile.targetAudience) summary.targetAudience = profile.targetAudience;
+  if (profile.designGuidelines) summary.designGuidelines = profile.designGuidelines;
+  if (profile.referenceExamples.length > 0) {
+    summary.referenceTitles = profile.referenceExamples.slice(0, 10).map((r) => r.title);
+  }
+  return summary;
+}
+function formatBrandContextPromptBlock(context) {
+  if (!context) return "";
+  const lines = [`Brand Name: ${context.name}`];
+  if (context.colorPalette && context.colorPalette.length > 0) {
+    lines.push(`Color Palette: ${context.colorPalette.join(", ")}`);
+  }
+  if (context.typography) {
+    const parts = [];
+    if (context.typography.heading) parts.push(`Heading: ${context.typography.heading}`);
+    if (context.typography.body) parts.push(`Body: ${context.typography.body}`);
+    if (context.typography.mono) parts.push(`Mono: ${context.typography.mono}`);
+    if (parts.length > 0) lines.push(`Typography: ${parts.join(" | ")}`);
+  }
+  if (context.logoRules) lines.push(`Logo Rules: ${context.logoRules}`);
+  if (context.brandTone) lines.push(`Brand Tone: ${context.brandTone}`);
+  if (context.targetAudience) lines.push(`Target Audience: ${context.targetAudience}`);
+  if (context.designGuidelines) lines.push(`Design Guidelines: ${context.designGuidelines}`);
+  if (context.referenceTitles && context.referenceTitles.length > 0) {
+    lines.push(`Approved Reference Examples: ${context.referenceTitles.join("; ")}`);
+  }
+  lines.push(
+    "Constraint: Use only the brand attributes explicitly provided above. Do NOT invent missing colors, fonts, logos, or brand claims."
+  );
+  return lines.join("\n");
+}
+function validateBrandProfileInput(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return { ok: false, error: "Brand profile payload must be an object." };
+  }
+  const obj = raw;
+  const name = cleanText(obj.name, 80);
+  if (name.length < 1) {
+    return { ok: false, error: "Brand name is required (1\u201380 characters)." };
+  }
+  const colorPalette = [];
+  if (Array.isArray(obj.colorPalette)) {
+    for (const c of obj.colorPalette.slice(0, 12)) {
+      if (typeof c === "string" && HEX_COLOR_REGEX.test(c.trim())) {
+        colorPalette.push(c.trim().toUpperCase());
+      } else if (typeof c === "string" && c.trim()) {
+        return { ok: false, error: `Invalid hex color value: ${c.trim().slice(0, 24)}` };
+      }
+    }
+  }
+  const rawTypo = obj.typography && typeof obj.typography === "object" && !Array.isArray(obj.typography) ? obj.typography : {};
+  const typography = {};
+  const heading = cleanText(rawTypo.heading, 80);
+  const body = cleanText(rawTypo.body, 80);
+  const mono = cleanText(rawTypo.mono, 80);
+  if (heading) typography.heading = heading;
+  if (body) typography.body = body;
+  if (mono) typography.mono = mono;
+  const logoRules = cleanText(obj.logoRules, 600);
+  const brandTone = cleanText(obj.brandTone, 400);
+  const targetAudience = cleanText(obj.targetAudience, 400);
+  const designGuidelines = cleanText(obj.designGuidelines, 1200);
+  const referenceExamples = [];
+  if (Array.isArray(obj.referenceExamples)) {
+    for (let i = 0; i < Math.min(obj.referenceExamples.length, 10); i++) {
+      const item = obj.referenceExamples[i];
+      if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+      const rec = item;
+      const title = cleanText(rec.title, 100);
+      const summary = cleanText(rec.summary, 400);
+      if (!title || !summary) continue;
+      if (typeof rec.url === "string" && rec.url.trim().length > 0 && !isSafeHttpsUrl(rec.url)) {
+        return { ok: false, error: "Reference example URLs must start with https://." };
+      }
+      const url = isSafeHttpsUrl(rec.url) ? rec.url.trim() : void 0;
+      const id = isValidSafeId(rec.id) ? rec.id : `ref_${i + 1}`;
+      referenceExamples.push({ id, title, summary, ...url ? { url } : {} });
+    }
+  }
+  return {
+    ok: true,
+    data: {
+      name,
+      colorPalette,
+      typography,
+      ...logoRules ? { logoRules } : {},
+      ...brandTone ? { brandTone } : {},
+      ...targetAudience ? { targetAudience } : {},
+      ...designGuidelines ? { designGuidelines } : {},
+      referenceExamples
+    }
+  };
+}
+function validateDagTopologicalOrder(steps, options = {}) {
+  const activeSteps = options.enabledOnly ? steps.filter((s) => s.enabled) : steps;
+  const activeSet = new Set(activeSteps.map((s) => s.stepId));
+  const inDegree = /* @__PURE__ */ new Map();
+  const adj = /* @__PURE__ */ new Map();
+  for (const s of activeSteps) {
+    inDegree.set(s.stepId, 0);
+    adj.set(s.stepId, []);
+  }
+  for (const s of activeSteps) {
+    const seenDeps = /* @__PURE__ */ new Set();
+    for (const dep of s.dependencies) {
+      if (dep === s.stepId) {
+        return { ok: false, error: `Step "${s.title}" cannot depend on itself.` };
+      }
+      if (!activeSet.has(dep)) {
+        if (options.enabledOnly) {
+          continue;
+        }
+        return { ok: false, error: `Step "${s.title}" references missing dependency "${dep}".` };
+      }
+      if (seenDeps.has(dep)) continue;
+      seenDeps.add(dep);
+      adj.get(dep).push(s.stepId);
+      inDegree.set(s.stepId, (inDegree.get(s.stepId) || 0) + 1);
+    }
+  }
+  const ready = [];
+  for (const s of activeSteps) {
+    if ((inDegree.get(s.stepId) || 0) === 0) {
+      ready.push(s.stepId);
+    }
+  }
+  const order = [];
+  while (ready.length > 0) {
+    const current = ready.shift();
+    order.push(current);
+    for (const next of adj.get(current) || []) {
+      const nextDeg = (inDegree.get(next) || 0) - 1;
+      inDegree.set(next, nextDeg);
+      if (nextDeg === 0) {
+        ready.push(next);
+      }
+    }
+  }
+  if (order.length !== activeSteps.length) {
+    return { ok: false, error: "Execution plan contains a circular dependency." };
+  }
+  return { ok: true, order };
+}
+function recalculatePlanQuota(steps) {
+  let estimatedTotalUnits = 0;
+  let estimatedOutputs = 0;
+  for (const s of steps) {
+    if (!s.enabled) continue;
+    const tool = OMNIA_LIVE_TOOL_REGISTRY[s.toolId];
+    estimatedTotalUnits += tool ? tool.unitCost : 1;
+    estimatedOutputs += 1;
+  }
+  return { estimatedTotalUnits, estimatedOutputs };
+}
+function sanitizePlanAfterStepEdit(plan, nextSteps) {
+  const validIds = new Set(nextSteps.map((s) => s.stepId));
+  const cleanedSteps = nextSteps.map((s) => ({
+    ...s,
+    estimatedUnits: OMNIA_LIVE_TOOL_REGISTRY[s.toolId]?.unitCost ?? 1,
+    dependencies: Array.from(new Set(s.dependencies.filter((d) => d !== s.stepId && validIds.has(d))))
+  }));
+  const { estimatedTotalUnits, estimatedOutputs } = recalculatePlanQuota(cleanedSteps);
+  return {
+    ...plan,
+    steps: cleanedSteps,
+    estimatedTotalUnits,
+    estimatedOutputs,
+    updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+  };
+}
+function validateOmniaPlan(raw, options = {}) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return { ok: false, error: "Plan must be a JSON object." };
+  }
+  const obj = raw;
+  const planId = isValidSafeId(obj.planId) ? obj.planId : "";
+  if (!planId) {
+    return { ok: false, error: "Plan is missing a valid planId." };
+  }
+  const goal = cleanText(obj.goal, 1e3);
+  if (goal.length < 2) {
+    return { ok: false, error: "Plan must include an echoed user goal." };
+  }
+  const intent = obj.intent === "CAMPAIGN" || obj.intent === "CLARIFICATION_REQUIRED" || obj.intent === "MULTI_STEP" ? obj.intent : "MULTI_STEP";
+  if (!Array.isArray(obj.steps) || obj.steps.length < 1 || obj.steps.length > 6) {
+    return { ok: false, error: "Plan must contain between 1 and 6 steps." };
+  }
+  const seenStepIds = /* @__PURE__ */ new Set();
+  const validatedSteps = [];
+  for (const rawStep of obj.steps) {
+    if (!rawStep || typeof rawStep !== "object" || Array.isArray(rawStep)) {
+      return { ok: false, error: "Each plan step must be an object." };
+    }
+    const s = rawStep;
+    const stepId = isValidSafeId(s.stepId) ? s.stepId : "";
+    if (!stepId || seenStepIds.has(stepId)) {
+      return { ok: false, error: `Invalid or duplicate stepId "${String(s.stepId || "")}".` };
+    }
+    seenStepIds.add(stepId);
+    const title = cleanText(s.title, 120);
+    const description = cleanText(s.description, 600);
+    if (!title || !description) {
+      return { ok: false, error: `Step "${stepId}" must include title and description.` };
+    }
+    if (!isOmniaLiveToolId(s.toolId)) {
+      return {
+        ok: false,
+        error: `Tool "${String(s.toolId || "")}" is not a verified LIVE Omnia capability.`
+      };
+    }
+    const toolDef = OMNIA_LIVE_TOOL_REGISTRY[s.toolId];
+    if (toolDef.adultOnly && options.allowAdultTools === false) {
+      return {
+        ok: false,
+        error: `Tool "${toolDef.displayName}" requires an eligible adult (18+) session.`
+      };
+    }
+    const outputFormat = isOmniaOutputFormat(s.outputFormat) && toolDef.allowedFormats.includes(s.outputFormat) ? s.outputFormat : toolDef.defaultFormat;
+    const dependencies = Array.isArray(s.dependencies) ? Array.from(new Set(s.dependencies.filter((d) => isValidSafeId(d)))) : [];
+    const parameters = {};
+    if (s.parameters && typeof s.parameters === "object" && !Array.isArray(s.parameters)) {
+      const entries = Object.entries(s.parameters).slice(0, 12);
+      for (const [k, v] of entries) {
+        const cleanKey = cleanText(k, 40).replace(/[^a-zA-Z0-9_]/g, "");
+        if (!cleanKey) continue;
+        if (typeof v === "string") {
+          parameters[cleanKey] = cleanText(v, 300);
+        } else if (Array.isArray(v)) {
+          parameters[cleanKey] = v.filter((item) => typeof item === "string").map((item) => cleanText(item, 80)).filter(Boolean).slice(0, 8);
+        }
+      }
+    }
+    const rationale = cleanText(s.rationale, 350) || `Uses ${toolDef.displayName} to fulfill the goal.`;
+    const enabled = typeof s.enabled === "boolean" ? s.enabled : true;
+    const flagForApproval = typeof s.flagForApproval === "boolean" ? s.flagForApproval || toolDef.flagByDefault : toolDef.flagByDefault;
+    validatedSteps.push({
+      stepId,
+      title,
+      description,
+      enabled,
+      toolId: s.toolId,
+      outputFormat,
+      dependencies,
+      parameters,
+      rationale,
+      estimatedUnits: toolDef.unitCost,
+      flagForApproval
+    });
+  }
+  const dagCheck = validateDagTopologicalOrder(validatedSteps, { enabledOnly: false });
+  if (!dagCheck.ok) {
+    return { ok: false, error: dagCheck.error };
+  }
+  const assumptions = Array.isArray(obj.assumptions) ? obj.assumptions.filter((a) => typeof a === "string").map((a) => cleanText(a, 240)).filter(Boolean).slice(0, 6) : [];
+  const openQuestions = Array.isArray(obj.openQuestions) ? obj.openQuestions.filter((q) => typeof q === "string").map((q) => cleanText(q, 240)).filter(Boolean).slice(0, 5) : [];
+  const autonomyMode = isOmniaAutonomyMode(obj.autonomyMode) ? obj.autonomyMode : OMNIA_DEFAULT_AUTONOMY_MODE;
+  const { estimatedTotalUnits, estimatedOutputs } = recalculatePlanQuota(validatedSteps);
+  const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+  const plan = {
+    planId,
+    schemaVersion: OMNIA_SCHEMA_VERSION,
+    ...isValidSafeId(obj.ownerUid) ? { ownerUid: obj.ownerUid } : {},
+    goal,
+    intent,
+    brandProfileId: typeof obj.brandProfileId === "string" && isValidSafeId(obj.brandProfileId) ? obj.brandProfileId : null,
+    brandProfileContext: obj.brandProfileContext && typeof obj.brandProfileContext === "object" ? obj.brandProfileContext : null,
+    steps: validatedSteps,
+    assumptions,
+    openQuestions,
+    autonomyMode,
+    estimatedTotalUnits,
+    estimatedOutputs,
+    model: OMNIA_AGENT_MODEL,
+    createdAt: typeof obj.createdAt === "string" ? obj.createdAt.slice(0, 64) : nowIso,
+    updatedAt: nowIso
+  };
+  return { ok: true, plan };
+}
+function buildCampaignPresetSteps(goal) {
+  const shortGoal = cleanText(goal, 140) || "product launch";
+  return [
+    {
+      stepId: "step_research",
+      title: "Research & positioning",
+      description: `Research category context, audience expectations, and differentiated positioning for: ${shortGoal}.`,
+      enabled: true,
+      toolId: "omnia_web_research",
+      outputFormat: "research_brief",
+      dependencies: [],
+      parameters: { length: "standard" },
+      rationale: "Anchors downstream copy, visuals, and messaging in verified external sources.",
+      estimatedUnits: OMNIA_LIVE_TOOL_REGISTRY.omnia_web_research.unitCost,
+      flagForApproval: true
+    },
+    {
+      stepId: "step_copywriting",
+      title: "Core messaging & copywriting",
+      description: "Write hero headline, subheadline, value propositions, CTA copy, and tone-aligned messaging hierarchy.",
+      enabled: true,
+      toolId: "omnia_copywriting",
+      outputFormat: "markdown",
+      dependencies: ["step_research"],
+      parameters: { length: "standard" },
+      rationale: "Supplies consistent verbal direction for the hero visual and social launch posts.",
+      estimatedUnits: OMNIA_LIVE_TOOL_REGISTRY.omnia_copywriting.unitCost,
+      flagForApproval: false
+    },
+    {
+      stepId: "step_hero_visual",
+      title: "Hero visual & thumbnail (SVG)",
+      description: "Create an editable vector SVG hero composition plus thumbnail crop guidance (supports flattened PNG export).",
+      enabled: true,
+      toolId: "omnia_svg_visual",
+      outputFormat: "svg",
+      dependencies: ["step_copywriting"],
+      parameters: { aspectRatio: "16:9" },
+      rationale: "Delivers a genuinely editable vector deliverable instead of claiming a flat image is layered.",
+      estimatedUnits: OMNIA_LIVE_TOOL_REGISTRY.omnia_svg_visual.unitCost,
+      flagForApproval: false
+    },
+    {
+      stepId: "step_motion_spec",
+      title: "Motion storyboard & animation spec",
+      description: "Produce a structured shot-by-shot storyboard with timing cues, easing curves, and CSS/Framer motion specs.",
+      enabled: true,
+      toolId: "omnia_motion_spec",
+      outputFormat: "motion_spec",
+      dependencies: ["step_copywriting", "step_hero_visual"],
+      parameters: { length: "standard" },
+      rationale: "Temporal video rendering is staged; delivers an actionable, editable motion specification today.",
+      estimatedUnits: OMNIA_LIVE_TOOL_REGISTRY.omnia_motion_spec.unitCost,
+      flagForApproval: false
+    },
+    {
+      stepId: "step_social_distribution",
+      title: "Social distribution pack",
+      description: "Adapt approved messaging into channel-ready launch posts for Instagram, LinkedIn, X, and short-form hooks.",
+      enabled: true,
+      toolId: "omnia_copywriting",
+      outputFormat: "markdown",
+      dependencies: ["step_copywriting", "step_motion_spec"],
+      parameters: { channels: ["Instagram", "LinkedIn", "X"] },
+      rationale: "Aligns launch distribution copy with positioning, visuals, and storyboard beats.",
+      estimatedUnits: OMNIA_LIVE_TOOL_REGISTRY.omnia_copywriting.unitCost,
+      flagForApproval: false
+    }
+  ];
+}
+function sanitizeSvgMarkup(rawSvg) {
+  if (typeof rawSvg !== "string") return "";
+  let svg = rawSvg.trim();
+  const fenceMatch = svg.match(/```(?:svg|xml|html)?\s*([\s\S]*?)```/i);
+  if (fenceMatch) svg = fenceMatch[1].trim();
+  const svgStart = svg.search(/<svg[\s>]/i);
+  const svgEnd = svg.toLowerCase().lastIndexOf("</svg>");
+  if (svgStart === -1 || svgEnd === -1) return "";
+  svg = svg.slice(svgStart, svgEnd + 6);
+  svg = svg.replace(/<script[\s\S]*?<\/script>/gi, "");
+  svg = svg.replace(/<script[^>]*\/>/gi, "");
+  svg = svg.replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi, "");
+  svg = svg.replace(/<iframe[\s\S]*?<\/iframe>/gi, "");
+  svg = svg.replace(/<object[\s\S]*?<\/object>/gi, "");
+  svg = svg.replace(/<embed[^>]*\/?>/gi, "");
+  svg = svg.replace(/<link[^>]*\/?>/gi, "");
+  svg = svg.replace(/<meta[^>]*\/?>/gi, "");
+  svg = svg.replace(/\s+on[a-zA-Z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "");
+  svg = svg.replace(
+    /\s+(?:xlink:)?href\s*=\s*(["'])\s*(?:javascript:|vbscript:|data:(?!image\/(?:png|jpeg|webp)))[^"']*\1/gi,
+    ""
+  );
+  svg = svg.replace(/\s+src\s*=\s*(["'])[^"']*\1/gi, "");
+  return svg;
+}
+function extractCodeFromModelOutput(raw, format) {
+  const trimmed = (raw || "").trim();
+  if (format === "svg") {
+    const cleaned = sanitizeSvgMarkup(trimmed);
+    return cleaned || trimmed;
+  }
+  const fenceMatch = trimmed.match(/^```[a-zA-Z0-9_-]*\s*\n([\s\S]*?)\n?```$/);
+  if (fenceMatch) {
+    return fenceMatch[1].trim();
+  }
+  if (format === "json" || format === "motion_spec" || format === "audio_meta") {
+    const innerFence = trimmed.match(/```(?:json)?\s*\n([\s\S]*?)\n?```/i);
+    if (innerFence) {
+      return innerFence[1].trim();
+    }
+  }
+  if (format === "html_css") {
+    const innerFence = trimmed.match(/```(?:html|htm)?\s*\n([\s\S]*?)\n?```/i);
+    if (innerFence) {
+      return innerFence[1].trim();
+    }
+  }
+  return trimmed;
+}
+function getUtcDayBucket(date = /* @__PURE__ */ new Date()) {
+  return date.toISOString().slice(0, 10);
+}
+function getNextUtcMidnightIso(date = /* @__PURE__ */ new Date()) {
+  const next = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + 1, 0, 0, 0, 0));
+  return next.toISOString();
+}
+
+// src/server/omnia/omniaConfig.ts
+import { GoogleGenAI as GoogleGenAI3 } from "@google/genai";
+function getOmniaDailyQuotaLimit() {
+  const raw = parseInt(process.env.OMNIA_DAILY_QUOTA_UNITS || "", 10);
+  if (Number.isFinite(raw) && raw >= 1 && raw <= 1e4) return raw;
+  return OMNIA_DEFAULT_DAILY_QUOTA_UNITS;
+}
+function getOmniaProjectQuotaLimit() {
+  const raw = parseInt(process.env.OMNIA_PROJECT_QUOTA_UNITS || "", 10);
+  if (Number.isFinite(raw) && raw >= 1 && raw <= 1e3) return raw;
+  return OMNIA_DEFAULT_PROJECT_QUOTA_UNITS;
+}
+var OmniaModelError = class extends Error {
+  constructor(opts) {
+    super(opts.message);
+    this.name = "OmniaModelError";
+    this.status = opts.status;
+    this.code = opts.code;
+    this.retryable = Boolean(opts.retryable);
+  }
+};
+var cachedClient2 = null;
+var cachedApiKey = null;
+function getOmniaGeminiClient() {
+  const apiKey = getGeminiApiKey();
+  if (!apiKey) {
+    throw new OmniaModelError({
+      message: "GEMINI_API_KEY is not configured on the server for gemini-helium.",
+      status: 503,
+      code: "MODEL_UNAVAILABLE",
+      retryable: false
+    });
+  }
+  if (!cachedClient2 || cachedApiKey !== apiKey) {
+    cachedApiKey = apiKey;
+    cachedClient2 = new GoogleGenAI3({
+      apiKey,
+      httpOptions: {
+        headers: { "User-Agent": "aistudio-build" }
+      }
+    });
+  }
+  return cachedClient2;
+}
+function classifyGeminiError(err) {
+  if (err instanceof OmniaModelError) return err;
+  const rawMsg = err instanceof Error ? err.message : String(err || "Unknown model error");
+  const statusMatch = rawMsg.match(/\b(400|401|403|404|429|500|502|503|504)\b/);
+  const status = statusMatch ? parseInt(statusMatch[1], 10) : 502;
+  if (status === 429 || /RESOURCE_EXHAUSTED|quota|rate limit/i.test(rawMsg)) {
+    return new OmniaModelError({
+      message: "gemini-helium is temporarily rate limited. Please retry shortly.",
+      status: 429,
+      code: "MODEL_RATE_LIMITED",
+      retryable: true
+    });
+  }
+  if (status === 401 || status === 403 || /API_KEY_INVALID|PERMISSION_DENIED/i.test(rawMsg)) {
+    return new OmniaModelError({
+      message: "gemini-helium authentication failed on the server.",
+      status: 503,
+      code: "MODEL_UNAVAILABLE",
+      retryable: false
+    });
+  }
+  if (status === 404 || /NOT_FOUND/i.test(rawMsg)) {
+    return new OmniaModelError({
+      message: `Configured model "${OMNIA_AGENT_MODEL}" returned not found.`,
+      status: 502,
+      code: "MODEL_NOT_FOUND",
+      retryable: false
+    });
+  }
+  return new OmniaModelError({
+    message: `gemini-helium request failed: ${rawMsg.slice(0, 220)}`,
+    status: status >= 500 ? 502 : status,
+    code: "MODEL_UNAVAILABLE",
+    retryable: status >= 500 || status === 503 || status === 504
+  });
+}
+async function callGeminiHeliumJson(req) {
+  const ai = getOmniaGeminiClient();
+  let lastError = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const interaction = await ai.interactions.create({
+        model: OMNIA_AGENT_MODEL,
+        input: req.input,
+        system_instruction: req.systemInstruction,
+        store: false,
+        generation_config: {
+          thinking_level: req.thinkingLevel ?? "low"
+        },
+        response_format: {
+          type: "text",
+          mime_type: "application/json",
+          schema: req.schema
+        }
+      });
+      const rawText = (interaction?.output_text ?? "").trim();
+      if (!rawText) {
+        throw new OmniaModelError({
+          message: "gemini-helium returned an empty structured response.",
+          status: 422,
+          code: "MODEL_SCHEMA_INVALID",
+          retryable: false
+        });
+      }
+      try {
+        const parsed = JSON.parse(rawText);
+        return { data: parsed, rawText, model: OMNIA_AGENT_MODEL };
+      } catch {
+        throw new OmniaModelError({
+          message: "gemini-helium returned invalid JSON that failed schema parsing.",
+          status: 422,
+          code: "MODEL_SCHEMA_INVALID",
+          retryable: false
+        });
+      }
+    } catch (err) {
+      lastError = classifyGeminiError(err);
+      if (!lastError.retryable || attempt === 1) {
+        throw lastError;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 600));
+    }
+  }
+  throw lastError || new OmniaModelError({
+    message: "gemini-helium request failed.",
+    status: 502,
+    code: "MODEL_UNAVAILABLE",
+    retryable: false
+  });
+}
+async function callGeminiHeliumText(req) {
+  const ai = getOmniaGeminiClient();
+  let lastError = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const payload = {
+        model: OMNIA_AGENT_MODEL,
+        input: req.input,
+        system_instruction: req.systemInstruction,
+        store: false,
+        generation_config: {
+          thinking_level: req.thinkingLevel ?? "medium"
+        }
+      };
+      if (req.useGoogleSearch) {
+        payload.tools = [{ type: "google_search" }];
+      }
+      const interaction = await ai.interactions.create(payload);
+      const text = (interaction?.output_text ?? "").trim();
+      if (!text) {
+        throw new OmniaModelError({
+          message: "gemini-helium returned an empty output.",
+          status: 502,
+          code: "MODEL_UNAVAILABLE",
+          retryable: false
+        });
+      }
+      const sources = [];
+      const seenUrls = /* @__PURE__ */ new Set();
+      const steps = Array.isArray(interaction?.steps) ? interaction.steps : [];
+      for (const step of steps) {
+        const annotations = Array.isArray(step?.annotations) ? step.annotations : [];
+        for (const ann of annotations) {
+          const url = typeof ann?.url === "string" ? ann.url.trim() : "";
+          if (!url || !/^https:\/\//i.test(url) || seenUrls.has(url)) continue;
+          seenUrls.add(url);
+          let domain;
+          try {
+            domain = new URL(url).hostname;
+          } catch {
+            domain = void 0;
+          }
+          sources.push({
+            title: typeof ann?.title === "string" && ann.title.trim() ? ann.title.trim().slice(0, 140) : domain || "Source",
+            url,
+            ...domain ? { domain } : {}
+          });
+        }
+        const results = Array.isArray(step?.results) ? step.results : [];
+        for (const res of results) {
+          const url = typeof res?.url === "string" ? res.url.trim() : "";
+          if (!url || !/^https:\/\//i.test(url) || seenUrls.has(url)) continue;
+          seenUrls.add(url);
+          let domain;
+          try {
+            domain = new URL(url).hostname;
+          } catch {
+            domain = void 0;
+          }
+          sources.push({
+            title: typeof res?.title === "string" && res.title.trim() ? res.title.trim().slice(0, 140) : domain || "Source",
+            url,
+            ...domain ? { domain } : {}
+          });
+        }
+      }
+      return { text, model: OMNIA_AGENT_MODEL, sources: sources.slice(0, 20) };
+    } catch (err) {
+      lastError = classifyGeminiError(err);
+      if (!lastError.retryable || attempt === 1) {
+        throw lastError;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 600));
+    }
+  }
+  throw lastError || new OmniaModelError({
+    message: "gemini-helium generation failed.",
+    status: 502,
+    code: "MODEL_UNAVAILABLE",
+    retryable: false
+  });
+}
+
+// src/server/omnia/omniaQuotaStore.ts
+import crypto16 from "crypto";
+var PREFIX = "vizra:omnia:v1";
+var DAY_TTL_SEC = 48 * 3600;
+var PROJ_TTL_SEC = 30 * 24 * 3600;
+var RESERVATION_TTL_SEC = 10 * 60;
+var IDEMPOTENCY_TTL_MS = 24 * 60 * 60 * 1e3;
+var LOCK_TTL_MS = 9e4;
+var OmniaQuotaStoreError = class extends Error {
+  constructor(opts) {
+    super(opts.message);
+    this.name = "OmniaQuotaStoreError";
+    this.status = opts.status;
+    this.code = opts.code;
+    this.retryable = Boolean(opts.retryable);
+  }
+};
+var testAdapterOverride = null;
+function getRequiredUpstashConfig() {
+  const cfg = resolveUpstashRedisConfig();
+  if (!cfg) {
+    throw new OmniaQuotaStoreError({
+      message: "Quota store (Upstash Redis) is not configured. Failing closed to protect quotas.",
+      status: 503,
+      code: "QUOTA_STORE_UNAVAILABLE",
+      retryable: false
+    });
+  }
+  return cfg;
+}
+async function execUpstashCommand(command, timeoutMs = 2500) {
+  const cfg = getRequiredUpstashConfig();
+  try {
+    const res = await fetch(`${cfg.url}/pipeline`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${cfg.token}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify([command]),
+      signal: AbortSignal.timeout(timeoutMs)
+    });
+    if (!res.ok) {
+      throw new OmniaQuotaStoreError({
+        message: `Quota store returned HTTP ${res.status}.`,
+        status: 503,
+        code: "QUOTA_STORE_UNAVAILABLE",
+        retryable: true
+      });
+    }
+    const data = await res.json();
+    const first = Array.isArray(data) ? data[0] : null;
+    if (!first || first.error) {
+      throw new OmniaQuotaStoreError({
+        message: `Quota store error: ${String(first?.error || "malformed response")}`,
+        status: 503,
+        code: "QUOTA_STORE_UNAVAILABLE",
+        retryable: true
+      });
+    }
+    return first.result;
+  } catch (err) {
+    if (err instanceof OmniaQuotaStoreError) throw err;
+    throw new OmniaQuotaStoreError({
+      message: "Quota store (Upstash Redis) is unreachable. Failing closed.",
+      status: 503,
+      code: "QUOTA_STORE_UNAVAILABLE",
+      retryable: true
+    });
+  }
+}
+async function execUpstashBatch(commands, timeoutMs = 2500) {
+  const cfg = getRequiredUpstashConfig();
+  try {
+    const res = await fetch(`${cfg.url}/pipeline`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${cfg.token}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(commands),
+      signal: AbortSignal.timeout(timeoutMs)
+    });
+    if (!res.ok) {
+      throw new OmniaQuotaStoreError({
+        message: `Quota store returned HTTP ${res.status}.`,
+        status: 503,
+        code: "QUOTA_STORE_UNAVAILABLE",
+        retryable: true
+      });
+    }
+    const data = await res.json();
+    if (!Array.isArray(data) || data.some((d) => d?.error)) {
+      throw new OmniaQuotaStoreError({
+        message: "Quota store batch failed.",
+        status: 503,
+        code: "QUOTA_STORE_UNAVAILABLE",
+        retryable: true
+      });
+    }
+    return data.map((d) => d.result);
+  } catch (err) {
+    if (err instanceof OmniaQuotaStoreError) throw err;
+    throw new OmniaQuotaStoreError({
+      message: "Quota store (Upstash Redis) is unreachable. Failing closed.",
+      status: 503,
+      code: "QUOTA_STORE_UNAVAILABLE",
+      retryable: true
+    });
+  }
+}
+var LUA_RESERVE = `
+local dayKey = KEYS[1]
+local projKey = KEYS[2]
+local resKey = KEYS[3]
+local units = tonumber(ARGV[1])
+local dailyLimit = tonumber(ARGV[2])
+local projectLimit = tonumber(ARGV[3])
+local dayTtl = tonumber(ARGV[4])
+local projTtl = tonumber(ARGV[5])
+local resTtl = tonumber(ARGV[6])
+local resPayload = ARGV[7]
+
+local dUsed = tonumber(redis.call('HGET', dayKey, 'used') or '0')
+local dRes = tonumber(redis.call('HGET', dayKey, 'reserved') or '0')
+local pUsed = tonumber(redis.call('HGET', projKey, 'used') or '0')
+local pRes = tonumber(redis.call('HGET', projKey, 'reserved') or '0')
+
+if (dUsed + dRes + units) > dailyLimit then
+  return {0, 'DAILY_QUOTA_EXCEEDED', dUsed, dRes, pUsed, pRes}
+end
+if (pUsed + pRes + units) > projectLimit then
+  return {0, 'PROJECT_QUOTA_EXCEEDED', dUsed, dRes, pUsed, pRes}
+end
+
+dRes = redis.call('HINCRBY', dayKey, 'reserved', units)
+pRes = redis.call('HINCRBY', projKey, 'reserved', units)
+redis.call('EXPIRE', dayKey, dayTtl)
+redis.call('EXPIRE', projKey, projTtl)
+redis.call('SET', resKey, resPayload, 'EX', resTtl)
+return {1, 'OK', dUsed, dRes, pUsed, pRes}
+`;
+var LUA_SETTLE = `
+local dayKey = KEYS[1]
+local projKey = KEYS[2]
+local resKey = KEYS[3]
+local units = tonumber(ARGV[1])
+
+local status = redis.call('GET', resKey)
+if not status then
+  local dUsed = tonumber(redis.call('HGET', dayKey, 'used') or '0')
+  local dRes = tonumber(redis.call('HGET', dayKey, 'reserved') or '0')
+  local pUsed = tonumber(redis.call('HGET', projKey, 'used') or '0')
+  local pRes = tonumber(redis.call('HGET', projKey, 'reserved') or '0')
+  return {0, 'ALREADY_PROCESSED', dUsed, dRes, pUsed, pRes}
+end
+if string.find(status, '"status":"RESERVED"', 1, true) == nil then
+  local dUsed = tonumber(redis.call('HGET', dayKey, 'used') or '0')
+  local dRes = tonumber(redis.call('HGET', dayKey, 'reserved') or '0')
+  local pUsed = tonumber(redis.call('HGET', projKey, 'used') or '0')
+  local pRes = tonumber(redis.call('HGET', projKey, 'reserved') or '0')
+  return {0, 'ALREADY_PROCESSED', dUsed, dRes, pUsed, pRes}
+end
+
+local dRes = tonumber(redis.call('HGET', dayKey, 'reserved') or '0')
+local pRes = tonumber(redis.call('HGET', projKey, 'reserved') or '0')
+local newDRes = math.max(0, dRes - units)
+local newPRes = math.max(0, pRes - units)
+redis.call('HSET', dayKey, 'reserved', newDRes)
+redis.call('HSET', projKey, 'reserved', newPRes)
+local dUsed = redis.call('HINCRBY', dayKey, 'used', units)
+local pUsed = redis.call('HINCRBY', projKey, 'used', units)
+redis.call('DEL', resKey)
+return {1, 'SETTLED', dUsed, newDRes, pUsed, newPRes}
+`;
+var LUA_RELEASE = `
+local dayKey = KEYS[1]
+local projKey = KEYS[2]
+local resKey = KEYS[3]
+local units = tonumber(ARGV[1])
+
+local status = redis.call('GET', resKey)
+if not status or string.find(status, '"status":"RESERVED"', 1, true) == nil then
+  local dUsed = tonumber(redis.call('HGET', dayKey, 'used') or '0')
+  local dRes = tonumber(redis.call('HGET', dayKey, 'reserved') or '0')
+  local pUsed = tonumber(redis.call('HGET', projKey, 'used') or '0')
+  local pRes = tonumber(redis.call('HGET', projKey, 'reserved') or '0')
+  return {0, 'ALREADY_PROCESSED', dUsed, dRes, pUsed, pRes}
+end
+
+local dRes = tonumber(redis.call('HGET', dayKey, 'reserved') or '0')
+local pRes = tonumber(redis.call('HGET', projKey, 'reserved') or '0')
+local newDRes = math.max(0, dRes - units)
+local newPRes = math.max(0, pRes - units)
+redis.call('HSET', dayKey, 'reserved', newDRes)
+redis.call('HSET', projKey, 'reserved', newPRes)
+local dUsed = tonumber(redis.call('HGET', dayKey, 'used') or '0')
+local pUsed = tonumber(redis.call('HGET', projKey, 'used') or '0')
+redis.call('DEL', resKey)
+return {1, 'RELEASED', dUsed, newDRes, pUsed, newPRes}
+`;
+var LUA_RELEASE_LOCK = `
+if redis.call('GET', KEYS[1]) == ARGV[1] then
+  return redis.call('DEL', KEYS[1])
+end
+return 0
+`;
+function dayKey(ownerUid, bucket) {
+  return `${PREFIX}:quota:day:${ownerUid}:${bucket}`;
+}
+function projKey(ownerUid, executionId) {
+  return `${PREFIX}:quota:proj:${ownerUid}:${executionId}`;
+}
+function resKey(reservationId) {
+  return `${PREFIX}:quota:res:${reservationId}`;
+}
+function idemKey(ownerUid, key) {
+  return `${PREFIX}:idem:${ownerUid}:${key}`;
+}
+function lockKey(executionId) {
+  return `${PREFIX}:lock:exec:${executionId}`;
+}
+var upstashAdapter = {
+  async getSnapshot(ownerUid, executionId) {
+    const dailyBucket = getUtcDayBucket();
+    const dailyLimit = getOmniaDailyQuotaLimit();
+    const projectLimit = getOmniaProjectQuotaLimit();
+    const commands = [
+      ["HGET", dayKey(ownerUid, dailyBucket), "used"],
+      ["HGET", dayKey(ownerUid, dailyBucket), "reserved"]
+    ];
+    if (executionId) {
+      commands.push(["HGET", projKey(ownerUid, executionId), "used"]);
+      commands.push(["HGET", projKey(ownerUid, executionId), "reserved"]);
+    }
+    const results = await execUpstashBatch(commands);
+    const dailyUsed = Math.max(0, Number(results[0] ?? 0) || 0);
+    const dailyReserved = Math.max(0, Number(results[1] ?? 0) || 0);
+    const projectUsed = executionId ? Math.max(0, Number(results[2] ?? 0) || 0) : 0;
+    const projectReserved = executionId ? Math.max(0, Number(results[3] ?? 0) || 0) : 0;
+    return {
+      dailyLimit,
+      dailyUsed,
+      dailyReserved,
+      dailyRemaining: Math.max(0, dailyLimit - dailyUsed - dailyReserved),
+      projectLimit,
+      projectUsed,
+      projectReserved,
+      projectRemaining: Math.max(0, projectLimit - projectUsed - projectReserved),
+      perToolCosts: { ...OMNIA_PER_TOOL_COSTS },
+      resetAtIso: getNextUtcMidnightIso()
+    };
+  },
+  async reserve(params) {
+    const dailyBucket = getUtcDayBucket();
+    const reservationId = params.reservationId || `res_${crypto16.randomBytes(12).toString("hex")}`;
+    const dailyLimit = getOmniaDailyQuotaLimit();
+    const projectLimit = getOmniaProjectQuotaLimit();
+    const payload = JSON.stringify({
+      reservationId,
+      ownerUid: params.ownerUid,
+      executionId: params.executionId,
+      stepId: params.stepId,
+      units: params.units,
+      dailyBucket,
+      status: "RESERVED",
+      createdAt: (/* @__PURE__ */ new Date()).toISOString()
+    });
+    const result = await execUpstashCommand([
+      "EVAL",
+      LUA_RESERVE,
+      3,
+      dayKey(params.ownerUid, dailyBucket),
+      projKey(params.ownerUid, params.executionId),
+      resKey(reservationId),
+      params.units,
+      dailyLimit,
+      projectLimit,
+      DAY_TTL_SEC,
+      PROJ_TTL_SEC,
+      RESERVATION_TTL_SEC,
+      payload
+    ]);
+    const arr = Array.isArray(result) ? result : [];
+    const ok = Number(arr[0]) === 1;
+    const reasonStr = String(arr[1] || "");
+    return {
+      ok,
+      reason: ok ? void 0 : reasonStr === "PROJECT_QUOTA_EXCEEDED" ? "PROJECT_QUOTA_EXCEEDED" : "DAILY_QUOTA_EXCEEDED",
+      reservationId,
+      dailyBucket,
+      dailyUsed: Number(arr[2] ?? 0) || 0,
+      dailyReserved: Number(arr[3] ?? 0) || 0,
+      projectUsed: Number(arr[4] ?? 0) || 0,
+      projectReserved: Number(arr[5] ?? 0) || 0
+    };
+  },
+  async settle(params) {
+    const result = await execUpstashCommand([
+      "EVAL",
+      LUA_SETTLE,
+      3,
+      dayKey(params.ownerUid, params.dailyBucket),
+      projKey(params.ownerUid, params.executionId),
+      resKey(params.reservationId),
+      params.units
+    ]);
+    const arr = Array.isArray(result) ? result : [];
+    return {
+      ok: true,
+      alreadyProcessed: Number(arr[0]) !== 1,
+      dailyUsed: Number(arr[2] ?? 0) || 0,
+      dailyReserved: Number(arr[3] ?? 0) || 0,
+      projectUsed: Number(arr[4] ?? 0) || 0,
+      projectReserved: Number(arr[5] ?? 0) || 0
+    };
+  },
+  async release(params) {
+    const result = await execUpstashCommand([
+      "EVAL",
+      LUA_RELEASE,
+      3,
+      dayKey(params.ownerUid, params.dailyBucket),
+      projKey(params.ownerUid, params.executionId),
+      resKey(params.reservationId),
+      params.units
+    ]);
+    const arr = Array.isArray(result) ? result : [];
+    return {
+      ok: true,
+      alreadyProcessed: Number(arr[0]) !== 1,
+      dailyUsed: Number(arr[2] ?? 0) || 0,
+      dailyReserved: Number(arr[3] ?? 0) || 0,
+      projectUsed: Number(arr[4] ?? 0) || 0,
+      projectReserved: Number(arr[5] ?? 0) || 0
+    };
+  },
+  async acquireLock(executionId) {
+    const token = crypto16.randomBytes(16).toString("hex");
+    const result = await execUpstashCommand([
+      "SET",
+      lockKey(executionId),
+      token,
+      "NX",
+      "PX",
+      LOCK_TTL_MS
+    ]);
+    return result === "OK" ? { token } : null;
+  },
+  async releaseLock(executionId, token) {
+    try {
+      await execUpstashCommand(["EVAL", LUA_RELEASE_LOCK, 1, lockKey(executionId), token]);
+    } catch {
+    }
+  },
+  async getIdempotency(ownerUid, key) {
+    const raw = await execUpstashCommand(["GET", idemKey(ownerUid, key)]);
+    if (typeof raw !== "string" || !raw) return null;
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return null;
+    }
+  },
+  async setIdempotency(ownerUid, key, record) {
+    await execUpstashCommand([
+      "SET",
+      idemKey(ownerUid, key),
+      JSON.stringify(record),
+      "PX",
+      IDEMPOTENCY_TTL_MS
+    ]);
+  },
+  async checkRateLimit(route, actorKey, maxRequests, windowMs) {
+    const now = Date.now();
+    const windowStart = now - windowMs;
+    const key = `${PREFIX}:rl:${route}:${actorKey}`;
+    const member = `${now}:${crypto16.randomBytes(6).toString("hex")}`;
+    const results = await execUpstashBatch([
+      ["ZREMRANGEBYSCORE", key, 0, windowStart],
+      ["ZADD", key, now, member],
+      ["ZCARD", key],
+      ["PEXPIRE", key, windowMs]
+    ]);
+    const count = Number(results[2] ?? 0);
+    if (count > maxRequests) {
+      void execUpstashCommand(["ZREM", key, member]).catch(() => {
+      });
+      return false;
+    }
+    return true;
+  }
+};
+function getOmniaQuotaStore() {
+  return testAdapterOverride || upstashAdapter;
+}
+
+// src/server/omnia/omniaPersistence.ts
 import crypto17 from "crypto";
 
+// src/server/firebaseAdmin.ts
+import { getApps, getApp, initializeApp, cert } from "firebase-admin/app";
+import { getFirestore } from "firebase-admin/firestore";
+import { getStorage } from "firebase-admin/storage";
+import fs14 from "fs";
+import path14 from "path";
+function loadFirebaseAppletConfig() {
+  try {
+    const configPath = path14.resolve(process.cwd(), "firebase-applet-config.json");
+    if (fs14.existsSync(configPath)) {
+      return JSON.parse(fs14.readFileSync(configPath, "utf8"));
+    }
+  } catch {
+  }
+  return {};
+}
+function getFirebaseStorageBucketName() {
+  const fromEnv = process.env.FIREBASE_STORAGE_BUCKET?.trim();
+  if (fromEnv && isRealEnvValue(fromEnv)) return fromEnv;
+  const appletConfig = loadFirebaseAppletConfig();
+  if (appletConfig.storageBucket?.trim()) return appletConfig.storageBucket.trim();
+  const projectId = getFirebaseProjectId().projectId;
+  return `${projectId}.firebasestorage.app`;
+}
+function getFirebaseDatabaseId() {
+  const fromEnv = process.env.FIREBASE_FIRESTORE_DATABASE_ID?.trim();
+  if (fromEnv && isRealEnvValue(fromEnv)) return fromEnv;
+  const appletConfig = loadFirebaseAppletConfig();
+  return appletConfig.firestoreDatabaseId?.trim() || "(default)";
+}
+function parseConfiguredFirebaseServiceAccount() {
+  const rawJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON?.trim();
+  if (rawJson && isRealEnvValue(rawJson)) {
+    const candidates = [rawJson];
+    if (!rawJson.startsWith("{")) {
+      try {
+        candidates.push(Buffer.from(rawJson, "base64").toString("utf8"));
+      } catch {
+      }
+    }
+    for (const candidate of candidates) {
+      try {
+        const parsed = JSON.parse(candidate);
+        if (typeof parsed.client_email === "string" && parsed.client_email.includes("@") && typeof parsed.private_key === "string" && parsed.private_key.includes("BEGIN")) {
+          return {
+            projectId: typeof parsed.project_id === "string" ? parsed.project_id.trim() : void 0,
+            clientEmail: parsed.client_email.trim(),
+            privateKey: parsed.private_key.replace(/\\n/g, "\n"),
+            source: "FIREBASE_SERVICE_ACCOUNT_JSON"
+          };
+        }
+      } catch {
+      }
+    }
+  }
+  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL?.trim() || "";
+  const privateKeyRaw = process.env.FIREBASE_PRIVATE_KEY?.trim() || "";
+  if (isRealEnvValue(clientEmail) && isRealEnvValue(privateKeyRaw) && clientEmail.includes("@") && privateKeyRaw.includes("BEGIN")) {
+    return {
+      projectId: isRealEnvValue(process.env.FIREBASE_PROJECT_ID) ? process.env.FIREBASE_PROJECT_ID.trim() : void 0,
+      clientEmail,
+      privateKey: privateKeyRaw.replace(/\\n/g, "\n"),
+      source: "FIREBASE_CLIENT_EMAIL_PRIVATE_KEY"
+    };
+  }
+  return null;
+}
+var cachedAdminApp = null;
+var cachedCredentialMode = "application_default_credentials";
+function getFirebaseAdminApp() {
+  if (cachedAdminApp) return cachedAdminApp;
+  const existingApps = getApps();
+  if (existingApps.length > 0) {
+    cachedAdminApp = getApp();
+    return cachedAdminApp;
+  }
+  const appletConfig = loadFirebaseAppletConfig();
+  const configuredCreds = parseConfiguredFirebaseServiceAccount();
+  const projectId = configuredCreds?.projectId || appletConfig.projectId || getFirebaseProjectId().projectId;
+  const storageBucket = getFirebaseStorageBucketName();
+  if (configuredCreds) {
+    cachedCredentialMode = "service_account_env";
+    cachedAdminApp = initializeApp({
+      credential: cert({
+        projectId,
+        clientEmail: configuredCreds.clientEmail,
+        privateKey: configuredCreds.privateKey
+      }),
+      projectId,
+      storageBucket
+    });
+    return cachedAdminApp;
+  }
+  cachedCredentialMode = "application_default_credentials";
+  cachedAdminApp = initializeApp({ projectId, storageBucket });
+  return cachedAdminApp;
+}
+function getFirebaseAdminFirestore() {
+  const app = getFirebaseAdminApp();
+  const dbId = getFirebaseDatabaseId();
+  if (dbId && dbId !== "(default)") {
+    return getFirestore(app, dbId);
+  }
+  return getFirestore(app);
+}
+function getFirebaseAdminStorage() {
+  const app = getFirebaseAdminApp();
+  return getStorage(app);
+}
+
+// src/server/omnia/omniaPersistence.ts
+var OmniaStoreError = class extends Error {
+  constructor(opts) {
+    super(opts.message);
+    this.name = "OmniaStoreError";
+    this.status = opts.status;
+    this.code = opts.code;
+    this.retryable = Boolean(opts.retryable);
+  }
+};
+var testAdapterOverride2 = null;
+function wrapFirestoreError(err, context) {
+  if (err instanceof OmniaStoreError) return err;
+  const raw = err instanceof Error ? err.message : String(err || "Firestore error");
+  console.error(`[OmniaPersistence] ${context}:`, raw.slice(0, 300));
+  if (/PERMISSION_DENIED|UNAUTHENTICATED|Could not load the default credentials/i.test(raw)) {
+    return new OmniaStoreError({
+      message: "Firestore persistence is unavailable or lacks server credentials (FIREBASE_SERVICE_ACCOUNT_JSON).",
+      status: 503,
+      code: "DATA_STORE_UNAVAILABLE",
+      retryable: false
+    });
+  }
+  return new OmniaStoreError({
+    message: "Persistent database is temporarily unavailable.",
+    status: 503,
+    code: "DATA_STORE_UNAVAILABLE",
+    retryable: true
+  });
+}
+function wrapStorageError(err, context) {
+  if (err instanceof OmniaStoreError) return err;
+  const raw = err instanceof Error ? err.message : String(err || "Storage error");
+  console.error(`[OmniaStorage] ${context}:`, raw.slice(0, 300));
+  return new OmniaStoreError({
+    message: "Artifact storage (Firebase Storage) is temporarily unavailable.",
+    status: 503,
+    code: "STORAGE_UNAVAILABLE",
+    retryable: true
+  });
+}
+function buildImmutableStoragePath(params) {
+  const ext = OMNIA_FORMAT_EXTENSIONS[params.format] || "txt";
+  return `omnia/${params.ownerUid}/${params.executionId}/${params.stepId}/v${params.versionNumber}_${params.versionId}.${ext}`;
+}
+function assertOwnedStoragePath(ownerUid, storagePath) {
+  const expectedPrefix = `omnia/${ownerUid}/`;
+  if (!storagePath || !storagePath.startsWith(expectedPrefix) || storagePath.includes("..")) {
+    throw new OmniaStoreError({
+      message: "Forbidden artifact path access.",
+      status: 403,
+      code: "FORBIDDEN",
+      retryable: false
+    });
+  }
+}
+var firebaseAdapter = {
+  async listBrandProfiles(ownerUid) {
+    try {
+      const db = getFirebaseAdminFirestore();
+      const snap = await db.collection("users").doc(ownerUid).collection("brand_profiles").orderBy("updatedAt", "desc").limit(50).get();
+      return snap.docs.map((d) => d.data()).filter((p) => p && p.ownerUid === ownerUid);
+    } catch (err) {
+      throw wrapFirestoreError(err, "listBrandProfiles");
+    }
+  },
+  async getBrandProfile(ownerUid, profileId) {
+    try {
+      const db = getFirebaseAdminFirestore();
+      const docSnap = await db.collection("users").doc(ownerUid).collection("brand_profiles").doc(profileId).get();
+      if (!docSnap.exists) return null;
+      const data = docSnap.data();
+      if (data.ownerUid !== ownerUid) return null;
+      return data;
+    } catch (err) {
+      throw wrapFirestoreError(err, "getBrandProfile");
+    }
+  },
+  async saveBrandProfile(ownerUid, profile) {
+    try {
+      const db = getFirebaseAdminFirestore();
+      const safe = { ...profile, ownerUid };
+      await db.collection("users").doc(ownerUid).collection("brand_profiles").doc(safe.id).set(safe, { merge: false });
+      return safe;
+    } catch (err) {
+      throw wrapFirestoreError(err, "saveBrandProfile");
+    }
+  },
+  async deleteBrandProfile(ownerUid, profileId) {
+    try {
+      const db = getFirebaseAdminFirestore();
+      const ref = db.collection("users").doc(ownerUid).collection("brand_profiles").doc(profileId);
+      const existing = await ref.get();
+      if (!existing.exists) return false;
+      if (existing.data()?.ownerUid !== ownerUid) return false;
+      await ref.delete();
+      return true;
+    } catch (err) {
+      throw wrapFirestoreError(err, "deleteBrandProfile");
+    }
+  },
+  async listPlans(ownerUid, maxLimit = 20) {
+    try {
+      const db = getFirebaseAdminFirestore();
+      const snap = await db.collection("users").doc(ownerUid).collection("omnia_plans").orderBy("updatedAt", "desc").limit(Math.min(Math.max(1, maxLimit), 50)).get();
+      return snap.docs.map((d) => d.data()).filter((p) => p && p.ownerUid === ownerUid);
+    } catch (err) {
+      throw wrapFirestoreError(err, "listPlans");
+    }
+  },
+  async getPlan(ownerUid, planId) {
+    try {
+      const db = getFirebaseAdminFirestore();
+      const docSnap = await db.collection("users").doc(ownerUid).collection("omnia_plans").doc(planId).get();
+      if (!docSnap.exists) return null;
+      const data = docSnap.data();
+      if (data.ownerUid !== ownerUid) return null;
+      return data;
+    } catch (err) {
+      throw wrapFirestoreError(err, "getPlan");
+    }
+  },
+  async savePlan(ownerUid, plan) {
+    try {
+      const db = getFirebaseAdminFirestore();
+      const safe = { ...plan, ownerUid };
+      await db.collection("users").doc(ownerUid).collection("omnia_plans").doc(safe.planId).set(safe, { merge: false });
+      return safe;
+    } catch (err) {
+      throw wrapFirestoreError(err, "savePlan");
+    }
+  },
+  async listExecutions(ownerUid, maxLimit = 20) {
+    try {
+      const db = getFirebaseAdminFirestore();
+      const snap = await db.collection("users").doc(ownerUid).collection("omnia_executions").orderBy("updatedAt", "desc").limit(Math.min(Math.max(1, maxLimit), 50)).get();
+      return snap.docs.map((d) => d.data()).filter((e) => e && e.ownerUid === ownerUid).map((e) => {
+        const enabledSteps = (e.planSnapshot?.steps || []).filter((s) => s.enabled);
+        const completedSteps = enabledSteps.filter(
+          (s) => e.stepStates?.[s.stepId]?.status === "completed"
+        ).length;
+        return {
+          executionId: e.executionId,
+          planId: e.planId,
+          goal: e.goal,
+          intent: e.intent,
+          status: e.status,
+          totalSteps: enabledSteps.length,
+          completedSteps,
+          consumedUnits: e.consumedUnits || 0,
+          ...e.brandProfileContext?.name ? { brandName: e.brandProfileContext.name } : {},
+          createdAt: e.createdAt,
+          updatedAt: e.updatedAt
+        };
+      });
+    } catch (err) {
+      throw wrapFirestoreError(err, "listExecutions");
+    }
+  },
+  async getExecution(ownerUid, executionId) {
+    try {
+      const db = getFirebaseAdminFirestore();
+      const docSnap = await db.collection("users").doc(ownerUid).collection("omnia_executions").doc(executionId).get();
+      if (!docSnap.exists) return null;
+      const data = docSnap.data();
+      if (data.ownerUid !== ownerUid) return null;
+      return data;
+    } catch (err) {
+      throw wrapFirestoreError(err, "getExecution");
+    }
+  },
+  async saveExecution(ownerUid, execution) {
+    try {
+      const db = getFirebaseAdminFirestore();
+      const safe = { ...execution, ownerUid };
+      await db.collection("users").doc(ownerUid).collection("omnia_executions").doc(safe.executionId).set(safe, { merge: false });
+      return safe;
+    } catch (err) {
+      throw wrapFirestoreError(err, "saveExecution");
+    }
+  },
+  async listVersions(ownerUid, executionId) {
+    try {
+      const db = getFirebaseAdminFirestore();
+      const snap = await db.collection("users").doc(ownerUid).collection("omnia_executions").doc(executionId).collection("versions").orderBy("createdAt", "asc").limit(200).get();
+      return snap.docs.map((d) => d.data()).filter((v) => v && v.ownerUid === ownerUid);
+    } catch (err) {
+      throw wrapFirestoreError(err, "listVersions");
+    }
+  },
+  async getVersion(ownerUid, executionId, versionId) {
+    try {
+      const db = getFirebaseAdminFirestore();
+      const docSnap = await db.collection("users").doc(ownerUid).collection("omnia_executions").doc(executionId).collection("versions").doc(versionId).get();
+      if (!docSnap.exists) return null;
+      const data = docSnap.data();
+      if (data.ownerUid !== ownerUid) return null;
+      return data;
+    } catch (err) {
+      throw wrapFirestoreError(err, "getVersion");
+    }
+  },
+  async createVersionMeta(ownerUid, meta) {
+    try {
+      const db = getFirebaseAdminFirestore();
+      const safe = { ...meta, ownerUid };
+      await db.collection("users").doc(ownerUid).collection("omnia_executions").doc(safe.executionId).collection("versions").doc(safe.versionId).create(safe);
+      return safe;
+    } catch (err) {
+      throw wrapFirestoreError(err, "createVersionMeta");
+    }
+  },
+  async writeArtifactObject(params) {
+    try {
+      const bucket = getFirebaseAdminStorage().bucket(getFirebaseStorageBucketName());
+      const storagePath = buildImmutableStoragePath(params);
+      const contentType = OMNIA_FORMAT_CONTENT_TYPES[params.format] || "application/octet-stream";
+      const sha256 = crypto17.createHash("sha256").update(params.content).digest("hex");
+      const file = bucket.file(storagePath);
+      await file.save(params.content, {
+        contentType,
+        resumable: false,
+        preconditionOpts: { ifGenerationMatch: 0 },
+        metadata: {
+          cacheControl: "private, immutable, max-age=31536000",
+          metadata: {
+            ownerUid: params.ownerUid,
+            executionId: params.executionId,
+            stepId: params.stepId,
+            versionId: params.versionId,
+            versionNumber: String(params.versionNumber),
+            sha256
+          }
+        }
+      });
+      return {
+        storagePath,
+        contentType,
+        byteSize: params.content.byteLength,
+        sha256
+      };
+    } catch (err) {
+      throw wrapStorageError(err, "writeArtifactObject");
+    }
+  },
+  async readArtifactObject(ownerUid, storagePath) {
+    assertOwnedStoragePath(ownerUid, storagePath);
+    try {
+      const bucket = getFirebaseAdminStorage().bucket(getFirebaseStorageBucketName());
+      const file = bucket.file(storagePath);
+      const [meta] = await file.getMetadata();
+      const [content] = await file.download();
+      return {
+        content,
+        contentType: typeof meta?.contentType === "string" ? meta.contentType : "application/octet-stream"
+      };
+    } catch (err) {
+      throw wrapStorageError(err, "readArtifactObject");
+    }
+  },
+  async appendQuotaAuditLog(ownerUid, event) {
+    try {
+      const db = getFirebaseAdminFirestore();
+      const safe = { ...event, ownerUid };
+      await db.collection("users").doc(ownerUid).collection("quota_audit_logs").doc(safe.eventId).create(safe);
+    } catch (err) {
+      throw wrapFirestoreError(err, "appendQuotaAuditLog");
+    }
+  }
+};
+function getOmniaPersistence() {
+  return testAdapterOverride2 || firebaseAdapter;
+}
+
+// src/server/omnia/omniaPlannerEngine.ts
+import crypto18 from "crypto";
+var DIRECT_SIMPLE_PATTERNS = [
+  /^(hi|hey|hello|yo|good\s+(morning|afternoon|evening)|thanks|thank\s+you|ok|okay|help|who\s+are\s+you|are\s+you\s+an?\s+ai)\b[!.?,\s]*$/i,
+  /^(what|when|where|who|why|how\s+old|how\s+many|define|translate|summarize|fix\s+this\s+typo|spell|convert)\b.{0,110}$/i
+];
+var CAMPAIGN_SIGNALS = /\b(campaign|launch\s+(kit|plan|assets|pack)|full\s+launch|multi[\s-]?asset|go[\s-]?to[\s-]?market|gtm|social\s+rollout|brand\s+launch|content\s+calendar|marketing\s+suite|end[\s-]?to[\s-]?end\s+launch)\b/i;
+var MULTI_STEP_SIGNALS = /\b(plan\s+out|step[\s-]?by[\s-]?step|roadmap|storyboard|brief\s+and|research\s+and|write\s+and\s+design|design\s+and\s+code|landing\s+page\s+with|multiple\s+assets|create\s+a\s+set\s+of|build\s+a\s+kit|hero\s+visual\s+and|deck\s+outline\s+and|package\s+with|plus\s+social|then\s+create|then\s+write|then\s+generate)\b/i;
+async function classifyOmniaIntent(params) {
+  const prompt = cleanText(params.prompt, 4e3);
+  if (!prompt) {
+    return {
+      intent: "CLARIFICATION_REQUIRED",
+      reason: "Please enter a message or creative goal.",
+      clarificationQuestions: ["What would you like to create or ask?"],
+      fastPath: true,
+      model: "deterministic_fast_path"
+    };
+  }
+  const wordCount = prompt.split(/\s+/).filter(Boolean).length;
+  const hasStrongAgentSignal = CAMPAIGN_SIGNALS.test(prompt) || MULTI_STEP_SIGNALS.test(prompt);
+  if (!hasStrongAgentSignal && !params.hasAttachments) {
+    if (DIRECT_SIMPLE_PATTERNS.some((rx) => rx.test(prompt))) {
+      return {
+        intent: "DIRECT",
+        reason: "Simple direct question or greeting.",
+        fastPath: true,
+        model: "deterministic_fast_path"
+      };
+    }
+    if (wordCount <= 14 && !/\b(svg|html|storyboard|campaign|assets|deliverables|kit)\b/i.test(prompt)) {
+      return {
+        intent: "DIRECT",
+        reason: "Short single-turn prompt handled directly in chat.",
+        fastPath: true,
+        model: "deterministic_fast_path"
+      };
+    }
+  }
+  if (CAMPAIGN_SIGNALS.test(prompt) && wordCount <= 5) {
+    return {
+      intent: "CLARIFICATION_REQUIRED",
+      reason: "This looks like a campaign request, but key product and audience details are missing.",
+      clarificationQuestions: [
+        "What product, feature, or topic is this campaign launching?",
+        "Who is the target audience and primary distribution channel?",
+        "Do you want a specific visual tone or call to action?"
+      ],
+      fastPath: true,
+      model: "deterministic_fast_path"
+    };
+  }
+  try {
+    const { data } = await callGeminiHeliumJson({
+      thinkingLevel: "low",
+      systemInstruction: `You are Vizra AI's Intent Router inside Omnia 1.0.
+Classify the user's request into EXACTLY ONE intent:
+- DIRECT: Simple questions, single edits, quick explanations, single code snippets, or single copy drafts that should stream immediately in chat without Plan Mode.
+- MULTI_STEP: Complex creative or engineering deliverables requiring 2-5 coordinated steps (e.g., research + copy + SVG/HTML visual + motion spec).
+- CAMPAIGN: Multi-asset coordinated marketing, product launch, or brand rollout workflows involving multiple deliverables (research, copy, visuals, motion storyboard, social posts).
+- CLARIFICATION_REQUIRED: Requests that explicitly ask for a complex multi-asset project or campaign but lack critical information (product/subject, goal, or audience). Do NOT use this for simple direct questions.
+
+Prefer DIRECT whenever the task can be solved cleanly in a single chat turn.`,
+      input: JSON.stringify({
+        prompt,
+        hasAttachments: Boolean(params.hasAttachments),
+        hasBrandProfile: Boolean(params.hasBrandProfile)
+      }),
+      schema: {
+        type: "object",
+        properties: {
+          intent: {
+            type: "string",
+            enum: ["DIRECT", "MULTI_STEP", "CAMPAIGN", "CLARIFICATION_REQUIRED"]
+          },
+          reason: { type: "string", description: "Short plain-English rationale (max 25 words)." },
+          clarificationQuestions: {
+            type: "array",
+            items: { type: "string" },
+            description: "Up to 3 concise questions ONLY when intent is CLARIFICATION_REQUIRED."
+          }
+        },
+        required: ["intent", "reason"]
+      }
+    });
+    const intent = data.intent === "DIRECT" || data.intent === "MULTI_STEP" || data.intent === "CAMPAIGN" || data.intent === "CLARIFICATION_REQUIRED" ? data.intent : hasStrongAgentSignal ? CAMPAIGN_SIGNALS.test(prompt) ? "CAMPAIGN" : "MULTI_STEP" : "DIRECT";
+    return {
+      intent,
+      reason: cleanText(data.reason, 200) || "Classified by Omnia Intent Router.",
+      ...intent === "CLARIFICATION_REQUIRED" && Array.isArray(data.clarificationQuestions) ? {
+        clarificationQuestions: data.clarificationQuestions.filter((q) => typeof q === "string").map((q) => cleanText(q, 200)).filter(Boolean).slice(0, 3)
+      } : {},
+      fastPath: false,
+      model: OMNIA_AGENT_MODEL
+    };
+  } catch {
+    if (CAMPAIGN_SIGNALS.test(prompt)) {
+      return {
+        intent: "CAMPAIGN",
+        reason: "Detected multi-asset campaign workflow.",
+        fastPath: true,
+        model: "deterministic_fast_path"
+      };
+    }
+    if (MULTI_STEP_SIGNALS.test(prompt)) {
+      return {
+        intent: "MULTI_STEP",
+        reason: "Detected multi-step deliverable workflow.",
+        fastPath: true,
+        model: "deterministic_fast_path"
+      };
+    }
+    return {
+      intent: "DIRECT",
+      reason: "Handled directly in chat.",
+      fastPath: true,
+      model: "deterministic_fast_path"
+    };
+  }
+}
+async function generateOmniaPlan(params) {
+  const goal = cleanText(params.goal, 1e3);
+  const clarification = cleanText(params.clarificationAnswers || "", 1200);
+  const planId = `plan_${crypto18.randomBytes(8).toString("hex")}`;
+  const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+  const allowedToolIds = OMNIA_LIVE_TOOL_IDS.filter((id) => {
+    const tool = OMNIA_LIVE_TOOL_REGISTRY[id];
+    return params.allowAdultTools || !tool.adultOnly;
+  });
+  if (params.campaignPreset) {
+    const presetSteps = buildCampaignPresetSteps(clarification ? `${goal} \u2014 ${clarification}` : goal);
+    const { estimatedTotalUnits, estimatedOutputs } = recalculatePlanQuota(presetSteps);
+    const planCandidate = {
+      planId,
+      schemaVersion: "1.0",
+      goal,
+      intent: "CAMPAIGN",
+      brandProfileId: params.brandProfileContext?.profileId ?? null,
+      brandProfileContext: params.brandProfileContext ?? null,
+      steps: presetSteps,
+      assumptions: [
+        params.brandProfileContext ? `Applies Brand Brain profile "${params.brandProfileContext.name}" without inventing missing attributes.` : "No Brand Brain profile attached; copy and SVG colors will stay neutral and editable.",
+        "Video rendering is staged in VIZRA, so Stage 4 produces an editable motion storyboard & animation specification."
+      ],
+      openQuestions: clarification ? [] : [
+        "Are there specific launch dates, pricing details, or mandatory legal disclaimers to include?"
+      ],
+      autonomyMode: params.autonomyMode ?? OMNIA_DEFAULT_AUTONOMY_MODE,
+      estimatedTotalUnits,
+      estimatedOutputs,
+      model: OMNIA_AGENT_MODEL,
+      createdAt: nowIso,
+      updatedAt: nowIso
+    };
+    const validated = validateOmniaPlan(planCandidate, { allowAdultTools: params.allowAdultTools });
+    if (!validated.ok) {
+      throw new OmniaModelError({
+        message: validated.error,
+        status: 422,
+        code: "MODEL_SCHEMA_INVALID",
+        retryable: false
+      });
+    }
+    return validated.plan;
+  }
+  const toolGuide = allowedToolIds.map((id) => {
+    const t = OMNIA_LIVE_TOOL_REGISTRY[id];
+    return `- ${t.toolId}: ${t.description} (formats: ${t.allowedFormats.join(", ")}; cost: ${t.unitCost})`;
+  }).join("\n");
+  const brandBlock = formatBrandContextPromptBlock(params.brandProfileContext);
+  const { data } = await callGeminiHeliumJson({
+    thinkingLevel: "low",
+    systemInstruction: `You are Vizra AI's Creative Director Planner inside Omnia 1.0.
+Generate a strict, concise execution plan with 3 to 5 steps (never more than 5 unless required) using ONLY these verified LIVE tools:
+${toolGuide}
+
+STRICT RULES:
+1. NEVER reference unavailable or staged capabilities (no Temporal Video rendering, no Spatial Director, no Harmonix, no Chronos, no Syndicate, no Google Drive/Docs/Sheets, no GitHub, no Figma, no Canva, no YouTube, no Notion, no Dropbox).
+2. If the user asks for video or animation, use "omnia_motion_spec" (outputFormat "motion_spec") to produce an editable storyboard & CSS/Framer motion spec, and note the limitation honestly in assumptions.
+3. If the user asks for images/visuals/thumbnails, use "omnia_svg_visual" (outputFormat "svg") or "omnia_html_css_layout" (outputFormat "html_css") for genuinely editable deliverables (never claim a flat raster image is layered).
+4. Step IDs must be unique alphanumeric/underscore strings (e.g., step_1, step_2, step_3).
+5. Dependencies must reference ONLY earlier stepIds and form an acyclic graph (no cycles, no self-dependencies).
+6. Flag high-cost or externally grounded steps (like omnia_web_research or omnia_audio_music_cue) with flagForApproval: true.
+7. Do NOT invent missing brand attributes if none are supplied.`,
+    input: [
+      `User Goal: ${goal}`,
+      `Classified Intent: ${params.intent}`,
+      clarification ? `User Clarification Answers: ${clarification}` : "",
+      brandBlock ? `Brand Brain Context:
+${brandBlock}` : "Brand Brain Context: None provided."
+    ].filter(Boolean).join("\n\n"),
+    schema: {
+      type: "object",
+      properties: {
+        goal: { type: "string" },
+        steps: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              stepId: { type: "string" },
+              title: { type: "string" },
+              description: { type: "string" },
+              toolId: { type: "string", enum: [...allowedToolIds] },
+              outputFormat: { type: "string", enum: [...OMNIA_OUTPUT_FORMATS] },
+              dependencies: { type: "array", items: { type: "string" } },
+              rationale: { type: "string" },
+              flagForApproval: { type: "boolean" },
+              parameters: {
+                type: "object",
+                properties: {
+                  tone: { type: "string" },
+                  audience: { type: "string" },
+                  aspectRatio: { type: "string" },
+                  length: { type: "string", enum: ["concise", "standard", "detailed"] },
+                  styleNotes: { type: "string" }
+                }
+              }
+            },
+            required: [
+              "stepId",
+              "title",
+              "description",
+              "toolId",
+              "outputFormat",
+              "dependencies",
+              "rationale",
+              "flagForApproval"
+            ]
+          }
+        },
+        assumptions: { type: "array", items: { type: "string" } },
+        openQuestions: { type: "array", items: { type: "string" } }
+      },
+      required: ["steps", "assumptions", "openQuestions"]
+    }
+  });
+  const normalizedCandidate = {
+    planId,
+    schemaVersion: "1.0",
+    goal,
+    intent: params.intent,
+    brandProfileId: params.brandProfileContext?.profileId ?? null,
+    brandProfileContext: params.brandProfileContext ?? null,
+    steps: (Array.isArray(data?.steps) ? data.steps : []).slice(0, 5).map((s, idx) => ({
+      ...s,
+      stepId: s?.stepId && /^[a-zA-Z0-9_-]{1,64}$/.test(s.stepId) ? s.stepId : `step_${idx + 1}`,
+      enabled: true
+    })),
+    assumptions: Array.isArray(data?.assumptions) ? data.assumptions : [],
+    openQuestions: Array.isArray(data?.openQuestions) ? data.openQuestions : [],
+    autonomyMode: params.autonomyMode ?? OMNIA_DEFAULT_AUTONOMY_MODE,
+    createdAt: nowIso,
+    updatedAt: nowIso
+  };
+  const validation = validateOmniaPlan(normalizedCandidate, {
+    allowAdultTools: params.allowAdultTools
+  });
+  if (!validation.ok) {
+    throw new OmniaModelError({
+      message: `Planner output failed schema validation: ${validation.error}`,
+      status: 422,
+      code: "MODEL_SCHEMA_INVALID",
+      retryable: false
+    });
+  }
+  return validation.plan;
+}
+async function fetchPublicScienceContext(query) {
+  const cleanQuery = cleanText(query, 160);
+  if (!cleanQuery) return "";
+  try {
+    const url = `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&retmode=json&retmax=3&term=${encodeURIComponent(cleanQuery)}`;
+    const res = await fetch(url, { signal: AbortSignal.timeout(4500) });
+    if (!res.ok) return "";
+    const json = await res.json();
+    const ids = Array.isArray(json?.esearchresult?.idlist) ? json.esearchresult.idlist : [];
+    if (ids.length === 0) return "";
+    return `PubMed live search returned PMIDs for "${cleanQuery}": ${ids.map((id) => `https://pubmed.ncbi.nlm.nih.gov/${id}/`).join(", ")}`;
+  } catch {
+    return "";
+  }
+}
+async function executeOmniaStep(params) {
+  const { step, goal, dependencyOutputs, brandProfileContext, steeringNotes } = params;
+  const brandBlock = formatBrandContextPromptBlock(brandProfileContext);
+  const depContextBlock = dependencyOutputs.length > 0 ? dependencyOutputs.map(
+    (d) => `### Upstream Output: ${d.title} (${d.stepId}, format: ${d.format})
+${d.content.slice(0, 8e3)}`
+  ).join("\n\n") : "No upstream dependency outputs required for this step.";
+  const steeringBlock = steeringNotes.length > 0 ? steeringNotes.slice(-6).map((n) => `- ${n.note}`).join("\n") : "";
+  const scienceLookupContext = step.toolId === "omnia_science_lookup" ? await fetchPublicScienceContext(`${goal} ${step.title}`) : "";
+  const formatDirective = (() => {
+    switch (step.outputFormat) {
+      case "svg":
+        return `Return ONLY a complete, valid, editable vector SVG document (<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675">...</svg>) with clean named <g id="..."> layers, readable typography, balanced composition, and explicit palette fills. Do NOT include <script>, <foreignObject>, external image links, or inline event handlers.`;
+      case "html_css":
+        return `Return ONLY a clean, self-contained HTML5 document fragment or full document with embedded <style> CSS (responsive, accessible WCAG AA contrast, zero external scripts or untrusted CDN URLs).`;
+      case "json":
+        return `Return ONLY valid, well-structured JSON (no commentary outside the JSON).`;
+      case "motion_spec":
+        return `Return ONLY valid JSON defining a production-ready motion storyboard and animation specification with keys: "title", "durationMs", "fps", "note" (clearly noting this is an editable specification, not rendered video), "shots" (array of { id, startMs, endMs, visual, textOverlay, transition, easing, cssOrFramerSpec }), and "accessibility" (reducedMotion behavior).`;
+      case "audio_meta":
+        return `Return ONLY valid JSON defining a structured audio/music cue sheet with keys: "title", "bpm", "key", "durationSec", "mood", "arrangement" (array of { section, startSec, endSec, instrumentation, energy }), "synthesisPrompt", and "note".`;
+      case "code":
+        return `Return clean, production-ready, well-commented code directly implementing the deliverable.`;
+      case "research_brief":
+        return `Return a concise, well-structured Markdown research brief with Executive Positioning, Key Insights, Audience Expectations, Differentiation Opportunities, and Verified Sources. Never fabricate citations.`;
+      default:
+        return `Return clean, well-structured, immediately usable Markdown copy ready for editing and publishing.`;
+    }
+  })();
+  const paramLines = Object.entries(step.parameters || {}).filter(([, v]) => v !== void 0 && (Array.isArray(v) ? v.length > 0 : String(v).trim().length > 0)).map(([k, v]) => `- ${k}: ${Array.isArray(v) ? v.join(", ") : v}`).join("\n");
+  const systemInstruction = `You are Vizra AI, an expert AI Creative Director executing a single step inside Omnia 1.0.
+Only fulfill the currently requested step. Never fabricate citations, URLs, statistics, or missing brand attributes.
+${formatDirective}`;
+  const inputSections = [
+    `Project Goal: ${goal}`,
+    `Current Step (${step.stepId}): ${step.title}
+Step Instructions: ${step.description}`,
+    paramLines ? `Parameters:
+${paramLines}` : "",
+    brandBlock ? `Brand Brain Context:
+${brandBlock}` : "",
+    steeringBlock ? `User Steering Guidance:
+${steeringBlock}` : "",
+    scienceLookupContext ? `Live Science Reference Context:
+${scienceLookupContext}` : "",
+    `Required Upstream Context (dependency-only):
+${depContextBlock}`,
+    params.priorContent && params.revisionInstructions ? `Previous Version (revise cleanly without losing unaffected structure):
+${params.priorContent.slice(0, 8e3)}
+
+Revision Instructions: ${cleanText(params.revisionInstructions, 1200)}` : ""
+  ].filter(Boolean);
+  const result = await callGeminiHeliumText({
+    systemInstruction,
+    input: inputSections.join("\n\n"),
+    thinkingLevel: step.outputFormat === "svg" || step.outputFormat === "html_css" || step.outputFormat === "motion_spec" ? "medium" : "medium",
+    useGoogleSearch: step.toolId === "omnia_web_research"
+  });
+  let finalContent = extractCodeFromModelOutput(result.text, step.outputFormat);
+  if (step.outputFormat === "svg") {
+    const sanitized = sanitizeSvgMarkup(finalContent);
+    if (!sanitized) {
+      throw new OmniaModelError({
+        message: "gemini-helium did not return a valid editable SVG document.",
+        status: 422,
+        code: "MODEL_SCHEMA_INVALID",
+        retryable: false
+      });
+    }
+    finalContent = sanitized;
+  }
+  return {
+    content: finalContent,
+    format: step.outputFormat,
+    sources: result.sources,
+    model: OMNIA_AGENT_MODEL
+  };
+}
+
+// src/server/omnia/omniaAgentRoutes.ts
+var PNG_MAGIC_BYTES = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+var MAX_PNG_EXPORT_BYTES = 4 * 1024 * 1024;
+function extractBearerToken(req) {
+  const header = req.headers.authorization;
+  if (typeof header !== "string") return null;
+  const match = header.match(/^Bearer\s+(.+)$/i);
+  return match ? match[1].trim() : null;
+}
+async function resolveVerifiedUser(req, options) {
+  const token = extractBearerToken(req);
+  if (!token) {
+    if (!options.required) return { ok: true };
+    return {
+      ok: false,
+      status: 401,
+      code: "AUTH_REQUIRED",
+      message: "Sign in is required to access Omnia workspace execution and saved data."
+    };
+  }
+  const verified = await verifySupabaseAccessToken(token, { checkLiveUserRecord: true });
+  if (!verified.valid || !verified.uid) {
+    if (!options.required) return { ok: true };
+    return {
+      ok: false,
+      status: 401,
+      code: "INVALID_AUTH_TOKEN",
+      message: verified.error || "Authentication token is invalid or expired."
+    };
+  }
+  if (options.requireVerifiedEmail && !verified.emailVerified) {
+    return {
+      ok: false,
+      status: 403,
+      code: "EMAIL_VERIFICATION_REQUIRED",
+      message: "Please verify your email address before saving or running Omnia plans."
+    };
+  }
+  return {
+    ok: true,
+    uid: verified.uid,
+    email: verified.email,
+    emailVerified: verified.emailVerified
+  };
+}
+function sendError(res, err) {
+  if (err instanceof OmniaQuotaStoreError || err instanceof OmniaStoreError || err instanceof OmniaModelError) {
+    res.status(err.status).json({
+      error: {
+        code: err.code,
+        message: err.message,
+        retryable: err.retryable
+      }
+    });
+    return;
+  }
+  const msg = err instanceof Error ? err.message : "Unexpected server error.";
+  console.error("[OmniaAgentRoutes] Unhandled error:", msg.slice(0, 300));
+  res.status(500).json({
+    error: {
+      code: "INTERNAL_ERROR",
+      message: "An unexpected error occurred while processing the Omnia request.",
+      retryable: false
+    }
+  });
+}
+function getClientActorKey(req, uid) {
+  if (uid) return `u:${uid}`;
+  const fwd = req.headers["x-forwarded-for"];
+  const rawIp = typeof fwd === "string" ? fwd.split(",")[0].trim() : req.socket?.remoteAddress || "unknown";
+  return `ip:${crypto19.createHash("sha256").update(rawIp).digest("hex").slice(0, 16)}`;
+}
+function buildPreviewSnippet(content) {
+  return content.replace(/\s+/g, " ").trim().slice(0, 1800);
+}
+function computeNextExecutionStatus(execution) {
+  if (execution.status === "stopped") return "stopped";
+  if (execution.pendingMaterialChange) return "awaiting_approval";
+  const enabledSteps = execution.planSnapshot.steps.filter((s) => s.enabled);
+  const statuses = enabledSteps.map((s) => execution.stepStates[s.stepId]?.status || "pending");
+  if (statuses.length > 0 && statuses.every((st) => st === "completed" || st === "skipped")) {
+    return "completed";
+  }
+  if (statuses.some((st) => st === "failed")) {
+    return "failed";
+  }
+  if (execution.status === "paused") return "paused";
+  return "running";
+}
+function registerOmniaAgentRoutes(app) {
+  app.post("/api/omnia/intent", botIdProtectionMiddleware, async (req, res) => {
+    try {
+      const auth = await resolveVerifiedUser(req, { required: false });
+      const quotaStore = getOmniaQuotaStore();
+      const allowed = await quotaStore.checkRateLimit("intent", getClientActorKey(req, auth.uid), 30, 6e4);
+      if (!allowed) {
+        res.status(429).json({
+          error: {
+            code: "RATE_LIMITED",
+            message: "Too many intent classification requests. Please pause briefly.",
+            retryable: true
+          }
+        });
+        return;
+      }
+      const prompt = cleanText(req.body?.prompt, 4e3);
+      if (!prompt) {
+        res.status(400).json({
+          error: {
+            code: "INVALID_INPUT",
+            message: "Prompt text is required.",
+            retryable: false
+          }
+        });
+        return;
+      }
+      const result = await classifyOmniaIntent({
+        prompt,
+        hasAttachments: Boolean(req.body?.hasAttachments),
+        hasBrandProfile: Boolean(req.body?.activeBrandProfileId)
+      });
+      res.json(result);
+    } catch (err) {
+      sendError(res, err);
+    }
+  });
+  app.post("/api/omnia/plan", botIdProtectionMiddleware, async (req, res) => {
+    try {
+      const auth = await resolveVerifiedUser(req, { required: false });
+      const quotaStore = getOmniaQuotaStore();
+      const allowed = await quotaStore.checkRateLimit("plan", getClientActorKey(req, auth.uid), 15, 6e4);
+      if (!allowed) {
+        res.status(429).json({
+          error: {
+            code: "RATE_LIMITED",
+            message: "Too many plan generation requests. Please wait a minute.",
+            retryable: true
+          }
+        });
+        return;
+      }
+      const goal = cleanText(req.body?.goal, 1e3);
+      if (goal.length < 3) {
+        res.status(400).json({
+          error: {
+            code: "INVALID_INPUT",
+            message: "Please provide a goal of at least 3 characters.",
+            retryable: false
+          }
+        });
+        return;
+      }
+      const rawIntent = req.body?.intent;
+      const intent = rawIntent === "CAMPAIGN" || rawIntent === "CLARIFICATION_REQUIRED" ? rawIntent : "MULTI_STEP";
+      const brandProfileId = typeof req.body?.brandProfileId === "string" && isValidSafeId(req.body.brandProfileId) ? req.body.brandProfileId : null;
+      let brandProfileContext = null;
+      if (brandProfileId && auth.uid && auth.emailVerified) {
+        const profile = await getOmniaPersistence().getBrandProfile(auth.uid, brandProfileId);
+        brandProfileContext = summarizeBrandProfile(profile);
+      }
+      const autonomyMode = isOmniaAutonomyMode(req.body?.autonomyMode) ? req.body.autonomyMode : OMNIA_DEFAULT_AUTONOMY_MODE;
+      const allowAdultTools = Boolean(auth.uid && auth.emailVerified);
+      const plan = await generateOmniaPlan({
+        goal,
+        intent,
+        clarificationAnswers: cleanText(req.body?.clarificationAnswers, 1200),
+        brandProfileContext,
+        campaignPreset: Boolean(req.body?.campaignPreset),
+        allowAdultTools,
+        autonomyMode
+      });
+      const quotaEstimate = {
+        estimatedOutputs: plan.estimatedOutputs,
+        estimatedUnits: plan.estimatedTotalUnits,
+        dailyLimit: getOmniaDailyQuotaLimit(),
+        projectLimit: getOmniaProjectQuotaLimit(),
+        resetAtIso: getNextUtcMidnightIso()
+      };
+      res.json({
+        plan,
+        quotaEstimate,
+        requiresSignInToRun: !auth.uid || !auth.emailVerified,
+        model: OMNIA_AGENT_MODEL
+      });
+    } catch (err) {
+      sendError(res, err);
+    }
+  });
+  app.get("/api/omnia/quota", async (req, res) => {
+    try {
+      const auth = await resolveVerifiedUser(req, { required: true, requireVerifiedEmail: true });
+      if (!auth.ok || !auth.uid) {
+        res.status(auth.status || 401).json({ error: { code: auth.code, message: auth.message, retryable: false } });
+        return;
+      }
+      const executionId = typeof req.query?.executionId === "string" && isValidSafeId(req.query.executionId) ? req.query.executionId : void 0;
+      const snapshot = await getOmniaQuotaStore().getSnapshot(auth.uid, executionId);
+      res.json(snapshot);
+    } catch (err) {
+      sendError(res, err);
+    }
+  });
+  app.get("/api/brand-profiles", async (req, res) => {
+    try {
+      const auth = await resolveVerifiedUser(req, { required: true, requireVerifiedEmail: true });
+      if (!auth.ok || !auth.uid) {
+        res.status(auth.status || 401).json({ error: { code: auth.code, message: auth.message, retryable: false } });
+        return;
+      }
+      const profiles = await getOmniaPersistence().listBrandProfiles(auth.uid);
+      res.json({ profiles });
+    } catch (err) {
+      sendError(res, err);
+    }
+  });
+  app.post("/api/brand-profiles", botIdProtectionMiddleware, async (req, res) => {
+    try {
+      const auth = await resolveVerifiedUser(req, { required: true, requireVerifiedEmail: true });
+      if (!auth.ok || !auth.uid) {
+        res.status(auth.status || 401).json({ error: { code: auth.code, message: auth.message, retryable: false } });
+        return;
+      }
+      const allowed = await getOmniaQuotaStore().checkRateLimit("brand", `u:${auth.uid}`, 20, 6e4);
+      if (!allowed) {
+        res.status(429).json({ error: { code: "RATE_LIMITED", message: "Too many brand profile updates.", retryable: true } });
+        return;
+      }
+      const parsed = validateBrandProfileInput(req.body);
+      if (!parsed.ok) {
+        res.status(400).json({ error: { code: "INVALID_INPUT", message: parsed.error, retryable: false } });
+        return;
+      }
+      const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+      const profile = {
+        id: `brand_${crypto19.randomBytes(8).toString("hex")}`,
+        ownerUid: auth.uid,
+        name: parsed.data.name,
+        colorPalette: parsed.data.colorPalette || [],
+        typography: parsed.data.typography || {},
+        ...parsed.data.logoRules ? { logoRules: parsed.data.logoRules } : {},
+        ...parsed.data.brandTone ? { brandTone: parsed.data.brandTone } : {},
+        ...parsed.data.targetAudience ? { targetAudience: parsed.data.targetAudience } : {},
+        ...parsed.data.designGuidelines ? { designGuidelines: parsed.data.designGuidelines } : {},
+        referenceExamples: (parsed.data.referenceExamples || []).map((r, i) => ({
+          id: r.id || `ref_${i + 1}`,
+          title: r.title,
+          summary: r.summary,
+          ...r.url ? { url: r.url } : {}
+        })),
+        createdAt: nowIso,
+        updatedAt: nowIso
+      };
+      const saved = await getOmniaPersistence().saveBrandProfile(auth.uid, profile);
+      res.status(201).json({ profile: saved });
+    } catch (err) {
+      sendError(res, err);
+    }
+  });
+  app.put("/api/brand-profiles/:id", botIdProtectionMiddleware, async (req, res) => {
+    try {
+      const auth = await resolveVerifiedUser(req, { required: true, requireVerifiedEmail: true });
+      if (!auth.ok || !auth.uid) {
+        res.status(auth.status || 401).json({ error: { code: auth.code, message: auth.message, retryable: false } });
+        return;
+      }
+      const profileId = req.params.id;
+      if (!isValidSafeId(profileId)) {
+        res.status(400).json({ error: { code: "INVALID_ID", message: "Invalid brand profile ID.", retryable: false } });
+        return;
+      }
+      const existing = await getOmniaPersistence().getBrandProfile(auth.uid, profileId);
+      if (!existing) {
+        res.status(404).json({ error: { code: "NOT_FOUND", message: "Brand profile not found.", retryable: false } });
+        return;
+      }
+      const parsed = validateBrandProfileInput(req.body);
+      if (!parsed.ok) {
+        res.status(400).json({ error: { code: "INVALID_INPUT", message: parsed.error, retryable: false } });
+        return;
+      }
+      const updated = {
+        id: existing.id,
+        ownerUid: auth.uid,
+        name: parsed.data.name,
+        colorPalette: parsed.data.colorPalette || [],
+        typography: parsed.data.typography || {},
+        ...parsed.data.logoRules ? { logoRules: parsed.data.logoRules } : {},
+        ...parsed.data.brandTone ? { brandTone: parsed.data.brandTone } : {},
+        ...parsed.data.targetAudience ? { targetAudience: parsed.data.targetAudience } : {},
+        ...parsed.data.designGuidelines ? { designGuidelines: parsed.data.designGuidelines } : {},
+        referenceExamples: (parsed.data.referenceExamples || []).map((r, i) => ({
+          id: r.id || `ref_${i + 1}`,
+          title: r.title,
+          summary: r.summary,
+          ...r.url ? { url: r.url } : {}
+        })),
+        createdAt: existing.createdAt,
+        updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+      };
+      const saved = await getOmniaPersistence().saveBrandProfile(auth.uid, updated);
+      res.json({ profile: saved });
+    } catch (err) {
+      sendError(res, err);
+    }
+  });
+  app.delete("/api/brand-profiles/:id", async (req, res) => {
+    try {
+      const auth = await resolveVerifiedUser(req, { required: true, requireVerifiedEmail: true });
+      if (!auth.ok || !auth.uid) {
+        res.status(auth.status || 401).json({ error: { code: auth.code, message: auth.message, retryable: false } });
+        return;
+      }
+      const profileId = req.params.id;
+      if (!isValidSafeId(profileId)) {
+        res.status(400).json({ error: { code: "INVALID_ID", message: "Invalid brand profile ID.", retryable: false } });
+        return;
+      }
+      const deleted = await getOmniaPersistence().deleteBrandProfile(auth.uid, profileId);
+      if (!deleted) {
+        res.status(404).json({ error: { code: "NOT_FOUND", message: "Brand profile not found.", retryable: false } });
+        return;
+      }
+      res.json({ deleted: true, id: profileId });
+    } catch (err) {
+      sendError(res, err);
+    }
+  });
+  app.post("/api/omnia/plans", botIdProtectionMiddleware, async (req, res) => {
+    try {
+      const auth = await resolveVerifiedUser(req, { required: true, requireVerifiedEmail: true });
+      if (!auth.ok || !auth.uid) {
+        res.status(auth.status || 401).json({ error: { code: auth.code, message: auth.message, retryable: false } });
+        return;
+      }
+      const rawPlan = req.body?.plan ?? req.body;
+      const validated = validateOmniaPlan(rawPlan, { allowAdultTools: true });
+      if (!validated.ok) {
+        res.status(400).json({ error: { code: "INVALID_PLAN", message: validated.error, retryable: false } });
+        return;
+      }
+      let brandContext = null;
+      if (validated.plan.brandProfileId) {
+        const bp = await getOmniaPersistence().getBrandProfile(auth.uid, validated.plan.brandProfileId);
+        brandContext = summarizeBrandProfile(bp);
+      }
+      const planToSave = {
+        ...sanitizePlanAfterStepEdit(validated.plan, validated.plan.steps),
+        ownerUid: auth.uid,
+        brandProfileContext: brandContext,
+        brandProfileId: brandContext ? brandContext.profileId : null,
+        updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+      };
+      const saved = await getOmniaPersistence().savePlan(auth.uid, planToSave);
+      res.status(201).json({ plan: saved });
+    } catch (err) {
+      sendError(res, err);
+    }
+  });
+  app.get("/api/omnia/plans", async (req, res) => {
+    try {
+      const auth = await resolveVerifiedUser(req, { required: true, requireVerifiedEmail: true });
+      if (!auth.ok || !auth.uid) {
+        res.status(auth.status || 401).json({ error: { code: auth.code, message: auth.message, retryable: false } });
+        return;
+      }
+      const limitNum = parseInt(String(req.query?.limit || "20"), 10);
+      const plans = await getOmniaPersistence().listPlans(auth.uid, Number.isFinite(limitNum) ? limitNum : 20);
+      res.json({ plans });
+    } catch (err) {
+      sendError(res, err);
+    }
+  });
+  app.post("/api/omnia/executions", botIdProtectionMiddleware, async (req, res) => {
+    try {
+      const auth = await resolveVerifiedUser(req, { required: true, requireVerifiedEmail: true });
+      if (!auth.ok || !auth.uid) {
+        res.status(auth.status || 401).json({ error: { code: auth.code, message: auth.message, retryable: false } });
+        return;
+      }
+      const quotaStore = getOmniaQuotaStore();
+      const allowed = await quotaStore.checkRateLimit("exec_create", `u:${auth.uid}`, 15, 6e4);
+      if (!allowed) {
+        res.status(429).json({ error: { code: "RATE_LIMITED", message: "Too many execution starts. Please wait briefly.", retryable: true } });
+        return;
+      }
+      const rawPlan = req.body?.plan;
+      const validated = validateOmniaPlan(rawPlan, { allowAdultTools: true });
+      if (!validated.ok) {
+        res.status(400).json({ error: { code: "INVALID_PLAN", message: validated.error, retryable: false } });
+        return;
+      }
+      const enabledSteps = validated.plan.steps.filter((s) => s.enabled);
+      if (enabledSteps.length === 0) {
+        res.status(400).json({
+          error: {
+            code: "NO_ENABLED_STEPS",
+            message: "Enable at least one step before running this plan.",
+            retryable: false
+          }
+        });
+        return;
+      }
+      const dagCheck = validateDagTopologicalOrder(validated.plan.steps, { enabledOnly: true });
+      if (!dagCheck.ok) {
+        res.status(400).json({ error: { code: "INVALID_DAG", message: dagCheck.error, retryable: false } });
+        return;
+      }
+      const quota = await quotaStore.getSnapshot(auth.uid);
+      const recalculated = sanitizePlanAfterStepEdit(validated.plan, validated.plan.steps);
+      if (recalculated.estimatedTotalUnits > quota.dailyRemaining) {
+        res.status(429).json({
+          error: {
+            code: "QUOTA_EXCEEDED",
+            message: `This plan needs ${recalculated.estimatedTotalUnits} units, but only ${quota.dailyRemaining} remain in today's daily quota.`,
+            retryable: false
+          }
+        });
+        return;
+      }
+      if (recalculated.estimatedTotalUnits > quota.projectLimit) {
+        res.status(429).json({
+          error: {
+            code: "QUOTA_EXCEEDED",
+            message: `This plan needs ${recalculated.estimatedTotalUnits} units, exceeding the per-project cap of ${quota.projectLimit}. Disable steps to fit within the limit.`,
+            retryable: false
+          }
+        });
+        return;
+      }
+      const persistence = getOmniaPersistence();
+      let brandContext = null;
+      if (recalculated.brandProfileId) {
+        const bp = await persistence.getBrandProfile(auth.uid, recalculated.brandProfileId);
+        brandContext = summarizeBrandProfile(bp);
+      }
+      const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+      const executionId = `exec_${crypto19.randomBytes(8).toString("hex")}`;
+      const autonomyMode = isOmniaAutonomyMode(req.body?.autonomyMode) ? req.body.autonomyMode : recalculated.autonomyMode || OMNIA_DEFAULT_AUTONOMY_MODE;
+      const planSnapshot = {
+        ...recalculated,
+        ownerUid: auth.uid,
+        brandProfileContext: brandContext,
+        brandProfileId: brandContext ? brandContext.profileId : null,
+        autonomyMode,
+        updatedAt: nowIso
+      };
+      const stepStates = {};
+      for (const s of planSnapshot.steps) {
+        stepStates[s.stepId] = {
+          stepId: s.stepId,
+          status: s.enabled ? "pending" : "skipped",
+          attempts: 0,
+          versionCount: 0
+        };
+      }
+      const execution = {
+        executionId,
+        planId: planSnapshot.planId,
+        ownerUid: auth.uid,
+        goal: planSnapshot.goal,
+        intent: planSnapshot.intent,
+        status: "running",
+        autonomyMode,
+        brandProfileId: planSnapshot.brandProfileId,
+        brandProfileContext: brandContext,
+        planSnapshot,
+        stepStates,
+        steeringNotes: [],
+        pendingMaterialChange: null,
+        reservedUnits: 0,
+        consumedUnits: 0,
+        model: OMNIA_AGENT_MODEL,
+        createdAt: nowIso,
+        updatedAt: nowIso
+      };
+      await persistence.savePlan(auth.uid, planSnapshot);
+      const savedExec = await persistence.saveExecution(auth.uid, execution);
+      const projectQuota = await quotaStore.getSnapshot(auth.uid, executionId);
+      res.status(201).json({ execution: savedExec, quota: projectQuota });
+    } catch (err) {
+      sendError(res, err);
+    }
+  });
+  app.get("/api/omnia/executions", async (req, res) => {
+    try {
+      const auth = await resolveVerifiedUser(req, { required: true, requireVerifiedEmail: true });
+      if (!auth.ok || !auth.uid) {
+        res.status(auth.status || 401).json({ error: { code: auth.code, message: auth.message, retryable: false } });
+        return;
+      }
+      const limitNum = parseInt(String(req.query?.limit || "20"), 10);
+      const executions = await getOmniaPersistence().listExecutions(
+        auth.uid,
+        Number.isFinite(limitNum) ? limitNum : 20
+      );
+      res.json({ executions });
+    } catch (err) {
+      sendError(res, err);
+    }
+  });
+  app.get("/api/omnia/executions/:id", async (req, res) => {
+    try {
+      const auth = await resolveVerifiedUser(req, { required: true, requireVerifiedEmail: true });
+      if (!auth.ok || !auth.uid) {
+        res.status(auth.status || 401).json({ error: { code: auth.code, message: auth.message, retryable: false } });
+        return;
+      }
+      const executionId = req.params.id;
+      if (!isValidSafeId(executionId)) {
+        res.status(400).json({ error: { code: "INVALID_ID", message: "Invalid execution ID.", retryable: false } });
+        return;
+      }
+      const persistence = getOmniaPersistence();
+      const execution = await persistence.getExecution(auth.uid, executionId);
+      if (!execution) {
+        res.status(404).json({ error: { code: "NOT_FOUND", message: "Execution not found.", retryable: false } });
+        return;
+      }
+      const versions = await persistence.listVersions(auth.uid, executionId);
+      const quota = await getOmniaQuotaStore().getSnapshot(auth.uid, executionId);
+      res.json({ execution, versions, quota });
+    } catch (err) {
+      sendError(res, err);
+    }
+  });
+  app.post("/api/omnia/executions/:id/step", botIdProtectionMiddleware, async (req, res) => {
+    const executionId = req.params.id;
+    let lockToken = null;
+    let activeReservation = null;
+    const quotaStore = getOmniaQuotaStore();
+    const persistence = getOmniaPersistence();
+    try {
+      const auth = await resolveVerifiedUser(req, { required: true, requireVerifiedEmail: true });
+      if (!auth.ok || !auth.uid) {
+        res.status(auth.status || 401).json({ error: { code: auth.code, message: auth.message, retryable: false } });
+        return;
+      }
+      if (!isValidSafeId(executionId)) {
+        res.status(400).json({ error: { code: "INVALID_ID", message: "Invalid execution ID.", retryable: false } });
+        return;
+      }
+      const stepId = req.body?.stepId;
+      const idempotencyKey = req.body?.idempotencyKey;
+      if (!isValidSafeId(stepId)) {
+        res.status(400).json({ error: { code: "INVALID_STEP_ID", message: "Valid stepId is required.", retryable: false } });
+        return;
+      }
+      if (!isValidSafeId(idempotencyKey) || idempotencyKey.length < 8) {
+        res.status(400).json({
+          error: {
+            code: "INVALID_IDEMPOTENCY_KEY",
+            message: "A valid idempotencyKey (8\u2013128 chars) is required for step execution.",
+            retryable: false
+          }
+        });
+        return;
+      }
+      const allowed = await quotaStore.checkRateLimit("exec_step", `u:${auth.uid}`, 20, 6e4);
+      if (!allowed) {
+        res.status(429).json({ error: { code: "RATE_LIMITED", message: "Too many step executions. Please pause briefly.", retryable: true } });
+        return;
+      }
+      const replay = await quotaStore.getIdempotency(auth.uid, idempotencyKey);
+      if (replay && replay.status === "completed") {
+        const existingExec = await persistence.getExecution(auth.uid, executionId);
+        const existingVer = existingExec ? await persistence.getVersion(auth.uid, executionId, replay.versionId) : null;
+        if (existingExec && existingVer) {
+          const quota2 = await quotaStore.getSnapshot(auth.uid, executionId);
+          res.json({ execution: existingExec, version: existingVer, quota: quota2, idempotentReplay: true });
+          return;
+        }
+      }
+      const lock = await quotaStore.acquireLock(executionId);
+      if (!lock) {
+        res.status(409).json({
+          error: {
+            code: "EXECUTION_STEP_IN_PROGRESS",
+            message: "Another step in this execution is currently running. Please wait.",
+            retryable: true
+          }
+        });
+        return;
+      }
+      lockToken = lock.token;
+      const execution = await persistence.getExecution(auth.uid, executionId);
+      if (!execution) {
+        res.status(404).json({ error: { code: "NOT_FOUND", message: "Execution not found.", retryable: false } });
+        return;
+      }
+      if (execution.status === "stopped") {
+        res.status(409).json({ error: { code: "EXECUTION_STOPPED", message: "This execution was stopped.", retryable: false } });
+        return;
+      }
+      if (execution.pendingMaterialChange) {
+        res.status(409).json({
+          error: {
+            code: "APPROVAL_REQUIRED",
+            message: "Review and approve or reject the pending material change before continuing.",
+            retryable: false
+          }
+        });
+        return;
+      }
+      const step = execution.planSnapshot.steps.find((s) => s.stepId === stepId);
+      if (!step || !step.enabled) {
+        res.status(400).json({ error: { code: "STEP_NOT_EXECUTABLE", message: "Requested step does not exist or is disabled.", retryable: false } });
+        return;
+      }
+      const currentStepState = execution.stepStates[stepId];
+      if (currentStepState?.status === "completed" && req.body?.allowRetry !== true) {
+        const existingVersions = await persistence.listVersions(auth.uid, executionId);
+        const latestVer = existingVersions.find((v) => v.versionId === currentStepState.activeVersionId) || null;
+        const quota2 = await quotaStore.getSnapshot(auth.uid, executionId);
+        res.json({ execution, version: latestVer, quota: quota2, idempotentReplay: true });
+        return;
+      }
+      const stepMap = new Map(execution.planSnapshot.steps.map((s) => [s.stepId, s]));
+      for (const depId of step.dependencies) {
+        const depStep = stepMap.get(depId);
+        if (!depStep || !depStep.enabled) continue;
+        const depState = execution.stepStates[depId];
+        if (!depState || depState.status !== "completed" && depState.status !== "skipped") {
+          res.status(409).json({
+            error: {
+              code: "DEPENDENCY_NOT_READY",
+              message: `Dependency "${depStep.title}" must complete before running "${step.title}".`,
+              retryable: false
+            }
+          });
+          return;
+        }
+      }
+      const toolDef = OMNIA_LIVE_TOOL_REGISTRY[step.toolId];
+      if (!toolDef) {
+        res.status(400).json({
+          error: {
+            code: "UNAVAILABLE_TOOL",
+            message: "Requested step tool is not live or available.",
+            retryable: false
+          }
+        });
+        return;
+      }
+      if (toolDef.adultOnly) {
+        const ageGate = await enforceFeatureAccessForRequest(req, "unrestricted_creative_studio");
+        if (!ageGate.allowed) {
+          res.status(ageGate.status || 403).json({
+            error: {
+              code: ageGate.code || "AGE_ASSURANCE_ACCESS_DENIED",
+              message: ageGate.message || "This tool requires verified adult access.",
+              retryable: false
+            }
+          });
+          return;
+        }
+      }
+      const unitCost = toolDef.unitCost;
+      const reservation = await quotaStore.reserve({
+        ownerUid: auth.uid,
+        executionId,
+        stepId,
+        units: unitCost
+      });
+      if (!reservation.ok) {
+        await persistence.appendQuotaAuditLog(auth.uid, {
+          eventId: `qaud_${crypto19.randomBytes(8).toString("hex")}`,
+          ownerUid: auth.uid,
+          executionId,
+          stepId,
+          eventType: "REJECTED_LIMIT",
+          units: unitCost,
+          dailyBucket: reservation.dailyBucket,
+          dailyUsedAfter: reservation.dailyUsed,
+          dailyReservedAfter: reservation.dailyReserved,
+          projectUsedAfter: reservation.projectUsed,
+          toolId: step.toolId,
+          model: OMNIA_AGENT_MODEL,
+          timestamp: (/* @__PURE__ */ new Date()).toISOString()
+        });
+        res.status(429).json({
+          error: {
+            code: "QUOTA_EXCEEDED",
+            message: reservation.reason === "PROJECT_QUOTA_EXCEEDED" ? "Per-project quota limit reached for this execution." : "Daily Omnia quota limit reached. Resets at 00:00 UTC.",
+            retryable: false
+          }
+        });
+        return;
+      }
+      activeReservation = {
+        reservationId: reservation.reservationId,
+        dailyBucket: reservation.dailyBucket,
+        units: unitCost,
+        ownerUid: auth.uid,
+        stepId
+      };
+      await persistence.appendQuotaAuditLog(auth.uid, {
+        eventId: `qaud_${crypto19.randomBytes(8).toString("hex")}`,
+        ownerUid: auth.uid,
+        executionId,
+        stepId,
+        reservationId: reservation.reservationId,
+        eventType: "RESERVE",
+        units: unitCost,
+        dailyBucket: reservation.dailyBucket,
+        dailyUsedAfter: reservation.dailyUsed,
+        dailyReservedAfter: reservation.dailyReserved,
+        projectUsedAfter: reservation.projectUsed,
+        toolId: step.toolId,
+        model: OMNIA_AGENT_MODEL,
+        timestamp: (/* @__PURE__ */ new Date()).toISOString()
+      });
+      const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+      execution.status = "running";
+      execution.reservedUnits = reservation.projectReserved;
+      execution.stepStates[stepId] = {
+        stepId,
+        status: "running",
+        attempts: (currentStepState?.attempts || 0) + 1,
+        idempotencyKey,
+        activeVersionId: currentStepState?.activeVersionId,
+        versionCount: currentStepState?.versionCount || 0,
+        startedAt: nowIso
+      };
+      execution.updatedAt = nowIso;
+      await persistence.saveExecution(auth.uid, execution);
+      const allVersions = await persistence.listVersions(auth.uid, executionId);
+      const dependencyOutputs = [];
+      for (const depId of step.dependencies) {
+        const depStep = stepMap.get(depId);
+        const depState = execution.stepStates[depId];
+        if (!depStep || !depStep.enabled || !depState?.activeVersionId) continue;
+        const depMeta = allVersions.find((v) => v.versionId === depState.activeVersionId);
+        if (!depMeta) continue;
+        const artifact = await persistence.readArtifactObject(auth.uid, depMeta.storagePath);
+        dependencyOutputs.push({
+          stepId: depId,
+          title: depStep.title,
+          format: depMeta.format,
+          content: artifact.content.toString("utf8")
+        });
+      }
+      const generated = await executeOmniaStep({
+        goal: execution.goal,
+        step,
+        dependencyOutputs,
+        brandProfileContext: execution.brandProfileContext,
+        steeringNotes: execution.steeringNotes
+      });
+      const stepExistingCount = allVersions.filter((v) => v.stepId === stepId).length;
+      const versionNumber = stepExistingCount + 1;
+      const versionId = `ver_${crypto19.randomBytes(8).toString("hex")}`;
+      const contentBuffer = Buffer.from(generated.content, "utf8");
+      const stored = await persistence.writeArtifactObject({
+        ownerUid: auth.uid,
+        executionId,
+        stepId,
+        versionId,
+        versionNumber,
+        format: generated.format,
+        content: contentBuffer
+      });
+      const completedIso = (/* @__PURE__ */ new Date()).toISOString();
+      const versionMeta = {
+        versionId,
+        executionId,
+        stepId,
+        ownerUid: auth.uid,
+        versionNumber,
+        parentVersionId: currentStepState?.activeVersionId || null,
+        format: generated.format,
+        label: versionNumber === 1 ? "Original" : `Retry v${versionNumber}`,
+        isOriginal: versionNumber === 1,
+        storagePath: stored.storagePath,
+        contentType: stored.contentType,
+        byteSize: stored.byteSize,
+        sha256: stored.sha256,
+        previewSnippet: buildPreviewSnippet(generated.content),
+        sources: generated.sources,
+        brandProfileId: execution.brandProfileId || null,
+        model: OMNIA_AGENT_MODEL,
+        createdAt: completedIso
+      };
+      await persistence.createVersionMeta(auth.uid, versionMeta);
+      const settled = await quotaStore.settle({
+        ownerUid: auth.uid,
+        executionId,
+        reservationId: activeReservation.reservationId,
+        dailyBucket: activeReservation.dailyBucket,
+        units: activeReservation.units
+      });
+      activeReservation = null;
+      await persistence.appendQuotaAuditLog(auth.uid, {
+        eventId: `qaud_${crypto19.randomBytes(8).toString("hex")}`,
+        ownerUid: auth.uid,
+        executionId,
+        stepId,
+        reservationId: reservation.reservationId,
+        eventType: "SETTLE",
+        units: unitCost,
+        dailyBucket: reservation.dailyBucket,
+        dailyUsedAfter: settled.dailyUsed,
+        dailyReservedAfter: settled.dailyReserved,
+        projectUsedAfter: settled.projectUsed,
+        toolId: step.toolId,
+        model: OMNIA_AGENT_MODEL,
+        timestamp: completedIso
+      });
+      await quotaStore.setIdempotency(auth.uid, idempotencyKey, {
+        status: "completed",
+        versionId,
+        httpStatus: 200,
+        completedAt: completedIso
+      });
+      execution.stepStates[stepId] = {
+        stepId,
+        status: "completed",
+        attempts: execution.stepStates[stepId].attempts,
+        idempotencyKey,
+        activeVersionId: versionId,
+        versionCount: versionNumber,
+        startedAt: nowIso,
+        completedAt: completedIso
+      };
+      execution.consumedUnits = settled.projectUsed;
+      execution.reservedUnits = settled.projectReserved;
+      execution.status = computeNextExecutionStatus(execution);
+      execution.updatedAt = completedIso;
+      const updatedExec = await persistence.saveExecution(auth.uid, execution);
+      const quota = await quotaStore.getSnapshot(auth.uid, executionId);
+      res.json({ execution: updatedExec, version: versionMeta, quota, idempotentReplay: false });
+    } catch (err) {
+      if (activeReservation) {
+        try {
+          const released = await quotaStore.release({
+            ownerUid: activeReservation.ownerUid,
+            executionId,
+            reservationId: activeReservation.reservationId,
+            dailyBucket: activeReservation.dailyBucket,
+            units: activeReservation.units
+          });
+          await persistence.appendQuotaAuditLog(activeReservation.ownerUid, {
+            eventId: `qaud_${crypto19.randomBytes(8).toString("hex")}`,
+            ownerUid: activeReservation.ownerUid,
+            executionId,
+            stepId: activeReservation.stepId,
+            reservationId: activeReservation.reservationId,
+            eventType: "RELEASE",
+            units: activeReservation.units,
+            dailyBucket: activeReservation.dailyBucket,
+            dailyUsedAfter: released.dailyUsed,
+            dailyReservedAfter: released.dailyReserved,
+            projectUsedAfter: released.projectUsed,
+            model: OMNIA_AGENT_MODEL,
+            timestamp: (/* @__PURE__ */ new Date()).toISOString()
+          });
+          const execToUpdate = await persistence.getExecution(activeReservation.ownerUid, executionId);
+          if (execToUpdate) {
+            const st = execToUpdate.stepStates[activeReservation.stepId];
+            if (st) {
+              execToUpdate.stepStates[activeReservation.stepId] = {
+                ...st,
+                status: "failed",
+                error: err instanceof Error ? err.message.slice(0, 260) : "Step execution failed."
+              };
+            }
+            execToUpdate.reservedUnits = released.projectReserved;
+            execToUpdate.status = "failed";
+            execToUpdate.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
+            await persistence.saveExecution(activeReservation.ownerUid, execToUpdate);
+          }
+        } catch (releaseErr) {
+          console.error("[OmniaAgentRoutes] Failed to release reservation after step error:", releaseErr);
+        }
+      }
+      sendError(res, err);
+    } finally {
+      if (lockToken) {
+        await quotaStore.releaseLock(executionId, lockToken);
+      }
+    }
+  });
+  app.post("/api/omnia/executions/:id/control", botIdProtectionMiddleware, async (req, res) => {
+    try {
+      const auth = await resolveVerifiedUser(req, { required: true, requireVerifiedEmail: true });
+      if (!auth.ok || !auth.uid) {
+        res.status(auth.status || 401).json({ error: { code: auth.code, message: auth.message, retryable: false } });
+        return;
+      }
+      const executionId = req.params.id;
+      if (!isValidSafeId(executionId)) {
+        res.status(400).json({ error: { code: "INVALID_ID", message: "Invalid execution ID.", retryable: false } });
+        return;
+      }
+      const persistence = getOmniaPersistence();
+      const execution = await persistence.getExecution(auth.uid, executionId);
+      if (!execution) {
+        res.status(404).json({ error: { code: "NOT_FOUND", message: "Execution not found.", retryable: false } });
+        return;
+      }
+      const action = String(req.body?.action || "");
+      const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+      if (action === "pause") {
+        execution.status = "paused";
+      } else if (action === "resume") {
+        if (execution.status === "stopped") {
+          res.status(409).json({ error: { code: "EXECUTION_STOPPED", message: "Stopped executions cannot resume.", retryable: false } });
+          return;
+        }
+        if (isOmniaAutonomyMode(req.body?.autonomyMode)) {
+          execution.autonomyMode = req.body.autonomyMode;
+        }
+        execution.status = execution.pendingMaterialChange ? "awaiting_approval" : "running";
+      } else if (action === "stop") {
+        execution.status = "stopped";
+        execution.pendingMaterialChange = null;
+        for (const s of execution.planSnapshot.steps) {
+          if (execution.stepStates[s.stepId]?.status === "pending") {
+            execution.stepStates[s.stepId].status = "skipped";
+          }
+        }
+      } else if (action === "retry") {
+        const stepId = req.body?.stepId;
+        if (!isValidSafeId(stepId) || !execution.stepStates[stepId]) {
+          res.status(400).json({ error: { code: "INVALID_STEP_ID", message: "Valid stepId is required to retry.", retryable: false } });
+          return;
+        }
+        execution.stepStates[stepId] = {
+          ...execution.stepStates[stepId],
+          status: "pending",
+          error: void 0
+        };
+        execution.status = "running";
+      } else if (action === "steer") {
+        const note = cleanText(req.body?.note, 800);
+        if (!note) {
+          res.status(400).json({ error: { code: "INVALID_INPUT", message: "Steering note is required.", retryable: false } });
+          return;
+        }
+        const isMaterial = Boolean(req.body?.materialChange) || /\b(change\s+brand|new\s+audience|switch\s+format|pivot|completely\s+different|replace\s+all|redesign\s+everything)\b/i.test(note);
+        const steeringId = `steer_${crypto19.randomBytes(6).toString("hex")}`;
+        if (isMaterial) {
+          const pendingStepIds = execution.planSnapshot.steps.filter((s) => s.enabled && execution.stepStates[s.stepId]?.status === "pending").map((s) => s.stepId);
+          execution.pendingMaterialChange = {
+            id: steeringId,
+            summary: `Steering change affects ${pendingStepIds.length} upcoming step(s).`,
+            reason: note,
+            affectedStepIds: pendingStepIds,
+            steeringNote: note,
+            createdAt: nowIso
+          };
+          execution.status = "awaiting_approval";
+        } else {
+          execution.steeringNotes = [
+            ...execution.steeringNotes.slice(-19),
+            { id: steeringId, note, materialChange: false, approved: true, createdAt: nowIso }
+          ];
+        }
+      } else if (action === "approve_change") {
+        if (execution.pendingMaterialChange?.steeringNote) {
+          execution.steeringNotes = [
+            ...execution.steeringNotes.slice(-19),
+            {
+              id: execution.pendingMaterialChange.id,
+              note: execution.pendingMaterialChange.steeringNote,
+              materialChange: true,
+              approved: true,
+              createdAt: nowIso
+            }
+          ];
+        }
+        execution.pendingMaterialChange = null;
+        execution.status = "running";
+      } else if (action === "reject_change") {
+        execution.pendingMaterialChange = null;
+        execution.status = computeNextExecutionStatus(execution);
+      } else {
+        res.status(400).json({ error: { code: "INVALID_ACTION", message: `Unsupported control action: ${action}`, retryable: false } });
+        return;
+      }
+      if (isOmniaAutonomyMode(req.body?.autonomyMode)) {
+        execution.autonomyMode = req.body.autonomyMode;
+      }
+      execution.updatedAt = nowIso;
+      const saved = await persistence.saveExecution(auth.uid, execution);
+      const quota = await getOmniaQuotaStore().getSnapshot(auth.uid, executionId);
+      res.json({ execution: saved, quota });
+    } catch (err) {
+      sendError(res, err);
+    }
+  });
+  app.post("/api/omnia/executions/:id/outputs/:stepId/revise", botIdProtectionMiddleware, async (req, res) => {
+    const executionId = req.params.id;
+    const stepId = req.params.stepId;
+    let activeReservation = null;
+    const quotaStore = getOmniaQuotaStore();
+    const persistence = getOmniaPersistence();
+    try {
+      const auth = await resolveVerifiedUser(req, { required: true, requireVerifiedEmail: true });
+      if (!auth.ok || !auth.uid) {
+        res.status(auth.status || 401).json({ error: { code: auth.code, message: auth.message, retryable: false } });
+        return;
+      }
+      if (!isValidSafeId(executionId) || !isValidSafeId(stepId)) {
+        res.status(400).json({ error: { code: "INVALID_ID", message: "Invalid execution or step ID.", retryable: false } });
+        return;
+      }
+      const execution = await persistence.getExecution(auth.uid, executionId);
+      if (!execution) {
+        res.status(404).json({ error: { code: "NOT_FOUND", message: "Execution not found.", retryable: false } });
+        return;
+      }
+      const step = execution.planSnapshot.steps.find((s) => s.stepId === stepId);
+      if (!step) {
+        res.status(404).json({ error: { code: "NOT_FOUND", message: "Step not found in execution.", retryable: false } });
+        return;
+      }
+      const allVersions = await persistence.listVersions(auth.uid, executionId);
+      const stepVersions = allVersions.filter((v) => v.stepId === stepId);
+      const parentVer = stepVersions[stepVersions.length - 1] || null;
+      const versionNumber = stepVersions.length + 1;
+      const mode = req.body?.mode === "regenerate" ? "regenerate" : "manual_edit";
+      const label = cleanText(req.body?.label, 80) || (mode === "regenerate" ? `Revision ${versionNumber} (AI)` : `Revision ${versionNumber} (Edited)`);
+      const targetFormat = isOmniaOutputFormat(req.body?.format) ? req.body.format : step.outputFormat;
+      let nextContent = "";
+      let sources = parentVer?.sources || [];
+      if (mode === "manual_edit") {
+        if (typeof req.body?.content !== "string" || req.body.content.trim().length === 0) {
+          res.status(400).json({ error: { code: "INVALID_INPUT", message: "Revision content is required.", retryable: false } });
+          return;
+        }
+        nextContent = req.body.content.slice(0, 2e5);
+        if (targetFormat === "svg") {
+          nextContent = sanitizeSvgMarkup(nextContent);
+        }
+      } else {
+        const instructions = cleanText(req.body?.instructions, 1200);
+        if (!instructions) {
+          res.status(400).json({ error: { code: "INVALID_INPUT", message: "Revision instructions are required to regenerate.", retryable: false } });
+          return;
+        }
+        const unitCost = 1;
+        const reservation = await quotaStore.reserve({
+          ownerUid: auth.uid,
+          executionId,
+          stepId,
+          units: unitCost
+        });
+        if (!reservation.ok) {
+          res.status(429).json({
+            error: {
+              code: "QUOTA_EXCEEDED",
+              message: "Not enough remaining quota to regenerate this revision.",
+              retryable: false
+            }
+          });
+          return;
+        }
+        activeReservation = {
+          reservationId: reservation.reservationId,
+          dailyBucket: reservation.dailyBucket,
+          units: unitCost,
+          ownerUid: auth.uid
+        };
+        const priorContent = parentVer ? (await persistence.readArtifactObject(auth.uid, parentVer.storagePath)).content.toString("utf8") : "";
+        const regenerated = await executeOmniaStep({
+          goal: execution.goal,
+          step: { ...step, outputFormat: targetFormat },
+          dependencyOutputs: [],
+          brandProfileContext: execution.brandProfileContext,
+          steeringNotes: execution.steeringNotes,
+          revisionInstructions: instructions,
+          priorContent
+        });
+        nextContent = regenerated.content;
+        sources = regenerated.sources.length > 0 ? regenerated.sources : sources;
+      }
+      const versionId = `ver_${crypto19.randomBytes(8).toString("hex")}`;
+      const stored = await persistence.writeArtifactObject({
+        ownerUid: auth.uid,
+        executionId,
+        stepId,
+        versionId,
+        versionNumber,
+        format: targetFormat,
+        content: Buffer.from(nextContent, "utf8")
+      });
+      const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+      const versionMeta = {
+        versionId,
+        executionId,
+        stepId,
+        ownerUid: auth.uid,
+        versionNumber,
+        parentVersionId: parentVer?.versionId || null,
+        format: targetFormat,
+        label,
+        isOriginal: false,
+        storagePath: stored.storagePath,
+        contentType: stored.contentType,
+        byteSize: stored.byteSize,
+        sha256: stored.sha256,
+        previewSnippet: buildPreviewSnippet(nextContent),
+        sources,
+        brandProfileId: execution.brandProfileId || null,
+        model: OMNIA_AGENT_MODEL,
+        createdAt: nowIso
+      };
+      await persistence.createVersionMeta(auth.uid, versionMeta);
+      if (activeReservation) {
+        const settled = await quotaStore.settle({
+          ownerUid: auth.uid,
+          executionId,
+          reservationId: activeReservation.reservationId,
+          dailyBucket: activeReservation.dailyBucket,
+          units: activeReservation.units
+        });
+        await persistence.appendQuotaAuditLog(auth.uid, {
+          eventId: `qaud_${crypto19.randomBytes(8).toString("hex")}`,
+          ownerUid: auth.uid,
+          executionId,
+          stepId,
+          reservationId: activeReservation.reservationId,
+          eventType: "SETTLE",
+          units: activeReservation.units,
+          dailyBucket: activeReservation.dailyBucket,
+          dailyUsedAfter: settled.dailyUsed,
+          dailyReservedAfter: settled.dailyReserved,
+          projectUsedAfter: settled.projectUsed,
+          toolId: step.toolId,
+          model: OMNIA_AGENT_MODEL,
+          timestamp: nowIso
+        });
+        execution.consumedUnits = settled.projectUsed;
+        activeReservation = null;
+      }
+      if (execution.stepStates[stepId]) {
+        execution.stepStates[stepId] = {
+          ...execution.stepStates[stepId],
+          activeVersionId: versionId,
+          versionCount: versionNumber
+        };
+      }
+      execution.updatedAt = nowIso;
+      await persistence.saveExecution(auth.uid, execution);
+      const quota = await quotaStore.getSnapshot(auth.uid, executionId);
+      res.status(201).json({ version: versionMeta, quota });
+    } catch (err) {
+      if (activeReservation) {
+        try {
+          await quotaStore.release({
+            ownerUid: activeReservation.ownerUid,
+            executionId,
+            reservationId: activeReservation.reservationId,
+            dailyBucket: activeReservation.dailyBucket,
+            units: activeReservation.units
+          });
+        } catch {
+        }
+      }
+      sendError(res, err);
+    }
+  });
+  app.get("/api/omnia/executions/:id/versions/:versionId/content", async (req, res) => {
+    try {
+      const auth = await resolveVerifiedUser(req, { required: true, requireVerifiedEmail: true });
+      if (!auth.ok || !auth.uid) {
+        res.status(auth.status || 401).json({ error: { code: auth.code, message: auth.message, retryable: false } });
+        return;
+      }
+      const { id: executionId, versionId } = req.params;
+      if (!isValidSafeId(executionId) || !isValidSafeId(versionId)) {
+        res.status(400).json({ error: { code: "INVALID_ID", message: "Invalid identifier.", retryable: false } });
+        return;
+      }
+      const persistence = getOmniaPersistence();
+      const meta = await persistence.getVersion(auth.uid, executionId, versionId);
+      if (!meta) {
+        res.status(404).json({ error: { code: "NOT_FOUND", message: "Output version not found.", retryable: false } });
+        return;
+      }
+      const file = await persistence.readArtifactObject(auth.uid, meta.storagePath);
+      const ext = OMNIA_FORMAT_EXTENSIONS[meta.format] || "txt";
+      const contentType = OMNIA_FORMAT_CONTENT_TYPES[meta.format] || file.contentType;
+      res.setHeader("Content-Type", contentType);
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      res.setHeader("Cache-Control", "private, no-store");
+      if (meta.format === "html_css" || meta.format === "svg") {
+        res.setHeader(
+          "Content-Security-Policy",
+          "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox"
+        );
+      }
+      if (req.query?.download === "1") {
+        res.setHeader(
+          "Content-Disposition",
+          `attachment; filename="vizra-${meta.stepId}-v${meta.versionNumber}.${ext}"`
+        );
+      }
+      res.send(file.content);
+    } catch (err) {
+      sendError(res, err);
+    }
+  });
+  app.post(
+    "/api/omnia/executions/:id/versions/:versionId/export-png",
+    botIdProtectionMiddleware,
+    async (req, res) => {
+      try {
+        const auth = await resolveVerifiedUser(req, { required: true, requireVerifiedEmail: true });
+        if (!auth.ok || !auth.uid) {
+          res.status(auth.status || 401).json({ error: { code: auth.code, message: auth.message, retryable: false } });
+          return;
+        }
+        const { id: executionId, versionId: parentVersionId } = req.params;
+        if (!isValidSafeId(executionId) || !isValidSafeId(parentVersionId)) {
+          res.status(400).json({ error: { code: "INVALID_ID", message: "Invalid identifier.", retryable: false } });
+          return;
+        }
+        const rawBase64 = typeof req.body?.pngBase64 === "string" ? req.body.pngBase64.trim() : "";
+        const cleanedB64 = rawBase64.replace(/^data:image\/png;base64,/i, "");
+        if (!cleanedB64) {
+          res.status(400).json({ error: { code: "INVALID_INPUT", message: "PNG base64 data is required.", retryable: false } });
+          return;
+        }
+        const pngBuffer = Buffer.from(cleanedB64, "base64");
+        if (pngBuffer.byteLength < 16 || pngBuffer.byteLength > MAX_PNG_EXPORT_BYTES) {
+          res.status(400).json({
+            error: { code: "INVALID_PNG_SIZE", message: "PNG export must be between 16 bytes and 4 MB.", retryable: false }
+          });
+          return;
+        }
+        if (!pngBuffer.subarray(0, 8).equals(PNG_MAGIC_BYTES)) {
+          res.status(400).json({
+            error: { code: "INVALID_PNG_BYTES", message: "Uploaded bytes failed PNG signature verification.", retryable: false }
+          });
+          return;
+        }
+        const persistence = getOmniaPersistence();
+        const parentMeta = await persistence.getVersion(auth.uid, executionId, parentVersionId);
+        if (!parentMeta) {
+          res.status(404).json({ error: { code: "NOT_FOUND", message: "Source output version not found.", retryable: false } });
+          return;
+        }
+        const allVersions = await persistence.listVersions(auth.uid, executionId);
+        const stepVersions = allVersions.filter((v) => v.stepId === parentMeta.stepId);
+        const versionNumber = stepVersions.length + 1;
+        const versionId = `ver_${crypto19.randomBytes(8).toString("hex")}`;
+        const stored = await persistence.writeArtifactObject({
+          ownerUid: auth.uid,
+          executionId,
+          stepId: parentMeta.stepId,
+          versionId,
+          versionNumber,
+          format: "png_export",
+          content: pngBuffer
+        });
+        const versionMeta = {
+          versionId,
+          executionId,
+          stepId: parentMeta.stepId,
+          ownerUid: auth.uid,
+          versionNumber,
+          parentVersionId,
+          format: "png_export",
+          label: cleanText(req.body?.label, 80) || `Flattened PNG Export (from v${parentMeta.versionNumber})`,
+          isOriginal: false,
+          isFlattenedExport: true,
+          storagePath: stored.storagePath,
+          contentType: "image/png",
+          byteSize: stored.byteSize,
+          sha256: stored.sha256,
+          previewSnippet: "Flattened raster PNG export (not a layered editable document).",
+          sources: parentMeta.sources || [],
+          brandProfileId: parentMeta.brandProfileId || null,
+          model: OMNIA_AGENT_MODEL,
+          createdAt: (/* @__PURE__ */ new Date()).toISOString()
+        };
+        await persistence.createVersionMeta(auth.uid, versionMeta);
+        res.status(201).json({ version: versionMeta });
+      } catch (err) {
+        sendError(res, err);
+      }
+    }
+  );
+}
+
+// src/server/omnia/retrievalOrchestrator.ts
+import crypto21 from "crypto";
+
 // src/server/blog/blogKnowledgeBase.ts
-import crypto16 from "crypto";
+import crypto20 from "crypto";
 var STOPWORDS = /* @__PURE__ */ new Set([
   "the",
   "and",
@@ -59558,7 +62878,7 @@ ${sourcesPart}` : ""
     const nextChunks = [];
     const nextDf = /* @__PURE__ */ new Map();
     let totalTokenLen = 0;
-    const hashBuilder = crypto16.createHash("sha256");
+    const hashBuilder = crypto20.createHash("sha256");
     for (const post of this.getAllPublishedArticles()) {
       hashBuilder.update(`${post.slug}:${post.updatedAt || post.publishedAt}:${post.title}:${post.sections.length}|`);
       const url = `/blog/${post.slug}`;
@@ -59566,9 +62886,9 @@ ${sourcesPart}` : ""
         tokenizeText([post.title, post.primaryKeyword, ...post.secondaryKeywords, post.category, post.series].join(" "), false)
       );
       const pushChunk = (chunkId, sectionId, sectionHeading, chunkType, rawText) => {
-        const cleanText = rawText.trim();
-        if (!cleanText) return;
-        const tokens = tokenizeText(`${post.title} ${sectionHeading} ${cleanText}`, false);
+        const cleanText2 = rawText.trim();
+        if (!cleanText2) return;
+        const tokens = tokenizeText(`${post.title} ${sectionHeading} ${cleanText2}`, false);
         const tf = countTermFrequencies(tokens);
         const headingTokens = new Set(tokenizeText(`${post.title} ${sectionHeading}`, false));
         for (const uniqueTerm of tf.keys()) {
@@ -59586,7 +62906,7 @@ ${sourcesPart}` : ""
           sectionId,
           sectionHeading,
           chunkType,
-          text: cleanText.slice(0, 2600),
+          text: cleanText2.slice(0, 2600),
           tokens: tf,
           tokenCount: Math.max(1, tokens.length),
           headingTokens,
@@ -60084,7 +63404,7 @@ function buildOmniaGroundingDirective(params) {
 var MAX_RETRIEVAL_TRACES = 60;
 var recentRetrievalTraces = [];
 function emitRetrievalTraceLog(trace) {
-  const queryHash = crypto17.createHash("sha256").update(trace.originalQuery || "").digest("hex").slice(0, 12);
+  const queryHash = crypto21.createHash("sha256").update(trace.originalQuery || "").digest("hex").slice(0, 12);
   const safePayload = {
     requestId: trace.requestId,
     timestamp: trace.timestamp,
@@ -60125,7 +63445,7 @@ function emitRetrievalTraceLog(trace) {
 }
 
 // src/server/reliability/trafficController.ts
-import crypto18 from "crypto";
+import crypto22 from "crypto";
 var CapacityBackpressureError = class extends Error {
   constructor(params) {
     super(params.message);
@@ -60201,7 +63521,7 @@ var BoundedFairTrafficController = class {
   }
   computeDuplicateKey(userKey, prompt, mode) {
     const normalized = `${userKey}::${(mode || "quick").toLowerCase()}::${prompt.trim().toLowerCase().slice(0, 400)}`;
-    return crypto18.createHash("sha256").update(normalized).digest("hex").slice(0, 24);
+    return crypto22.createHash("sha256").update(normalized).digest("hex").slice(0, 24);
   }
   checkGlobalWindow(now) {
     const cutoff = now - this.cfg.globalWindowMs;
@@ -60268,7 +63588,7 @@ var BoundedFairTrafficController = class {
         retryAfterSec: 2
       });
     }
-    const ticketId = `tkt_${now}_${crypto18.randomBytes(3).toString("hex")}`;
+    const ticketId = `tkt_${now}_${crypto22.randomBytes(3).toString("hex")}`;
     if (duplicateKey) {
       this.inFlightSignatures.set(duplicateKey, now);
     }
@@ -60784,10 +64104,10 @@ var publicChatResponseCache = new SafeTtlCache({
 });
 
 // src/server/reliability/durableRequestQueue.ts
-import crypto19 from "crypto";
-import fs14 from "fs";
+import crypto23 from "crypto";
+import fs15 from "fs";
 import os5 from "os";
-import path14 from "path";
+import path15 from "path";
 var DEFAULT_RECORD_TTL_MS = 10 * 60 * 1e3;
 var MAX_LOCAL_RECORDS = 2e3;
 function resolveUpstashConfig() {
@@ -60798,15 +64118,15 @@ function resolveUpstashConfig() {
   return { url, token };
 }
 function resolveWalFilePath() {
-  const preferredDir = path14.resolve(process.cwd(), "data");
+  const preferredDir = path15.resolve(process.cwd(), "data");
   try {
-    if (!fs14.existsSync(preferredDir)) {
-      fs14.mkdirSync(preferredDir, { recursive: true });
+    if (!fs15.existsSync(preferredDir)) {
+      fs15.mkdirSync(preferredDir, { recursive: true });
     }
-    fs14.accessSync(preferredDir, fs14.constants.W_OK);
-    return path14.join(preferredDir, "chat_request_ledger.json");
+    fs15.accessSync(preferredDir, fs15.constants.W_OK);
+    return path15.join(preferredDir, "chat_request_ledger.json");
   } catch {
-    return path14.join(os5.tmpdir(), "vizra_chat_request_ledger.json");
+    return path15.join(os5.tmpdir(), "vizra_chat_request_ledger.json");
   }
 }
 var DurableChatRequestStore = class {
@@ -60844,12 +64164,12 @@ var DurableChatRequestStore = class {
   normalizeIdempotencyKey(userKey, explicitKey, fallbackFingerprint) {
     const cleanExplicit = typeof explicitKey === "string" ? explicitKey.trim().replace(/[^a-zA-Z0-9_.:-]/g, "").slice(0, 96) : "";
     const basis = cleanExplicit ? `explicit:${userKey}:${cleanExplicit}` : `fp:${userKey}:${fallbackFingerprint}`;
-    return crypto19.createHash("sha256").update(basis).digest("hex").slice(0, 32);
+    return crypto23.createHash("sha256").update(basis).digest("hex").slice(0, 32);
   }
   hydrateFromWal() {
     try {
-      if (!fs14.existsSync(this.walPath)) return;
-      const raw = fs14.readFileSync(this.walPath, "utf8");
+      if (!fs15.existsSync(this.walPath)) return;
+      const raw = fs15.readFileSync(this.walPath, "utf8");
       if (!raw.trim()) return;
       const parsed = JSON.parse(raw);
       if (!Array.isArray(parsed)) return;
@@ -60898,8 +64218,8 @@ var DurableChatRequestStore = class {
       this.pruneExpiredLocal();
       const entries = Array.from(this.memoryCache.values()).slice(-MAX_LOCAL_RECORDS);
       const tmpPath = `${this.walPath}.${process.pid}.${Date.now()}.tmp`;
-      fs14.writeFileSync(tmpPath, JSON.stringify(entries), "utf8");
-      fs14.renameSync(tmpPath, this.walPath);
+      fs15.writeFileSync(tmpPath, JSON.stringify(entries), "utf8");
+      fs15.renameSync(tmpPath, this.walPath);
     } catch {
       this.persistenceErrors += 1;
     }
@@ -61495,9 +64815,9 @@ You must strictly respect VIZRA's verified production capability registry and se
 }
 
 // src/server/integrations/oauthManager.ts
-import crypto20 from "crypto";
-import fs15 from "fs";
-import path15 from "path";
+import crypto24 from "crypto";
+import fs16 from "fs";
+import path16 from "path";
 var WORKSPACE_OAUTH_CATALOG = [
   {
     id: "google_drive",
@@ -61609,7 +64929,7 @@ var WORKSPACE_OAUTH_CATALOG = [
     isGoogleWorkspace1P: true
   }
 ];
-var VAULT_FILE = path15.resolve(process.cwd(), "data", "integrations_vault.json");
+var VAULT_FILE = path16.resolve(process.cwd(), "data", "integrations_vault.json");
 var pendingOAuthStates = /* @__PURE__ */ new Map();
 var consumedOAuthNonceCache = /* @__PURE__ */ new Map();
 var derivedVaultKeyCache = /* @__PURE__ */ new Map();
@@ -61618,7 +64938,7 @@ function deriveVaultKeyForSecret(secret) {
   const digest = computeSecretFingerprint(secret) + ":" + secret.length;
   const cached = derivedVaultKeyCache.get(digest);
   if (cached) return cached;
-  const derived = crypto20.scryptSync(secret, "vizra-oauth-vault-v1", 32);
+  const derived = crypto24.scryptSync(secret, "vizra-oauth-vault-v1", 32);
   if (derivedVaultKeyCache.size > 32) {
     const oldest = derivedVaultKeyCache.keys().next().value;
     if (oldest) derivedVaultKeyCache.delete(oldest);
@@ -61629,9 +64949,9 @@ function deriveVaultKeyForSecret(secret) {
 function encryptTokenPayload(payload, overrideSecret) {
   const activeSecret = overrideSecret || getIntegrationVaultSecret().secret;
   const keyFingerprint = computeSecretFingerprint(activeSecret);
-  const iv = crypto20.randomBytes(12);
+  const iv = crypto24.randomBytes(12);
   const key = deriveVaultKeyForSecret(activeSecret);
-  const cipher = crypto20.createCipheriv("aes-256-gcm", key, iv);
+  const cipher = crypto24.createCipheriv("aes-256-gcm", key, iv);
   const plaintext = Buffer.from(JSON.stringify(payload), "utf-8");
   const encrypted = Buffer.concat([cipher.update(plaintext), cipher.final()]);
   const authTag = cipher.getAuthTag();
@@ -61675,7 +64995,7 @@ function decryptTokenPayloadWithMeta(encrypted, candidateSecretsOverride) {
   for (const candidate of orderedPool) {
     try {
       const key = deriveVaultKeyForSecret(candidate.secret);
-      const decipher = crypto20.createDecipheriv(
+      const decipher = crypto24.createDecipheriv(
         "aes-256-gcm",
         key,
         Buffer.from(encrypted.ivHex, "hex")
@@ -61704,8 +65024,8 @@ function decryptTokenPayload(encrypted, candidateSecretsOverride) {
 }
 function loadDiskVault(vaultFilePath = VAULT_FILE) {
   try {
-    if (fs15.existsSync(vaultFilePath)) {
-      const parsed = JSON.parse(fs15.readFileSync(vaultFilePath, "utf-8"));
+    if (fs16.existsSync(vaultFilePath)) {
+      const parsed = JSON.parse(fs16.readFileSync(vaultFilePath, "utf-8"));
       return Array.isArray(parsed) ? parsed : [];
     }
   } catch {
@@ -61713,11 +65033,11 @@ function loadDiskVault(vaultFilePath = VAULT_FILE) {
   return [];
 }
 function saveDiskVault(records, vaultFilePath = VAULT_FILE) {
-  const dir = path15.dirname(vaultFilePath);
-  if (!fs15.existsSync(dir)) {
-    fs15.mkdirSync(dir, { recursive: true });
+  const dir = path16.dirname(vaultFilePath);
+  if (!fs16.existsSync(dir)) {
+    fs16.mkdirSync(dir, { recursive: true });
   }
-  fs15.writeFileSync(vaultFilePath, JSON.stringify(records, null, 2), {
+  fs16.writeFileSync(vaultFilePath, JSON.stringify(records, null, 2), {
     encoding: "utf-8",
     mode: 384
   });
@@ -61781,7 +65101,7 @@ function resolveSafeOpenerOrigin(req) {
 }
 function signStatelessOAuthState(payload) {
   const encoded = Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
-  const sig = crypto20.createHmac("sha256", getSessionHashSecret().secret).update(`oauth_state:v1:${encoded}`).digest("base64url");
+  const sig = crypto24.createHmac("sha256", getSessionHashSecret().secret).update(`oauth_state:v1:${encoded}`).digest("base64url");
   return `st1.${encoded}.${sig}`;
 }
 function verifyStatelessOAuthState(rawState) {
@@ -61793,7 +65113,7 @@ function verifyStatelessOAuthState(rawState) {
   const secrets = [primary.secret, ...previous];
   let verifiedSig = false;
   for (const s of secrets) {
-    const expected = crypto20.createHmac("sha256", s).update(`oauth_state:v1:${encoded}`).digest("base64url");
+    const expected = crypto24.createHmac("sha256", s).update(`oauth_state:v1:${encoded}`).digest("base64url");
     if (safeCompare(sig, expected)) {
       verifiedSig = true;
       break;
@@ -61932,9 +65252,9 @@ function setupIntegrationsRoutes(app) {
         return;
       }
       const oauthCreds = getOAuthCredentialsForEnv(spec.clientIdEnv, spec.clientSecretEnv);
-      const jti = crypto20.randomBytes(18).toString("hex");
-      const codeVerifier = crypto20.randomBytes(32).toString("base64url");
-      const codeChallenge = crypto20.createHash("sha256").update(codeVerifier).digest("base64url");
+      const jti = crypto24.randomBytes(18).toString("hex");
+      const codeVerifier = crypto24.randomBytes(32).toString("base64url");
+      const codeChallenge = crypto24.createHash("sha256").update(codeVerifier).digest("base64url");
       const openerOrigin = resolveSafeOpenerOrigin(req);
       const expiresAt = Date.now() + 10 * 60 * 1e3;
       const state2 = signStatelessOAuthState({
@@ -62451,14 +65771,14 @@ async function runVizraSeoAudit() {
   );
   const routePaths = ["/", "/explore", "/ai", "/robots.txt", "/sitemap.xml", "/test-spa-route-404"];
   const routeTests = [];
-  for (const path20 of routePaths) {
-    const rRes = await safeFetch(path20);
+  for (const path21 of routePaths) {
+    const rRes = await safeFetch(path21);
     const ct = rRes.headers.get("content-type") || "";
     const isHtml = ct.includes("text/html") || rRes.body.includes("<!doctype html>");
-    const isSpaFallback = path20 !== "/" && isHtml && rRes.body.includes('<div id="root"></div>');
+    const isSpaFallback = path21 !== "/" && isHtml && rRes.body.includes('<div id="root"></div>');
     routeTests.push({
-      path: path20,
-      url: `${TARGET_ORIGIN}${path20}`,
+      path: path21,
+      url: `${TARGET_ORIGIN}${path21}`,
       status: rRes.status,
       statusText: rRes.statusText,
       contentType: ct,
@@ -62796,8 +66116,8 @@ registerPrehydrationKatexRenderer(
 );
 
 // src/server/seo/ogImageGenerator.ts
-import fs16 from "fs";
-import path16 from "path";
+import fs17 from "fs";
+import path17 from "path";
 import zlib from "zlib";
 var WIDTH = 1200;
 var HEIGHT = 630;
@@ -63053,14 +66373,14 @@ function generateVizraOgImageBuffer() {
   ]);
 }
 function ensurePublicOgImageExists(rootDir, options = {}) {
-  const publicDir = path16.resolve(rootDir, "public");
-  if (!fs16.existsSync(publicDir)) {
-    fs16.mkdirSync(publicDir, { recursive: true });
+  const publicDir = path17.resolve(rootDir, "public");
+  if (!fs17.existsSync(publicDir)) {
+    fs17.mkdirSync(publicDir, { recursive: true });
   }
-  const targetPath = path16.join(publicDir, "og-image.png");
-  if (!options.force && fs16.existsSync(targetPath)) {
+  const targetPath = path17.join(publicDir, "og-image.png");
+  if (!options.force && fs17.existsSync(targetPath)) {
     try {
-      const existing = fs16.readFileSync(targetPath);
+      const existing = fs17.readFileSync(targetPath);
       const isPng = existing.length > 24 && existing[0] === 137 && existing[1] === 80 && existing[2] === 78 && existing[3] === 71;
       if (isPng) {
         const w = existing.readUInt32BE(16);
@@ -63073,7 +66393,7 @@ function ensurePublicOgImageExists(rootDir, options = {}) {
     }
   }
   const pngBuffer = generateVizraOgImageBuffer();
-  fs16.writeFileSync(targetPath, pngBuffer);
+  fs17.writeFileSync(targetPath, pngBuffer);
   return targetPath;
 }
 function wrapFallbackLines(text, maxChars, maxLines) {
@@ -63190,8 +66510,8 @@ function generateDynamicOgFallbackBuffer(headline, subtitle = "VIZRA JOURNAL \xB
 }
 
 // src/server/seo/brandAssetsGenerator.ts
-import fs17 from "fs";
-import path17 from "path";
+import fs18 from "fs";
+import path18 from "path";
 import zlib2 from "zlib";
 var BRAND_STATIC_ASSET_FILES = [
   {
@@ -63534,19 +66854,19 @@ function getBrandAssetBuffer(fileName) {
 }
 function ensurePublicBrandAssets(rootDir, options = {}) {
   const force = options.force === true;
-  const publicDir = path17.resolve(rootDir, "public");
-  if (!fs17.existsSync(publicDir)) {
-    fs17.mkdirSync(publicDir, { recursive: true });
+  const publicDir = path18.resolve(rootDir, "public");
+  if (!fs18.existsSync(publicDir)) {
+    fs18.mkdirSync(publicDir, { recursive: true });
   }
   const assets = buildAllBrandAssetBuffers();
   const writtenPaths = [];
   for (const spec of BRAND_STATIC_ASSET_FILES) {
-    const targetPath = path17.join(publicDir, spec.fileName);
-    const shouldWrite = force || !fs17.existsSync(targetPath);
+    const targetPath = path18.join(publicDir, spec.fileName);
+    const shouldWrite = force || !fs18.existsSync(targetPath);
     if (shouldWrite) {
       const buf = assets.get(spec.fileName);
       if (buf) {
-        fs17.writeFileSync(targetPath, buf);
+        fs18.writeFileSync(targetPath, buf);
       }
     }
     writtenPaths.push(targetPath);
@@ -63555,8 +66875,8 @@ function ensurePublicBrandAssets(rootDir, options = {}) {
 }
 
 // src/server/seo/sitemapGenerator.ts
-import fs18 from "fs";
-import path18 from "path";
+import fs19 from "fs";
+import path19 from "path";
 var SITEMAP_XMLNS = "http://www.sitemaps.org/schemas/sitemap/0.9";
 var XHTML_XMLNS = "http://www.w3.org/1999/xhtml";
 var MAX_URLS_PER_SITEMAP = 45e3;
@@ -63881,27 +67201,27 @@ function getSitemapXmlByPath(requestPath) {
 }
 function writePublicSitemaps(rootDir, distDir) {
   const bundle = buildSitemapBundle();
-  const targetDirs = [path18.resolve(rootDir, "public")];
-  if (distDir && fs18.existsSync(distDir)) {
-    targetDirs.push(path18.resolve(distDir));
+  const targetDirs = [path19.resolve(rootDir, "public")];
+  if (distDir && fs19.existsSync(distDir)) {
+    targetDirs.push(path19.resolve(distDir));
   }
   const expectedChildNames = new Set(bundle.children.map((c) => c.fileName));
   for (const baseDir of targetDirs) {
-    if (!fs18.existsSync(baseDir)) {
-      fs18.mkdirSync(baseDir, { recursive: true });
+    if (!fs19.existsSync(baseDir)) {
+      fs19.mkdirSync(baseDir, { recursive: true });
     }
-    fs18.writeFileSync(path18.join(baseDir, "sitemap.xml"), bundle.indexXml, "utf-8");
-    const childDir = path18.join(baseDir, "sitemaps");
-    if (!fs18.existsSync(childDir)) {
-      fs18.mkdirSync(childDir, { recursive: true });
+    fs19.writeFileSync(path19.join(baseDir, "sitemap.xml"), bundle.indexXml, "utf-8");
+    const childDir = path19.join(baseDir, "sitemaps");
+    if (!fs19.existsSync(childDir)) {
+      fs19.mkdirSync(childDir, { recursive: true });
     }
-    for (const existing of fs18.readdirSync(childDir)) {
+    for (const existing of fs19.readdirSync(childDir)) {
       if (existing.endsWith(".xml") && !expectedChildNames.has(existing)) {
-        fs18.unlinkSync(path18.join(childDir, existing));
+        fs19.unlinkSync(path19.join(childDir, existing));
       }
     }
     for (const child of bundle.children) {
-      fs18.writeFileSync(path18.join(childDir, child.fileName), child.xml, "utf-8");
+      fs19.writeFileSync(path19.join(childDir, child.fileName), child.xml, "utf-8");
     }
   }
   return bundle;
@@ -64083,7 +67403,7 @@ process.on("unhandledRejection", (reason) => {
   console.error("[Server Guard] Unhandled promise rejection intercepted:", reason);
 });
 var __filename2 = fileURLToPath2(import.meta.url);
-var __dirname2 = path19.dirname(__filename2);
+var __dirname2 = path20.dirname(__filename2);
 function validateServerEnvironment() {
   const snapshot = getSystemConfigurationSnapshot();
   if (snapshot.coreStatus.geminiApiConfigured) {
@@ -64185,7 +67505,7 @@ async function createExpressApp(options) {
     const apiKey = getGeminiApiKey();
     if (apiKey) {
       try {
-        ai = new GoogleGenAI3({
+        ai = new GoogleGenAI4({
           apiKey,
           httpOptions: {
             headers: {
@@ -65319,7 +68639,7 @@ data: ${JSON.stringify(data)}
     });
   });
   async function handleChatRequest(req, res, routeMode) {
-    const defaultReqId = req.id || `req_${Date.now()}_${crypto21.randomBytes(3).toString("hex")}`;
+    const defaultReqId = req.id || `req_${Date.now()}_${crypto25.randomBytes(3).toString("hex")}`;
     const requestId = sanitizeRequestIdentifier(
       req.headers["x-request-id"] || req.body?.requestId,
       defaultReqId
@@ -66790,21 +70110,21 @@ ${wrappedDoc}
       });
     }
   }
-  app.post("/api/chat", chatRateLimiter.getMiddleware(), (req, res) => {
+  app.post("/api/chat", chatRateLimiter.getMiddleware(), botIdProtectionMiddleware, (req, res) => {
     void handleChatRequest(req, res, "sync_or_stream");
   });
-  app.post("/api/chat/stream", chatRateLimiter.getMiddleware(), (req, res) => {
+  app.post("/api/chat/stream", chatRateLimiter.getMiddleware(), botIdProtectionMiddleware, (req, res) => {
     void handleChatRequest(req, res, "sync_or_stream");
   });
-  app.post("/api/chat/enqueue", chatRateLimiter.getMiddleware(), (req, res) => {
+  app.post("/api/chat/enqueue", chatRateLimiter.getMiddleware(), botIdProtectionMiddleware, (req, res) => {
     void handleChatRequest(req, res, "enqueue");
   });
   app.get("/api/blog/knowledge/status", (_req, res) => {
     res.json(blogKnowledgeBase.getStatus());
   });
   const newsletterSubscribersMemory = /* @__PURE__ */ new Set();
-  const NEWSLETTER_STORE_PATH = path19.resolve(process.cwd(), "data", "blog_newsletter_subscribers.json");
-  app.post("/api/blog/newsletter", contactRateLimiter.getMiddleware(), (req, res) => {
+  const NEWSLETTER_STORE_PATH = path20.resolve(process.cwd(), "data", "blog_newsletter_subscribers.json");
+  app.post("/api/blog/newsletter", contactRateLimiter.getMiddleware(), botIdProtectionMiddleware, (req, res) => {
     const rawEmail = typeof req.body?.email === "string" ? req.body.email.trim() : "";
     const source = typeof req.body?.source === "string" && req.body.source.trim() ? req.body.source.trim().slice(0, 64) : "vizra_blog";
     if (!rawEmail || rawEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(rawEmail)) {
@@ -66817,8 +70137,8 @@ ${wrappedDoc}
     const normalizedEmail = rawEmail.toLowerCase();
     let storedList = [];
     try {
-      if (fs19.existsSync(NEWSLETTER_STORE_PATH)) {
-        const parsed = JSON.parse(fs19.readFileSync(NEWSLETTER_STORE_PATH, "utf-8"));
+      if (fs20.existsSync(NEWSLETTER_STORE_PATH)) {
+        const parsed = JSON.parse(fs20.readFileSync(NEWSLETTER_STORE_PATH, "utf-8"));
         if (Array.isArray(parsed)) {
           storedList = parsed;
           for (const item of parsed) {
@@ -66841,9 +70161,9 @@ ${wrappedDoc}
     }
     newsletterSubscribersMemory.add(normalizedEmail);
     try {
-      const dir = path19.dirname(NEWSLETTER_STORE_PATH);
-      if (!fs19.existsSync(dir)) {
-        fs19.mkdirSync(dir, { recursive: true });
+      const dir = path20.dirname(NEWSLETTER_STORE_PATH);
+      if (!fs20.existsSync(dir)) {
+        fs20.mkdirSync(dir, { recursive: true });
       }
       storedList.unshift({
         email: normalizedEmail,
@@ -66853,7 +70173,7 @@ ${wrappedDoc}
       if (storedList.length > 5e3) {
         storedList = storedList.slice(0, 5e3);
       }
-      fs19.writeFileSync(NEWSLETTER_STORE_PATH, JSON.stringify(storedList, null, 2), "utf-8");
+      fs20.writeFileSync(NEWSLETTER_STORE_PATH, JSON.stringify(storedList, null, 2), "utf-8");
     } catch {
     }
     res.status(201).json({
@@ -67001,7 +70321,7 @@ ${wrappedDoc}
       suggestions
     });
   });
-  app.post("/api/blog/agent", chatRateLimiter.getMiddleware(), async (req, res) => {
+  app.post("/api/blog/agent", chatRateLimiter.getMiddleware(), botIdProtectionMiddleware, async (req, res) => {
     const requestId = req.id || `blog_agent_${Date.now()}`;
     try {
       const { slug, question, history = [], articleContext } = req.body || {};
@@ -67519,7 +70839,7 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
       });
     }
   });
-  app.post("/api/research", chatRateLimiter.getMiddleware(), async (req, res) => {
+  app.post("/api/research", chatRateLimiter.getMiddleware(), botIdProtectionMiddleware, async (req, res) => {
     const requestId = req.id || `req_${Date.now()}`;
     try {
       const { query } = req.body;
@@ -67854,8 +71174,8 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
     }
   });
   async function requireSeoDiagnosticAuth(req, res, next) {
-    const lockKey = `seo_admin:${authLockoutTracker.resolveIp(req)}`;
-    const lockStatus = await authLockoutTracker.checkLockedAsync(lockKey);
+    const lockKey2 = `seo_admin:${authLockoutTracker.resolveIp(req)}`;
+    const lockStatus = await authLockoutTracker.checkLockedAsync(lockKey2);
     if (lockStatus.locked) {
       res.setHeader("Retry-After", String(lockStatus.retryAfterSeconds));
       res.status(429).json({
@@ -67876,7 +71196,7 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
       token = xAdminKey.trim();
     }
     if (!token) {
-      await authLockoutTracker.recordFailureAsync(lockKey);
+      await authLockoutTracker.recordFailureAsync(lockKey2);
       res.status(401).json({
         error: {
           code: "UNAUTHORIZED_DIAGNOSTIC_ACCESS",
@@ -67887,7 +71207,7 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
     }
     const { key: configuredAdminKey } = getConfiguredAdminKey();
     if (configuredAdminKey && safeCompare(token, configuredAdminKey)) {
-      await authLockoutTracker.recordSuccessAsync(lockKey);
+      await authLockoutTracker.recordSuccessAsync(lockKey2);
       next();
       return;
     }
@@ -67896,7 +71216,7 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
       const allowedEmails = getAdminAllowlistEmails();
       const userEmail = (authResult.email || "").trim().toLowerCase();
       if (!userEmail || allowedEmails.length === 0 || !allowedEmails.includes(userEmail) || authResult.emailVerified !== true) {
-        await authLockoutTracker.recordFailureAsync(lockKey);
+        await authLockoutTracker.recordFailureAsync(lockKey2);
         res.status(403).json({
           error: {
             code: "FORBIDDEN_DIAGNOSTIC_ACCESS",
@@ -67905,12 +71225,12 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
         });
         return;
       }
-      await authLockoutTracker.recordSuccessAsync(lockKey);
+      await authLockoutTracker.recordSuccessAsync(lockKey2);
       req.user = authResult;
       next();
       return;
     }
-    await authLockoutTracker.recordFailureAsync(lockKey);
+    await authLockoutTracker.recordFailureAsync(lockKey2);
     res.status(401).json({
       error: {
         code: "UNAUTHORIZED_DIAGNOSTIC_ACCESS",
@@ -68060,7 +71380,7 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
       res.status(500).json({ error: sanitizeServerError(err, "Error processing science query") });
     }
   });
-  app.post("/api/music/generate", musicRateLimiter.getMiddleware(), async (req, res) => {
+  app.post("/api/music/generate", musicRateLimiter.getMiddleware(), botIdProtectionMiddleware, async (req, res) => {
     try {
       const {
         prompt,
@@ -69008,12 +72328,12 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
       recentEvents: []
     };
   }
-  const CREDIT_LEDGER_STORE_PATH = path19.resolve(process.cwd(), "data", "credit_ledger_store.json");
+  const CREDIT_LEDGER_STORE_PATH = path20.resolve(process.cwd(), "data", "credit_ledger_store.json");
   const creditLedgerStore = /* @__PURE__ */ new Map();
   function loadCreditLedgerStore() {
     try {
-      if (fs19.existsSync(CREDIT_LEDGER_STORE_PATH)) {
-        const raw = fs19.readFileSync(CREDIT_LEDGER_STORE_PATH, "utf-8");
+      if (fs20.existsSync(CREDIT_LEDGER_STORE_PATH)) {
+        const raw = fs20.readFileSync(CREDIT_LEDGER_STORE_PATH, "utf-8");
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === "object") {
           for (const [k, v] of Object.entries(parsed)) {
@@ -69029,21 +72349,21 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
   }
   function saveCreditLedgerStore() {
     try {
-      const dir = path19.dirname(CREDIT_LEDGER_STORE_PATH);
-      if (!fs19.existsSync(dir)) {
-        fs19.mkdirSync(dir, { recursive: true });
+      const dir = path20.dirname(CREDIT_LEDGER_STORE_PATH);
+      if (!fs20.existsSync(dir)) {
+        fs20.mkdirSync(dir, { recursive: true });
       }
       const serialized = {};
       for (const [k, v] of creditLedgerStore.entries()) {
         serialized[k] = v;
       }
-      fs19.writeFileSync(CREDIT_LEDGER_STORE_PATH, JSON.stringify(serialized, null, 2), "utf-8");
+      fs20.writeFileSync(CREDIT_LEDGER_STORE_PATH, JSON.stringify(serialized, null, 2), "utf-8");
     } catch (err) {
       console.warn("[Credit Ledger] Could not persist store:", err);
     }
   }
   loadCreditLedgerStore();
-  const WORKSPACE_TOKENS_STORE_PATH = path19.resolve(
+  const WORKSPACE_TOKENS_STORE_PATH = path20.resolve(
     process.cwd(),
     "data",
     "workspace_tokens_store.json"
@@ -69051,8 +72371,8 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
   let workspaceTokenStore = [];
   function loadWorkspaceTokenStore() {
     try {
-      if (fs19.existsSync(WORKSPACE_TOKENS_STORE_PATH)) {
-        const raw = fs19.readFileSync(WORKSPACE_TOKENS_STORE_PATH, "utf-8");
+      if (fs20.existsSync(WORKSPACE_TOKENS_STORE_PATH)) {
+        const raw = fs20.readFileSync(WORKSPACE_TOKENS_STORE_PATH, "utf-8");
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) {
           workspaceTokenStore = parsed.filter(
@@ -69066,11 +72386,11 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
   }
   function saveWorkspaceTokenStore() {
     try {
-      const dir = path19.dirname(WORKSPACE_TOKENS_STORE_PATH);
-      if (!fs19.existsSync(dir)) {
-        fs19.mkdirSync(dir, { recursive: true });
+      const dir = path20.dirname(WORKSPACE_TOKENS_STORE_PATH);
+      if (!fs20.existsSync(dir)) {
+        fs20.mkdirSync(dir, { recursive: true });
       }
-      fs19.writeFileSync(
+      fs20.writeFileSync(
         WORKSPACE_TOKENS_STORE_PATH,
         JSON.stringify(workspaceTokenStore, null, 2),
         "utf-8"
@@ -69080,7 +72400,7 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
     }
   }
   function hashWorkspaceTokenSecret(rawSecret) {
-    return crypto21.createHash("sha256").update(rawSecret, "utf8").digest("hex");
+    return crypto25.createHash("sha256").update(rawSecret, "utf8").digest("hex");
   }
   function verifyWorkspaceBearerSecret(rawSecret) {
     if (!rawSecret || !rawSecret.startsWith("vz_live_")) return null;
@@ -69232,10 +72552,10 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
     const label = (rawLabel || "Workspace Integration Key").slice(0, 80);
     const rawScope = req.body?.scope;
     const scope = rawScope === "read:telemetry" || rawScope === "engage:events" || rawScope === "write:projects" ? rawScope : "write:projects";
-    const secretHex = crypto21.randomBytes(16).toString("hex");
+    const secretHex = crypto25.randomBytes(16).toString("hex");
     const plaintextSecret = `vz_live_${secretHex}`;
     const record = {
-      id: `tok_${crypto21.randomBytes(8).toString("hex")}`,
+      id: `tok_${crypto25.randomBytes(8).toString("hex")}`,
       tenantKey: owner.tenantKey,
       label,
       prefix: `${plaintextSecret.slice(0, 12)}...${plaintextSecret.slice(-4)}`,
@@ -69368,7 +72688,7 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
     ledger.categories[category] = (ledger.categories[category] || 0) + cost;
     const afterRem = Math.max(0, limit - ledger.used);
     ledger.recentEvents.unshift({
-      id: `evt-${Date.now()}-${crypto21.randomBytes(3).toString("hex")}`,
+      id: `evt-${Date.now()}-${crypto25.randomBytes(3).toString("hex")}`,
       timestamp: Date.now(),
       category,
       delta: -cost,
@@ -69389,7 +72709,7 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
     ledger.categories[category] = Math.max(0, (ledger.categories[category] || 0) - cost);
     const afterRem = Math.max(0, planMeta.limit - ledger.used);
     ledger.recentEvents.unshift({
-      id: `evt-ref-${Date.now()}-${crypto21.randomBytes(3).toString("hex")}`,
+      id: `evt-ref-${Date.now()}-${crypto25.randomBytes(3).toString("hex")}`,
       timestamp: Date.now(),
       category: "refund",
       delta: cost,
@@ -69651,7 +72971,7 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
     }
     const providedSig = String(req.headers["x-vizra-billing-signature"] || "").trim();
     const rawPayload = typeof req.rawBody === "string" && req.rawBody.length > 0 ? req.rawBody : JSON.stringify(req.body || {});
-    const expectedSig = crypto21.createHmac("sha256", webhookSecret).update(rawPayload).digest("hex");
+    const expectedSig = crypto25.createHmac("sha256", webhookSecret).update(rawPayload).digest("hex");
     if (!providedSig || !safeCompare(providedSig, expectedSig)) {
       res.status(401).json({
         error: {
@@ -69735,7 +73055,7 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
       balance: buildCreditUsagePayload(ledger).balance
     });
   });
-  const SUBMISSIONS_STORE_PATH = path19.resolve(process.cwd(), "data", "submissions_store.json");
+  const SUBMISSIONS_STORE_PATH = path20.resolve(process.cwd(), "data", "submissions_store.json");
   function scrubSafetyPii(text) {
     return (text || "").replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, "[REDACTED_EMAIL]").replace(/\b(?:\+?\d{1,3}[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}\b/g, "[REDACTED_PHONE]").replace(/AIza[0-9A-Za-z_-]{20,}/g, "[REDACTED_KEY]");
   }
@@ -69751,8 +73071,8 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
   }
   function loadSubmissionsStore() {
     try {
-      if (fs19.existsSync(SUBMISSIONS_STORE_PATH)) {
-        const raw = fs19.readFileSync(SUBMISSIONS_STORE_PATH, "utf-8");
+      if (fs20.existsSync(SUBMISSIONS_STORE_PATH)) {
+        const raw = fs20.readFileSync(SUBMISSIONS_STORE_PATH, "utf-8");
         const parsed = JSON.parse(raw);
         return {
           contacts: Array.isArray(parsed?.contacts) ? parsed.contacts : [],
@@ -69768,11 +73088,11 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
   }
   function saveSubmissionsStore(data) {
     try {
-      const dir = path19.dirname(SUBMISSIONS_STORE_PATH);
-      if (!fs19.existsSync(dir)) {
-        fs19.mkdirSync(dir, { recursive: true });
+      const dir = path20.dirname(SUBMISSIONS_STORE_PATH);
+      if (!fs20.existsSync(dir)) {
+        fs20.mkdirSync(dir, { recursive: true });
       }
-      fs19.writeFileSync(SUBMISSIONS_STORE_PATH, JSON.stringify(data, null, 2), "utf-8");
+      fs20.writeFileSync(SUBMISSIONS_STORE_PATH, JSON.stringify(data, null, 2), "utf-8");
     } catch (e) {
       console.warn("[Submissions Store] Failed to write store:", e);
     }
@@ -69786,7 +73106,7 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
     "writing",
     "general"
   ]);
-  app.post("/api/projects/submit", generalApiRateLimiter.getMiddleware(), async (req, res) => {
+  app.post("/api/projects/submit", generalApiRateLimiter.getMiddleware(), botIdProtectionMiddleware, async (req, res) => {
     const authResult = await requireVerifiedSessionForPaidAi(req, res);
     if (!authResult.allowed || !authResult.uid) {
       return;
@@ -69810,7 +73130,7 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
     }
     const store = loadSubmissionsStore();
     const record = {
-      id: `prj_${Date.now().toString(36)}_${crypto21.randomBytes(3).toString("hex")}`,
+      id: `prj_${Date.now().toString(36)}_${crypto25.randomBytes(3).toString("hex")}`,
       ownerUid: authResult.uid,
       ...cleanSourceId ? { sourceProjectId: cleanSourceId } : {},
       title: cleanTitle,
@@ -69847,7 +73167,7 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
       submissions: owned
     });
   });
-  app.post("/api/contact", contactRateLimiter.getMiddleware(), (req, res) => {
+  app.post("/api/contact", contactRateLimiter.getMiddleware(), botIdProtectionMiddleware, (req, res) => {
     const { name, email, topic, message } = req.body || {};
     if (typeof name !== "string" || name.trim().length < 2 || typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || typeof message !== "string" || message.trim().length < 10) {
       res.status(400).json({
@@ -69885,7 +73205,7 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
       message: "Your inquiry has been logged by the Vizra support desk."
     });
   });
-  app.post("/api/early-access", contactRateLimiter.getMiddleware(), (req, res) => {
+  app.post("/api/early-access", contactRateLimiter.getMiddleware(), botIdProtectionMiddleware, (req, res) => {
     const { email, interest } = req.body || {};
     if (typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       res.status(400).json({
@@ -69924,7 +73244,7 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
       message: "Priority early-access request confirmed."
     });
   });
-  app.post("/api/safety/report", feedbackRateLimiter.getMiddleware(), async (req, res) => {
+  app.post("/api/safety/report", feedbackRateLimiter.getMiddleware(), botIdProtectionMiddleware, async (req, res) => {
     const { messageId, reason, details, modelId } = req.body || {};
     if (typeof reason !== "string" || reason.trim().length < 3 || reason.length > 300) {
       res.status(400).json({
@@ -70147,14 +73467,14 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
       const deletedAt = (/* @__PURE__ */ new Date()).toISOString();
       let legalAuditRecorded = false;
       try {
-        const auditLogPath = path19.resolve(process.cwd(), "data", "deletion_audit_log.json");
-        const auditDir = path19.dirname(auditLogPath);
-        if (!fs19.existsSync(auditDir)) {
-          fs19.mkdirSync(auditDir, { recursive: true });
+        const auditLogPath = path20.resolve(process.cwd(), "data", "deletion_audit_log.json");
+        const auditDir = path20.dirname(auditLogPath);
+        if (!fs20.existsSync(auditDir)) {
+          fs20.mkdirSync(auditDir, { recursive: true });
         }
         let existingLog = [];
-        if (fs19.existsSync(auditLogPath)) {
-          const parsed = JSON.parse(fs19.readFileSync(auditLogPath, "utf-8"));
+        if (fs20.existsSync(auditLogPath)) {
+          const parsed = JSON.parse(fs20.readFileSync(auditLogPath, "utf-8"));
           if (Array.isArray(parsed)) existingLog = parsed;
         }
         const auditSeed = verifiedUid ? `uid:${verifiedUid}` : `client:${typeof clientTenantHeader === "string" ? clientTenantHeader.trim() : "anon"}`;
@@ -70167,7 +73487,7 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
         if (existingLog.length > 500) {
           existingLog = existingLog.slice(0, 500);
         }
-        fs19.writeFileSync(auditLogPath, JSON.stringify(existingLog, null, 2), "utf-8");
+        fs20.writeFileSync(auditLogPath, JSON.stringify(existingLog, null, 2), "utf-8");
         legalAuditRecorded = true;
       } catch (auditErr) {
         console.warn("[Account Deletion] Could not record non-PII deletion audit entry:", auditErr);
@@ -70309,17 +73629,17 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
   app.get("/BingSiteAuth.xml", (_req, res) => {
     res.setHeader("Content-Type", "application/xml; charset=utf-8");
     res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=86400");
-    res.sendFile(path19.resolve(__dirname2, "public", "BingSiteAuth.xml"));
+    res.sendFile(path20.resolve(__dirname2, "public", "BingSiteAuth.xml"));
   });
   app.get("/5ca94201a0d04f8ea805259202bffce5.txt", (_req, res) => {
     res.setHeader("Content-Type", "text/plain; charset=utf-8");
     res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=86400");
-    res.sendFile(path19.resolve(__dirname2, "public", "5ca94201a0d04f8ea805259202bffce5.txt"));
+    res.sendFile(path20.resolve(__dirname2, "public", "5ca94201a0d04f8ea805259202bffce5.txt"));
   });
   app.get("/sw.js", (_req, res) => {
-    const publicSwPath = path19.resolve(__dirname2, "public", "sw.js");
-    const rootSwPath = path19.resolve(__dirname2, "sw.js");
-    const targetPath = fs19.existsSync(publicSwPath) ? publicSwPath : rootSwPath;
+    const publicSwPath = path20.resolve(__dirname2, "public", "sw.js");
+    const rootSwPath = path20.resolve(__dirname2, "sw.js");
+    const targetPath = fs20.existsSync(publicSwPath) ? publicSwPath : rootSwPath;
     res.setHeader("Content-Type", "application/javascript; charset=utf-8");
     res.setHeader("Service-Worker-Allowed", "/");
     res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
@@ -70333,7 +73653,7 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
   app.get("/ads.txt", (_req, res) => {
     res.setHeader("Content-Type", "text/plain; charset=utf-8");
     res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=86400");
-    res.sendFile(path19.resolve(__dirname2, "public", "ads.txt"));
+    res.sendFile(path20.resolve(__dirname2, "public", "ads.txt"));
   });
   app.get("/robots.txt", (_req, res) => {
     res.setHeader("Content-Type", "text/plain; charset=utf-8");
@@ -70397,7 +73717,7 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
       errorDescription: readQueryStr(req.query.error_description)
     };
     const safePayloadJson = JSON.stringify(payload).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
-    const scriptNonce = crypto21.randomBytes(16).toString("base64");
+    const scriptNonce = crypto25.randomBytes(16).toString("base64");
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
     res.setHeader("Pragma", "no-cache");
@@ -70462,11 +73782,11 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
   app.get("/og-image.png", (_req, res) => {
     res.setHeader("Content-Type", "image/png");
     res.setHeader("Cache-Control", "public, max-age=604800, s-maxage=604800");
-    const homeOgDiskPath = path19.resolve(__dirname2, "public", "og", "home.png");
-    const legacyDiskPath = path19.resolve(__dirname2, "public", "og-image.png");
-    if (fs19.existsSync(homeOgDiskPath)) {
+    const homeOgDiskPath = path20.resolve(__dirname2, "public", "og", "home.png");
+    const legacyDiskPath = path20.resolve(__dirname2, "public", "og-image.png");
+    if (fs20.existsSync(homeOgDiskPath)) {
       res.sendFile(homeOgDiskPath);
-    } else if (fs19.existsSync(legacyDiskPath)) {
+    } else if (fs20.existsSync(legacyDiskPath)) {
       res.sendFile(legacyDiskPath);
     } else if (ogImageBufferCache) {
       res.status(200).send(ogImageBufferCache);
@@ -70483,11 +73803,11 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
     res.setHeader("Content-Type", "image/png");
     res.setHeader("Cache-Control", "public, max-age=604800, s-maxage=604800");
     const candidatePaths = [
-      path19.resolve(__dirname2, "public", "og", "articles", `${safeSlug}.png`),
-      path19.resolve(__dirname2, "dist", "og", "articles", `${safeSlug}.png`)
+      path20.resolve(__dirname2, "public", "og", "articles", `${safeSlug}.png`),
+      path20.resolve(__dirname2, "dist", "og", "articles", `${safeSlug}.png`)
     ];
     for (const candidate of candidatePaths) {
-      if (fs19.existsSync(candidate)) {
+      if (fs20.existsSync(candidate)) {
         res.sendFile(candidate);
         return;
       }
@@ -70509,11 +73829,11 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
       return;
     }
     const candidatePaths = [
-      path19.resolve(__dirname2, "public", "og", `${safeName}.png`),
-      path19.resolve(__dirname2, "dist", "og", `${safeName}.png`)
+      path20.resolve(__dirname2, "public", "og", `${safeName}.png`),
+      path20.resolve(__dirname2, "dist", "og", `${safeName}.png`)
     ];
     for (const candidate of candidatePaths) {
-      if (fs19.existsSync(candidate)) {
+      if (fs20.existsSync(candidate)) {
         res.setHeader("Content-Type", "image/png");
         res.setHeader("Cache-Control", "public, max-age=604800, s-maxage=604800");
         res.sendFile(candidate);
@@ -70538,8 +73858,8 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
     app.get(`/${asset.fileName}`, (_req, res) => {
       res.setHeader("Content-Type", asset.contentType);
       res.setHeader("Cache-Control", asset.cacheControl);
-      const diskPath = path19.resolve(__dirname2, "public", asset.fileName);
-      if (fs19.existsSync(diskPath)) {
+      const diskPath = path20.resolve(__dirname2, "public", asset.fileName);
+      if (fs20.existsSync(diskPath)) {
         res.sendFile(diskPath);
         return;
       }
@@ -70599,6 +73919,7 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
       }
     }
   });
+  registerOmniaAgentRoutes(app);
   function resolveServerRouteSeoPayload(reqPath) {
     const parsedBlog = parseBlogRoutePath(reqPath);
     if (parsedBlog.isBlogRoute) {
@@ -70646,16 +73967,16 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
   }
   function resolveHtmlTemplateForStatus(httpStatus) {
     const candidates = httpStatus === 404 ? [
-      path19.resolve(__dirname2, "dist", "404.html"),
-      path19.resolve(__dirname2, "dist", "index.html"),
-      path19.resolve(__dirname2, "index.html")
+      path20.resolve(__dirname2, "dist", "404.html"),
+      path20.resolve(__dirname2, "dist", "index.html"),
+      path20.resolve(__dirname2, "index.html")
     ] : [
-      path19.resolve(__dirname2, "dist", "index.html"),
-      path19.resolve(__dirname2, "index.html")
+      path20.resolve(__dirname2, "dist", "index.html"),
+      path20.resolve(__dirname2, "index.html")
     ];
     for (const candidate of candidates) {
-      if (fs19.existsSync(candidate)) {
-        return fs19.readFileSync(candidate, "utf-8");
+      if (fs20.existsSync(candidate)) {
+        return fs20.readFileSync(candidate, "utf-8");
       }
     }
     return buildMinimalHtmlDocumentShell();
@@ -70688,7 +74009,9 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
       server: {
         middlewareMode: true,
         hmr: false,
-        watch: null
+        ws: false,
+        watch: null,
+        allowedHosts: [".run.app", "localhost", "127.0.0.1"]
       },
       appType: "custom"
     });
@@ -70698,8 +74021,8 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
       }
       try {
         const seoPayload = resolveServerRouteSeoPayload(req.path);
-        const templatePath = path19.resolve(__dirname2, "index.html");
-        const rawHtml = fs19.readFileSync(templatePath, "utf-8");
+        const templatePath = path20.resolve(__dirname2, "index.html");
+        const rawHtml = fs20.readFileSync(templatePath, "utf-8");
         const viteHtml = await vite.transformIndexHtml(req.originalUrl, rawHtml);
         const finalHtml = injectSeoIntoHtml(viteHtml, seoPayload);
         res.setHeader("Content-Type", "text/html; charset=utf-8");
@@ -70711,7 +74034,7 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
     });
     app.use(vite.middlewares);
   } else {
-    app.use(express.static(path19.resolve(__dirname2, "dist"), { index: false, dotfiles: "deny" }));
+    app.use(express.static(path20.resolve(__dirname2, "dist"), { index: false, dotfiles: "deny" }));
     app.get("*", (req, res) => {
       const seoPayload = resolveServerRouteSeoPayload(req.path);
       const rawHtml = resolveHtmlTemplateForStatus(seoPayload.httpStatus);
@@ -70807,7 +74130,7 @@ IMPORTANT VERIFICATION NOTICE: Live web search grounding is temporarily unavaila
       }
     }
     const rawIp = getTrustedClientIp(req);
-    const ticket = crypto21.randomBytes(24).toString("hex");
+    const ticket = crypto25.randomBytes(24).toString("hex");
     const expiresInSeconds = 60;
     liveSessionTickets.set(ticket, {
       ticket,
@@ -71030,9 +74353,9 @@ function isDirectServerEntrypoint() {
   const argvPath = process.argv[1];
   if (!argvPath) return false;
   try {
-    return fs19.realpathSync(fileURLToPath2(import.meta.url)) === fs19.realpathSync(argvPath);
+    return fs20.realpathSync(fileURLToPath2(import.meta.url)) === fs20.realpathSync(argvPath);
   } catch {
-    return fileURLToPath2(import.meta.url) === path19.resolve(argvPath);
+    return fileURLToPath2(import.meta.url) === path20.resolve(argvPath);
   }
 }
 if (isDirectServerEntrypoint()) {

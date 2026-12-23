@@ -23,4 +23,9 @@ export const BOT_ID_PROTECTED_ROUTES: BotIdProtectedRoute[] = [
   { path: '/api/contact', method: 'POST', advancedOptions: { checkLevel: 'basic' } },
   { path: '/api/early-access', method: 'POST', advancedOptions: { checkLevel: 'basic' } },
   { path: '/api/safety/report', method: 'POST', advancedOptions: { checkLevel: 'basic' } },
+  { path: '/api/omnia/intent', method: 'POST', advancedOptions: { checkLevel: 'basic' } },
+  { path: '/api/omnia/plan', method: 'POST', advancedOptions: { checkLevel: 'basic' } },
+  { path: '/api/omnia/plans', method: 'POST', advancedOptions: { checkLevel: 'basic' } },
+  { path: '/api/omnia/executions', method: 'POST', advancedOptions: { checkLevel: 'basic' } },
+  { path: '/api/brand-profiles', method: 'POST', advancedOptions: { checkLevel: 'basic' } },
 ];
