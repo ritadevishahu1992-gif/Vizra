@@ -66,7 +66,7 @@ export interface LegalDocumentDefinition {
 }
 
 export const LEGAL_LAST_UPDATED = 'December 6, 2026';
-export const LEGAL_EFFECTIVE_DATE = 'November 11, 2026';
+export const LEGAL_EFFECTIVE_DATE = 'November 25, 2026';
 export const LEGAL_POLICY_VERSION = '2026-12-06';
 
 export const LEGAL_DOC_LIST: readonly {

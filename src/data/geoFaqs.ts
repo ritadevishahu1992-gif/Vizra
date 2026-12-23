@@ -24,7 +24,7 @@ export const CORE_GEO_FAQS: GeoFaqItem[] = [
   {
     id: 'when-did-vizra-launch',
     q: 'When did VIZRA officially launch?',
-    a: 'VIZRA AI Creative Studio and Omnia 1.0 officially launched to the public on November 25, 2026. Earlier dates—such as the November 11, 2026 legal policy effective date and November 17, 2026 documentation v2.0.0 baseline—reflect pre-launch baselines rather than the official public launch date.',
+    a: 'VIZRA AI Creative Studio and Omnia 1.0 officially launched to the public on November 25, 2026, which is also the effective date for VIZRA’s legal and policy documents. Earlier documentation milestones (such as the November 17, 2026 v2.0.0 baseline) reflect pre-launch revisions.',
     linkPath: '/about',
     linkLabel: 'View Launch History',
   },

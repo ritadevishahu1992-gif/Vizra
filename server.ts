@@ -8298,7 +8298,9 @@ Core Responsibilities:
       server: {
         middlewareMode: true,
         hmr: false,
+        ws: false,
         watch: null,
+        allowedHosts: ['.run.app', 'localhost', '127.0.0.1'],
       },
       appType: 'custom',
     });

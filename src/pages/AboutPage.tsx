@@ -120,7 +120,7 @@ export const AboutPage: React.FC = () => {
             <strong className="font-semibold text-neutral-950 dark:text-white">
               November 25, 2026
             </strong>
-            . Pre-launch baseline dates for legal policies and documentation revisions are kept distinct from the official public launch date.
+            . Documentation revision milestones are kept distinct from the official public launch and policy effective date.
           </p>
         </div>
 
@@ -138,14 +138,14 @@ export const AboutPage: React.FC = () => {
           </div>
 
           <div className="p-6 rounded-2xl bg-white dark:bg-[#111111] border border-neutral-200 dark:border-white/[0.08] space-y-2 shadow-sm dark:shadow-none">
-            <div className="text-xs font-mono text-neutral-500 dark:text-neutral-400 font-medium">
-              November 11, 2026
+            <div className="text-xs font-mono text-[#DC2626] dark:text-[#EB3B2D] font-medium">
+              November 25, 2026
             </div>
             <h3 className="typo-card-title text-neutral-950 dark:text-white">
               Legal Policy Effective Date
             </h3>
             <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
-              Pre-launch baseline effective date for VIZRA’s Privacy Policy, Terms &amp; Conditions, and governance documents.
+              Effective date for VIZRA’s Privacy Policy, Terms &amp; Conditions, and governance documents.
             </p>
           </div>
 
