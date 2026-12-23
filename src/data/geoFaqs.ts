@@ -22,6 +22,13 @@ export const CORE_GEO_FAQS: GeoFaqItem[] = [
     linkLabel: 'Explore Omnia 1.0',
   },
   {
+    id: 'when-did-vizra-launch',
+    q: 'When did VIZRA officially launch?',
+    a: 'VIZRA AI Creative Studio and Omnia 1.0 officially launched to the public on November 25, 2026. Earlier dates—such as the November 11, 2026 legal policy effective date and November 17, 2026 documentation v2.0.0 baseline—reflect pre-launch baselines rather than the official public launch date.',
+    linkPath: '/about',
+    linkLabel: 'View Launch History',
+  },
+  {
     id: 'what-can-users-create',
     q: 'What can users create with VIZRA?',
     a: 'Users can draft long-form articles, scripts, and presentation decks; architect dark/light design systems; generate procedural canvas and SVG graphics; write React, TypeScript, and WebGL/GLSL shaders; conduct source-cited web and scientific research; compose short AI music clips (Adult 18+); and track 10-stage creative projects. Temporal Video & Scene Synthesis remains clearly labeled in staging.',

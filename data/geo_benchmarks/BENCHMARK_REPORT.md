@@ -16,7 +16,7 @@
 
 ### What is VIZRA AI Creative Studio?
 - **Expected Official URLs**: https://vizra.vercel.app/, https://vizra.vercel.app/ai-creative-studio, https://vizra.vercel.app/features
-- **Expected Core Facts**: Unified workspace for Think, Create, Build, and Explore pillars | Founded by Aditya and Co-Founder Anish, launched Nov 11, 2026
+- **Expected Core Facts**: Unified workspace for Think, Create, Build, and Explore pillars | Founded by Aditya and Co-Founder Anish, officially launched November 25, 2026
 - **Inaccuracies to Flag**: Fabricated user counts, reviews, or #1 claims
 
 ### What is Omnia 1.0 in VIZRA?

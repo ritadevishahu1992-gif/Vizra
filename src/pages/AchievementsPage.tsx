@@ -18,12 +18,12 @@ interface PublicMilestoneItem {
 const VERIFIED_TIMELINE: PublicMilestoneItem[] = [
   {
     id: 'ach-launch',
-    date: '2026-11-11',
+    date: '2026-11-25',
     title: 'Public Launch of VIZRA AI Creative Studio & Omnia 1.0',
     category: 'Product Launch',
     summary:
-      'Launched VIZRA AI Creative Studio and the Omnia 1.0 workspace featuring adaptive reasoning modes, grounded Google Search citations, 10-stage persistent project tracking, and specialized creative workflows.',
-    source: 'VIZRA Release & Policy Baseline',
+      'Officially launched VIZRA AI Creative Studio and the Omnia 1.0 workspace featuring adaptive reasoning modes, grounded Google Search citations, 10-stage persistent project tracking, and specialized creative workflows.',
+    source: 'VIZRA Official Launch Record',
     verificationStatus: 'verified',
   },
   {
@@ -155,7 +155,7 @@ export const AchievementsPage: React.FC = () => {
             VIZRA Public Milestones &amp; Platform History
           </h1>
           <p className="typo-body-lg text-neutral-600 dark:text-neutral-400">
-            A transparent record of VIZRA’s November 11, 2026 launch, Omnia 1.0 engineering updates, AI model integrations, and internally reported early traffic metrics with clear source and metric attribution.
+            A transparent record of VIZRA’s November 25, 2026 official public launch, Omnia 1.0 engineering updates, AI model integrations, and internally reported early traffic metrics with clear source and metric attribution.
           </p>
         </div>
       </section>

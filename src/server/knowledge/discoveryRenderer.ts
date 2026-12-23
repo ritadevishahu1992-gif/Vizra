@@ -188,8 +188,9 @@ export function generateLlmsTxt(): string {
   const lines: string[] = [
     `# VIZRA — AI Creative Studio, Omnia 1.0 & Public Knowledge Index`,
     ``,
-    `> VIZRA (\`${SITE_ORIGIN}/\`) is a web-based AI creative studio and multi-provider workspace powered by Omnia 1.0. Founded by Aditya and Co-Founder Anish (launched November 11, 2026), it unifies conversational reasoning, grounded web search, scriptwriting, design systems, React/TypeScript & GLSL shader code synthesis, browser-local RAG, AI music previews (18+), 10-stage creative project memory, and a 105-language technical AI blog.`,
+    `> VIZRA (\`${SITE_ORIGIN}/\`) is a web-based AI creative studio and multi-provider workspace powered by Omnia 1.0. Founded by Aditya and Co-Founder Anish (officially launched November 25, 2026), it unifies conversational reasoning, grounded web search, scriptwriting, design systems, React/TypeScript & GLSL shader code synthesis, browser-local RAG, AI music previews (18+), 10-stage creative project memory, and a 105-language technical AI blog.`,
     ``,
+    `> Official Public Launch Date: ${data.company.publicLaunchDate} (November 25, 2026)`,
     `> Last Knowledge Update: ${data.generatedAt}`,
     `> Last Model Sync: ${data.lastSyncAt || 'On-demand / scheduled every 6 hours'}`,
     ``,

@@ -105,6 +105,64 @@ export const AboutPage: React.FC = () => {
       {/* About the Developers — The People Behind VIZRA */}
       <AboutDevelopersSection />
 
+      {/* Launch History */}
+      <section
+        id="launch-history"
+        className="py-16 md:py-20 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto border-t border-neutral-200 dark:border-white/[0.06]"
+      >
+        <div className="max-w-3xl mb-10 space-y-3">
+          <div className="typo-eyebrow">Official Launch Record</div>
+          <h2 className="typo-section-title text-neutral-950 dark:text-white">
+            Launch History
+          </h2>
+          <p className="typo-body text-neutral-600 dark:text-neutral-400">
+            VIZRA AI Creative Studio and Omnia 1.0 officially launched to the public on{' '}
+            <strong className="font-semibold text-neutral-950 dark:text-white">
+              November 25, 2026
+            </strong>
+            . Pre-launch baseline dates for legal policies and documentation revisions are kept distinct from the official public launch date.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="p-6 rounded-2xl bg-white dark:bg-[#111111] border border-neutral-200 dark:border-white/[0.08] space-y-2 shadow-sm dark:shadow-none">
+            <div className="text-xs font-mono text-[#DC2626] dark:text-[#EB3B2D] font-medium">
+              November 25, 2026
+            </div>
+            <h3 className="typo-card-title text-neutral-950 dark:text-white">
+              Official Public Launch
+            </h3>
+            <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+              Authoritative public release date for VIZRA AI Creative Studio and Omnia 1.0.
+            </p>
+          </div>
+
+          <div className="p-6 rounded-2xl bg-white dark:bg-[#111111] border border-neutral-200 dark:border-white/[0.08] space-y-2 shadow-sm dark:shadow-none">
+            <div className="text-xs font-mono text-neutral-500 dark:text-neutral-400 font-medium">
+              November 11, 2026
+            </div>
+            <h3 className="typo-card-title text-neutral-950 dark:text-white">
+              Legal Policy Effective Date
+            </h3>
+            <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+              Pre-launch baseline effective date for VIZRA’s Privacy Policy, Terms &amp; Conditions, and governance documents.
+            </p>
+          </div>
+
+          <div className="p-6 rounded-2xl bg-white dark:bg-[#111111] border border-neutral-200 dark:border-white/[0.08] space-y-2 shadow-sm dark:shadow-none">
+            <div className="text-xs font-mono text-neutral-500 dark:text-neutral-400 font-medium">
+              November 17, 2026
+            </div>
+            <h3 className="typo-card-title text-neutral-950 dark:text-white">
+              Documentation v2.0.0 Baseline
+            </h3>
+            <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+              Pre-launch revision baseline recorded in the A–Z public documentation changelog.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* Core Architectural Principles */}
       <section className="py-20 md:py-24 px-6 sm:px-10 lg:px-16 max-w-7xl mx-auto border-t border-neutral-200 dark:border-white/[0.06]">
         <div className="max-w-3xl mb-12 space-y-3">

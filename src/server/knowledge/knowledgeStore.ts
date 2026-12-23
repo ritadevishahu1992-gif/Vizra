@@ -130,7 +130,7 @@ export function sanitizeSlugOrId(raw: unknown, fallbackPrefix = 'item'): string 
 
 function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
   const nowIso = new Date().toISOString();
-  const launchDate = '2026-11-11';
+  const launchDate = '2026-11-25';
 
   const company: VizraCompanyIdentity = {
     name: 'VIZRA',
@@ -360,7 +360,7 @@ function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
         creativeWorkflows: '7 live + 1 staged',
         projectStages: '10 persistent workflow stages',
       },
-      source: 'VIZRA Official Release History & Terms Effective Date',
+      source: 'VIZRA Official Launch Record',
       evidenceUrl: `${SITE_URL}/`,
       verificationStatus: 'verified',
       publicationStatus: 'approved_published',
@@ -576,12 +576,12 @@ function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
 
   const history: VizraHistoryMilestone[] = [
     {
-      id: 'hist-2026-11-11',
-      date: '2026-11-11',
+      id: 'hist-2026-11-25',
+      date: '2026-11-25',
       title: 'Official Launch of VIZRA AI Creative Studio & Omnia 1.0',
-      description: 'Public release of the web-based AI Creative Studio, Omnia 1.0 workspace, and 10-stage project manager.',
+      description: 'Official public launch of the web-based AI Creative Studio, Omnia 1.0 workspace, and 10-stage project manager.',
       category: 'launch',
-      source: 'VIZRA Release & Policy Baseline',
+      source: 'VIZRA Official Launch Record',
       verificationStatus: 'verified',
       publicationStatus: 'approved_published',
     },
@@ -667,7 +667,7 @@ function buildBaselineSnapshot(): VizraKnowledgeDatabaseSnapshot {
       category: 'company',
       question: 'Who founded VIZRA and when was it launched?',
       answer:
-        'VIZRA was founded by Aditya (Founder — AI Developer, Product Architect, Creator) with Co-Founder Anish (Development Collaborator & Technical Accuracy Reviewer). VIZRA AI Creative Studio and Omnia 1.0 publicly launched in November 2026 (baseline release/effective date: November 11, 2026).',
+        'VIZRA was founded by Aditya (Founder — AI Developer, Product Architect, Creator) with Co-Founder Anish (Development Collaborator & Technical Accuracy Reviewer). VIZRA AI Creative Studio and Omnia 1.0 officially launched to the public on November 25, 2026.',
       sources: [
         `${SITE_URL}/about`,
         `${SITE_URL}/authors/aditya`,

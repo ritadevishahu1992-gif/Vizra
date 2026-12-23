@@ -454,6 +454,7 @@ const SOFTWARE_APPLICATION_SCHEMA: Record<string, unknown> = {
   operatingSystem: 'Web',
   url: `${SITE_ORIGIN}/`,
   image: DEFAULT_OG_IMAGE,
+  datePublished: '2026-11-25',
   description:
     'Unified AI creative studio and multi-provider Omnia 1.0 workspace combining conversational reasoning, grounded web search, script and design workflows, React/GLSL code generation, Science Explorer, and 10-stage creative project memory.',
   creator: {
@@ -842,7 +843,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
           heading: 'Our Mission: Clarity, Grounded Execution & Technical Depth',
           body: '',
           paragraphs: [
-            'VIZRA launched on November 11, 2026 to solve two recurring frustrations across modern technology platforms: fragmented AI chat tools that drop context the moment a session ends, and shallow online explainers that recycle marketing claims without checking primary specifications or peer-reviewed research.',
+            'VIZRA officially launched to the public on November 25, 2026 to solve two recurring frustrations across modern technology platforms: fragmented AI chat tools that drop context the moment a session ends, and shallow online explainers that recycle marketing claims without checking primary specifications or peer-reviewed research.',
             'On the product side, VIZRA brings conversational reasoning, live Google Search grounding with HTTPS citation validation, 10-stage persistent project memory, browser-local document indexing, React/TypeScript and WebGL shader prototyping, and creative direction together under Omnia 1.0. Every capability clearly displays whether it is live in production today, in beta, or tracked on our public roadmap (/roadmap) so users never have to guess what works right now.',
             'On the editorial side, the VIZRA Blog (/blog) publishes long-form, affiliate-free technical guides spanning four structured disciplines: AI Foundations (/blog/category/ai-foundations), Machine Learning & Systems (/blog/category/machine-learning-and-systems), Generative AI & LLMs (/blog/category/generative-ai-and-llms), and Technology & Cybersecurity (/blog/category/technology-and-cybersecurity). Every article is written and technically peer-reviewed by human leadership before release.',
           ],
@@ -1029,7 +1030,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     prehydration: {
       eyebrow: 'FOUNDER · AI RESEARCH EDITOR & FINAL EDITORIAL APPROVER',
       h1: 'Aditya — Founder & AI Research Editor at VIZRA',
-      lead: "Aditya is the Founder of VIZRA AI Creative Studio—an AI developer, product architect, and creator working at the intersection of artificial intelligence, full-stack software engineering, and creative technology. Since launching VIZRA on November 11, 2026, he has led product vision, Omnia 1.0 multi-provider routing architecture, workspace design, and security engineering.",
+      lead: "Aditya is the Founder of VIZRA AI Creative Studio—an AI developer, product architect, and creator working at the intersection of artificial intelligence, full-stack software engineering, and creative technology. Since officially launching VIZRA on November 25, 2026, he has led product vision, Omnia 1.0 multi-provider routing architecture, workspace design, and security engineering.",
       sections: [
         {
           heading: 'Official Editorial Responsibilities & Dual Human Approval',
@@ -1345,7 +1346,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     prehydration: {
       eyebrow: 'VIZRA HISTORY & VERIFIED MILESTONES',
       h1: 'VIZRA Public Milestones & Platform History',
-      lead: 'A chronological record of VIZRA’s November 11, 2026 launch, Omnia 1.0 engineering milestones, 105-language editorial expansion, and self-reported early traffic metrics with explicit source attribution.',
+      lead: 'A chronological record of VIZRA’s November 25, 2026 official public launch, Omnia 1.0 engineering milestones, 105-language editorial expansion, and self-reported early traffic metrics with explicit source attribution.',
       sections: [
         {
           heading: 'Reported Early Post-Launch Traffic Milestone',
@@ -1360,7 +1361,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
           heading: 'Product & Engineering Releases',
           body: 'Documented platform releases verified against codebase history:',
           bullets: [
-            '2026-11-11: Public launch of VIZRA AI Creative Studio and Omnia 1.0.',
+            '2026-11-25: Official public launch of VIZRA AI Creative Studio and Omnia 1.0.',
             '2026-11-30: Completed 30 technical AI & ML monographs across Batches 1–3 (/blog).',
             '2026-12-06: Privacy, Cookie Consent Mode v2, Age Assurance, and Gemini + Groq + OpenRouter routing.',
             '2026-12-07: 105-language blog localization, /knowledge base, /compare, and /achievements launch.',
