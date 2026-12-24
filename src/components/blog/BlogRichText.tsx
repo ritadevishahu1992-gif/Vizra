@@ -263,8 +263,15 @@ export const BlogRichText: React.FC<BlogRichTextProps> = ({
           const linkClass =
             'text-[#C81E1E] dark:text-[#FF6B5E] font-medium underline underline-offset-4 decoration-[#C81E1E]/40 dark:decoration-[#FF6B5E]/40 hover:decoration-[#C81E1E] dark:hover:decoration-[#FF6B5E] transition-colors';
           if (token.href.startsWith('/downloads/')) {
+            const fileName = token.href.split('/').pop() || token.label;
             return (
-              <a key={idx} href={token.href} download className={linkClass}>
+              <a
+                key={idx}
+                href={token.href}
+                download={fileName}
+                aria-label={`Download ${fileName}`}
+                className={linkClass}
+              >
                 {token.label}
               </a>
             );

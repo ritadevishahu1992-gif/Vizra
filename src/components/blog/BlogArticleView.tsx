@@ -87,6 +87,98 @@ function formatEditorialDate(isoDate: string): string {
   });
 }
 
+interface ArticleFigureImageProps {
+  src: string;
+  alt: string;
+  width?: number;
+  height?: number;
+  caption?: string;
+  sources: BlogSource[];
+  citationIdPrefix: string;
+  onCitationClick: (sourceId: number, anchorId: string) => void;
+}
+
+const ArticleFigureImage: React.FC<ArticleFigureImageProps> = ({
+  src,
+  alt,
+  width = 1200,
+  height = 675,
+  caption,
+  sources,
+  citationIdPrefix,
+  onCitationClick,
+}) => {
+  const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const isSvg = src.toLowerCase().endsWith('.svg');
+
+  return (
+    <figure className="my-8 max-w-full">
+      <div
+        onContextMenu={(e) => e.preventDefault()}
+        style={{ aspectRatio: `${width} / ${height}` }}
+        className={`relative w-full max-w-full overflow-hidden rounded-xl border border-[#E5E7EB] dark:border-white/[0.1] select-none transition-colors ${
+          failed
+            ? 'bg-[#F8F9FA] dark:bg-[#14171F]'
+            : loaded
+            ? 'bg-[#0B0F17]'
+            : 'bg-[#F3F4F6] dark:bg-[#161B26]'
+        }`}
+      >
+        {!failed ? (
+          <img
+            src={src}
+            alt={alt}
+            width={width}
+            height={height}
+            loading={isSvg ? 'eager' : 'lazy'}
+            decoding="async"
+            draggable={false}
+            referrerPolicy="no-referrer"
+            onLoad={() => setLoaded(true)}
+            onError={() => setFailed(true)}
+            className="w-full h-full max-w-full object-contain block select-none"
+          />
+        ) : (
+          <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center gap-2">
+            <AlertCircle
+              size={20}
+              className="text-[#C81E1E] dark:text-[#FF6B5E]"
+              aria-hidden="true"
+            />
+            <p className="text-[13.5px] font-medium text-[#1F2328] dark:text-neutral-200 max-w-md">
+              Diagram could not be displayed right now.
+            </p>
+            <p className="text-[12.5px] text-[#5F6368] dark:text-neutral-400 max-w-lg leading-relaxed">
+              {alt}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setFailed(false);
+                setLoaded(false);
+              }}
+              className="mt-1 px-3 py-1.5 rounded-md text-[12px] font-medium border border-[#D1D5DB] dark:border-white/[0.16] text-[#1F2328] dark:text-neutral-200 hover:bg-white dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
+            >
+              Retry image
+            </button>
+          </div>
+        )}
+      </div>
+      {caption && (
+        <figcaption className="mt-2.5 text-[13px] text-[#5F6368] dark:text-neutral-400">
+          <BlogRichText
+            text={caption}
+            sources={sources}
+            citationIdPrefix={citationIdPrefix}
+            onCitationClick={onCitationClick}
+          />
+        </figcaption>
+      )}
+    </figure>
+  );
+};
+
 export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
   post,
   allPosts,
@@ -127,6 +219,7 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
   const [showVerificationDetails, setShowVerificationDetails] = useState(false);
   const [helpfulVote, setHelpfulVote] = useState<'yes' | 'no' | null>(null);
   const [linkCopied, setLinkCopied] = useState(false);
+  const [failedThumbSlugs, setFailedThumbSlugs] = useState<Record<string, boolean>>({});
 
   const subcategoryLabel = useMemo(() => {
     const parts = (post.category || '').split('·').map((s) => s.trim()).filter(Boolean);
@@ -540,34 +633,17 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
 
       case 'image':
         return (
-          <figure key={blockIdx} className="my-8">
-            <div
-              onContextMenu={(e) => e.preventDefault()}
-              className="aspect-[16/9] w-full overflow-hidden rounded-xl border border-[#E5E7EB] dark:border-white/[0.08] bg-[#0B0D12] select-none"
-            >
-              <img
-                src={block.src}
-                alt={block.alt}
-                width={block.width || 1200}
-                height={block.height || 675}
-                loading="lazy"
-                decoding="async"
-                draggable={false}
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-contain block select-none"
-              />
-            </div>
-            {block.caption && (
-              <figcaption className="mt-2.5 text-[13px] text-[#5F6368] dark:text-neutral-400">
-                <BlogRichText
-                  text={block.caption}
-                  sources={post.sources}
-                  citationIdPrefix={`${basePrefix}-icap`}
-                  onCitationClick={handleCitationClick}
-                />
-              </figcaption>
-            )}
-          </figure>
+          <ArticleFigureImage
+            key={blockIdx}
+            src={block.src}
+            alt={block.alt}
+            width={block.width || 1200}
+            height={block.height || 675}
+            caption={block.caption}
+            sources={post.sources}
+            citationIdPrefix={`${basePrefix}-icap`}
+            onCitationClick={handleCitationClick}
+          />
         );
     }
   };
@@ -1270,16 +1346,25 @@ export const BlogArticleView: React.FC<BlogArticleViewProps> = ({
                         className="group rounded-xl border border-[#E5E7EB] dark:border-white/[0.08] bg-white dark:bg-[#111115] hover:border-[#BDBDBD] dark:hover:border-white/[0.18] transition-colors overflow-hidden flex flex-col"
                       >
                         <div className="aspect-[16/9] w-full overflow-hidden bg-[#F3F4F6] dark:bg-[#16161B] border-b border-[#E5E7EB] dark:border-white/[0.08]">
-                          <img
-                            src={rel.featuredImage}
-                            alt={rel.featuredImageAlt}
-                            width={1280}
-                            height={720}
-                            loading="lazy"
-                            decoding="async"
-                            referrerPolicy="no-referrer"
-                            className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
-                          />
+                          {!failedThumbSlugs[rel.slug] ? (
+                            <img
+                              src={rel.featuredImage}
+                              alt={rel.featuredImageAlt}
+                              width={1280}
+                              height={720}
+                              loading="lazy"
+                              decoding="async"
+                              referrerPolicy="no-referrer"
+                              onError={() =>
+                                setFailedThumbSlugs((prev) => ({ ...prev, [rel.slug]: true }))
+                              }
+                              className="w-full h-full max-w-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center p-4 text-center bg-[#F8F9FA] dark:bg-[#14171F]">
+                              <BookOpen size={18} className="text-[#C81E1E] dark:text-[#FF6B5E]" aria-hidden="true" />
+                            </div>
+                          )}
                         </div>
                         <div className="p-4 space-y-1.5 flex-1 flex flex-col justify-between">
                           <div className="space-y-1.5">

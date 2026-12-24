@@ -36,7 +36,8 @@ import {
 import { BlogNewsletterSection } from '../components/blog/BlogNewsletterSection';
 import type { LanguageCoverageItem } from '../components/blog/BlogLanguageSelector';
 import { getPublishedBlogSummaries } from '../data/blogSummaries';
-import { loadPublishedBlogPost } from '../data/blogPostLoader';
+import { getPreloadedBlogPost, loadPublishedBlogPost } from '../data/blogPostLoader';
+import { getPreloadedBlogArticleView } from '../routes/preloadInitialRoute';
 import type { BlogPost, BlogPostSummary } from '../data/blog/types';
 import {
   BLOG_CATEGORIES,
@@ -148,13 +149,25 @@ export const BlogPage: React.FC = () => {
   }, [location.search]);
 
   const staticPublishedPosts = useMemo(() => getPublishedBlogSummaries(), []);
-  const [staticActivePost, setStaticActivePost] = useState<BlogPost | undefined>(undefined);
-  const [loadingStaticPost, setLoadingStaticPost] = useState<boolean>(Boolean(activeSlug));
+  const preloadedPost = useMemo(
+    () => (activeSlug && !isInvalidLanguageRoute ? getPreloadedBlogPost(activeSlug) : undefined),
+    [activeSlug, isInvalidLanguageRoute]
+  );
+  const [staticActivePost, setStaticActivePost] = useState<BlogPost | undefined>(preloadedPost);
+  const [loadingStaticPost, setLoadingStaticPost] = useState<boolean>(
+    Boolean(activeSlug && !isInvalidLanguageRoute && !preloadedPost)
+  );
 
   // Dynamically load individual static article chunk on demand
   useEffect(() => {
     if (!activeSlug || isInvalidLanguageRoute) {
       setStaticActivePost(undefined);
+      setLoadingStaticPost(false);
+      return;
+    }
+    const cached = getPreloadedBlogPost(activeSlug);
+    if (cached) {
+      setStaticActivePost(cached);
       setLoadingStaticPost(false);
       return;
     }
@@ -443,6 +456,23 @@ export const BlogPage: React.FC = () => {
 
   // 1. Individual Article View (/blog/:slug or /blog/:lang/:slug)
   if (activeSlug && !isInvalidLanguageRoute && activePost) {
+    const PreloadedArticleView = getPreloadedBlogArticleView();
+    const articleViewProps = {
+      post: activePost,
+      allPosts: publishedPosts,
+      languageCode: activeLanguage,
+      isFallbackToSource:
+        activeLanguage !== DEFAULT_BLOG_LANGUAGE
+          ? localizedArticleResp
+            ? localizedArticleResp.isFallbackToSource
+            : true
+          : false,
+      translationStatus: localizedArticleResp?.translationStatus || 'completed',
+      translationMeta: localizedArticleResp?.translationMeta,
+      availableLanguages: localizedArticleResp?.availableLanguages,
+      loadingTranslation: loadingArticle,
+    };
+
     return (
       <BlogPageShell
         title={activePost.seoTitle}
@@ -450,33 +480,22 @@ export const BlogPage: React.FC = () => {
         canonicalPath={getLocalizedBlogPath(activeLanguage, activePost.slug)}
         seoPayloadOverride={articleSeoOverride}
       >
-        <Suspense
-          fallback={
-            <section className="py-24 px-4 sm:px-6 lg:px-10 max-w-[740px] mx-auto space-y-5">
-              <div className="h-4 w-40 rounded bg-[#F1F3F4] dark:bg-[#16161B] animate-pulse" />
-              <div className="h-10 w-5/6 rounded bg-[#F1F3F4] dark:bg-[#16161B] animate-pulse" />
-              <div className="h-5 w-3/4 rounded bg-[#F1F3F4] dark:bg-[#16161B] animate-pulse" />
-              <div className="aspect-[16/9] w-full rounded-xl bg-[#F3F4F6] dark:bg-[#16161B] animate-pulse" />
-            </section>
-          }
-        >
-          <BlogArticleView
-            post={activePost}
-            allPosts={publishedPosts}
-            languageCode={activeLanguage}
-            isFallbackToSource={
-              activeLanguage !== DEFAULT_BLOG_LANGUAGE
-                ? localizedArticleResp
-                  ? localizedArticleResp.isFallbackToSource
-                  : true
-                : false
+        {PreloadedArticleView ? (
+          <PreloadedArticleView {...articleViewProps} />
+        ) : (
+          <Suspense
+            fallback={
+              <section className="py-24 px-4 sm:px-6 lg:px-10 max-w-[740px] mx-auto space-y-5">
+                <div className="h-4 w-40 rounded bg-[#F1F3F4] dark:bg-[#16161B] animate-pulse" />
+                <div className="h-10 w-5/6 rounded bg-[#F1F3F4] dark:bg-[#16161B] animate-pulse" />
+                <div className="h-5 w-3/4 rounded bg-[#F1F3F4] dark:bg-[#16161B] animate-pulse" />
+                <div className="aspect-[16/9] w-full rounded-xl bg-[#F3F4F6] dark:bg-[#16161B] animate-pulse" />
+              </section>
             }
-            translationStatus={localizedArticleResp?.translationStatus || 'completed'}
-            translationMeta={localizedArticleResp?.translationMeta}
-            availableLanguages={localizedArticleResp?.availableLanguages}
-            loadingTranslation={loadingArticle}
-          />
-        </Suspense>
+          >
+            <BlogArticleView {...articleViewProps} />
+          </Suspense>
+        )}
       </BlogPageShell>
     );
   }

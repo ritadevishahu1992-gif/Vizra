@@ -3517,7 +3517,13 @@ function renderPrehydrationInlineHtml(input: string): string {
     if (match[1] !== undefined && match[2] !== undefined) {
       const href = match[2];
       const relAttr = href.startsWith('https://') ? ' rel="noopener noreferrer"' : '';
-      out += `<a href="${escapeHtmlAttr(href)}"${relAttr} style="color:#eb3b2d;text-decoration:underline;">${escapeHtmlText(match[1])}</a>`;
+      const downloadFileName = href.startsWith('/downloads/')
+        ? href.split('/').filter(Boolean).pop() || ''
+        : '';
+      const downloadAttr = downloadFileName
+        ? ` download="${escapeHtmlAttr(downloadFileName)}" aria-label="${escapeHtmlAttr(`Download ${downloadFileName}`)}"`
+        : '';
+      out += `<a href="${escapeHtmlAttr(href)}"${relAttr}${downloadAttr} style="color:#eb3b2d;text-decoration:underline;">${escapeHtmlText(match[1])}</a>`;
     } else if (match[3] !== undefined) {
       out += renderPrehydrationKatex(match[3], true);
     } else if (match[4] !== undefined) {
@@ -3575,8 +3581,11 @@ function renderPrehydrationBlogBlockHtml(
     }
     case 'callout':
       return `<aside style="margin:1rem 0;padding:1rem;border-left:3px solid #eb3b2d;background:#161616;"><p style="margin:0 0 0.35rem;font-weight:600;color:#ffffff;">${renderPrehydrationInlineHtml(block.title)}</p><p style="margin:0;font-size:0.92rem;line-height:1.6;color:#d4d4d4;">${renderPrehydrationInlineHtml(block.text)}</p></aside>`;
-    case 'code':
-      return `<figure style="margin:1rem 0;padding:0.9rem;border:1px solid #262626;border-radius:8px;background:#0a0a0a;"><pre style="margin:0;white-space:pre-wrap;font-family:monospace;color:#e5e5e5;font-size:0.85rem;"><code>${escapeHtmlText(block.code)}</code></pre>${block.caption ? `<figcaption style="margin-top:0.4rem;font-size:0.8rem;color:#a3a3a3;">${renderPrehydrationInlineHtml(block.caption)}</figcaption>` : ''}</figure>`;
+    case 'code': {
+      const normalizedLang = (block.language || 'text').trim().toLowerCase() || 'text';
+      const safeLang = escapeHtmlAttr(normalizedLang);
+      return `<figure style="margin:1rem 0;padding:0.9rem;border:1px solid #262626;border-radius:8px;background:#0a0a0a;"><pre class="language-${safeLang}" data-lang="${safeLang}" style="margin:0;white-space:pre-wrap;font-family:monospace;color:#e5e5e5;font-size:0.85rem;"><code class="language-${safeLang}">${escapeHtmlText(block.code)}</code></pre>${block.caption ? `<figcaption style="margin-top:0.4rem;font-size:0.8rem;color:#a3a3a3;">${renderPrehydrationInlineHtml(block.caption)}</figcaption>` : ''}</figure>`;
+    }
     case 'image': {
       const dims = resolveIntrinsicImageDims(block.src, block.width, block.height);
       const isHero = imageCounter ? imageCounter.count === 0 : false;

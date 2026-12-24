@@ -1,4 +1,6 @@
 import React, { lazy } from 'react';
+import { parseBlogRoutePath } from '../data/blogLanguages';
+import { loadPublishedBlogPost } from '../data/blogPostLoader';
 
 export type RouteChunkKey =
   | 'landing'
@@ -56,6 +58,11 @@ const ROUTE_LOADERS: Record<RouteChunkKey, () => Promise<{ default: RouteCompone
 };
 
 const resolvedRouteComponents = new Map<RouteChunkKey, RouteComponent>();
+let resolvedBlogArticleView: React.ComponentType<any> | null = null;
+
+export function getPreloadedBlogArticleView(): React.ComponentType<any> | null {
+  return resolvedBlogArticleView;
+}
 
 export function matchInitialRouteChunkKey(rawPathname: string): RouteChunkKey | null {
   const pathname = (rawPathname || '/').replace(/\/+$/, '').toLowerCase() || '/';
@@ -122,11 +129,37 @@ export function matchInitialRouteChunkKey(rawPathname: string): RouteChunkKey | 
  */
 export async function preloadInitialRoute(rawPathname: string): Promise<void> {
   const key = matchInitialRouteChunkKey(rawPathname);
-  if (!key || resolvedRouteComponents.has(key)) return;
+  if (!key) return;
   try {
-    const mod = await ROUTE_LOADERS[key]();
-    if (mod?.default) {
-      resolvedRouteComponents.set(key, mod.default);
+    const tasks: Promise<unknown>[] = [];
+    if (!resolvedRouteComponents.has(key)) {
+      tasks.push(
+        ROUTE_LOADERS[key]().then((mod) => {
+          if (mod?.default) {
+            resolvedRouteComponents.set(key, mod.default);
+          }
+        })
+      );
+    }
+
+    if (key === 'blog') {
+      const parsedBlog = parseBlogRoutePath(rawPathname);
+      if (parsedBlog.isBlogRoute && parsedBlog.slug) {
+        if (!resolvedBlogArticleView) {
+          tasks.push(
+            import('../components/blog/BlogArticleView').then((mod) => {
+              if (mod?.BlogArticleView) {
+                resolvedBlogArticleView = mod.BlogArticleView;
+              }
+            })
+          );
+        }
+        tasks.push(loadPublishedBlogPost(parsedBlog.slug));
+      }
+    }
+
+    if (tasks.length > 0) {
+      await Promise.all(tasks);
     }
   } catch {
     // Fallback to standard React.lazy loading inside AppErrorBoundary
