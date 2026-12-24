@@ -1182,6 +1182,43 @@ export const BLOG_POST_SUMMARIES: BlogPostSummary[] = [
       "edge-ai-bringing-artificial-intelligence-to-everyday-devices",
       "understanding-algorithms-foundation-of-intelligent-systems"
     ]
+  },
+  {
+    "number": 33,
+    "slug": "how-to-build-ai-agent-n8n-gemini-2027",
+    "title": "Build Your First AI Agent with n8n and Gemini: From Beginner to Production-Ready Automation (2027)",
+    "seoTitle": "Build an AI Agent with n8n & Gemini (2027 Guide) | VIZRA",
+    "description": "Build a guarded AI agent with n8n and Gemini in 2027. Compare platform and API costs, wire MCP tools, prevent 5 failures, and download starter assets.",
+    "excerpt": "A complete, beginner-to-production engineering guide to building guarded AI agents and workflows with n8n, Gemini, structured JSON outputs, and stateless MCP 2026-07-28—complete with verified late-2026 pricing, 12 architectural diagrams, 4 data charts, copy-paste code, and downloadable starter blueprints.",
+    "publishedAt": "2026-12-24",
+    "updatedAt": "2026-12-24",
+    "category": "AI Automation",
+    "series": "AI Automation · 2027 Flagship Guide",
+    "author": "Aditya",
+    "authorRole": "Founder & AI Research Editor · VIZRA",
+    "readTimeMinutes": 26,
+    "primaryKeyword": "build an AI agent with n8n and Gemini",
+    "secondaryKeywords": [
+      "how to build AI automations and AI agents in 2027",
+      "n8n AI agent tutorial 2027",
+      "workflows vs AI agents",
+      "Model Context Protocol MCP 2026-07-28",
+      "structured JSON output validation",
+      "WhatsApp API error 131047 n8n",
+      "AI automation token cost breakdown",
+      "human-in-the-loop AI automation"
+    ],
+    "featuredImage": "/images/blog/article33/hero-2027-architecture.jpg",
+    "featuredImageAlt": "Dark slate and crimson isometric architectural illustration of a glowing 2027 AI automation control room with structured data pipelines, a human approval checkpoint shield, and a calm monitoring console.",
+    "featuredImageCaption": "Moving from fragile weekend prototypes to deterministic, guarded AI pipelines with bounded reasoning, strict JSON validation, and human approval checkpoints.",
+    "sourceCount": 21,
+    "claimsExaminedCount": 68,
+    "relatedSlugs": [
+      "prompt-engineering-communicating-effectively-with-ai",
+      "understanding-tokens-context-windows-ai-memory",
+      "fine-tuning-vs-rag-adapting-ai-models",
+      "limitations-of-generative-ai-hallucinations-bias-reliability"
+    ]
   }
 ];
 

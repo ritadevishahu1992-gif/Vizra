@@ -1,0 +1,2 @@
+request_id,submitted_at,message,category,priority,summary,suggested_reply,knowledge_refs,requires_review,status,reviewer,reviewed_at,delivery_result
+subm_example_0001,2026-12-24T09:07:00Z,"The contact form says submitted, but I did not receive a confirmation email.",bug_report,High,"Visitor reports missing confirmation email after contact form submission.","Thank you for flagging this. Our team is checking contact form confirmation delivery and will follow up once verified.",FAQ-001,true,PENDING,,,

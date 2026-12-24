@@ -260,12 +260,17 @@ export const BlogRichText: React.FC<BlogRichTextProps> = ({
         }
 
         if (token.kind === 'link') {
+          const linkClass =
+            'text-[#C81E1E] dark:text-[#FF6B5E] font-medium underline underline-offset-4 decoration-[#C81E1E]/40 dark:decoration-[#FF6B5E]/40 hover:decoration-[#C81E1E] dark:hover:decoration-[#FF6B5E] transition-colors';
+          if (token.href.startsWith('/downloads/')) {
+            return (
+              <a key={idx} href={token.href} download className={linkClass}>
+                {token.label}
+              </a>
+            );
+          }
           return (
-            <Link
-              key={idx}
-              to={token.href}
-              className="text-[#C81E1E] dark:text-[#FF6B5E] font-medium underline underline-offset-4 decoration-[#C81E1E]/40 dark:decoration-[#FF6B5E]/40 hover:decoration-[#C81E1E] dark:hover:decoration-[#FF6B5E] transition-colors"
-            >
+            <Link key={idx} to={token.href} className={linkClass}>
               {token.label}
             </Link>
           );

@@ -1,0 +1,122 @@
+{
+  "name": "VIZRA 2027 Guarded Lead Qualification Agent (Illustrative Starter Blueprint)",
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Inbound Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 300],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "vizra-lead-intake",
+        "responseMode": "lastNode"
+      }
+    },
+    {
+      "id": "2",
+      "name": "Drop Bot Echoes",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [440, 300],
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ Boolean($json.body?.from_me) }}",
+              "value2": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "3",
+      "name": "Trim Context to 5 Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [680, 260],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "name": "submission_id",
+              "value": "={{ String($json.body?.submission_id ?? '') }}",
+              "type": "string"
+            },
+            {
+              "name": "lead_name",
+              "value": "={{ String($json.body?.sender_name ?? '').trim().slice(0, 120) }}",
+              "type": "string"
+            },
+            {
+              "name": "message_text",
+              "value": "={{ String($json.body?.message ?? '').trim().slice(0, 1200) }}",
+              "type": "string"
+            },
+            {
+              "name": "source",
+              "value": "={{ String($json.body?.source ?? 'website-feedback') }}",
+              "type": "string"
+            },
+            {
+              "name": "last_inbound_at",
+              "value": "={{ String($json.body?.submitted_at ?? new Date().toISOString()) }}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "4",
+      "name": "AI Classifier (Strict JSON)",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [940, 260],
+      "parameters": {
+        "promptType": "define",
+        "hasOutputParser": true
+      }
+    },
+    {
+      "id": "5",
+      "name": "HITL Risk Gate",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1200, 260],
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ Boolean($json.requires_human_approval) }}",
+              "value2": false
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Inbound Webhook": {
+      "main": [[{ "node": "Drop Bot Echoes", "type": "main", "index": 0 }]]
+    },
+    "Drop Bot Echoes": {
+      "main": [[{ "node": "Trim Context to 5 Fields", "type": "main", "index": 0 }]]
+    },
+    "Trim Context to 5 Fields": {
+      "main": [[{ "node": "AI Classifier (Strict JSON)", "type": "main", "index": 0 }]]
+    },
+    "AI Classifier (Strict JSON)": {
+      "main": [[{ "node": "HITL Risk Gate", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "vizra_status": "illustrative_starter_blueprint_untested",
+    "version": "2026-12-24",
+    "notes": "Illustrative starter skeleton only. After importing into a clean n8n test workspace, attach a webhookId, configure your model sub-node and Structured Output Parser using lead-qualification-schema.json, add an idempotency lookup node, wire the Slack/email human-approval branch, and attach an Error Workflow before activating in production."
+  }
+}

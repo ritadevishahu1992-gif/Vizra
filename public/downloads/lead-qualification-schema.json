@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "VIZRA Lead Qualification & Support Triage Output",
+  "description": "Cross-provider strict JSON Schema subset compatible with Gemini Structured Outputs, OpenAI Responses strict mode, and Anthropic Claude output_config.format.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "intent",
+    "priority",
+    "confidence_score",
+    "estimated_budget_usd",
+    "requires_human_approval",
+    "knowledge_refs",
+    "crm_tags",
+    "draft_reply"
+  ],
+  "properties": {
+    "intent": {
+      "type": "string",
+      "enum": [
+        "sales_qualified",
+        "bug_report",
+        "feature_request",
+        "support",
+        "partnership",
+        "spam"
+      ]
+    },
+    "priority": {
+      "type": "string",
+      "enum": ["Low", "Medium", "High", "Urgent"]
+    },
+    "confidence_score": {
+      "type": "number"
+    },
+    "estimated_budget_usd": {
+      "type": ["number", "null"]
+    },
+    "requires_human_approval": {
+      "type": "boolean"
+    },
+    "knowledge_refs": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "crm_tags": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "draft_reply": {
+      "type": "string"
+    }
+  }
+}

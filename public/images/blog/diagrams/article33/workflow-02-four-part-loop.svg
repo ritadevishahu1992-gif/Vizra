@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-labelledby="wf2-title wf2-desc">
+  <title id="wf2-title">Workflow 02: The Four-Stage Production AI Automation Loop</title>
+  <desc id="wf2-desc">Four sequential stages with guardrails: Trigger, Context, AI Brain, and Action.</desc>
+  <defs>
+    <pattern id="grid2" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1E293B" stroke-width="0.8"/>
+    </pattern>
+    <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94A3B8"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="675" fill="#0B0F17"/>
+  <rect width="1200" height="675" fill="url(#grid2)" opacity="0.55"/>
+
+  <rect x="64" y="48" width="142" height="30" rx="6" fill="#1E293B" stroke="#334155"/>
+  <text x="135" y="68" fill="#F8FAFC" font-family="ui-monospace, SFMono-Regular, monospace" font-size="13" font-weight="700" text-anchor="middle" letter-spacing="0.06em">WORKFLOW 02 / 12</text>
+  <text x="64" y="122" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="30" font-weight="700">The Four-Stage Production AI Automation Loop</text>
+  <text x="64" y="152" fill="#94A3B8" font-family="system-ui, -apple-system, sans-serif" font-size="16">Separating trigger hygiene, context trimming, constrained reasoning, and guarded execution prevents cascading failures.</text>
+
+  <!-- Stage 1 -->
+  <rect x="64" y="232" width="236" height="220" rx="14" fill="#111827" stroke="#64748B" stroke-width="2"/>
+  <text x="88" y="268" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="700">STAGE 1</text>
+  <text x="88" y="302" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700">Trigger</text>
+  <text x="88" y="334" fill="#CBD5E1" font-family="system-ui, -apple-system, sans-serif" font-size="14">Webhook · Email</text>
+  <text x="88" y="356" fill="#CBD5E1" font-family="system-ui, -apple-system, sans-serif" font-size="14">WhatsApp · Schedule</text>
+  <line x1="88" y1="382" x2="276" y2="382" stroke="#1E293B" stroke-width="1"/>
+  <text x="88" y="408" fill="#60A5FA" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12">Guard: Echo Filter</text>
+  <text x="88" y="429" fill="#60A5FA" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12">Idempotency 24h TTL</text>
+
+  <path d="M 300 342 L 336 342" fill="none" stroke="#94A3B8" stroke-width="2.5" marker-end="url(#arr2)"/>
+
+  <!-- Stage 2 -->
+  <rect x="342" y="232" width="236" height="220" rx="14" fill="#111827" stroke="#3B82F6" stroke-width="2"/>
+  <text x="366" y="268" fill="#60A5FA" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="700">STAGE 2</text>
+  <text x="366" y="302" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700">Context</text>
+  <text x="366" y="334" fill="#CBD5E1" font-family="system-ui, -apple-system, sans-serif" font-size="14">CRM Lookup</text>
+  <text x="366" y="356" fill="#CBD5E1" font-family="system-ui, -apple-system, sans-serif" font-size="14">Approved FAQ Slice</text>
+  <line x1="366" y1="382" x2="554" y2="382" stroke="#1E293B" stroke-width="1"/>
+  <text x="366" y="408" fill="#60A5FA" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12">Guard: 5-Field Trim</text>
+  <text x="366" y="429" fill="#60A5FA" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12">Cap ≤ 500–1,200 chars</text>
+
+  <path d="M 578 342 L 614 342" fill="none" stroke="#94A3B8" stroke-width="2.5" marker-end="url(#arr2)"/>
+
+  <!-- Stage 3 -->
+  <rect x="620" y="232" width="236" height="220" rx="14" fill="#1A1214" stroke="#EF4444" stroke-width="2.2"/>
+  <text x="644" y="268" fill="#F87171" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="700">STAGE 3</text>
+  <text x="644" y="302" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700">AI Brain</text>
+  <text x="644" y="334" fill="#CBD5E1" font-family="system-ui, -apple-system, sans-serif" font-size="14">Dual-Tier LLM</text>
+  <text x="644" y="356" fill="#CBD5E1" font-family="system-ui, -apple-system, sans-serif" font-size="14">Read-Only MCP Tool</text>
+  <line x1="644" y1="382" x2="832" y2="382" stroke="#3F1D20" stroke-width="1"/>
+  <text x="644" y="408" fill="#FCA5A5" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12">Guard: Strict JSON</text>
+  <text x="644" y="429" fill="#FCA5A5" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12">Local Schema Check</text>
+
+  <path d="M 856 342 L 892 342" fill="none" stroke="#94A3B8" stroke-width="2.5" marker-end="url(#arr2)"/>
+
+  <!-- Stage 4 -->
+  <rect x="898" y="232" width="238" height="220" rx="14" fill="#0F1F1B" stroke="#10B981" stroke-width="2"/>
+  <text x="922" y="268" fill="#34D399" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="700">STAGE 4</text>
+  <text x="922" y="302" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700">Action</text>
+  <text x="922" y="334" fill="#CBD5E1" font-family="system-ui, -apple-system, sans-serif" font-size="14">CRM Upsert · Queue</text>
+  <text x="922" y="356" fill="#CBD5E1" font-family="system-ui, -apple-system, sans-serif" font-size="14">Approved Reply Send</text>
+  <line x1="922" y1="382" x2="1112" y2="382" stroke="#164E3E" stroke-width="1"/>
+  <text x="922" y="408" fill="#6EE7B7" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12">Guard: HITL Gate</text>
+  <text x="922" y="429" fill="#6EE7B7" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12">CSW Check · Audit Log</text>
+
+  <!-- Guardrail Foundation Bar -->
+  <rect x="64" y="492" width="1072" height="58" rx="10" fill="#111827" stroke="#334155" stroke-width="1.5"/>
+  <text x="600" y="526" fill="#E2E8F0" font-family="ui-monospace, SFMono-Regular, monospace" font-size="13.5" text-anchor="middle">CROSS-CUTTING LAYER:  Secrets in Credential Vault  ·  Request ID Trace  ·  Bounded Retries (≤ 2)  ·  Dead-Letter Queue</text>
+
+  <line x1="64" y1="600" x2="1136" y2="600" stroke="#1E293B" stroke-width="1"/>
+  <text x="64" y="632" fill="#64748B" font-family="system-ui, -apple-system, sans-serif" font-size="13.5">Every stage has one job and an explicit pass/fail exit so operators can isolate faults at the first failing node.</text>
+  <text x="1136" y="632" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12.5" text-anchor="end">VIZRA · 2027</text>
+</svg>

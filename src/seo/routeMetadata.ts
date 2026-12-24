@@ -846,7 +846,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
           paragraphs: [
             'VIZRA officially launched to the public on November 25, 2026 to solve two recurring frustrations across modern technology platforms: fragmented AI chat tools that drop context the moment a session ends, and shallow online explainers that recycle marketing claims without checking primary specifications or peer-reviewed research.',
             'On the product side, VIZRA brings conversational reasoning, live Google Search grounding with HTTPS citation validation, 10-stage persistent project memory, browser-local document indexing, React/TypeScript and WebGL shader prototyping, and creative direction together under Omnia 1.0. Every capability clearly displays whether it is live in production today, in beta, or tracked on our public roadmap (/roadmap) so users never have to guess what works right now.',
-            'On the editorial side, the VIZRA Blog (/blog) publishes long-form, affiliate-free technical guides spanning four structured disciplines: AI Foundations (/blog/category/ai-foundations), Machine Learning & Systems (/blog/category/machine-learning-and-systems), Generative AI & LLMs (/blog/category/generative-ai-and-llms), and Technology & Cybersecurity (/blog/category/technology-and-cybersecurity). Every article is written and technically peer-reviewed by human leadership before release.',
+            'On the editorial side, the VIZRA Blog (/blog) publishes long-form, affiliate-free technical guides spanning five structured disciplines: AI Foundations (/blog/category/ai-foundations), Machine Learning & Systems (/blog/category/machine-learning-and-systems), Generative AI & LLMs (/blog/category/generative-ai-and-llms), Technology & Cybersecurity (/blog/category/technology-and-cybersecurity), and AI Automation (/blog/category/ai-automation). Every article is written and technically peer-reviewed by human leadership before release.',
           ],
         },
         {
@@ -1568,11 +1568,11 @@ export const ROUTE_DEFINITIONS: Record<string, RouteSeoDefinition> = {
     prehydration: {
       eyebrow: 'VIZRA EDITORIAL & DOCUMENTATION',
       h1: 'Knowledge for a world powered by AI.',
-      lead: 'Explore 32 primary-source technical guides across AI foundations, machine learning systems, generative AI & LLMs, and hardware & cybersecurity.',
+      lead: 'Explore 33 primary-source technical guides across AI foundations, machine learning systems, generative AI & LLMs, hardware & cybersecurity, and AI automation.',
       sections: [
         {
           heading: 'Explore Categories',
-          body: 'Browse VIZRA’s four canonical technical categories covering artificial intelligence foundations, machine learning systems, generative AI & LLMs, and technology & cybersecurity:',
+          body: 'Browse VIZRA’s five canonical technical categories covering artificial intelligence foundations, machine learning systems, generative AI & LLMs, technology & cybersecurity, and AI automation:',
           categoryLinks: BLOG_CATEGORIES.map((cat) => {
             const count = PUBLISHED_BLOG_CATEGORY_COUNTS[cat.slug] || 0;
             return {

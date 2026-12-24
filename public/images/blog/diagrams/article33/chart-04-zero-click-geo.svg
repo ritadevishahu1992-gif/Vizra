@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-labelledby="ch4-title ch4-desc">
+  <title id="ch4-title">Chart 4: Google Zero-Click Search Rise and Empirical GEO Visibility Lifts</title>
+  <desc id="ch4-desc">Two-panel chart showing U.S. Google zero-click search share rising from 49% in 2019 to 68.0% in 2026 alongside KDD 2024 GEO-bench visibility lifts for quotation addition (+40.9%), statistics (+30.6%), fluency (+28.0%), and keyword stuffing (-8.3%).</desc>
+  <defs>
+    <pattern id="gridc4" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1E293B" stroke-width="0.6"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="675" fill="#0B0F17"/>
+  <rect width="1200" height="675" fill="url(#gridc4)" opacity="0.4"/>
+
+  <rect x="64" y="42" width="108" height="28" rx="6" fill="#1E293B" stroke="#334155"/>
+  <text x="118" y="61" fill="#F8FAFC" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12.5" font-weight="700" text-anchor="middle" letter-spacing="0.06em">CHART 04 / 04</text>
+  <text x="64" y="108" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="28" font-weight="700">Zero-Click Search Rise &amp; Empirical GEO Visibility Factors</text>
+  <text x="64" y="136" fill="#94A3B8" font-family="system-ui, -apple-system, sans-serif" font-size="15.5">Why structured, primary-sourced technical tutorials outperform keyword-stuffed articles inside AI-assisted search.</text>
+
+  <!-- Panel A Frame -->
+  <rect x="64" y="168" width="516" height="402" rx="14" fill="#111827" stroke="#1E293B" stroke-width="1.5"/>
+  <text x="92" y="204" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="700">A. U.S. Google Zero-Click Share (2019–2026)</text>
+  <text x="92" y="226" fill="#64748B" font-family="system-ui, -apple-system, sans-serif" font-size="12.5">SparkToro / Similarweb clickstream tracking</text>
+
+  <!-- Y axis: Y=510 (40%) to Y=270 (75%), scale = 240/35 = 6.857 px per % -->
+  <line x1="128" y1="510" x2="540" y2="510" stroke="#334155" stroke-width="1.2"/>
+  <line x1="128" y1="441" x2="540" y2="441" stroke="#1E293B" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="128" y1="373" x2="540" y2="373" stroke="#1E293B" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="128" y1="304" x2="540" y2="304" stroke="#1E293B" stroke-width="1" stroke-dasharray="4,4"/>
+
+  <text x="116" y="514" fill="#64748B" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" text-anchor="end">40%</text>
+  <text x="116" y="445" fill="#64748B" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" text-anchor="end">50%</text>
+  <text x="116" y="377" fill="#64748B" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" text-anchor="end">60%</text>
+  <text x="116" y="308" fill="#64748B" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" text-anchor="end">70%</text>
+
+  <!-- Area fill under points: 2019 (196, 448), 2024 (334, 369), 2026 (472, 318) -->
+  <polygon points="196,510 196,448 334,369 472,318 472,510" fill="#EF4444" fill-opacity="0.14"/>
+  <polyline points="196,448 334,369 472,318" fill="none" stroke="#EF4444" stroke-width="3.5" stroke-linejoin="round"/>
+
+  <circle cx="196" cy="448" r="6.5" fill="#EF4444" stroke="#0B0F17" stroke-width="2"/>
+  <text x="196" y="432" fill="#FCA5A5" font-family="ui-monospace, SFMono-Regular, monospace" font-size="14" font-weight="700" text-anchor="middle">49.0%</text>
+  <text x="196" y="536" fill="#CBD5E1" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12.5" text-anchor="middle">2019</text>
+
+  <circle cx="334" cy="369" r="6.5" fill="#EF4444" stroke="#0B0F17" stroke-width="2"/>
+  <text x="334" y="352" fill="#FCA5A5" font-family="ui-monospace, SFMono-Regular, monospace" font-size="14" font-weight="700" text-anchor="middle">60.5%</text>
+  <text x="334" y="536" fill="#CBD5E1" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12.5" text-anchor="middle">2024</text>
+
+  <circle cx="472" cy="318" r="7.5" fill="#EF4444" stroke="#FFFFFF" stroke-width="2"/>
+  <text x="472" y="299" fill="#FFFFFF" font-family="ui-monospace, SFMono-Regular, monospace" font-size="15.5" font-weight="800" text-anchor="middle">68.0%</text>
+  <text x="472" y="536" fill="#CBD5E1" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12.5" text-anchor="middle">2026*</text>
+
+  <!-- Panel B Frame -->
+  <rect x="616" y="168" width="520" height="402" rx="14" fill="#111827" stroke="#1E293B" stroke-width="1.5"/>
+  <text x="644" y="204" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="700">B. GEO Visibility Lift (KDD 2024 Study)</text>
+  <text x="644" y="226" fill="#64748B" font-family="system-ui, -apple-system, sans-serif" font-size="12.5">Aggarwal et al. (arXiv:2311.09735) · Relative change vs. baseline</text>
+
+  <!-- Zero line at X=840; scale = 4.4 px per % (-10% = 796, +45% = 1038) -->
+  <line x1="840" y1="262" x2="840" y2="514" stroke="#475569" stroke-width="1.5"/>
+  <text x="840" y="536" fill="#64748B" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" text-anchor="middle">0%</text>
+  <text x="928" y="536" fill="#64748B" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" text-anchor="middle">+20%</text>
+  <text x="1016" y="536" fill="#64748B" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" text-anchor="middle">+40%</text>
+
+  <!-- Row 1: Quotations +40.9% (width 180) -->
+  <text x="784" y="299" fill="#E2E8F0" font-family="system-ui, -apple-system, sans-serif" font-size="13.5" text-anchor="end">Quotation Addition</text>
+  <rect x="840" y="276" width="180" height="34" rx="4" fill="#3B82F6"/>
+  <text x="1030" y="299" fill="#93C5FD" font-family="ui-monospace, SFMono-Regular, monospace" font-size="14" font-weight="700">+40.9%</text>
+
+  <!-- Row 2: Statistics +30.6% (width 135) -->
+  <text x="784" y="361" fill="#E2E8F0" font-family="system-ui, -apple-system, sans-serif" font-size="13.5" text-anchor="end">Statistics Addition</text>
+  <rect x="840" y="338" width="135" height="34" rx="4" fill="#3B82F6"/>
+  <text x="985" y="361" fill="#93C5FD" font-family="ui-monospace, SFMono-Regular, monospace" font-size="14" font-weight="700">+30.6%</text>
+
+  <!-- Row 3: Fluency Optimization +28.0% (width 123) -->
+  <text x="784" y="423" fill="#E2E8F0" font-family="system-ui, -apple-system, sans-serif" font-size="13.5" text-anchor="end">Fluency Optimization</text>
+  <rect x="840" y="400" width="123" height="34" rx="4" fill="#10B981"/>
+  <text x="973" y="423" fill="#6EE7B7" font-family="ui-monospace, SFMono-Regular, monospace" font-size="14" font-weight="700">+28.0%</text>
+
+  <!-- Row 4: Keyword Stuffing -8.3% (width 37 left of 840) -->
+  <text x="784" y="485" fill="#E2E8F0" font-family="system-ui, -apple-system, sans-serif" font-size="13.5" text-anchor="end">Keyword Stuffing</text>
+  <rect x="803" y="462" width="37" height="34" rx="4" fill="#EF4444"/>
+  <text x="850" y="485" fill="#FCA5A5" font-family="ui-monospace, SFMono-Regular, monospace" font-size="14" font-weight="700">-8.3%</text>
+
+  <!-- Footer -->
+  <line x1="64" y1="600" x2="1136" y2="600" stroke="#1E293B" stroke-width="1"/>
+  <text x="64" y="630" fill="#64748B" font-family="system-ui, -apple-system, sans-serif" font-size="12.5">*2026 zero-click figure (68.01%) covers the first 4 months of 2026 (SparkToro / Similarweb). Panel B measures Position-Adjusted Word Count in GEO-bench (KDD 2024).</text>
+  <text x="1136" y="630" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" text-anchor="end">VIZRA · 2027</text>
+</svg>

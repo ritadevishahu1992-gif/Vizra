@@ -1,0 +1,4 @@
+knowledge_id,topic,approved_answer,source_url,last_reviewed,status
+FAQ-001,Contact form,"Our team reviews all contact form submissions and replies within one business day during published support hours.",https://example.com/help/contact,2026-12-24,ACTIVE
+FAQ-002,Billing and refunds,"Refund eligibility depends on the active plan terms. Escalate all refund or invoice adjustment requests to a human reviewer before promising an outcome.",https://example.com/help/billing,2026-12-24,ACTIVE
+FAQ-003,API rate limits,"Standard accounts enforce per-minute request quotas documented in the developer portal. For sustained higher throughput, submit a capacity review request.",https://example.com/docs/rate-limits,2026-12-24,ACTIVE

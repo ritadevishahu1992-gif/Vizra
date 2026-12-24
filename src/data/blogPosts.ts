@@ -31,6 +31,7 @@ import { article29 } from './blog/article29';
 import { article30 } from './blog/article30';
 import { article31 } from './blog/article31';
 import { article32 } from './blog/article32';
+import { article33 } from './blog/article33';
 
 export type {
   BlogPost,
@@ -47,6 +48,7 @@ export type {
  * - Batch 2: Machine Learning and Advanced AI (Articles 11–20)
  * - Batch 3: Generative AI & LLMs (Articles 21–30)
  * - Technology Investigations & Hardware Explainers (Articles 31–32)
+ * - AI Automation & Agent Engineering (Article 33+)
  */
 export const BLOG_POSTS: BlogPost[] = [
   article01,
@@ -81,6 +83,7 @@ export const BLOG_POSTS: BlogPost[] = [
   article30,
   article31,
   article32,
+  article33,
 ];
 
 export function isBlogPostPublished(post: BlogPost): boolean {

@@ -75,6 +75,8 @@ export async function loadPublishedBlogPost(slug?: string): Promise<BlogPost | u
       return (await import('./blog/article31')).article31;
     case "why-usb-c-cables-differ-in-speed":
       return (await import('./blog/article32')).article32;
+    case "how-to-build-ai-agent-n8n-gemini-2027":
+      return (await import('./blog/article33')).article33;
     default:
       return undefined;
   }

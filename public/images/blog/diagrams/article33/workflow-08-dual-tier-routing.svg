@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-labelledby="wf8-title wf8-desc">
+  <title id="wf8-title">Workflow 08: Dual-Tier Model Routing and Prompt Caching Cost Architecture</title>
+  <desc id="wf8-desc">Routes 85 percent of routine triage to sub-dollar routing models and escalates only 15 percent complex edge cases to reasoning-tier models.</desc>
+  <defs>
+    <pattern id="grid8" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1E293B" stroke-width="0.8"/>
+    </pattern>
+    <marker id="arr8-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94A3B8"/>
+    </marker>
+    <marker id="arr8-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981"/>
+    </marker>
+    <marker id="arr8-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#EF4444"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="675" fill="#0B0F17"/>
+  <rect width="1200" height="675" fill="url(#grid8)" opacity="0.55"/>
+
+  <rect x="64" y="48" width="142" height="30" rx="6" fill="#1E293B" stroke="#334155"/>
+  <text x="135" y="68" fill="#F8FAFC" font-family="ui-monospace, SFMono-Regular, monospace" font-size="13" font-weight="700" text-anchor="middle" letter-spacing="0.06em">WORKFLOW 08 / 12</text>
+  <text x="64" y="122" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="30" font-weight="700">Dual-Tier Model Routing &amp; Prompt Caching Architecture</text>
+  <text x="64" y="152" fill="#94A3B8" font-family="system-ui, -apple-system, sans-serif" font-size="16">Keep routine triage on $0.10/M routing models and reserve flagship reasoning tiers strictly for ambiguous or high-value deals.</text>
+
+  <!-- Inbound Task -->
+  <rect x="64" y="302" width="236" height="128" rx="14" fill="#111827" stroke="#64748B" stroke-width="2"/>
+  <text x="182" y="346" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="700" text-anchor="middle">Inbound Task</text>
+  <text x="182" y="376" fill="#94A3B8" font-family="system-ui, -apple-system, sans-serif" font-size="13.5" text-anchor="middle">Trimmed 5-field JSON</text>
+  <text x="182" y="398" fill="#64748B" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" text-anchor="middle">≤ 1,200 chars</text>
+
+  <path d="M 300 366 L 354 366" fill="none" stroke="#94A3B8" stroke-width="2.5" marker-end="url(#arr8-w)"/>
+
+  <!-- Complexity Router -->
+  <rect x="362" y="286" width="266" height="160" rx="14" fill="#0F172A" stroke="#3B82F6" stroke-width="2.2"/>
+  <text x="495" y="324" fill="#60A5FA" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="700" text-anchor="middle">DETERMINISTIC ROUTER</text>
+  <text x="495" y="356" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="700" text-anchor="middle">Complexity Rules</text>
+  <text x="495" y="388" fill="#CBD5E1" font-family="system-ui, -apple-system, sans-serif" font-size="13" text-anchor="middle">Length · Keywords · Deal Size</text>
+  <text x="495" y="410" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" text-anchor="middle">$0 routing cost · &lt;2ms latency</text>
+
+  <!-- Split Connectors -->
+  <path d="M 628 340 L 680 340 L 680 278 L 724 278" fill="none" stroke="#10B981" stroke-width="3.5" marker-end="url(#arr8-g)"/>
+  <rect x="634" y="246" width="90" height="24" rx="5" fill="#0D231B" stroke="#065F46"/>
+  <text x="679" y="262" fill="#6EE7B7" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" font-weight="700" text-anchor="middle">~85% Traffic</text>
+
+  <path d="M 628 392 L 680 392 L 680 462 L 724 462" fill="none" stroke="#EF4444" stroke-width="2.5" marker-end="url(#arr8-r)"/>
+  <rect x="634" y="472" width="90" height="24" rx="5" fill="#1F1113" stroke="#7F1D1D"/>
+  <text x="679" y="488" fill="#FCA5A5" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" font-weight="700" text-anchor="middle">~15% Edge</text>
+
+  <!-- Tier 1 Express -->
+  <rect x="732" y="210" width="404" height="136" rx="16" fill="#0F1F1B" stroke="#10B981" stroke-width="2.2"/>
+  <text x="760" y="246" fill="#34D399" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="700">ROUTING TIER · EXPRESS LANE</text>
+  <text x="760" y="276" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="700">GPT-6 Luna · Claude Haiku 5.5</text>
+  <text x="760" y="304" fill="#CBD5E1" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12.5">$0.10 in / $0.50 out per 1M tokens</text>
+  <text x="760" y="326" fill="#6EE7B7" font-family="system-ui, -apple-system, sans-serif" font-size="13">Spam · FAQs · simple tagging · ~$0.23 / 1K runs</text>
+
+  <!-- Tier 2 Reasoning -->
+  <rect x="732" y="394" width="404" height="136" rx="16" fill="#1F1113" stroke="#EF4444" stroke-width="2.2"/>
+  <text x="760" y="430" fill="#FCA5A5" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="700">REASONING TIER · ESCALATION LANE</text>
+  <text x="760" y="460" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="700">Gemini Helium · Sonnet 5.6 · Sol</text>
+  <text x="760" y="488" fill="#CBD5E1" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12.5">$1.50–$2.00 in / $7.50–$10.00 out per 1M</text>
+  <text x="760" y="510" fill="#FCA5A5" font-family="system-ui, -apple-system, sans-serif" font-size="13">Multi-tool lookups · enterprise RFPs · angry escalations</text>
+
+  <line x1="64" y1="600" x2="1136" y2="600" stroke="#1E293B" stroke-width="1"/>
+  <text x="64" y="632" fill="#64748B" font-family="system-ui, -apple-system, sans-serif" font-size="13.5">Traffic split (85/15) is an illustrative planning target. Measure actual tier mix and escalation rates on your own message distribution.</text>
+  <text x="1136" y="632" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12.5" text-anchor="end">VIZRA · 2027</text>
+</svg>

@@ -48,9 +48,14 @@ const CategoryCardImage: React.FC<CategoryCardImageProps> = ({ src, alt, name })
 interface CategoryCardProps {
   category: BlogCategoryDefinition;
   articleCount: number;
+  featuredWide?: boolean;
 }
 
-const CategoryCard: React.FC<CategoryCardProps> = ({ category, articleCount }) => {
+const CategoryCard: React.FC<CategoryCardProps> = ({
+  category,
+  articleCount,
+  featuredWide = false,
+}) => {
   const countLabel =
     articleCount === 1
       ? '1 published article'
@@ -61,10 +66,18 @@ const CategoryCard: React.FC<CategoryCardProps> = ({ category, articleCount }) =
   return (
     <Link
       to={`/blog/category/${category.slug}`}
-      className="group h-full flex flex-col rounded-xl border border-[#E5E7EB] dark:border-white/[0.08] bg-white dark:bg-[#111115] hover:border-[#BDBDBD] dark:hover:border-white/[0.18] hover:shadow-[0_6px_24px_rgba(15,23,42,0.06)] dark:hover:shadow-[0_12px_32px_rgba(0,0,0,0.45)] transition-all duration-200 overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E]"
+      className={`group h-full flex flex-col ${
+        featuredWide ? 'md:col-span-2 md:flex-row' : ''
+      } rounded-xl border border-[#E5E7EB] dark:border-white/[0.08] bg-white dark:bg-[#111115] hover:border-[#BDBDBD] dark:hover:border-white/[0.18] hover:shadow-[0_6px_24px_rgba(15,23,42,0.06)] dark:hover:shadow-[0_12px_32px_rgba(0,0,0,0.45)] transition-all duration-200 overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C81E1E]`}
     >
       {/* 16:9 Category Editorial Cover */}
-      <div className="aspect-[16/9] w-full overflow-hidden bg-[#F3F4F6] dark:bg-[#16161B] border-b border-[#E5E7EB] dark:border-white/[0.08] shrink-0">
+      <div
+        className={`aspect-[16/9] w-full ${
+          featuredWide
+            ? 'md:w-[46%] md:aspect-auto md:min-h-[260px] md:border-b-0 md:border-r'
+            : ''
+        } overflow-hidden bg-[#F3F4F6] dark:bg-[#16161B] border-b border-[#E5E7EB] dark:border-white/[0.08] shrink-0`}
+      >
         <CategoryCardImage
           src={category.image}
           alt={category.imageAlt}
@@ -118,6 +131,8 @@ const CategoryCard: React.FC<CategoryCardProps> = ({ category, articleCount }) =
 };
 
 export const BlogCategorySection: React.FC<BlogCategorySectionProps> = ({ counts }) => {
+  const hasOddTail = BLOG_CATEGORIES.length % 2 === 1;
+
   return (
     <section
       id="explore-categories"
@@ -138,11 +153,12 @@ export const BlogCategorySection: React.FC<BlogCategorySectionProps> = ({ counts
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {BLOG_CATEGORIES.map((category) => (
+          {BLOG_CATEGORIES.map((category, idx) => (
             <CategoryCard
               key={category.slug}
               category={category}
               articleCount={counts[category.slug] ?? 0}
+              featuredWide={hasOddTail && idx === BLOG_CATEGORIES.length - 1}
             />
           ))}
         </div>

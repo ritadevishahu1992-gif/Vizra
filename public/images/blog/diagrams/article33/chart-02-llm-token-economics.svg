@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-labelledby="ch2-title ch2-desc">
+  <title id="ch2-title">Chart 2: Verified Dec 2026 LLM Token Cost for 1,000 Monthly Automation Runs</title>
+  <desc id="ch2-desc">Grouped horizontal bar chart comparing simple triage runs (1K input, 250 output tokens) and multi-turn agentic runs (5K input, 1K output tokens) across seven verified models.</desc>
+  <defs>
+    <pattern id="gridc2" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1E293B" stroke-width="0.6"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="675" fill="#0B0F17"/>
+  <rect width="1200" height="675" fill="url(#gridc2)" opacity="0.4"/>
+
+  <rect x="64" y="42" width="108" height="28" rx="6" fill="#1E293B" stroke="#334155"/>
+  <text x="118" y="61" fill="#F8FAFC" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12.5" font-weight="700" text-anchor="middle" letter-spacing="0.06em">CHART 02 / 04</text>
+  <text x="64" y="108" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="28" font-weight="700">LLM Token Cost for 1,000 Monthly Automation Runs</text>
+  <text x="64" y="136" fill="#94A3B8" font-family="system-ui, -apple-system, sans-serif" font-size="15.5">Calculated from standard late-2026 API rates. Multi-turn agentic loops (5K in / 1K out) cost ~4.4× simple triage runs.</text>
+
+  <!-- Legend -->
+  <rect x="678" y="54" width="16" height="16" rx="3" fill="#3B82F6"/>
+  <text x="702" y="67" fill="#CBD5E1" font-family="system-ui, -apple-system, sans-serif" font-size="13">Simple Triage (1K in / 250 out)</text>
+  <rect x="920" y="54" width="16" height="16" rx="3" fill="#EF4444"/>
+  <text x="944" y="67" fill="#CBD5E1" font-family="system-ui, -apple-system, sans-serif" font-size="13">Agentic Loop (5K in / 1K out)</text>
+
+  <!-- X axis: X=340 to X=1060 ($0 to $45, scale = 720/45 = 16 px per $) -->
+  <line x1="340" y1="168" x2="340" y2="554" stroke="#334155" stroke-width="1.5"/>
+  <line x1="500" y1="168" x2="500" y2="554" stroke="#1E293B" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="660" y1="168" x2="660" y2="554" stroke="#1E293B" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="820" y1="168" x2="820" y2="554" stroke="#1E293B" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="980" y1="168" x2="980" y2="554" stroke="#1E293B" stroke-width="1" stroke-dasharray="4,4"/>
+
+  <text x="340" y="576" fill="#64748B" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" text-anchor="middle">$0</text>
+  <text x="500" y="576" fill="#64748B" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" text-anchor="middle">$10</text>
+  <text x="660" y="576" fill="#64748B" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" text-anchor="middle">$20</text>
+  <text x="820" y="576" fill="#64748B" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" text-anchor="middle">$30</text>
+  <text x="980" y="576" fill="#64748B" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" text-anchor="middle">$40</text>
+
+  <!-- 1: gpt-6-luna $0.23 / $1.00 -->
+  <text x="322" y="200" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="600" text-anchor="end">OpenAI gpt-6-luna ($0.10 / $0.50)</text>
+  <rect x="340" y="178" width="4" height="16" rx="2" fill="#3B82F6"/>
+  <text x="352" y="191" fill="#93C5FD" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" font-weight="700">$0.23</text>
+  <rect x="340" y="196" width="16" height="16" rx="2" fill="#EF4444"/>
+  <text x="364" y="209" fill="#FCA5A5" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" font-weight="700">$1.00</text>
+
+  <!-- 2: Claude Haiku 5.5 $0.23 / $1.00 -->
+  <text x="322" y="254" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="600" text-anchor="end">Claude Haiku 5.5 ($0.10 / $0.50)</text>
+  <rect x="340" y="232" width="4" height="16" rx="2" fill="#3B82F6"/>
+  <text x="352" y="245" fill="#93C5FD" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" font-weight="700">$0.23</text>
+  <rect x="340" y="250" width="16" height="16" rx="2" fill="#EF4444"/>
+  <text x="364" y="263" fill="#FCA5A5" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" font-weight="700">$1.00</text>
+
+  <!-- 3: gpt-6.1-terra $2.25 / $10.00 -->
+  <text x="322" y="308" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="600" text-anchor="end">OpenAI gpt-6.1-terra ($1.00 / $5.00)</text>
+  <rect x="340" y="286" width="36" height="16" rx="2" fill="#3B82F6"/>
+  <text x="384" y="299" fill="#93C5FD" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" font-weight="700">$2.25</text>
+  <rect x="340" y="304" width="160" height="16" rx="2" fill="#EF4444"/>
+  <text x="508" y="317" fill="#FCA5A5" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" font-weight="700">$10.00</text>
+
+  <!-- 4: Gemini Helium $3.38 / $15.00 -->
+  <text x="322" y="362" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="600" text-anchor="end">Gemini Helium ($1.50 / $7.50)</text>
+  <rect x="340" y="340" width="54" height="16" rx="2" fill="#3B82F6"/>
+  <text x="402" y="353" fill="#93C5FD" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" font-weight="700">$3.38</text>
+  <rect x="340" y="358" width="240" height="16" rx="2" fill="#EF4444"/>
+  <text x="588" y="371" fill="#FCA5A5" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" font-weight="700">$15.00</text>
+
+  <!-- 5: Claude Sonnet 5.6 $4.50 / $20.00 -->
+  <text x="322" y="416" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="600" text-anchor="end">Claude Sonnet 5.6 ($2.00 / $10.00)</text>
+  <rect x="340" y="394" width="72" height="16" rx="2" fill="#3B82F6"/>
+  <text x="420" y="407" fill="#93C5FD" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" font-weight="700">$4.50</text>
+  <rect x="340" y="412" width="320" height="16" rx="2" fill="#EF4444"/>
+  <text x="668" y="425" fill="#FCA5A5" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" font-weight="700">$20.00</text>
+
+  <!-- 6: gpt-6.2-sol $4.50 / $20.00 -->
+  <text x="322" y="470" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="600" text-anchor="end">OpenAI gpt-6.2-sol ($2.00 / $10.00)</text>
+  <rect x="340" y="448" width="72" height="16" rx="2" fill="#3B82F6"/>
+  <text x="420" y="461" fill="#93C5FD" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" font-weight="700">$4.50</text>
+  <rect x="340" y="466" width="320" height="16" rx="2" fill="#EF4444"/>
+  <text x="668" y="479" fill="#FCA5A5" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" font-weight="700">$20.00</text>
+
+  <!-- 7: gemini-4-carbon $9.00 / $40.00 -->
+  <text x="322" y="524" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="600" text-anchor="end">gemini-4-carbon ($4.00 / $20.00)</text>
+  <rect x="340" y="502" width="144" height="16" rx="2" fill="#3B82F6"/>
+  <text x="492" y="515" fill="#93C5FD" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" font-weight="700">$9.00</text>
+  <rect x="340" y="520" width="640" height="16" rx="2" fill="#EF4444"/>
+  <text x="988" y="533" fill="#FCA5A5" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" font-weight="700">$40.00</text>
+
+  <!-- Footer -->
+  <line x1="64" y1="600" x2="1136" y2="600" stroke="#1E293B" stroke-width="1"/>
+  <text x="64" y="630" fill="#64748B" font-family="system-ui, -apple-system, sans-serif" font-size="12.5">Excludes thinking tokens, search grounding, cache-write fees, retries, and regional modifiers. Short-context standard tiers (USD / 1M tokens).</text>
+  <text x="1136" y="630" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" text-anchor="end">VIZRA · 2027</text>
+</svg>

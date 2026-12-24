@@ -4,7 +4,8 @@ export type BlogCategorySlug =
   | 'ai-foundations'
   | 'machine-learning-and-systems'
   | 'generative-ai-and-llms'
-  | 'technology-and-cybersecurity';
+  | 'technology-and-cybersecurity'
+  | 'ai-automation';
 
 export interface CuratedReadingStep {
   slug: string;
@@ -224,6 +225,39 @@ export const BLOG_CATEGORIES: readonly BlogCategoryDefinition[] = [
     seoDescription:
       'Independent, affiliate-free technical investigations into VPN privacy myths, browser fingerprinting, DNS leaks, USB-C E-Marker chips, and USB4 physics.',
   },
+  {
+    slug: 'ai-automation',
+    name: 'AI Automation',
+    shortName: 'AI Automation',
+    description:
+      'Practical engineering blueprints for building guarded AI agents, n8n workflows, Gemini structured outputs, MCP tool integrations, and production-ready automations.',
+    editorialIntro: [
+      'Moving an AI prototype from a fragile weekend demo into a dependable automation that handles real customer messages, API rate limits, and overnight traffic spikes requires a different discipline than prompt tweaking alone. The AI Automation collection on the VIZRA Blog publishes step-by-step engineering tutorials grounded in hybrid orchestration: deterministic workflow pipes handling triggers, validation, deduplication, and audit logging, wrapped around tightly bounded LLM reasoning and authenticated human approval gates.',
+      'Every guide in this track focuses on verifiable unit economics and transparent trade-offs—comparing execution-based versus credit-based and task-based billing across n8n, Make.com, Zapier, Activepieces, and Lindy.ai, breaking down live input/output/cached token math across Google Gemini, OpenAI, and Anthropic Claude, and documenting stateless Model Context Protocol (MCP) integrations, schema-constrained JSON decoding, and real-world failure modes such as webhook echo loops, HTTP 200 schema drift, WhatsApp Business error 131047, runaway iteration bills, and HTTP 429 bursts.',
+      'Start with our flagship 2027 tutorial below to build a guarded support-triage and lead-qualification agent with n8n and Gemini from scratch, complete with copy-paste prompts, a strict cross-provider JSON Schema, CSV templates, an illustrative starter workflow JSON, twelve architectural diagrams, and a staged deployment checklist.',
+    ],
+    curatedReadingOrder: [
+      {
+        slug: 'how-to-build-ai-agent-n8n-gemini-2027',
+        label: 'Flagship Guide — Build Your First AI Agent with n8n and Gemini (2027)',
+        rationale: 'Walks from beginner hybrid architecture through a guarded support-triage build, MCP 2026-07-28, API pricing math, failure prevention, and pre-deployment evals.',
+      },
+    ],
+    topics: [
+      'AI Agents & Workflows',
+      'n8n & Gemini',
+      'Model Context Protocol',
+      'Structured JSON Outputs',
+      'Human-in-the-Loop Safety',
+      'API Cost Economics',
+    ],
+    image: '/images/blog/categories/ai-automation.jpg',
+    imageAlt:
+      'Dark slate and crimson isometric illustration of a guarded AI automation control room with structured routing and human approval shield representing AI Automation',
+    seoTitle: 'AI Automation Guides: n8n, Gemini & MCP — VIZRA Blog',
+    seoDescription:
+      'Practical tutorials on building guarded AI agents, n8n workflows, Gemini structured JSON outputs, MCP integrations, and reliable automation systems.',
+  },
 ] as const;
 
 const CATEGORY_MAP = new Map<string, BlogCategoryDefinition>(
@@ -243,11 +277,12 @@ export const LEGACY_CATEGORY_REDIRECTS: Record<string, string> = {
 };
 
 /**
- * Explicit primary editorial taxonomy mapping for all 32 published VIZRA monographs:
+ * Explicit primary editorial taxonomy mapping for all 33 published VIZRA monographs:
  * - AI Foundations: Articles #01–#10
  * - Machine Learning & Systems: Articles #11–#20
  * - Generative AI & LLMs: Articles #21–#30
  * - Technology & Cybersecurity: Articles #31–#32
+ * - AI Automation: Article #33+
  */
 const SLUG_TO_EDITORIAL_CATEGORY: Record<string, BlogCategorySlug> = {
   // AI Foundations (Articles #01–#10)
@@ -289,6 +324,9 @@ const SLUG_TO_EDITORIAL_CATEGORY: Record<string, BlogCategorySlug> = {
   // Technology & Cybersecurity (Articles #31–#32)
   'why-vpn-doesnt-make-you-anonymous': 'technology-and-cybersecurity',
   'why-usb-c-cables-differ-in-speed': 'technology-and-cybersecurity',
+
+  // AI Automation (Article #33+)
+  'how-to-build-ai-agent-n8n-gemini-2027': 'ai-automation',
 };
 
 export function getBlogCategoryBySlug(
@@ -320,6 +358,9 @@ export function resolveArticleCategorySlug(
   }
 
   const combined = `${post.category || ''} ${post.series || ''} ${post.title || ''} ${post.primaryKeyword || ''}`.toLowerCase();
+  if (/\b(ai automation|ai agent|n8n|mcp|model context protocol|webhook|zapier|make\.com|activepieces|lindy|human-in-the-loop|workflow automation)\b/.test(combined)) {
+    return 'ai-automation';
+  }
   if (/\b(vpn|cybersecurity|privacy|dns|usb-c|usb4|hardware|security|protocol|network)\b/.test(combined)) {
     return 'technology-and-cybersecurity';
   }
@@ -354,6 +395,7 @@ export function getCategoryArticleCounts(
     'machine-learning-and-systems': 0,
     'generative-ai-and-llms': 0,
     'technology-and-cybersecurity': 0,
+    'ai-automation': 0,
   };
   for (const post of posts) {
     const slug = resolveArticleCategorySlug(post);

@@ -1,0 +1,934 @@
+MASTER IMPLEMENTATION PROMPT — VIZRA AI AUTOMATION BLOG
+
+ROLE
+
+Act as a senior technical editor, AI automation engineer, SEO/GEO strategist, visual designer, and experienced full-stack developer.
+
+Your task is to create and publish a premium, comprehensive, technically accurate flagship article on the VIZRA website.
+
+You have been provided with TWO PDF documents:
+
+PDF 1 — Gemini-generated document (PRIMARY TECHNICAL SOURCE)
+
+Filename: "VIZRA_Blog_AI_Automation_Agents_2027_Guide.pdf"
+
+Length: 31 pages.
+
+PDF 2 — ChatGPT-generated document (BEGINNER-FRIENDLY AND IMPLEMENTATION SOURCE)
+
+Filename: "VIZRA_AI_Agent_Automation_2027_Guide.pdf"
+
+Length: 42 pages.
+
+Do not simply summarize or merge the PDFs. Study both documents, identify their strongest material, extract useful technical explanations, workflows, diagrams, examples, prompts, implementation instructions, and publishing assets, then create ONE cohesive, professionally edited article.
+
+The final result must be substantially better than either individual document.
+
+---
+
+PHASE 1 — READ BOTH PDFs COMPLETELY
+
+Before writing any article or changing the website:
+
+1. Read all pages of both PDFs.
+2. Identify the actual page number of every useful section, illustration, workflow, chart, code example, image-generation prompt, SEO asset, and technical explanation.
+3. Create an internal extraction map containing:
+   - PDF filename
+   - Exact page number
+   - Content to extract
+   - Where that content belongs in the final article
+   - Whether the content needs verification, rewriting, or visual recreation.
+
+Do not rely on the PDFs' table of contents alone. Inspect the actual page content.
+
+PDF 1: Gemini document — extraction priorities
+
+Use "VIZRA_Blog_AI_Automation_Agents_2027_Guide.pdf" as the primary source for technical depth, production architecture, engineering concepts, and storytelling.
+
+Use these page references as starting points:
+
+Pages| Extract
+1–2| Main article concept, title, SEO metadata, introduction and table of contents
+3–5| Opening story, workflow vs. AI agent explanations, introductory concepts
+6–9| Automation platform comparisons, pricing analysis, LLM API economics and cost calculations
+10–16| Four-stage production architecture, lead qualification workflow, webhook protection, context preparation, AI processing and guarded actions
+17–19| Copy-paste prompts, JSON schema and n8n workflow blueprint
+20–24| Production failure modes, reliability, error handling, rate limits, testing and evaluation
+25–27| Remaining technical publishing material, SEO/GEO publishing guidance, robots.txt and structured data
+28–31| FAQs, final recommendations, remaining image slots and supporting material
+
+These are starting references, not permission to ignore the remaining pages. Inspect all 31 pages.
+
+Particularly important material
+
+Extract and evaluate:
+
+- The 2:14 AM lead-storm opening story.
+- Workflows vs. AI agents.
+- n8n vs. Make vs. Zapier vs. Activepieces.
+- LLM API economics and cost calculations.
+- Four-stage production automation architecture.
+- Model Context Protocol (MCP).
+- WhatsApp and email lead qualification.
+- Webhook deduplication and infinite-loop prevention.
+- Deterministic context assembly.
+- Strict JSON output and validation.
+- Human-in-the-loop approval.
+- Rate-limit handling and fallback models.
+- Production failure modes.
+- Automated evaluation and observability.
+- Copy-paste prompts and JSON schemas.
+- The complete n8n workflow blueprint.
+- FAQ and publishing metadata.
+
+Preserve valuable engineering detail, but verify every technical claim.
+
+PDF 2: ChatGPT document — extraction priorities
+
+Use "VIZRA_AI_Agent_Automation_2027_Guide.pdf" as the primary source for beginner-friendly teaching, practical implementation, step-by-step explanations, troubleshooting, and approachable examples.
+
+Inspect all 42 pages and create your own exact page-reference map.
+
+Prioritize:
+
+- Beginner-friendly AI agent explanations.
+- The practical project and its use case.
+- Step-by-step n8n setup and configuration.
+- Webhook and input validation.
+- Gemini integration.
+- Structured AI responses.
+- Data storage and Google Sheets integration.
+- Human approval and rejection paths.
+- Error handling and bounded retries.
+- Prompt boundaries and safety.
+- Troubleshooting and testing.
+- Practical examples and implementation checklists.
+- Any useful downloadable assets and visual diagrams.
+- SEO, GEO and publishing guidance.
+
+Do not invent page references. Identify the exact pages from the attached PDF before using any material.
+
+Source selection rules
+
+When two PDFs cover the same topic:
+
+- Use Gemini's explanation when it provides better technical depth.
+- Use ChatGPT's explanation when it provides clearer beginner instructions.
+- Combine them when they complement one another.
+- Remove repetition.
+- Resolve contradictions through reliable primary sources.
+- Never silently copy contradictory claims from both documents.
+
+Do not mention that the article was generated by combining two AI-generated PDFs.
+
+The final article must read like one original, professionally researched VIZRA publication.
+
+---
+
+PHASE 2 — VERIFY TECHNICAL ACCURACY
+
+The PDFs may contain outdated, incorrect, speculative, or fabricated information.
+
+You MUST independently verify:
+
+1. AI model names and availability.
+2. Gemini API model identifiers.
+3. OpenAI and Anthropic model identifiers.
+4. Current input/output token prices.
+5. Automation platform pricing and billing units.
+6. n8n node names, settings and import compatibility.
+7. MCP terminology and implementation.
+8. WhatsApp Business API policies and error codes.
+9. API rate limits.
+10. Google Search documentation and structured data requirements.
+11. All statistics, performance improvements and cost-saving percentages.
+12. Every downloadable code example and workflow.
+
+Prefer official documentation and primary sources:
+
+- Google AI / Gemini API documentation.
+- OpenAI API documentation.
+- Anthropic documentation.
+- n8n documentation.
+- Make documentation.
+- Zapier documentation.
+- Activepieces documentation.
+- Model Context Protocol documentation.
+- Meta WhatsApp Business Platform documentation.
+- Google Search Central.
+- Schema.org.
+- Google Search Console documentation.
+
+Use current information available at implementation time.
+
+Critical accuracy requirements
+
+Do not blindly reuse questionable model names, prices or future pricing announcements.
+
+For example, verify every model identifier and API price in the Gemini PDF's pages 8–9 and page 28 before publication.
+
+If a model, feature, price or API behavior cannot be verified:
+
+- Remove it, or
+- Clearly label it as unverified and exclude it from definitive comparisons.
+
+Never invent a source, citation, benchmark, statistic, test result or working integration.
+
+Clearly distinguish:
+
+- Tested implementation.
+- Documented implementation.
+- Illustrative architecture.
+- Proposed implementation.
+
+Never describe an untested n8n JSON file as production-ready.
+
+---
+
+PHASE 3 — FINAL ARTICLE IDENTITY
+
+Create the article with the following publishing identity.
+
+Primary article title:
+
+Build Your First AI Agent with n8n and Gemini: From Beginner to Production-Ready Automation (2027)
+
+Alternative editorial headline if needed:
+
+How to Build AI Agents and Production Automations in 2027: The Complete n8n, Gemini and MCP Guide
+
+Choose the strongest final title based on search intent and article accuracy.
+
+Author: Aditya
+
+Author designation: Founder, VIZRA
+
+Technical reviewer: Anish
+
+Reviewer designation: Co-Founder, VIZRA
+
+Publication brand: VIZRA
+
+Publication year: 2027 Edition
+
+Use the actual publication date and update date at deployment time. Do not invent dates.
+
+Proposed URL
+
+"/blog/how-to-build-ai-agent-n8n-gemini-2027"
+
+Use this slug unless the existing routing system requires a different convention. Check for duplicate URLs before creating it.
+
+Main search intent
+
+The article must answer:
+
+"How can I build an AI agent using n8n and Gemini, and how do I make it reliable enough for real-world automation?"
+
+The article must serve:
+
+- Beginners learning AI automation.
+- Developers building AI workflows.
+- Students and independent builders.
+- Small business owners.
+- Automation engineers.
+- People exploring AI agents and MCP.
+
+The writing must remain understandable to beginners without sacrificing technical depth.
+
+---
+
+PHASE 4 — FINAL ARTICLE STRUCTURE
+
+Build one complete article with a natural narrative progression.
+
+1. Opening story — The 2:14 AM Lead Storm
+
+Use the Gemini PDF's opening story as the narrative inspiration.
+
+Start with a compelling, realistic automation failure scenario.
+
+Explain:
+
+- What happened.
+- Why the automation failed.
+- How webhook loops, duplicate events, missing validation or uncontrolled AI calls can create problems.
+- Why ordinary automation demos are not necessarily production-ready.
+- What the reader will learn to build.
+
+If the story is hypothetical, explicitly frame it as a scenario. Do not present fictional events as documented VIZRA incidents.
+
+2. What is AI automation?
+
+Explain:
+
+- Traditional automation.
+- AI-assisted automation.
+- AI agents.
+- Deterministic workflows.
+- Autonomous and bounded agents.
+- When each approach is appropriate.
+
+Include a clear comparison table and an original architecture illustration.
+
+3. How AI agents actually work
+
+Explain:
+
+- Input.
+- Model.
+- Instructions.
+- Context.
+- Tools.
+- Memory.
+- Decisions.
+- Actions.
+- Output.
+- Guardrails.
+
+Explain the distinction between an LLM response and an agent that can use tools.
+
+4. Choosing the automation platform
+
+Compare:
+
+- n8n.
+- Make.
+- Zapier.
+- Activepieces.
+
+Compare real capabilities, pricing, execution limits, hosting options, integrations and ease of use.
+
+Use verified, dated prices and clearly explain the assumptions behind comparisons.
+
+Include a clean comparison table.
+
+5. Understanding LLM API costs
+
+Explain:
+
+- Input tokens.
+- Output tokens.
+- Cached tokens.
+- Tool calls.
+- Agent loops.
+- Model selection.
+- Token budgeting.
+- Retry costs.
+- Hidden operating expenses.
+
+Create original charts using verified data.
+
+Never present estimated calculations as actual bills.
+
+Include the formulas and assumptions used.
+
+6. Understand the production AI architecture
+
+Explain the four-stage architecture:
+
+1. Trigger.
+2. Context.
+3. AI Brain.
+4. Action.
+
+Include the guardrail layer:
+
+- Input validation.
+- Echo filtering.
+- Idempotency.
+- Context trimming.
+- Structured output.
+- Schema validation.
+- Approval gates.
+- Logging.
+
+Create an original, high-quality architecture diagram.
+
+7. Build a practical AI agent using n8n and Gemini
+
+This must be the most practical and detailed part of the article.
+
+Use the strongest practical implementation material from both PDFs.
+
+Explain:
+
+- Account and API setup.
+- n8n setup.
+- Webhook creation.
+- Input validation.
+- Gemini API integration.
+- System prompts.
+- JSON output.
+- Structured output validation.
+- Data storage.
+- Human approval.
+- Error handling.
+- Testing.
+- Deployment considerations.
+
+Every step must contain:
+
+- What to do.
+- Why it is needed.
+- Configuration instructions.
+- Expected result.
+- Common mistake.
+- How to test it.
+
+Use clear screenshots or original diagrams where appropriate.
+
+Do not pretend screenshots are real software captures if they are generated illustrations.
+
+8. MCP — Model Context Protocol
+
+Explain MCP:
+
+- What it is.
+- Why it exists.
+- MCP clients and servers.
+- Tools and resources.
+- How it relates to AI agents.
+- Security considerations.
+- Practical use cases.
+- How it can connect with automation systems.
+
+Use correct terminology and current official documentation.
+
+9. Production workflows
+
+Use the 12 workflow architectures from the Gemini PDF as the main source.
+
+Inspect the actual workflow diagrams and descriptions before selecting them.
+
+Cover useful workflows such as:
+
+- Production AI automation loop.
+- Lead qualification.
+- Webhook deduplication.
+- Context trimming.
+- Human approval.
+- WhatsApp customer-service window handling.
+- API rate-limit handling.
+- Retry and fallback.
+- Cost protection.
+- Evaluation and observability.
+
+Use all 12 where they add meaningful value. Do not include repetitive or redundant workflows merely to reach a number.
+
+Explain each workflow's purpose, input, processing, output and guardrails.
+
+10. Copy-paste implementation assets
+
+Include the best usable assets from the PDFs:
+
+- System prompts.
+- JSON schemas.
+- Example webhook payloads.
+- n8n configuration guidance.
+- Workflow JSON, if complete and valid.
+- Testing payloads.
+- Environment variable guidance.
+- Validation examples.
+
+Place code in properly formatted, copyable code blocks.
+
+Do not expose API keys, secrets or credentials.
+
+If a workflow JSON is incomplete or untested, label it accordingly.
+
+11. Five major production failure modes
+
+Explain real failure scenarios and prevention methods.
+
+Cover:
+
+- Infinite webhook loops.
+- Duplicate events.
+- Invalid AI output.
+- Rate limits and provider failures.
+- Uncontrolled token usage and agent loops.
+
+Include clear diagnostic and recovery instructions.
+
+12. Testing, evaluation and observability
+
+Explain:
+
+- Test datasets.
+- Golden evaluation sets.
+- Schema validation.
+- Classification accuracy.
+- Regression testing.
+- Logs.
+- Latency.
+- Token usage.
+- Error tracking.
+- Version control.
+
+Do not claim specific test results unless tests were actually performed.
+
+13. Cost and implementation checklist
+
+Provide a realistic implementation checklist.
+
+Separate:
+
+- Required components.
+- Optional components.
+- Free-tier possibilities.
+- Paid services.
+- Hosting costs.
+- API usage costs.
+
+14. Frequently asked questions
+
+Create useful questions based on actual reader intent.
+
+Examples:
+
+- What is the difference between an AI agent and an automation workflow?
+- Can I build an AI agent without coding?
+- Is n8n free?
+- Can Gemini work with n8n?
+- What is MCP?
+- How much does an AI agent cost?
+- How do I prevent infinite agent loops?
+- Do AI agents need a database?
+- Can an AI agent use Google Sheets?
+- How do I secure API keys?
+- What should I test before deployment?
+
+Give concise, accurate answers.
+
+15. Conclusion and VIZRA CTA
+
+End with a strong, useful conclusion.
+
+Encourage readers to begin with one bounded automation use case.
+
+Include a natural CTA to explore relevant VIZRA resources and tools.
+
+Only link to features and tools that actually exist and are publicly available on VIZRA.
+
+Do not advertise unreleased features as live.
+
+---
+
+PHASE 5 — IMAGE GENERATION AND VISUAL ASSETS
+
+IMPORTANT: The Gemini PDF contains 15 dedicated image-generation slots.
+
+These slots are marked with blue boxes / blue-highlighted sections and contain:
+
+- Image title.
+- Generation Prompt.
+- SEO Alt Text.
+- Figure Caption.
+- Aspect Ratio.
+
+The image-generation prompts are already written inside those blue boxes.
+
+Extract those existing prompts. Do not rewrite them unnecessarily and do not overlook them.
+
+For every blue-box image slot:
+
+1. Identify its exact page in "VIZRA_Blog_AI_Automation_Agents_2027_Guide.pdf".
+2. Extract the original image-generation prompt.
+3. Extract its aspect ratio.
+4. Extract its SEO alt text.
+5. Extract its figure caption.
+6. Generate the actual image using the supplied prompt.
+7. Review the result for quality and relevance.
+8. Place it in the correct article section.
+9. Add descriptive alt text and an appropriate caption.
+
+There are 15 image slots in the Gemini document. Inspect all of them.
+
+Do not merely display the prompts in the final article. The objective is to generate and place the actual images.
+
+If the image-generation system is unavailable, create a clearly identified asset-production checklist and do not pretend that the images have been generated.
+
+Additional visual assets
+
+Also extract and evaluate:
+
+- 12 workflow diagrams.
+- 4 data charts.
+- Any useful architecture diagrams from both PDFs.
+
+Recreate diagrams as crisp, responsive SVGs or other suitable web-native assets when possible.
+
+For charts:
+
+- Use verified data.
+- Show units.
+- Include labels and sources.
+- Make mobile versions readable.
+- Never invent chart values.
+
+Visual design direction
+
+The final article must feel like a premium VIZRA editorial publication.
+
+Use:
+
+- Clean white or soft-neutral backgrounds.
+- Silver and subtle neutral surfaces.
+- VIZRA crimson as a restrained accent.
+- Dark charcoal for high-contrast sections where useful.
+- Premium typography.
+- Clear spacing.
+- Accessible contrast.
+- Responsive diagrams.
+- Elegant code blocks.
+- Clean comparison tables.
+- Subtle visual hierarchy.
+
+Avoid:
+
+- Excessive red.
+- Dark-only design.
+- Overly glass-heavy layouts.
+- Too many cards.
+- Decorative animations that distract.
+- Generic stock imagery.
+- Unnecessary visual clutter.
+
+All images must be responsive, optimized and properly sized.
+
+Use WebP or AVIF where supported.
+
+Do not sacrifice image clarity for compression.
+
+---
+
+PHASE 6 — SEO, GEO, AEO AND SFO
+
+Build a complete search and answer-discovery publishing package.
+
+SEO title
+
+Recommended starting title:
+
+Build AI Agents with n8n & Gemini in 2027: Complete Guide
+
+Create the final title based on clarity, relevance and search intent.
+
+Meta description
+
+Use this as a starting draft:
+
+Learn how to build AI agents with n8n and Gemini. Explore production workflows, MCP, API costs, JSON validation, human approval and deployment.
+
+Keep the final description concise, accurate and relevant.
+
+Keyword strategy
+
+Primary keyword:
+
+"how to build an AI agent with n8n"
+
+Secondary keywords:
+
+- n8n AI agent tutorial.
+- Gemini AI automation.
+- Build AI agents with Gemini.
+- AI automation tutorial.
+- n8n workflow automation.
+- AI agent architecture.
+- Model Context Protocol tutorial.
+- MCP with n8n.
+- Production AI agents.
+- AI automation for beginners.
+- AI workflow examples.
+- AI agent API costs.
+
+Use natural variations.
+
+Do not keyword-stuff.
+
+Do not claim keyword search volume, competition or ranking difficulty without actual keyword research.
+
+SEO implementation
+
+Implement:
+
+- Unique SEO title.
+- Unique meta description.
+- Canonical URL.
+- Clean URL slug.
+- One clear H1.
+- Proper H2/H3 hierarchy.
+- Semantic HTML.
+- Descriptive image alt text.
+- Internal links.
+- Relevant external citations.
+- Open Graph title.
+- Open Graph description.
+- Open Graph image.
+- Twitter/X card metadata.
+- Article publication date.
+- Article update date.
+- Author information.
+- Reviewer information.
+- Breadcrumb navigation.
+- XML sitemap inclusion.
+
+Structured data
+
+Implement valid JSON-LD where appropriate:
+
+1. BlogPosting or Article.
+2. BreadcrumbList.
+3. Organization/Person references where applicable.
+
+Ensure structured data matches the visible page.
+
+Use real author and publisher URLs only if those pages exist. Otherwise do not create broken references.
+
+Do not add unsupported properties or fabricated review ratings.
+
+Do not promise FAQ or HowTo rich results.
+
+GEO — Generative Engine Optimization
+
+Make the article useful and easy for AI systems to understand and reference.
+
+Implement:
+
+- Clear definitions.
+- Direct answers to important questions.
+- Accurate technical explanations.
+- Original diagrams.
+- Verifiable facts.
+- Author and reviewer transparency.
+- Source citations near claims.
+- Descriptive headings.
+- Consistent terminology.
+- Clearly labeled examples.
+- Practical implementation details.
+- Frequently asked questions.
+
+Do not write artificial keyword blocks for AI systems.
+
+Do not claim that a particular GEO technique guarantees AI citations.
+
+AEO — Answer Engine Optimization
+
+Where appropriate:
+
+- Answer important questions directly.
+- Use concise definition paragraphs.
+- Use clear question-based headings.
+- Include comparison tables.
+- Explain technical terms.
+- Provide step-by-step instructions.
+- Use properly structured FAQ content.
+
+SFO — Search and Featured-Answer Optimization
+
+Make key explanations easy to extract and understand.
+
+Use concise answer paragraphs, meaningful headings, tables and original explanatory content.
+
+Do not force every answer into an arbitrary word count.
+
+---
+
+PHASE 7 — CREATE A DEDICATED BLOG CATEGORY
+
+This article must be published under a NEW, SEPARATE blog category named:
+
+AI Automation
+
+This is the exact category name.
+
+Do not name it:
+
+- AI and Automation.
+- AI & Automation.
+- AI Tools.
+- Artificial Intelligence.
+
+The exact category label must be AI Automation.
+
+Category implementation
+
+Inspect the existing VIZRA blog architecture first.
+
+Create a dedicated category page, for example:
+
+"/blog/category/ai-automation"
+
+Use the existing routing and URL conventions if they differ.
+
+The category page must:
+
+- Display the title "AI Automation".
+- Include a short SEO-friendly category description.
+- Display articles assigned to this category.
+- Use the existing blog card design.
+- Support pagination if the blog already supports it.
+- Be mobile responsive.
+- Have appropriate metadata.
+- Be indexable if it contains useful unique content.
+
+Add the category to the blog's category navigation or filtering system.
+
+Ensure that:
+
+- The new article appears in AI Automation.
+- Existing categories continue to work.
+- Existing blog URLs do not break.
+- Existing article data is not overwritten.
+- Category filters work correctly.
+- The article is not accidentally duplicated.
+
+If VIZRA has an existing category-management system, integrate with it rather than creating a disconnected parallel system.
+
+---
+
+PHASE 8 — ARTICLE EXPERIENCE
+
+The final article should feel like a professional technical publication.
+
+Include:
+
+- Reading time.
+- Author information.
+- Reviewer information.
+- Publication and update dates.
+- Table of contents.
+- Jump links.
+- Progress indicator if supported by the existing design.
+- Sticky table of contents on desktop if appropriate.
+- Mobile-friendly navigation.
+- Code-copy buttons.
+- Responsive workflow diagrams.
+- Download links for genuinely available assets.
+- Related articles.
+- Previous/next navigation if supported.
+- Social sharing metadata.
+
+Do not add fake download buttons.
+
+Do not add placeholder links.
+
+Every CTA must perform a real action.
+
+---
+
+PHASE 9 — PERFORMANCE AND ACCESSIBILITY
+
+The implementation must:
+
+- Work on mobile, tablet and desktop.
+- Follow semantic HTML.
+- Use accessible heading hierarchy.
+- Support keyboard navigation.
+- Provide visible focus states.
+- Use readable font sizes.
+- Maintain good color contrast.
+- Optimize images.
+- Lazy-load below-the-fold images.
+- Avoid layout shifts.
+- Avoid unnecessary JavaScript.
+- Preserve existing dark-mode behavior.
+- Avoid breaking existing blog functionality.
+
+Do not introduce unnecessary dependencies.
+
+---
+
+PHASE 10 — FINAL IMPLEMENTATION AND QUALITY ASSURANCE
+
+Do not stop after generating article text.
+
+Actually implement the article and category in the existing VIZRA project.
+
+Before modifying anything:
+
+1. Inspect the current repository.
+2. Identify the existing blog architecture.
+3. Find how articles and categories are stored.
+4. Identify the existing article template.
+5. Understand metadata generation.
+6. Identify the sitemap implementation.
+7. Inspect existing styling and responsive behavior.
+
+Then implement using the project's existing architecture and conventions.
+
+Testing checklist
+
+Verify:
+
+- Article route works.
+- Category route works.
+- Category navigation works.
+- Article appears under AI Automation.
+- Table of contents links work.
+- Images load correctly.
+- Image alt text exists.
+- Code-copy buttons work.
+- Downloadable assets work.
+- Canonical URL is correct.
+- Metadata is correct.
+- Structured data is valid.
+- Sitemap includes the article and category where appropriate.
+- No broken internal links.
+- No console errors.
+- No TypeScript errors.
+- No build errors.
+- No existing blog functionality is broken.
+- Dark mode works.
+- Mobile layout works.
+- Page performance is acceptable.
+
+If the environment provides browser or preview tools, inspect the finished article visually on desktop and mobile.
+
+Fix issues before declaring completion.
+
+---
+
+FINAL DELIVERABLES
+
+At completion, provide:
+
+1. Final article title.
+2. Final SEO title.
+3. Final meta description.
+4. Final URL.
+5. Primary and secondary keywords.
+6. Article author and reviewer details.
+7. Exact AI Automation category URL.
+8. Number of images actually generated and placed.
+9. Number of workflow diagrams included.
+10. Number of charts included.
+11. Downloadable assets created.
+12. Sources used for technical verification.
+13. Structured data implemented.
+14. Sitemap status.
+15. Build and test results.
+16. Any content that could not be verified or any assets that could not be completed.
+
+Clearly distinguish completed work from pending work.
+
+NON-NEGOTIABLE RULES
+
+- Read both PDFs completely.
+- Use their exact filenames when referencing them.
+- Use page-specific extraction mapping.
+- Extract the blue-box image-generation prompts from the Gemini PDF.
+- Generate actual images rather than leaving image prompts in the article.
+- Combine technical depth with beginner-friendly explanations.
+- Verify all API prices, model names and statistics.
+- Never invent citations or test results.
+- Never claim an untested workflow is production-ready.
+- Never publish placeholder content.
+- Never create a duplicate blog architecture.
+- Keep the category name exactly "AI Automation".
+- Preserve existing VIZRA functionality and design consistency.
+- Do not stop at a proposal or implementation plan. Complete the implementation.
+
+FINAL OBJECTIVE: Publish one exceptional, original, technically accurate VIZRA flagship article and establish AI Automation as a dedicated category in the VIZRA blog.

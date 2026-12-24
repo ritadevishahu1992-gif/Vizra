@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-labelledby="wf4-title wf4-desc">
+  <title id="wf4-title">Workflow 04: Webhook Deduplication and Infinite-Loop Prevention Guardrail</title>
+  <desc id="wf4-desc">Checks sender echo flag and 24-hour idempotency key store before invoking any LLM node.</desc>
+  <defs>
+    <pattern id="grid4" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1E293B" stroke-width="0.8"/>
+    </pattern>
+    <marker id="arr4-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94A3B8"/>
+    </marker>
+    <marker id="arr4-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#EF4444"/>
+    </marker>
+    <marker id="arr4-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="675" fill="#0B0F17"/>
+  <rect width="1200" height="675" fill="url(#grid4)" opacity="0.55"/>
+
+  <rect x="64" y="48" width="142" height="30" rx="6" fill="#1E293B" stroke="#334155"/>
+  <text x="135" y="68" fill="#F8FAFC" font-family="ui-monospace, SFMono-Regular, monospace" font-size="13" font-weight="700" text-anchor="middle" letter-spacing="0.06em">WORKFLOW 04 / 12</text>
+  <text x="64" y="122" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="30" font-weight="700">Webhook Deduplication &amp; Echo-Loop Prevention</text>
+  <text x="64" y="152" fill="#94A3B8" font-family="system-ui, -apple-system, sans-serif" font-size="16">Two deterministic checks drop self-triggered echoes and webhook retries before a single LLM token is billed.</text>
+
+  <!-- Main Row -->
+  <rect x="64" y="238" width="224" height="122" rx="14" fill="#111827" stroke="#64748B" stroke-width="2"/>
+  <text x="176" y="280" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="700" text-anchor="middle">Inbound Event</text>
+  <text x="176" y="308" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12.5" text-anchor="middle">submission_id</text>
+  <text x="176" y="328" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12.5" text-anchor="middle">sender_id + from_me</text>
+
+  <path d="M 288 299 L 332 299" fill="none" stroke="#94A3B8" stroke-width="2.5" marker-end="url(#arr4-w)"/>
+
+  <rect x="338" y="238" width="240" height="122" rx="14" fill="#1A1214" stroke="#EF4444" stroke-width="2"/>
+  <text x="458" y="272" fill="#FCA5A5" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="700" text-anchor="middle">CHECK 1</text>
+  <text x="458" y="300" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="19" font-weight="700" text-anchor="middle">Bot Echo?</text>
+  <text x="458" y="328" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" text-anchor="middle">from_me || sender===bot</text>
+
+  <path d="M 578 299 L 626 299" fill="none" stroke="#10B981" stroke-width="2.5" marker-end="url(#arr4-g)"/>
+  <text x="602" y="286" fill="#34D399" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" font-weight="700" text-anchor="middle">NO</text>
+
+  <rect x="632" y="238" width="244" height="122" rx="14" fill="#111827" stroke="#3B82F6" stroke-width="2"/>
+  <text x="754" y="272" fill="#60A5FA" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="700" text-anchor="middle">CHECK 2</text>
+  <text x="754" y="300" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="19" font-weight="700" text-anchor="middle">Already Seen?</text>
+  <text x="754" y="328" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" text-anchor="middle">Redis / Table Lookup (24h)</text>
+
+  <path d="M 876 299 L 920 299" fill="none" stroke="#10B981" stroke-width="2.5" marker-end="url(#arr4-g)"/>
+  <text x="898" y="286" fill="#34D399" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" font-weight="700" text-anchor="middle">NEW</text>
+
+  <rect x="926" y="238" width="210" height="122" rx="14" fill="#0F1F1B" stroke="#10B981" stroke-width="2"/>
+  <text x="1031" y="276" fill="#6EE7B7" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="700" text-anchor="middle">STORE KEY</text>
+  <text x="1031" y="304" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="700" text-anchor="middle">SETEX 86400s</text>
+  <text x="1031" y="329" fill="#94A3B8" font-family="system-ui, -apple-system, sans-serif" font-size="13" text-anchor="middle">Proceed to Stage 2 →</text>
+
+  <!-- Drop Paths -->
+  <path d="M 458 360 L 458 438" fill="none" stroke="#EF4444" stroke-width="2.2" marker-end="url(#arr4-r)"/>
+  <text x="488" y="405" fill="#F87171" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" font-weight="700">YES → DROP</text>
+
+  <path d="M 754 360 L 754 438" fill="none" stroke="#EF4444" stroke-width="2.2" marker-end="url(#arr4-r)"/>
+  <text x="794" y="405" fill="#F87171" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" font-weight="700">SEEN → DROP</text>
+
+  <!-- Terminate Box -->
+  <rect x="338" y="446" width="538" height="92" rx="12" fill="#1F1113" stroke="#7F1D1D" stroke-width="2"/>
+  <text x="607" y="486" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="19" font-weight="700" text-anchor="middle">Acknowledge HTTP 200 OK &amp; Terminate Silently</text>
+  <text x="607" y="514" fill="#FCA5A5" font-family="ui-monospace, SFMono-Regular, monospace" font-size="13" text-anchor="middle">0 LLM tokens spent  ·  Stops webhook provider retry storms</text>
+
+  <line x1="64" y1="600" x2="1136" y2="600" stroke="#1E293B" stroke-width="1"/>
+  <text x="64" y="632" fill="#64748B" font-family="system-ui, -apple-system, sans-serif" font-size="13.5">Also tag outbound CRM writes with a custom header (e.g., X-Automation-Source: n8n) and ignore status-only delivery webhooks.</text>
+  <text x="1136" y="632" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12.5" text-anchor="end">VIZRA · 2027</text>
+</svg>

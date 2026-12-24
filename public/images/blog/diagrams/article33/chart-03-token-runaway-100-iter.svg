@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-labelledby="ch3-title ch3-desc">
+  <title id="ch3-title">Chart 3: Token Runaway Risk from a Single 100-Iteration Stuck Agent Loop</title>
+  <desc id="ch3-desc">Vertical bar chart illustrating the cost of one stuck 100-iteration tool-calling loop (1.5M input + 50K output tokens) across five models, from $0.18 on Haiku 5.5 to $14.00 on gpt-6.3-astra.</desc>
+  <defs>
+    <pattern id="gridc3" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1E293B" stroke-width="0.6"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="675" fill="#0B0F17"/>
+  <rect width="1200" height="675" fill="url(#gridc3)" opacity="0.4"/>
+
+  <rect x="64" y="42" width="108" height="28" rx="6" fill="#1E293B" stroke="#334155"/>
+  <text x="118" y="61" fill="#F8FAFC" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12.5" font-weight="700" text-anchor="middle" letter-spacing="0.06em">CHART 03 / 04</text>
+  <text x="64" y="108" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="28" font-weight="700">Token Runaway Risk: One Stuck 100-Iteration Agent Loop</text>
+  <text x="64" y="136" fill="#94A3B8" font-family="system-ui, -apple-system, sans-serif" font-size="15.5">100 steps × (15,000 input + 500 output tokens) = 1.5M input + 50K output tokens on a single failing execution.</text>
+
+  <!-- Y axis: Y=508 ($0) to Y=196 ($16), scale = 312/16 = 19.5 px per $ -->
+  <line x1="120" y1="508" x2="1110" y2="508" stroke="#475569" stroke-width="1.5"/>
+  <line x1="120" y1="430" x2="1110" y2="430" stroke="#1E293B" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="120" y1="352" x2="1110" y2="352" stroke="#1E293B" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="120" y1="274" x2="1110" y2="274" stroke="#1E293B" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="120" y1="196" x2="1110" y2="196" stroke="#1E293B" stroke-width="1" stroke-dasharray="4,4"/>
+
+  <text x="104" y="513" fill="#64748B" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" text-anchor="end">$0</text>
+  <text x="104" y="435" fill="#64748B" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" text-anchor="end">$4</text>
+  <text x="104" y="357" fill="#64748B" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" text-anchor="end">$8</text>
+  <text x="104" y="279" fill="#64748B" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" text-anchor="end">$12</text>
+  <text x="104" y="201" fill="#64748B" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" text-anchor="end">$16</text>
+
+  <!-- Bar 1: Claude Haiku 5.5 $0.175 -> height 4 -->
+  <rect x="168" y="504" width="112" height="4" rx="2" fill="#10B981"/>
+  <text x="224" y="492" fill="#34D399" font-family="ui-monospace, SFMono-Regular, monospace" font-size="17" font-weight="700" text-anchor="middle">$0.18</text>
+  <text x="224" y="536" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="600" text-anchor="middle">Claude Haiku 5.5</text>
+  <text x="224" y="556" fill="#94A3B8" font-family="system-ui, -apple-system, sans-serif" font-size="12" text-anchor="middle">Routing Tier</text>
+
+  <!-- Bar 2: Gemini Helium $2.625 -> height 51 -->
+  <rect x="358" y="457" width="112" height="51" rx="5" fill="#3B82F6"/>
+  <text x="414" y="445" fill="#93C5FD" font-family="ui-monospace, SFMono-Regular, monospace" font-size="17" font-weight="700" text-anchor="middle">$2.63</text>
+  <text x="414" y="536" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="600" text-anchor="middle">Gemini Helium</text>
+  <text x="414" y="556" fill="#94A3B8" font-family="system-ui, -apple-system, sans-serif" font-size="12" text-anchor="middle">$1.50 / $7.50</text>
+
+  <!-- Bar 3: Claude Sonnet 5.6 $3.50 -> height 68 -->
+  <rect x="548" y="440" width="112" height="68" rx="5" fill="#F59E0B"/>
+  <text x="604" y="428" fill="#FCD34D" font-family="ui-monospace, SFMono-Regular, monospace" font-size="17" font-weight="700" text-anchor="middle">$3.50</text>
+  <text x="604" y="536" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="600" text-anchor="middle">Claude Sonnet 5.6</text>
+  <text x="604" y="556" fill="#94A3B8" font-family="system-ui, -apple-system, sans-serif" font-size="12" text-anchor="middle">Balanced Tier</text>
+
+  <!-- Bar 4: Claude Opus 5.6 $7.00 -> height 137 -->
+  <rect x="738" y="371" width="112" height="137" rx="5" fill="#EA580C"/>
+  <text x="794" y="359" fill="#FDBA74" font-family="ui-monospace, SFMono-Regular, monospace" font-size="17" font-weight="700" text-anchor="middle">$7.00</text>
+  <text x="794" y="536" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="600" text-anchor="middle">Claude Opus 5.6</text>
+  <text x="794" y="556" fill="#94A3B8" font-family="system-ui, -apple-system, sans-serif" font-size="12" text-anchor="middle">Agentic Flagship</text>
+
+  <!-- Bar 5: OpenAI gpt-6.3-astra $14.00 -> height 273 -->
+  <rect x="928" y="235" width="112" height="273" rx="5" fill="#EF4444"/>
+  <text x="984" y="222" fill="#FCA5A5" font-family="ui-monospace, SFMono-Regular, monospace" font-size="18" font-weight="800" text-anchor="middle">$14.00*</text>
+  <text x="984" y="536" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="600" text-anchor="middle">OpenAI gpt-6.3-astra</text>
+  <text x="984" y="556" fill="#94A3B8" font-family="system-ui, -apple-system, sans-serif" font-size="12" text-anchor="middle">Reasoning Flagship</text>
+
+  <!-- Callout badge -->
+  <rect x="646" y="238" width="256" height="58" rx="8" fill="#1F1113" stroke="#EF4444" stroke-width="1.5"/>
+  <text x="774" y="263" fill="#FCA5A5" font-family="system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="700" text-anchor="middle">~80× higher burn than routing tier</text>
+  <text x="774" y="283" fill="#E2E8F0" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" text-anchor="middle">Cap Max Iterations at 3–5 steps</text>
+
+  <line x1="64" y1="600" x2="1136" y2="600" stroke="#1E293B" stroke-width="1"/>
+  <text x="64" y="626" fill="#64748B" font-family="system-ui, -apple-system, sans-serif" font-size="12.5">*Assumes $8/M input and $40/M output base tier (at $10/$50, the same loop costs $17.50). Exact math: Haiku $0.175, Helium $2.625, Sonnet $3.50, Opus $7.00.</text>
+  <text x="64" y="646" fill="#64748B" font-family="system-ui, -apple-system, sans-serif" font-size="12.5">Note: Claude Haiku 5.5 shifts to $0.50/$2.50 above 100K single-request context. Always configure provider hard spend limits.</text>
+  <text x="1136" y="636" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" text-anchor="end">VIZRA · 2027</text>
+</svg>

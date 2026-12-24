@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-labelledby="wf12-title wf12-desc">
+  <title id="wf12-title">Workflow 12: Pre-Deployment Automated Evaluation and Observability Pipeline</title>
+  <desc id="wf12-desc">Runs 30 to 50 golden edge cases through a replay harness and automated graders before promoting prompt or model updates to production.</desc>
+  <defs>
+    <pattern id="grid12" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1E293B" stroke-width="0.8"/>
+    </pattern>
+    <marker id="arr12-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94A3B8"/>
+    </marker>
+    <marker id="arr12-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="675" fill="#0B0F17"/>
+  <rect width="1200" height="675" fill="url(#grid12)" opacity="0.55"/>
+
+  <rect x="64" y="48" width="142" height="30" rx="6" fill="#1E293B" stroke="#334155"/>
+  <text x="135" y="68" fill="#F8FAFC" font-family="ui-monospace, SFMono-Regular, monospace" font-size="13" font-weight="700" text-anchor="middle" letter-spacing="0.06em">WORKFLOW 12 / 12</text>
+  <text x="64" y="122" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="30" font-weight="700">Pre-Deployment Evaluation (Eval) &amp; Observability Loop</text>
+  <text x="64" y="152" fill="#94A3B8" font-family="system-ui, -apple-system, sans-serif" font-size="16">Replay 30–50 anonymized edge cases before promoting prompt, schema, or model changes to production.</text>
+
+  <!-- Main Row -->
+  <rect x="64" y="232" width="234" height="142" rx="14" fill="#111827" stroke="#64748B" stroke-width="2"/>
+  <text x="181" y="274" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="700" text-anchor="middle">1 · GOLDEN SET</text>
+  <text x="181" y="306" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="19" font-weight="700" text-anchor="middle">50 Test Cases</text>
+  <text x="181" y="334" fill="#CBD5E1" font-family="system-ui, -apple-system, sans-serif" font-size="13" text-anchor="middle">Typos · Injections · Edge</text>
+  <text x="181" y="354" fill="#64748B" font-family="system-ui, -apple-system, sans-serif" font-size="12" text-anchor="middle">Expected label + review flag</text>
+
+  <path d="M 298 303 L 336 303" fill="none" stroke="#94A3B8" stroke-width="2.5" marker-end="url(#arr12-w)"/>
+
+  <rect x="342" y="232" width="234" height="142" rx="14" fill="#111827" stroke="#3B82F6" stroke-width="2"/>
+  <text x="459" y="274" fill="#60A5FA" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="700" text-anchor="middle">2 · REPLAY HARNESS</text>
+  <text x="459" y="306" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="19" font-weight="700" text-anchor="middle">Candidate Build</text>
+  <text x="459" y="334" fill="#CBD5E1" font-family="system-ui, -apple-system, sans-serif" font-size="13" text-anchor="middle">New prompt + schema</text>
+  <text x="459" y="354" fill="#64748B" font-family="system-ui, -apple-system, sans-serif" font-size="12" text-anchor="middle">Isolated test credentials</text>
+
+  <path d="M 576 303 L 614 303" fill="none" stroke="#94A3B8" stroke-width="2.5" marker-end="url(#arr12-w)"/>
+
+  <rect x="620" y="232" width="244" height="142" rx="14" fill="#111827" stroke="#3B82F6" stroke-width="2"/>
+  <text x="742" y="274" fill="#60A5FA" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="700" text-anchor="middle">3 · AUTO GRADERS</text>
+  <text x="742" y="306" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="19" font-weight="700" text-anchor="middle">Target Thresholds</text>
+  <text x="742" y="332" fill="#6EE7B7" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" text-anchor="middle">100% Schema Valid</text>
+  <text x="742" y="352" fill="#6EE7B7" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" text-anchor="middle">≥95% Intent · 0% Leaks</text>
+
+  <path d="M 864 303 L 916 303" fill="none" stroke="#10B981" stroke-width="2.5" marker-end="url(#arr12-g)"/>
+  <text x="890" y="288" fill="#34D399" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" font-weight="700" text-anchor="middle">PASS</text>
+
+  <rect x="922" y="232" width="214" height="142" rx="14" fill="#0F1F1B" stroke="#10B981" stroke-width="2"/>
+  <text x="1029" y="274" fill="#34D399" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="700" text-anchor="middle">4 · PROMOTE</text>
+  <text x="1029" y="306" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="19" font-weight="700" text-anchor="middle">Shadow → Prod</text>
+  <text x="1029" y="334" fill="#CBD5E1" font-family="system-ui, -apple-system, sans-serif" font-size="13" text-anchor="middle">Tag model &amp; prompt ver.</text>
+  <text x="1029" y="354" fill="#6EE7B7" font-family="system-ui, -apple-system, sans-serif" font-size="12" text-anchor="middle">Monitor cost &amp; queue age</text>
+
+  <!-- Telemetry Ribbon -->
+  <rect x="64" y="438" width="1072" height="96" rx="12" fill="#0F172A" stroke="#334155" stroke-width="1.5"/>
+  <text x="96" y="472" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="700">SAFE OBSERVABILITY TRACE (REDACT SECRETS &amp; PII):</text>
+  <text x="96" y="504" fill="#E2E8F0" font-family="ui-monospace, SFMono-Regular, monospace" font-size="14">request_id  →  model_id + tokens  →  tool_name + duration  →  reviewer + status  →  delivery_code</text>
+
+  <line x1="64" y1="600" x2="1136" y2="600" stroke="#1E293B" stroke-width="1"/>
+  <text x="64" y="632" fill="#64748B" font-family="system-ui, -apple-system, sans-serif" font-size="13.5">Thresholds shown (100% / ≥95% / 0%) are recommended release gates to measure in your own workspace—not pre-run VIZRA test results.</text>
+  <text x="1136" y="632" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12.5" text-anchor="end">VIZRA · 2027</text>
+</svg>
