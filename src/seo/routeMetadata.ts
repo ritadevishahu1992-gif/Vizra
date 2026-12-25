@@ -237,6 +237,7 @@ export const PRIVATE_OR_UTILITY_ROUTES = [
   '/workspace',
   '/parental-consent',
   '/seo-diagnostics',
+  '/admin',
   '/admin/translations',
   '/admin/knowledge',
   '/auth/action',
@@ -2922,18 +2923,27 @@ export function resolveRouteSeoPayload(
   const redirectTarget = REDIRECT_ALIASES[normalizedPath];
   const effectivePath = redirectTarget || normalizedPath;
 
-  if (effectivePath === '/admin/translations' || effectivePath === '/admin/knowledge') {
+  if (
+    effectivePath === '/admin' ||
+    effectivePath === '/admin/translations' ||
+    effectivePath === '/admin/knowledge'
+  ) {
     const isKnowledgeAdmin = effectivePath === '/admin/knowledge';
+    const isTranslationsAdmin = effectivePath === '/admin/translations';
     const title =
       overrides?.title ||
       (isKnowledgeAdmin
         ? 'AI Knowledge & Model Intelligence Console — VIZRA Admin'
-        : 'Multilingual Blog Publishing Dashboard — VIZRA Admin');
+        : isTranslationsAdmin
+          ? 'Multilingual Blog Publishing Dashboard — VIZRA Admin'
+          : 'VIZRA Admin Control Center');
     const description =
       overrides?.description ||
       (isKnowledgeAdmin
         ? 'Internal VIZRA knowledge database, AI model catalog synchronization, achievement governance, and AEO/GEO publishing console.'
-        : 'Internal multilingual blog translation queue, editorial governance, and 105-language publishing console.');
+        : isTranslationsAdmin
+          ? 'Internal multilingual blog translation queue, editorial governance, and 105-language publishing console.'
+          : 'Protected operational control center for VIZRA AI Creative Studio.');
     return {
       requestedPath: normalizedPath,
       canonicalPath: null,

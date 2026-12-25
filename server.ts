@@ -104,6 +104,7 @@ import {
   purgePrivacyRequestsForUser,
 } from './src/server/consent/consentService';
 import { setupOperatorComplianceRoutes } from './src/server/compliance/operatorConfig';
+import { setupAdminControlCenterRoutes } from './src/server/admin/adminRoutes';
 import { registerEditorialRoutes } from './src/server/editorial/editorialRoutes';
 import { registerBlogLocalizationRoutes } from './src/server/blog/translationRoutes';
 import { registerKnowledgeInfrastructureRoutes } from './src/server/knowledge/knowledgeRoutes';
@@ -379,6 +380,7 @@ export async function createExpressApp(options?: {
       '/api/auth',
       '/api/seo-diagnostics',
       '/api/engage/admin',
+      '/api/admin',
       '/api/metrics',
       '/api/omnia/train',
       '/api/omnia/knowledge',
@@ -1149,6 +1151,7 @@ export async function createExpressApp(options?: {
   setupOperatorComplianceRoutes(app);
   setupAgeAssuranceRoutes(app);
   setupIntegrationsRoutes(app);
+  setupAdminControlCenterRoutes(app, { getAiClient: () => ai });
 
   // Centralized NO POWERS Capability Registry Endpoints (Read-Only Public Source of Truth)
   app.get('/api/capabilities', generalApiRateLimiter.getMiddleware(), (_req, res) => {

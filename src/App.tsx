@@ -118,6 +118,11 @@ const KnowledgeAdminPage = lazy(() =>
     default: m.KnowledgeAdminPage,
   }))
 );
+const AdminControlCenterPage = lazy(() =>
+  import('./pages/AdminControlCenterPage').then((m) => ({
+    default: m.AdminControlCenterPage,
+  }))
+);
 const ComparePage = createPreloadableRoute('compare');
 const AchievementsPage = createPreloadableRoute('achievements');
 const KnowledgePage = createPreloadableRoute('knowledge');
@@ -429,6 +434,7 @@ export default function App() {
                   element={<RedirectAlias to="/workspace" />}
                 />
                 <Route path="/seo-diagnostics" element={<SeoDiagnosticPage />} />
+                <Route path="/admin" element={<AdminControlCenterPage />} />
                 <Route path="/admin/translations" element={<BlogTranslationsAdminPage />} />
                 <Route path="/admin/knowledge" element={<KnowledgeAdminPage />} />
                 <Route

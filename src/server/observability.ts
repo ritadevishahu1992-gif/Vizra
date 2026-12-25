@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import crypto from 'crypto';
 import { derivePrivacySessionHash, getTrustedClientIp, maskIpAddress } from './security';
+import { recordDailyTrafficEvent } from './admin/adminStore';
 
 // ============================================================================
 // 1. OBSERVABILITY TYPES & INTERFACES
@@ -557,6 +558,7 @@ export function observabilityMiddleware(req: Request, res: Response, next: NextF
     p.startsWith('/api/config/') ||
     p.startsWith('/api/seo-diagnostics') ||
     p.startsWith('/api/engage/admin') ||
+    p.startsWith('/api/admin') ||
     p.startsWith('/api/safety/reports') ||
     p.startsWith('/api/omnia/train') ||
     p.startsWith('/api/omnia/feedback') ||
@@ -632,6 +634,14 @@ export function observabilityMiddleware(req: Request, res: Response, next: NextF
         });
         if (recentApiLogs.length > MAX_RECENT_API_LOGS) {
           recentApiLogs.shift();
+        }
+      }
+
+      if (!sanitizedPath.startsWith('/api/admin')) {
+        try {
+          recordDailyTrafficEvent({ path: sanitizedPath, status });
+        } catch {
+          // Never interrupt request completion if daily traffic bucket write fails
         }
       }
 
