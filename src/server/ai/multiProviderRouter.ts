@@ -7,6 +7,14 @@ export type AIProviderId = 'gemini' | 'groq' | 'openrouter';
 
 export type ReasoningEffortLevel = 'low' | 'medium' | 'high';
 
+export type ModelCapabilityCategory =
+  | 'chat'
+  | 'reasoning'
+  | 'coding'
+  | 'vision'
+  | 'web_search'
+  | 'fast';
+
 export interface DiscoveredAIModel {
   id: string;
   apiModelId: string;
@@ -23,6 +31,125 @@ export interface DiscoveredAIModel {
   supportsVision: boolean;
   supportsWebSearch: boolean;
   providerConfigured: boolean;
+  /** Verified capabilities inferred strictly from provider integration and model metadata */
+  capabilities?: ModelCapabilityCategory[];
+  inputModalities?: string[];
+  outputModalities?: string[];
+  /** Admin Control Center governance metadata (populated dynamically from active policy) */
+  adminEnabled?: boolean;
+  isAdminDefault?: boolean;
+  fallbackPriority?: number | null;
+  isCustom?: boolean;
+}
+
+export interface AdminRoutingPolicy {
+  defaultModelId: string;
+  defaultProvider: AIProviderId;
+  enabledProviders: Record<AIProviderId, boolean>;
+  disabledModels: string[];
+  customModels: Array<{
+    id: string;
+    apiModelId: string;
+    provider: AIProviderId;
+    name: string;
+    description?: string;
+    contextLength?: number;
+    supportsVision?: boolean;
+    supportsWebSearch?: boolean;
+  }>;
+  fallbackModels: Array<{
+    provider: AIProviderId;
+    modelId: string;
+    priority: number;
+  }>;
+  searchGroundingEnabled: boolean;
+  failoverEnabled: boolean;
+  failoverOrder: AIProviderId[];
+  maxFailoverAttempts: number;
+  retryLimit: number;
+  requestTimeoutMs: number;
+  perAttemptTimeoutMs: number;
+}
+
+let activePolicyProvider: (() => AdminRoutingPolicy) | null = null;
+
+/**
+ * Connects the Admin Control Center configuration store to the live AI router
+ * without introducing circular imports or duplicate routing layers.
+ */
+export function registerAdminRoutingPolicyProvider(fn: () => AdminRoutingPolicy): void {
+  activePolicyProvider = fn;
+}
+
+export function getActiveAdminRoutingPolicy(): AdminRoutingPolicy {
+  if (activePolicyProvider) {
+    try {
+      return activePolicyProvider();
+    } catch {
+      // Safe fallback below
+    }
+  }
+  return {
+    defaultModelId: 'omnia-1.0',
+    defaultProvider: 'gemini',
+    enabledProviders: { gemini: true, groq: true, openrouter: true },
+    disabledModels: [],
+    customModels: [],
+    fallbackModels: [],
+    searchGroundingEnabled: true,
+    failoverEnabled: true,
+    failoverOrder: ['gemini', 'groq', 'openrouter'],
+    maxFailoverAttempts: 3,
+    retryLimit: 2,
+    requestTimeoutMs: 48_000,
+    perAttemptTimeoutMs: 14_000,
+  };
+}
+
+export function isProviderEnabledByPolicy(provider: AIProviderId): boolean {
+  const policy = getActiveAdminRoutingPolicy();
+  return policy.enabledProviders?.[provider] !== false;
+}
+
+export function isModelDisabledByPolicy(provider: AIProviderId, modelId: string): boolean {
+  const policy = getActiveAdminRoutingPolicy();
+  const clean = String(modelId || '').trim().toLowerCase();
+  if (!clean) return false;
+  const fullKey = `${provider}:${clean}`;
+  return (policy.disabledModels || []).some((k) => {
+    const lk = k.trim().toLowerCase();
+    return lk === fullKey || lk === clean;
+  });
+}
+
+export function deriveModelCapabilities(model: Pick<DiscoveredAIModel, 'id' | 'apiModelId' | 'name' | 'badge' | 'supportsVision' | 'supportsWebSearch'>): {
+  capabilities: ModelCapabilityCategory[];
+  inputModalities: string[];
+  outputModalities: string[];
+} {
+  const blob = `${model.id} ${model.apiModelId} ${model.name} ${model.badge || ''}`.toLowerCase();
+  const caps = new Set<ModelCapabilityCategory>(['chat']);
+  if (/\b(r1|qwq|reason|think|hydrogen|o1|o3|deepthink|deepseek-r1|omnia-1\.0)\b/i.test(blob)) {
+    caps.add('reasoning');
+  }
+  if (/\b(coder|code|codestral|qwen.*coder|deepseek-coder|starcoder|devstral)\b/i.test(blob)) {
+    caps.add('coding');
+  }
+  if (model.supportsVision) {
+    caps.add('vision');
+  }
+  if (model.supportsWebSearch) {
+    caps.add('web_search');
+  }
+  if (/\b(flash|instant|fast|lite|mini|nano|8b|3b|7b|gemma2-9b)\b/i.test(blob)) {
+    caps.add('fast');
+  }
+  const inputModalities = model.supportsVision ? ['text', 'image'] : ['text'];
+  return {
+    capabilities: Array.from(caps),
+    inputModalities,
+    outputModalities: ['text'],
+  };
 }
 
 export interface ProviderDiscoverySection {
@@ -1087,8 +1214,12 @@ export async function discoverOpenRouterFreeModels(forceRefresh = false): Promis
 export async function getMultiProviderModelCatalog(options?: {
   forceRefresh?: boolean;
   geminiClientOverride?: GoogleGenAI | null;
+  /** When true (admin console), returns disabled providers/models with governance metadata. */
+  includeDisabled?: boolean;
 }): Promise<MultiProviderCatalogResponse> {
   const forceRefresh = Boolean(options?.forceRefresh);
+  const includeDisabled = Boolean(options?.includeDisabled);
+  const policy = getActiveAdminRoutingPolicy();
   const geminiConfigured = Boolean(options?.geminiClientOverride || getGeminiApiKey());
   const groqConfigured = Boolean(getGroqApiKey());
   const openRouterConfigured = Boolean(getOpenRouterApiKey());
@@ -1098,15 +1229,74 @@ export async function getMultiProviderModelCatalog(options?: {
     discoverOpenRouterFreeModels(forceRefresh),
   ]);
 
-  const geminiModels = getGeminiModelsCatalog(geminiConfigured);
+  const enrichModel = (m: DiscoveredAIModel, isCustom = false): DiscoveredAIModel => {
+    const capInfo = deriveModelCapabilities(m);
+    const providerEnabled = policy.enabledProviders?.[m.provider] !== false;
+    const modelDisabled = isModelDisabledByPolicy(m.provider, m.id) || isModelDisabledByPolicy(m.provider, m.apiModelId);
+    const fbSlot = (policy.fallbackModels || []).find(
+      (s) => s.provider === m.provider && s.modelId.toLowerCase() === m.id.toLowerCase()
+    );
+    return {
+      ...m,
+      supportsWebSearch: m.supportsWebSearch && policy.searchGroundingEnabled,
+      capabilities: capInfo.capabilities,
+      inputModalities: capInfo.inputModalities,
+      outputModalities: capInfo.outputModalities,
+      adminEnabled: providerEnabled && !modelDisabled,
+      isAdminDefault:
+        policy.defaultProvider === m.provider &&
+        policy.defaultModelId.toLowerCase() === m.id.toLowerCase(),
+      fallbackPriority: fbSlot ? fbSlot.priority : null,
+      isCustom: isCustom || Boolean(m.isCustom),
+    };
+  };
+
+  const mergeCustomForProvider = (
+    provider: AIProviderId,
+    base: DiscoveredAIModel[],
+    configured: boolean
+  ): DiscoveredAIModel[] => {
+    const seen = new Set(base.map((m) => m.id.toLowerCase()));
+    const providerLabel: 'Google Gemini' | 'Groq' | 'OpenRouter' =
+      provider === 'groq' ? 'Groq' : provider === 'openrouter' ? 'OpenRouter' : 'Google Gemini';
+    const extras: DiscoveredAIModel[] = [];
+    for (const c of policy.customModels || []) {
+      if (c.provider !== provider || seen.has(c.id.toLowerCase())) continue;
+      seen.add(c.id.toLowerCase());
+      extras.push({
+        id: c.id,
+        apiModelId: c.apiModelId || c.id,
+        name: c.name || c.id,
+        shortName: c.name || c.id,
+        provider,
+        providerLabel,
+        description: c.description || `Admin-registered ${providerLabel} model.`,
+        badge: 'Custom',
+        isFree: provider === 'openrouter' && c.id.endsWith(':free'),
+        contextLength: c.contextLength,
+        supportsStreaming: true,
+        supportsVision: Boolean(c.supportsVision),
+        supportsWebSearch: Boolean(provider === 'gemini' && c.supportsWebSearch !== false),
+        providerConfigured: configured,
+        isCustom: true,
+      });
+    }
+    const merged = [...base.map((m) => enrichModel(m, false)), ...extras.map((m) => enrichModel(m, true))];
+    return includeDisabled ? merged : merged.filter((m) => m.adminEnabled !== false);
+  };
+
+  const geminiModels = mergeCustomForProvider('gemini', getGeminiModelsCatalog(geminiConfigured), geminiConfigured);
+  const groqModels = mergeCustomForProvider('groq', groqResult.models, groqConfigured);
+  const openRouterModels = mergeCustomForProvider('openrouter', openRouterResult.models, openRouterConfigured);
+
   const openRouterDefault =
-    openRouterResult.models.find((m) => m.id === 'openrouter/free')?.id ||
-    openRouterResult.models[0]?.id ||
+    openRouterModels.find((m) => m.id === 'openrouter/free')?.id ||
+    openRouterModels[0]?.id ||
     'openrouter/free';
 
   const groqDefault =
-    groqResult.models.find((m) => m.isDefaultForProvider)?.id ||
-    groqResult.models[0]?.id ||
+    groqModels.find((m) => m.isDefaultForProvider)?.id ||
+    groqModels[0]?.id ||
     'llama-3.3-70b-versatile';
 
   const providers: ProviderDiscoverySection[] = [
@@ -1124,7 +1314,7 @@ export async function getMultiProviderModelCatalog(options?: {
       label: 'Groq',
       configured: groqConfigured,
       defaultModelId: groqDefault,
-      models: groqResult.models,
+      models: groqModels,
       lastFetchedAt: new Date(groqResult.fetchedAt).toISOString(),
       cached: groqResult.cached,
       error: groqResult.error,
@@ -1134,19 +1324,29 @@ export async function getMultiProviderModelCatalog(options?: {
       label: 'OpenRouter — Free Models',
       configured: openRouterConfigured,
       defaultModelId: openRouterDefault,
-      models: openRouterResult.models,
+      models: openRouterModels,
       lastFetchedAt: new Date(openRouterResult.fetchedAt).toISOString(),
       cached: openRouterResult.cached,
       error: openRouterResult.error,
     },
   ];
 
-  const allModels = [...geminiModels, ...groqResult.models, ...openRouterResult.models];
+  const allModels = [...geminiModels, ...groqModels, ...openRouterModels];
+  const activeDefault =
+    allModels.find(
+      (m) =>
+        m.provider === policy.defaultProvider &&
+        m.id.toLowerCase() === policy.defaultModelId.toLowerCase() &&
+        m.adminEnabled !== false
+    )?.id ||
+    allModels[0]?.id ||
+    policy.defaultModelId ||
+    'omnia-1.0';
 
   return {
     providers,
     allModels,
-    defaultModelId: 'omnia-1.0',
+    defaultModelId: activeDefault,
     defaultOpenRouterModelId: openRouterDefault,
     cachedAt: new Date().toISOString(),
   };
@@ -1238,22 +1438,40 @@ export function resolveRequestedModel(
 export function buildFailoverCandidateChain(
   primary: DiscoveredAIModel,
   catalog: MultiProviderCatalogResponse,
-  maxAlternativeAttempts = 3,
+  maxAlternativeAttempts?: number,
   allowUnconfiguredForTesting = false
 ): DiscoveredAIModel[] {
+  const policy = getActiveAdminRoutingPolicy();
+  const effectiveMaxAlt =
+    typeof maxAlternativeAttempts === 'number'
+      ? maxAlternativeAttempts
+      : policy.failoverEnabled
+        ? Math.max(0, Math.min(5, policy.maxFailoverAttempts))
+        : 0;
+
   const chain: DiscoveredAIModel[] = [primary];
   const seenKeys = new Set<string>([`${primary.provider}:${primary.apiModelId.toLowerCase()}`]);
+
+  if (!policy.failoverEnabled || effectiveMaxAlt <= 0) {
+    return chain;
+  }
+
+  const isEligibleByPolicy = (candidate: DiscoveredAIModel): boolean => {
+    if (policy.enabledProviders?.[candidate.provider] === false) return false;
+    if (isModelDisabledByPolicy(candidate.provider, candidate.id)) return false;
+    if (isModelDisabledByPolicy(candidate.provider, candidate.apiModelId)) return false;
+    return true;
+  };
 
   const tryAddCandidate = (
     candidate: DiscoveredAIModel | undefined,
     isSameProviderAsPrimary = false
   ) => {
     if (!candidate) return;
-    if (chain.length >= 1 + maxAlternativeAttempts) return;
+    if (chain.length >= 1 + effectiveMaxAlt) return;
+    if (!isEligibleByPolicy(candidate)) return;
     const key = `${candidate.provider}:${candidate.apiModelId.toLowerCase()}`;
     if (seenKeys.has(key)) return;
-    // Allow same-provider alternatives whenever the primary provider was attempted,
-    // and cross-provider alternatives whenever configured (or in test simulation mode)
     if (!allowUnconfiguredForTesting && !isSameProviderAsPrimary && !candidate.providerConfigured) {
       return;
     }
@@ -1261,40 +1479,52 @@ export function buildFailoverCandidateChain(
     chain.push(candidate);
   };
 
-  // Priority 2: Another available model from the same provider
+  // Priority A: Explicitly admin-configured fallback model slots (ordered by priority)
+  const sortedSlots = [...(policy.fallbackModels || [])].sort((a, b) => a.priority - b.priority);
+  for (const slot of sortedSlots) {
+    const match = catalog.allModels.find(
+      (m) =>
+        m.provider === slot.provider &&
+        (m.id.toLowerCase() === slot.modelId.toLowerCase() ||
+          m.apiModelId.toLowerCase() === slot.modelId.toLowerCase())
+    );
+    tryAddCandidate(match, match?.provider === primary.provider);
+  }
+
+  // Priority B: Another enabled model from the same provider
   const sameProviderSection = catalog.providers.find((p) => p.provider === primary.provider);
-  if (sameProviderSection) {
+  if (sameProviderSection && policy.enabledProviders?.[primary.provider] !== false) {
     const sameProviderAlt = sameProviderSection.models.find(
-      (m) => m.apiModelId.toLowerCase() !== primary.apiModelId.toLowerCase()
+      (m) =>
+        m.apiModelId.toLowerCase() !== primary.apiModelId.toLowerCase() &&
+        isEligibleByPolicy(m)
     );
     tryAddCandidate(sameProviderAlt, true);
   }
 
-  // Priority 3: Groq models (dynamic discovered list)
-  const groqSection = catalog.providers.find((p) => p.provider === 'groq');
-  if (groqSection && (groqSection.configured || allowUnconfiguredForTesting)) {
-    for (const groqModel of groqSection.models.slice(0, 2)) {
-      tryAddCandidate(groqModel);
-    }
-  }
+  // Priority C: Admin-configured failover provider order (defaults to gemini -> groq -> openrouter)
+  const orderedProviders: AIProviderId[] =
+    Array.isArray(policy.failoverOrder) && policy.failoverOrder.length > 0
+      ? policy.failoverOrder
+      : ['groq', 'openrouter', 'gemini'];
 
-  // Priority 4: OpenRouter free models (dynamic discovered list, starting with openrouter/free)
-  const openRouterSection = catalog.providers.find((p) => p.provider === 'openrouter');
-  if (openRouterSection && (openRouterSection.configured || allowUnconfiguredForTesting)) {
-    const openRouterFree = openRouterSection.models.find((m) => m.id === 'openrouter/free');
-    tryAddCandidate(openRouterFree);
-    for (const orModel of openRouterSection.models.slice(0, 2)) {
-      tryAddCandidate(orModel);
+  for (const providerId of orderedProviders) {
+    if (policy.enabledProviders?.[providerId] === false) continue;
+    const section = catalog.providers.find((p) => p.provider === providerId);
+    if (!section || (!section.configured && !allowUnconfiguredForTesting)) continue;
+    if (providerId === 'openrouter') {
+      const orFree = section.models.find((m) => m.id === 'openrouter/free');
+      tryAddCandidate(orFree);
     }
-  }
-
-  // Priority 5: Gemini as the final fallback, if configured and available
-  const geminiSection = catalog.providers.find((p) => p.provider === 'gemini');
-  if (geminiSection && (geminiSection.configured || allowUnconfiguredForTesting)) {
-    const flashLite = geminiSection.models.find((m) => m.apiModelId === 'gemini-3.1-flash-lite');
-    const hydrogen = geminiSection.models.find((m) => m.apiModelId === 'gemini-4-hydrogen');
-    tryAddCandidate(flashLite);
-    tryAddCandidate(hydrogen);
+    if (providerId === 'gemini') {
+      const flashLite = section.models.find((m) => m.apiModelId === 'gemini-3.1-flash-lite');
+      const hydrogen = section.models.find((m) => m.apiModelId === 'gemini-4-hydrogen');
+      tryAddCandidate(flashLite);
+      tryAddCandidate(hydrogen);
+    }
+    for (const model of section.models.slice(0, 2)) {
+      tryAddCandidate(model);
+    }
   }
 
   return chain;
@@ -2036,25 +2266,103 @@ async function executeGeminiProvider(
 export async function executeMultiProviderChatWithFailover(
   req: MultiProviderChatRequest
 ): Promise<MultiProviderChatResult> {
+  const policy = getActiveAdminRoutingPolicy();
   const catalog = await getMultiProviderModelCatalog({
     geminiClientOverride: req.geminiClient,
+    includeDisabled: true,
   });
+
+  const effectiveRequestedModel = req.requestedModel || policy.defaultModelId;
+  const effectiveRequestedProvider = req.requestedProvider || policy.defaultProvider;
 
   const primaryCandidate = resolveRequestedModel(
     catalog,
-    req.requestedModel,
-    req.requestedProvider
+    effectiveRequestedModel,
+    effectiveRequestedProvider
   );
 
-  const candidateChain = buildFailoverCandidateChain(
+  // Strict admin governance: explicitly block new requests routed to a disabled provider or model
+  const explicitRequest = Boolean(req.requestedModel || req.requestedProvider);
+  const primaryProviderDisabled = !isProviderEnabledByPolicy(primaryCandidate.provider);
+  const primaryModelDisabled =
+    isModelDisabledByPolicy(primaryCandidate.provider, primaryCandidate.id) ||
+    isModelDisabledByPolicy(primaryCandidate.provider, primaryCandidate.apiModelId);
+
+  if (explicitRequest && (primaryProviderDisabled || primaryModelDisabled)) {
+    const code = primaryProviderDisabled ? 'PROVIDER_DISABLED_BY_ADMIN' : 'MODEL_DISABLED_BY_ADMIN';
+    const message = primaryProviderDisabled
+      ? `The ${primaryCandidate.providerLabel} provider is currently disabled by an administrator.`
+      : `The model "${primaryCandidate.name}" is currently disabled by an administrator.`;
+    return {
+      ok: false,
+      text: '',
+      provider: primaryCandidate.provider,
+      providerLabel: primaryCandidate.providerLabel,
+      model: primaryCandidate.id,
+      apiModelId: primaryCandidate.apiModelId,
+      modelName: primaryCandidate.shortName || primaryCandidate.name,
+      requestedModel: primaryCandidate.id,
+      requestedProvider: primaryCandidate.provider,
+      failoverUsed: false,
+      attemptsCount: 0,
+      failoverHistory: [],
+      attributionLabel: '',
+      streamedAnyDelta: false,
+      error: {
+        status: 503,
+        code,
+        category: 'ADMIN_POLICY_BLOCKED',
+        message,
+        retryable: false,
+      },
+    };
+  }
+
+  const maxAlt = policy.failoverEnabled ? Math.max(0, Math.min(5, policy.maxFailoverAttempts)) : 0;
+  let candidateChain = buildFailoverCandidateChain(
     primaryCandidate,
     catalog,
-    3,
+    maxAlt,
     Boolean(req.testAdapterOverride)
   );
+  // If default (non-explicit) primary is disabled, strip it out and proceed to the first enabled fallback
+  if (!explicitRequest && (primaryProviderDisabled || primaryModelDisabled)) {
+    candidateChain = candidateChain.slice(1);
+  }
+  if (candidateChain.length === 0) {
+    return {
+      ok: false,
+      text: '',
+      provider: primaryCandidate.provider,
+      providerLabel: primaryCandidate.providerLabel,
+      model: primaryCandidate.id,
+      apiModelId: primaryCandidate.apiModelId,
+      modelName: primaryCandidate.shortName || primaryCandidate.name,
+      requestedModel: primaryCandidate.id,
+      requestedProvider: primaryCandidate.provider,
+      failoverUsed: false,
+      attemptsCount: 0,
+      failoverHistory: [],
+      attributionLabel: '',
+      streamedAnyDelta: false,
+      error: {
+        status: 503,
+        code: 'NO_ENABLED_AI_MODELS',
+        category: 'ADMIN_POLICY_BLOCKED',
+        message: 'All eligible AI providers or models are currently disabled by administrator policy.',
+        retryable: false,
+      },
+    };
+  }
+
+  const effectiveReq: MultiProviderChatRequest = {
+    ...req,
+    enableWebSearch: Boolean(req.enableWebSearch && policy.searchGroundingEnabled),
+  };
+
   const failoverHistory: FailoverAttemptRecord[] = [];
   const failedProviders = new Set<AIProviderId>();
-  const totalBudgetMs = req.timeoutBudgetMs || 45_000;
+  const totalBudgetMs = Math.min(req.timeoutBudgetMs || policy.requestTimeoutMs || 45_000, policy.requestTimeoutMs || 60_000);
   const startedAt = Date.now();
   const requestStartedAt = new Date(startedAt).toISOString();
   const requestId = req.requestId || `mp_${startedAt.toString(36)}`;
@@ -2087,8 +2395,9 @@ export async function executeMultiProviderChatWithFailover(
     const hasMoreEligible = candidateChain
       .slice(idx + 1)
       .some((c) => !failedProviders.has(c.provider));
+    const configuredPerAttempt = Math.max(4000, Math.min(30_000, policy.perAttemptTimeoutMs || 14_000));
     const perAttemptTimeoutMs = Math.min(
-      hasMoreEligible ? 14_000 : 18_000,
+      hasMoreEligible ? configuredPerAttempt : Math.max(configuredPerAttempt, 18_000),
       effectiveRemaining
     );
 
@@ -2101,7 +2410,7 @@ export async function executeMultiProviderChatWithFailover(
 
       if (req.testAdapterOverride) {
         const testOut = await req.testAdapterOverride(candidate, {
-          ...req,
+          ...effectiveReq,
           onStreamDelta: wrappedOnStreamDelta,
         });
         responseText = testOut.text;
@@ -2109,7 +2418,7 @@ export async function executeMultiProviderChatWithFailover(
       } else if (candidate.provider === 'gemini') {
         const geminiOut = await executeGeminiProvider(
           candidate,
-          { ...req, onStreamDelta: wrappedOnStreamDelta },
+          { ...effectiveReq, onStreamDelta: wrappedOnStreamDelta },
           perAttemptTimeoutMs
         );
         responseText = geminiOut.text;
@@ -2117,7 +2426,7 @@ export async function executeMultiProviderChatWithFailover(
       } else {
         const oaOut = await executeOpenAICompatibleProvider(
           candidate,
-          { ...req, onStreamDelta: wrappedOnStreamDelta },
+          { ...effectiveReq, onStreamDelta: wrappedOnStreamDelta },
           perAttemptTimeoutMs
         );
         responseText = oaOut.text;
@@ -2282,3 +2591,170 @@ export async function executeMultiProviderChatWithFailover(
     },
   };
 }
+
+/**
+ * Lightweight, zero-secret server-side connectivity probe for an individual model.
+ * Used by the Admin Control Center "Test Model" action.
+ */
+export async function testSingleModelConnectivity(options: {
+  provider: AIProviderId;
+  modelId: string;
+  geminiClient?: GoogleGenAI | null;
+}): Promise<{
+  ok: boolean;
+  provider: AIProviderId;
+  modelId: string;
+  configured: boolean;
+  status: number;
+  latencyMs: number;
+  detail: string;
+  checkedAt: string;
+}> {
+  const checkedAt = new Date().toISOString();
+  const started = Date.now();
+  const { provider, modelId, geminiClient } = options;
+
+  if (provider === 'gemini') {
+    const key = getGeminiApiKey();
+    if (!key && !geminiClient) {
+      return {
+        ok: false,
+        provider,
+        modelId,
+        configured: false,
+        status: 0,
+        latencyMs: Date.now() - started,
+        detail: 'GEMINI_API_KEY is not configured on the server.',
+        checkedAt,
+      };
+    }
+    const apiModel =
+      modelId === 'omnia-1.0' || modelId === 'omnia-creative'
+        ? 'gemini-4-hydrogen'
+        : modelId === 'omnia-fast'
+          ? 'gemini-3.1-flash-lite'
+          : modelId;
+    try {
+      const client = geminiClient || new GoogleGenAI({ apiKey: key! });
+      const res = await Promise.race([
+        client.models.generateContent({
+          model: apiModel,
+          contents: [{ role: 'user', parts: [{ text: 'Reply with OK.' }] }],
+          config: { maxOutputTokens: 8 },
+        }),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error('Probe timed out after 10s')), 10_000)
+        ),
+      ]);
+      const ok = Boolean(res?.text || res?.candidates?.length);
+      const latencyMs = Date.now() - started;
+      recordProviderOutcome('gemini', { ok });
+      return {
+        ok,
+        provider,
+        modelId,
+        configured: true,
+        status: ok ? 200 : 502,
+        latencyMs,
+        detail: ok ? `Model responded in ${latencyMs}ms.` : 'Model returned an empty response.',
+        checkedAt,
+      };
+    } catch (err: any) {
+      const status = extractUpstreamStatusCode(err) || 503;
+      recordProviderOutcome('gemini', { ok: false, status, category: 'PROBE_FAILED' });
+      return {
+        ok: false,
+        provider,
+        modelId,
+        configured: true,
+        status,
+        latencyMs: Date.now() - started,
+        detail: redactSensitiveOutput(String(err?.message || 'Gemini model probe failed')).slice(0, 220),
+        checkedAt,
+      };
+    }
+  }
+
+  const isGroq = provider === 'groq';
+  const apiKey = isGroq ? getGroqApiKey() : getOpenRouterApiKey();
+  const baseUrl = isGroq ? GROQ_BASE_URL : OPENROUTER_BASE_URL;
+  if (!apiKey) {
+    return {
+      ok: false,
+      provider,
+      modelId,
+      configured: false,
+      status: 0,
+      latencyMs: Date.now() - started,
+      detail: `${isGroq ? 'GROQ_API_KEY' : 'OPENROUTER_API_KEY'} is not configured on the server.`,
+      checkedAt,
+    };
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10_000);
+  try {
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${apiKey}`,
+    };
+    if (!isGroq) {
+      headers['HTTP-Referer'] = getAppUrl();
+      headers['X-Title'] = 'VIZRA Admin Probe';
+    }
+    const resp = await fetch(`${baseUrl}/chat/completions`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        model: modelId,
+        messages: [{ role: 'user', content: 'Reply with OK.' }],
+        max_tokens: 8,
+        stream: false,
+      }),
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    const latencyMs = Date.now() - started;
+    if (!resp.ok) {
+      recordProviderOutcome(provider, { ok: false, status: resp.status, category: 'PROBE_FAILED' });
+      return {
+        ok: false,
+        provider,
+        modelId,
+        configured: true,
+        status: resp.status,
+        latencyMs,
+        detail: `${isGroq ? 'Groq' : 'OpenRouter'} returned HTTP ${resp.status} for model "${modelId}".`,
+        checkedAt,
+      };
+    }
+    recordProviderOutcome(provider, { ok: true });
+    return {
+      ok: true,
+      provider,
+      modelId,
+      configured: true,
+      status: resp.status,
+      latencyMs,
+      detail: `Model responded in ${latencyMs}ms.`,
+      checkedAt,
+    };
+  } catch (err: any) {
+    clearTimeout(timer);
+    recordProviderOutcome(provider, { ok: false, status: 504, category: 'PROBE_TIMEOUT' });
+    return {
+      ok: false,
+      provider,
+      modelId,
+      configured: true,
+      status: err?.name === 'AbortError' ? 504 : 503,
+      latencyMs: Date.now() - started,
+      detail:
+        err?.name === 'AbortError'
+          ? 'Model probe timed out after 10s.'
+          : redactSensitiveOutput(String(err?.message || 'Network error')).slice(0, 220),
+      checkedAt,
+    };
+  }
+}
+

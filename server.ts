@@ -105,6 +105,10 @@ import {
 } from './src/server/consent/consentService';
 import { setupOperatorComplianceRoutes } from './src/server/compliance/operatorConfig';
 import { setupAdminControlCenterRoutes } from './src/server/admin/adminRoutes';
+import {
+  getEffectiveAIRoutingPolicy,
+  isPlatformFeatureEnabled,
+} from './src/server/admin/adminStore';
 import { registerEditorialRoutes } from './src/server/editorial/editorialRoutes';
 import { registerBlogLocalizationRoutes } from './src/server/blog/translationRoutes';
 import { registerKnowledgeInfrastructureRoutes } from './src/server/knowledge/knowledgeRoutes';
@@ -224,6 +228,9 @@ import {
   logAiRequestTelemetry,
   recordProviderOutcome,
   runProviderDiagnosticsProbe,
+  registerAdminRoutingPolicyProvider,
+  isModelDisabledByPolicy,
+  isProviderEnabledByPolicy,
   type AIProviderId,
   type ReasoningEffortLevel,
   type FailoverAttemptRecord,
@@ -583,7 +590,7 @@ export async function createExpressApp(options?: {
         : DEFAULT_GEMINI_SAFETY_SETTINGS,
     };
 
-    if (options.enableWebSearch) {
+    if (options.enableWebSearch && getEffectiveAIRoutingPolicy().searchGroundingEnabled) {
       cfg.tools = [{ googleSearch: {} }];
     }
 
@@ -1152,6 +1159,8 @@ export async function createExpressApp(options?: {
   setupAgeAssuranceRoutes(app);
   setupIntegrationsRoutes(app);
   setupAdminControlCenterRoutes(app, { getAiClient: () => ai });
+  // Connect Admin Control Center routing policy directly to the live multi-provider AI router
+  registerAdminRoutingPolicyProvider(() => getEffectiveAIRoutingPolicy());
 
   // Centralized NO POWERS Capability Registry Endpoints (Read-Only Public Source of Truth)
   app.get('/api/capabilities', generalApiRateLimiter.getMiddleware(), (_req, res) => {
@@ -1202,6 +1211,7 @@ export async function createExpressApp(options?: {
       const catalog = await getMultiProviderModelCatalog({
         forceRefresh,
         geminiClientOverride: ai,
+        includeDisabled: false,
       });
       res.setHeader(
         'Cache-Control',
@@ -1894,6 +1904,46 @@ Revise only where necessary. Do not expose this checklist or describe internal r
         requestedEffortRaw === 'low' || requestedEffortRaw === 'high'
           ? requestedEffortRaw
           : 'medium';
+
+      if (!isPlatformFeatureEnabled('ai_chat')) {
+        sendSafeErrorResponse(res, {
+          status: 503,
+          code: 'FEATURE_DISABLED_BY_ADMIN',
+          category: 'MODEL_UNAVAILABLE',
+          message: 'AI Chat is temporarily paused by an administrator. Please check back shortly.',
+          requestId,
+          retryable: false,
+        });
+        return;
+      }
+
+      const activeRoutingPolicy = getEffectiveAIRoutingPolicy();
+      const effectiveRequestedProvider: AIProviderId | undefined = requestedProvider;
+      if (effectiveRequestedProvider && !isProviderEnabledByPolicy(effectiveRequestedProvider)) {
+        sendSafeErrorResponse(res, {
+          status: 503,
+          code: 'PROVIDER_DISABLED_BY_ADMIN',
+          category: 'MODEL_UNAVAILABLE',
+          message: `The ${effectiveRequestedProvider} provider is currently disabled by an administrator.`,
+          requestId,
+          retryable: false,
+        });
+        return;
+      }
+      if (requestedModelId) {
+        const checkProvider: AIProviderId = effectiveRequestedProvider || 'gemini';
+        if (isModelDisabledByPolicy(checkProvider, requestedModelId)) {
+          sendSafeErrorResponse(res, {
+            status: 503,
+            code: 'MODEL_DISABLED_BY_ADMIN',
+            category: 'MODEL_UNAVAILABLE',
+            message: `The selected model "${requestedModelId}" is currently disabled by an administrator.`,
+            requestId,
+            retryable: false,
+          });
+          return;
+        }
+      }
 
       const isTempSession = Boolean(temporarySession);
       if (isTempSession) {
@@ -2735,9 +2785,17 @@ Revise only where necessary. Do not expose this checklist or describe internal r
           let usedModel = requestedModelId || modelsToTry[0];
           let lastError: any = null;
 
-          // 48s generation budget fits cleanly within Vercel maxDuration: 60s
-          const TOTAL_CHAT_BUDGET_MS = 48_000;
+          // 48s generation budget (clamped to admin-configured request timeout limit) fits cleanly within Vercel maxDuration: 60s
+          const TOTAL_CHAT_BUDGET_MS = Math.min(48_000, activeRoutingPolicy.requestTimeoutMs || 48_000);
           const getRemainingChatBudget = () => Math.max(0, TOTAL_CHAT_BUDGET_MS - (Date.now() - startTime));
+
+          // Filter direct Gemini candidates against admin-disabled models
+          const enabledGeminiModels = modelsToTry.filter(
+            (m) => isProviderEnabledByPolicy('gemini') && !isModelDisabledByPolicy('gemini', m)
+          );
+          if (enabledGeminiModels.length > 0 && enabledGeminiModels.length !== modelsToTry.length) {
+            modelsToTry.splice(0, modelsToTry.length, ...enabledGeminiModels);
+          }
 
           const emitStreamDelta = (deltaText: string) => {
             if (!sseOpen || !deltaText) return;
@@ -2751,7 +2809,11 @@ Revise only where necessary. Do not expose this checklist or describe internal r
           const shouldUseMultiProviderRouterFirst =
             requestedProvider === 'groq' ||
             requestedProvider === 'openrouter' ||
-            !ai;
+            !ai ||
+            !isProviderEnabledByPolicy('gemini') ||
+            (!requestedModelId && !requestedProvider && activeRoutingPolicy.defaultProvider !== 'gemini') ||
+            (!requestedModelId && !requestedProvider && activeRoutingPolicy.fallbackModels.length > 0) ||
+            (activeRoutingPolicy.disabledModels.length > 0 && enabledGeminiModels.length === 0);
 
           if (shouldUseMultiProviderRouterFirst) {
             const mpOutcome = await executeMultiProviderChatWithFailover({
@@ -2839,7 +2901,8 @@ Revise only where necessary. Do not expose this checklist or describe internal r
 
               const retryOutcome = await executeWithIntelligentRetry(
                 async () => {
-                  const perAttemptCap = hasFallbackCandidate ? 14_000 : 18_000;
+                  const configuredPerAttempt = Math.max(4_000, Math.min(30_000, activeRoutingPolicy.perAttemptTimeoutMs || 14_000));
+                  const perAttemptCap = hasFallbackCandidate ? configuredPerAttempt : Math.max(configuredPerAttempt, 18_000);
                   const attemptBudget = Math.min(perAttemptCap, getRemainingChatBudget());
                   if (attemptBudget < 3000) {
                     throw new Error('Request deadline budget exhausted before model attempt');
@@ -5072,6 +5135,15 @@ Core Responsibilities:
   // Dedicated AI Music Generation Endpoint (Lyria 3 Clip & Pro)
   app.post('/api/music/generate', musicRateLimiter.getMiddleware(), botIdProtectionMiddleware, async (req, res) => {
     try {
+      if (!isPlatformFeatureEnabled('music_generator')) {
+        res.status(503).json({
+          error: {
+            code: 'FEATURE_DISABLED_BY_ADMIN',
+            message: 'Music Generator is temporarily paused by an administrator.',
+          },
+        });
+        return;
+      }
       const {
         prompt,
         model = 'lyria-3-clip-preview',

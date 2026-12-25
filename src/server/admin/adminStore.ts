@@ -7,12 +7,15 @@ import {
   upstashSetJson,
 } from '../redisStore';
 import type {
+  AIProviderKey,
   AIRoutingConfigRecord,
   AdminAuditLogEntry,
   AdminNotificationRecord,
   AdminProfileRecord,
   AdminRole,
   AdminUserOverlay,
+  ConfigSnapshotRecord,
+  ConfigSnapshotScope,
   DailyTrafficBucket,
   MonetizationPlanOverride,
   PlatformAnnouncementRecord,
@@ -40,6 +43,7 @@ export interface AdminControlStoreData {
   notifications: AdminNotificationRecord[];
   platformSettings: PlatformSettingsRecord;
   settingsHistory: SettingsHistoryEntry[];
+  configSnapshots: ConfigSnapshotRecord[];
   aiRoutingConfig: AIRoutingConfigRecord;
   supportWorkflows: Record<string, SupportTicketWorkflow>;
   projectModeration: Record<string, ProjectModerationMeta>;
@@ -198,6 +202,7 @@ function createDefaultStore(): AdminControlStoreData {
       updatedAt: now,
     },
     settingsHistory: [],
+    configSnapshots: [],
     aiRoutingConfig: {
       defaultModelId: 'omnia-1.0',
       defaultProvider: 'gemini',
@@ -206,10 +211,16 @@ function createDefaultStore(): AdminControlStoreData {
         groq: true,
         openrouter: true,
       },
+      disabledModels: [],
+      customModels: [],
+      fallbackModels: [],
       searchGroundingEnabled: true,
       failoverEnabled: true,
       failoverOrder: ['gemini', 'groq', 'openrouter'],
       maxFailoverAttempts: 3,
+      retryLimit: 2,
+      requestTimeoutMs: 48_000,
+      perAttemptTimeoutMs: 14_000,
       updatedBy: 'system',
       updatedAt: now,
     },
@@ -273,6 +284,7 @@ function mergeLoadedStore(parsed: Partial<AdminControlStoreData>): AdminControlS
       ...(parsed.platformSettings || {}),
     },
     settingsHistory: Array.isArray(parsed.settingsHistory) ? parsed.settingsHistory.slice(0, 100) : [],
+    configSnapshots: Array.isArray(parsed.configSnapshots) ? parsed.configSnapshots.slice(0, 150) : [],
     aiRoutingConfig: {
       ...base.aiRoutingConfig,
       ...(parsed.aiRoutingConfig || {}),
@@ -280,6 +292,29 @@ function mergeLoadedStore(parsed: Partial<AdminControlStoreData>): AdminControlS
         ...base.aiRoutingConfig.enabledProviders,
         ...(parsed.aiRoutingConfig?.enabledProviders || {}),
       },
+      disabledModels: Array.isArray(parsed.aiRoutingConfig?.disabledModels)
+        ? parsed.aiRoutingConfig!.disabledModels.filter((x): x is string => typeof x === 'string')
+        : [],
+      customModels: Array.isArray(parsed.aiRoutingConfig?.customModels)
+        ? parsed.aiRoutingConfig!.customModels
+        : [],
+      fallbackModels: Array.isArray(parsed.aiRoutingConfig?.fallbackModels)
+        ? parsed.aiRoutingConfig!.fallbackModels
+        : [],
+      retryLimit:
+        typeof parsed.aiRoutingConfig?.retryLimit === 'number' && Number.isFinite(parsed.aiRoutingConfig.retryLimit)
+          ? Math.max(0, Math.min(3, Math.round(parsed.aiRoutingConfig.retryLimit)))
+          : base.aiRoutingConfig.retryLimit,
+      requestTimeoutMs:
+        typeof parsed.aiRoutingConfig?.requestTimeoutMs === 'number' &&
+        Number.isFinite(parsed.aiRoutingConfig.requestTimeoutMs)
+          ? Math.max(10_000, Math.min(60_000, Math.round(parsed.aiRoutingConfig.requestTimeoutMs)))
+          : base.aiRoutingConfig.requestTimeoutMs,
+      perAttemptTimeoutMs:
+        typeof parsed.aiRoutingConfig?.perAttemptTimeoutMs === 'number' &&
+        Number.isFinite(parsed.aiRoutingConfig.perAttemptTimeoutMs)
+          ? Math.max(4_000, Math.min(30_000, Math.round(parsed.aiRoutingConfig.perAttemptTimeoutMs)))
+          : base.aiRoutingConfig.perAttemptTimeoutMs,
     },
     supportWorkflows:
       parsed.supportWorkflows && typeof parsed.supportWorkflows === 'object'
@@ -533,3 +568,212 @@ export function sanitizeSafeHttpUrl(val: unknown): string | undefined {
   }
   return undefined;
 }
+
+const MAX_CONFIG_SNAPSHOTS = 150;
+
+export function canonicalModelKey(provider: AIProviderKey, modelId: string): string {
+  return `${provider}:${String(modelId || '').trim().toLowerCase()}`;
+}
+
+export function getEffectiveAIRoutingPolicy(): AIRoutingConfigRecord {
+  const cfg = getAdminStore().aiRoutingConfig;
+  const searchFlag = getAdminStore().featureFlags.find((f) => f.key === 'search_grounding');
+  const groundingEnabled =
+    searchFlag !== undefined
+      ? Boolean(cfg.searchGroundingEnabled && searchFlag.enabled)
+      : Boolean(cfg.searchGroundingEnabled);
+  return {
+    ...cfg,
+    enabledProviders: { ...cfg.enabledProviders },
+    disabledModels: [...(cfg.disabledModels || [])],
+    customModels: [...(cfg.customModels || [])],
+    fallbackModels: [...(cfg.fallbackModels || [])],
+    failoverOrder: [...(cfg.failoverOrder || ['gemini', 'groq', 'openrouter'])],
+    searchGroundingEnabled: groundingEnabled,
+  };
+}
+
+export function isPlatformFeatureEnabled(key: string): boolean {
+  const flag = getAdminStore().featureFlags.find((f) => f.key === key);
+  if (!flag) return true;
+  return Boolean(flag.enabled);
+}
+
+/**
+ * Strips any accidental secret-like keys before persisting configuration snapshots.
+ */
+function redactSnapshotObject(obj: Record<string, unknown>): Record<string, unknown> {
+  const cloned = JSON.parse(JSON.stringify(obj)) as Record<string, unknown>;
+  const walk = (node: unknown) => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) {
+      node.forEach(walk);
+      return;
+    }
+    const rec = node as Record<string, unknown>;
+    for (const k of Object.keys(rec)) {
+      if (/(api[_-]?key|secret|password|token|authorization|credential)/i.test(k)) {
+        rec[k] = '[REDACTED]';
+      } else {
+        walk(rec[k]);
+      }
+    }
+  };
+  walk(cloned);
+  return cloned;
+}
+
+export function recordConfigSnapshot(input: {
+  scope: ConfigSnapshotScope;
+  resourceId: string;
+  summary: string;
+  previousValue: Record<string, unknown>;
+  newValue: Record<string, unknown>;
+  changedBy: string;
+  reason: string;
+  result?: 'applied' | 'rolled_back' | 'failed';
+}): ConfigSnapshotRecord {
+  const store = getAdminStore();
+  if (!Array.isArray(store.configSnapshots)) {
+    store.configSnapshots = [];
+  }
+  const latestVersion = store.configSnapshots
+    .filter((s) => s.scope === input.scope && s.resourceId === input.resourceId)
+    .reduce((max, s) => Math.max(max, s.version || 0), 0);
+
+  const snapshot: ConfigSnapshotRecord = {
+    id: `snap_${Date.now().toString(36)}_${crypto.randomBytes(3).toString('hex')}`,
+    scope: input.scope,
+    resourceId: input.resourceId,
+    version: latestVersion + 1,
+    summary: sanitizePlainText(input.summary, 240),
+    previousValue: redactSnapshotObject(input.previousValue),
+    newValue: redactSnapshotObject(input.newValue),
+    changedBy: sanitizePlainText(input.changedBy, 160),
+    changedAt: new Date().toISOString(),
+    reason: sanitizePlainText(input.reason, 400) || 'Configuration update',
+    result: input.result || 'applied',
+  };
+  store.configSnapshots.unshift(snapshot);
+  if (store.configSnapshots.length > MAX_CONFIG_SNAPSHOTS) {
+    store.configSnapshots = store.configSnapshots.slice(0, MAX_CONFIG_SNAPSHOTS);
+  }
+  persistAdminStore();
+  return snapshot;
+}
+
+export function rollbackConfigSnapshot(
+  snapshotId: string,
+  actorEmail: string,
+  reason: string
+): { ok: true; snapshot: ConfigSnapshotRecord; restoredSnapshot: ConfigSnapshotRecord } | { ok: false; error: string; status: number } {
+  const store = getAdminStore();
+  const target = (store.configSnapshots || []).find((s) => s.id === snapshotId);
+  if (!target) {
+    return { ok: false, error: 'Configuration snapshot not found.', status: 404 };
+  }
+  if (target.result === 'rolled_back') {
+    return { ok: false, error: 'This snapshot has already been rolled back.', status: 409 };
+  }
+
+  const now = new Date().toISOString();
+
+  if (target.scope === 'ai_routing') {
+    const currentBefore = JSON.parse(JSON.stringify(store.aiRoutingConfig)) as Record<string, unknown>;
+    const prev = target.previousValue as Partial<AIRoutingConfigRecord>;
+    store.aiRoutingConfig = {
+      ...store.aiRoutingConfig,
+      ...prev,
+      enabledProviders: {
+        ...store.aiRoutingConfig.enabledProviders,
+        ...(prev.enabledProviders || {}),
+      },
+      disabledModels: Array.isArray(prev.disabledModels) ? [...prev.disabledModels] : store.aiRoutingConfig.disabledModels,
+      customModels: Array.isArray(prev.customModels) ? [...prev.customModels] : store.aiRoutingConfig.customModels,
+      fallbackModels: Array.isArray(prev.fallbackModels) ? [...prev.fallbackModels] : store.aiRoutingConfig.fallbackModels,
+      failoverOrder: Array.isArray(prev.failoverOrder) ? [...prev.failoverOrder] : store.aiRoutingConfig.failoverOrder,
+      updatedBy: actorEmail,
+      updatedAt: now,
+    };
+    const searchFlag = store.featureFlags.find((f) => f.key === 'search_grounding');
+    if (searchFlag && typeof prev.searchGroundingEnabled === 'boolean') {
+      searchFlag.enabled = prev.searchGroundingEnabled;
+      searchFlag.updatedBy = actorEmail;
+      searchFlag.updatedAt = now;
+    }
+    target.result = 'rolled_back';
+    target.rolledBackAt = now;
+    target.rolledBackBy = actorEmail;
+    const restoredSnapshot = recordConfigSnapshot({
+      scope: 'ai_routing',
+      resourceId: 'global',
+      summary: `Rolled back AI routing snapshot v${target.version}`,
+      previousValue: currentBefore,
+      newValue: store.aiRoutingConfig as unknown as Record<string, unknown>,
+      changedBy: actorEmail,
+      reason,
+      result: 'applied',
+    });
+    return { ok: true, snapshot: target, restoredSnapshot };
+  }
+
+  if (target.scope === 'platform_settings') {
+    const currentBefore = JSON.parse(JSON.stringify(store.platformSettings)) as Record<string, unknown>;
+    const prev = target.previousValue as Partial<PlatformSettingsRecord>;
+    store.platformSettings = {
+      ...store.platformSettings,
+      ...prev,
+      updatedBy: actorEmail,
+      updatedAt: now,
+    };
+    target.result = 'rolled_back';
+    target.rolledBackAt = now;
+    target.rolledBackBy = actorEmail;
+    const restoredSnapshot = recordConfigSnapshot({
+      scope: 'platform_settings',
+      resourceId: 'global',
+      summary: `Rolled back platform settings snapshot v${target.version}`,
+      previousValue: currentBefore,
+      newValue: store.platformSettings as unknown as Record<string, unknown>,
+      changedBy: actorEmail,
+      reason,
+      result: 'applied',
+    });
+    return { ok: true, snapshot: target, restoredSnapshot };
+  }
+
+  if (target.scope === 'feature_flag') {
+    const flag = store.featureFlags.find((f) => f.id === target.resourceId || f.key === target.resourceId);
+    if (!flag) {
+      return { ok: false, error: 'Feature flag no longer exists.', status: 404 };
+    }
+    const currentBefore = { enabled: flag.enabled, status: flag.status };
+    const prev = target.previousValue as { enabled?: boolean; status?: PlatformFeatureFlagRecord['status'] };
+    if (typeof prev.enabled === 'boolean') flag.enabled = prev.enabled;
+    if (prev.status) flag.status = prev.status;
+    flag.updatedBy = actorEmail;
+    flag.updatedAt = now;
+    if (flag.key === 'search_grounding' && typeof prev.enabled === 'boolean') {
+      store.aiRoutingConfig.searchGroundingEnabled = prev.enabled;
+      store.aiRoutingConfig.updatedBy = actorEmail;
+      store.aiRoutingConfig.updatedAt = now;
+    }
+    target.result = 'rolled_back';
+    target.rolledBackAt = now;
+    target.rolledBackBy = actorEmail;
+    const restoredSnapshot = recordConfigSnapshot({
+      scope: 'feature_flag',
+      resourceId: flag.id,
+      summary: `Rolled back feature flag "${flag.name}" to ${flag.enabled ? 'enabled' : 'disabled'}`,
+      previousValue: currentBefore,
+      newValue: { enabled: flag.enabled, status: flag.status },
+      changedBy: actorEmail,
+      reason,
+      result: 'applied',
+    });
+    return { ok: true, snapshot: target, restoredSnapshot };
+  }
+
+  return { ok: false, error: 'Unsupported snapshot scope.', status: 400 };
+}
+

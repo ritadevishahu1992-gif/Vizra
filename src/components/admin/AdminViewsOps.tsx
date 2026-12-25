@@ -1137,3 +1137,191 @@ export const AdminNotificationsView: React.FC<{
     )}
   </div>
 );
+
+// ============================================================================
+// 8. UNIFIED CONFIGURATION HISTORY & ROLLBACK
+// ============================================================================
+
+export const AdminConfigHistoryView: React.FC<{ session: AdminSessionUser | null }> = ({
+  session,
+}) => {
+  const canManage = hasAdminPermission(session, 'settings:manage');
+  const [scope, setScope] = useState<'all' | 'ai_routing' | 'platform_settings' | 'feature_flag'>('all');
+  const [snapshots, setSnapshots] = useState<
+    Array<{
+      id: string;
+      scope: string;
+      resourceId: string;
+      version: number;
+      summary: string;
+      changedBy: string;
+      changedAt: string;
+      reason: string;
+      result: string;
+      rolledBackAt?: string;
+      rolledBackBy?: string;
+    }>
+  >([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [rollbackTarget, setRollbackTarget] = useState<{ id: string; summary: string; version: number } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [toast, setToast] = useState<{ tone: 'success' | 'warning'; text: string } | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await adminFetch<{ snapshots: typeof snapshots }>(
+        `/api/admin/config/history?scope=${encodeURIComponent(scope)}`
+      );
+      setSnapshots(res.snapshots || []);
+    } catch (err: any) {
+      setError(err?.message || 'Unable to load configuration history.');
+    } finally {
+      setLoading(false);
+    }
+  }, [scope]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const confirmRollback = async (reason: string) => {
+    if (!rollbackTarget) return;
+    setBusy(true);
+    try {
+      await adminFetch(`/api/admin/config/rollback/${encodeURIComponent(rollbackTarget.id)}`, {
+        method: 'POST',
+        body: JSON.stringify({ confirmed: true, reason }),
+      });
+      setRollbackTarget(null);
+      await load();
+      setToast({
+        tone: 'success',
+        text: `Rolled back snapshot v${rollbackTarget.version} and recorded a new restored version.`,
+      });
+      window.setTimeout(() => setToast(null), 4500);
+    } catch (err: any) {
+      setToast({ tone: 'warning', text: err?.message || 'Rollback failed.' });
+      window.setTimeout(() => setToast(null), 4500);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <PermissionGuard session={session} permission="settings:read">
+      <SectionHeader
+        title="Configuration History"
+        description="Versioned snapshots across AI routing, feature flags, and platform settings with audited rollback (zero secrets stored)."
+        actions={
+          <select
+            value={scope}
+            onChange={(e) => setScope(e.target.value as any)}
+            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 dark:border-white/10 dark:bg-[#1C1C24] dark:text-slate-200"
+          >
+            <option value="all">All Scopes</option>
+            <option value="ai_routing">AI Routing</option>
+            <option value="feature_flag">Feature Flags</option>
+            <option value="platform_settings">Platform Settings</option>
+          </select>
+        }
+      />
+
+      {toast && (
+        <InfoBanner tone={toast.tone} className="mb-4">
+          {toast.text}
+        </InfoBanner>
+      )}
+
+      {loading ? (
+        <LoadingSkeleton rows={6} />
+      ) : error ? (
+        <ErrorState message={error} onRetry={() => void load()} />
+      ) : snapshots.length === 0 ? (
+        <AdminCard className="py-12 text-center text-xs text-slate-500">
+          No configuration snapshots recorded yet. Changes to AI routing, feature flags, and platform settings automatically create snapshots here.
+        </AdminCard>
+      ) : (
+        <DataTable
+          data={snapshots}
+          rowKey={(s) => s.id}
+          columns={[
+            {
+              key: 'ver',
+              header: 'Version',
+              render: (s) => (
+                <div>
+                  <span className="font-mono text-xs font-bold text-[#DC143C]">v{s.version}</span>
+                  <div className="text-[10px] uppercase text-slate-400">{s.scope.replace('_', ' ')}</div>
+                </div>
+              ),
+            },
+            {
+              key: 'summary',
+              header: 'Change Summary',
+              render: (s) => (
+                <div>
+                  <div className="font-semibold text-slate-900 dark:text-white">{s.summary}</div>
+                  <div className="text-[11px] text-slate-500">{s.reason}</div>
+                </div>
+              ),
+            },
+            {
+              key: 'actor',
+              header: 'Changed By',
+              render: (s) => (
+                <div className="text-xs">
+                  <div className="font-medium text-slate-700 dark:text-slate-300">{s.changedBy}</div>
+                  <div className="text-[10px] text-slate-400">{formatShortDateTime(s.changedAt)}</div>
+                </div>
+              ),
+            },
+            {
+              key: 'result',
+              header: 'State',
+              render: (s) => (
+                <StatusIndicator
+                  compact
+                  status={s.result === 'rolled_back' ? 'warning' : s.result === 'failed' ? 'offline' : 'approved'}
+                  label={s.result === 'rolled_back' ? 'Rolled back' : s.result === 'failed' ? 'Failed' : 'Applied'}
+                />
+              ),
+            },
+            {
+              key: 'actions',
+              header: 'Action',
+              render: (s) =>
+                canManage && s.result === 'applied' ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setRollbackTarget({ id: s.id, summary: s.summary, version: s.version })
+                    }
+                    className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-[#DC143C] hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"
+                  >
+                    Rollback
+                  </button>
+                ) : (
+                  <span className="text-[11px] text-slate-400">—</span>
+                ),
+            },
+          ]}
+        />
+      )}
+
+      <ConfirmationDialog
+        open={Boolean(rollbackTarget)}
+        title={`Rollback Snapshot v${rollbackTarget?.version ?? ''}`}
+        description={`This restores the previous configuration before "${rollbackTarget?.summary || ''}" and creates a new audited snapshot.`}
+        confirmLabel="Confirm Rollback"
+        destructive
+        busy={busy}
+        onConfirm={confirmRollback}
+        onClose={() => setRollbackTarget(null)}
+      />
+    </PermissionGuard>
+  );
+};
+

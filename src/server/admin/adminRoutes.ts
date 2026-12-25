@@ -32,7 +32,10 @@ import {
   getProviderHealthSnapshot,
   getRecentAiDiagnosticEvents,
   runProviderDiagnosticsProbe,
+  testSingleModelConnectivity,
+  type AIProviderId,
 } from '../ai/multiProviderRouter';
+import { buildPlatformComponentsRegistry } from './platformRegistry';
 import {
   getAllPublishedBlogPosts,
   getTranslationDashboardStats,
@@ -52,11 +55,15 @@ import {
 } from './adminAuth';
 import {
   appendAdminAuditLog,
+  canonicalModelKey,
   getAdminStore,
+  getEffectiveAIRoutingPolicy,
   hydrateAdminStoreFromRedis,
   isValidAdminRole,
   persistAdminStore,
   pushAdminNotification,
+  recordConfigSnapshot,
+  rollbackConfigSnapshot,
   sanitizePlainText,
   sanitizeSafeHttpUrl,
 } from './adminStore';
@@ -1627,14 +1634,34 @@ export function setupAdminControlCenterRoutes(
         return;
       }
 
+      const previousState = { enabled: target.enabled, status: target.status, description: target.description };
       if (typeof req.body?.enabled === 'boolean') target.enabled = req.body.enabled;
       if (['live', 'beta', 'paused', 'planned'].includes(req.body?.status)) target.status = req.body.status;
       if (typeof req.body?.description === 'string') {
         target.description = sanitizePlainText(req.body.description, 400);
       }
+      const now = new Date().toISOString();
       target.updatedBy = ctx.email;
-      target.updatedAt = new Date().toISOString();
+      target.updatedAt = now;
+
+      // Single source of truth: keep search_grounding flag synchronized with AI routing config
+      if (target.key === 'search_grounding' && typeof req.body?.enabled === 'boolean') {
+        store.aiRoutingConfig.searchGroundingEnabled = target.enabled;
+        store.aiRoutingConfig.updatedBy = ctx.email;
+        store.aiRoutingConfig.updatedAt = now;
+      }
+
       persistAdminStore();
+
+      recordConfigSnapshot({
+        scope: 'feature_flag',
+        resourceId: target.id,
+        summary: `Feature flag "${target.name}" set to ${target.enabled ? 'enabled' : 'disabled'} (${target.status})`,
+        previousValue: previousState,
+        newValue: { enabled: target.enabled, status: target.status, description: target.description },
+        changedBy: ctx.email,
+        reason: sanitizePlainText(req.body?.reason, 300) || `Updated feature flag ${target.key}`,
+      });
 
       appendAdminAuditLog({
         adminId: ctx.adminId,
@@ -1883,37 +1910,84 @@ export function setupAdminControlCenterRoutes(
     '/api/admin/ai',
     requireAdminSession,
     requirePermission('ai:read'),
-    async (_req: Request, res: Response) => {
+    async (req: Request, res: Response) => {
       const store = getAdminStore();
       const ai = deps.getAiClient();
-      const catalog = await getMultiProviderModelCatalog({ geminiClientOverride: ai });
+      const forceRefresh = req.query.refresh === 'true' || req.query.refresh === '1';
+      const catalog = await getMultiProviderModelCatalog({
+        forceRefresh,
+        geminiClientOverride: ai,
+        includeDisabled: true,
+      });
       const health = getProviderHealthSnapshot({ geminiConfigured: Boolean(ai || getGeminiApiKey()) });
-      const recentEvents = getRecentAiDiagnosticEvents(30);
+      const recentEvents = getRecentAiDiagnosticEvents(40);
       const obs = getObservabilityMetrics();
+      const routingConfig = getEffectiveAIRoutingPolicy();
+
+      const providerEndpoints: Record<AIProviderId, { endpoint: string; envVarName: string }> = {
+        gemini: {
+          endpoint: 'https://generativelanguage.googleapis.com',
+          envVarName: 'GEMINI_API_KEY',
+        },
+        groq: {
+          endpoint: 'https://api.groq.com/openai/v1',
+          envVarName: 'GROQ_API_KEY',
+        },
+        openrouter: {
+          endpoint: 'https://openrouter.ai/api/v1',
+          envVarName: 'OPENROUTER_API_KEY',
+        },
+      };
+
+      const aiHistory = (store.configSnapshots || [])
+        .filter((s) => s.scope === 'ai_routing')
+        .slice(0, 20);
 
       res.json({
         success: true,
-        routingConfig: store.aiRoutingConfig,
+        routingConfig,
         providerHealth: health,
-        providers: catalog.providers.map((p) => ({
-          provider: p.provider,
-          label: p.label,
-          configured: p.configured,
-          defaultModelId: p.defaultModelId,
-          modelCount: p.models.length,
-          lastFetchedAt: p.lastFetchedAt,
-          error: p.error || null,
-          models: p.models.map((m) => ({
-            id: m.id,
-            name: m.name,
-            provider: m.provider,
-            badge: m.badge || null,
-            isFree: m.isFree,
-            supportsWebSearch: m.supportsWebSearch,
-            supportsVision: m.supportsVision,
-            contextLength: m.contextLength || null,
-          })),
-        })),
+        providers: catalog.providers.map((p) => {
+          const meta = providerEndpoints[p.provider];
+          const providerEnabled = routingConfig.enabledProviders[p.provider] !== false;
+          return {
+            provider: p.provider,
+            label: p.label,
+            configured: p.configured,
+            apiKeyConfigured: p.configured,
+            envVarName: meta.envVarName,
+            endpoint: meta.endpoint,
+            enabled: providerEnabled,
+            defaultModelId: p.defaultModelId,
+            modelCount: p.models.length,
+            enabledModelCount: p.models.filter((m) => m.adminEnabled !== false).length,
+            lastFetchedAt: p.lastFetchedAt,
+            cached: p.cached,
+            error: p.error || null,
+            models: p.models.map((m) => ({
+              id: m.id,
+              apiModelId: m.apiModelId,
+              name: m.name,
+              shortName: m.shortName,
+              provider: m.provider,
+              description: m.description,
+              badge: m.badge || null,
+              isFree: m.isFree,
+              supportsStreaming: m.supportsStreaming,
+              supportsWebSearch: m.supportsWebSearch,
+              supportsVision: m.supportsVision,
+              contextLength: m.contextLength || null,
+              capabilities: m.capabilities || ['chat'],
+              inputModalities: m.inputModalities || ['text'],
+              outputModalities: m.outputModalities || ['text'],
+              adminEnabled: m.adminEnabled !== false,
+              isAdminDefault: Boolean(m.isAdminDefault),
+              fallbackPriority: m.fallbackPriority ?? null,
+              isCustom: Boolean(m.isCustom),
+              providerConfigured: m.providerConfigured,
+            })),
+          };
+        }),
         usage: {
           totalModelCalls: obs.modelCalls.total,
           successful: obs.modelCalls.successful,
@@ -1923,6 +1997,42 @@ export function setupAdminControlCenterRoutes(
           byModel: obs.modelCalls.byModel,
         },
         recentEvents,
+        configHistory: aiHistory,
+      });
+    }
+  );
+
+  app.post(
+    '/api/admin/ai/catalog/refresh',
+    adminRateLimiter.getMiddleware(),
+    requireAdminSession,
+    requirePermission('ai:read'),
+    async (req: Request, res: Response) => {
+      const ctx = req.adminContext!;
+      const catalog = await getMultiProviderModelCatalog({
+        forceRefresh: true,
+        geminiClientOverride: deps.getAiClient(),
+        includeDisabled: true,
+      });
+      appendAdminAuditLog({
+        adminId: ctx.adminId,
+        adminEmail: ctx.email,
+        role: ctx.role,
+        action: 'ai_catalog_refreshed',
+        resourceType: 'ai_catalog',
+        resourceId: 'all',
+        result: 'success',
+        metadata: { totalModels: catalog.allModels.length },
+      });
+      res.json({
+        success: true,
+        refreshedAt: catalog.cachedAt,
+        totalModels: catalog.allModels.length,
+        providers: catalog.providers.map((p) => ({
+          provider: p.provider,
+          modelCount: p.models.length,
+          error: p.error || null,
+        })),
       });
     }
   );
@@ -1938,35 +2048,141 @@ export function setupAdminControlCenterRoutes(
       const cfg = store.aiRoutingConfig;
       const body = req.body || {};
 
+      const previousSnapshot = JSON.parse(JSON.stringify(cfg)) as Record<string, unknown>;
+      const changedKeys: string[] = [];
+
       if (typeof body.defaultModelId === 'string' && body.defaultModelId.trim()) {
-        cfg.defaultModelId = sanitizePlainText(body.defaultModelId, 120);
+        const next = sanitizePlainText(body.defaultModelId, 140);
+        if (next !== cfg.defaultModelId) {
+          cfg.defaultModelId = next;
+          changedKeys.push('defaultModelId');
+        }
       }
       if (['gemini', 'groq', 'openrouter'].includes(body.defaultProvider)) {
-        cfg.defaultProvider = body.defaultProvider;
+        if (body.defaultProvider !== cfg.defaultProvider) {
+          cfg.defaultProvider = body.defaultProvider;
+          changedKeys.push('defaultProvider');
+        }
       }
       if (body.enabledProviders && typeof body.enabledProviders === 'object') {
-        if (typeof body.enabledProviders.gemini === 'boolean') cfg.enabledProviders.gemini = body.enabledProviders.gemini;
-        if (typeof body.enabledProviders.groq === 'boolean') cfg.enabledProviders.groq = body.enabledProviders.groq;
-        if (typeof body.enabledProviders.openrouter === 'boolean') cfg.enabledProviders.openrouter = body.enabledProviders.openrouter;
+        for (const p of ['gemini', 'groq', 'openrouter'] as const) {
+          if (typeof body.enabledProviders[p] === 'boolean' && body.enabledProviders[p] !== cfg.enabledProviders[p]) {
+            cfg.enabledProviders[p] = body.enabledProviders[p];
+            changedKeys.push(`enabledProviders.${p}`);
+          }
+        }
       }
-      if (typeof body.searchGroundingEnabled === 'boolean') {
+      // Prevent disabling every single provider at once without explicit override
+      const anyEnabled = Object.values(cfg.enabledProviders).some(Boolean);
+      if (!anyEnabled) {
+        Object.assign(cfg, previousSnapshot);
+        res.status(400).json({
+          error: {
+            code: 'ALL_PROVIDERS_DISABLED',
+            message: 'At least one AI provider must remain enabled.',
+          },
+        });
+        return;
+      }
+
+      if (typeof body.searchGroundingEnabled === 'boolean' && body.searchGroundingEnabled !== cfg.searchGroundingEnabled) {
         cfg.searchGroundingEnabled = body.searchGroundingEnabled;
+        changedKeys.push('searchGroundingEnabled');
+        // Keep feature flag synchronized as single source of truth
+        const sf = store.featureFlags.find((f) => f.key === 'search_grounding');
+        if (sf) {
+          sf.enabled = body.searchGroundingEnabled;
+          sf.updatedBy = ctx.email;
+          sf.updatedAt = new Date().toISOString();
+        }
       }
-      if (typeof body.failoverEnabled === 'boolean') {
+      if (typeof body.failoverEnabled === 'boolean' && body.failoverEnabled !== cfg.failoverEnabled) {
         cfg.failoverEnabled = body.failoverEnabled;
+        changedKeys.push('failoverEnabled');
       }
       if (typeof body.maxFailoverAttempts === 'number' && Number.isFinite(body.maxFailoverAttempts)) {
-        cfg.maxFailoverAttempts = Math.max(0, Math.min(5, Math.round(body.maxFailoverAttempts)));
+        const clamped = Math.max(0, Math.min(5, Math.round(body.maxFailoverAttempts)));
+        if (clamped !== cfg.maxFailoverAttempts) {
+          cfg.maxFailoverAttempts = clamped;
+          changedKeys.push('maxFailoverAttempts');
+        }
+      }
+      if (typeof body.retryLimit === 'number' && Number.isFinite(body.retryLimit)) {
+        const clamped = Math.max(0, Math.min(3, Math.round(body.retryLimit)));
+        if (clamped !== cfg.retryLimit) {
+          cfg.retryLimit = clamped;
+          changedKeys.push('retryLimit');
+        }
+      }
+      if (typeof body.requestTimeoutMs === 'number' && Number.isFinite(body.requestTimeoutMs)) {
+        const clamped = Math.max(10_000, Math.min(60_000, Math.round(body.requestTimeoutMs)));
+        if (clamped !== cfg.requestTimeoutMs) {
+          cfg.requestTimeoutMs = clamped;
+          changedKeys.push('requestTimeoutMs');
+        }
+      }
+      if (typeof body.perAttemptTimeoutMs === 'number' && Number.isFinite(body.perAttemptTimeoutMs)) {
+        const clamped = Math.max(4_000, Math.min(30_000, Math.round(body.perAttemptTimeoutMs)));
+        if (clamped !== cfg.perAttemptTimeoutMs) {
+          cfg.perAttemptTimeoutMs = clamped;
+          changedKeys.push('perAttemptTimeoutMs');
+        }
       }
       if (Array.isArray(body.failoverOrder)) {
         const valid = body.failoverOrder.filter((p: unknown) =>
           p === 'gemini' || p === 'groq' || p === 'openrouter'
-        ) as Array<'gemini' | 'groq' | 'openrouter'>;
-        if (valid.length > 0) cfg.failoverOrder = Array.from(new Set(valid));
+        ) as AIProviderId[];
+        if (valid.length > 0) {
+          cfg.failoverOrder = Array.from(new Set(valid));
+          changedKeys.push('failoverOrder');
+        }
       }
+      if (Array.isArray(body.fallbackModels)) {
+        const cleaned = body.fallbackModels
+          .filter(
+            (s: any) =>
+              s &&
+              ['gemini', 'groq', 'openrouter'].includes(s.provider) &&
+              typeof s.modelId === 'string' &&
+              s.modelId.trim()
+          )
+          .slice(0, 6)
+          .map((s: any, idx: number) => ({
+            provider: s.provider as AIProviderId,
+            modelId: sanitizePlainText(s.modelId, 140),
+            priority: typeof s.priority === 'number' && Number.isFinite(s.priority) ? Math.round(s.priority) : idx + 1,
+          }));
+        cfg.fallbackModels = cleaned;
+        changedKeys.push('fallbackModels');
+      }
+      if (Array.isArray(body.disabledModels)) {
+        cfg.disabledModels = Array.from(
+          new Set(
+            body.disabledModels
+              .filter((k: unknown): k is string => typeof k === 'string' && k.includes(':'))
+              .map((k: string) => k.trim().toLowerCase())
+          )
+        );
+        changedKeys.push('disabledModels');
+      }
+
+      const now = new Date().toISOString();
       cfg.updatedBy = ctx.email;
-      cfg.updatedAt = new Date().toISOString();
+      cfg.updatedAt = now;
       persistAdminStore();
+
+      const snapshot =
+        changedKeys.length > 0
+          ? recordConfigSnapshot({
+              scope: 'ai_routing',
+              resourceId: 'global',
+              summary: `Updated AI routing: ${changedKeys.slice(0, 4).join(', ')}${changedKeys.length > 4 ? ` (+${changedKeys.length - 4})` : ''}`,
+              previousValue: previousSnapshot,
+              newValue: JSON.parse(JSON.stringify(cfg)) as Record<string, unknown>,
+              changedBy: ctx.email,
+              reason: sanitizePlainText(body.reason, 300) || 'Updated AI routing configuration',
+            })
+          : null;
 
       appendAdminAuditLog({
         adminId: ctx.adminId,
@@ -1980,10 +2196,226 @@ export function setupAdminControlCenterRoutes(
           defaultProvider: cfg.defaultProvider,
           failoverEnabled: cfg.failoverEnabled,
           searchGroundingEnabled: cfg.searchGroundingEnabled,
+          changedCount: changedKeys.length,
         },
       });
 
-      res.json({ success: true, routingConfig: cfg });
+      res.json({ success: true, routingConfig: getEffectiveAIRoutingPolicy(), snapshot });
+    }
+  );
+
+  app.post(
+    '/api/admin/ai/models/toggle',
+    adminRateLimiter.getMiddleware(),
+    requireAdminSession,
+    requirePermission('ai:manage'),
+    (req: Request, res: Response) => {
+      const ctx = req.adminContext!;
+      const provider = req.body?.provider;
+      const modelId = sanitizePlainText(req.body?.modelId, 160);
+      const enabled = req.body?.enabled;
+
+      if (!['gemini', 'groq', 'openrouter'].includes(provider) || !modelId || typeof enabled !== 'boolean') {
+        res.status(400).json({
+          error: { code: 'INVALID_MODEL_TOGGLE', message: 'Valid provider, modelId, and enabled boolean are required.' },
+        });
+        return;
+      }
+
+      const store = getAdminStore();
+      const cfg = store.aiRoutingConfig;
+      const previousSnapshot = JSON.parse(JSON.stringify(cfg)) as Record<string, unknown>;
+      const key = canonicalModelKey(provider as AIProviderId, modelId);
+      const set = new Set((cfg.disabledModels || []).map((k) => k.toLowerCase()));
+      if (enabled) {
+        set.delete(key);
+        set.delete(modelId.toLowerCase());
+      } else {
+        set.add(key);
+      }
+      cfg.disabledModels = Array.from(set);
+      cfg.updatedBy = ctx.email;
+      cfg.updatedAt = new Date().toISOString();
+      persistAdminStore();
+
+      const snapshot = recordConfigSnapshot({
+        scope: 'ai_routing',
+        resourceId: 'global',
+        summary: `${enabled ? 'Enabled' : 'Disabled'} model ${provider}:${modelId}`,
+        previousValue: previousSnapshot,
+        newValue: JSON.parse(JSON.stringify(cfg)) as Record<string, unknown>,
+        changedBy: ctx.email,
+        reason: sanitizePlainText(req.body?.reason, 300) || `Toggled model ${modelId}`,
+      });
+
+      appendAdminAuditLog({
+        adminId: ctx.adminId,
+        adminEmail: ctx.email,
+        role: ctx.role,
+        action: enabled ? 'ai_model_enabled' : 'ai_model_disabled',
+        resourceType: 'ai_model',
+        resourceId: key,
+        result: 'success',
+      });
+
+      res.json({ success: true, key, enabled, routingConfig: getEffectiveAIRoutingPolicy(), snapshot });
+    }
+  );
+
+  app.post(
+    '/api/admin/ai/models/custom',
+    adminRateLimiter.getMiddleware(),
+    requireAdminSession,
+    requirePermission('ai:manage'),
+    (req: Request, res: Response) => {
+      const ctx = req.adminContext!;
+      const provider = req.body?.provider;
+      const id = sanitizePlainText(req.body?.id, 140);
+      const name = sanitizePlainText(req.body?.name, 100) || id;
+      const description = sanitizePlainText(req.body?.description, 240);
+      const contextLength = Number(req.body?.contextLength);
+      const supportsVision = Boolean(req.body?.supportsVision);
+      const supportsWebSearch = Boolean(req.body?.supportsWebSearch && provider === 'gemini');
+
+      if (!['gemini', 'groq', 'openrouter'].includes(provider) || !/^[a-zA-Z0-9._:/-]{2,140}$/.test(id)) {
+        res.status(400).json({
+          error: { code: 'INVALID_MODEL_ID', message: 'Valid provider and model identifier required.' },
+        });
+        return;
+      }
+
+      const store = getAdminStore();
+      const cfg = store.aiRoutingConfig;
+      const previousSnapshot = JSON.parse(JSON.stringify(cfg)) as Record<string, unknown>;
+      cfg.customModels = Array.isArray(cfg.customModels) ? cfg.customModels : [];
+
+      if (cfg.customModels.some((m) => m.provider === provider && m.id.toLowerCase() === id.toLowerCase())) {
+        res.status(409).json({
+          error: { code: 'MODEL_EXISTS', message: 'This model identifier is already registered.' },
+        });
+        return;
+      }
+
+      const entry = {
+        id,
+        apiModelId: id,
+        provider: provider as AIProviderId,
+        name,
+        ...(description ? { description } : {}),
+        ...(Number.isFinite(contextLength) && contextLength > 0 ? { contextLength: Math.round(contextLength) } : {}),
+        supportsVision,
+        supportsWebSearch,
+        addedBy: ctx.email,
+        addedAt: new Date().toISOString(),
+      };
+      cfg.customModels.push(entry);
+      cfg.updatedBy = ctx.email;
+      cfg.updatedAt = entry.addedAt;
+      persistAdminStore();
+
+      recordConfigSnapshot({
+        scope: 'ai_routing',
+        resourceId: 'global',
+        summary: `Added custom model ${provider}:${id}`,
+        previousValue: previousSnapshot,
+        newValue: JSON.parse(JSON.stringify(cfg)) as Record<string, unknown>,
+        changedBy: ctx.email,
+        reason: sanitizePlainText(req.body?.reason, 300) || `Registered model ${id}`,
+      });
+
+      appendAdminAuditLog({
+        adminId: ctx.adminId,
+        adminEmail: ctx.email,
+        role: ctx.role,
+        action: 'ai_custom_model_added',
+        resourceType: 'ai_model',
+        resourceId: `${provider}:${id}`,
+        result: 'success',
+      });
+
+      res.status(201).json({ success: true, model: entry });
+    }
+  );
+
+  app.delete(
+    '/api/admin/ai/models/custom/:id',
+    adminRateLimiter.getMiddleware(),
+    requireAdminSession,
+    requirePermission('ai:manage'),
+    (req: Request, res: Response) => {
+      const ctx = req.adminContext!;
+      const modelId = decodeURIComponent(String(req.params.id || '')).trim();
+      const store = getAdminStore();
+      const cfg = store.aiRoutingConfig;
+      const previousSnapshot = JSON.parse(JSON.stringify(cfg)) as Record<string, unknown>;
+      const idx = (cfg.customModels || []).findIndex(
+        (m) => m.id.toLowerCase() === modelId.toLowerCase() || `${m.provider}:${m.id}`.toLowerCase() === modelId.toLowerCase()
+      );
+      if (idx === -1) {
+        res.status(404).json({ error: { code: 'CUSTOM_MODEL_NOT_FOUND', message: 'Custom model not found.' } });
+        return;
+      }
+      const [removed] = cfg.customModels.splice(idx, 1);
+      cfg.fallbackModels = (cfg.fallbackModels || []).filter(
+        (f) => !(f.provider === removed.provider && f.modelId.toLowerCase() === removed.id.toLowerCase())
+      );
+      cfg.updatedBy = ctx.email;
+      cfg.updatedAt = new Date().toISOString();
+      persistAdminStore();
+
+      recordConfigSnapshot({
+        scope: 'ai_routing',
+        resourceId: 'global',
+        summary: `Removed custom model ${removed.provider}:${removed.id}`,
+        previousValue: previousSnapshot,
+        newValue: JSON.parse(JSON.stringify(cfg)) as Record<string, unknown>,
+        changedBy: ctx.email,
+        reason: `Removed custom model ${removed.id}`,
+      });
+
+      appendAdminAuditLog({
+        adminId: ctx.adminId,
+        adminEmail: ctx.email,
+        role: ctx.role,
+        action: 'ai_custom_model_removed',
+        resourceType: 'ai_model',
+        resourceId: `${removed.provider}:${removed.id}`,
+        result: 'success',
+      });
+
+      res.json({ success: true, removed });
+    }
+  );
+
+  app.post(
+    '/api/admin/ai/models/test',
+    adminRateLimiter.getMiddleware(),
+    requireAdminSession,
+    requirePermission('ai:probe'),
+    async (req: Request, res: Response) => {
+      const ctx = req.adminContext!;
+      const provider = req.body?.provider;
+      const modelId = sanitizePlainText(req.body?.modelId, 160);
+      if (!['gemini', 'groq', 'openrouter'].includes(provider) || !modelId) {
+        res.status(400).json({ error: { code: 'INVALID_PROBE_PARAMS', message: 'Valid provider and modelId required.' } });
+        return;
+      }
+      const result = await testSingleModelConnectivity({
+        provider: provider as AIProviderId,
+        modelId,
+        geminiClient: deps.getAiClient(),
+      });
+      appendAdminAuditLog({
+        adminId: ctx.adminId,
+        adminEmail: ctx.email,
+        role: ctx.role,
+        action: 'ai_model_probe',
+        resourceType: 'ai_model',
+        resourceId: `${provider}:${modelId}`,
+        result: result.ok ? 'success' : 'failed',
+        metadata: { status: result.status, latencyMs: result.latencyMs },
+      });
+      res.json({ success: true, result });
     }
   );
 
@@ -2551,6 +2983,7 @@ export function setupAdminControlCenterRoutes(
         if (!reason) return;
       }
 
+      const previousSettingsSnapshot = JSON.parse(JSON.stringify(current)) as Record<string, unknown>;
       const changedKeys: string[] = [];
       const setField = <K extends keyof typeof current>(key: K, value: (typeof current)[K]) => {
         if (JSON.stringify(current[key]) !== JSON.stringify(value)) {
@@ -2603,6 +3036,15 @@ export function setupAdminControlCenterRoutes(
           changedKeys,
         });
         if (store.settingsHistory.length > 100) store.settingsHistory = store.settingsHistory.slice(0, 100);
+        recordConfigSnapshot({
+          scope: 'platform_settings',
+          resourceId: 'global',
+          summary: `Updated settings: ${changedKeys.join(', ')}`,
+          previousValue: previousSettingsSnapshot,
+          newValue: JSON.parse(JSON.stringify(current)) as Record<string, unknown>,
+          changedBy: ctx.email,
+          reason: sanitizePlainText(body.reason, 300) || 'Updated platform settings',
+        });
       }
 
       persistAdminStore();
@@ -2765,4 +3207,134 @@ export function setupAdminControlCenterRoutes(
       res.json({ success: true, revokedEmail: removed.email });
     }
   );
+
+  // ==========================================================================
+  // 13. PLATFORM COMPONENTS REGISTRY & UNIFIED CONFIG HISTORY / ROLLBACK
+  // ==========================================================================
+
+  app.get(
+    '/api/admin/components',
+    requireAdminSession,
+    requirePermission('monitoring:read'),
+    async (_req: Request, res: Response) => {
+      const registry = await buildPlatformComponentsRegistry({
+        geminiClient: deps.getAiClient(),
+      });
+      res.json({ success: true, ...registry });
+    }
+  );
+
+  app.get(
+    '/api/admin/components/:id',
+    requireAdminSession,
+    requirePermission('monitoring:read'),
+    async (req: Request, res: Response) => {
+      const id = sanitizePlainText(req.params.id, 64);
+      const registry = await buildPlatformComponentsRegistry({
+        geminiClient: deps.getAiClient(),
+      });
+      const component = registry.components.find((c) => c.id === id);
+      if (!component) {
+        res.status(404).json({
+          error: { code: 'COMPONENT_NOT_FOUND', message: `Platform component "${id}" not found.` },
+        });
+        return;
+      }
+      const dependencyDetails = component.dependencies
+        .map((depId) => registry.components.find((c) => c.id === depId))
+        .filter(Boolean)
+        .map((c) => ({
+          id: c!.id,
+          name: c!.name,
+          integrationStatus: c!.integrationStatus,
+          operationalHealth: c!.operationalHealth,
+        }));
+      const dependentDetails = component.dependents
+        .map((depId) => registry.components.find((c) => c.id === depId))
+        .filter(Boolean)
+        .map((c) => ({
+          id: c!.id,
+          name: c!.name,
+          integrationStatus: c!.integrationStatus,
+          operationalHealth: c!.operationalHealth,
+        }));
+      res.json({
+        success: true,
+        evaluatedAt: registry.evaluatedAt,
+        component,
+        dependencyDetails,
+        dependentDetails,
+      });
+    }
+  );
+
+  app.get(
+    '/api/admin/config/history',
+    requireAdminSession,
+    requirePermission('settings:read'),
+    (req: Request, res: Response) => {
+      const store = getAdminStore();
+      const scope = sanitizePlainText(req.query.scope, 40);
+      const list = (store.configSnapshots || []).filter((s) => !scope || scope === 'all' || s.scope === scope);
+      res.json({
+        success: true,
+        total: list.length,
+        snapshots: list.slice(0, 120),
+      });
+    }
+  );
+
+  app.post(
+    '/api/admin/config/rollback/:snapshotId',
+    adminRateLimiter.getMiddleware(),
+    requireAdminSession,
+    requirePermission('settings:manage'),
+    (req: Request, res: Response) => {
+      const ctx = req.adminContext!;
+      const snapshotId = sanitizePlainText(req.params.snapshotId, 120);
+      const reason = requireConfirmationReason(req, res, 'rolling back a configuration snapshot');
+      if (!reason) return;
+
+      const outcome = rollbackConfigSnapshot(snapshotId, ctx.email, reason);
+      if (outcome.ok === false) {
+        appendAdminAuditLog({
+          adminId: ctx.adminId,
+          adminEmail: ctx.email,
+          role: ctx.role,
+          action: 'config_rollback_failed',
+          resourceType: 'config_snapshot',
+          resourceId: snapshotId,
+          result: 'failed',
+          reason: outcome.error,
+        });
+        res.status(outcome.status).json({
+          error: { code: 'ROLLBACK_FAILED', message: outcome.error },
+        });
+        return;
+      }
+
+      appendAdminAuditLog({
+        adminId: ctx.adminId,
+        adminEmail: ctx.email,
+        role: ctx.role,
+        action: 'config_rollback_applied',
+        resourceType: 'config_snapshot',
+        resourceId: snapshotId,
+        result: 'success',
+        reason,
+        metadata: {
+          scope: outcome.snapshot.scope,
+          rolledBackVersion: outcome.snapshot.version,
+          newVersion: outcome.restoredSnapshot.version,
+        },
+      });
+
+      res.json({
+        success: true,
+        rolledBackSnapshot: outcome.snapshot,
+        restoredSnapshot: outcome.restoredSnapshot,
+      });
+    }
+  );
 }
+

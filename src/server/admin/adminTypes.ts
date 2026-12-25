@@ -251,20 +251,65 @@ export interface SettingsHistoryEntry {
   changedKeys: string[];
 }
 
+export type AIProviderKey = 'gemini' | 'groq' | 'openrouter';
+
+export interface CustomAIModelEntry {
+  id: string;
+  apiModelId: string;
+  provider: AIProviderKey;
+  name: string;
+  description?: string;
+  contextLength?: number;
+  supportsVision?: boolean;
+  supportsWebSearch?: boolean;
+  addedBy: string;
+  addedAt: string;
+}
+
+export interface FallbackModelSlot {
+  provider: AIProviderKey;
+  modelId: string;
+  priority: number;
+}
+
 export interface AIRoutingConfigRecord {
   defaultModelId: string;
-  defaultProvider: 'gemini' | 'groq' | 'openrouter';
+  defaultProvider: AIProviderKey;
   enabledProviders: {
     gemini: boolean;
     groq: boolean;
     openrouter: boolean;
   };
+  disabledModels: string[]; // Canonical "provider:modelId" lowercase keys
+  customModels: CustomAIModelEntry[];
+  fallbackModels: FallbackModelSlot[];
   searchGroundingEnabled: boolean;
   failoverEnabled: boolean;
-  failoverOrder: Array<'gemini' | 'groq' | 'openrouter'>;
+  failoverOrder: Array<AIProviderKey>;
   maxFailoverAttempts: number;
+  retryLimit: number;
+  requestTimeoutMs: number;
+  perAttemptTimeoutMs: number;
   updatedBy: string;
   updatedAt: string;
+}
+
+export type ConfigSnapshotScope = 'ai_routing' | 'platform_settings' | 'feature_flag';
+
+export interface ConfigSnapshotRecord {
+  id: string;
+  scope: ConfigSnapshotScope;
+  resourceId: string;
+  version: number;
+  summary: string;
+  previousValue: Record<string, unknown>;
+  newValue: Record<string, unknown>;
+  changedBy: string;
+  changedAt: string;
+  reason: string;
+  result: 'applied' | 'rolled_back' | 'failed';
+  rolledBackAt?: string;
+  rolledBackBy?: string;
 }
 
 export type TicketStatus = 'open' | 'in_progress' | 'waiting' | 'resolved' | 'closed';

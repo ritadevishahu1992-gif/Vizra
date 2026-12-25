@@ -26,13 +26,18 @@ import {
   AdminUsersView,
 } from '../components/admin/AdminViewsManagement';
 import {
-  AdminAiModelsView,
   AdminAnalyticsView,
   AdminApiMonitoringView,
   AdminFeaturesView,
 } from '../components/admin/AdminViewsIntelligence';
 import {
+  AdminAIControlView,
+  type AIControlSubTab,
+} from '../components/admin/AdminViewsAIControl';
+import { AdminComponentsView } from '../components/admin/AdminViewsComponents';
+import {
   AdminAuditLogsView,
+  AdminConfigHistoryView,
   AdminMonetizationView,
   AdminNotificationsView,
   AdminProfileView,
@@ -51,23 +56,35 @@ const ALL_SEARCH_ITEMS: Array<{
   permission?: string;
 }> = [
   { id: 'dashboard', label: 'Dashboard Overview', group: 'Overview', keywords: 'home kpi stats' },
-  { id: 'users', label: 'User Management', group: 'Management', keywords: 'accounts members supabase', permission: 'users:read' },
-  { id: 'projects', label: 'Project Submissions', group: 'Management', keywords: 'review approve reject moderation', permission: 'projects:read' },
-  { id: 'content', label: 'Content & Blog CMS', group: 'Management', keywords: 'articles seo geo translations knowledge', permission: 'content:read' },
-  { id: 'announcements', label: 'Announcements', group: 'Management', keywords: 'banner updates release', permission: 'announcements:read' },
-  { id: 'support', label: 'Support & Safety Reports', group: 'Management', keywords: 'tickets contact moderation', permission: 'support:read' },
-  { id: 'analytics', label: 'Analytics & Reports', group: 'Intelligence', keywords: 'csv export print traffic', permission: 'analytics:read' },
-  { id: 'features', label: 'Feature Usage & Flags', group: 'Intelligence', keywords: 'toggle beta rollout', permission: 'features:read' },
-  { id: 'ai-models', label: 'AI Models & Routing', group: 'Intelligence', keywords: 'gemini groq openrouter probe grounding', permission: 'ai:read' },
-  { id: 'api-monitoring', label: 'API Monitoring', group: 'Intelligence', keywords: 'latency logs status', permission: 'monitoring:read' },
+  { id: 'users', label: 'User Management', group: 'Platform Management', keywords: 'accounts members supabase', permission: 'users:read' },
+  { id: 'projects', label: 'Project Submissions', group: 'Platform Management', keywords: 'review approve reject moderation', permission: 'projects:read' },
+  { id: 'content', label: 'Content & Blog CMS', group: 'Platform Management', keywords: 'articles seo geo translations knowledge', permission: 'content:read' },
+  { id: 'announcements', label: 'Announcements', group: 'Platform Management', keywords: 'banner updates release', permission: 'announcements:read' },
+  { id: 'support', label: 'Support & Safety Reports', group: 'Platform Management', keywords: 'tickets contact moderation', permission: 'support:read' },
+  { id: 'ai-providers', label: 'AI Providers', group: 'AI Control Center', keywords: 'gemini groq openrouter keys', permission: 'ai:read' },
+  { id: 'ai-models', label: 'Available AI Models', group: 'AI Control Center', keywords: 'catalog enable disable custom test', permission: 'ai:read' },
+  { id: 'ai-routing', label: 'Model Routing Policy', group: 'AI Control Center', keywords: 'default timeout retry grounding', permission: 'ai:read' },
+  { id: 'ai-fallback', label: 'Fallback Configuration', group: 'AI Control Center', keywords: 'failover chain priority', permission: 'ai:read' },
+  { id: 'ai-health', label: 'AI Provider Health', group: 'AI Control Center', keywords: 'probe diagnostics telemetry latency', permission: 'ai:read' },
+  { id: 'components-all', label: 'All Platform Components', group: 'Platform Components', keywords: 'registry dependencies integration', permission: 'monitoring:read' },
+  { id: 'comp-authentication', label: 'Authentication Component', group: 'Platform Components', keywords: 'supabase auth allowlist', permission: 'monitoring:read' },
+  { id: 'comp-database', label: 'Database Component', group: 'Platform Components', keywords: 'firestore redis json', permission: 'monitoring:read' },
+  { id: 'comp-email-notifications', label: 'Email & Notifications', group: 'Platform Components', keywords: 'agentmail smtp', permission: 'monitoring:read' },
+  { id: 'comp-music-generator', label: 'Music Generator', group: 'Platform Components', keywords: 'lyria audio', permission: 'monitoring:read' },
+  { id: 'comp-voice-services', label: 'Voice Services', group: 'Platform Components', keywords: 'live websocket', permission: 'monitoring:read' },
+  { id: 'comp-deployment', label: 'Deployment & Runtime', group: 'Platform Components', keywords: 'vercel env commit', permission: 'monitoring:read' },
+  { id: 'analytics', label: 'Analytics & Reports', group: 'Analytics', keywords: 'csv export print traffic', permission: 'analytics:read' },
+  { id: 'features', label: 'Feature Flags', group: 'Configuration', keywords: 'toggle beta rollout', permission: 'features:read' },
+  { id: 'config-history', label: 'Configuration History & Rollback', group: 'Configuration', keywords: 'snapshot revert undo version', permission: 'settings:read' },
+  { id: 'api-monitoring', label: 'API Monitoring', group: 'Analytics', keywords: 'latency logs status', permission: 'monitoring:read' },
   { id: 'monetization', label: 'Monetization & Revenue', group: 'Monetization', keywords: 'billing webhook', permission: 'monetization:read' },
   { id: 'subscriptions', label: 'Plans & Pricing Tiers', group: 'Monetization', keywords: 'starter pro studio', permission: 'monetization:read' },
   { id: 'payments', label: 'Payment Records', group: 'Monetization', keywords: 'ledger invoices refills', permission: 'monetization:read' },
-  { id: 'system-health', label: 'System Health', group: 'Infrastructure', keywords: 'uptime firestore redis supabase', permission: 'monitoring:read' },
-  { id: 'security', label: 'Security Center', group: 'Infrastructure', keywords: 'ssrf rate limit lockout', permission: 'security:read' },
-  { id: 'audit-logs', label: 'Immutable Audit Logs', group: 'Infrastructure', keywords: 'trail history actions', permission: 'audit:read' },
-  { id: 'settings', label: 'Platform Settings', group: 'Settings', keywords: 'maintenance timeout env', permission: 'settings:read' },
-  { id: 'roles', label: 'Roles & Permissions', group: 'Settings', keywords: 'rbac provision admin', permission: 'roles:read' },
+  { id: 'system-health', label: 'System Health', group: 'Analytics', keywords: 'uptime firestore redis supabase', permission: 'monitoring:read' },
+  { id: 'security', label: 'Security Center', group: 'Security', keywords: 'ssrf rate limit lockout', permission: 'security:read' },
+  { id: 'audit-logs', label: 'Immutable Audit Logs', group: 'Security', keywords: 'trail history actions', permission: 'audit:read' },
+  { id: 'settings', label: 'Platform Settings', group: 'Configuration', keywords: 'maintenance timeout env', permission: 'settings:read' },
+  { id: 'roles', label: 'Roles & Permissions', group: 'Configuration', keywords: 'rbac provision admin', permission: 'roles:read' },
   { id: 'profile', label: 'Administrator Profile', group: 'Account', keywords: 'session permissions' },
   { id: 'notifications', label: 'Notifications Center', group: 'Account', keywords: 'alerts unread' },
 ];
@@ -519,7 +536,29 @@ export const AdminControlCenterPage: React.FC = () => {
           {activeSection === 'support' && <AdminSupportView session={session} />}
           {activeSection === 'analytics' && <AdminAnalyticsView session={session} />}
           {activeSection === 'features' && <AdminFeaturesView session={session} />}
-          {activeSection === 'ai-models' && <AdminAiModelsView session={session} />}
+          {(activeSection === 'ai-providers' ||
+            activeSection === 'ai-models' ||
+            activeSection === 'ai-routing' ||
+            activeSection === 'ai-fallback' ||
+            activeSection === 'ai-health') && (
+            <AdminAIControlView
+              session={session}
+              subtab={activeSection.replace('ai-', '') as AIControlSubTab}
+              onSubtabChange={(tab) => setActiveSection(`ai-${tab}` as AdminSectionId)}
+            />
+          )}
+          {(activeSection === 'components-all' || activeSection.startsWith('comp-')) && (
+            <AdminComponentsView
+              session={session}
+              selectedComponentId={
+                activeSection === 'components-all' ? null : activeSection.replace('comp-', '')
+              }
+              onSelectComponent={(id) =>
+                setActiveSection(id ? (`comp-${id}` as AdminSectionId) : 'components-all')
+              }
+              onNavigateAiControl={() => setActiveSection('ai-routing')}
+            />
+          )}
           {activeSection === 'api-monitoring' && <AdminApiMonitoringView session={session} />}
           {activeSection === 'monetization' && (
             <AdminMonetizationView session={session} subtab="overview" />
@@ -535,6 +574,7 @@ export const AdminControlCenterPage: React.FC = () => {
           {activeSection === 'audit-logs' && <AdminAuditLogsView session={session} />}
           {activeSection === 'settings' && <AdminSettingsView session={session} />}
           {activeSection === 'roles' && <AdminRolesView session={session} />}
+          {activeSection === 'config-history' && <AdminConfigHistoryView session={session} />}
           {activeSection === 'profile' && <AdminProfileView session={session} />}
           {activeSection === 'notifications' && (
             <AdminNotificationsView

@@ -8,20 +8,34 @@ import {
   Cpu,
   CreditCard,
   Crown,
+  Database,
   FileText,
   FolderKanban,
+  GitBranch,
+  HardDrive,
   Headphones,
+  History,
   Home,
+  Image,
   KeyRound,
+  Layers,
   LogOut,
+  Mail,
   Megaphone,
+  MessageSquare,
+  Mic,
+  Music,
   Receipt,
+  Rocket,
   ScrollText,
+  Search,
   Settings,
   Shield,
   Sparkles,
+  ToggleLeft,
   UserCheck,
   Users,
+  Video,
   X,
   Zap,
 } from 'lucide-react';
@@ -35,18 +49,41 @@ export type AdminSectionId =
   | 'content'
   | 'announcements'
   | 'support'
-  | 'analytics'
-  | 'features'
+  // AI Control Center
+  | 'ai-providers'
   | 'ai-models'
+  | 'ai-routing'
+  | 'ai-fallback'
+  | 'ai-health'
+  // Platform Components Registry
+  | 'components-all'
+  | 'comp-authentication'
+  | 'comp-database'
+  | 'comp-omnia-studio'
+  | 'comp-ai-chat'
+  | 'comp-image-generator'
+  | 'comp-music-generator'
+  | 'comp-video-workflows'
+  | 'comp-voice-services'
+  | 'comp-search-grounding'
+  | 'comp-file-storage'
+  | 'comp-email-notifications'
+  | 'comp-payments'
+  | 'comp-deployment'
+  // Existing untouched Analytics & Monetization
+  | 'analytics'
   | 'api-monitoring'
   | 'monetization'
   | 'subscriptions'
   | 'payments'
   | 'system-health'
+  // Configuration & Security
+  | 'settings'
+  | 'features'
+  | 'roles'
+  | 'config-history'
   | 'security'
   | 'audit-logs'
-  | 'settings'
-  | 'roles'
   | 'profile'
   | 'notifications';
 
@@ -99,10 +136,12 @@ export const AdminSidebar: React.FC<{
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
     overview: true,
     management: true,
-    intelligence: true,
+    ai_control: true,
+    components: false,
+    analytics: false,
     business: false,
-    infrastructure: false,
     configuration: false,
+    security: false,
     account: false,
   });
 
@@ -111,76 +150,200 @@ export const AdminSidebar: React.FC<{
       id: 'overview',
       label: 'Overview',
       defaultOpen: true,
-      items: [{ id: 'dashboard', label: 'Dashboard', icon: <Home className="h-[18px] w-[18px]" /> }],
+      items: [{ id: 'dashboard', label: 'Dashboard', icon: <Home className="h-[17px] w-[17px]" /> }],
     },
     {
       id: 'management',
-      label: 'Management',
+      label: 'Platform Management',
       collapsible: true,
       defaultOpen: true,
       items: [
         {
           id: 'users',
           label: 'Users',
-          icon: <Users className="h-[18px] w-[18px]" />,
+          icon: <Users className="h-[17px] w-[17px]" />,
           permission: 'users:read',
         },
         {
           id: 'projects',
           label: 'Projects',
-          icon: <FolderKanban className="h-[18px] w-[18px]" />,
+          icon: <FolderKanban className="h-[17px] w-[17px]" />,
           permission: 'projects:read',
           badge: pendingProjects > 0 ? pendingProjects : undefined,
         },
         {
           id: 'content',
           label: 'Content',
-          icon: <FileText className="h-[18px] w-[18px]" />,
-          permission: 'content:read',
-        },
-        {
-          id: 'announcements',
-          label: 'Announcements',
-          icon: <Megaphone className="h-[18px] w-[18px]" />,
+          icon: <FileText className="h-[17px] w-[17px]" />,
           permission: 'content:read',
         },
         {
           id: 'support',
           label: 'Support',
-          icon: <Headphones className="h-[18px] w-[18px]" />,
+          icon: <Headphones className="h-[17px] w-[17px]" />,
           permission: 'support:read',
           badge: openTickets > 0 ? openTickets : undefined,
+        },
+        {
+          id: 'announcements',
+          label: 'Announcements',
+          icon: <Megaphone className="h-[17px] w-[17px]" />,
+          permission: 'content:read',
         },
       ],
     },
     {
-      id: 'intelligence',
-      label: 'Intelligence',
+      id: 'ai_control',
+      label: 'AI Control Center',
       collapsible: true,
       defaultOpen: true,
       items: [
         {
-          id: 'analytics',
-          label: 'Analytics',
-          icon: <BarChart3 className="h-[18px] w-[18px]" />,
-          permission: 'analytics:read',
-        },
-        {
-          id: 'features',
-          label: 'Feature Usage',
-          icon: <Sparkles className="h-[18px] w-[18px]" />,
-          permission: 'analytics:read',
+          id: 'ai-providers',
+          label: 'AI Providers',
+          icon: <Cpu className="h-[17px] w-[17px]" />,
+          permission: 'ai:read',
         },
         {
           id: 'ai-models',
-          label: 'AI Models',
-          icon: <Cpu className="h-[18px] w-[18px]" />,
+          label: 'Available Models',
+          icon: <Sparkles className="h-[17px] w-[17px]" />,
           permission: 'ai:read',
+        },
+        {
+          id: 'ai-routing',
+          label: 'Model Routing',
+          icon: <Layers className="h-[17px] w-[17px]" />,
+          permission: 'ai:read',
+        },
+        {
+          id: 'ai-fallback',
+          label: 'Fallback Configuration',
+          icon: <GitBranch className="h-[17px] w-[17px]" />,
+          permission: 'ai:read',
+        },
+        {
+          id: 'ai-health',
+          label: 'Provider Health',
+          icon: <Activity className="h-[17px] w-[17px]" />,
+          permission: 'ai:read',
+        },
+      ],
+    },
+    {
+      id: 'components',
+      label: 'Platform Components',
+      collapsible: true,
+      defaultOpen: false,
+      items: [
+        {
+          id: 'components-all',
+          label: 'All Components',
+          icon: <Layers className="h-[17px] w-[17px]" />,
+          permission: 'monitoring:read',
+        },
+        {
+          id: 'comp-authentication',
+          label: 'Authentication',
+          icon: <KeyRound className="h-[17px] w-[17px]" />,
+          permission: 'monitoring:read',
+        },
+        {
+          id: 'comp-database',
+          label: 'Database',
+          icon: <Database className="h-[17px] w-[17px]" />,
+          permission: 'monitoring:read',
+        },
+        {
+          id: 'comp-omnia-studio',
+          label: 'Omnia Studio',
+          icon: <Sparkles className="h-[17px] w-[17px]" />,
+          permission: 'monitoring:read',
+        },
+        {
+          id: 'comp-ai-chat',
+          label: 'AI Chat',
+          icon: <MessageSquare className="h-[17px] w-[17px]" />,
+          permission: 'monitoring:read',
+        },
+        {
+          id: 'comp-image-generator',
+          label: 'Image Generator',
+          icon: <Image className="h-[17px] w-[17px]" />,
+          permission: 'monitoring:read',
+        },
+        {
+          id: 'comp-music-generator',
+          label: 'Music Generator',
+          icon: <Music className="h-[17px] w-[17px]" />,
+          permission: 'monitoring:read',
+        },
+        {
+          id: 'comp-video-workflows',
+          label: 'Video Workflows',
+          icon: <Video className="h-[17px] w-[17px]" />,
+          permission: 'monitoring:read',
+        },
+        {
+          id: 'comp-voice-services',
+          label: 'Voice Services',
+          icon: <Mic className="h-[17px] w-[17px]" />,
+          permission: 'monitoring:read',
+        },
+        {
+          id: 'comp-search-grounding',
+          label: 'Search Grounding',
+          icon: <Search className="h-[17px] w-[17px]" />,
+          permission: 'monitoring:read',
+        },
+        {
+          id: 'comp-file-storage',
+          label: 'File Storage',
+          icon: <HardDrive className="h-[17px] w-[17px]" />,
+          permission: 'monitoring:read',
+        },
+        {
+          id: 'comp-email-notifications',
+          label: 'Email & Notifications',
+          icon: <Mail className="h-[17px] w-[17px]" />,
+          permission: 'monitoring:read',
+        },
+        {
+          id: 'comp-payments',
+          label: 'Payments',
+          icon: <CreditCard className="h-[17px] w-[17px]" />,
+          permission: 'monitoring:read',
+        },
+        {
+          id: 'comp-deployment',
+          label: 'Deployment',
+          icon: <Rocket className="h-[17px] w-[17px]" />,
+          permission: 'monitoring:read',
+        },
+      ],
+    },
+    {
+      id: 'analytics',
+      label: 'Analytics & Telemetry',
+      collapsible: true,
+      defaultOpen: false,
+      items: [
+        {
+          id: 'analytics',
+          label: 'Analytics',
+          icon: <BarChart3 className="h-[17px] w-[17px]" />,
+          permission: 'analytics:read',
         },
         {
           id: 'api-monitoring',
           label: 'API Monitoring',
-          icon: <Zap className="h-[18px] w-[18px]" />,
+          icon: <Zap className="h-[17px] w-[17px]" />,
+          permission: 'monitoring:read',
+        },
+        {
+          id: 'system-health',
+          label: 'System Health',
+          icon: <Activity className="h-[17px] w-[17px]" />,
           permission: 'monitoring:read',
         },
       ],
@@ -194,66 +357,72 @@ export const AdminSidebar: React.FC<{
         {
           id: 'monetization',
           label: 'Revenue Overview',
-          icon: <CreditCard className="h-[18px] w-[18px]" />,
+          icon: <CreditCard className="h-[17px] w-[17px]" />,
           permission: 'monetization:read',
         },
         {
           id: 'subscriptions',
           label: 'Plans & Tiers',
-          icon: <Crown className="h-[18px] w-[18px]" />,
+          icon: <Crown className="h-[17px] w-[17px]" />,
           permission: 'monetization:read',
         },
         {
           id: 'payments',
           label: 'Payment Records',
-          icon: <Receipt className="h-[18px] w-[18px]" />,
+          icon: <Receipt className="h-[17px] w-[17px]" />,
           permission: 'monetization:read',
         },
       ],
     },
     {
-      id: 'infrastructure',
-      label: 'Infrastructure',
-      collapsible: true,
-      defaultOpen: false,
-      items: [
-        {
-          id: 'system-health',
-          label: 'System Health',
-          icon: <Activity className="h-[18px] w-[18px]" />,
-          permission: 'monitoring:read',
-        },
-        {
-          id: 'security',
-          label: 'Security',
-          icon: <Shield className="h-[18px] w-[18px]" />,
-          permission: 'security:read',
-        },
-        {
-          id: 'audit-logs',
-          label: 'Audit Logs',
-          icon: <ScrollText className="h-[18px] w-[18px]" />,
-          permission: 'audit:read',
-        },
-      ],
-    },
-    {
       id: 'configuration',
-      label: 'Settings',
+      label: 'Configuration',
       collapsible: true,
       defaultOpen: false,
       items: [
         {
           id: 'settings',
           label: 'Platform Settings',
-          icon: <Settings className="h-[18px] w-[18px]" />,
+          icon: <Settings className="h-[17px] w-[17px]" />,
           permission: 'settings:read',
         },
         {
+          id: 'features',
+          label: 'Feature Flags',
+          icon: <ToggleLeft className="h-[17px] w-[17px]" />,
+          permission: 'features:read',
+        },
+        {
           id: 'roles',
-          label: 'Roles & Access',
-          icon: <KeyRound className="h-[18px] w-[18px]" />,
+          label: 'Roles & Permissions',
+          icon: <KeyRound className="h-[17px] w-[17px]" />,
           permission: 'roles:manage',
+        },
+        {
+          id: 'config-history',
+          label: 'Configuration History',
+          icon: <History className="h-[17px] w-[17px]" />,
+          permission: 'settings:read',
+        },
+      ],
+    },
+    {
+      id: 'security',
+      label: 'Security',
+      collapsible: true,
+      defaultOpen: false,
+      items: [
+        {
+          id: 'security',
+          label: 'Security Center',
+          icon: <Shield className="h-[17px] w-[17px]" />,
+          permission: 'security:read',
+        },
+        {
+          id: 'audit-logs',
+          label: 'Audit Logs',
+          icon: <ScrollText className="h-[17px] w-[17px]" />,
+          permission: 'audit:read',
         },
       ],
     },
@@ -266,12 +435,12 @@ export const AdminSidebar: React.FC<{
         {
           id: 'profile',
           label: 'Admin Profile',
-          icon: <UserCheck className="h-[18px] w-[18px]" />,
+          icon: <UserCheck className="h-[17px] w-[17px]" />,
         },
         {
           id: 'notifications',
           label: 'Notifications',
-          icon: <Bell className="h-[18px] w-[18px]" />,
+          icon: <Bell className="h-[17px] w-[17px]" />,
           badge: unreadNotifications > 0 ? unreadNotifications : undefined,
         },
       ],
@@ -289,7 +458,6 @@ export const AdminSidebar: React.FC<{
 
   const navContent = (
     <div className="flex h-full flex-col bg-white dark:bg-[#101014]">
-      {/* Brand header */}
       <div className="flex h-[72px] shrink-0 items-center justify-between px-5">
         <button
           type="button"
@@ -302,7 +470,7 @@ export const AdminSidebar: React.FC<{
               VIZRA
             </div>
             <div className="mt-1 text-[10px] font-medium tracking-wide text-slate-500 dark:text-slate-400">
-              AI Creative Studio
+              Admin Control Center
             </div>
           </div>
         </button>
@@ -316,7 +484,6 @@ export const AdminSidebar: React.FC<{
         </button>
       </div>
 
-      {/* Nav list */}
       <nav className="flex-1 overflow-y-auto px-3 pb-4" aria-label="Admin navigation">
         {groups.map((group) => {
           const visibleItems = group.items.filter(
@@ -330,19 +497,19 @@ export const AdminSidebar: React.FC<{
             : true;
 
           return (
-            <div key={group.id} className="mb-3">
+            <div key={group.id} className="mb-2.5">
               {group.id !== 'overview' && (
                 <button
                   type="button"
                   onClick={() => group.collapsible && toggleGroup(group.id)}
                   className="mb-1 flex w-full items-center justify-between px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.09em] text-slate-400 transition hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300"
                 >
-                  <span>{group.label}</span>
+                  <span className="truncate">{group.label}</span>
                   {group.collapsible &&
                     (isOpen ? (
-                      <ChevronDown className="h-3 w-3" />
+                      <ChevronDown className="h-3 w-3 shrink-0" />
                     ) : (
-                      <ChevronRight className="h-3 w-3" />
+                      <ChevronRight className="h-3 w-3 shrink-0" />
                     ))}
                 </button>
               )}
@@ -356,7 +523,7 @@ export const AdminSidebar: React.FC<{
                         key={item.id}
                         type="button"
                         onClick={() => handleSelect(item.id)}
-                        className={`relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition-colors ${
+                        className={`relative flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-[12.5px] font-medium transition-colors ${
                           active
                             ? 'bg-[#FCEBEF] font-semibold text-[#DC143C] dark:bg-rose-500/15 dark:text-rose-400'
                             : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/[0.05] dark:hover:text-slate-100'
@@ -394,28 +561,27 @@ export const AdminSidebar: React.FC<{
           <button
             type="button"
             onClick={onLogout}
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-slate-600 transition hover:bg-rose-50 hover:text-[#DC143C] dark:text-slate-400 dark:hover:bg-rose-500/10 dark:hover:text-rose-400"
+            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-[12.5px] font-medium text-slate-600 transition hover:bg-rose-50 hover:text-[#DC143C] dark:text-slate-400 dark:hover:bg-rose-500/10 dark:hover:text-rose-400"
           >
-            <LogOut className="h-[18px] w-[18px]" />
+            <LogOut className="h-[17px] w-[17px]" />
             <span>Sign Out</span>
           </button>
         </div>
       </nav>
 
-      {/* Bottom compact card matching reference visual */}
       <div className="shrink-0 p-3">
-        <div className="rounded-2xl border border-[#F6D5DD] bg-gradient-to-b from-[#FFF2F5] to-[#FCE6EB] p-4 text-center dark:border-rose-500/20 dark:from-[#261218] dark:to-[#1B1014]">
-          <div className="mx-auto mb-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/80 text-amber-500 shadow-sm dark:bg-white/10">
-            <Crown className="h-4 w-4" />
+        <div className="rounded-2xl border border-[#F6D5DD] bg-gradient-to-b from-[#FFF2F5] to-[#FCE6EB] p-3.5 text-center dark:border-rose-500/20 dark:from-[#261218] dark:to-[#1B1014]">
+          <div className="mx-auto mb-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-white/80 text-amber-500 shadow-sm dark:bg-white/10">
+            <Crown className="h-3.5 w-3.5" />
           </div>
           <div className="text-xs font-bold text-slate-900 dark:text-white">VIZRA Plans</div>
-          <p className="mt-1 text-[11px] leading-snug text-slate-600 dark:text-slate-300">
-            Manage pricing tiers and monetization controls.
+          <p className="mt-0.5 text-[11px] leading-snug text-slate-600 dark:text-slate-300">
+            Pricing tiers and monetization controls.
           </p>
           <button
             type="button"
             onClick={() => handleSelect('subscriptions')}
-            className="mt-3 w-full rounded-xl bg-[#DC143C] px-3 py-2 text-[11px] font-semibold text-white shadow-sm transition hover:bg-[#B91032]"
+            className="mt-2.5 w-full rounded-xl bg-[#DC143C] px-3 py-1.5 text-[11px] font-semibold text-white shadow-sm transition hover:bg-[#B91032]"
           >
             View Plans →
           </button>
@@ -426,12 +592,10 @@ export const AdminSidebar: React.FC<{
 
   return (
     <>
-      {/* Desktop rail */}
-      <aside className="hidden h-screen w-[252px] shrink-0 border-r border-slate-200/80 lg:sticky lg:top-0 lg:block dark:border-white/[0.07]">
+      <aside className="hidden h-screen w-[256px] shrink-0 border-r border-slate-200/80 lg:sticky lg:top-0 lg:block dark:border-white/[0.07]">
         {navContent}
       </aside>
 
-      {/* Mobile drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
@@ -439,7 +603,7 @@ export const AdminSidebar: React.FC<{
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <aside className="relative z-10 h-full w-[264px] max-w-[85vw] border-r border-slate-200 shadow-2xl dark:border-white/10">
+          <aside className="relative z-10 h-full w-[268px] max-w-[85vw] border-r border-slate-200 shadow-2xl dark:border-white/10">
             {navContent}
           </aside>
         </div>
